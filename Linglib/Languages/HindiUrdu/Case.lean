@@ -12,7 +12,7 @@ public import Linglib.Languages.HindiUrdu.Gender
 # Hindi-Urdu case
 
 Hindi-Urdu nominals carry three layers of case-like marking (Masica §8.4, pp. 231–233). The first is
-inflection: a noun has a direct, an oblique and a vocative form in each number, and a declined
+inflection: a noun has a direct, an oblique, and a vocative form in each number, and a declined
 adjective agrees with it in the direct–oblique contrast (Spencer (1)–(2); Mohanan p. 62). The second
 is the simple postpositions, which follow the oblique form and have one shape in both numbers
 (Masica p. 233; Mohanan pp. 60–63). The third is the complex postpositions, which follow a genitive,
@@ -34,7 +34,7 @@ or is uninflected in either aspect, by its animacy and definiteness, so a perfec
 
 ## Main definitions
 
-* `HindiUrdu.Case`, `HindiUrdu.Case.label`: the direct, oblique and vocative forms, and the
+* `HindiUrdu.Case`, `HindiUrdu.Case.label`: the direct, oblique, and vocative forms, and the
   comparative value each is named for.
 * `HindiUrdu.Noun`, `HindiUrdu.nouns`: Spencer's two nouns with a vocative, by the form of each case
   in each number.
@@ -90,7 +90,7 @@ namespace HindiUrdu
 
 /-- The three inflected forms of a noun. -/
 inductive Case where
-  /-- The direct form, the citation form and the form of an unmarked subject or object. -/
+  /-- The direct form, the citation form, and the form of an unmarked subject or object. -/
   | direct
   /-- The oblique form, which the postpositions follow. -/
   | oblique

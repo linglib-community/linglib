@@ -48,7 +48,7 @@ it against the two then yields their conjunction.
   or an event in its extensions. Cases here are pairs of an individual and an index throughout; the
   entry over individuals is the case of a single index.
 * The propositions of the disjunction results are indexed by worlds, each with its own determiner,
-  assignment of properties and subject.
+  assignment of properties, and subject.
 * The alternatives of a disjunctive statement are the two single statements, with or without the
   conjunctive alternative, whose restrictor is the intersection of the two. Exhaustification is by
   innocent exclusion and inclusion, where the paper applies an exhaustivity operator recursively.
@@ -56,7 +56,7 @@ it against the two then yields their conjunction.
   is a condition on the generic determiner. [nickel-2010], whose disjunction is in the matrix,
   secures it with a homogeneity principle added to an existential GEN.
 * The rigid topic and comment structure that keeps quantificational adverbs from binding the
-  complement, the embedding under appearance verbs and the adverbial use over events are not
+  complement, the embedding under appearance verbs, and the adverbial use over events are not
   formalized.
 
 ## References

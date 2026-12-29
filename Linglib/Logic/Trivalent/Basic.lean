@@ -15,7 +15,7 @@ public import Linglib.Core.Order.DeMorganAlgebra.Kleene
 
 A sentence can fail to be true without being false. Strawson argued that *The King of France is
 bald* has no truth value when there is no king of France, and a semantics of presupposition gives
-such a sentence a third value. Kleene's three values are **true**, **false** and **undefined**,
+such a sentence a third value. Kleene's three values are **true**, **false**, and **undefined**,
 ordered by truth with undefined in the middle. Meet and join are his strong conjunction and
 disjunction: one false conjunct makes a conjunction false, and one true disjunct makes a disjunction
 true. Negation exchanges true and false and fixes undefined, so *p or not p* is undefined when *p*
@@ -28,9 +28,9 @@ has to say which values count as holding: true alone, or undefined as well.
 
 The type follows mathlib's `SignType`: an inductive order relation closed by `decide`, and no
 numeric instances. Operations that are expressions in the order get no definition: Strong Kleene
-conjunction, disjunction and negation are `⊓`, `⊔` and `ᶜ`, Beaver's presupposition operator is `a ⊔
-.undefined`, designation at a standard `d` is `d.threshold ≤ a`, and a Boolean `b` has value `ofProp
-b`. The constructors share their names with
+conjunction, disjunction, and negation are `⊓`, `⊔`, and `ᶜ`, Beaver's presupposition operator is
+`a ⊔ .undefined`, designation at a standard `d` is `d.threshold ≤ a`, and a Boolean `b` has value
+`ofProp b`. The constructors share their names with
 `Bool`'s, so they are written with dot notation.
 
 ## References
@@ -48,7 +48,7 @@ b`. The constructors share their names with
 set_option backward.isDefEq.respectTransparency false in
 -- Don't generate unnecessary `sizeOf_spec` lemmas which the `simpNF` linter will complain about.
 set_option genSizeOfSpec false in
-/-- A **truth value** is one of Kleene's three: true, false or undefined. -/
+/-- A **truth value** is one of Kleene's three: true, false, or undefined. -/
 inductive Trivalent
   | false
   | undefined
@@ -193,7 +193,7 @@ theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefined
 ### The two-valued fragment
 
 A proposition that simply holds or fails has the value true or false, and on such values
-conjunction, disjunction and negation are the classical ones.
+conjunction, disjunction, and negation are the classical ones.
 -/
 
 /-- The **value** of a two-valued proposition is true if the proposition holds and false if it does

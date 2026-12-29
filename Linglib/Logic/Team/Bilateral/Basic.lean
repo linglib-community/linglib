@@ -19,7 +19,7 @@ the flat pair of its truth, and each connective sends flat pairs to flat pairs.
 
 ## Main results
 
-* `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`: negation, conjunction and
+* `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`: negation, conjunction, and
   disjunction send flat pairs to flat pairs.
 * `Team.map_poss_nec_flatPair`: so does the pair of the flat modalities.
 

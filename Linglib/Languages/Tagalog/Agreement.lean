@@ -34,7 +34,7 @@ open Number (SgPl)
 /-! ### Cells -/
 
 /-- The values Tagalog distinguishes in each dimension are the three persons, the singular and
-the plural and the three cases, and it distinguishes no gender and no definiteness. -/
+the plural, and the three cases, and it distinguishes no gender and no definiteness. -/
 abbrev Value := Values SgPl (case := Case)
 
 /-! ### The *ma-* adjective -/

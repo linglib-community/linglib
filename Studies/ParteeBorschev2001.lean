@@ -183,7 +183,7 @@ theorem ubijca_fits (h : ¬ N p ≤ R p) :
 
 end Ubijca
 
-/-! ### Possessive pronouns in German, Russian and Polish (§2.3–2.4) -/
+/-! ### Possessive pronouns in German, Russian, and Polish (§2.3–2.4) -/
 
 /-- The two structures of a predicate possessive (p. 8). -/
 inductive PredicatePossessive where

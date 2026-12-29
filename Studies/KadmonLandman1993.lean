@@ -39,11 +39,11 @@ GEN.
 * The examples of Sections 1 to 3 are recorded with their judgments and with the paper's
   settle-for-less and metalinguistic-denial readings, and are not yet tested against the
   strengthening condition. That needs, for each example, the narrowest operator over *any* as a
-  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and *because
+  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because*, and *because
   of*, and the generic operator.
 * The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That *almost*
   modifies a domain-precise universal or a dimensionally universal noun phrase is not yet derived
-  for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
+  for *every owl*, *no owl*, *some owl*, generic *an owl*, and *any owl*.
 * Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
   dimensional universality.
 

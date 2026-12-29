@@ -20,7 +20,7 @@ A monoid is *aperiodic* if the powers of each element stabilize: for every `x` t
 `x ^ (n + 1) = x ^ n`. The finite aperiodic monoids are the finite monoids all of whose subgroups
 are trivial, and by Schützenberger's theorem the languages they recognize are the star-free ones.
 
-Aperiodicity passes to submonoids, quotients and binary products. In an aperiodic monoid
+Aperiodicity passes to submonoids, quotients, and binary products. In an aperiodic monoid
 `p * q * r = q` forces `p * q = q` and `q * r = q`. A finite monoid is aperiodic if and only if a
 single exponent stabilizes every element, equivalently if every idempotent power of `x` absorbs `x`,
 and equivalently if every element generating a cyclic group is idempotent.

@@ -10,9 +10,9 @@ public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 public import Linglib.Semantics.Quantifier.Permutation
 
 /-!
-# Carcassi, Steinert-Threlkeld and Szymanik (2021): Monotone Quantifiers Emerge
+# Carcassi, Steinert-Threlkeld, and Szymanik (2021): Monotone Quantifiers Emerge
 
-Carcassi, Steinert-Threlkeld and Szymanik grade the upward monotonicity of a quantifier by the
+Carcassi, Steinert-Threlkeld, and Szymanik grade the upward monotonicity of a quantifier by the
 uncertainty coefficient (Theil) of its truth value given whether some substructure verifies it, and
 its downward monotonicity given whether some superstructure does. A structure records which members
 of a fixed restrictor lie in the scope, so structures are sets ordered by inclusion, a quantifier is
@@ -53,7 +53,7 @@ section quantifier
 variable {α : Type*} [Finite α] {μ : Measure (Set α)} {Q : Quantifier α}
 
 /-- The degree of monotonicity of a learner is the largest upward degree among the quantifier, its
-inner negation, its outer negation and its dual. -/
+inner negation, its outer negation, and its dual. -/
 noncomputable def maxMon (Q : Quantifier α) (μ : Measure (Set α)) : ℝ :=
   mon Q μ ⊔ mon Q.innerNeg μ ⊔ (mon Qᶜ μ ⊔ mon Q.dual μ)
 

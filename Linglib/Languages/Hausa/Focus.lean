@@ -25,7 +25,7 @@ Zimmermann).
 
 The stabilizer has polar tone and no agreement feature but gender. It is *cē* after a feminine
 singular and *nē* after anything else, a masculine, a plural, feminine coordinations included, a
-prepositional phrase or a verb phrase. It can always be left out, and Hartmann and Zimmermann argue
+prepositional phrase, or a verb phrase. It can always be left out, and Hartmann and Zimmermann argue
 that it marks not focus but exhaustivity, being excluded where a property is known to hold of more
 than the focus.
 
@@ -41,7 +41,7 @@ than the focus.
 
 * `Hausa.FocusConfig.pacTAM_ne_iff` — a licensed focus changes the TAM exactly when it is fronted
   and the TAM does not occur in Rel environments, so fronting is audible in the PAC with the
-  completive, the continuous and the potential and nowhere else
+  completive, the continuous, and the potential and nowhere else
 
 ## References
 
@@ -63,7 +63,7 @@ def ne : Particle := { form := "nē", position := some .postHost }
 /-- *cē*, the stabilizer after a feminine. -/
 def ce : Particle := { form := "cē", position := some .postHost }
 
-/-- The stabilizer after a phrase of the given gender; a plural, a prepositional phrase and a verb
+/-- The stabilizer after a phrase of the given gender; a plural, a prepositional phrase, and a verb
 phrase have none. -/
 def stabilizer (g : Option Gender.Value) : Particle := if g = some .feminine then ce else ne
 

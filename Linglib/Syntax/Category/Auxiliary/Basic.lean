@@ -14,7 +14,7 @@ public import Linglib.Syntax.Category.Verb.Tense
 # Auxiliaries
 
 An *auxiliary* is a verb that takes a nonfinite complement and expresses a verbal category, such as
-aspect, modality or tense, in a single clause with a lexical verb. It *determines* the inflectional
+aspect, modality, or tense, in a single clause with a lexical verb. It *determines* the inflectional
 form of the next verb in the sequence. In *She has been writing* perfect *have* determines the past
 participle *been*, and progressive *be* the gerund-participle *writing*.
 
@@ -260,7 +260,7 @@ theorem not_governs_of_nonfinite_eq_none (h : b.features.nonfinite = none) : ¬G
   fun ⟨_, _, _, hn⟩ ↦ by simp [h] at hn
 
 /-- With no order imposed, the forms `l` realize some auxiliaries of `C` if and only if each form
-governs the next, the first is in the form `n` and the last is a form of an auxiliary of `C`. -/
+governs the next, the first is in the form `n`, and the last is a form of an auxiliary of `C`. -/
 theorem exists_subset_realizes_iff {l : List Form} {n : Option Nonfinite} :
     (∃ cs ⊆ C, ∃ m, Construction.Realizes cs l n m) ↔ l.IsChain (Governs C) ∧
       (∀ a ∈ l.head?, a.features.nonfinite = n) ∧ ∀ a ∈ l.getLast?, ∃ c ∈ C, a ∈ c.forms := by

@@ -15,8 +15,8 @@ entailments a verb imposes and never stored.
 The classes are not the disjoint roles of the tradition. The four labels defined by Proto-Agent
 entailments exclude one another, whereas a Patient is a Theme that is causally affected, so that
 every Patient is a Theme, and an argument that acts volitionally and changes state is both an Agent
-and a Theme. Every class is convex in the order of profiles by inclusion. Source, Goal and Recipient
-are not defined by proto-role entailments and apply to no profile.
+and a Theme. Every class is convex in the order of profiles by inclusion. Source, Goal, and
+Recipient are not defined by proto-role entailments and apply to no profile.
 
 ## Main definitions
 
@@ -29,7 +29,7 @@ are not defined by proto-role entailments and apply to no profile.
 ## Main results
 
 * `ArgumentStructure.ThetaRole.profiles_patient_subset_theme`: every Patient is a Theme.
-* `ArgumentStructure.ThetaRole.pairwiseDisjoint_profiles`: Agent, Experiencer, Instrument and
+* `ArgumentStructure.ThetaRole.pairwiseDisjoint_profiles`: Agent, Experiencer, Instrument, and
   Stimulus exclude one another.
 * `ArgumentStructure.ThetaRole.ordConnected_profiles`: every class is convex.
 * `ArgumentStructure.ThetaRole.canonicalProfile_mem_profiles`: a label applies to its typical
@@ -81,7 +81,7 @@ variable {r : ThetaRole} {p : EntailmentProfile}
 /-! ### Typical profiles -/
 
 /-- The entailments an argument bearing the label most typically has ([dowty-1991] p. 577); empty
-for source, goal and recipient. -/
+for source, goal, and recipient. -/
 def canonicalProfile : ThetaRole → EntailmentProfile
   | .agent => {.volition, .sentience, .causation, .movement}
   | .experiencer => {.sentience}

@@ -39,7 +39,7 @@ whether it admits *but she's not anymore*.
   span within $t_r$, and a domain is a set of times; the paper's interval domains are `Set.Icc`.
 * The imperfective properly includes the reference interval in the run time of an actual
   eventuality, `Aspect.viewpoint` along the relation of `Aspect.ViewpointType.imperfective`, not the
-  modal `Aspect.imperfective`. Iatridou, Anagnostopoulou and Izvorski's includes it, so an
+  modal `Aspect.imperfective`. Iatridou, Anagnostopoulou, and Izvorski's includes it, so an
   eventuality running exactly from $t_0$ to the speech time [verifies their universal perfect and
   not this one](##exists_iatridou_not_universalPerfect).
 * *Ever since* is their durative adverbial, the spans starting at $t_0$ with the aspect holding
@@ -47,11 +47,11 @@ whether it admits *but she's not anymore*.
   $\{t_0\}$](##everSince_universal), and over the perfective it [fails of eventualities that take
   time](##not_survives_everSince_experiential).
 * A parse is available when it survives the competition in some model whose eventualities take time,
-  as those of *be happy*, *cry* and *be sick* do. The focused perfect has the one parse its logical
+  as those of *be happy*, *cry*, and *be sick* do. The focused perfect has the one parse its logical
   form gives it, the imperfective beneath the perfect.
 * Entailment in every model quantifies over predicates of intervals, the event domain in which every
   interval is a possible run time.
-* The paper compares alternatives with disjoint, overlapping and nested domains; the three cases
+* The paper compares alternatives with disjoint, overlapping, and nested domains; the three cases
   come to [one criterion](##universalPerfect_Icc_subset_iff), the latest time of the domain up to
   the speech time, so that the width of a domain plays no part of its own.
 * The complexity of a competitor is the number of heads in its logical form, the simple present
@@ -59,7 +59,7 @@ whether it admits *but she's not anymore*.
 
 ## TODO
 
-* The permanent states of *be dead*, the predicate classes under focus and the unavailable
+* The permanent states of *be dead*, the predicate classes under focus, and the unavailable
   shortening contrast are not yet rows paired with predictions.
 
 ## References
@@ -507,7 +507,7 @@ def leftBoundary (e : Datum) : Option LeftBoundary :=
   | none, some _ => none
 
 /-- The form of each perfect predicts its reading, the one parse available to it, and whether it
-admits *but she's not anymore*: the experiential perfects (6), (8a) and (12) do, the universal
+admits *but she's not anymore*: the experiential perfects (6), (8a), and (12) do, the universal
 perfects (5) and (8b) under *ever since* and (10) under focus do not. -/
 theorem form_predicts :
     (∀ e ∈ Examples.all, (leftBoundary e).map (fun b ↦ b.parses.filter (b.Available Bool ℤ ·)) =

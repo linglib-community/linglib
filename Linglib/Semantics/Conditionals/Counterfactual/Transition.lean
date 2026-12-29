@@ -30,7 +30,7 @@ here.
   disjunctive antecedents.
 * `Conditional.transitionImp_upperClosure_lubs`: the counterfactual to a conjunction.
 * `Conditional.transitionImp_upperClosure_self`, `Conditional.state_mem_of_mem_transitionImp`,
-  `Conditional.transitionImp_trans`: identity, modus ponens and transitivity under the three
+  `Conditional.transitionImp_trans`: identity, modus ponens, and transitivity under the three
   conditions.
 
 ## Implementation notes

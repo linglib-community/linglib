@@ -18,7 +18,7 @@ head has a complement, so under Early Immediate Constituents a preference for ha
 only if the final-over-final effect does. For a complement of $m$ words the ratio separates the two
 disharmonic orders by $m / (2 (m + 1))$, which grows with $m$. The plain ratio of constituents to
 words is the same for an order and its mirror image: it prefers harmony and shows no
-final-over-final effect. The counts of languages, of genera and of families by the positions of
+final-over-final effect. The counts of languages, of genera, and of families by the positions of
 polar question particles and complementizers show the effect without the preference.
 
 ## Implementation notes
@@ -153,7 +153,7 @@ particle in direction `bottom`. -/
 def count (f : PolarityComplementizer → ℕ) (top bottom : HeadDirection) : ℕ :=
   f (polarityComplementizer (position bottom) (position top))
 
-/-- Table 5.2, p. 92: counted in languages, in genera and in families, the orders of
+/-- Table 5.2, p. 92: counted in languages, in genera, and in families, the orders of
 complementizer and polar question particle show a final-over-final effect and no preference for
 harmony. -/
 theorem finalOverFinalEffect_count :

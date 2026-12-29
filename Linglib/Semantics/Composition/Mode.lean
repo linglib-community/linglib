@@ -8,8 +8,8 @@ public import Linglib.Semantics.Composition.Basic
 
 Bumford and Charlow's grammar takes whatever basic modes of combination a theory has and closes
 them under meta-modes, each lifting a mode through an effect by the structure the effect has: Map
-Left and Map Right by its map, Structured App and the Unit modes where it is applicative, Join
-where it is a monad, Co-unit and Eject for the adjunction of storing and reading, and Lower for a
+Left and Map Right by its map, Structured App, and the Unit modes where it is applicative, Join
+where it is a monad, Co-unit, and Eject for the adjunction of storing and reading, and Lower for a
 continuation at its own result type. The types of two daughters decide which modes combine them,
 and `Ty.combine` is the book's procedure for listing them.
 

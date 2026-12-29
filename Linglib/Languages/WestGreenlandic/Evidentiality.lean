@@ -7,9 +7,9 @@ public import Linglib.Semantics.Evidentiality.Basic
 
 West Greenlandic codes information source in scattered fashion: evidential meanings are carried
 by derivational suffixes that stand in opposition to suffixes unrelated to information source,
-by an enclitic and by a particle, and they form no single paradigm. Aikhenvald, after Fortescue,
+by an enclitic, and by a particle, and they form no single paradigm. Aikhenvald, after Fortescue,
 counts three synonymous reported evidentials, the sentential suffix *-nirar-*, the enclitic
-*-guuq* and the particle *unnia*, which the inventory records.
+*-guuq*, and the particle *unnia*, which the inventory records.
 
 ## TODO
 

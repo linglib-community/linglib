@@ -9,7 +9,7 @@ public import Mathlib.Order.BoundedOrder.Basic
 
 A *selection* on a type `X` of cases is a function `select : Set X → Set X` with `select R ⊆ R`.
 Its consequence relation holds between `R` and `S` if `select R ⊆ S`. The selection functions of
-conditional logic, the choice functions of social choice and the normality operators of the
+conditional logic, the choice functions of social choice, and the normality operators of the
 semantics of generic sentences are selections.
 
 Selections are ordered pointwise and form a monoid under composition.
@@ -39,7 +39,7 @@ Selections are ordered pointwise and form a monoid under composition.
 
 ## Implementation notes
 
-* A selection carries no index. A family `N : I → Selection X` over worlds, times or contexts
+* A selection carries no index. A family `N : I → Selection X` over worlds, times, or contexts
   expresses the proposition `{i | (N i).select R ⊆ S}`.
 * A selection is the selection function of Asher and Morreau and of Pelletier and Asher at a
   world under Facticity, the one constraint Asher and Morreau place on every frame. Pelletier

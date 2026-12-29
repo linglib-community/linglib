@@ -6,10 +6,10 @@ public import Studies.BeaverEtAl2017
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
 /-!
-# Tonhauser, Beaver and Degen (2018): How Projective Is Projective Content? Gradience in Projectivity and At-Issueness
+# Tonhauser, Beaver, and Degen (2018): How Projective Is Projective Content? Gradience in Projectivity and At-Issueness
 
-Tonhauser, Beaver and Degen measure how strongly nineteen projective contents of English project and
-how at-issue they are, and draw two conclusions. The first is that projectivity is gradient. The
+Tonhauser, Beaver, and Degen measure how strongly nineteen projective contents of English project
+and how at-issue they are, and draw two conclusions. The first is that projectivity is gradient. The
 contents whose mean projectivity a post hoc comparison tells apart are the edges of a graph, and a
 division of the contents into classes of equal projectivity is a colouring of it. In both
 experiments two classes do not suffice, and the division into hard and soft triggers is not such a
@@ -17,8 +17,8 @@ colouring. Two soft triggers differ, while hard and soft triggers do not.
 
 The second is the *Gradient Projection Principle*, that content embedded under an
 entailment-cancelling operator projects to the extent that it is not at-issue, which replaces the
-*if and only if* of the Projection Principle of Beaver, Roberts, Simons and Tonhauser by a matter of
-degree. On their definition a content without obligatory local effect is never at-issue, and the
+*if and only if* of the Projection Principle of Beaver, Roberts, Simons, and Tonhauser by a matter
+of degree. On their definition a content without obligatory local effect is never at-issue, and the
 three such contents of Experiment 1a were more not-at-issue than all but one of the rest. The paper
 draws from the principle the prediction that projectivity varies together with not-at-issueness, and
 tests it by regression. The effect has the predicted sign in all four experiments and is significant
@@ -45,10 +45,10 @@ in three.
 
 ## TODO
 
-* The paper argues that the projection calculi of [karttunen-1973], [gazdar-1979], [heim-1983] and
+* The paper argues that the projection calculi of [karttunen-1973], [gazdar-1979], [heim-1983], and
   [van-der-sandt-1992] predict uniformly high projectivity for the seventeen presuppositions, none
   of which was under a plug or a filter. Deriving that prediction from `Studies/Karttunen1973.lean`,
-  `Studies/Gazdar1979.lean` and `Studies/Heim1983.lean` needs the experimental stimuli as
+  `Studies/Gazdar1979.lean`, and `Studies/Heim1983.lean` needs the experimental stimuli as
   derivations of those calculi; here the prediction is met only by its consequence, that no two
   presuppositions are told apart, which `not_colorable_two` refutes.
 
@@ -112,11 +112,11 @@ instance : DecidableRel distinguished1b.Adj :=
 example : ¬ distinguished1a.Adj .nrrc .know ∧ ¬ distinguished1a.Adj .stop .know := by
   decide +kernel
 
--- The presuppositions of *be annoyed*, *stop* and *only* differ pairwise.
+-- The presuppositions of *be annoyed*, *stop*, and *only* differ pairwise.
 theorem isNClique_annoyed_stop_only : distinguished1a.IsNClique 3 {.annoyed, .stop, .only} :=
   is3Clique_triple_iff.2 (by decide +kernel)
 
--- The complements of *reveal*, *confess* and *establish* were less projective than those of the
+-- The complements of *reveal*, *confess*, and *establish* were less projective than those of the
 -- semi-factives and differed from each other.
 theorem isNClique_learn_reveal_confess_establish :
     distinguished1b.IsNClique 4 {.learn, .reveal, .confess, .establish} := by
@@ -124,7 +124,7 @@ theorem isNClique_learn_reveal_confess_establish :
   exact ⟨by decide +kernel, rfl⟩
 
 /-- In neither experiment can the contents be divided into two classes that keep apart every pair
-differing in projectivity; the three presuppositions of *be annoyed*, *stop* and *only* already
+differing in projectivity; the three presuppositions of *be annoyed*, *stop*, and *only* already
 cannot. -/
 theorem not_colorable_two : ¬ distinguished1a.Colorable 2 ∧ ¬ distinguished1b.Colorable 2 :=
   ⟨fun h ↦ absurd (isNClique_annoyed_stop_only.isClique.card_le_of_colorable h) (by decide),
@@ -142,7 +142,7 @@ theorem know_between :
 /-! ### Hard and soft triggers -/
 
 /-- The classification into hard and soft triggers as the paper cites it for the Experiment 1a
-contents: *be annoyed* is a hard trigger, and *discover*, *stop* and *only* are soft triggers. -/
+contents: *be annoyed* is a hard trigger, and *discover*, *stop*, and *only* are soft triggers. -/
 def Expression.hardness? : Expression → Option Presupposition.Hardness
   | .annoyed => some .hard
   | .discover | .stop | .only => some .soft

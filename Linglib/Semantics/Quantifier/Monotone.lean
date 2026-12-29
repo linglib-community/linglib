@@ -157,7 +157,7 @@ theorem smooth_iff_coSmooth_innerNeg : d.Smooth ↔ d.innerNeg.CoSmooth :=
   ⟨fun ⟨hNE, hSE⟩ ↦ ⟨hNE.innerNeg, hSE.innerNeg⟩,
     fun ⟨hNW, hSW⟩ ↦ ⟨by simpa using hNW.innerNeg, by simpa using hSW.innerNeg⟩⟩
 
-/-! ### Meets, joins and restriction -/
+/-! ### Meets, joins, and restriction -/
 
 theorem ScopeMonotone.inf (h : d.ScopeMonotone) (h' : d'.ScopeMonotone) :
     (d ⊓ d').ScopeMonotone :=

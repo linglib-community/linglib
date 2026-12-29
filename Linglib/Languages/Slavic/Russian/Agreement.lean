@@ -11,8 +11,8 @@ public import Linglib.Languages.Slavic.Russian.Gender
 
 The Russian agreement targets whose forms Wade's grammar tabulates are the long and the short
 adjective and the nonpast and the past finite verb. A cell gives a person, a number, a gender with
-its animacy subgender and a case, since Russian has no definiteness. The long adjective is
-attributive and predicative and inflects for gender, number and case, its subgender showing in the
+its animacy subgender, and a case, since Russian has no definiteness. The long adjective is
+attributive and predicative and inflects for gender, number, and case, its subgender showing in the
 accusative. The short adjective is predicative and inflects for gender and number. The nonpast verb
 of either conjugation inflects for person and number, and the past tense for gender and number but
 not person, so that the two tenses of the verb differ in what they agree in, as Corbett observes.
@@ -92,7 +92,7 @@ def LongEnding.form : LongEnding → String
   | .ymi => "ymi"
 
 /-- The ending of the hard-stem long adjective *nóvyj* 'new' by the gender and subgender of its
-controller, its number and its case, the table of [wade-2020] §145. -/
+controller, its number, and its case, the table of [wade-2020] §145. -/
 def longEnding : Gender.Value → Gender.Animacy → SgPl → Case → LongEnding
   | .masc, _, .singular, .nom => .yj
   | .masc, .animate, .singular, .acc => .ogo
@@ -113,7 +113,7 @@ def longEnding : Gender.Value → Gender.Animacy → SgPl → Case → LongEndin
   | _, _, .plural, .inst => .ymi
 
 /-- The long adjective, used attributively and predicatively ([wade-2020] §155, §156), inflects
-for gender, number and case. -/
+for gender, number, and case. -/
 def longAdjective : Target Value LongEnding where
   positions := {.attributive, .predicate}
   form x := longEnding (x .gender).1 (x .gender).2 (x .number) (x .case)
@@ -200,7 +200,7 @@ inductive NonpastEnding where
   | at
   deriving DecidableEq, Repr, Fintype
 
-/-- The nonpast ending by conjugation, person and number ([wade-2020] §213). -/
+/-- The nonpast ending by conjugation, person, and number ([wade-2020] §213). -/
 def nonpastEnding : Conjugation → Person → SgPl → NonpastEnding
   | .first, .second, .singular => .eš'
   | .first, .third, .singular => .et

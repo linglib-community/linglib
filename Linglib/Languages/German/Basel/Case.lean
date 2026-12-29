@@ -6,7 +6,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Basel German case
 
-Basel German has three cases, the nominative, the accusative and the dative (Suter). The personal
+Basel German has three cases, the nominative, the accusative, and the dative (Suter). The personal
 pronouns keep all three cases apart (§124). The article marks the dative, but it never tells the
 accusative from the nominative, so that the accusative differs from the nominative on nouns only by
 position in the clause (§82). The genitive has long vanished as a case (§91), and the possessor is a
@@ -62,7 +62,7 @@ theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions :=
   cases c <;> decide
 
 /-- The case of each argument role. In *er git en miir* 'he gives him to me' the giver is
-nominative, the gift accusative and the recipient dative (§133). In *Schlofft er?* 'Is he asleep?'
+nominative, the gift accusative, and the recipient dative (§133). In *Schlofft er?* 'Is he asleep?'
 and *Er griesst mi* 'He greets me' the subject has the nominative of the pronoun and the object the
 accusative (pp. 75–76). -/
 def marking : ArgumentRole → Case
@@ -70,7 +70,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide
@@ -83,7 +83,7 @@ theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T)
 
 /-- The forms of the definite article (§83): *der* in the masculine and *s* in the neuter
 nominative and accusative singular, *d* or *die* in the feminine singular and the plural, *em*
-in the masculine and neuter dative singular, *der* in the feminine and *de* in the plural. -/
+in the masculine and neuter dative singular, *der* in the feminine, and *de* in the plural. -/
 def article : GenderNumber → Case → Finset String
   | .sg .masc, .nom | .sg .masc, .acc => {"der"}
   | .sg .fem, .nom | .sg .fem, .acc | .pl, .nom | .pl, .acc => {"d", "die"}

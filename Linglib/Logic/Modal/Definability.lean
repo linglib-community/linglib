@@ -14,7 +14,7 @@ public import Mathlib.Order.Closure
 
 An axiom of modal logic *defines* a condition on relations if it is valid along a relation iff the
 relation meets the condition. The axiom T, `□p → p`, defines reflexivity, D seriality, B symmetry, 4
-transitivity and 5 the Euclidean property.
+transitivity, and 5 the Euclidean property.
 
 These are cases of one schema about four relations, which may relate different types. The schema
 `◇[A] □[B] p → □[C] ◇[D] p` is valid iff a step along `A` and a step along `C` from one point can
@@ -312,7 +312,7 @@ class IsK45Frame : Prop extends R.IsTrans where
   /-- Two worlds accessed from one world access each other. -/
   eucl : R.inv ○ R ⊆ R
 
-/-- A **KD45 frame** is a serial, transitive and Euclidean relation. -/
+/-- A **KD45 frame** is a serial, transitive, and Euclidean relation. -/
 class IsKD45Frame : Prop extends IsK45Frame R where
   /-- Every world accesses some world. -/
   serial : Relator.LeftTotal (· ~[R] ·)

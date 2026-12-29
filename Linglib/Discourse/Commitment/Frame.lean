@@ -9,7 +9,7 @@ public import Linglib.Discourse.Commitment.Proposition
 
 A *belief–commitment frame* on a set of worlds has an accessibility relation for the beliefs of
 each agent `a` and an accessibility relation for the commitments of each agent `a` towards each
-agent `b`. Belief is serial, transitive and Euclidean. Commitment is transitive and Euclidean but
+agent `b`. Belief is serial, transitive, and Euclidean. Commitment is transitive and Euclidean but
 need not be serial, so an agent can be committed to a contradiction.
 
 An agent `a` *believes* `π` at `w` when `π` holds at every world that is belief-accessible for `a`

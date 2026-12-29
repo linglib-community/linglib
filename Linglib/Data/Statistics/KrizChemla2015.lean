@@ -9,10 +9,10 @@ Auto-generated from `Linglib/Data/Statistics/KrizChemla2015.json` by `scripts/ge
 Do not edit by hand: edit the JSON and re-run the generator.
 
 Truth-value judgments of sentences with a plural definite, unembedded and in the scope of negation,
-all or every, no, and exactly two, against displays of nine symbols, or of four cells of nine
+all, or every, no, and exactly two, against displays of nine symbols, or of four cells of nine
 symbols each (Experiments A0 to A3, B1 to B3), or against pictures of four boys with nine presents
 each (C2 to C4). Method A asks one group whether a sentence is completely true and another whether
-it is completely false; method B offers completely true, completely false and neither. A gap is
+it is completely false; method B offers completely true, completely false, and neither. A gap is
 diagnosed by three logistic mixed-effects comparisons of the target sentences (the) with the
 controls (all the).
 
@@ -28,7 +28,7 @@ namespace KrizChemla2015
 open Data.Statistics
 
 /-- The experiment; method A asks one group whether a sentence is completely true and another
-whether it is completely false, method B offers completely true, completely false and
+whether it is completely false, method B offers completely true, completely false, and
 neither. -/
 inductive Experiment where
   /-- A0: Method A, unembedded. -/
@@ -256,7 +256,7 @@ def items : List Item :=
    ⟨.exactly, .gapQQ, [7, 9, 0, 9], .used⟩]
 
 /-- A row of §2.1.6, Tables 3–11: the three statistical diagnostics of a gap for each environment
-and gap condition of an experiment, the coefficient, the χ² statistic and the p-value as
+and gap condition of an experiment, the coefficient, the χ² statistic, and the p-value as
 printed, as a decimal or as a power of ten. -/
 structure Diagnostic where
   /-- The experiment. -/
@@ -361,8 +361,8 @@ def diagnostics : List Diagnostic :=
    ⟨.c4, .exactly, .gapQQ, 3, ⟨70, 1⟩, ⟨115, 1⟩, ⟨.eq, ⟨7, 4⟩⟩⟩]
 
 /-- A row of Table 12: the situations of the theoretical comparison for 'Exactly 2 teachers like
-their students', how many of their students Bill, Mary and Sue like, the condition each
-corresponds to and whether a gap was found there. The truth values of the parses and the
+their students', how many of their students Bill, Mary, and Sue like, the condition each
+corresponds to, and whether a gap was found there. The truth values of the parses and the
 construals' predictions it also prints are derived in the study. -/
 structure Situation where
   /-- Bill's share. -/

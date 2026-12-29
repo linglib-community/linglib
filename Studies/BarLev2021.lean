@@ -220,7 +220,7 @@ end Model
 
 /-! ### The paper's examples -/
 
-/-- Kelly, Jane and Bill. -/
+/-- Kelly, Jane, and Bill. -/
 inductive Kid | kelly | jane | bill
   deriving DecidableEq, Fintype
 

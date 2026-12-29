@@ -30,11 +30,11 @@ and a monad. Storing is left adjoint to reading, and reading distributes over fu
 
 ## Implementation notes
 
-Truth values are a type of their own and not a base sort, since predicate modification, lowering and
-the merging of stored truth values name them. The carriers are the standard ones, `Set`, functions,
-products, `Cont` and `Part`, and the operations are theirs. Storing is applicative only at the truth
-values, merged by conjunction, as in the book's interpreter. State and dynamic state are not effects
-here: the book derives them from storing and reading.
+Truth values are a type of their own and not a base sort, since predicate modification, lowering,
+and the merging of stored truth values name them. The carriers are the standard ones, `Set`,
+functions, products, `Cont`, and `Part`, and the operations are theirs. Storing is applicative only
+at the truth values, merged by conjunction, as in the book's interpreter. State and dynamic state
+are not effects here: the book derives them from storing and reading.
 
 ## References
 

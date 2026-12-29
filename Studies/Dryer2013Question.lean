@@ -15,7 +15,7 @@ public import Linglib.Languages.Turkish.QuestionParticles
 # Dryer (2013): Polar questions and the position of polar question particles
 
 The atlas codes a language for how it marks a neutral polar question, by a question particle, by
-interrogative morphology on the verb, by word order, by intonation alone or not at all, and, where
+interrogative morphology on the verb, by word order, by intonation alone, or not at all, and, where
 it has a question particle, for where the particle stands in the sentence: at the beginning, at the
 end, in second position, elsewhere, or in either of two positions. The second value can be read off
 the polar question particles of the language files and compared with the atlas's coding.

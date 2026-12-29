@@ -14,14 +14,14 @@ public import Mathlib.Data.List.Sections
 
 Križ and Chemla introduce two experimental methods for detecting truth-value gaps and use them to
 ask where the homogeneity gap of a plural definite survives embedding, under sentential negation,
-*all*, *no* and *exactly 2*. A display gives each of four cells, or boys, the trivalent value of
+*all*, *no*, and *exactly 2*. A display gives each of four cells, or boys, the trivalent value of
 the bare plural over its nine symbols, or presents, and a sentence is evaluated by its quantifier
 on the display resolved existentially or universally, the variants with *some* and with *all* in
 place of the definite. Gaps were found exactly where the two variants differ, which includes the
 GAP?? configuration of *exactly 2* and excludes its GAP? configuration. Of the accounts the paper
 assesses, Spector's supervaluation over the two resolutions fits every finding; comparing the
 literal with the globally exhaustified meaning, after Magri, misses the gaps under negation, under
-*no* and in the GAP?? configuration; and the universal projection of a homogeneity presupposition
+*no*, and in the GAP?? configuration; and the universal projection of a homogeneity presupposition
 predicts gaps where false was found.
 
 ## Implementation notes
@@ -263,7 +263,7 @@ put a gap where the literal and the globally exhaustified meaning conflict. -/
 def globalConstrual : Trivalent := gapValue (someReading q d) (globalExh q d)
 
 /-- Homogeneity as a presupposition projecting universally from the quantifier's scope, after
-[schwarzschild-1994], [lobner-2000] and [gajewski-2005] as assessed in §6.3, presupposes that every
+[schwarzschild-1994], [lobner-2000], and [gajewski-2005] as assessed in §6.3, presupposes that every
 cell is homogeneous and makes the universal-force assertion. -/
 def universalPresupposition : Trivalent :=
   (Trivalent.ofProp (∀ v ∈ d, v ≠ .undefined)).transplication (.ofProp (allReading q d))
@@ -666,7 +666,7 @@ def Share.value : Share → Trivalent
   | .half => .undefined
   | .none => (.false)
 
-/-- The display of a situation of Table 12, Bill's, Mary's and Sue's cells. -/
+/-- The display of a situation of Table 12, Bill's, Mary's, and Sue's cells. -/
 def Situation.display (s : Situation) : Display := [s.bill, s.mary, s.sue].map Share.value
 
 /-- Each reading of Table 12 holds in exactly the situations its condition requires, and the

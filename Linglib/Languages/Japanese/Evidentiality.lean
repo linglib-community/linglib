@@ -7,7 +7,7 @@ public import Linglib.Semantics.Evidentiality.Basic
 
 Japanese has grammaticalized markers of information source that are frequent but optional,
 since there is no neutral evidential: the reportatives *sō* and *rashi-* and the inferentials
-*-sō*, *rashi-*, *ppo-*, *yō* and *mitai*, *rashi-* serving both ways. The inferentials rest on
+*-sō*, *rashi-*, *ppo-*, *yō*, and *mitai*, *rashi-* serving both ways. The inferentials rest on
 evidence, typically visual appearance, for a state of affairs the speaker has no direct access
 to. The quotative particles *to* and *tte* embed whole utterances and are kept apart from the
 evidentials, and whether *yō* and *mitai* also have direct evidential uses is open, so the

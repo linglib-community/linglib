@@ -17,7 +17,7 @@ is best taken as a plain pluperfect.
 
 ## TODO
 
-The particle *turme* 'apparently' and the quotative particles *metki*, *tko* and *o*, two of
+The particle *turme* 'apparently' and the quotative particles *metki*, *tko*, and *o*, two of
 them from forms of 'say', are not recorded.
 
 ## References
@@ -30,7 +30,7 @@ them from forms of 'say', are not recorded.
 
 namespace Georgian
 
-/-- The evidential extension of a screeve: that of the perfect covers inference, assumption and
+/-- The evidential extension of a screeve: that of the perfect covers inference, assumption, and
 report, and the other screeves have none. -/
 def Screeve.evidential : Screeve → Finset Evidential.Parameter
   | .perfect => {.inference, .assumption, .hearsay, .quotative}

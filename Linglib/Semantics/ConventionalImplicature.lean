@@ -23,7 +23,7 @@ and the connectives combine at-issue content applicatively, so CIs project from 
 ## Implementation notes
 
 * Propositions under meet are the multiplicative monoid of mathlib's `AsBoolRing (W → Prop)`, and
-  `TwoDim W` is `Writer` over it; `TwoDim.mk`, `TwoDim.atIssue` and `TwoDim.notAtIssue` hide the
+  `TwoDim W` is `Writer` over it; `TwoDim.mk`, `TwoDim.atIssue`, and `TwoDim.notAtIssue` hide the
   synonym.
 * Potts interprets a parsetree as its root's at-issue term with the set of CI propositions on its
   nodes. The not-at-issue dimension here is one proposition, the meet of that set, so a repeated CI
@@ -31,7 +31,7 @@ and the connectives combine at-issue content applicatively, so CIs project from 
   reports for repeated expressives, which needs graded expressive content.
 * The dimension also carries not-at-issue content that is not a CI in Potts's sense, such as
   presuppositions (`Semantics/Presupposition/TwoDimensional.lean`), the appositive impositions of
-  AnderBois, Brasoveanu and Henderson, and evidential content. How an utterance updates the context
+  AnderBois, Brasoveanu, and Henderson, and evidential content. How an utterance updates the context
   with each kind is not modelled here.
 
 ## References

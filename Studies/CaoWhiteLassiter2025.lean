@@ -8,9 +8,9 @@ public import Linglib.Data.Examples.CaoWhiteLassiter2025
 public import Studies.NadathurLauer2020
 
 /-!
-# Cao, White and Lassiter (2025): Cause, make, and force as graded causatives
+# Cao, White, and Lassiter (2025): Cause, make, and force as graded causatives
 
-Cao, White and Lassiter grade English *cause*, *make* and *force* by three measures on a causal
+Cao, White, and Lassiter grade English *cause*, *make*, and *force* by three measures on a causal
 model of tic-tac-toe whose players follow a soft-optimal policy. These are Pearl's *probability of
 sufficiency*, the number of alternatives open to the causee, and a degree of *intention*, an
 exponential tilting of the law of the action on the goal that is 1 for an action without

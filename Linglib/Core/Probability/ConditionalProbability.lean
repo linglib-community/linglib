@@ -19,9 +19,9 @@ conditioned measure.
 
 ## Implementation notes
 
-The real-valued, scaling and nested-event lemmas are `[UPSTREAM]` candidates for
+The real-valued, scaling, and nested-event lemmas are `[UPSTREAM]` candidates for
 `Mathlib/Probability/ConditionalProbability.lean` and compile under its imports. The pushforward,
-product and density lemmas need `AEMeasurable.restrict`, `Measure.prod` and
+product, and density lemmas need `AEMeasurable.restrict`, `Measure.prod`, and
 `Measure.withDensity`, which that file does not import.
 -/
 
@@ -81,7 +81,7 @@ end ProbabilityTheory
 /-! ### Sequential conditioning
 
 Conditioning is scale-invariant, so two Bayesian updates compose: reweighting by `f`,
-normalizing, reweighting by `g` and normalizing again is one reweighting by `f * g`. -/
+normalizing, reweighting by `g`, and normalizing again is one reweighting by `f * g`. -/
 
 namespace ProbabilityTheory
 

@@ -198,7 +198,7 @@ theorem closureOperatorEquiv_entails :
   ClosureOperator.ext _ _ fun _ ↦ rfl
 
 /-- A compact relation is a consequence relation exactly when it is closed under overlap,
-dilution and cut for formulas ([shoesmith-smiley-1978], Theorem 1.5). -/
+dilution, and cut for formulas ([shoesmith-smiley-1978], Theorem 1.5). -/
 theorem exists_eq_entails_iff_of_compact
     (hc : ∀ Γ φ, r Γ φ → ∃ Γ' ⊆ Γ, Γ'.Finite ∧ r Γ' φ) :
     (∃ (Model : Type u) (p : Model → Formula → Prop), r = Entails p) ↔

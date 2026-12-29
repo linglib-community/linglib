@@ -8,9 +8,9 @@ import Linglib.Phonology.Segmental.PHOIBLE
 # The nasalization hierarchy
 
 `Phonology.NasalCompatibility` is the hierarchy of segment classes by their compatibility with
-nasalization: obstruent stops, fricatives, liquids, glides, glottals, vowels and sonorant stops, a
+nasalization: obstruent stops, fricatives, liquids, glides, glottals, vowels, and sonorant stops, a
 linear order. `NasalCompatibility.ofSegment` reads the class of a segment off its place features
-and [consonantal], [sonorant], [continuant], [approximant] and [syllabic].
+and [consonantal], [sonorant], [continuant], [approximant], and [syllabic].
 
 Nasal harmonies differ in the classes that nasality spreads through, and in general a class that
 undergoes implies every more compatible class. The targets of a harmony are then given by a cut
@@ -45,7 +45,7 @@ already. The cut at the glides takes the segments that are [−consonantal] and 
   glottals block where glides undergo, the glottals patterning there with the obstruents;
   languages that differ in the relative order of voiced stops and voiceless fricatives; and
   vowels that block by their height. None of these is represented.
-* A glottal is a segment with none of the places [labial], [coronal] and [dorsal]. The chart
+* A glottal is a segment with none of the places [labial], [coronal], and [dorsal]. The chart
   has the glottal stop [+consonantal] and [h] [−consonantal], so [consonantal] does not pick
   the class out.
 * A sonorant stop is read off [−approximant], as the nasals of `Phonology.Sonority.ofSegment`
@@ -89,7 +89,7 @@ def rank : NasalCompatibility → ℕ
 instance : LinearOrder NasalCompatibility :=
   LinearOrder.lift' rank fun a b h ↦ by cases a <;> cases b <;> simp_all [rank]
 
-/-- The class of a segment: a glottal if it has none of the places [labial], [coronal] and
+/-- The class of a segment: a glottal if it has none of the places [labial], [coronal], and
 [dorsal]; among the other segments that are [−consonantal], a vowel if [+syllabic] and otherwise
 a glide; among the rest, a fricative or an obstruent stop if [−sonorant], according to
 [continuant], else a sonorant stop if [−approximant], and otherwise a liquid. -/

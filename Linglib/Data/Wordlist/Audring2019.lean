@@ -223,7 +223,7 @@ def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.like_a_boy, Lexemes.like_a_f
 def all : List (Form Cell) := [boyish, foolish, childish, trumpish, careful, careless, clueless,
   childless, helpful, helpless]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

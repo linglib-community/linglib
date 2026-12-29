@@ -11,11 +11,11 @@ public import Linglib.Syntax.Number.Reference
 Tagalog has eight personal pronouns, one for each of Cysouw's referential categories and no
 two sharing a form: the speaker *ako*, the addressee *ikaw* (enclitic *ka*), a third party
 *siya*, the speaker and addressee *kata*, the speaker and addressee with others *tayo*, the
-speaker with others *kami*, the addressees *kayo* and the others *sila*. Each comes in three
+speaker with others *kami*, the addressees *kayo*, and the others *sila*. Each comes in three
 case series: the *ang* forms for the subject, the *ng* forms for possessors and for non-subject
 agents and objects, and the *sa* forms for obliques, which Himmelmann labels specifier,
-possessive and locative and Kroeger nominative, genitive and dative. Schachter and Otanes
-chart four persons, the first, the dual of the speaker and the addressee, the second and the
+possessive, and locative and Kroeger nominative, genitive, and dative. Schachter and Otanes
+chart four persons, the first, the dual of the speaker and the addressee, the second, and the
 third, each with a non-plural and a plural that adds others to it: *kata* is the non-plural of
 the dual and *tayo* its plural, the minimal-augmented type of Cysouw's first-person hierarchy.
 They note that *kata* is obsolescent in educated Manila Tagalog, where *tayo* covers both, and
@@ -28,12 +28,12 @@ that the *kita* Himmelmann lists beside *kata* is a portmanteau of the first-per
   a form for each category
 * `Tagalog.Pronouns.table`, `Tagalog.Pronouns.entry`, `Tagalog.Pronouns.personal` — the forms
   of each category in each series, and the pronoun of a form with the person, clusivity, number
-  and case of the cell it fills
+ , and case of the cell it fills
 
 ## Main results
 
 * `Tagalog.Pronouns.referential_entry` — a form denotes the category of its cell, which its
-  person, clusivity and number realize
+  person, clusivity, and number realize
 * `Tagalog.Pronouns.paradigm_nom` — the inventory's subject paradigm is the *ang* series
 * `Tagalog.Pronouns.ang_injective` — no two categories share an *ang* form
 
@@ -97,7 +97,7 @@ def table : Category × Case → Finset String
   | (c, .ng) => {ng c}
   | (c, .sa) => {sa c}
 
-/-- The pronoun `f`, with the person, clusivity and number of the category whose cell it fills
+/-- The pronoun `f`, with the person, clusivity, and number of the category whose cell it fills
 and the comparative value of its series. -/
 def entry (f : String) : PersonalPronoun :=
   { toPronoun := .ofTable (fun x ↦ .of (person := x.1.person) (clusivity := x.1.clusivity)
@@ -106,7 +106,7 @@ def entry (f : String) : PersonalPronoun :=
 /-- The pronoun inventory consists of the entry of every form of the table. -/
 def personal : Finset PersonalPronoun := (Finset.univ.biUnion table).image entry
 
-/-- A form denotes exactly the category of its cell, and its person, clusivity and number realize
+/-- A form denotes exactly the category of its cell, and its person, clusivity, and number realize
 that category. -/
 theorem referential_entry :
     ∀ x, ∀ f ∈ table x, (entry f).referential = {x.1} ∧ (entry f).IsOrdinary := by

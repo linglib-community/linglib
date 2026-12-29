@@ -27,7 +27,7 @@ qualitative, and over a qualitative order what is probable is closed under conju
   concentrate likelihood in the common part of two unions.
 * `ComparativeProbability.PositiveFormTransfer`, `ComparativeProbability.ComplementTransfer`,
   `ComparativeProbability.StrictDisjunctionIntro`, `ComparativeProbability.EquiprobabilityCollapse`,
-  `ComparativeProbability.HamblinCollapse`: the patterns V11–V13, I2 and I3.
+  `ComparativeProbability.HamblinCollapse`: the patterns V11–V13, I2, and I3.
 
 ## Main results
 
@@ -117,7 +117,7 @@ premise is Figure 1's one-directional one, where Yalcin writes *as likely as*. -
 def EquiprobabilityCollapse : Prop := ∀ a b : α, r a aᶜ → r a b
 /-- I3, Hamblin's collapse, holds when `△a` gives `a ≽ b`. -/
 def HamblinCollapse : Prop := ∀ a b : α, Probably r a → r a b
-/-- A relation is qualitative when, for pairwise disjoint `a`, `b` and `c`, `(a ⊔ b) ≻ c` and
+/-- A relation is qualitative when, for pairwise disjoint `a`, `b`, and `c`, `(a ⊔ b) ≻ c`, and
 `(a ⊔ c) ≻ b` give `a ≻ (b ⊔ c)`: Halpern's condition Pl4 on a plausibility measure. -/
 def Qualitative : Prop := ∀ a b c : α, Disjoint a b → Disjoint a c → Disjoint b c →
   AsymmRel r (a ⊔ b) c → AsymmRel r (a ⊔ c) b → AsymmRel r a (b ⊔ c)
@@ -162,7 +162,7 @@ theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollap
     ComplementTransfer r :=
   fun a b hba ha ↦ _root_.trans hba (h a bᶜ ha)
 
-/-- The union property gives I2, as Yalcin derives it, since I1 for `a`, `a` and `aᶜ` gives
+/-- The union property gives I2, as Yalcin derives it, since I1 for `a`, `a`, and `aᶜ` gives
 `a ≽ ⊤` and V5 does the rest. -/
 theorem equiprobabilityCollapse_of_rightUnion [IsLikelihoodMono r] (hJ : RightUnion r) :
     EquiprobabilityCollapse r := fun a _ ha ↦
@@ -185,7 +185,7 @@ theorem Qualitative.asymmRel_sup [IsLikelihoodMono r] {a b c d : α} (h : Qualit
   rwa [sdiff_sup_self] at this
 
 /-- In a qualitative relation what is probable is closed under conjunction: Halpern's Pl4 for
-`a ⊓ b`, `bᶜ` and `aᶜ ⊓ b`. -/
+`a ⊓ b`, `bᶜ`, and `aᶜ ⊓ b`. -/
 theorem Qualitative.probably_inf [IsLikelihoodMono r] {a b : α} (h : Qualitative r)
     (ha : Probably r a) (hb : Probably r b) : Probably r (a ⊓ b) := by
   have e₁ : a ⊓ b ⊔ aᶜ ⊓ b = b := by rw [← inf_sup_right, sup_compl_eq_top, top_inf_eq]

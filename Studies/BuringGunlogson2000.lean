@@ -7,7 +7,7 @@ public import Mathlib.Data.Fintype.Option
 /-!
 # Büring and Gunlogson (2000): Aren't positive and negative polar questions the same?
 
-Standard question semantics gives *Is she left-handed?*, *Isn't she left-handed?* and *Is she
+Standard question semantics gives *Is she left-handed?*, *Isn't she left-handed?*, and *Is she
 right-handed?* one and the same denotation, yet the three types are felicitous in different
 contexts. A positive question is barred by compelling contextual evidence against its proposition,
 an inner-negation question requires such evidence, and an outer-negation question is barred by

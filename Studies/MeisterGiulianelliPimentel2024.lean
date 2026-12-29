@@ -11,12 +11,12 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Studies.Levy2008
 
 /-!
-# Meister, Giulianelli and Pimentel (2024): Towards a Similarity-Adjusted Surprisal Theory
+# Meister, Giulianelli, and Pimentel (2024): Towards a Similarity-Adjusted Surprisal Theory
 
 Similarity-adjusted surprisal is the negative logarithm of the expected similarity of a language
-model's alternatives to the observed word, and similarity-adjusted entropy, Ricotta and Szeidl's
+model's alternatives to the observed word, and similarity-adjusted entropy, Ricotta, and Szeidl's
 diversity index, is its expectation. Both are generalized surprisal in the sense of Giulianelli,
-Opedal and Cotterell, with the negative logarithm and a similarity score. The identity
+Opedal, and Cotterell, with the negative logarithm and a similarity score. The identity
 similarity regards different words as completely distinct and recovers surprisal and Shannon
 entropy.
 

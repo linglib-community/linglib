@@ -22,7 +22,7 @@ A trigger is *hard* or *soft* according to whether a context can suspend its pre
 factive predicate is a *true factive* or a *semi-factive*.
 
 The trigger *again* takes a predicate `P` of eventualities. It asserts `P` of an eventuality and
-presupposes that `P` holds of an earlier one. The eventualities may be events, states or times, so
+presupposes that `P` holds of an earlier one. The eventualities may be events, states, or times, so
 the relation of an eventuality to the earlier ones is a parameter `R`. Over times, with `R` the
 relation to earlier times, the presupposition is the past of tense logic. *Again* is *repetitive*
 when it modifies a change-of-state predicate and *restitutive* when it modifies the result state
@@ -73,10 +73,10 @@ namespace Presupposition
 
 /-- A presupposition trigger is hard or soft ([abusch-2002], [abusch-2010]). -/
 inductive Hardness where
-  /-- A hard trigger, such as *too*, *again* or a cleft, keeps its presupposition in a context that
+  /-- A hard trigger, such as *too*, *again*, or a cleft, keeps its presupposition in a context that
   leaves it open. -/
   | hard
-  /-- The presupposition of a soft trigger, such as *stop*, *know* or *win*, can be suspended in
+  /-- The presupposition of a soft trigger, such as *stop*, *know*, or *win*, can be suspended in
   context. -/
   | soft
   deriving DecidableEq, Repr

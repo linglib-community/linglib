@@ -49,7 +49,7 @@ restrictor.
 * `Trivalent.compl_forallWeak`, `Trivalent.compl_forallStrong`, `Trivalent.compl_forallHaug`: in
   each family the two quantifiers are dual under negation.
 * `Trivalent.forallWeak_kLE_forallStrong`, `Trivalent.forallStrong_kLE_forallHaug`: over a nonempty
-  domain, the Weak Kleene, Strong Kleene and Haug universals are increasingly informative.
+  domain, the Weak Kleene, Strong Kleene, and Haug universals are increasingly informative.
 * `Trivalent.existsHaug_meetWeak_presuppose`: under Haug's existential a presupposition projects
   as an existentially quantified presupposition.
 

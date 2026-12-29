@@ -10,7 +10,7 @@ public import Linglib.Languages.Bantu.Params
 
 A noun class of Swahili is one of the Bantu classes in the traditional numbering. A noun of a class
 carries its prefix, *ki-kapu* 'basket' in class 7 and *vi-kapu* 'baskets' in class 8, and controls
-its agreement, the prefix *ki-* or *vi-* on the adjective, the numeral and the verb. A *controller
+its agreement, the prefix *ki-* or *vi-* on the adjective, the numeral, and the verb. A *controller
 gender* is the pair of classes a noun takes its agreements from, and Corbett's outline of the gender
 forms, after Welmers, gives the noun prefixes and the verbal agreements of each. A verb agrees with
 its subject by a prefix, the class prefix for a nominal subject and a person prefix for a speech-act
@@ -126,7 +126,7 @@ theorem Gender.injective_subjPrefix :
 
 /-! ### Subject prefixes of the persons -/
 
-/-- The subject prefixes of the person cells are *ni-*, *u-*, *tu-* and *m-* for the speech-act
+/-- The subject prefixes of the person cells are *ni-*, *u-*, *tu-*, and *m-* for the speech-act
 participants and the prefixes of classes 1 and 2 for the third person. -/
 def subjectPrefix : Paradigm Morph :=
   [(.personNumber .first .singular, .pref "ni"), (.personNumber .second .singular, .pref "u"),
@@ -146,8 +146,8 @@ def negSubjPrefix : NounClass → Option (List Morph)
   | .cl1 => some [ha]
   | c => (subjPrefix c).map ([ha, ·])
 
-/-- The negative subject prefixes of the person cells are *si-*, *hu-* and *ha-* in the
-singular and *ha-* before *tu-*, *m-* and *wa-* in the plural. -/
+/-- The negative subject prefixes of the person cells are *si-*, *hu-*, and *ha-* in the
+singular and *ha-* before *tu-*, *m-*, and *wa-* in the plural. -/
 def negativeSubjectPrefix : Paradigm (List Morph) :=
   [(.personNumber .first .singular, [.pref "si"]), (.personNumber .second .singular, [.pref "hu"]),
     (.personNumber .third .singular, (negSubjPrefix .cl1).get rfl),

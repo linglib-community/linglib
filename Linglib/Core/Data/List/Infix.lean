@@ -9,7 +9,7 @@ public import Mathlib.Data.List.Infix
 public import Mathlib.Data.Set.Card
 
 /-!
-# Infixes of a three-part concatenation, common prefixes and cylinders
+# Infixes of a three-part concatenation, common prefixes, and cylinders
 
 An infix of `u ++ m ++ v` at most one longer than `m` lies in `u ++ m` or in `m ++ v`. This is the
 fact about short windows behind pumping arguments, where `m` is a block of the pumped word that
@@ -35,7 +35,7 @@ in the prefix order.
 
 ## Implementation notes
 
-Each declaration fills a gap. Neither core, Batteries nor mathlib defines a longest common prefix
+Each declaration fills a gap. Neither core, Batteries, nor mathlib defines a longest common prefix
 of lists, and mathlib's `RootedTree` takes its meet as a `SemilatticeInf` instance rather than
 deriving it, so `List.commonPrefix` is an [UPSTREAM] candidate for Batteries beside
 `List.inits`. The short-window lemma refines core's `List.infix_append_iff`, which leaves the

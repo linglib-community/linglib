@@ -22,8 +22,8 @@ public import Mathlib.Order.PFilter
 /-!
 # Pseudovarieties of finite monoids and semigroups
 
-A *pseudovariety* is a class of finite monoids, or of finite semigroups, closed under submonoids or
-subsemigroups, quotients and finite direct products, the empty product being the trivial one.
+A *pseudovariety* is a class of finite monoids, or of finite semigroups, closed under submonoids, or
+subsemigroups, quotients, and finite direct products, the empty product being the trivial one.
 Pseudovarieties are the algebraic side of Eilenberg's variety theorem, which matches the monoid
 ones with the varieties of regular languages and the semigroup ones with the varieties of
 languages of nonempty words. Under inclusion the pseudovarieties form a complete lattice whose
@@ -34,12 +34,12 @@ infimum is intersection.
 * `Monoid.Pseudovariety`, `Semigroup.Pseudovariety`: pseudovarieties of finite monoids and of
   finite semigroups.
 * `Monoid.Pseudovariety.ofPred`, `Semigroup.Pseudovariety.ofPred`: the finite structures satisfying
-  a property closed under substructures, quotients and binary products.
+  a property closed under substructures, quotients, and binary products.
 * `Monoid.Pseudovariety.generated`: the least pseudovariety containing the finite members of a
   class of monoids.
 * `Monoid.aperiodicVariety`: the finite aperiodic monoids.
 * `Semigroup.definiteVariety`, `Semigroup.reverseDefiniteVariety`,
-  `Semigroup.locallyTrivialVariety`: the pseudovarieties **D**, **K** and **LI**.
+  `Semigroup.locallyTrivialVariety`: the pseudovarieties **D**, **K**, and **LI**.
 
 ## Main results
 
@@ -55,7 +55,7 @@ infimum is intersection.
 (`finite_of_mem`), so the order on pseudovarieties is inclusion of classes of finite structures and
 is antisymmetric. The structures live in a fixed universe `u`, like mathlib's `MorphismProperty`;
 concrete pseudovarieties are universe-polymorphic definitions. The semigroup pseudovarieties
-**D**, **K** and **LI** have no monoid counterpart, since a monoid satisfying one of their
+**D**, **K**, and **LI** have no monoid counterpart, since a monoid satisfying one of their
 equations is trivial. The pseudovariety **N** of nilpotent semigroups is
 `definiteVariety ⊓ reverseDefiniteVariety`.
 
@@ -72,7 +72,7 @@ universe u
 namespace Monoid
 
 /-- A *pseudovariety of finite monoids* is a class of finite monoids closed under submonoids,
-quotients and finite products, with closure phrased through injective and surjective
+quotients, and finite products, with closure phrased through injective and surjective
 homomorphisms. -/
 structure Pseudovariety where
   /-- The monoids belonging to the pseudovariety. -/
@@ -111,7 +111,7 @@ theorem le_def {V W : Pseudovariety.{u}} :
     V ≤ W ↔ ∀ (M : Type u) [Monoid M], V.mem M → W.mem M := Iff.rfl
 
 /-- The pseudovariety of the finite monoids satisfying `P`, for a property `P` that passes to
-submonoids, to quotients of finite monoids and to binary products, and holds of the trivial
+submonoids, to quotients of finite monoids, and to binary products, and holds of the trivial
 monoid. -/
 def ofPred (P : ∀ (M : Type u) [Monoid M], Prop)
     (sub : ∀ {M N : Type u} [Monoid M] [Monoid N] {f : M →* N}, Function.Injective f → P N → P M)
@@ -263,7 +263,7 @@ end Monoid
 namespace Semigroup
 
 /-- A *pseudovariety of finite semigroups* is a class of finite semigroups closed under
-subsemigroups, quotients and finite products, with closure phrased through injective and surjective
+subsemigroups, quotients, and finite products, with closure phrased through injective and surjective
 `MulHom`s. -/
 structure Pseudovariety where
   /-- The semigroups belonging to the pseudovariety. -/
@@ -302,7 +302,7 @@ theorem le_def {V W : Pseudovariety.{u}} :
     V ≤ W ↔ ∀ (S : Type u) [Semigroup S], V.mem S → W.mem S := Iff.rfl
 
 /-- The pseudovariety of the finite semigroups satisfying `P`, for a property `P` that passes to
-subsemigroups, to quotients of finite semigroups and to binary products, and holds of the trivial
+subsemigroups, to quotients of finite semigroups, and to binary products, and holds of the trivial
 semigroup. -/
 def ofPred (P : ∀ (S : Type u) [Semigroup S], Prop)
     (sub : ∀ {S T : Type u} [Semigroup S] [Semigroup T] {f : S →ₙ* T},

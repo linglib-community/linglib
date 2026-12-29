@@ -36,10 +36,10 @@ two phrases only in the argument domain, the deleted sites up to Voice.
 * `Spine.Deletes`: the initial segment of sites [E] on a head deletes.
 * `Minimalist.Ellipsis`: an [E] feature on a head of a spine, ordered by height, with its
   `Minimalist.Ellipsis.domain`, the identity condition `Minimalist.Ellipsis.Identical`, the
-  `Minimalist.Ellipsis.argumentDomain` and the nondistinctness condition
+  `Minimalist.Ellipsis.argumentDomain`, and the nondistinctness condition
   `Minimalist.Ellipsis.Nondistinct`.
 * `Minimalist.AgainReading`: the two readings of *again* and their adjunction sites.
-* `Minimalist.NullSite`: a null site of a spine, an [E] deletion domain or a null pro-form, with
+* `Minimalist.NullSite`: a null site of a spine, an [E] deletion domain, or a null pro-form, with
   `Minimalist.NullSite.depth`, its depth as an anaphor.
 
 ## Main results
@@ -292,10 +292,10 @@ end Ellipsis
 
 namespace Ellipsis
 
-/-- The clausal spine that ellipsis distinguishes, V, v, Voice, T and C. -/
+/-- The clausal spine that ellipsis distinguishes, V, v, Voice, T, and C. -/
 def clausalSpine : Spine Cat := ⟨[.V, .v, .Voice, .T, .C]⟩
 
-/-- The nominal spine, N, the categorizer n, Num and D. -/
+/-- The nominal spine, N, the categorizer n, Num, and D. -/
 def nominalSpine : Spine Cat := ⟨[.N, .n, .Num, .D]⟩
 
 /-- Sluicing puts [E] on C and deletes TP. -/
@@ -308,7 +308,7 @@ def vpEllipsis : Ellipsis clausalSpine := ⟨.Voice, by decide⟩
 def vStrandingVPE : Ellipsis clausalSpine := ⟨.v, by decide⟩
 
 /-- nP-ellipsis puts [E] on Num and deletes nP, the configuration [liptak-saab-2014] find in
-Spanish: the noun, the categorizer and prenominal modifiers are all deleted. -/
+Spanish: the noun, the categorizer, and prenominal modifiers are all deleted. -/
 def nPEllipsis : Ellipsis nominalSpine := ⟨.Num, by decide⟩
 
 end Ellipsis

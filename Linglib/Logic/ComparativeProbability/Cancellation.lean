@@ -14,7 +14,7 @@ Two families of events `x₀, …, xₙ` and `y₀, …, yₙ` are *balanced* if
 `∑ i, (x i).indicator 1 = ∑ i, (y i).indicator 1`. Scott's *cancellation* condition says that if the
 families are balanced and `xᵢ ≿ yᵢ` for every `i > 0`, then `y₀ ≿ x₀`.
 
-A relation satisfying cancellation is reflexive, transitive and qualitatively additive, so a
+A relation satisfying cancellation is reflexive, transitive, and qualitatively additive, so a
 nontrivial total one that puts every set above `∅` satisfies de Finetti's axioms.
 
 *Generalized cancellation* lets the concluding pair be repeated. If the families `x` and `y`, with

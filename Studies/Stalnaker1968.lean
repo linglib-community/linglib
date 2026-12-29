@@ -315,7 +315,7 @@ theorem not_valid_contraposition :
 
 /-! ### Valid inferences
 
-Footnote 10 notes that `C` follows from `A > B`, `B > C` and `A`, and that the biconditional is
+Footnote 10 notes that `C` follows from `A > B`, `B > C`, and `A`, and that the biconditional is
 transitive; footnote 11 that modus tollens is valid. -/
 
 theorem valid_corner_trans_of_mem (A B C : Formula α) :

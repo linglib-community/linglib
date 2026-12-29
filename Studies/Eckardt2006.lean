@@ -81,7 +81,7 @@ there is an event of the description, so a clause with *pas* is true where the c
 
 * The manner adverbs that the new entry excludes, *carefully going to travel*, are not treated.
 * The contexts of the positive uses (`positiveUses`) are not yet mapped to the licensing contexts of
-  `Semantics/Polarity`, and the entries of *goutte*, *personne* and temporal *mie* are not given.
+  `Semantics/Polarity`, and the entries of *goutte*, *personne*, and temporal *mie* are not given.
 * The scalar implicature that confines *pas* to non-veridical contexts is stated only through its
   premise, `IsSubminimal.nonempty_iff`.
 * The reanalyses of *selbst* and *lauter* are not treated.

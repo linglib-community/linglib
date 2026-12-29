@@ -8,7 +8,7 @@ public import Linglib.Data.Examples.AbneyKeshet2025
 /-!
 # Abney and Keshet (2025): Plural Intensional Presuppositional predicate calculus (PIP)
 
-The paper gives PIP a compositional fragment: indefinites, tense and determiner traces are
+The paper gives PIP a compositional fragment: indefinites, tense, and determiner traces are
 restricted variables, quantifier raising inserts summations labeled with a quantifier's restriction
 and reference set, and modals and negation store their prejacent in a label. The trees are evaluated
 on scenario models at a world of evaluation. There a pronoun anaphoric to a negated indefinite is
@@ -43,7 +43,7 @@ quantificational subordination.
 ## TODO
 
 * Of the paper's applications, only the paycheck and negated-indefinite pronouns, the bathroom
-  disjunction, the valuables sentence and the European monarchies discourse are encoded.
+  disjunction, the valuables sentence, and the European monarchies discourse are encoded.
 
 ## References
 
@@ -122,7 +122,7 @@ def pred₁ (c : Lex 1) (x : Tm) : Fm := .atom (.lex c) (.var .w) ![x]
 def pred₂ (c : Lex 2) (x y : Tm) : Fm := .atom (.lex c) (.var .w) ![x, y]
 
 /-- A restricted variable: `[x] = x ∧ P(x)`, the common denotation of the indefinite
-article, tense and the trace of a determiner (50). -/
+article, tense, and the trace of a determiner (50). -/
 def restricted (i : Var) (P : Tm → Fm) : Fm := .conj (.eq (.bvar i) (.var i)) (P (.var i))
 
 /-! ### The metalanguage and the semantic operations -/

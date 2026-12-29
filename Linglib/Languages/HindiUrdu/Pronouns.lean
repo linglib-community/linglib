@@ -16,7 +16,7 @@ a form of their own, *unhõ-ne*. With *ko* there is one word beside the regular 
 
 The third person pronouns are the demonstratives, proximate *yah* and remote *vah*.
 
-Address distinguishes the intimate *tuu*, the familiar *tum* and the polite *aap*. *Tum* and *aap*
+Address distinguishes the intimate *tuu*, the familiar *tum*, and the polite *aap*. *Tum* and *aap*
 are plural in agreement for one addressee as for several, *tum* with the second person and *aap*
 with the third. *Ye* and *ve* serve for one respected person in the same way.
 
@@ -38,7 +38,7 @@ with the third. *Ye* and *ve* serve for one respected person in the same way.
 
 ## Implementation notes
 
-* The forms with *ne* and *ko* are Spencer's (8) and (20) and Greaves's §§165, 173 and 183, and the
+* The forms with *ne* and *ko* are Spencer's (8) and (20) and Greaves's §§165, 173, and 183, and the
   possessives are Greaves's §169. The polite *aap* has no irregular forms (Greaves §177). The facts
   of address and agreement are from Snell §§1.1 and 2.4 and Greaves §§174 and 177.
 * A word that stands for a pronoun and a postposition together is Spencer's portmanteau of the two
@@ -93,14 +93,14 @@ def participant (direct oblique object possessive : String) : Nominal where
     (ko, {.free oblique :: ko.morphs, [.free object]}),
     (kaa, {[.free (possessive ++ "aa")]})]
 
-/-- The singular of a demonstrative, relative or interrogative pronoun by its direct form and the
+/-- The singular of a demonstrative, relative, or interrogative pronoun by its direct form and the
 initial of the others. -/
 def singularOf (direct initial : String) : Nominal where
   direct := direct
   oblique := initial ++ "s"
   listed := [(ko, {.free (initial ++ "s") :: ko.morphs, [.free (initial ++ "se")]})]
 
-/-- The plural of a demonstrative, relative or interrogative pronoun by its direct form and the
+/-- The plural of a demonstrative, relative, or interrogative pronoun by its direct form and the
 initial of the others. *Ne* follows a form in *-hõ*. -/
 def pluralOf (direct initial : String) : Nominal where
   direct := direct
@@ -159,7 +159,7 @@ def nominals : List Nominal :=
   open Inflection in [maii, tuu, ham, tum, aap, yah, ye, vah, ve, jo, joPl, kaun, kaunPl]
 
 /-- Some pronoun is irregular with a simple postposition if and only if the postposition marks an
-argument or the possessor. These are *ne*, *ko* and *kaa*, and not *se*, *mẽ*, *par* or *tak*. -/
+argument or the possessor. These are *ne*, *ko*, and *kaa*, and not *se*, *mẽ*, *par*, or *tak*. -/
 theorem exists_marking_ne_iff : ∀ p ∈ inventory,
     (∃ n ∈ nominals, Nominal.marking.realize n p ≠ {n.phrase p}) ↔
       (∃ r, .argument r ∈ p.functions) ∨ .possessor ∈ p.functions := by

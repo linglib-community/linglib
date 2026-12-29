@@ -16,7 +16,7 @@ public import Linglib.Core.Data.Part.Iota
 
 French *tous* is odd in a domain known to hold two individuals, as English *all* is beside *both*,
 though French has no word for *both*, and it is not odd in a domain of three. Jeretič, Bassi,
-Gonzalez, Yatsushiro, Meyer and Sauerland take the dual of Harbour's number features to be present
+Gonzalez, Yatsushiro, Meyer, and Sauerland take the dual of Harbour's number features to be present
 in every language and null in French, so that the string *tous les NP* has a plural and a dual
 parse.
 
@@ -56,7 +56,7 @@ dual expression for it with at most as many nodes.
 * The grading by the number of atoms is `Mereology.gradeMinOrder`, a local instance here: on
   `Finset` it would stand beside mathlib's grading by cardinality.
 * Node counts of the cross-linguistic cells follow the paper: *always* is *all* and *ways*,
-  *toujours* is *tous* and *jours*, *immer* is suppletive for the same two heads, and the partitive
+  *toujours* is *tous*, and *jours*, *immer* is suppletive for the same two heads, and the partitive
   *which of the two* has four.
 
 ## TODO
@@ -254,7 +254,7 @@ def Word.IsNull : Word → Prop
 instance : DecidablePred Word.IsNull := fun w ↦ by
   cases w <;> unfold Word.IsNull <;> infer_instance
 
-/-- The subjects of the fragment are *tous les NP*, *les NP* and *les n NP*. -/
+/-- The subjects of the fragment are *tous les NP*, *les NP*, and *les n NP*. -/
 inductive Subject where
   | tous
   | les
@@ -616,7 +616,7 @@ def Cell.AntiDual (c : Cell) : Prop := ∃ d ∈ c.duals, d.size ≤ c.plain
 instance : DecidablePred Cell.AntiDual := fun c ↦ by unfold Cell.AntiDual; infer_instance
 
 open Examples in
-/-- English: *both* and *neither*, the partitives *which*, *each* and *one of the two*, and
+/-- English: *both* and *neither*, the partitives *which*, *each*, and *one of the two*, and
 *both times* beside *always*. -/
 def english : Slot → Option Cell
   | .universal => some ⟨1, DualForm.ofDeterminer English.Determiners.both⟩
@@ -626,7 +626,7 @@ def english : Slot → Option Cell
   | .definite => none
 
 open Examples in
-/-- French: *les deux NP* beside *tous les NP*, *aucun des deux* and *ni l'un ni l'autre* beside
+/-- French: *les deux NP* beside *tous les NP*, *aucun des deux*, and *ni l'un ni l'autre* beside
 *aucun*, and *les deux fois* beside *toujours*. -/
 def french : Slot → Option Cell
   | .universal => some ⟨3, [.phrase 3]⟩

@@ -63,7 +63,7 @@ namespace Bilattice
 
 section Negation
 
-/-- A **negation** on a bilattice is an operation that undoes itself, reverses the truth order and
+/-- A **negation** on a bilattice is an operation that undoes itself, reverses the truth order, and
 preserves the knowledge order ([avron-1996] Def 2.3). -/
 class Negation (B : Type*) [Compl B] [LE (Know B)] : Prop where
   /-- Negation preserves the knowledge order ([avron-1996] Def 2.3(iii)). -/
@@ -267,7 +267,7 @@ variable [PartialOrder B] [BoundedOrder B] [LE (Know B)] [InvolutiveCompl (Know 
 end TruthBounds
 
 /-!
-#### The consistent, anticonsistent and exact values
+#### The consistent, anticonsistent, and exact values
 
 Among pairs of sets of worlds, the consistent pairs are those whose two sets do not overlap, and the
 exact ones are those that also leave no world out.

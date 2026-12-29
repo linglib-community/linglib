@@ -120,7 +120,7 @@ theorem antecedent_ne_undefined : antecedent G s ≠ .undefined := by
 /-! ### Filtering by the connectives
 
 The pronoun's presupposition is filtered after its antecedent (*there is a phone-book and it is in
-the cabinet*), in a bathroom disjunction and by a *but* in either order. It projects when the
+the cabinet*), in a bathroom disjunction, and by a *but* in either order. It projects when the
 pronoun comes first, where the antecedent is then redundant, and when the antecedent is a first
 disjunct, which is then settled; after a negated antecedent the conjunction is defined only where
 it is false. -/
@@ -555,7 +555,7 @@ end Subordination
 /-! ### The examples
 
 An example is acceptable where its sentence is defined at every point, whatever the witness set,
-the choice function and the predicate; an unacceptable one is undefined where the witness set is
+the choice function, and the predicate; an unacceptable one is undefined where the witness set is
 empty. -/
 
 section Examples
@@ -625,7 +625,7 @@ end Examples
 A pronoun is a definite, felicitous on the files that have its card and entail its content, and
 the clause it is the subject of updates after it. An indefinite is felicitous on the files that
 lack its card, and its content adds the card. A disjunction updates its second disjunct on its
-input, on the output of its first disjunct or on the output of the first disjunct's negation,
+input, on the output of its first disjunct, or on the output of the first disjunct's negation,
 according to the dynamic disjunction chosen. *And* and *but* are one conjunction, updating from
 left to right, so a pronoun before its antecedent is not felicitous with either. -/
 

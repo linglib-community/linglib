@@ -14,11 +14,11 @@ public import Studies.Jardine2017
 /-!
 # Jardine (2019): The expressivity of autosegmental grammars
 
-Let each symbol of a string be a high-toned, a low-toned or a falling-toned mora. Its primitive is
+Let each symbol of a string be a high-toned, a low-toned, or a falling-toned mora. Its primitive is
 its melody over one mora, and the representation of a string is the concatenation of the
 primitives between boundaries, in which equal neighbouring tones merge. Grammars of forbidden
 subgraphs of at most four nodes then describe the sets of strings that model the tone patterns of
-Kagoshima Japanese, Chuave and Kameyama Japanese, and unbounded tonal plateauing.
+Kagoshima Japanese, Chuave, and Kameyama Japanese, and unbounded tonal plateauing.
 
 The class of languages such grammars describe is compared with the classes defined on strings. One
 low tone stands for any number of low-toned moras, so that the plateauing set, which is neither
@@ -28,12 +28,12 @@ between two high ones, which are those that plateauing leaves as they are.
 If the concatenation did not merge, no grammar would describe it. In the other direction, a
 contour contains its level tones, so that HL cannot be excluded without HF, and a melody that
 alternates merges nothing, so that no grammar relates its two ends. The strictly local, the
-strictly piecewise and the star-free languages therefore each have a member outside the class.
+strictly piecewise, and the star-free languages therefore each have a member outside the class.
 
 ## Implementation notes
 
 * One marker stands for both boundaries. An arc tells the initial boundary from the final one.
-* Labels, primitives and nodes are those of the study of Jardine (2017), where the symbols are the
+* Labels, primitives, and nodes are those of the study of Jardine (2017), where the symbols are the
   syllable tones of a language.
 
 ## TODO

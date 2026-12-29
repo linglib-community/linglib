@@ -168,7 +168,7 @@ theorem agreeWith_eq_map (f : Nominal → Nominal) {ns : List Nominal} (hns : ns
 def piAgree : List Nominal → List Nominal := agreeWith fun n ↦ { n with licensed := true }
 
 /-- Agree for number values its goal's Case with `c`. The inactive nominal that absorbed the
-person probe has displaced, cliticized or raised, and the number probe looks past its trace
+person probe has displaced, cliticized, or raised, and the number probe looks past its trace
 ((10), (16b)). -/
 def numAgree (c : Case) : List Nominal → List Nominal
   | [] => []

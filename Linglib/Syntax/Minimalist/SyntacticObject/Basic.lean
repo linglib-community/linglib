@@ -11,7 +11,7 @@ public import Linglib.Core.Algebra.FreeCommMagma
 # Syntactic objects
 
 A syntactic object is a lexical item or the Merge `{x, y}` of two syntactic objects, where
-`{x, y} = {y, x}`. Marcolli, Chomsky and Berwick define the syntactic objects as the free
+`{x, y} = {y, x}`. Marcolli, Chomsky, and Berwick define the syntactic objects as the free
 nonassociative commutative magma on the lexical items and syntactic features, with Merge as its
 product. Here `SyntacticObject α` is that magma on any leaves `α`, and Merge is `*`, also written
 in braces.
@@ -28,7 +28,7 @@ in braces.
   it is determined by its values on the leaves, and relabelling leaves is `FreeCommMagma.map`.
 * Lean reads `{a, b}` as `insert a {b}`, so with `{b} = b` the braces `{a, {b, c}}` are
   `a * (b * c)`. The braces `{b}` of a single object are therefore `b` itself, and the Merge of `b`
-  with itself is `{b, b}`, for which Marcolli, Chomsky and Berwick also write `{b}`. The reading of
+  with itself is `{b, b}`, for which Marcolli, Chomsky, and Berwick also write `{b}`. The reading of
   the braces as sets is `SyntacticObject/SetFormation.lean`.
 * No leaf is a trace. A term that has moved occurs at each place it has been, and its
   occurrences are the copies of `SyntacticObject/Copy.lean`.

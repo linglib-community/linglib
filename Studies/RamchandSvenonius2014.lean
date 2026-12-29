@@ -45,15 +45,15 @@ both in the event zone and need no heads of their own.
   relation from the carrier of the sort it yields to the carrier of the sort it takes; the adverbs
   whose content is left open are operators on descriptions. The relations that the denotations leave
   open, the in-progress state of the progressive, the transitions of the participle, the consequence
-  relation of the perfect auxiliary, the accessibility relations and the content of the adverbs, are
-  the fields of a model. The null imperfect Asp* is fully specified: the reference time lies within
-  the run time of the event.
+  relation of the perfect auxiliary, the accessibility relations, and the content of the adverbs,
+  are the fields of a model. The null imperfect Asp* is fully specified: the reference time lies
+  within the run time of the event.
 * The description of the verb phrase is the argument of a spine, not a head: the process and result
   heads are not functions of a description. The passive participle denotes the identity, without its
   presupposition of an external argument, and the holders that the progressive and the perfect
   auxiliary introduce are left out.
 * Selection beyond sort is not modelled: the progressive's dynamic complement, the passive's
-  argument structure and the order of the heads of the event zone. The doubled progressive and the
+  argument structure, and the order of the heads of the event zone. The doubled progressive and the
   doubled perfect, which sorts do not exclude, are not rows.
 * A finite form anchors by the tense of its form, the modals included. In the tree of the full
   auxiliary sequence *could* spells out Fin* and one head of the T-domain, which is the modal's
@@ -437,7 +437,7 @@ inductive Stem
 namespace Stem
 
 /-- The heads a stem spells out: none for a lexical verb, whose description the spine is over, a
-head of the T-domain for a root modal and a head of the propositional zone for an epistemic one
+head of the T-domain for a root modal, and a head of the propositional zone for an epistemic one
 (§4.4). -/
 def heads : Stem → List AnyHead
   | .lexical => []

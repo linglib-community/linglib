@@ -63,7 +63,7 @@ are read from the input, not the partially-rewritten output (Chomsky and Halle,
 Chandlee and Heinz). `Effect` covers feature change, deletion, replacement, and copying a
 feature class from the adjacent input segment — Chomsky and Halle's
 alpha-variables, which is `Finset.piecewise` on the class — so insertion,
-metathesis and coalescence are not expressible, and application is neither
+metathesis, and coalescence are not expressible, and application is neither
 iterative/directional nor cyclic. Iterative spreading lies outside ISL, in the
 Output Strictly Local class: its residuals factor through no input window
 (`Subregular.OSLRule.spread_not_isLeftInputStrictlyLocal`).

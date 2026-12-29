@@ -5,9 +5,9 @@ public import Linglib.Semantics.Plurality.Algebra
 public import Linglib.Data.Examples.HeimLasnikMay1991
 
 /-!
-# Heim, Lasnik and May (1991): Reciprocity and Plurality
+# Heim, Lasnik, and May (1991): Reciprocity and Plurality
 
-Heim, Lasnik and May analyze reciprocals quantificationally: *each other* decomposes at LF into a
+Heim, Lasnik, and May analyze reciprocals quantificationally: *each other* decomposes at LF into a
 distributor, *each*, which moves to the antecedent NP, and a reciprocator, *e other*, each keeping
 the semantics of its non-reciprocal use, so that "the men saw each other" is `[[the men]₁ each₂] saw
 [e₂ other]₃` ((8), (20)). The pieces `other` (16), `reciprocator` (18), and `distributor` (19)/(28)

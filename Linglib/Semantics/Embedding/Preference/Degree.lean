@@ -7,7 +7,7 @@ public import Mathlib.Order.Interval.Set.Defs
 /-!
 # Degree semantics for preferential predicates
 
-A preferential predicate such as *hope*, *fear* or *be happy* compares the degree to which its
+A preferential predicate such as *hope*, *fear*, or *be happy* compares the degree to which its
 subject prefers a proposition with a threshold set by a comparison class `C`, in the degree
 semantics of Villalta that Romero and Uegaki and Sudo build on. Relating an agent to a set of
 propositions, the answers of a question or the singleton of a declarative's proposition, it holds

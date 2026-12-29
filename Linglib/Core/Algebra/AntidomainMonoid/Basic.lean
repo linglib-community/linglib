@@ -27,9 +27,9 @@ negated relation has no output and blocks the rest. This is the *antidomain* of 
 
 The axioms are a predicate on an operation, so that two operations on one monoid can be compared.
 
-The axioms are five equations of Desharnais, Jipsen and Struth. They list a sixth, that zero is
+The axioms are five equations of Desharnais, Jipsen, and Struth. They list a sixth, that zero is
 absorbing on the right, which holds in every monoid with zero, as do three of the ten of Hollenberg
-and Visser. The rest of the latter are `IsAntidomain.map_zero`, `IsAntidomain.map_map_mul` and
+and Visser. The rest of the latter are `IsAntidomain.map_zero`, `IsAntidomain.map_map_mul`, and
 `IsAntidomain.distrib`. Hollenberg's axioms prove every equation true of relations. Visser generates
 the same algebra from composition and dynamic implication.
 
@@ -46,7 +46,7 @@ the same algebra from composition and dynamic implication.
 variable {M : Type*}
 
 /-- An operation on a monoid with zero is an **antidomain operation** when it satisfies the five
-equations of Desharnais, Jipsen and Struth. -/
+equations of Desharnais, Jipsen, and Struth. -/
 @[mk_iff] structure IsAntidomain [MonoidWithZero M] (a : M → M) : Prop where
   /-- The antidomain of `x` annihilates `x` on the left. -/
   mul_self (x : M) : a x * x = 0

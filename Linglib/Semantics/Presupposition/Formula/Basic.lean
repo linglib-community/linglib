@@ -18,15 +18,15 @@ conjunction of the two.
 
 A formula has a classical meaning, a set of worlds, and a trivalent meaning under given
 three-valued connectives. The *filtering* connectives are the Middle Kleene ones. Where the
-trivalent meaning under the Weak, Middle or Strong Kleene connectives is defined, it agrees with the
-classical one. When every trigger is accommodated where it stands, the two agree everywhere.
+trivalent meaning under the Weak, Middle, or Strong Kleene connectives is defined, it agrees with
+the classical one. When every trigger is accommodated where it stands, the two agree everywhere.
 
 ## Main definitions
 
 * `Formula`: the formulas built from atoms and triggers.
 * `Formula.valuation`, `Formula.truth`: the classical meaning of the letters and of a formula.
 * `Formula.eval`: the trivalent meaning under given connectives.
-* `Formula.strongKleene`, `Formula.middleKleene`, `Formula.weakKleene`: the Strong, Middle and
+* `Formula.strongKleene`, `Formula.middleKleene`, `Formula.weakKleene`: the Strong, Middle, and
   Weak Kleene evaluations.
 * `Formula.accommodate`: the formula with every trigger replaced by the conjunction of its
   presupposition and its assertion.
@@ -76,7 +76,7 @@ namespace Formula
 @[match_pattern] abbrev trigger (presup assert : Atom) : Formula Atom :=
   Propositional.Formula.atom (.inr (presup, assert))
 
-/-- Induction on formulas by atoms, triggers, negation and the binary connectives. -/
+/-- Induction on formulas by atoms, triggers, negation, and the binary connectives. -/
 @[elab_as_elim]
 theorem induction {motive : Formula Atom → Prop} (atom : ∀ p, motive (atom p))
     (trigger : ∀ p p', motive (trigger p p')) (neg : ∀ F, motive F → motive (.neg F))

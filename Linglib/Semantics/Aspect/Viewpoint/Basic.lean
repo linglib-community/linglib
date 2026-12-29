@@ -53,7 +53,7 @@ imperfectives under subintervals.
 * Only the modal imperfective reads the world; a predicate with a world argument is applied to it.
 * The accessibility relation of the imperfective depends on the reference interval: Ferreira's best
   worlds of a circumstantial base, Deo's inertia histories, or the language-specific modal bases of
-  Arregui, Rivero and Salanova.
+  Arregui, Rivero, and Salanova.
 
 ## References
 
@@ -75,7 +75,7 @@ open scoped SetRel Denotes
 /-! ### The relations of the viewpoints -/
 
 /-- A viewpoint denotes the relations in which the situation time may stand to the topic time:
-properly around it for the imperfective, within it for the perfective, before it for the perfect
+properly around it for the imperfective, within it for the perfective, before it for the perfect,
 and after it for the prospective. -/
 def ViewpointType.denote : ViewpointType → IntervalAlgebra
   | .imperfective => IntervalAlgebra.lt⁻¹

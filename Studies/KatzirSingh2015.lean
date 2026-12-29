@@ -158,7 +158,7 @@ end GoodAnswer
 
 /-! ### Some and all
 
-The *some* and *all* alternatives over the three ways a set of grades, names or origins can fall,
+The *some* and *all* alternatives over the three ways a set of grades, names, or origins can fall,
 the vertices of the triangle of opposition: to none, to some but not all, or to all. -/
 
 /-- The scalar alternatives. -/

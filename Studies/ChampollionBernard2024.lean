@@ -56,7 +56,7 @@ are those of `Truthmaker.Formula`, with its classical `Truthmaker.Formula.Realiz
 
 ## TODO
 
-Necessity of events and propositions, loose verification, and the exact, inexact and analytic
+Necessity of events and propositions, loose verification, and the exact, inexact, and analytic
 consequence relations are not formalized.
 
 ## References
@@ -97,7 +97,7 @@ def Harmony : Prop :=
 
 variable (excl) in
 /-- (22): An exclusion relation is an E-frame when it is symmetric and satisfies Cosmopolitanism,
-Harmony and Rashōmon. -/
+Harmony, and Rashōmon. -/
 @[mk_iff]
 structure IsEFrame : Prop where
   /-- An event excludes the events that exclude it. -/
@@ -430,7 +430,7 @@ theorem exists_classicalExclusion_ne_possible :
 
 /-! ### The basket with room for two eggs -/
 
-/-- In a basket with room for two of the eggs `0`, `1` and `2`, the event of egg `i`'s being in
+/-- In a basket with room for two of the eggs `0`, `1`, and `2`, the event of egg `i`'s being in
 the basket excludes the event of the other two eggs' being in it, and conversely. -/
 def eggsExcl (s t : Set (Fin 3)) : Prop :=
   ∃ i, s = {i} ∧ t = {i}ᶜ ∨ s = {i}ᶜ ∧ t = {i}

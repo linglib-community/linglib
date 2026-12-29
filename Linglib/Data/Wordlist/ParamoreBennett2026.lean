@@ -19,16 +19,16 @@ open CLDF.Wordlist
 
 /-- The values of `Condition` the source distinguishes. -/
 inductive Condition where
-  /-- A stem ending in a vowel, a glide and an oral vowel, `oral [VGV]` in the source. -/
+  /-- A stem ending in a vowel, a glide, and an oral vowel, `oral [VGV]` in the source. -/
   | oral
-  /-- A stem ending in a vowel, a glide, a vowel and a nasal consonant of the same morpheme, `pre-N
+  /-- A stem ending in a vowel, a glide, a vowel, and a nasal consonant of the same morpheme, `pre-N
   [VGṼN]` in the source. -/
   | preN
-  /-- A stem ending in a vowel, a glide and a contrastive nasal vowel, with a postposition beginning
-  in a nasal consonant, `contrastive nasal [ṼG̃Ṽ=NV]` in the source. -/
+  /-- A stem ending in a vowel, a glide, and a contrastive nasal vowel, with a postposition
+  beginning in a nasal consonant, `contrastive nasal [ṼG̃Ṽ=NV]` in the source. -/
   | nasalNV
-  /-- A stem ending in a vowel, a glide and a contrastive nasal vowel, with a postposition beginning
-  in an oral stop, `contrastive nasal [ṼG̃Ṽ=CV]` in the source. -/
+  /-- A stem ending in a vowel, a glide, and a contrastive nasal vowel, with a postposition
+  beginning in an oral stop, `contrastive nasal [ṼG̃Ṽ=CV]` in the source. -/
   | nasalCV
   deriving DecidableEq, Repr
 
@@ -806,7 +806,7 @@ def all : List (Form Cell) := [pumicestone, generalPublic, division, branches, t
   inThatWayNu, bothSidesNu, somehowNu, inVainNu, fishNi, womanNi, breathsNi, pumicestoneDa,
   inThatWayDa, bothSidesPaase, somehowDa, inVainDa, fishDa, womanDa, breathsDa]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every analysis of the data. -/

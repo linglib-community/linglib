@@ -13,13 +13,13 @@ public import Mathlib.Data.Fintype.Prod
 A Czech noun inflects for seven cases and two numbers (p. 465). Short's Tables 9.2 to 9.7 (pp.
 465–470) decline one model noun for each declension: *chlap* 'fellow' and *hrad* 'castle' for the
 hard masculines, "one class, subdivided according to animacy" (p. 465), *muž* 'man' and *stroj*
-'machine' for the soft masculines, *město* 'town', *srdce* 'heart' and *učení* 'study' for the
-neuter o-stems, *žena* 'woman', *hrdina* 'hero', *duše* 'soul' and *paní* 'lady' for the a-stems,
-*kost* 'bone' for the i-stems and *jehně* 'lamb' for the neuter t-stems. A class here is the
+'machine' for the soft masculines, *město* 'town', *srdce* 'heart', and *učení* 'study' for the
+neuter o-stems, *žena* 'woman', *hrdina* 'hero', *duše* 'soul', and *paní* 'lady' for the a-stems,
+*kost* 'bone' for the i-stems, and *jehně* 'lamb' for the neuter t-stems. A class here is the
 declension of one model noun, and its endings are the table's, every alternant the table prints in
 the order it prints them. Short states two conditions on stems besides: a velar stem of the hard
 masculines takes the vocative singular *-u* (pp. 465–466), and the second palatalization of velars
-replaces *k*, *h*, *g* and *ch* by *c*, *z*, *z* and *š* (p. 462).
+replaces *k*, *h*, *g*, and *ch* by *c*, *z*, *z*, and *š* (p. 462).
 
 *Mluvnice češtiny* (the Academy grammar) states the vocative condition as a rule (pp. 292, 305), and
 a second one on velar stems that Short gives by example alone (Short, pp. 462, 467). A velar stem of
@@ -52,8 +52,8 @@ animates (p. 279), and a stem is inflected with the second palatalization there.
   class but the hard masculine inanimates and the neuter o-stems
 * `Czech.Declension.dat_singular_u_ovi`: the masculine dative singular *-u* is that of the hard
   masculines, and *-ovi* alone that of the masculine a-stems
-* `Czech.Declension.isVelar_singleton_iff`: the velar letters are *k*, *g*, *h* and *ch*, and they
-  palatalize to *c*, *z*, *z* and *š*
+* `Czech.Declension.isVelar_singleton_iff`: the velar letters are *k*, *g*, *h*, and *ch*, and they
+  palatalize to *c*, *z*, *z*, and *š*
 * `Czech.Declension.endingsOn_voc_velar`, `Czech.Declension.formsOn_locPl_velar`,
   `Czech.Declension.palatalize_examples`: the grammars' examples of the stem conditions
 
@@ -61,7 +61,7 @@ animates (p. 279), and a stem is inflected with the second palatalization there.
 
 An ending is a list of orthographic segments, *ch* being one letter of the Czech alphabet (p. 459),
 as the forms data segment words, and the null ending is the empty list. The orthography spells a
-palatal *ď*, *ť* or *ň* on the following *ě* or *i* and on the consonant before *a*, *o*, *u* or
+palatal *ď*, *ť*, or *ň* on the following *ě* or *i* and on the consonant before *a*, *o*, *u*, or
 finally (p. 459), so the stem of *jehně* is written *jehn-* before the *ě* of the singular endings
 and *jehň-* before the *a* of the plural ones. The endings are those of the tables, save on a velar
 stem, where the vocative singular *-u* and the locative plural *-ích* of *Mluvnice češtiny*'s rules
@@ -83,7 +83,7 @@ The stem conditions are stated over the phonemes that the stem's letters write
 (`Czech.Phonology.ofChars`): a stem is velar when its final phoneme is one of
 `Czech.Phonology.palatalizing`, and `palatalize` replaces that phoneme by its reflex under
 `Czech.Phonology.secondPalatalization` and writes the reflex with its letter. The endings stay lists
-of letters. The alternation of *d*, *t* and *n* with *ď*, *ť* and *ň* before a front vowel and the
+of letters. The alternation of *d*, *t*, and *n* with *ď*, *ť*, and *ň* before a front vowel and the
 /j/ after a labial before *ě* (Short, pp. 459, 462) are not rules here: the spelling writes them on
 the *ě* or *i* of the ending, so a form's phonemes are read from its letters and not composed from
 the stem's and the ending's. Stating these alternations as rules is the step that would make the
@@ -157,8 +157,8 @@ inductive Class where
   deriving DecidableEq, Repr, Fintype
 
 /-- The gender of a class is the gender its table is for, the masculine animate for *chlap*,
-*muž* and *hrdina*, the masculine inanimate for *hrad* and *stroj*, the feminine for *žena*,
-*duše*, *paní* and the i-stems, "mostly of feminine abstract nouns in -ost" (p. 468),
+*muž*, and *hrdina*, the masculine inanimate for *hrad* and *stroj*, the feminine for *žena*,
+*duše*, *paní*, and the i-stems, "mostly of feminine abstract nouns in -ost" (p. 468),
 and the neuter for the neuter o-stems and t-stems. -/
 def Class.gender : Class → Gender.Value
   | .chlap | .muz | .hrdina => .mascAnimate
@@ -230,7 +230,7 @@ def finalPhoneme (s : List String) : Option Phonology.Segment :=
   (Phonology.ofChars (s.flatMap String.toList)).bind List.getLast?
 
 /-- A stem is velar when its final phoneme is one that the second palatalization changes, *k*,
-*g*, *ch* or *h*. Short counts /h/ among the laryngeals (p. 457), but it alternates with *z* as
+*g*, *ch*, or *h*. Short counts /h/ among the laryngeals (p. 457), but it alternates with *z* as
 *g* does in the second palatalization (p. 462) and takes the velar vocative, as *vrahu*
 'murderer' (p. 465). -/
 def IsVelar (s : List String) : Prop := ∃ x ∈ finalPhoneme s, x ∈ Phonology.palatalizing
@@ -244,7 +244,7 @@ ending also survives, chiefly as a means to avoid palatalization of velar stems,
 *kluku* 'boy', *vrahu* 'murderer'" (p. 465), the forms in *-e* with palatalization, *člověče*
 'man' and *bože* 'God', being "used chiefly as interjections" (pp. 465–466). *Mluvnice češtiny*
 states it as a rule: the hard masculine animates take *-e* after a non-velar and *-u* after a
-velar, *pane*, *dělníku* (p. 292), *-e* after a velar being confined to *člověče*, *bože* and
+velar, *pane*, *dělníku* (p. 292), *-e* after a velar being confined to *člověče*, *bože*, and
 expressive use (p. 294), and the inanimates *-u* after a velar, *jazyku*, *prachu*, *prahu*
 (p. 305).
 
@@ -277,8 +277,8 @@ theorem palatalize_of_not_isVelar {s : List String} (h : ¬ IsVelar s) : palatal
   unfold palatalize
   split <;> simp_all [IsVelar]
 
-/-- A letter of the alphabet is a velar stem exactly when it is *k*, *g*, *h* or *ch*, and the
-second palatalization replaces these by *c*, *z*, *z* and *š*. -/
+/-- A letter of the alphabet is a velar stem exactly when it is *k*, *g*, *h*, or *ch*, and the
+second palatalization replaces these by *c*, *z*, *z*, and *š*. -/
 theorem isVelar_singleton_iff :
     (∀ l ∈ Phonology.alphabet, IsVelar [l] ↔ l ∈ ["k", "g", "h", "ch"]) ∧
       palatalize ["k"] = ["c"] ∧ palatalize ["g"] = ["z"] ∧ palatalize ["h"] = ["z"] ∧

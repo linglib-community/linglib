@@ -15,7 +15,7 @@ the unit interval, and let `R : Set α`. The ways in which `γ` may pass through
 the set `γ ⁻¹' R` of positions that `γ` sends into `R`.
 
 We say that `γ` *enters* `R` if `γ ⁻¹' R` is an upper set that contains `⊤` and not `⊥`. That is,
-`γ` starts outside `R`, moves into it and stays there. Dually, `γ` *leaves* `R` if `γ ⁻¹' R` is a
+`γ` starts outside `R`, moves into it, and stays there. Dually, `γ` *leaves* `R` if `γ ⁻¹' R` is a
 lower set that contains `⊥` and not `⊤`. We say that `γ` *crosses* `R` if `γ ⁻¹' R` is a nonempty
 order-connected set that contains neither `⊥` nor `⊤`.
 

@@ -855,7 +855,7 @@ theorem doxasticallyIndefensible_BB_neg_B : DoxasticallyIndefensible a (B a (B a
 Hintikka grades an utterance by its speaker to an addressee: it is absurd when doxastically
 indefensible for the speaker (Sections 4.6 and 4.8), odd when epistemically indefensible for the
 speaker (Sections 4.11 and 4.12) or to address to the addressee (Sections 4.17 and 4.18), and in
-order otherwise. Judged sentences in tense, stress or "cannot", (29) and (57) to (59), are
+order otherwise. Judged sentences in tense, stress, or "cannot", (29), and (57) to (59), are
 outside the language. The grading predicts every other judgment except five, each of which the
 book explains by a factor outside the logic: the complexity of (46) (p. 83), the intended
 antiperformatory effect of the prize sentence (p. 91), the purposes of religious discourse in

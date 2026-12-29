@@ -21,7 +21,7 @@ classifies the paradigms of the world's languages by their structures.
 
 The *first person complex* consists of the categories that include the speaker. Cysouw finds five
 common ways of marking it, from no special form for 'we' to separate forms for the minimal
-inclusive, the augmented inclusive and the exclusive.
+inclusive, the augmented inclusive, and the exclusive.
 
 Two of the book's generalizations are implicational hierarchies. If the first person shares a
 morpheme between singular and group, so does the second, and if the second does, so does the third.
@@ -232,7 +232,7 @@ def rung (t : Clusivity) : {S : Finset Question // IsLowerSet (↑S : Set Questi
 theorem rung_bijective : Function.Bijective rung := by decide +kernel
 
 /-- In the First Person Hierarchy a type precedes another when it answers fewer of the
-questions, ordering no-we, unified-we, only-inclusive, inclusive/exclusive and
+questions, ordering no-we, unified-we, only-inclusive, inclusive/exclusive, and
 minimal/augmented. -/
 instance : LinearOrder Clusivity := LinearOrder.lift' (fun t ↦ t.profile.card) (by decide +kernel)
 
@@ -418,7 +418,7 @@ def RespectsExplicitnessHierarchy : Prop := IsLowerSet (↑s.givenUp : Set Oppos
 instance : Decidable s.RespectsExplicitnessHierarchy := inferInstanceAs (Decidable (IsLowerSet _))
 
 /-- The rung of a structure on the hierarchy is the last opposition it has given up, the
-book's stages of person differentiation P4 (none given up), P3, P2, P1 and P0 (a singular
+book's stages of person differentiation P4 (none given up), P3, P2, P1, and P0 (a singular
 one). -/
 def explicitness : WithBot Opposition := s.givenUp.max
 
@@ -535,7 +535,7 @@ abbrev pattern (k : Kind) : Structure := Setoid.ker k.labels
 /-- The book files each named structure's first person complex by type; the Maricopa type has
 no 'we', the Sierra Popoluca type only an inclusive, the Maranao type a
 minimal/augmented one, the other types with an inclusive/exclusive opposition are
-inclusive/exclusive and the rest unified. -/
+inclusive/exclusive, and the rest unified. -/
 def clusivity : Kind → Clusivity
   | .maricopa => .noWe
   | .sierraPopoluca => .onlyInclusive
@@ -610,7 +610,7 @@ structure Row where
   marking : Option Marking
   /-- The named type the book files it under. -/
   kind : Option Kind
-  /-- Common, semi-common or rare. -/
+  /-- Common, semi-common, or rare. -/
   ubiquity : Ubiquity
   /-- The rare 'we' pattern it illustrates. -/
   rare : Option RarePattern

@@ -12,7 +12,7 @@ The partitive object of Finnish licenses unboundedness of the verb phrase. A pre
 *unbounded* if it is divisive and cumulative and not diverse. A verb phrase is unbounded if its
 verb or its object is, and the object of an unbounded verb phrase is partitive.
 
-The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek* and *own* from
+The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek*, and *own* from
 the verbs' readings exactly when the singular and the numeral object are bounded on both their
 readings and the plural object is unbounded on one and bounded on the other. The denotations of
 the objects among any number of individuals have this pattern under Kiparsky's boundedness exactly
@@ -102,7 +102,7 @@ private theorem fits_congr {readings : Verb → Finset Reading} {U V : Object �
   obtain rfl : iU = iV := Subsingleton.elim _ _
   rfl
 
-/-- The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek* and *own*
+/-- The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek*, and *own*
 from the verbs' readings exactly when the singular and the numeral object are bounded on both
 readings and the plural object is unbounded on one reading and bounded on the other. -/
 theorem fits_iff (unbounded : Object → Definiteness → Prop) [∀ o δ, Decidable (unbounded o δ)] :

@@ -12,10 +12,11 @@ public import Mathlib.Order.SetNotation
 /-!
 # Trivalent propositions
 
-A *trivalent proposition* is true, false or undefined at each world. Its *positive extension* is the
-set of worlds where it is true, its *negative extension* the set where it is false, and its *gap*
-the set where it is undefined. On Strawson's view the gap of *The King of France is bald* contains
-the worlds with no king of France. The two extensions are disjoint and determine the proposition.
+A *trivalent proposition* is true, false, or undefined at each world. Its *positive extension* is
+the set of worlds where it is true, its *negative extension* the set where it is false, and its
+*gap* the set where it is undefined. On Strawson's view the gap of *The King of France is bald*
+contains the worlds with no king of France. The two extensions are disjoint and determine the
+proposition.
 
 The *restriction* of a proposition to a condition keeps its value where the condition holds and is
 undefined elsewhere, so that the proposition presupposes the condition. The restriction of a

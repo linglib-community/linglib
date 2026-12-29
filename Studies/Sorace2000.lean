@@ -14,12 +14,12 @@ public import Linglib.Languages.Romance.Italian.Verbs
 /-!
 # Sorace (2000): Gradients in auxiliary selection with intransitive verbs
 
-Sorace orders the monadic intransitive verbs of Italian, French, Dutch and German by their aspectual
-and thematic type on the *Auxiliary Selection Hierarchy*. The transitions and states come first, by
-decreasing telicity, and then the processes, by increasing control. The verbs at the two ends choose
-their auxiliary in every language and every sentence, a verb of change of location *be* and a verb
-of controlled nonmotional process *have*. The types between them are exactly those with a verb that
-takes both auxiliaries alike.
+Sorace orders the monadic intransitive verbs of Italian, French, Dutch, and German by their
+aspectual and thematic type on the *Auxiliary Selection Hierarchy*. The transitions and states come
+first, by decreasing telicity, and then the processes, by increasing control. The verbs at the two
+ends choose their auxiliary in every language and every sentence, a verb of change of location *be*
+and a verb of controlled nonmotional process *have*. The types between them are exactly those with a
+verb that takes both auxiliaries alike.
 
 A sentence *selects* an auxiliary if it is judged acceptable with that auxiliary and with no other.
 Each language draws its boundary between *be* and *have* in the sense that, along the types it
@@ -261,7 +261,7 @@ theorem french_varies : Language.french.typesWith .be ∩ Language.french.typesW
     {.changeOfState, .continuationOfState} := by
   decide
 
--- (18), (19b) and (24)
+-- (18), (19b), and (24)
 theorem dutch_varies : Language.dutch.typesWith .be ∩ Language.dutch.typesWith .have =
     {.continuationOfState, .existenceOfState} := by
   decide
@@ -281,7 +281,7 @@ theorem cutoffs_eq_Icc (l : Language) :
   rw [Language.cutoffs, Finset.isLUB_sup_id.upperBounds_eq, Finset.isGLB_inf_id.lowerBounds_eq,
     Set.Ici_inter_Iic]
 
--- §6, (20) against (37), (41), (44)–(47) and (50)
+-- §6, (20) against (37), (41), (44)–(47), and (50)
 theorem cutoffs_italian :
     Language.italian.cutoffs = Set.Icc .existenceOfState .uncontrolledProcess := by
   rw [cutoffs_eq_Icc, show (Language.italian.typesWith .be).sup id = .existenceOfState by decide,

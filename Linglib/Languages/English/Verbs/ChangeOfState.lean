@@ -7,10 +7,10 @@ public import Linglib.Languages.English.Adjectives
 # English change-of-state verbs
 
 The English change-of-state verbs here are the physical disturbance verbs of Tham's study, the
-further change-of-state verbs of Martin, Rose and Nichols's, Levin's class of *freeze*, *heat*,
-*bend*, *boil*, *rust* and *increase*, and the degree achievement pairs of Kennedy's, *straighten*,
-*flatten*, *open*, *lengthen*, *widen*, *cool* and *warm*, each with the frames of its causative and
-anticausative uses.
+further change-of-state verbs of Martin, Rose, and Nichols's, Levin's class of *freeze*, *heat*,
+*bend*, *boil*, *rust*, and *increase*, and the degree achievement pairs of Kennedy's, *straighten*,
+*flatten*, *open*, *lengthen*, *widen*, *cool*, and *warm*, each with the frames of its causative
+and anticausative uses.
 
 ## References
 
@@ -29,7 +29,7 @@ open ArgumentStructure Aspect Data.VerbClasses
 
 /-- *crack* is one of Levin's break verbs (§45.1) and a verb of physical disturbance. [tham-2025]
 gives it a closed scale, against the two-point classification of [rappaport-hovav-2014]. It accepts
-*completely*, *partially* and *badly*, and has both telic (*cracked in a minute*) and atelic
+*completely*, *partially*, and *badly*, and has both telic (*cracked in a minute*) and atelic
 (*cracked for two days*) readings. It is not a standard degree achievement, since its variable
 telicity does not reduce to the boundedness of its scale. -/
 def crack : Verb where
@@ -42,7 +42,7 @@ def crack : Verb where
   gradability := some { dimension := .cracking }
 
 /-- *dent* is one of Levin's carve verbs (§21.2) and a verb of physical disturbance. [tham-2025]
-gives it a closed scale, compatible with *more dented*, *completely dented* and *badly dented*. -/
+gives it a closed scale, compatible with *more dented*, *completely dented*, and *badly dented*. -/
 def dent : Verb where
   morphs := [.root "dent"]
   levin := some Levin1993.Index.dent
@@ -53,7 +53,7 @@ def dent : Verb where
   gradability := some { dimension := .denting }
 
 /-- *scratch* is one of Levin's cut verbs (§21.1) and a verb of physical disturbance. [tham-2025]
-gives it a closed scale, compatible with *more scratched*, *completely scratched* and *badly
+gives it a closed scale, compatible with *more scratched*, *completely scratched*, and *badly
 scratched*. Levin also lists it among the wipe verbs (§10.4.1) and the swat verbs (§18.2) on its
 manner readings. -/
 def scratch : Verb where
@@ -113,7 +113,7 @@ def melt : Verb where
 
 /-! ### Further change-of-state verbs
 
-The causative verbs Martin, Rose and Nichols survey or test that have no entry elsewhere in
+The causative verbs Martin, Rose, and Nichols survey or test that have no entry elsewhere in
 this file. -/
 
 /-- *activate* denotes setting a device or process in operation. Levin does not list it. -/

@@ -30,7 +30,7 @@ the language has *pro* to put there, which Hebrew has not in the third person. A
 
 The tense a complement's verb selects fixes `[T]` on both heads. *Anaphoric* tense is `[−T]` on I
 and C, *dependent* tense `[+T]` on both, and *independent* tense `[+T]` on I with nothing on C.
-Agreement on I is overt, abstract or absent, and C agrees only positively and only under `[+T]`.
+Agreement on I is overt, abstract, or absent, and C agrees only positively and only under `[+T]`.
 Within these limits a complement shows obligatory control exactly when I has agreement and either
 the tense is anaphoric or the agreement is abstract, and it licenses both subjects exactly when
 neither head has agreement or both agree overtly.

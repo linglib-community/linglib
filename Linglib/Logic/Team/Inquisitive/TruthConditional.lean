@@ -155,7 +155,7 @@ theorem mem_support_impl_iff_of_truthConditional [DecidableRel M.val] {α : Form
     fun h t hts hαt ↦ (support M ψ).lower ?_ h⟩
   exact fun w hw ↦ Finset.mem_filter.2 ⟨hts hw, (hα t).1 hαt w hw⟩
 
-/-- For a statement `α`, `α → ψ ⩒ χ` and `(α → ψ) ⩒ (α → χ)` have the same support, the split
+/-- For a statement `α`, `α → ψ ⩒ χ`, and `(α → ψ) ⩒ (α → χ)` have the same support, the split
 equivalence (Corollary 3.7.14). -/
 theorem support_impl_inqDisj_of_truthConditional {α : Formula Atom} (hα : TruthConditional M α)
     (χ : Formula Atom) :

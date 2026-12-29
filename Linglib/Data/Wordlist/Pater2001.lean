@@ -435,7 +435,7 @@ def all : List (Form Cell) := [paksa, memaksa, buat, membuat, empat, pilih, memi
   besar, memperbesar, baru, baru_irr, bala, bala_irr, pili, mili, futaa, mutaa, waa, maa, wanu,
   wanu_irr]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

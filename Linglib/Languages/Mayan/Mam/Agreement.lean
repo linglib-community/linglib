@@ -5,12 +5,12 @@ public import Linglib.Languages.Mayan.Agreement
 /-!
 # Mam agreement
 
-Mam person markers fall into two sets. Set A, the prefixes *n-* (*w-* before a vowel), *t-*, *q-*
+Mam person markers fall into two sets. Set A, the prefixes *n-* (*w-* before a vowel), *t-*, *q-*,
 and *ky-*, marks the transitive subject and, on a noun, the possessor. Set B marks the
-intransitive subject; it is a word before a consonant, *chin*, zero, *qo* and *chi*, and a
-proclitic before a vowel, *chn=*, *tz'=*, *qw=* and *chj=*. Both sets distinguish the first person
+intransitive subject; it is a word before a consonant, *chin*, zero, *qo*, and *chi*, and a
+proclitic before a vowel, *chn=*, *tz'=*, *qw=*, and *chj=*. Both sets distinguish the first person
 from the second and third, which share every form, and the singular from the plural. The verbal
-complex runs negation, aspect, Set B, a directional, Set A, the root and its suffixes, as in
+complex runs negation, aspect, Set B, a directional, Set A, the root, and its suffixes, as in
 *nti' ma tz'=ok ky-ke'y-an qa xjal jun ja* 'the people did not see a house', so Set B precedes
 the stem and Mam is a high-absolutive language. Scott's grammar of the San Juan Atitán variety
 is the source.
@@ -54,7 +54,7 @@ open Mayan (ExponentTable)
 /-! ### The verbal complex -/
 
 /-- The position classes of the verbal complex from the aspect marker to the stem are the aspect
-marker, Set B, the directional and Set A ([scott-2023] Table 2.23). Mam has no status suffix
+marker, Set B, the directional, and Set A ([scott-2023] Table 2.23). Mam has no status suffix
 ([scott-2023] p. 113). -/
 def template : Morphotactics.Template Mayan.VerbSlot :=
   { prefixSlots := [.aspect, .setB, .directional, .setA], suffixSlots := [] }

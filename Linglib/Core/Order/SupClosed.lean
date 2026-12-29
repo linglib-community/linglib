@@ -15,8 +15,8 @@ public import Mathlib.Order.UpperLower.Closure
 The sup-closure of the image of a set of indices is the set of sups of the family over the
 nonempty finite sets of those indices, and dually for the inf-closure. For a family of sets
 these are the unions and the intersections of its members over nonempty finite sets of indices.
-Closing a set under sups does not change its infimum, its upper closure or its minimal elements,
-nor closing it under infs its supremum, its lower closure or its maximal elements. A
+Closing a set under sups does not change its infimum, its upper closure, or its minimal elements,
+nor closing it under infs its supremum, its lower closure, or its maximal elements. A
 finite lower set has a greatest element exactly when it is nonempty and sup-closed, so the values
 in an upper set of an order-reversing embedding of a finite semilattice have a least element
 exactly when the points sent there are sup-closed.

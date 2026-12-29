@@ -9,9 +9,9 @@ public import Mathlib.Data.Fintype.Sets
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Ginzburg, Fernández and Schlangen (2014): Disfluencies as intra-utterance dialogue moves
+# Ginzburg, Fernández, and Schlangen (2014): Disfluencies as intra-utterance dialogue moves
 
-In Ginzburg, Fernández and Schlangen a self-correction or a hesitation is a dialogue move made
+In Ginzburg, Fernández, and Schlangen a self-correction or a hesitation is a dialogue move made
 inside an utterance and licensed as a clarification request is. The utterance in progress sits in
 PENDING, a question about one of its constituents `u₀` is accommodated as MaxQUD, and what follows
 must be co-propositional with that question. Backward Looking Appropriateness Repair accommodates
@@ -136,7 +136,7 @@ inductive Category
   | interjection
   deriving DecidableEq, Repr
 
-/-- A sub-utterance of the examples has an orthographic form, a category and the entity it
+/-- A sub-utterance of the examples has an orthographic form, a category, and the entity it
 denotes. -/
 abbrev Constituent := SubUtterance String Category Entity
 

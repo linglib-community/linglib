@@ -9,7 +9,7 @@ public import Linglib.Syntax.Category.Determiner.Basic
 The definite article of Dutch is *de* with common-gender singulars and with every plural and *het*
 with neuter singulars, and it is one syncretic definite over Schwarz's use types. The indefinite
 article *een* occurs with singular count nouns only, since indefinite plural and mass noun phrases
-are bare. The negative article *geen* occurs with singular, plural and mass nouns alike, and the
+are bare. The negative article *geen* occurs with singular, plural, and mass nouns alike, and the
 grammar argues that it is a quantifier rather than an article. The proximate demonstrative *deze* ~
 *dit* and the distal demonstrative *die* ~ *dat* agree exactly as the definite article does. These
 three agreeing determiners are the agreement evidence for the two genders. The description is that
@@ -54,8 +54,8 @@ inductive Target where
   | distal
   deriving DecidableEq, Repr, Fintype
 
-/-- The singular form of each agreeing determiner is *de*, *deze* or *die* with a common-gender
-noun and *het*, *dit* or *dat* with a neuter noun. -/
+/-- The singular form of each agreeing determiner is *de*, *deze*, or *die* with a common-gender
+noun and *het*, *dit*, or *dat* with a neuter noun. -/
 def singular : Gender.Value → Target → String
   | .common, .definite => "de"
   | .common, .proximate => "deze"
@@ -88,7 +88,7 @@ def een : Article :=
   { form := "een", definiteness := {.nonSpecific, .specific}, exponent := .dedicatedMorpheme,
     numberRestriction := some .singular }
 
-/-- The negative article *geen* occurs with singular, plural and mass nouns alike, and the
+/-- The negative article *geen* occurs with singular, plural, and mass nouns alike, and the
 grammar argues that it is a quantifier rather than an article. -/
 def geen : QuantificationalDeterminer := { form := "geen", selectsMass := true }
 
@@ -102,7 +102,7 @@ def die : DemonstrativePronoun :=
   { morphs := [.free (plural .distal)], ontology := {.determiner}, deixis := some ⟨.speaker,
     .minus⟩ }
 
-/-- The inventory lists the two articles, *geen* and the two demonstratives. -/
+/-- The inventory lists the two articles, *geen*, and the two demonstratives. -/
 def inventory : Determiner.Inventory :=
   [.article de, .article een, .quantifier geen, .demonstrative deze, .demonstrative die]
 

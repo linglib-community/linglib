@@ -41,7 +41,7 @@ relative clause, so no theory on which the category of a phrase settles whether 
 ## TODO
 
 * The logical forms are not derived by the composition engine: the meanings of the description, of
-  the saturated function and of the two closures are given as the paper's formulas.
+  the saturated function, and of the two closures are given as the paper's formulas.
 * The trees have no gap, so the paper's condition that the universal bind into the trace of
   relativization, which excludes the varying reading where the gap is outside the complement of
   *claim*, is not stated.

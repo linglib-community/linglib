@@ -24,7 +24,7 @@ true, and is *consistent* if some world makes all of them true.
 
 * `Situation.worlds`: the maximal situations.
 * `Situation.Follows`, `Situation.IsConsistent`, `Situation.IsCompatible`: logical consequence,
-  consistency and compatibility.
+  consistency, and compatibility.
 
 ## Implementation notes
 

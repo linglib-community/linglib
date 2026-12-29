@@ -11,7 +11,7 @@ singular masculine and neuter. The weak endings are *-e* in the nominative singu
 accusative singular feminine and neuter, and *-en* everywhere else. Durrell gives one principle that
 chooses between them. An adjective takes the strong endings when no determiner in its noun phrase
 has an ending, and the weak endings when one does. So it is strong with no determiner, weak after
-the definite article and *dieser*, and after *ein*, *kein* and the possessives strong in the three
+the definite article and *dieser*, and after *ein*, *kein*, and the possessives strong in the three
 cells where they have no ending and weak in the rest. That last declension, which seems to mix the
 other two and is sometimes called the mixed declension, is not a third declension.
 
@@ -107,7 +107,7 @@ namespace German
 
 open Determiners Adjectives
 
-/-- The declensions of the definite article, of *dieser* and of the *ein*-word *kein*, and the
+/-- The declensions of the definite article, of *dieser*, and of the *ein*-word *kein*, and the
 endings of an adjective with no determiner, after one with an ending and after an *ein*-word. -/
 def declensions : List (GenderNumber → Case → String) :=
   [definite, dieser, kein, ending .none, ending .inflected, ending .einWord]

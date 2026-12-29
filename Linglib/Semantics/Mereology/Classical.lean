@@ -152,7 +152,7 @@ theorem isClassical_iff_goodman : IsClassical X ↔
     StrongSupplementation X ∧ ∀ s : Set X, s.Nonempty → ∃ x, IsGoodmanFusion s x :=
   isClassical_iff.trans <| and_congr_right fun hS ↦ by simp only [isGoodmanFusion_iff hS]
 
-/-- The axiomatization by least upper bounds, Weak Supplementation and Filtration is the same
+/-- The axiomatization by least upper bounds, Weak Supplementation, and Filtration is the same
 theory. -/
 theorem isClassical_iff_filtration : IsClassical X ↔
     (∀ s : Set X, s.Nonempty → ∃ x, IsLUB s x) ∧ WeakSupplementation X ∧ Filtration X :=

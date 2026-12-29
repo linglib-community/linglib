@@ -21,12 +21,12 @@ every strictly monotone ranking of the sixteen classes induces the order of some
 (`Class.le_iff_rankWith_le`).
 
 `Class.toSonority` sends a class to its class in the hierarchy of obstruents, nasals, liquids,
-glides and vowels. That hierarchy coarsens every `rankWith o` (`Class.coarsens_toSonority`), and
+glides, and vowels. That hierarchy coarsens every `rankWith o` (`Class.coarsens_toSonority`), and
 the classes it merges are contiguous on each.
 
 The five vowel classes are ordered by height and peripherality, low above mid above high above
 /ə/ above /ɨ/. `Class.nucleusEmbedding` embeds the nuclear sonority of Anttila's Finnish
-grammar, which orders nuclei by height alone, as the low, mid and high vowels.
+grammar, which orders nuclei by height alone, as the low, mid, and high vowels.
 
 On the scale `Sonority.ofSegmentWith o`, the segments of *snug* are sequenced and those of
 *nsug* and *stick* are not (`peaksAt_snug_not_sequenced_nsug`).
@@ -141,7 +141,7 @@ theorem le_iff_rankWith_le {α : Type*} [LinearOrder α] {r : Class → α} (hr 
     · simp
     · exact iff_of_false (hr h).not_ge (strictMono_rankWith _ h).not_ge
 
-/-- The class of the hierarchy of obstruents, nasals, liquids, glides and vowels that a class
+/-- The class of the hierarchy of obstruents, nasals, liquids, glides, and vowels that a class
 falls in, with /h/ among the obstruents. -/
 def toSonority : Class → Sonority
   | obstruent _ | h => .obstruent
@@ -150,7 +150,7 @@ def toSonority : Class → Sonority
   | glide => .glide
   | highCentral | schwa | high | mid | low => .vowel
 
-/-- The hierarchy of obstruents, nasals, liquids, glides and vowels coarsens Table 5.28, however
+/-- The hierarchy of obstruents, nasals, liquids, glides, and vowels coarsens Table 5.28, however
 the voiceless fricatives and the voiced stops are ranked (p. 241). -/
 theorem coarsens_toSonority (o : Ordering) : Sonority.Coarsens toSonority (rankWith o) := by
   revert o
@@ -170,7 +170,7 @@ theorem ordConnectedAlong_toSonority (o : Ordering) (c : Sonority) :
 
 /-! ### Vowels -/
 
-/-- (1.9): the nuclear sonority of [anttila-1997] among the classes, as the low, mid and high
+/-- (1.9): the nuclear sonority of [anttila-1997] among the classes, as the low, mid, and high
 vowels. -/
 def ofNucleus : Anttila1997.Sonority → Class
   | .a => low

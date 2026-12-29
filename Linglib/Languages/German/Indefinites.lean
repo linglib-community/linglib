@@ -5,7 +5,7 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 /-!
 # German indefinite pronouns
 
-German has indefinite pronouns of two morphological kinds. *Jemand* 'someone', *etwas* 'something'
+German has indefinite pronouns of two morphological kinds. *Jemand* 'someone', *etwas* 'something',
 and negative *niemand*, *nichts* are built on generic nouns (*jemand* from *je-man* 'ever-person');
 the *irgend-* series, *irgendwer*, *irgendwas*, temporal *je* 'ever' and *jeder* 'any, every' are
 built with dedicated markers. *Jemand* runs from the specific functions to indirect negation.

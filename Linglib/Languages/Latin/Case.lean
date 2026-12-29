@@ -6,11 +6,11 @@ public import Linglib.Syntax.Case.Function
 # Latin case
 
 The traditional description of Latin has six cases: nominative, vocative, accusative, genitive,
-dative and ablative. The vocative is a form of address standing outside the clause, and it is
+dative, and ablative. The vocative is a form of address standing outside the clause, and it is
 distinct from the nominative only in the singular of non-neuter second-declension nouns.
 
-The ablative continues three cases that were once distinct, an ablative, a locative and an
-instrumental, and it expresses source, location and instrument accordingly. A separate locative
+The ablative continues three cases that were once distinct, an ablative, a locative, and an
+instrumental, and it expresses source, location, and instrument accordingly. A separate locative
 survives for names of towns and a few nouns such as *domī* 'at home'. The goal of motion is
 expressed by the accusative, there being no allative. The dative with verbs of motion is mainly
 poetic (Pinkster §10.11, Greenough et al. §428) and is not among the functions of the dative here.
@@ -100,7 +100,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

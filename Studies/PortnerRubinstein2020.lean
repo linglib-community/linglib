@@ -131,7 +131,7 @@ theorem exists_french_eq_some_iff (c : Content W) (x : (W → Prop) → W → Pr
       simp_all [goodPossibility_eq_simpleNecessity_sup h]
   · simp only [french, show spl (.pair g f) = .pair g f from ite_eq_right h]
 
-/-! ### Believe, want and hope -/
+/-! ### Believe, want, and hope -/
 
 /-- The modal backgrounds of an attitude holder. -/
 structure Backgrounds (W : Type*) where

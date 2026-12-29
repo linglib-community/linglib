@@ -7,7 +7,7 @@ public import Linglib.Logic.Team.Closure
 # Free choice in QBSML
 
 From *you may have coffee or tea* it follows that you may have coffee and that you may have tea. In
-QBSML such *free-choice* facts, like those of ignorance, distribution and negation, are support
+QBSML such *free-choice* facts, like those of ignorance, distribution, and negation, are support
 consequences whose premise is a pragmatically enriched formula. An enriched split disjunction under
 a modal or a quantifier needs a non-empty witness for each disjunct, and the witness is transplanted
 into a `◇` or `∃` claim. Between enriched formulas the free-choice and negation facts are
@@ -19,14 +19,14 @@ the proof allows, and for atoms where it does not.
 
 * `Bilateral.FirstOrder.support_enrich_poss_disj`,
   `Bilateral.FirstOrder.support_enrich_univ_poss_disj`,
-  `Bilateral.FirstOrder.support_enrich_neg_disj`: the equivalences behind Facts 8, 9 and 10.
+  `Bilateral.FirstOrder.support_enrich_neg_disj`: the equivalences behind Facts 8, 9, and 10.
 * `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty
   substate supporting each disjunct, the shared core.
 * `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`,
-  `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8, 7 and 9.
+  `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8, 7, and 9.
 * `Bilateral.FirstOrder.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
 * `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`,
-  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6 and
+  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6, and
   10.
 * `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose
   indices share one assignment.
@@ -108,7 +108,7 @@ theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEF
     v, Finset.subset_union_right.trans htv.subset, nonempty_of_support_enrich hv,
       support_of_support_enrich hβ hv⟩
 
-/-! ### Free choice (Facts 7, 8 and 9) -/
+/-! ### Free choice (Facts 7, 8, and 9) -/
 
 /-- Narrow-scope free choice (Fact 8) is `[◇(α ∨ β)]⁺ ⊨ ◇α ∧ ◇β` for `NE`-free `α`, `β`. -/
 theorem narrowScopeFC (hα : α.NEFree) (hβ : β.NEFree)

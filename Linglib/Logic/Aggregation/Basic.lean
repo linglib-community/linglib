@@ -263,7 +263,7 @@ theorem Anonymous.nonDictatorial [LinearOrder K] [Nontrivial ι] [Nontrivial α]
   exact h₁.2 h₂.1
 
 /-- A rule meets Arrow's conditions relative to a class `T` of changes of scale when it is
-invariant under `T`, outputs weak orderings, satisfies weak Pareto and independence, and has no
+invariant under `T`, outputs weak orderings, satisfies weak Pareto, and independence, and has no
 dictator. Arrow's own conditions take `T` to be `ordinal`. -/
 @[mk_iff]
 structure Arrovian [Preorder K] (T : Set (ι → K ↪o K)) (a : Rule ι α K) : Prop where

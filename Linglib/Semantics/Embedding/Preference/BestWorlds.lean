@@ -12,7 +12,7 @@ On the *best-worlds* semantics *a wants p* is true if the best worlds of a domai
 subject's preferences, are `p`-worlds. Von Fintel takes the domain to be the worlds compatible with
 what the subject believes regardless of what the subject chooses to do.
 
-The entries for *want*, *glad* and *sorry* form a family. *Want* presupposes that the domain
+The entries for *want*, *glad*, and *sorry* form a family. *Want* presupposes that the domain
 contains both `p`-worlds and non-`p`-worlds. *Glad* presupposes in addition that the subject
 believes `p` and that the domain contains the subject's belief worlds. *Sorry* has the
 presupposition of *glad*, and asserts that the subject wants `p` to be false.
@@ -102,7 +102,7 @@ theorem want_accessibleWorlds_iff {f g : ConversationalBackground W W} {w : W} :
 
 end Want
 
-/-! ### *Want*, *glad* and *sorry* -/
+/-! ### *Want*, *glad*, and *sorry* -/
 
 section Entries
 
@@ -163,7 +163,7 @@ end Desire.BestWorlds
 
 The presupposition of *glad* that the domain contains non-`p`-worlds can fail at a larger argument,
 so *glad* is upward entailing only in the Strawson sense. With suitable ordering sources *sorry*
-also covers *regret*, *amazed* and *surprised*. -/
+also covers *regret*, *amazed*, and *surprised*. -/
 
 namespace Desire.BestWorlds
 

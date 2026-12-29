@@ -22,7 +22,7 @@ index.
 
 ## Main definitions
 
-* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the uniqueness, maximal and
+* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the uniqueness, maximal, and
   possessive definites.
 * `Definite.ofStrength`: the description that an article of a given strength denotes.
 * `Definite.quantifier`: the quantifier of a definite.

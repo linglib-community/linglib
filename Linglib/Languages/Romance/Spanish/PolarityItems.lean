@@ -10,8 +10,8 @@ The negative words *nadie* 'nobody', *nada* 'nothing', *ninguno* 'none', *nunca*
 before it, *no vino nadie*; only one negative word may precede the verb, never *nadie no sabía la
 verdad*, and every later word that can be negated is, *nunca hay nada nuevo en ninguna parte*
 'there's never anything new anywhere'. The same words mean 'anyone', 'anything', 'ever' after a
-comparative or a superlative, after expressions of doubt, denial, impossibility or too much, in
-questions expecting the answer 'no', and after *antes de*, *antes que* and *sin*: *más que nada*
+comparative or a superlative, after expressions of doubt, denial, impossibility, or too much, in
+questions expecting the answer 'no', and after *antes de*, *antes que*, and *sin*: *más que nada*
 'more than anything', *sin nada ni nadie* 'without anything or anybody' (Butt and Benjamin
 §27.4). *Jamás* is never used after a comparative, *ahora más que nunca* 'now more than ever'
 (§27.5.6). The series is Haspelmath's type of negative indefinites that co-occur with

@@ -14,8 +14,8 @@ the sum a group was formed from.
 
 ## Main definitions
 
-* `Plurality.GroupStructure E`: a domain with groups, its individual atoms, group formation `up` and
-  membership specification `down`.
+* `Plurality.GroupStructure E`: a domain with groups, its individual atoms, group formation `up`,
+  and membership specification `down`.
 * `Plurality.GroupStructure.sums`, `Plurality.GroupStructure.groups`: the sums of individuals and
   the atoms that are not individuals.
 * `Plurality.GroupStructure.finsetModel ι`: the model on finite sets of individuals and groups.

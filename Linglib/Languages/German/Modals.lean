@@ -6,9 +6,9 @@ public import Linglib.Syntax.Category.Auxiliary.Modal
 # German modal verbs
 
 The German modal verbs, entered by their infinitives, are *dürfen*, *können*, *mögen*, *müssen*,
-*sollen* and *wollen*, and the Konjunktiv II *sollte*. On Kratzer's analysis a modal has a fixed
+*sollen*, and *wollen*, and the Konjunktiv II *sollte*. On Kratzer's analysis a modal has a fixed
 force and a flavor that the context supplies, so that its meanings are the products of its force
-with a set of flavors, and Steinert-Threlkeld, Imel and Guo give German as a language whose modals
+with a set of flavors, and Steinert-Threlkeld, Imel, and Guo give German as a language whose modals
 specify force but not flavor.
 
 *Können* expresses ability, the possibility that something is so, and in colloquial German
@@ -24,7 +24,7 @@ müssten hier spielen dürfen*.
 ## Implementation notes
 
 The senses are read as flavors in the usual way: ability as circumstantial, permission and
-obligation as deontic, possibility, deduction and probability as epistemic, and desire as bouletic.
+obligation as deontic, possibility, deduction, and probability as epistemic, and desire as bouletic.
 Senses that are neither flavors nor evidential are left out: the liking of *mögen* and the intention
 and prediction of *sollen*. The report of *sollen* covers hearsay, its source unnamed, and the claim
 of *wollen* the quotative, its source the subject. The probability that *dürfen* expresses in its

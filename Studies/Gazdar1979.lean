@@ -431,7 +431,7 @@ theorem not_notAll_of_all :
     (w := (⟨((true, true), {(true, true)}), by decide⟩ : World allToSome))
     (by rintro x (rfl | rfl) <;> decide)) rfl
 
-/-- The judged readings of (18), (19), (21), (22) and (27): a sentence has the reading *not both*
+/-- The judged readings of (18), (19), (21), (22), and (27): a sentence has the reading *not both*
 or *not all* exactly when its update adds the scalar implicature. -/
 theorem rows_reading :
     (Examples.reading Examples.ex_18 .notBoth = some .acceptable ↔

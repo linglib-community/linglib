@@ -12,7 +12,7 @@ public import Mathlib.Order.Hom.Set
 public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
-# LINEARITY, CONTIGUITY and ANCHORING
+# LINEARITY, CONTIGUITY, and ANCHORING
 
 The faithfulness constraints that read the order of the positions. LINEARITY requires a
 correspondence to preserve precedence, so that its pairs are a chain in the product order
@@ -20,7 +20,7 @@ correspondence to preserve precedence, so that its pairs are a chain in the prod
 (`Correspondence.contigIViol_eq_zero_iff`,
 `Correspondence.contigOViol_eq_zero_iff`), and ANCHORING that the first or the last positions of
 the two structures correspond. A correspondence that violates none of MAX, DEP, INTEGRITY,
-UNIFORMITY and LINEARITY is the graph of an order isomorphism
+UNIFORMITY, and LINEARITY is the graph of an order isomorphism
 (`Correspondence.isFaithful_iff_exists_orderIso`).
 
 LINEARITY is not preserved by composition in general: coalescence followed by breaking can

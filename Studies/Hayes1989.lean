@@ -39,7 +39,7 @@ lines. The nucleus is read off the form before the change, as the first segment 
 syllable.
 
 Segments are the letters of the paper's transcription, so that a derived form is compared with the
-word as printed, less its stress, hyphens and syllable breaks. The features of segments play no
+word as printed, less its stress, hyphens, and syllable breaks. The features of segments play no
 role.
 
 In the paper a consonant before the vowel is linked to the syllable and one after it to a mora, so
@@ -229,7 +229,7 @@ end General
 
 /-! ### The forms of the paper -/
 
--- (75): Persian light, heavy, superheavy and ultraheavy syllables
+-- (75): Persian light, heavy, superheavy, and ultraheavy syllables
 theorem weight_persian :
     [syllable 3 ['b'] 'e' 1 [], syllable 3 ['t'] 'a' 2 [], syllable 3 ['b'] 'æ' 1 ['d'],
       syllable 3 ['t'] 'a' 2 ['b'], syllable 3 ['d'] 'æ' 1 ['s', 't'],
@@ -383,7 +383,7 @@ def surface (X : MoraicForm Char) (c : Option Change) : List (Char × ℕ) :=
     | none => some (x, length X i)
 
 /-- The segments of a printed word with their lengths: a length mark or a repeated letter adds one,
-and stress, hyphens, syllable breaks and the asterisk are passed over. -/
+and stress, hyphens, syllable breaks, and the asterisk are passed over. -/
 def read (w : List Char) : List (Char × ℕ) :=
   (w.foldl (init := []) fun acc c ↦
     let c := match c with

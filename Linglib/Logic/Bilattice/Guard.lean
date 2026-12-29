@@ -30,8 +30,8 @@ monotone in the knowledge order in both arguments.
 * `Bilattice.guard_of_top_kLE`: a first argument that is at least true passes the second through.
 * `Bilattice.Product.pro_guard`, `Bilattice.Product.con_guard`: the guard of a product in
   coordinates.
-* The identities of [fitting-1994] Figure 4: `Bilattice.guard_compl`, `Bilattice.guard_kInf` and
-  their kin for any bilattice, `Bilattice.guard_inf` and `Bilattice.guard_sup` for distributive
+* The identities of [fitting-1994] Figure 4: `Bilattice.guard_compl`, `Bilattice.guard_kInf`, and
+  their kin for any bilattice, `Bilattice.guard_inf`, and `Bilattice.guard_sup` for distributive
   ones, and `Bilattice.Product.guard_kInf_left` and its kin for products.
 
 ## Implementation notes

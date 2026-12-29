@@ -12,7 +12,7 @@ universal 'everyone') and *-demo* (*dare-demo* 'anyone'). A member of a series i
 to an indeterminate of `Japanese.Pronouns`, which derives its form and category. The *-mo* series
 is the unaccented one of negative contexts, which Shimoyama sets apart from the accented
 universal *dare-mo* 'everyone' of `Languages/Japanese/Determiners.lean`. The members are those of Haspelmath's
-table, in the Hepburn spelling of the interrogatives where he writes *itu*, *doo* and *ikutu*.
+table, in the Hepburn spelling of the interrogatives where he writes *itu*, *doo*, and *ikutu*.
 
 ## References
 
@@ -57,7 +57,7 @@ def dareDemo : IndefinitePronoun := demo Pronouns.dare
 def kaSeries : IndefinitePronoun.Series :=
   .ofMarker "-ka" ka ({dare, nani, doko, itsu, doo, ikura, ikutsu, dore} : Finset _)
 
-/-- The *-mo* series, which has members only for a person, a thing, a place and a
+/-- The *-mo* series, which has members only for a person, a thing, a place, and a
 determiner. -/
 def moSeries : IndefinitePronoun.Series := .ofMarker "-mo" mo ({dare, nani, doko, dore} : Finset _)
 

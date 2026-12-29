@@ -9,7 +9,7 @@ public import Linglib.Data.Examples.Solt2012
 /-!
 # Solt (2012): Comparison to Arbitrary Standards
 
-Solt relates the distribution of the low degree modifiers *slightly*, *a little* and *a bit* to the
+Solt relates the distribution of the low degree modifiers *slightly*, *a little*, and *a bit* to the
 standard of the positive form. *Slightly* holds of what exceeds the standard `s` by less than a
 small amount `δ`, so that its denotation is the preimage of the interval `Set.Ioo s (s + δ)`. On a
 scale with a maximum the interval has no degree of the scale when the standard is the maximum, and

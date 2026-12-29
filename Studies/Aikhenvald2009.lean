@@ -12,9 +12,9 @@ public import Studies.Aikhenvald2008
 Manambu links clauses chiefly by chaining medial clauses before a final clause, and the chapter
 sorts the language's devices by Dixon's semantic types of clause linking. `linkings` gives each
 marker of medial clauses the kinds it marks: temporal succession for *-taka* and *-kǝb*, relative
-time for *-ta:y*, relative time, same-event addition or real manner for *-n*, cause for *-lǝk*,
-an unlikely condition for *-ga:y*, and relative time, cause or real condition for the completives
-*-ku* and *-k*. The completives are thus polysemous over time, cause and condition, and each of
+time for *-ta:y*, relative time, same-event addition, or real manner for *-n*, cause for *-lǝk*,
+an unlikely condition for *-ga:y*, and relative time, cause, or real condition for the completives
+*-ku* and *-k*. The completives are thus polysemous over time, cause, and condition, and each of
 the three has a dedicated device: the completive verb *napa-*, which with a completive marker
 leaves only the reading 'after' (`completiveLinkings`), the causal *-lǝk*, and *-ga:y*
 (`polysemy_resolved`). Medial clauses mark every temporal kind (`temporal_marked`) and never
@@ -110,7 +110,7 @@ theorem morphs_suffix : ∀ x : Examples.Example, ∀ s ∈ x.datum.spans, ∀ l
     ∃ w ∈ (s.words x.datum).getLast?, l.entry.morphs.map (·.form.toList) <:+ w.morphs := by
   decide
 
-/-- A completive clause has the readings 'after', 'because' and 'if' the chapter gives it, and
+/-- A completive clause has the readings 'after', 'because', and 'if' the chapter gives it, and
 with *napa-* only 'after': (10), (11), (12). -/
 theorem readings : ∀ x : Examples.Example, ∀ m ∈ markers x, ∀ r, ∀ j ∈ x.reading r,
     (j = .acceptable ↔ linking r ∈ predicted x.datum m) := by

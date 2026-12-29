@@ -37,7 +37,7 @@ that differ by more than the margin only when the margin is zero.
   over delineations. The English entry (1) and the degree morphemes (2) take a measure into any
   linear order.
 * *y is not G* is true where `y` is in the negative extension of the delineation, so the conjoined
-  comparison (27), the Consistency Constraint (28b) (`Delineation.IsSoundFor`) and the Similarity
+  comparison (27), the Consistency Constraint (28b) (`Delineation.IsSoundFor`), and the Similarity
   Constraint (20), which bars judging *x is G* true and *y is G* false, are stated with it.
 * An absolute-standard predicate has one standard in every comparison class. *Bent* and *straight*
   are the delineations of a scale of bend at Kennedy's minimum and maximum standards, which describe

@@ -10,8 +10,8 @@ public import Linglib.Syntax.Category.Verb.Basic
 
 A Dutch verb is simplex or is formed on a simplex verb with a separable particle or an inseparable
 prefix, and from its formation its infinitive and past participle follow. Broekhuis and Corver's
-grammar forms the past participle with the circumfix *ge-…-d*, *ge-…-t* or *ge-…-en*: *gestraft*
-'punished'. A verb with an unstressed prefix, *be-*, *ver-*, *ont-* or *her-*, never realizes the
+grammar forms the past participle with the circumfix *ge-…-d*, *ge-…-t*, or *ge-…-en*: *gestraft*
+'punished'. A verb with an unstressed prefix, *be-*, *ver-*, *ont-*, or *her-*, never realizes the
 *ge-* part, *ontdekt* 'discovered', while a particle precedes it, *opgebeld* 'called up' and not
 *geopbeld*, which shows that the particle does not form a morphological unit with the verb. Under
 verb second the particle is stranded, *Jan belde Marie gisteren op* 'Jan called Marie yesterday'.

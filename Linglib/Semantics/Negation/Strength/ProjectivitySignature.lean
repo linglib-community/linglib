@@ -13,7 +13,7 @@ public import Mathlib.Order.WithBot
 # Strengths of negation as projectivity signatures
 
 A projectivity signature of natural logic names a class of maps, and three of the signatures name
-the antitone, the anti-additive and the antimorphic maps, with Icard's unit conditions. A signature
+the antitone, the anti-additive, and the antimorphic maps, with Icard's unit conditions. A signature
 *realizes* the greatest strength of negation whose class contains its own.
 
 ## Main definitions
@@ -50,7 +50,7 @@ namespace Negation.Strength
 
 open NaturalLogic
 
-/-- The signature of a strength of negation is that of the antitone, the anti-additive or the
+/-- The signature of a strength of negation is that of the antitone, the anti-additive, or the
 antimorphic maps, with Icard's unit conditions. -/
 def toProjectivitySignature : Strength → ProjectivitySignature
   | .monotoneDecreasing => .anti
@@ -63,9 +63,9 @@ end Negation.Strength
 
 namespace NaturalLogic.ProjectivitySignature
 
-/-- The strength of negation that a signature **realizes** is antimorphic, anti-additive or monotone
-decreasing, the greatest that its class of maps has, and `⊥` if the signature is not downward
-entailing. -/
+/-- The strength of negation that a signature **realizes** is antimorphic, anti-additive, or
+monotone decreasing, the greatest that its class of maps has, and `⊥` if the signature is not
+downward entailing. -/
 def negationStrength (φ : ProjectivitySignature) : WithBot Negation.Strength :=
   if .antitone ∉ φ.properties then ⊥
   else if .antiAdditive ∈ φ.properties then

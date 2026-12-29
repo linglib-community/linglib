@@ -19,7 +19,7 @@ public import Mathlib.Tactic.MkIffOfInductiveProp
 
 Haspelmath defines the word and its parts for comparing languages by the distribution of morphs over
 a language's free forms, the forms that can be used on their own. A morph is *bound* if it is not a
-free form, and a *root* is a morph that denotes an action, an object or a property. A morph occurs
+free form, and a *root* is a morph that denotes an action, an object, or a property. A morph occurs
 on a root when it is next to the root or next to an affix that occurs on the root, and an *affix* is
 a bound morph that is not a root and always occurs on roots of one class. A *clitic* is a bound
 morph that is neither a root nor an affix, and a *word* is a free morph, a clitic, or a root with
@@ -34,7 +34,7 @@ an affix given that the others are.
 
 ## Main definitions
 
-* `Morphology.Distributional.RootClass`: the classes of roots denoting actions, objects and
+* `Morphology.Distributional.RootClass`: the classes of roots denoting actions, objects, and
   properties.
 * `Morphology.Distributional.Form`: a morph with the class of what it denotes.
 * `Morphology.Distributional.IsRoot`, `Morphology.Distributional.rootClass`: the contentful morphs
@@ -85,8 +85,8 @@ an affix given that the others are.
   can be used on its own counts as bound unless the sample lists it as a free form.
 * One function `cls` says which morphs are roots and of what class, in any type of classes;
   `RootClass` and `Form` are the classes and morphs of the papers' examples. A root is a morph that
-  denotes an action, an object or a property in [haspelmath-2021c], where `cls` is the class a morph
-  denotes, and such a morph that occurs without another in [haspelmath-2023], where `cls` is
+  denotes an action, an object, or a property in [haspelmath-2021c], where `cls` is the class a
+  morph denotes, and such a morph that occurs without another in [haspelmath-2023], where `cls` is
   `rootClass`.
 * The definition is printed as two conditions, that an affix must occur on a root and that it cannot
   occur on roots of different classes. `Selects` asks for one root class with a root of that class
@@ -114,7 +114,7 @@ an affix given that the others are.
 
 namespace Morphology.Distributional
 
-/-- The class of a root says whether it denotes an action, an object or a property. -/
+/-- The class of a root says whether it denotes an action, an object, or a property. -/
 inductive RootClass where
   /-- The root denotes an action, as a verb root does. -/
   | action
@@ -125,7 +125,7 @@ inductive RootClass where
   deriving DecidableEq, Fintype, Repr
 
 /-- A form pairs a morph, its shape, with the class of what it denotes, if it denotes an action,
-an object or a property. -/
+an object, or a property. -/
 structure Form where
   /-- The morph. -/
   shape : Morph
@@ -405,7 +405,7 @@ structure IsClitic (x : M) : Prop where
 
 end Clitic
 
-/-! ### Prefixes, suffixes and words -/
+/-! ### Prefixes, suffixes, and words -/
 
 section Word
 

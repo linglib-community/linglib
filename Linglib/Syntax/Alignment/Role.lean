@@ -12,7 +12,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Comparative argument roles
 
-The comparative concepts S, A, P, T and R of alignment typology, in the sense Haspelmath calls
+The comparative concepts S, A, P, T, and R of alignment typology, in the sense Haspelmath calls
 Comrie's. A and P are the arguments of a language's major two-argument construction that
 represent the agent and the patient when it expresses an action, S is the argument of an
 intransitive clause coded like the single argument of a one-argument predicate, and T and R are
@@ -23,7 +23,7 @@ one with an A and a P. Dixon's O is P.
 ## Main definitions
 
 * `ArgumentRole`: the five roles.
-* `ArgumentRole.core`: S, A and P, the roles monotransitive alignment compares.
+* `ArgumentRole.core`: S, A, and P, the roles monotransitive alignment compares.
 * `ArgumentRole.ofRank`: the role of the argument of a given rank among a given number.
 
 ## Implementation notes
@@ -66,7 +66,7 @@ inductive ArgumentRole where
 
 namespace ArgumentRole
 
-/-- The roles S, A and P, whose coding monotransitive alignment compares. -/
+/-- The roles S, A, and P, whose coding monotransitive alignment compares. -/
 def core : Finset ArgumentRole := {.S, .A, .P}
 
 @[simp] theorem mem_core {r : ArgumentRole} : r ∈ core ↔ r = .S ∨ r = .A ∨ r = .P := by
@@ -74,7 +74,7 @@ def core : Finset ArgumentRole := {.S, .A, .P}
 
 /-- The comparative role of the argument of rank `k`, counted from the highest, among `n` core
 arguments: the one argument of an intransitive clause is S, the two of a transitive clause A and
-P, and the three of a ditransitive clause A, R and T. -/
+P, and the three of a ditransitive clause A, R, and T. -/
 def ofRank : ℕ → ℕ → Option ArgumentRole
   | 1, 0 => some .S
   | _ + 2, 0 => some .A

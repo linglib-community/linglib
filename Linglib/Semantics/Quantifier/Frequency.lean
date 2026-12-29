@@ -9,7 +9,7 @@ public import Linglib.Core.Probability.ConditionalProbability
 A measure `μ` on a type `X` of cases gives each restrictor `R` and matrix `S` a prevalence, the
 conditional probability `μ[S | R]` of the matrix given the restrictor. A frequency determiner
 puts a requirement `c` on the prevalence, `freq μ c R S ↔ c (μ[S | R])`. The requirements
-`· = 0`, `0 < ·` and `· = 1` give *never*, *sometimes* and *always*, and `θ < ·` gives the
+`· = 0`, `0 < ·`, and `· = 1` give *never*, *sometimes*, and *always*, and `θ < ·` gives the
 generic operator with a threshold `θ` on prevalence.
 
 ## Main definitions

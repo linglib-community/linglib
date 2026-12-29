@@ -11,7 +11,7 @@ public import Linglib.Phonology.Autosegmental.Model
 /-!
 # Subgraphs of autosegmental representations
 
-A graph of labelled nodes, arcs and lines need not be an autosegmental representation. Jardine's
+A graph of labelled nodes, arcs, and lines need not be an autosegmental representation. Jardine's
 subgraphs leave out arcs as well as nodes and lines, so that a tone linked to two slots may say
 nothing of the order of the slots, nor two tones linked to one slot of the order of the tones. A
 connected graph on at most `k` nodes is a `k`-factor, and a grammar of forbidden subgraphs is a set
@@ -20,10 +20,10 @@ by placing the nodes one at a time.
 
 ## Main definitions
 
-* `Autosegmental.Graph τ k`: a connected graph on at most `k` nodes, with labels, arcs and lines.
+* `Autosegmental.Graph τ k`: a connected graph on at most `k` nodes, with labels, arcs, and lines.
 * `Autosegmental.Graph.factor`: a graph as a `k`-factor.
 * `Autosegmental.Graph.IsPlacement`: an assignment of positions to the nodes of a graph that
-  respects its labels, arcs and lines.
+  respects its labels, arcs, and lines.
 
 ## Main results
 

@@ -39,10 +39,10 @@ list to the mother .
 As in Sag's grammars, a `GAP` list contains signs, and a word leaves a covert sign of sort `gap` on
 it for an argument that it does not realize. Daughters are attributes named by their role, not
 members of a `DTRS` list. The signature has only the features that the constructions here mention;
-`WH`, `REL`, `VAL`, `SELECT`, `GRAM` and `STORE` are left out, and the semantic type of the mother
+`WH`, `REL`, `VAL`, `SELECT`, `GRAM`, and `STORE` are left out, and the semantic type of the mother
 stands in for its meaning.
 
-The subject-predicate, predicational head-complement and aux-initial constructions are in
+The subject-predicate, predicational head-complement, and aux-initial constructions are in
 `Studies/SagEtAl2020`, the coordinate construction in `Studies/SagWasowBender2003`, and the worked
 constructs in `Studies/Sag2010`.
 
@@ -151,7 +151,7 @@ instance : DecidableLE Srt :=
 /-! ### Attributes and the signature -/
 
 /-- The attributes. A construct has a mother and daughters. A sign has a category, a `GAP` list,
-a semantic type and an index. A verbal category has a verb form and is independent or not, and a
+a semantic type, and an index. A verbal category has a verb form and is independent or not, and a
 verb is inverted or not and has a positive or a negative value for `AUX`. A nonempty list has a
 first element and a rest. -/
 inductive Attr
@@ -205,7 +205,7 @@ def headedPrinciple : Constraint sig where
   atoms := [.eq [.MTR, .CAT] [.HDDTR, .CAT]]
 
 /-- The filler-head construction ([sag-2010] (58), [sag-2012] (141)). The head daughter is
-verbal. The filler daughter shares its category, its `GAP` list and its index with the first
+verbal. The filler daughter shares its category, its `GAP` list, and its index with the first
 sign on the head daughter's `GAP` list, and the mother's `GAP` list is the rest of the head
 daughter's. -/
 def fillerHeadPrinciple : Constraint sig where
@@ -338,7 +338,7 @@ theorem map_sort_inherited_fillerGap :
 variable {U : Type*} {I : Interpretation sig U} {g : ℕ → U} {u : U}
 
 /-- An entity of the nonsubject wh-interrogative sort satisfies the grammar exactly when the
-atoms of the headed, filler-head, core clause, interrogative and nonsubject wh-interrogative
+atoms of the headed, filler-head, core clause, interrogative, and nonsubject wh-interrogative
 constructions hold of it. Only the last is stated on its sort. -/
 theorem forall_satisfies_grammar_iff_of_nsWhIntCl (hu : I.S u = .nsWhIntCl) :
     (∀ d ∈ grammar, I.Satisfies g u d) ↔

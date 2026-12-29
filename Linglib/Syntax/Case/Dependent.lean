@@ -21,7 +21,7 @@ accusative, and one with the high case only is ergative.
 
 ## Main definitions
 
-* `DependentCase.Rules`: the rules of a domain, its high, low and elsewhere case.
+* `DependentCase.Rules`: the rules of a domain, its high, low, and elsewhere case.
 * `DependentCase.Rules.dependent`, `DependentCase.Rules.elsewhere`,
   `DependentCase.Rules.toCaseRule`: the dependent rules, the elsewhere rule, and the two as one case
   rule.

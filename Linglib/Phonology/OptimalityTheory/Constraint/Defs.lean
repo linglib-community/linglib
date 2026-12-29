@@ -12,7 +12,7 @@ public import Mathlib.Data.Fintype.Pi
 # Constraints
 
 A violable constraint of Optimality Theory is a function `C → ℕ` that counts the violations of
-each candidate. Harmonic Grammar, MaxEnt and optimality-theoretic work in syntax and semantics use
+each candidate. Harmonic Grammar, MaxEnt, and optimality-theoretic work in syntax and semantics use
 the same constraints. A tableau gives each candidate its marks, the number of its violations of
 each constraint, and a constraint system gives each input its candidates and their tableau.
 
@@ -38,7 +38,7 @@ candidate.
 
 A tableau has a row for each candidate, and the constraint `k` is its column `(T · k)`. A family
 of constraints `cs : ι → Constraint C` is the tableau `fun c k ↦ cs k c`; the family has no type
-of its own, so that marks are compared, summed and weighted in one orientation. The pullback of a
+of its own, so that marks are compared, summed, and weighted in one orientation. The pullback of a
 tableau along a candidate map `f` is `T ∘ f`.
 
 ## References

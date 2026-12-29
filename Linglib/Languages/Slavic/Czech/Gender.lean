@@ -27,7 +27,7 @@ The controller genders are therefore four.
 
 namespace Czech.Gender
 
-/-- The controller genders are the masculine animate, the masculine inanimate, the feminine and
+/-- The controller genders are the masculine animate, the masculine inanimate, the feminine, and
 the neuter, animacy being a subcategory of the masculine alone. -/
 inductive Value where
   | mascAnimate

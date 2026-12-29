@@ -25,7 +25,7 @@ one of its worlds, so the old worlds satisfy there what they satisfied.
 ## Main definitions
 
 * `EpistemicLogic.Operator`, `EpistemicLogic.Formula`: the four operators for each agent in `A`,
-  and the formulas in atoms `V` built with them, negation, conjunction and disjunction.
+  and the formulas in atoms `V` built with them, negation, conjunction, and disjunction.
 * `EpistemicLogic.Attitude`, `EpistemicLogic.Operator.toModal`: the modalities, what each agent
   knows and what each agent believes, and the necessity or possibility each operator stands for.
 * `EpistemicLogic.Model`: a model with reflexive epistemic and serial doxastic alternativeness.
@@ -64,7 +64,7 @@ namespace EpistemicLogic
 open ModalLogic SetRel
 
 /-- The operators of the language of knowledge and belief: `K a` ("a knows that"), `P a` ("it is
-possible, for all that a knows, that"), `B a` ("a believes that") and `C a` ("it is compatible
+possible, for all that a knows, that"), `B a` ("a believes that"), and `C a` ("it is compatible
 with everything a believes that"). -/
 inductive Operator (A : Type*)
   | K (a : A)
@@ -87,7 +87,7 @@ def Operator.toModal {A : Type*} : Operator A → ModalLogic.Operator (Attitude 
   | .C a => .diamond (.belief a)
 
 /-- The formulas of the language of knowledge and belief: atomic sentences, negation,
-conjunction, disjunction and the epistemic operators. -/
+conjunction, disjunction, and the epistemic operators. -/
 abbrev Formula (V A : Type*) : Type _ :=
   Propositional.Formula (Operator A) Propositional.Junction V
 
@@ -107,7 +107,7 @@ variable {V A : Type*}
 /-- It is compatible with everything `a` believes that `p`. -/
 @[match_pattern] abbrev C (a : A) (p : Formula V A) : Formula V A := .op (.C a) p
 
-/-- Induction on formulas by atoms, negation, conjunction, disjunction and the four operators. -/
+/-- Induction on formulas by atoms, negation, conjunction, disjunction, and the four operators. -/
 @[elab_as_elim]
 theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (.atom v))
     (neg : ∀ p, motive p → motive (.neg p))

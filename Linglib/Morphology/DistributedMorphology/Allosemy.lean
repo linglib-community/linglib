@@ -21,7 +21,7 @@ has the meaning of the verb.
 * `DistributedMorphology.Allosemy.licensed`: the allosemes whose items apply in a context.
 * `DistributedMorphology.Allosemy.Verbalizer.Alloseme`,
   `DistributedMorphology.Allosemy.Nominalizer.Alloseme`,
-  `DistributedMorphology.Allosemy.Voice.Alloseme`: the allosemes of v, n and Voice.
+  `DistributedMorphology.Allosemy.Voice.Alloseme`: the allosemes of v, n, and Voice.
 
 ## Main results
 
@@ -47,7 +47,7 @@ has the meaning of the verb.
 
 * The sources condition an alloseme on the interpretation of its sister, computed first. Here the
   condition is a feature of the neighbouring terminal.
-* The allosemes of v are one eventive alloseme and zero, where Wood has an activity, a state and a
+* The allosemes of v are one eventive alloseme and zero, where Wood has an activity, a state, and a
   causative.
 
 ## References

@@ -36,13 +36,13 @@ choices. A *facultative* value, one whose use is not required, can only be a las
 choice after it facultative too.
 
 Which nominals distinguish number follows the *Animacy Hierarchy*, from the speaker through the
-addressee, the third person, kin and humans to animates and inanimates. The likelihood of number
+addressee, the third person, kin, and humans to animates and inanimates. The likelihood of number
 being distinguished never increases rightwards, so the range of a value is a top segment, and each
 further choice has a range no wider than the choice before it. *Minor numbers*, such as the Hebrew
 dual or the Avar paucal, escape the hierarchy, but only inside systems attested with and without
 them.
 
-Number is expressed by words, syntax, morphology and suppletion, and by three arrangements that add
+Number is expressed by words, syntax, morphology, and suppletion, and by three arrangements that add
 no values, namely inverse marking, minimal-augmented paradigms, and numbers constructed from two
 coarser markings.
 
@@ -70,7 +70,7 @@ Verbal number, of events or of participants, is a category apart.
   Corbett's typology of gender; the Predicate Hierarchy is a linear order on the predicate's four
   sub-positions, and the rows of Table 6.11 are profiles over it.
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
-  `Agreement.Conjuncts`; those found are agreement with the nearest conjunct, with the first and
+  `Agreement.Conjuncts`; those found are agreement with the nearest conjunct, with the first, and
   with all, which leaves out the last conjunct when it is the more distant. An example fits an
   option when its target agrees in φ-features with the conjunct the option picks or with the
   resolved features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
@@ -81,13 +81,13 @@ Verbal number, of events or of participants, is a category apart.
   6.11 printed with a percentage is read as admitting the other number as the less frequent variant,
   and the Slovene adjective, printed *pl(SG)*, is read as *pl/(SG)*.
 * Second systems and constructed numbers are represented by what their forms cover; the data of
-  Kiowa, Hopi, Rembarrnga and the Slavonic honorifics live here for want of language files.
+  Kiowa, Hopi, Rembarrnga, and the Slavonic honorifics live here for want of language files.
 
 ## TODO
 
 * Japanese's table of plural marking by referent and noun-phrase type, the count and mass effects of
   §3.6 and §3.7, distributives and collectives, agreement with quantified expressions, the special
-  uses of chapter 7 and verbal number are prose only.
+  uses of chapter 7, and verbal number are prose only.
 * Constraint IV, the relative size of a minor number, Table 5.22's defectives, the mass form of the
   dialects of north-west Spain, which has no value in the substrate, and the irregular plurals of
   Bayso are not modelled.
@@ -110,7 +110,7 @@ namespace Corbett2000
 
 open Agreement Corbett1991
 
-/-- Singular, dual and plural. -/
+/-- Singular, dual, and plural. -/
 def sgDuPl : List Number := [.singular, .dual, .plural]
 
 /-! ### Number values and systems (chapter 2) -/
@@ -255,7 +255,7 @@ def walapai : Choices := { indeterminate := 1 }
 /-- Bayso has Walapai's values with a general number of its own. -/
 def bayso : Choices := { walapai with general := .separate }
 
-/-- Lihir has dual, trial and paucal. -/
+/-- Lihir has dual, trial, and paucal. -/
 def lihir : Choices := { determinate := 2, indeterminate := 1 }
 
 /-- Marshallese has Lihir's system with every choice facultative. -/
@@ -267,7 +267,7 @@ def sursurunga : Choices := { determinate := 1, indeterminate := 2 }
 /-- Mokilese has dual and a greater plural. -/
 def mokilese : Choices := { determinate := 1, greaterPlural := true }
 
-/-- Mele-Fila has dual, paucal and greater plural, constructed from article and pronoun. -/
+/-- Mele-Fila has dual, paucal, and greater plural, constructed from article and pronoun. -/
 def meleFila : Choices := { determinate := 1, indeterminate := 1, greaterPlural := true }
 
 /-- Kaytetye has dual and greater plural, the general number sharing the singular's form. -/
@@ -276,7 +276,7 @@ def kaytetye : Choices := { determinate := 1, greaterPlural := true, general := 
 /-- Japanese has general number in the singular's form. -/
 def japanese : Choices := { general := .withSingular }
 
-/-- Hamer has a general form of its own, singular, plural and global plural. -/
+/-- Hamer has a general form of its own, singular, plural, and global plural. -/
 def hamer : Choices := { greaterPlural := true, general := .separate }
 
 /-- Pirahã has no number at all. -/
@@ -319,7 +319,7 @@ def AnimacyHierarchy.rank : AnimacyHierarchy → ℕ
 instance : LinearOrder AnimacyHierarchy := LinearOrder.lift' AnimacyHierarchy.rank (by decide)
 
 /-- The range of a number value says whether it is distinguished at each position of the
-hierarchy obligatorily, optionally or not at all, ordered by the likelihood of number being
+hierarchy obligatorily, optionally, or not at all, ordered by the likelihood of number being
 distinguished. -/
 abbrev Range := AnimacyHierarchy → Obligatoriness
 
@@ -487,7 +487,7 @@ theorem hebrewDual_not_respects :
 
 /-- A second system operates below the top system on the hierarchy, and is one of chapter 2's
 systems, general number included, as Yimas's dual–plural nouns, Qafar's, Japanese's,
-Kaytetye's and Bayso's general number; one conflating every value but the plural, constraint
+Kaytetye's, and Bayso's general number; one conflating every value but the plural, constraint
 IX, as Pame's and Kala Lagaw Ya's inanimates, Tuyuca's, and Larike's non-humans; or the mass
 number of the dialects of north-west Spain. Constraint VIII, that conflated systems are
 second systems, holds by construction. -/
@@ -567,7 +567,7 @@ namespace Rembarrnga
 open Person (Configuration)
 open Number Person.Configuration
 
-/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. The
+/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial, and a plural. The
 minimal-augmented analysis of Table 5.18 is `rembarrnga`. Both follow [mckay-1978]. -/
 def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
@@ -729,7 +729,7 @@ theorem judgement_noCorrection_lt :
 /-! ### The Predicate Hierarchy (§6.4) -/
 
 /-- The sub-positions of the predicate are, by the likelihood of semantic agreement, the finite
-verb, the participle, the adjective and the noun. -/
+verb, the participle, the adjective, and the noun. -/
 inductive PredicateTarget where
   | verb
   | participle
@@ -817,7 +817,7 @@ instance : DecidablePred (Fits r cs t)
   | .single _ => inferInstanceAs (Decidable (∃ x ∈ _, _))
 
 /-- A target on side `d` of the conjuncts fits the option `a` and no other of the options found,
-agreement with the nearest conjunct, with the first and with all, unless the other selects
+agreement with the nearest conjunct, with the first, and with all, unless the other selects
 conjuncts with the same features. -/
 def FitsOnly (a : Conjuncts) : Prop :=
   Fits r cs t a ∧ ∀ b ∈ [.nearest d, .first, .all], Fits r cs t b →

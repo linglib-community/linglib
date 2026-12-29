@@ -14,12 +14,12 @@ public import Linglib.Semantics.Quantifier.Symbol
 /-!
 # Determiners
 
-A *determiner* is an article, a demonstrative, a quantificational determiner or a possessive, and
+A *determiner* is an article, a demonstrative, a quantificational determiner, or a possessive, and
 the *inventory* of a language is a list of them.
 
 The records hold what a descriptive grammar states of a form. An article records the degrees of
-definiteness it marks, the number it selects and the uses of a definite description it expones,
-among the anaphoric use, the two situational uses and the two bridging uses that Hawkins
+definiteness it marks, the number it selects, and the uses of a definite description it expones,
+among the anaphoric use, the two situational uses, and the two bridging uses that Hawkins
 distinguishes. A demonstrative is a demonstrative pronoun used before a noun, a proform whose
 deictic content is the person feature value of the referents in whose vicinity it locates its
 referent, [+speaker] for English *this*. A quantificational determiner records the number it
@@ -37,7 +37,7 @@ selects, whether it takes mass nouns and the determiner symbols that name its re
 ## Implementation notes
 
 The records carry no denotation and no classification by a theory of definiteness. Articles,
-demonstratives and possessives denote definite descriptions, a determiner symbol denotes a
+demonstratives, and possessives denote definite descriptions, a determiner symbol denotes a
 generalized quantifier, and the strengths of Schwarz are read off an article's uses; each is defined
 in a file that imports this one.
 
@@ -59,7 +59,7 @@ operations resolve by dot notation; its membership is the list's.
 @[expose] public section
 
 
-/-- A determiner has a surface form, a representative morpheme or a construction label. The
+/-- A determiner has a surface form, a representative morpheme, or a construction label. The
 specializations extend it. -/
 structure Determiner where
   /-- The surface form. -/
@@ -100,7 +100,7 @@ structure Article extends Determiner where
 /-- A quantificational determiner records its readings, the determiner symbols whose
 denotations it may have, and what its denotation leaves open, the grammatical number it selects
 and whether it selects mass nouns, since synonymous determiners such as *every* and *all* differ
-there. Everything a reading fixes, its force, monotonicity, strength and conservativity, is a
+there. Everything a reading fixes, its force, monotonicity, strength, and conservativity, is a
 theorem about the reading. -/
 structure QuantificationalDeterminer extends Determiner where
   /-- The readings available for the determiner, empty when its standard is left to context. -/
@@ -144,14 +144,14 @@ def kind : Entry → Kind
   | .quantifier _ => .quantifier
   | .possessive _ => .possessive
 
-/-- The degrees of definiteness an entry can mark are an article's; a demonstrative, quantifier
+/-- The degrees of definiteness an entry can mark are an article's; a demonstrative, quantifier,
 or possessive marks none by its lexicon. -/
 def definiteness : Entry → Finset Definiteness
   | .article a => a.definiteness
   | .demonstrative _ | .quantifier _ | .possessive _ => ∅
 
 /-- The uses of a definite description an entry expones are an article's; a demonstrative,
-quantifier or possessive expones none by its lexicon. -/
+quantifier, or possessive expones none by its lexicon. -/
 def uses : Entry → Finset Definite.Use
   | .article a => a.uses
   | .demonstrative _ | .quantifier _ | .possessive _ => ∅

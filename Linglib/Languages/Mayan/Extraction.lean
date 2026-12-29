@@ -33,7 +33,7 @@ sources leave some sites undescribed gives its values in `Option`, `none` at tho
 
 The argument sites are the comparative roles, so a recipient is `.argument .R` however a
 language codes it. The K'ichean languages and Mam code it as an oblique introduced by a relational
-noun, the indirect object or dative of Mendes and Ranero and of Elkins, Torrence and Brown, and
+noun, the indirect object or dative of Mendes and Ranero and of Elkins, Torrence, and Brown, and
 its extraction is marked as a low adjunct's is. Chol and the Tseltalan languages make it the
 primary object of the applicative *-be*, cross-referenced by Set B, and it extracts as the patient
 does.

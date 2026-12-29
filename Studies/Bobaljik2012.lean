@@ -15,7 +15,7 @@ public import Linglib.Data.StructureDataset.Bobaljik2012
 # Bobaljik (2012): Universals in Comparative Morphology
 
 Bobaljik surveys comparative and superlative suppletion in some 300 languages and finds three root
-patterns, AAA, ABB and ABC. The pattern \*AAB is unattested, and \*ABA is attested only in a Basque
+patterns, AAA, ABB, and ABC. The pattern \*AAB is unattested, and \*ABA is attested only in a Basque
 doublet that the book leaves open (section 4.1.2). This is the *Comparative-Superlative
 Generalization* (1)–(2), beside the *Synthetic Superlative Generalization* (3), the *Root Suppletion
 Generalization* (4), and *Lesslessness* (5).
@@ -223,7 +223,7 @@ theorem isHead_word : ∀ m, (word m).IsHead
 
 /-- The structure of a grade whose word reaches head `m`, with `j` heads above it: the word
 projects a phrase, and each head above takes the phrase below as its complement, as in (91),
-(109) and (112). -/
+(109), and (112). -/
 def spine (m : ℕ) : ℕ → Tree ℕ Unit
   | 0 => .node m [word m]
   | j + 1 => .node (m + j + 1) [.terminal (m + j + 1) (), spine m j]
@@ -401,7 +401,7 @@ grades: ABC for the triples (31) names and the Greek pair counted on p. 112, ABA
 doublet (143), and ABB for the rest, by the summary on p. 109. The quantifier triples of Table 4.2
 follow in their own section. A triple counts once however many languages share it (section 1.3). -/
 
-/-- The root pattern of a triple over the positive, the comparative and the superlative. -/
+/-- The root pattern of a triple over the positive, the comparative, and the superlative. -/
 def rootPattern (r : CLDF.Wordlist.RootClasses Wordlist.Cell) : Paradigm 3 ℕ := fun g ↦
   (r.classOf (![Wordlist.Cell.positive, .comparative, .superlative] g)).getD 0
 
@@ -465,7 +465,7 @@ theorem basque_not_realized {v : RuleSet (SpanRule 3 ℕ)} (hv : v.Antihomophono
 /-! ### The broad sample (Appendix A)
 
 The 148 languages of Table A.1, chosen on a quasi-random basis (section 1.3). Most languages
-satisfy the generalizations for trivial reasons, lacking suppletion, superlatives or adjectives
+satisfy the generalizations for trivial reasons, lacking suppletion, superlatives, or adjectives
 (p. 16): a language bears on the CSG only with suppletion and a morphological superlative. -/
 
 /-- A language of the sample bears on the CSG when the table gives it suppletion and a
@@ -791,7 +791,7 @@ theorem russian_bad_comparative_embedding :
 theorem russian_bad_synthetic_abb : Setoid.ker (realize russianBad) = Setoid.ker Paradigm.abb := by
   decide
 
-/-- In the English, Latin and Russian language files a superlative on the positive's root after a
+/-- In the English, Latin, and Russian language files a superlative on the positive's root after a
 comparative on another is periphrastic, embedding the positive, so every morphological superlative
 satisfies CSG1. -/
 theorem periphrastic_of_aba :
@@ -804,7 +804,7 @@ theorem periphrastic_of_aba :
 /-! ### The quantifier triples (Table 4.2)
 
 Of the quantifier triples, all but three are ABB; the three apparent ABA triples are Karelian,
-Armenian and Bulgarian (165). Bulgarian *naj* is a freestanding particle (pp. 127-128) and Armenian
+Armenian, and Bulgarian (165). Bulgarian *naj* is a freestanding particle (pp. 127-128) and Armenian
 *amena-* a compound with *amen* 'all' (pp. 128-129), so their superlatives embed the positive, as
 Russian *samyj plox-oj* does. The Karelian ABA comes from Zajkov's dictionary; the online
 dictionary gives the ABB triple (170), which a questionnaire of seven speakers bears out

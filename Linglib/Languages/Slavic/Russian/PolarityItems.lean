@@ -7,7 +7,7 @@ public import Linglib.Semantics.Polarity.Item
 # Russian polarity items
 
 Three series of Russian indefinites are polarity items on Haspelmath's map. The *-libo* series spans
-questions, conditionals, comparatives and indirect negation. The *ni-* series occupies direct
+questions, conditionals, comparatives, and indirect negation. The *ni-* series occupies direct
 negation. Its members are negative concord items, which co-occur with clausemate verbal negation
 *ne*, as Zeijlstra and Giannakidou describe them. *Kto ugodno* is a free-choice item.
 
@@ -26,7 +26,7 @@ open PolarityItem
 
 /-! ### The *-libo* series -/
 
-/-- *kto-libo* (кто-либо) 'anyone', used in questions, conditionals, comparatives and under
+/-- *kto-libo* (кто-либо) 'anyone', used in questions, conditionals, comparatives, and under
 indirect negation. -/
 def ktoLibo : PolarityItem :=
   { form := Indefinites.ktoLibo.form }

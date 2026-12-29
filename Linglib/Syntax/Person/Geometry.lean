@@ -17,8 +17,8 @@ public import Mathlib.Order.Concept
 
 The *participant set* of a referent is the set of speech-act roles it includes, which may be the
 speaker, the addressee, both or neither. The feature [participant] is about both roles, [speaker]
-about the speaker and [addressee] about the addressee, and a participant set *bears* a feature if it
-includes a role the feature is about. An inclusive *we* bears all three, and a third person none.
+about the speaker, and [addressee] about the addressee, and a participant set *bears* a feature if
+it includes a role the feature is about. An inclusive *we* bears all three, and a third person none.
 
 [speaker] and [addressee] each *depend* on [participant], since a participant set that bears either
 bears [participant]. The dependencies form the *geometry* of the features. A bundle of features is

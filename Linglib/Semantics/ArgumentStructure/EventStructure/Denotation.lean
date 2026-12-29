@@ -8,15 +8,15 @@ public import Linglib.Semantics.ArgumentStructure.ThematicRole
 # Denotations of event structure templates
 
 Given a model, a thematic relation between individuals and events and the state predicate and manner
-of a root, a template *denotes* a relation between an actor, an undergoer and an eventuality. A
+of a root, a template *denotes* a relation between an actor, an undergoer, and an eventuality. A
 state holds if the state predicate holds of the undergoer, and an action if its actor acts in the
 manner. A change holds if it gives rise to a state of which the embedded template holds, and a
 causation if the causing template holds of an event that causes an eventuality of which the caused
 template holds.
 
-A template is *realized* under a choice of model, thematic relation, state predicate and manner when
-it holds of some actor, undergoer and eventuality. Each kind of entailment is a condition on the
-same choice: that something is in the state, that something is done in the manner, that a change
+A template is *realized* under a choice of model, thematic relation, state predicate, and manner
+when it holds of some actor, undergoer, and eventuality. Each kind of entailment is a condition on
+the same choice: that something is in the state, that something is done in the manner, that a change
 comes about, or that something is caused. The kinds of a template are the thematic role of its
 realization, the kinds of entailment it has.
 
@@ -25,7 +25,7 @@ realization, the kinds of entailment it has.
 * `ArgumentStructure.EventStructure.Template.denote`: the denotation of a template in a model.
 * `ArgumentStructure.EventStructure.Model.causeInto`: the causal relation of a model into a sort.
 * `ArgumentStructure.EventStructure.Template.Realized`: a template holds of some actor, undergoer
-  and eventuality.
+ , and eventuality.
 * `ArgumentStructure.EventStructure.Kind.Holds`: the condition a kind of entailment expresses.
 
 ## Main results
@@ -89,8 +89,8 @@ open ModalLogic
 variable {Entity : Type*} {State Event : Type u} (M : Model State Event)
   (θ : Entity → Event → Prop) (P : Entity → State → Prop) (Q : Event → Prop)
 
-/-- The denotation of a template in `M` is a relation between an actor, an undergoer and an
-eventuality of the template's sort, given a thematic relation `θ`, a state predicate `P` and a
+/-- The denotation of a template in `M` is a relation between an actor, an undergoer, and an
+eventuality of the template's sort, given a thematic relation `θ`, a state predicate `P`, and a
 manner `Q`. -/
 def denote : {σ : Eventuality} → Template σ → Entity → Entity → σ.Carrier State Event → Prop
   | _, state, _, x, s => P x s
@@ -206,8 +206,8 @@ section Role
 
 variable {Entity : Type*} {State Event : Type u}
 
-/-- A template is realized, in a model under a thematic relation, a state predicate and a manner,
-when it holds of some actor, undergoer and eventuality. -/
+/-- A template is realized, in a model under a thematic relation, a state predicate, and a manner,
+when it holds of some actor, undergoer, and eventuality. -/
 def Realized (t : Template σ) (M : Model State Event) (θ : Entity → Event → Prop)
     (P : Entity → State → Prop) (Q : Event → Prop) : Prop :=
   ∃ y x v, t.denote M θ P Q y x v

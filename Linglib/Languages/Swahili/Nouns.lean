@@ -16,7 +16,7 @@ snake' from *nyoka* 'snake'. The nouns are those of Corbett's account of gender 
 
 ## Main definitions
 
-* `Swahili.Noun`: a noun with its morphological class, its animacy and its evaluative derivation
+* `Swahili.Noun`: a noun with its morphological class, its animacy, and its evaluative derivation
 * `Swahili.allNouns`: the nouns of Corbett's examples and rules
 
 ## References

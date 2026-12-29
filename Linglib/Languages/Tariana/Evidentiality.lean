@@ -6,7 +6,7 @@ public import Linglib.Semantics.Evidentiality.Basic
 # Tariana evidentiality
 
 Tariana (Arawak, Vaupés) has five evidentials fused with tense: in the recent past, visual
-*-ka*, non-visual sensory *-mahka*, inferred *-nihka*, assumed *-sika* and reported *-pidaka*.
+*-ka*, non-visual sensory *-mahka*, inferred *-nihka*, assumed *-sika*, and reported *-pidaka*.
 
 ## TODO
 
@@ -39,7 +39,7 @@ def assumed : Evidential := { morphs := [.suff "sika"], covers := {.assumption} 
 /-- The reported recent past *-pidaka*. -/
 def reported : Evidential := { morphs := [.suff "pidaka"], covers := {.hearsay, .quotative} }
 
-/-- The recent-past evidentials in order of preference: visual, non-visual, inferred, reported
+/-- The recent-past evidentials in order of preference: visual, non-visual, inferred, reported,
 and assumed. -/
 def evidentials : List Evidential := [visual, nonvisual, inferred, reported, assumed]
 

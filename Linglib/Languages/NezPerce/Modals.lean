@@ -7,7 +7,7 @@ public import Linglib.Semantics.Modality.ModalItem
 
 The modal vocabulary of Nez Perce (Sahaptian) divides into epistemic and nonepistemic expressions,
 in Deal's survey (§2). The nonepistemic ones are the productive verbal suffix *o'qa*, with deontic,
-pure circumstantial and counterfactual readings; the participial construction in *-(n/t)e's* with a
+pure circumstantial, and counterfactual readings; the participial construction in *-(n/t)e's* with a
 copula, expressing a circumstantial possibility akin to English *-able* and teleological modality;
 and the unproductive suffix *'ax̂*, which the speakers who have it judge equivalent to *o'qa*. The
 epistemic ones are particles, *o'qa* never being epistemic.
@@ -35,7 +35,7 @@ namespace NezPerce
 
 /-! ### Nonepistemic modals -/
 
-/-- The suffix *o'qa* (allomorphs *yo'qa*, *no'qa*), read deontically, pure circumstantially
+/-- The suffix *o'qa* (allomorphs *yo'qa*, *no'qa*), read deontically, pure circumstantially,
 and counterfactually, never epistemically or teleologically ([deal-2011] §2.2–2.6). It is used
 where English uses a possibility modal and where it uses a necessity modal ([deal-2011] §1),
 though only as a possibility modal outside upward-entailing contexts ([deal-2011] §3). -/

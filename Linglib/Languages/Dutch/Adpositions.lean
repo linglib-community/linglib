@@ -37,7 +37,7 @@ but *af* 'off' is also a preposition, and the complement of a non-spatial prepos
   grammar's complement types are the root's, a *te*-infinitive counting as a clause.
 * The direction of a position records the grammar's classification of the use as locational or
   directional and, for a directional use, whether the complement is the endpoint, the starting
-  point or a point on the path. The directional prepositions are the eight the grammar tests
+  point, or a point on the path. The directional prepositions are the eight the grammar tests
   against verbs of location; *door* 'through', which the grammar marks as both, is recorded as
   locational, and *over* is two entries as in the grammar. The direction of a postpositional
   use is read off the grammar's gloss. A position with no spatial use, as that of *na* 'after',
@@ -65,7 +65,7 @@ the direction of the path a spatial use there denotes, and with whether its comp
 R-pronominalized. -/
 structure Adposition extends _root_.Adposition where
   /-- `direction l` is `.place` when the use in position `l` is locational and `.goal`, `.source`
-  or `.route` when it denotes a path whose endpoint, starting point or interior is the reference
+ , or `.route` when it denotes a path whose endpoint, starting point, or interior is the reference
   object; it is `none` when the entry has no spatial use in `l` or does not take `l`. -/
   direction : _root_.Adposition.Linearization → Option Locative.Direction := fun _ ↦ none
   /-- The complement can be replaced by an R-word, as *met de pop* 'with the doll' beside *er
@@ -116,12 +116,12 @@ def circumposition (first second : String) (d : Locative.Direction) : Adposition
 
 /-! ### Spatial adpositions
 
-The locational prepositions are the deictic *achter*, *naast* and *voor*, the absolute *boven*,
-*om*, *onder*, *rond* and *tussen*, and the inherent *aan*, *bij*, *binnen*, *buiten*, *door*,
-*in*, *langs*, *op*, *over*, *tegen*, *tegenover* and *uit*, with *beneden* 'below', the
+The locational prepositions are the deictic *achter*, *naast*, and *voor*, the absolute *boven*,
+*om*, *onder*, *rond*, and *tussen*, and the inherent *aan*, *bij*, *binnen*, *buiten*, *door*,
+*in*, *langs*, *op*, *over*, *tegen*, *tegenover*, and *uit*, with *beneden* 'below', the
 counterpart of *boven*, listed beside them; the directional prepositions are
-*naar* and *tot*, whose complement is the endpoint, *van*, *vanaf* and *vanuit*, whose
-complement is the starting point, and *over*, *via* and *voorbij*, whose complement lies on
+*naar* and *tot*, whose complement is the endpoint, *van*, *vanaf*, and *vanuit*, whose
+complement is the starting point, and *over*, *via*, and *voorbij*, whose complement lies on
 the path. -/
 
 /-- *aan* 'on' is a locational preposition, also used without its complement, *Jan doet een jas
@@ -208,7 +208,7 @@ def rond : Adposition := ambipositional "rond" .route
 
 /-- *tegen* 'against' is a locational preposition, *de ladder ligt tegen de muur* 'the ladder
 lies against the wall', also temporal, 'towards', and the first part of *tegen … aan*, *tegen
-… in* and *tegen … op*. -/
+… in*, and *tegen … op*. -/
 def tegen : Adposition := (locational "tegen").marks .temporal
 
 /-- *tegenover* 'opposite' is a locational preposition. -/

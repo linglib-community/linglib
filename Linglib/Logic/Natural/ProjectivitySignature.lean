@@ -17,14 +17,14 @@ public import Mathlib.Order.Hom.Basic
 A map between bounded lattices is *additive* if it preserves `⊔` and `⊤`, *multiplicative* if it
 preserves `⊓` and `⊥`, and *anti-additive* or *anti-multiplicative* if it is additive or
 multiplicative as a map into the order dual. A projectivity signature names a class of maps: all
-maps, the monotone maps and those of them that are additive, multiplicative or both, and the
-antitone maps and those of them that are anti-additive, anti-multiplicative or both. There are
+maps, the monotone maps and those of them that are additive, multiplicative, or both, and the
+antitone maps and those of them that are anti-additive, anti-multiplicative, or both. There are
 nine.
 
 The composition `ψ * φ` of two signatures holds of every `ψ`-function after a `φ`-function. Under
 composition the signatures form a monoid with zero, whose identity is the signature `⊕` of the
 bounded lattice homomorphisms and whose zero is the signature `•` of all maps. The sign
-of a signature, `1` for a monotone class, `-1` for an antitone class and `0` for `•`, is a
+of a signature, `1` for a monotone class, `-1` for an antitone class, and `0` for `•`, is a
 homomorphism to the three signs.
 
 ## Main definitions
@@ -61,7 +61,7 @@ homomorphism to the three signs.
 * Composition is computed from a rule on pairs of properties and is not tabulated: `ψ * φ` asserts
   what the rule derives from a property of `ψ` and one of `φ`. It is the least signature holding
   of all composites, `NaturalLogic.ProjectivitySignature.isLeast_compose`, so that
-  `antiAdd * antiAdd = mono`, `antiMult * mult = antiMult` and `antiAddMult * antiMult = mult`.
+  `antiAdd * antiAdd = mono`, `antiMult * mult = antiMult`, and `antiAddMult * antiMult = mult`.
 
 ## References
 

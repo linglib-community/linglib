@@ -8456,7 +8456,7 @@ def all : List (Form Cell) := [srp_sin_sg_nom, srp_sin_sg_acc, srp_sin_sg_gen, s
   ukr_velykyj_msg_2_acc, ukr_velykyj_msg_2_gen, ukr_velykyj_msg_2_prep, ukr_velykyj_msg_2_dat,
   ukr_velykyj_msg_2_ins]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every paradigm of the data. -/

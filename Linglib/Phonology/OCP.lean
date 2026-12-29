@@ -16,7 +16,7 @@ is categorical and bans strict identity, either on the tier itself, after Leben 
 a projection of it. *Fusion* repairs a violation by merging each run of identical elements into one,
 so the tier HHL becomes HL. The *run index* of a position is the number of changes before it, which
 says where the position lands under fusion. On a tier of morphs the OCP is the repeated morph
-constraint, which a language obeys by blocking the derivation, by fusion (affix haplology) or by
+constraint, which a language obeys by blocking the derivation, by fusion (affix haplology), or by
 suppletion, or else tolerates.
 
 The *merging append* of two words concatenates them and merges identical elements at the seam only,
@@ -24,7 +24,7 @@ as Jardine and Heinz's concatenation does on a melody tier. It is defined on all
 violation inside either word survives it. The fusion of a concatenation is the merging append of the
 fusions.
 
-The gradient OCP of Frisch, Pierrehumbert and Broe, which scales with the similarity of the two
+The gradient OCP of Frisch, Pierrehumbert, and Broe, which scales with the similarity of the two
 consonants, is a different object.
 
 ## Main definitions

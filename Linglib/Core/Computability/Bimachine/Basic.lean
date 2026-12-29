@@ -25,7 +25,7 @@ bimachine-computable functions asks for finite state types.
 
 ## Main definitions
 
-* `Bimachine L R α β`: bimachine with left states `L`, right states `R`, input alphabet `α` and
+* `Bimachine L R α β`: bimachine with left states `L`, right states `R`, input alphabet `α`, and
   output alphabet `β`
 * `Bimachine.run B`: the function computed by the bimachine `B`
 * `Bimachine.reverse B`: the mirror image of `B`, with its two automata exchanged
@@ -34,7 +34,7 @@ bimachine-computable functions asks for finite state types.
 ## Main theorems
 
 * `Bimachine.getElem?_run`: output `i` is the output function at letter `i`, the left state over
-  the letters before it and the right state over the letters after it
+  the letters before it, and the right state over the letters after it
 * `Bimachine.run_reverse`: the mirror image computes the reverse conjugate
 * `isMealyComputable_iff_exists_bimachine`: the Mealy-computable functions are those of finite
   bimachines with one right state
@@ -149,7 +149,7 @@ theorem getElem?_runFrom (i : ℕ) : (B.runFrom l xs r)[i]? = xs[i]?.map fun a �
   induction xs generalizing l i <;> cases i <;> simp [*]
 
 /-- Output coordinate `i` of `B.run` is the output function at letter `i`, the left state over the
-letters before it and the right state over the letters after it. -/
+letters before it, and the right state over the letters after it. -/
 theorem getElem?_run (i : ℕ) : (B.run xs)[i]? = xs[i]?.map fun a ↦
     B.output (B.lState (xs.take i)) a (B.rState (xs.drop (i + 1))) :=
   B.getElem?_runFrom ..

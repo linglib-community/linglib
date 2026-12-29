@@ -29,7 +29,7 @@ containment, overlap, and the relations of a final and of a nonfinal subinterval
   bounded lattice homomorphism and, given four points, as an order embedding.
 * `IntervalAlgebra.scheme`: the partition scheme of the intervals of a linear order.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
-  `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
+  `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap, and the relation of a
   nonfinal subinterval, among the named elements.
 * `IntervalAlgebra.sameStart`, `IntervalAlgebra.sameEnd`, `IntervalAlgebra.meets`: the relations of
   sharing an endpoint.
@@ -149,7 +149,7 @@ theorem toSetRel_compl (C : IntervalAlgebra) :
   ext ⟨j, i⟩
   exact Finset.mem_compl
 
-/-- Reading an element as a relation preserves joins, meets, top and bottom. -/
+/-- Reading an element as a relation preserves joins, meets, top, and bottom. -/
 def toSetRelHom :
     BoundedLatticeHom IntervalAlgebra (SetRel (NonemptyInterval T) (NonemptyInterval T)) where
   toFun := toSetRel
@@ -300,7 +300,7 @@ theorem ofPosition_inf (C D : PointAlgebra) : ofPosition (C ⊓ D) = ofPosition 
 @[simp] theorem ofPosition_bot : ofPosition ⊥ = ⊥ := by
   ext r; exact iff_of_false (fun h ↦ PointAlgebra.notMem_bot (mem_ofPosition.1 h)) notMem_bot
 
-/-- Reading positions as relations between intervals preserves joins, meets, top and bottom. -/
+/-- Reading positions as relations between intervals preserves joins, meets, top, and bottom. -/
 def ofPositionHom : BoundedLatticeHom PointAlgebra IntervalAlgebra where
   toFun := ofPosition
   map_sup' := ofPosition_sup

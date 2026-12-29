@@ -9,7 +9,7 @@ public import Linglib.Syntax.Category.Coordinator
 Georgian conjoins noun phrases with the free word *da* 'and' before the second coordinand, with
 the enclitic *-c* 'also, too' on each coordinand, or with both, the enclitic on each coordinand
 and *da* between them: in the examples of Bill and colleagues, *vashl-i da banan-i*,
-*vashl-i-c, banan-i-c* and *vashl-i-c da banan-i-c* all mean 'the apple and the banana'.
+*vashl-i-c, banan-i-c*, and *vashl-i-c da banan-i-c* all mean 'the apple and the banana'.
 Disjunction is *an* 'or' and the adversative coordinator is *magram* 'but', as Hewitt lists them
 with *da*.
 

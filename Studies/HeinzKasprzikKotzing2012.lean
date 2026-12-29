@@ -14,7 +14,7 @@ public import Mathlib.Data.List.ReduceOption
 public import Mathlib.Data.Multiset.Lattice
 
 /-!
-# Heinz, Kasprzik and Kötzing (2012): Learning in the limit with lattice-structured
+# Heinz, Kasprzik, and Kötzing (2012): Learning in the limit with lattice-structured
 hypothesis spaces
 
 A lattice space maps each word to a node of an upper semilattice, every node being the join of the
@@ -31,7 +31,7 @@ lattice class. The intersections of an arbitrary language of one class with an a
 of the other form a larger class, which need not be identifiable, and which coincides with the
 first when no node has an infinite ascending chain below it.
 
-The paper's subregular classes, the strictly local, strictly piecewise, locally testable and
+The paper's subregular classes, the strictly local, strictly piecewise, locally testable, and
 piecewise testable languages of a given width, are instances, the first two on finite grammars.
 
 ## Implementation notes
@@ -49,15 +49,15 @@ the section on those conditions show what each clause excludes. The sufficient c
 closure under intersection is stated for a learner whose conjectures lie in the class.
 
 A strictly local grammar is a set of factors of the word padded with boundary symbols, in place of
-the paper's product of prefix, suffix and interior factor spaces. The subsequence sets of words
+the paper's product of prefix, suffix, and interior factor spaces. The subsequence sets of words
 are not closed under joins in the inclusion order, so the strictly piecewise languages are given
 by finite sets of permitted subsequences.
 
 ## TODO
 
 The order embedding between lattice spaces with nested classes, the closure of a lattice class
-under unions, complements and reversal in terms of its semilattice, the pattern languages,
-monomials and function-distinguishable classes, the query complexity and the VC-dimension
+under unions, complements, and reversal in terms of its semilattice, the pattern languages,
+monomials, and function-distinguishable classes, the query complexity, and the VC-dimension
 characterization are not formalized.
 
 ## References

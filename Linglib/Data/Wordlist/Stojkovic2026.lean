@@ -1603,7 +1603,7 @@ def all : List (Form Cell) := [belarusian_plain_lform, belarusian_plain_prs,
   lemko_rusyn_palatal_prs, macedonian_palatal_lform, macedonian_palatal_prs,
   ukrainian_palatal_lform, ukrainian_palatal_prs]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every analysis of the data. -/

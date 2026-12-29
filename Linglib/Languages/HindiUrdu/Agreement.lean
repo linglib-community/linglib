@@ -9,8 +9,8 @@ public import Linglib.Languages.HindiUrdu.Gender
 
 Two Hindi-Urdu agreement targets with the same endings are the declined adjective and the genitive
 postposition *kaa*. An adjective such as *acchaa* 'good' agrees with the noun it modifies in gender,
-number and case, its vocative being its oblique (Spencer (2)–(3)). *Kaa* is the one simple
-postposition that agrees. It takes the gender, number and case of the possessed noun, and with it a
+number, and case, its vocative being its oblique (Spencer (2)–(3)). *Kaa* is the one simple
+postposition that agrees. It takes the gender, number, and case of the possessed noun, and with it a
 possessor has the agreement of an adjective (Spencer; Mohanan p. 63). The endings are *-aa* in the
 masculine singular direct, *-e* elsewhere in the masculine and *-ii* in the feminine.
 
@@ -45,19 +45,19 @@ open Number (SgPl)
 /-! ### Cells -/
 
 /-- The values Hindi-Urdu distinguishes in each dimension are the three persons, the singular and
-the plural, the two genders and the three inflected cases, and it distinguishes no
+the plural, the two genders, and the three inflected cases, and it distinguishes no
 definiteness. -/
 abbrev Value := Values SgPl Gender.Value HindiUrdu.Case
 
 /-! ### The declined modifiers -/
 
-/-- The ending of a declined modifier by gender, number and case ([spencer-2005] (2)). -/
+/-- The ending of a declined modifier by gender, number, and case ([spencer-2005] (2)). -/
 def ending : Gender.Value → SgPl → HindiUrdu.Case → String
   | .masculine, .singular, .direct => "aa"
   | .masculine, _, _ => "e"
   | .feminine, _, _ => "ii"
 
-/-- The declined modifier on `stem`, which inflects for gender, number and case. -/
+/-- The declined modifier on `stem`, which inflects for gender, number, and case. -/
 def declined (stem : String) : Target Value String where
   positions := {.attributive}
   form x := stem ++ ending (x .gender) (x .number) (x .case)

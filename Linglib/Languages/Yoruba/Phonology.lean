@@ -23,7 +23,7 @@ The feature values come from the PHOIBLE chart, which codes the tongue-root cont
 ## Main definitions
 
 * `Yoruba.vowel`: the segment of a vowel's chart entry, with [tense] read as [ATR].
-* `Yoruba.i`, `Yoruba.epsilon` and the like: the seven vowels, and `Yoruba.vowels` the set of
+* `Yoruba.i`, `Yoruba.epsilon`, and the like: the seven vowels, and `Yoruba.vowels` the set of
   them.
 
 ## Main results

@@ -42,7 +42,7 @@ as its yield, so the language of a grammar is the set of yields of its derivatio
 A derivation tree is a tree over symbols together with a proof that the grammar licenses it, and
 not an inductive family indexed by the root nonterminal with one constructor per rule. The trees of
 all grammars over the same symbols then share one type, so that relabelling, subtrees, Gorn
-addresses and grafting are those of `RoseTree`, and a tree can be tested against several grammars.
+addresses, and grafting are those of `RoseTree`, and a tree can be tested against several grammars.
 
 A nonterminal without children is an application of a rule with empty right-hand side. A tree
 therefore has no open nonterminals, and the trees here describe derivations of words, not of

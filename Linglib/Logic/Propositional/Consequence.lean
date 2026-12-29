@@ -13,7 +13,7 @@ public import Linglib.Logic.Propositional.Trivalent
 
 A formula is realized at a designation standard when its trivalent value is designated: K3
 designates only `true` and LP also `undefined`, so one evaluation yields both logics, and mixed
-consequence takes premises at one standard and conclusions at another, as Cobreros, Égré, Ripley
+consequence takes premises at one standard and conclusions at another, as Cobreros, Égré, Ripley,
 and van Rooij do.
 
 ## Main definitions

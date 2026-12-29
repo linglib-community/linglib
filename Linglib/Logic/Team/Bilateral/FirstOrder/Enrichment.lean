@@ -9,7 +9,7 @@ The *pragmatic enrichment* `[·]⁺` of a QBSML formula conjoins the non-emptine
 subformula, quantifiers included, so a state supports an enriched formula only when each subformula
 is witnessed by a non-empty state. It strengthens `NE`-free formulas in both polarities. Aloni and
 van Ormondt extend Aloni's propositional enrichment to the first-order language and derive from it
-the ignorance, distribution and free-choice facts.
+the ignorance, distribution, and free-choice facts.
 
 ## Main definitions
 

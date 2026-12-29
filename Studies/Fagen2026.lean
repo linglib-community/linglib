@@ -247,7 +247,7 @@ variable {T : Quantifier E} {S : Set E}
 
 variable (T) in
 /-- (26): an order preserves an answer's restriction when the restriction, the positive
-restriction or the negative restriction of the exhaustified answer is the answer's restriction. -/
+restriction, or the negative restriction of the exhaustified answer is the answer's restriction. -/
 def PreservesRestriction (r : Set E → Set E → Prop) : Prop :=
   restriction (· ∈ exh id T r) = T.restriction ∨
     positiveRestriction (· ∈ exh id T r) = T.restriction ∨

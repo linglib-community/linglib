@@ -32,13 +32,13 @@ presupposition a contradiction after a negative carrier as well as a positive on
 
 * The thesis writes a value as `⟨against, for⟩`; this file keeps the substrate's
   `(for, against)` order, so the thesis's `⟨a, b⟩` is `.mk b a` here.
-* The formulas are those of a single setup: atoms, negation and the guard. A conjunction is
+* The formulas are those of a single setup: atoms, negation, and the guard. A conjunction is
   asserted conjunct by conjunct (Definition 3.13, clause 3), so the examples join infons.
 * The link set is the lexicon's, fixed in advance, where Definitions 3.17 and 3.20 add a
   predicate's links when a sentence of it is first asserted or queried; the two differ only for
   inferences chained through a sentence nothing mentions.
-* The journal version condenses chapters 3 and 6: its Definitions 17, 27 and 29 are Definitions
-  3.24, 6.1 and 6.5, its §4.1 is §3.7.3, and its (13) and (14) are (6.11) and (6.12).
+* The journal version condenses chapters 3 and 6: its Definitions 17, 27, and 29 are Definitions
+  3.24, 6.1, and 6.5, its §4.1 is §3.7.3, and its (13) and (14) are (6.11) and (6.12).
 
 ## TODO
 
@@ -232,7 +232,7 @@ theorem weight_not_kSup_hom :
 
 end Connectives
 
-/-! ### Setups, links and closure (§3.5)
+/-! ### Setups, links, and closure (§3.5)
 
 A setup assigns each atomic sentence an infon, the evidence held for and against it, so it is an
 element of `α → Know (S ⊙ S)` ordered by information; asserting a formula joins in the infons the
@@ -244,7 +244,7 @@ section Closure
 
 variable {α S : Type*}
 
-/-- The formulas of a setup: atoms, negation and Fitting's guard (Definition 3.10). -/
+/-- The formulas of a setup: atoms, negation, and Fitting's guard (Definition 3.10). -/
 inductive Formula (α : Type*) where
   | atom (p : α)
   | neg (φ : Formula α)

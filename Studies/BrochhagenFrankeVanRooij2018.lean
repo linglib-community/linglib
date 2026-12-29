@@ -8,7 +8,7 @@ public import Studies.KirbyDowmanGriffiths2007
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
-# Brochhagen, Franke and van Rooij (2018): Coevolution of Lexical Meaning and Pragmatic Use
+# Brochhagen, Franke, and van Rooij (2018): Coevolution of Lexical Meaning and Pragmatic Use
 
 A type of language user pairs a lexicon, which sends each message to the set of states it is true
 at, with a level of pragmatic reasoning. The literal hearer conditions the state prior on the truth
@@ -650,8 +650,8 @@ end TwoStates
 /-! ### Three states: the lexica of §3.2
 
 The states are the three vertices of the triangle of opposition, *none* (`Triangle.none`), *some
-but not all* (`Triangle.someNotAll`) and *all* (`Triangle.all`), equally likely, and a lexicon sends
-each of three messages to a set of states. -/
+but not all* (`Triangle.someNotAll`), and *all* (`Triangle.all`), equally likely, and a lexicon
+sends each of three messages to a set of states. -/
 
 section ThreeStates
 
@@ -893,7 +893,7 @@ private theorem replicator_real (x : Measure Sign) [IsProbabilityMeasure x] (i :
     rw [ENNReal.toReal_ofReal (by nlinarith), ENNReal.toReal_ofReal (by nlinarith)] <;>
     congr 1 <;> ring
 
--- App. A: the replicator step alone rests at the shares `0`, `2/3` and `1` of negatives.
+-- App. A: the replicator step alone rests at the shares `0`, `2/3`, and `1` of negatives.
 theorem replicator_real_negative_eq_iff (x : Measure Sign) [IsProbabilityMeasure x] :
     (replicator (fitness payoff x) x).real {negative} = x.real {negative} ↔
       x.real {negative} = 0 ∨ x.real {negative} = 2 / 3 ∨ x.real {negative} = 1 := by

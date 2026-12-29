@@ -40,7 +40,7 @@ are `p`.
 ## Implementation notes
 
 Points are left abstract: valuations for the propositional logics, worlds for the modal ones,
-indices of a world and an assignment for the first-order ones. The tensor disjunction
+indices of a world, and an assignment for the first-order ones. The tensor disjunction
 `(P \ {∅}) ⊻ (Q \ {∅})` of the non-empty teams is the non-empty part of the nonempty disjunction of
 Yang and Väänänen, which also holds of the empty team.
 

@@ -5,9 +5,9 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English causative verbs
 
-The English periphrastic causatives are *cause*, *make*, *let*, *have*, *get*, *force* and
-*prevent*, and the lexical causatives here are *kill*, *break* and *tear*. Karttunen counts
-*cause*, *make*, *have* and *force* among the verbs whose affirmation implies the complement, and
+The English periphrastic causatives are *cause*, *make*, *let*, *have*, *get*, *force*, and
+*prevent*, and the lexical causatives here are *kill*, *break*, and *tear*. Karttunen counts
+*cause*, *make*, *have*, and *force* among the verbs whose affirmation implies the complement, and
 *prevent* among those whose affirmation implies its negation.
 
 ## References

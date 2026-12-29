@@ -5,7 +5,7 @@ public import Linglib.Syntax.Category.Adposition.Basic
 /-!
 # Hindi-Urdu postpositions
 
-The simple postpositions of Hindi-Urdu, *ne*, *ko*, *se*, *kaa*, *mẽ*, *par* and *tak*, as
+The simple postpositions of Hindi-Urdu, *ne*, *ko*, *se*, *kaa*, *mẽ*, *par*, and *tak*, as
 `Adposition` entries. They follow the oblique form of the noun and have one shape in both numbers
 (Masica p. 233), and they are clitics rather than affixes: a pause may separate them from the
 noun, and one may scope over coordinated nouns, *madraas aur haiderabaad-se* 'from Madras and
@@ -61,7 +61,7 @@ recipient, and the experiencer a state comes to, as in 'Tushar became happy' (pp
 def ko : Adposition :=
   .enclitic "ko" (Case.acc.functions ∪ Case.dat.functions ∪ {.experiencer})
 
-/-- *se* marks the instrument, the source and the demoted agent of a passive ([mohanan-1994]
+/-- *se* marks the instrument, the source, and the demoted agent of a passive ([mohanan-1994]
 p. 67), the cause, 'because of the cold' (p. 174), the companion ([masica-1991] p. 238,
 [kachru-2006] pp. 103–104) and the standard of a comparison ([kachru-2006] p. 66). -/
 def se : Adposition :=

@@ -21,7 +21,7 @@ public import Mathlib.Order.UpperLower.Basic
 
 Mandarin has no definite article and still distinguishes Schwarz's two definites. A unique definite
 is a bare noun read by Chierchia's covert ι, and an anaphoric definite is a demonstrative
-description, an ι^x whose domain restriction is an index, a name or a modifier. The index fixes the
+description, an ι^x whose domain restriction is an index, a name, or a modifier. The index fixes the
 referent, so a demonstrative description of a role is strict where the bare noun covaries with the
 situation. Three principles derive the distribution of the forms. The *Blocking Principle* leaves ι
 to the bare noun exactly when no determiner lexicalizes it, as in Mandarin and not in Cantonese. The

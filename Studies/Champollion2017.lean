@@ -5,12 +5,12 @@ public import Linglib.Semantics.Plurality.Algebra
 public import Studies.Krifka1998
 
 /-!
-# Distributivity, atelicity and measurement as stratified reference
+# Distributivity, atelicity, and measurement as stratified reference
 
 One condition governs distributive constructions: the predicate, or Share, stratifies the event
 or entity described along a map at a granularity the construction fixes. For adverbial *each* the
 map is a thematic role and the granularity the atoms; for a *for*-adverbial and a pseudopartitive
-the map is the run time, the spatial extent or a measure, and the granularity is the set of
+the map is the run time, the spatial extent, or a measure, and the granularity is the set of
 values below that of the event or entity described.
 
 A verb that distributes on a role stratifies each event in its denotation along the role at

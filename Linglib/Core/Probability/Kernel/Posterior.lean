@@ -49,7 +49,7 @@ prior invariant.
   kernel equal to the posterior on the observations the prior predicts gives the same chain.
 * `ProbabilityTheory.invariant_posterior_comp`, `ProbabilityTheory.invariant_comp_posterior`,
   `ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`: the chains that alternate the
-  likelihood and the posterior leave the prior, the prior predictive and the joint invariant.
+  likelihood and the posterior leave the prior, the prior predictive, and the joint invariant.
 -/
 
 public section

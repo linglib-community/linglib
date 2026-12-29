@@ -6,12 +6,12 @@ public import Linglib.Syntax.Category.Verb.Deranking
 /-!
 # Mandarin verbs
 
-The Mandarin clause-embedding predicates the studies of Qing and Uegaki, of Glass, of Wang and
+The Mandarin clause-embedding predicates the studies of Qing and Uegaki, of Glass, of Wang, and
 of Liu and Yip consume: the preferential attitudes *qīdài* 'look forward to', *dānxīn* 'worry',
-*xīwàng* 'hope' and *hàipà* 'fear', the doxastic *yǐwéi* 'think, wrongly' and *rènwéi*
+*xīwàng* 'hope', and *hàipà* 'fear', the doxastic *yǐwéi* 'think, wrongly' and *rènwéi*
 'think', the factives *zhīdào* 'know' and *hòuhuǐ* 'regret', the inchoative *kāishǐ* 'start',
 and the control and causative predicates *xiǎng* 'want', *ràng* 'let', *xiāngxìn*
-'believe', *quàn* 'urge', *bī* 'force', *dǎsuàn* 'plan' and *shèfǎ* 'try'. Mandarin is
+'believe', *quàn* 'urge', *bī* 'force', *dǎsuàn* 'plan', and *shèfǎ* 'try'. Mandarin is
 isolating, so an entry is a root `Verb` with no inflectional fields, its form the pinyin and
 its script the characters.
 
@@ -102,8 +102,8 @@ def kaishi : Verb := {
 /-! ### Control and causative predicates
 
 The entries record the surface form, whether the complement is finite, and who controls its
-subject, the matrix subject for *xiǎng*, *dǎsuàn* and *shèfǎ* and the causee object for *ràng*,
-*quàn* and *bī*, as Liu and Yip's examples show. The sizes and the dynamicity of the complements
+subject, the matrix subject for *xiǎng*, *dǎsuàn*, and *shèfǎ* and the causee object for *ràng*,
+*quàn*, and *bī*, as Liu and Yip's examples show. The sizes and the dynamicity of the complements
 each predicate selects are the analysis of [liu-yip-2026]. -/
 
 /-- 想 *xiǎng* 'want' is a desiderative verb with a nonfinite complement. -/

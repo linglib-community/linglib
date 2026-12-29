@@ -66,9 +66,9 @@ normal course, contain the truck, so it makes Mary's crossing false.
 
 ## TODO
 
-* The rival proposals of §1, the normality, subjunctive and part-of proposals, are not formalized,
-  nor the stage kinds of the Activity Postulate (process, planning and pause), the intensionality of
-  the object position in (9) and (10), or the perspectives of the appendix.
+* The rival proposals of §1, the normality, subjunctive, and part-of proposals, are not formalized,
+  nor the stage kinds of the Activity Postulate (process, planning, and pause), the intensionality
+  of the object position in (9) and (10), or the perspectives of the appendix.
 
 ## References
 

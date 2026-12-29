@@ -5,9 +5,9 @@ public import Linglib.Core.Data.Part.Iota
 public import Mathlib.Order.CompleteLattice.Basic
 
 /-!
-# The determiners *every*, *some*, *no* and *the*
+# The determiners *every*, *some*, *no*, and *the*
 
-The determiners *every*, *some*, *no* and *the* relate a restrictor `A` and a scope `B`, both sets
+The determiners *every*, *some*, *no*, and *the* relate a restrictor `A` and a scope `B`, both sets
 of individuals.
 
 * `every A B` means that `A ⊆ B`.
@@ -24,7 +24,7 @@ of individuals.
 ## Main results
 
 * `Quantifier.Det.exists_eq_every_iff`, `Quantifier.Det.exists_eq_some_iff`,
-  `Quantifier.Det.exists_eq_no_iff`: *every*, *some* and *no* characterized by how they treat
+  `Quantifier.Det.exists_eq_no_iff`: *every*, *some*, and *no* characterized by how they treat
   arbitrary intersections and unions of scopes.
 * `Quantifier.Det.isLeast_every`, `Quantifier.Det.isGreatest_some`: the least and the greatest
   nontrivial monotone quantifier that lives on a restrictor.
@@ -434,7 +434,7 @@ theorem isGreatest_compl_every (A : Set α) :
 
 /-! ### Relational properties
 
-A determiner denotation is a relation between sets. `every` is reflexive, transitive and
+A determiner denotation is a relation between sets. `every` is reflexive, transitive, and
 antisymmetric; `Det.some` and `no` are symmetric. -/
 
 instance refl_every : Std.Refl (every : Det α) := ⟨fun _ ↦ subset_rfl⟩

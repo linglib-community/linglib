@@ -15,7 +15,7 @@ public import Linglib.Syntax.Person.Defs
 /-!
 # English auxiliaries
 
-The English auxiliaries are the modals, such as *can* and *must*, and the non-modals *be*, *have*
+The English auxiliaries are the modals, such as *can* and *must*, and the non-modals *be*, *have*,
 and *do*. A modal has one present form for every subject. *Have* and *do* tell the third person
 singular from the plain present, and *be* shows more agreement than any other verb.
 
@@ -41,7 +41,7 @@ The negative forms, such as *can't* and *won't*, are inflectional forms in their
 ## Implementation notes
 
 * A modal's meanings are force–flavor pairs. The grammar's epistemic and deontic modality are
-  the flavors of those names and its dynamic modality, ability, volition and circumstantial
+  the flavors of those names and its dynamic modality, ability, volition, and circumstantial
   possibility or necessity, is circumstantial; its medium strength, of *should* and *ought*, is
   weak necessity. The entries do not record which modals have teleological uses.
 * The meanings are those of affirmative contexts, as `ModalItem` takes them: epistemic
@@ -51,7 +51,7 @@ The negative forms, such as *can't* and *won't*, are inflectional forms in their
 * An entry of the present or the preterite of *be* and of the present of *have* and *do* is
   computed from the forms of the cells, and carries the person and the number that every cell
   with its form shares: *are*, of the second person and the plurals, carries neither, and *was*
-  carries the singular. The finite paradigms of the perfect, the progressive and the passive
+  carries the singular. The finite paradigms of the perfect, the progressive, and the passive
   tabulate the same forms, and their entries are these.
 * The lexical modals *have to* and *be able to* are not auxiliaries; the dialectal auxiliary
   *use* and the auxiliary preterite *dared* are left out.
@@ -208,7 +208,7 @@ def would : ModalAuxiliary where
   features := finite .past
   meaning := {.necessity} ×ˢ {.epistemic, .circumstantial}
 
-/-- *shall*, strong deontic modality in regulations, the speaker's guarantee and direction
+/-- *shall*, strong deontic modality in regulations, the speaker's guarantee, and direction
 questions, and with a first person subject a variant of *will* for futurity and volition,
 somewhat more formal ([huddleston-pullum-2002] ch. 3 §9.6). -/
 def shall : ModalAuxiliary where
@@ -269,7 +269,7 @@ def ought : ModalAuxiliary where
   features := finite .present
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
 
-/-! ### *Be*, *have* and *do* -/
+/-! ### *Be*, *have*, and *do* -/
 
 /-- *am*, the present of *be* in the first person singular. -/
 def am : Auxiliary.Form := ofCell bePresentForm .present .first .singular
@@ -336,7 +336,7 @@ def allAuxiliaries : List Auxiliary.Form :=
 
 /-! ### Secondary forms
 
-*be* has a plain form, a past participle and a gerund-participle, and perfect *have* a plain
+*be* has a plain form, a past participle, and a gerund-participle, and perfect *have* a plain
 form and a gerund-participle; a modal has no secondary forms ([huddleston-pullum-2002] ch. 3
 §2.4). -/
 
@@ -428,7 +428,7 @@ def doesnt : Auxiliary.Form := contract does "doesn't"
 /-- *didn't*. -/
 def didnt : Auxiliary.Form := contract did "didn't"
 
-/-- *ain't*, the negative of any present form of *be* and *have*, *am*, *are*, *is*, *have* and
+/-- *ain't*, the negative of any present form of *be* and *have*, *am*, *are*, *is*, *have*, and
 *has*, informal in American English and nonstandard in British ([huddleston-pullum-2002] ch. 18
 §5.5). It has no base of its own and is not among `contractions`. -/
 def aint : Auxiliary.Form where
@@ -453,7 +453,7 @@ def negative (a : Auxiliary.Form) : Option Auxiliary.Form :=
 /-! ### Sequences of auxiliaries
 
 Each auxiliary determines the inflectional form of the next verb in the sequence: a modal the
-plain form, the perfect the past participle, the progressive the gerund-participle and the
+plain form, the perfect the past participle, the progressive the gerund-participle, and the
 passive the past participle. Up to four combine, in that order
 ([huddleston-pullum-2002] ch. 3 §2.3). -/
 
@@ -504,7 +504,7 @@ theorem finiteForms_perfect : perfect.finiteForms.Perm [have_, has, had] := by d
 theorem finiteForms_progressive : progressive.finiteForms.Perm [am, is_, are, was, were] := by
   decide
 
-/-- The auxiliaries of a sequence in their order are the modal, the perfect, the progressive and
+/-- The auxiliaries of a sequence in their order are the modal, the perfect, the progressive, and
 the passive. -/
 def sequence : List Construction := [modal, perfect, progressive, passive]
 
@@ -519,7 +519,7 @@ theorem exists_realizes_of_sublist {cs : List Construction} (h : cs <+ sequence)
 
 /-- The forms of the auxiliaries and of the verb after them tell which of the four they realize. The
 progressive and the passive share forms of *be*, and are told apart by the verb that follows, a
-gerund-participle or a past participle ([huddleston-pullum-2002] ch. 3 §2.3, p. 106). -/
+gerund-participle, or a past participle ([huddleston-pullum-2002] ch. 3 §2.3, p. 106). -/
 theorem eq_of_realizes {cs cs' : List Construction} (hcs : cs ⊆ sequence) (hcs' : cs' ⊆ sequence)
     {l : List Auxiliary.Form} {n m : Option Tense.Form.Nonfinite}
     (h : Construction.Realizes cs l n m) (h' : Construction.Realizes cs' l n m) : cs = cs' :=

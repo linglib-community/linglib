@@ -5,7 +5,7 @@ public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
-# Rohde, Hoek, Keshev and Franke (2022): This better be interesting
+# Rohde, Hoek, Keshev, and Franke (2022): This better be interesting
 
 A listener guessing what a speaker reported weighs the prior of each situation by the likelihood
 that a speaker would report it. Posterior odds are prior odds times the likelihood ratio. Here the

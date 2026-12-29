@@ -11,7 +11,7 @@ public import Linglib.Languages.Turkish.Phonology
 Two maps on strings interact when one changes what the other applies to. The *input set* of a map
 holds the strings it changes, its *output set* their images, and the *input-rank* of a string the
 most pieces the map rewrites independently. The four atoms are feeding and bleeding of the other
-map's input-rank or output set. Feeding, bleeding and seeding are configurations of atoms, and an
+map's input-rank or output set. Feeding, bleeding, and seeding are configurations of atoms, and an
 order is *opaque* where the map applying first is input-provided or output-removed. Raising gives
 palatalization in *kike* a second locus the set-based definitions miss, counterfeeding leaves the
 fed map's input on the surface, seeding makes both orders opaque, and flipping a feeding map makes
@@ -32,7 +32,7 @@ it bleed.
 * Output interactions are the paper's case (26), where one of the two strings has no nonvacuous
   input, so they compare membership in the output set.
 * The rules are the library's local rewrite rules, except epenthesis, which inserts and is a map.
-  The Bedouin Arabic, Polish and hypothetical forms use chart segments, the Finnish and Turkish
+  The Bedouin Arabic, Polish, and hypothetical forms use chart segments, the Finnish and Turkish
   forms their language files' phonemes.
 
 ## TODO
@@ -264,7 +264,7 @@ theorem notMem_outputSet (hl : r.leftReach = 0) (he : r.effect = .replace t) {y 
 
 end Replacement
 
-/-! ### Segments of the Bedouin Arabic, Polish and hypothetical examples -/
+/-! ### Segments of the Bedouin Arabic, Polish, and hypothetical examples -/
 
 /-- A consonant, as a rule context. -/
 def C : Segment := [−syllabic]

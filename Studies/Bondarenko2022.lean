@@ -18,7 +18,7 @@ public import Mathlib.Order.Hom.Lattice
 # Bondarenko (2022): Anatomy of an Attitude
 
 Individuals are ordered by parthood, situations are individuals, and a proposition is a set of
-situations. Some individuals, such as claims, rumours and beliefs, have a propositional *content*.
+situations. Some individuals, such as claims, rumours, and beliefs, have a propositional *content*.
 An embedded clause is a predicate of individuals built by two heads. The Cont head takes a
 proposition to the individuals whose content is that proposition. The Comp head takes a predicate to
 the parts of the evaluation situation that exemplify it. A *Cont-CP* has both heads and a *Sit-CP*

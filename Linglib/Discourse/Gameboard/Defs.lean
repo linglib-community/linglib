@@ -9,15 +9,15 @@ A dialogue gameboard is one participant's view of the public state of a conversa
 Ginzburg's theory of dialogue, KoS: who holds the turn and whom they address, the facts accepted
 so far, the moves made, the utterances not yet grounded, and the questions under discussion. An
 utterance is recorded as a `LocutionaryProposition`, which keeps its form, category, contextual
-parameters and sub-utterances beside its content, so that a clarification request can target any
-part of its form, as Ginzburg and Cooper argue. A question under discussion is recorded as an
+parameters, and sub-utterances beside its content, so that a clarification request can target any
+part of its form, as Ginzburg, and Cooper argue. A question under discussion is recorded as an
 `InformationStructure`, with the constituents that a fragment resolving the question must match.
 
 ## Implementation notes
 
 * `Gameboard` takes the types of its utterances and of its questions under discussion as
   parameters, as `DFA` takes its alphabet and its states, rather than a bundle of the types its
-  records are built from: turn taking and the updates of MOVES, PENDING and QUD read neither, and
+  records are built from: turn taking and the updates of MOVES, PENDING, and QUD read neither, and
   each operation of `Gameboard/Basic.lean` is stated for the gameboards whose entries it reads.
 * A locutionary proposition records the utterance's values as fields, Ginzburg's single type
   notation, rather than as an Austinian proposition pairing the utterance with its type; its
@@ -38,7 +38,7 @@ part of its form, as Ginzburg and Cooper argue. A question under discussion is r
 
 namespace Gameboard
 
-/-- A sub-utterance carries a phonological form, a category and a denotation, which make any
+/-- A sub-utterance carries a phonological form, a category, and a denotation, which make any
 constituent of an utterance clarifiable, the fractal heterogeneity of
 [ginzburg-cooper-2004]. -/
 structure SubUtterance (Form Category Denotation : Type*) where
@@ -51,7 +51,7 @@ structure SubUtterance (Form Category Denotation : Type*) where
   deriving DecidableEq
 
 /-- A locutionary proposition records an utterance with its phonological form, category,
-content, contextual parameters and constituents ([ginzburg-2012] pp. 172–174), so that a
+content, contextual parameters, and constituents ([ginzburg-2012] pp. 172–174), so that a
 clarification request can target the form of the utterance and any of its constituents, not
 only its content. The fields are the single-type notation of (42) p. 174; the Austinian
 proposition `[sit = u, sit-type = Tᵤ]` of (41) p. 173 and Appendix A (8d) p. 362 is not

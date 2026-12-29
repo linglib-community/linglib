@@ -71,7 +71,7 @@ instance : ∀ q s, Decidable (Holds q s)
   | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 
 /-- The laws are necessary conditions, (23): an item is acceptable only where the negative
-expression has the strength the item requires, (1)–(4), (21) and (22). -/
+expression has the strength the item requires, (1)–(4), (21), and (22). -/
 theorem judgments_predicted :
     ∀ x : Example, ∀ q ∈ x.expression, ∀ i ∈ x.item,
       x.datum.judgment.band = .accepted → Holds q (required i) := by

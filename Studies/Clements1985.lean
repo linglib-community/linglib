@@ -11,12 +11,12 @@ public import Linglib.Phonology.Subregular.Function.LocalRewrite
 Clements replaces the SPE feature matrix by a tree of class nodes, his (3): a root node linked to
 the CV tier, a laryngeal and a supralaryngeal node below it, and a manner and a place node below
 supralaryngeal, with each terminal feature hanging from one class node (§4). Assimilation spreads
-a single node ((5), after Mohanan), so it is total (the root), partial (a class node) or
+a single node ((5), after Mohanan), so it is total (the root), partial (a class node), or
 single-feature. A rule that reaches a manner feature and a place feature therefore assimilates
 the whole supralaryngeal class. This is why the SPE rule (14) for English coronal place
 assimilation ((10)–(13)) is ordinary and its variant with `[αnasal]` for `[αanterior]` is
 unattested, and why the Kikuyu and palatalisation rules of §5 have to be decomposed. Icelandic
-preaspiration ((6)–(7), after Thráinsson), Klamath ((8)–(9), after Barker) and Sierra Popoluca
+preaspiration ((6)–(7), after Thráinsson), Klamath ((8)–(9), after Barker), and Sierra Popoluca
 ((15)–(20), after Elson, with Steriade's Shared Features Convention) are the evidence for the
 supralaryngeal node. §4 splits the place features into a primary set P, present in consonants
 and vowels, and a secondary set S, normally absent from plain consonants. The tree is an instance
@@ -31,7 +31,7 @@ superfluous, is dropped by the later geometries formalized here (`Studies/Sagey1
 * `PlaceSet`, `placeSet?`, `PlaceSet.features` — the primary/secondary split of the place
   features (§4).
 * `Spreading`, `Spreading.features`, `Spreading.apply` — what one rule may spread, the
-  root, a class node or one feature ((5)), and the assimilation it effects.
+  root, a class node, or one feature ((5)), and the assimilation it effects.
 * `r` — the English /r/ of table (10).
 * `rule12`, `rule14`, `rule14Nasal` — the English rule (12) as a local rewrite rule spreading
   the place node, its SPE statement (14) copying `[anterior]` and `[distributed]`, and the
@@ -116,7 +116,7 @@ end Node
 /-! ### Terminal features (§4) -/
 
 /-- The class node a terminal feature hangs from. It is laryngeal for `[spread]`,
-`[constricted]` and `[voiced]`, manner for `[consonantal]`, `[sonorant]`, `[continuant]`,
+`[constricted]`, and `[voiced]`, manner for `[consonantal]`, `[sonorant]`, `[continuant]`,
 `[lateral]`, `[strident]` and, tentatively, `[nasal]`, and place for the place features.
 Features the paper does not place have none. -/
 def classNode? : Feature → Option Node
@@ -132,7 +132,7 @@ inductive PlaceSet where
   deriving DecidableEq, Repr
 
 /-- `[coronal]`, `[anterior]`, `[distributed]` and, by table (22), `[labial]` are primary;
-`[high]`, `[back]` and `[round]` are secondary. -/
+`[high]`, `[back]`, and `[round]` are secondary. -/
 def placeSet? : Feature → Option PlaceSet
   | .labial | .coronal | .anterior | .distributed => some .primary
   | .high | .back | .round => some .secondary
@@ -150,7 +150,7 @@ theorem mem_place_featureClass_iff (f : Feature) :
 /-! ### Assimilation as spreading ((5)) -/
 
 /-- An assimilation rule spreads the root node (total assimilation), a class node (partial
-assimilation) or a single feature (single-feature assimilation), after Mohanan. A rule
+assimilation), or a single feature (single-feature assimilation), after Mohanan. A rule
 spreading more than one node costs more. -/
 inductive Spreading where
   | node (a : Node)
@@ -271,20 +271,20 @@ def r : Segment := (turnedR.setFeature .distributed false).setFeature .consonant
 theorem naturalClass_rule12_target : naturalClass rule12.target inventory = {t, d, n} := by
   decide
 
-/-- Before /θ/, in *eighth*, *hundredth* and *tenth*, /t d n/ take `[+distributed]` and nothing
+/-- Before /θ/, in *eighth*, *hundredth*, and *tenth*, /t d n/ take `[+distributed]` and nothing
 else, becoming interdental. -/
 theorem rule12_θ : ∀ x ∈ naturalClass rule12.target inventory,
     rule12.apply [x, θ] = [x.setFeature .distributed true, θ] := by
   decide
 
-/-- Before /ʃ/, as in *each*, *insure* and *hundred shoes*, /t d n/ take `[−anterior,
+/-- Before /ʃ/, as in *each*, *insure*, and *hundred shoes*, /t d n/ take `[−anterior,
 +distributed]`, becoming postalveolar; /n/ stays a non-strident nasal, `[strident]` and
 `[nasal]` being manner features. -/
 theorem rule12_esh : ∀ x ∈ naturalClass rule12.target inventory,
     rule12.apply [x, esh] = [(x.setFeature .anterior false).setFeature .distributed true, esh] := by
   decide
 
-/-- Before /r/, in *tree*, *dream* and *enrol*, /t d n/ take `[−anterior]`, becoming
+/-- Before /r/, in *tree*, *dream*, and *enrol*, /t d n/ take `[−anterior]`, becoming
 retroflex. -/
 theorem rule12_r : ∀ x ∈ naturalClass rule12.target inventory,
     rule12.apply [x, r] = [x.setFeature .anterior false, r] := by

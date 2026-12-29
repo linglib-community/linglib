@@ -33,8 +33,8 @@ carried position is the subtree it was.
 
 ## Implementation notes
 
-A context is a list, so that contexts compose by `++` and `plug_append`, `path_append` and
-`embed_append` say that they act on trees, addresses and positions.
+A context is a list, so that contexts compose by `++` and `plug_append`, `path_append`, and
+`embed_append` say that they act on trees, addresses, and positions.
 -/
 
 @[expose] public section

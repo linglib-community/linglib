@@ -32,7 +32,7 @@ inductive Animacy where
 
 namespace Animacy
 
-/-- The rank on the scale, 0 for the inanimate, 1 for the animate and 2 for the human. -/
+/-- The rank on the scale, 0 for the inanimate, 1 for the animate, and 2 for the human. -/
 def rank : Animacy → ℕ
   | .inanimate => 0
   | .animate => 1

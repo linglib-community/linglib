@@ -11,10 +11,10 @@ public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
-# Symbols, rules and derivations of a context-free grammar
+# Symbols, rules, and derivations of a context-free grammar
 
-Lemmas on mathlib's `Symbol`, `ContextFreeRule` and `ContextFreeGrammar` that the derivation
-trees, the closure properties and the weighted grammars share. `[UPSTREAM]` candidate for
+Lemmas on mathlib's `Symbol`, `ContextFreeRule`, and `ContextFreeGrammar` that the derivation
+trees, the closure properties, and the weighted grammars share. `[UPSTREAM]` candidate for
 `Mathlib/Computability/ContextFreeGrammar.lean`.
 
 ## Main definitions

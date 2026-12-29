@@ -210,7 +210,7 @@ private theorem isStrongestTrueAnswer_of_exhMW_subset {B : Set (Set W)} {φ : Se
 /-- (26), with its extension in the appendix: for finitely many alternatives, they are strongly
 stable iff exhaustifying them yields every cell of the partition they induce, iff exhaustifying
 the ones not dominated yields exactly that partition, whether the exhaustifier is the basic one,
-innocent exclusion or minimal worlds. -/
+innocent exclusion, or minimal worlds. -/
 theorem tfae_stronglyStable (A : Set (Set W)) (hA : A.Finite) :
     List.TFAE [StronglyStable A,
       (Setoid.ofProps A).classes ⊆ exh A '' A,
@@ -647,7 +647,7 @@ private theorem mem_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ 
   · obtain ⟨k, rfl⟩ := hat' ψ hψ
     exact hna k hψφ
 
--- (34b): only the universal, the existential, the negated existential and the disjunction of the
+-- (34b): only the universal, the existential, the negated existential, and the disjunction of the
 -- first and the last survive
 theorem mem_corners_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ A)
     (hsym : ∀ φ ∈ A, φ ∉ range (fun i ↦ {I : Set ι | i ∈ I}) → QuantityInvariant (· ∈ φ))
@@ -675,7 +675,7 @@ theorem mem_corners_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ 
     · exact .inr <| .inr <| .inr <| .inr <| .inr <| (insert_eq _ _).trans (union_comm _ _)
 
 /-- (34c): over the atoms and symmetric functions of them, if the alternatives and their negations
-are weakly stable, then besides the atoms only the contradiction, the tautology, *every* and *some*
+are weakly stable, then besides the atoms only the contradiction, the tautology, *every*, and *some*
 over the atoms remain: the corners of the square of opposition other than *no* and the missing
 O-corner. At two atoms this is [bar-lev-katzir-2025]'s result on binary connectives. -/
 theorem mem_every_some_of_bilaterallyWeaklyStable [Finite ι] [Nontrivial ι]
@@ -709,7 +709,7 @@ theorem mem_every_some_of_bilaterallyWeaklyStable [Finite ι] [Nontrivial ι]
     · exact absurd ((mem_singleton_iff.1 h).symm ▸ mem_univ i) (by simp)
     · exact absurd ((mem_singleton_iff.1 h) ▸ hj) (notMem_empty j)
 
--- the atoms with any of the contradiction, the tautology and the corners other than the O-corner
+-- the atoms with any of the contradiction, the tautology, and the corners other than the O-corner
 -- are weakly stable, as long as the tautology and *every* are among them
 private theorem weaklyStable_corners [Nontrivial ι]
     (hA : A ⊆ range (fun i ↦ {I : Set ι | i ∈ I}) ∪
@@ -1106,7 +1106,7 @@ private theorem sInter_mem {S T : Set (Set W)} (h1 : univ ∈ S) (hi : ∀ a ∈
   rw [← Finset.inf_id_set_eq_sInter]
   exact Finset.inf_induction h1 hi fun a ha ↦ hTS ha
 
--- with the atoms, conjunction and negation express every proposition over at least one atom
+-- with the atoms, conjunction, and negation express every proposition over at least one atom
 private theorem eq_univ_of_inter_compl {n : ℕ} {S : Set (Set (Set (Fin n)))} (hn : 0 < n)
     (hat : ∀ i : Fin n, {I | i ∈ I} ∈ S) (hi : ∀ a ∈ S, ∀ b ∈ S, a ∩ b ∈ S)
     (hc : ∀ a ∈ S, aᶜ ∈ S) : S = univ := by

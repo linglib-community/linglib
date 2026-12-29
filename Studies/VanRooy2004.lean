@@ -32,7 +32,7 @@ Horn and the anti-Horn strategy are, and evolutionary stability does not choose 
 * The sender and receiver strategies are the four and the two of the paper's tables, the heavy
   forms keeping their meanings, and not all functions between states and forms.
 * The utility of success is the paper's qualitative one, `B` or `B - C`. The paper's numbers are
-  `B = 1`, `C = 1/2` and `α = 4/5`.
+  `B = 1`, `C = 1/2`, and `α = 4/5`.
 * Evolutionary stability compares a strategy with every other one, since no strategy does
   strictly better against itself than itself.
 

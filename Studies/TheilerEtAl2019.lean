@@ -12,7 +12,7 @@ public import Linglib.Data.Examples.TheilerEtAl2019
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Theiler, Roelofsen and Aloni (2019): Picky predicates
+# Theiler, Roelofsen, and Aloni (2019): Picky predicates
 
 A declarative and an interrogative complement denote objects of one type, an inquisitive
 proposition, and a clause-embedding predicate applies to either. A declarative complement is never

@@ -10,16 +10,16 @@ public import Linglib.Morphology.Inflection.Paradigm.Contiguity
 /-!
 # The Comparative-Superlative Generalization
 
-The positive, comparative and superlative of an adjective may be built on one root, as in
+The positive, comparative, and superlative of an adjective may be built on one root, as in
 *tall – taller – tallest*, or on several, as in *good – better – best* and Latin
 *bonus – melior – optimus*. A grade is suppletive when its root is not the root of the positive.
 The Comparative-Superlative Generalization says that the comparative of an adjective is suppletive
 exactly when its superlative is. It has two parts: if the comparative is suppletive then so is the
 superlative, and if the superlative is suppletive then so is the comparative.
 
-The roots of the three grades are a paradigm of three cells, the positive, the comparative and
+The roots of the three grades are a paradigm of three cells, the positive, the comparative, and
 the superlative in that order, and the generalization is the predicate `CSG.Holds` on it. Of the
-five patterns of three cells it allows AAA, ABB and ABC. Its first part excludes ABA and is the
+five patterns of three cells it allows AAA, ABB, and ABC. Its first part excludes ABA and is the
 contiguity of the grades. Its second part excludes AAB, which is contiguous.
 
 ## Main definitions
@@ -34,7 +34,7 @@ contiguity of the grades. Its second part excludes AAB, which is contiguous.
   superlative are suppletive together.
 * `CSG.part1_iff_isContiguous`: the first part holds exactly when the grades are contiguous.
 * `CSG.part1_iff_ker_ne_ker_aba`, `CSG.part2_iff_ker_ne_ker_aab`: the pattern each part excludes.
-* `CSG.holds_iff_ker`: the generalization holds of the AAA, ABB and ABC patterns and of no other.
+* `CSG.holds_iff_ker`: the generalization holds of the AAA, ABB, and ABC patterns and of no other.
 
 ## Implementation notes
 
@@ -104,7 +104,7 @@ theorem part2_iff_ker_ne_ker_aab : Part2 p ↔ Setoid.ker p ≠ Setoid.ker Parad
   rw [ne_eq, ker_eq_ker_aab_iff, Part2, not_imp_not, not_and, not_not]
   exact ⟨fun h h01 ↦ h01.symm.trans (h h01.symm).symm, fun h h10 ↦ (h h10.symm).symm.trans h10⟩
 
-/-- The generalization holds of the AAA, ABB and ABC patterns and of no other. -/
+/-- The generalization holds of the AAA, ABB, and ABC patterns and of no other. -/
 theorem holds_iff_ker : Holds p ↔ Setoid.ker p = Setoid.ker Paradigm.aaa ∨
     Setoid.ker p = Setoid.ker Paradigm.abb ∨ Setoid.ker p = Setoid.ker Paradigm.abc := by
   simp only [holds_iff_ne_iff_ne, ker_eq_ker_iff_fin_three, Paradigm.aaa, Paradigm.abb,

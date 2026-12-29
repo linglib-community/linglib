@@ -8,11 +8,11 @@ public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
 
 /-!
-# Marty, Elliott, Kalomoiros and Romoli (2026): Quantifying presupposition projection
+# Marty, Elliott, Kalomoiros, and Romoli (2026): Quantifying presupposition projection
 
-Marty, Elliott, Kalomoiros and Romoli test how the existence presupposition of *the present in front
-of him* and the gender presupposition of *her* project from the scope of *each*, *none* and *exactly
-one*, against pictures of four children. Each of their interpretive options is a trivalent
+Marty, Elliott, Kalomoiros, and Romoli test how the existence presupposition of *the present in
+front of him* and the gender presupposition of *her* project from the scope of *each*, *none*, and
+*exactly one*, against pictures of four children. Each of their interpretive options is a trivalent
 quantifier, from a quantifier and a three-valued scope to a three-valued sentence. Strong Kleene
 agrees with universal projection on these quantifiers. Only intermediate projection separates the
 target pictures of the negated *exactly one* as observed, and the model that adds it to universal
@@ -63,14 +63,14 @@ variable {E : Type*} (Q : Quantifier E) (A : E → Trivalent)
 
 open Classical in
 /-- Local accommodation at a site of standard `d`: the quantifier holds of the individuals of which
-the scope is designated at `d`. At the scope, (11) and (12), the standard is K3, Beaver and
+the scope is designated at `d`. At the scope, (11) and (12), the standard is K3, Beaver, and
 Krahmer's assertion operator; at a trigger under negation (13) it is LP, since negation exchanges
 the standards (`Trivalent.Designation.dual_threshold_le_compl_iff`). -/
 noncomputable def localAccommodation (d : Designation) : Trivalent :=
   ofProp (Q {e | d.threshold ≤ A e})
 
 open Classical in
-/-- Existential projection, (5b), (6b) and (7b): the quantifier holds of the scope with its trigger
+/-- Existential projection, (5b), (6b), and (7b): the quantifier holds of the scope with its trigger
 accommodated where it is, at the trigger's standard `d`, and the sentence is defined only where the
 scope is defined of some individual. -/
 noncomputable def existentialProjection (d : Designation) : Trivalent :=

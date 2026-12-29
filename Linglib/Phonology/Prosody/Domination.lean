@@ -63,7 +63,7 @@ the level of the dominating node as an argument, as [selkirk-1996] ranks them le
 Headedness reads "dominates" at any depth, so that a prosodic word whose only foot lies inside a
 prosodic word it dominates satisfies it.
 
-Layeredness, Exhaustivity and Nonrecursivity count pairs of a mother and a daughter, while
+Layeredness, Exhaustivity, and Nonrecursivity count pairs of a mother and a daughter, while
 Headedness, like the Parse-into-`ℓ` of [ito-mester-2003], is an alignment of the positions of the
 tree under dominance, each node of one family needing a partner in another below or above it.
 
@@ -340,7 +340,7 @@ theorem parseInto_eq_zero_iff : parseInto ℓ t = 0 ↔ ∀ (q : GornAddress) (s
     exact ⟨(p, u), List.mem_filter.2 ⟨mem_positionedSubtrees.2 hu, by simpa using huℓ⟩, hle⟩
 
 /-- **Headedness fills the hierarchy**: a tree satisfying Headedness has a node at every level
-from its root down, so that an utterance of a single syllable is a syllable, a foot, a word and
+from its root down, so that an utterance of a single syllable is a syllable, a foot, a word, and
 a phrase at once ([selkirk-1996]). -/
 theorem exists_isSubtree_level_eq [WellFoundedLT L] (h : headedness t = 0)
     (hℓ : ℓ ≤ t.value) : ∃ s, IsSubtree s t ∧ s.value = ℓ := by
@@ -372,7 +372,7 @@ theorem isStrictlyLayered_iff_forall : IsStrictlyLayered t ↔ ∀ s, IsSubtree 
   simp [IsStrictlyLayered, Licensed]
 
 /-- **The Strict Layer Hypothesis is the four constraints together** ([selkirk-1996]): a tree is
-strictly layered exactly when it violates none of Layeredness, Headedness, Exhaustivity and
+strictly layered exactly when it violates none of Layeredness, Headedness, Exhaustivity, and
 Nonrecursivity. -/
 theorem isStrictlyLayered_iff : IsStrictlyLayered t ↔ layeredness t = 0 ∧ headedness t = 0 ∧
     ∀ ℓ, exhaustivity ℓ t = 0 ∧ nonrecursivity ℓ t = 0 := by

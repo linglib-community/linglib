@@ -30,7 +30,7 @@ effects it counts as found) is a definition in the study, not a stored label.
 namespace Data.Statistics
 
 /-- A decimal as printed: the value `mantissa / 10 ^ exponent`, with `exponent` the place of the
-last printed digit, the number of decimal places or the `k` of a printed power of ten `10^-k`. -/
+last printed digit, the number of decimal places, or the `k` of a printed power of ten `10^-k`. -/
 structure Decimal where
   mantissa : ℤ
   exponent : ℕ

@@ -12,7 +12,7 @@ public import Linglib.Semantics.ArgumentStructure.Relation.MapArgs
 /-!
 # Control and raising
 
-The complement of *try*, *persuade* or *seem* can be analyzed as denoting a property. The verb then
+The complement of *try*, *persuade*, or *seem* can be analyzed as denoting a property. The verb then
 denotes a relation `R : (E → Φ) → X → Ψ` between a property and the verb's other arguments. Here `E`
 is the type of entities, `Φ` and `Ψ` are types of propositions, and `X` is the type of the other
 arguments. With *try* the property is said of the subject, which *controls* it. With *seem* the

@@ -16,7 +16,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 Cummins models the choice of a numerically quantified expression as classical Optimality
 Theory. Six violable constraints, informativeness, granularity, quantifier simplicity,
-numeral salience, numeral priming and quantifier priming, evaluate the candidate expressions
+numeral salience, numeral priming, and quantifier priming, evaluate the candidate expressions
 against the speaker's knowledge and the preceding context, and a speaker's total ranking
 selects one, so that apparent variation is variation across rankings and contexts. Round
 numerals are salient by Jansen and Pollmann's k-ness, a candidate incurring a subset of a
@@ -77,7 +77,7 @@ open OptimalityTheory Numerals.Roundness
 
 /-! ### Numeral salience (§2.4.4) -/
 
-/-- The roundness of a numeral counts the kinds of k-ness, 10-, 5-, 2- and 2½-ness, it exhibits,
+/-- The roundness of a numeral counts the kinds of k-ness, 10-, 5-, 2-, and 2½-ness, it exhibits,
 the zero exponent admitted (definition (13)). -/
 def roundness (n : ℕ) : ℕ := score (Kness.Holds 0) n
 
@@ -265,7 +265,7 @@ private theorem info_eq_of_topic_eq_id {c : Candidate} (hc : c.form.topic = id)
     (h : ctx.knowledge = {s}) : info ctx c = (c.admits \ {s}).ncard := by
   rw [info, hc, id, Context.values, Set.union_eq_left.2 (Set.image_preimage_subset _ _), h]
 
-/-- Informativeness of *n*, *exactly n* and *about n* for a speaker who means `s`: one violation
+/-- Informativeness of *n*, *exactly n*, and *about n* for a speaker who means `s`: one violation
 unless the expression's own possibility is `s`, and for a bare entirely round numeral one more
 unless `s` is approximately `n`. These are the informativeness marks of Tables 3.4–3.8. -/
 def Situation.info (s : Situation) : Constraint Candidate := fun c ↦
@@ -517,7 +517,7 @@ inductive Correction where
   | fewerThan
   deriving DecidableEq
 
-/-- Each correction is a candidate, *more than n − 1*, *at least n*, *at most n + 1* or *fewer
+/-- Each correction is a candidate, *more than n − 1*, *at least n*, *at most n + 1*, or *fewer
 than n + 2*. -/
 def Correction.candidate (n : ℕ) : Correction → Candidate
   | .moreThan => ⟨.moreThan, n - 1⟩
@@ -529,7 +529,7 @@ def Correction.candidate (n : ℕ) : Correction → Candidate
 def Correction.all : Finset Correction := {.moreThan, .atLeast, .atMost, .fewerThan}
 
 /-- The description a participant corrects, as a candidate: *more than n*, *fewer than n + 1*,
-*at least n − 1* or *at most n + 2*. -/
+*at least n − 1*, or *at most n + 2*. -/
 def Prompt.candidate (n : ℕ) : Prompt → Candidate
   | .moreThan => ⟨.moreThan, n⟩
   | .fewerThan => ⟨.fewerThan, n + 1⟩

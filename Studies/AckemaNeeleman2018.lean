@@ -63,7 +63,7 @@ impoverishing `DIST` under `PROX` in the plural brings the two together.
 * The impersonal *men* is given the structure with no feature and no number node, the book's bare
   $N_\Pi$; its generic and arbitrary readings are not modelled.
 * Gender is not analysed, so the third person singular rule inserts *hij* where the book lists
-  *hij*, *zij* and *het*.
+  *hij*, *zij*, and *het*.
 
 ## TODO
 
@@ -97,7 +97,7 @@ predecessor is unlayered. -/
 structure Layered (β : Type*) where
   /-- The set itself. -/
   set : β
-  /-- `Pred S`, `Pred (Pred S)` and so on. -/
+  /-- `Pred S`, `Pred (Pred S)`, and so on. -/
   preds : List β
   deriving DecidableEq
 
@@ -528,7 +528,7 @@ head. -/
 def inventory (k : NumberHead) (N : List (List NumberFeature)) : List Pronoun :=
   (persons.flatMap fun fs ↦ N.map (⟨fs, ·, k⟩)).filter (· ≠ ⟨inclusive, [], .separate⟩)
 
-/-- A person space with `a` associates of the speaker, `b` of the addressee and `c` others. -/
+/-- A person space with `a` associates of the speaker, `b` of the addressee, and `c` others. -/
 private def space (a b c : ℕ) : PersonSpace ℕ where
   speaker := 0
   addressee := a + 1
@@ -637,7 +637,7 @@ end Denotes
 /-! ### Number values and paradigm types
 
 The configurations a number node is used for are those of a number value: of the singular, the
-plural and the dual in an absolute system and of the minimal, the augmented and the unit augmented
+plural, and the dual in an absolute system and of the minimal, the augmented, and the unit augmented
 in a relative one. -/
 
 section Values
@@ -652,7 +652,7 @@ theorem referenceNumber_conflated (P : Finset Role) :
   · rfl
   · simp [NumberHead.referenceNumber, minimum_of_nonempty h, Finset.card_pos.2 h]
 
--- by `covered_singular`, `covered_plural` and `covered_dual` this is Harbour's `[±atomic]`
+-- by `covered_singular`, `covered_plural`, and `covered_dual` this is Harbour's `[±atomic]`
 theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
     (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔ x ∈ covered {P} .singular) ∧
       (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔ x ∈ covered {P} .plural) ∧
@@ -668,7 +668,7 @@ theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
       | (rintro ⟨⟨rfl, -⟩, h⟩; exact ⟨rfl, by omega⟩)
       | (rintro ⟨rfl, h⟩; exact ⟨⟨rfl, hm⟩, by omega⟩)
 
--- by `covered_minimal`, `covered_augmented` and `covered_unitAugmented` this is Harbour's
+-- by `covered_minimal`, `covered_augmented`, and `covered_unitAugmented` this is Harbour's
 -- `[±minimal]`
 theorem covers_conflated_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
     (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ covered {P} .minimal) ∧

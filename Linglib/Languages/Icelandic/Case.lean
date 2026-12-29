@@ -5,8 +5,8 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Icelandic case
 
-Icelandic has four cases, the nominative, the accusative, the dative and the genitive, in the
-order of the school paradigms, and its nouns, adjectives, articles and pronouns inflect for all
+Icelandic has four cases, the nominative, the accusative, the dative, and the genitive, in the
+order of the school paradigms, and its nouns, adjectives, articles, and pronouns inflect for all
 four in both numbers, as Thráinsson's overview of the nominal inflection sets out. Subjects
 and objects alike bear all four: the verbs of `Icelandic.Verbs` record the case frame of each,
 and every case is the case of some subject and of some object
@@ -56,13 +56,13 @@ def Case.label : Case → _root_.Case
 /-- The case of each argument role under the commonest case frames. The subject of an intransitive
 verb is nominative ([thrainsson-2007] p. 202), a verb with one object most often has a nominative
 subject and an accusative object (p. 171), and by far the most common frame of a verb with two
-objects has a nominative subject, a dative recipient and an accusative theme (p. 173). -/
+objects has a nominative subject, a dative recipient, and an accusative theme (p. 173). -/
 def marking : ArgumentRole → Case
   | .S | .A => .nom
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

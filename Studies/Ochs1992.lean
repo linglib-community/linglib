@@ -11,14 +11,14 @@ public import Linglib.Languages.Japanese.Particles
 /-!
 # Ochs (1992): Indexing gender
 
-A speaker of some social identity takes up a social meaning, a stance, act or activity, at rates the
-norms of a community set, and a linguistic form realizes that meaning, so the use of a form across
-identities is a composition of Markov kernels and the relations of Ochs's model are their supports.
-A form *indexes* an identity exactly when it directly indexes a meaning that helps to constitute the
-identity, and exclusively only if every such meaning points to that identity alone. Identities
-differ in a form of one stance exactly as they differ in the stance, and a hearer learns no more
-about a speaker from the form than from the stance. The indirect indexes of two Japanese particles
-follow from one difference between men and women.
+A speaker of some social identity takes up a social meaning, a stance, act, or activity, at rates
+the norms of a community set, and a linguistic form realizes that meaning, so the use of a form
+across identities is a composition of Markov kernels and the relations of Ochs's model are their
+supports. A form *indexes* an identity exactly when it directly indexes a meaning that helps to
+constitute the identity, and exclusively only if every such meaning points to that identity alone.
+Identities differ in a form of one stance exactly as they differ in the stance, and a hearer learns
+no more about a speaker from the form than from the stance. The indirect indexes of two Japanese
+particles follow from one difference between men and women.
 
 ## Main results
 

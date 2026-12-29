@@ -10,11 +10,11 @@ public import Linglib.Data.Wordlist.Sneddon1996
 Sneddon's grammar of Indonesian gives the nasal that ends the prefixes *meN-* and *peN-* by lists of
 the sounds a base may begin with. The nasal is *m* before *b*, *p*, *f*, *n* before *d*, *t*, *c*,
 *j*, *sy*, *z*, *ny* before *s*, and *ng* before a vowel and before *g*, *k*, *h*, *kh*. There is no
-nasal before the other consonants, with an initial *p*, *t*, *s* or *k* lost. The nasal can instead
+nasal before the other consonants, with an initial *p*, *t*, *s*, or *k* lost. The nasal can instead
 be derived from the place of the following obstruent, and the two agree on every phoneme. Each
 list's nasal is homorganic with its obstruents, the palatal before *s* excepted. Since *k* and *s*
 are lost, a derived form does not determine its base. A base that keeps its initial, as borrowings
-may, has the nasal of the same place, so that a kept *s* follows *n*. The prefixes *ber-*, *per-*
+may, has the nasal of the same place, so that a kept *s* follows *n*. The prefixes *ber-*, *per-*,
 and *ter-* lose their *r* before a base in *r* and before one such as *serta*. Of the derivations
 the grammar prints for these rules and their exceptions, the rules give all but those it calls
 irregular.
@@ -30,8 +30,8 @@ irregular.
 
 ## Implementation notes
 
-* The grammar states its rules in spelling. The nasal before *c*, *j* and *sy* is the *n* it writes,
-  and the two vowels spelled *e* are told apart in the segments of each form.
+* The grammar states its rules in spelling. The nasal before *c*, *j*, and *sy* is the *n* it
+  writes, and the two vowels spelled *e* are told apart in the segments of each form.
 * A form is read through its glyphs in PHOIBLE's Standard Indonesian inventory, which lacks the
   palatal glide. [Every form is read](##segmentsOf_all), so no derivation holds for want of a
   reading.
@@ -71,7 +71,7 @@ theorem sup_rules : rules.toFinset.sup Prod.fst = consonants ∪ vowels := by
   decide +kernel
 
 /-- The juncture of the language file is that of the rules: before a sound of a rule's list the
-nasal is the rule's, and the sound follows it unless it is *p*, *t*, *s* or *k*, which are
+nasal is the rule's, and the sound follows it unless it is *p*, *t*, *s*, or *k*, which are
 lost (pp. 9–10). -/
 theorem juncture_eq_of_mem_rules : ∀ r ∈ rules, ∀ x ∈ r.1,
     juncture x = r.2.toList ++ if x ∈ substituting then [] else [x] := by
@@ -112,7 +112,7 @@ theorem prefixN_s_cons (pre w : List Segment) :
   have hny : juncture ny = [ny] := by decide +kernel
   simp [hs, hny]
 
-/-- "If *s* is not lost N becomes *n*" (p. 11): before a kept *p*, *t*, *s* or *k* the nasal is
+/-- "If *s* is not lost N becomes *n*" (p. 11): before a kept *p*, *t*, *s*, or *k* the nasal is
 the one the consonant fuses into, except before *s*. -/
 theorem junctureRetained_eq_iff :
     ∀ x ∈ substituting, junctureRetained x = [fuse x, x] ↔ x ≠ s := by
@@ -175,8 +175,8 @@ def retained : Analysis → List Segment → Option (List Segment) :=
     if pre.IsNasal then prefixN junctureRetained pre.segments else (pre.segments ++ r :: ·)
 
 /-- A base may keep its initial when the grammar gives it as a borrowing. One that begins with
-a consonant, the schwa, *r* and a consonant may keep its *p* after *meN-*, where "the initial
-*p* is lost irregularly" (p. 11), and may keep the *r* of *ber-*, *per-* and *ter-*, whose loss
+a consonant, the schwa, *r*, and a consonant may keep its *p* after *meN-*, where "the initial
+*p* is lost irregularly" (p. 11), and may keep the *r* of *ber-*, *per-*, and *ter-*, whose loss
 "is not entirely regular" (p. 9). The base has the analysis `b` and the derived form the
 analysis `a`. -/
 def MayRetain (b a : Analysis) (base : List Segment) : Prop :=
@@ -197,8 +197,8 @@ instance : DecidablePred Derived := fun _ ↦ inferInstanceAs (Decidable (∃ _ 
 
 /-- The forms the grammar sets apart from its rules (pp. 9, 12–13): *telanjur* and *telantar*,
 which lose the *r* of *ter-* before *l*, and *belajar* and *pelajaran*, which have *l* for the
-*r*; *mempengaruhi*, *mempunyai* and the *mengkaji* of research, which keep the initial of a
-base it does not give as borrowed; the *peng-* of *penglihatan*, *pengrajin* and *penglepasan*;
+*r*; *mempengaruhi*, *mempunyai*, and the *mengkaji* of research, which keep the initial of a
+base it does not give as borrowed; the *peng-* of *penglihatan*, *pengrajin*, and *penglepasan*;
 and *menyair* and *penyair*, which lose an initial *sy*. -/
 def exceptions : List (Form Cell) :=
   [telanjur, telantar, belajar, pelajaran, mempengaruhi, mempunyai, mengkaji, pengkajian,

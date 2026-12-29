@@ -15,7 +15,7 @@ public import Linglib.Data.Languages
 /-!
 # Qing et al. (2026): When Can Nonveridical Preferential Attitude Predicates Take Questions?
 
-Qing, Özyıldız, Roelofsen, Romero and Uegaki classify nonveridical preferential predicates by
+Qing, Özyıldız, Roelofsen, Romero, and Uegaki classify nonveridical preferential predicates by
 clausal distributivity and evaluative valence. Uegaki and Sudo derive the antirogativity of *hope*
 from two assumptions, that the predicate is clausally distributive and that it presupposes Threshold
 Significance. Neither holds in general. *Worry* and Mandarin *qidai* relate the holder to the
@@ -41,8 +41,8 @@ are stated of any assertion that compares degrees on declaratives.
 
 Rows carry the article's truth values where it gives them and its acceptability marks otherwise. A
 row marks its predicate by a span that names the language file entry. The four rows that test the
-presupposition on a veridical preferential, *like*, *be happy*, *hate* and *be upset*, mark the word
-and record the valence the article gives it. Spanish *temer* with a polar question and Mandarin
+presupposition on a veridical preferential, *like*, *be happy*, *hate*, and *be upset*, mark the
+word and record the valence the article gives it. Spanish *temer* with a polar question and Mandarin
 *haipa* with a constituent question are recorded and not predicted: the article leaves them
 unexplained. It sets aside *hope* with a *whether* complement, whose status speakers dispute, as a
 matter for nonclassical composition, and no row records one.
@@ -79,7 +79,7 @@ variable {D : Type*} [LinearOrder D]
 
 variable (W E D) in
 /-- An assertion or a presupposition of a preferential predicate, a relation between a degree
-function, a threshold, a comparison class, a holder, a question and a world. -/
+function, a threshold, a comparison class, a holder, a question, and a world. -/
 abbrev Family : Type _ :=
   (E → W → Set W → D) → (Set (Set W) → D) → Set (Set W) → E → Set (Set W) → W → Prop
 

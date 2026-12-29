@@ -24,7 +24,7 @@ action, presupposed by *make*, separates it from *let*.
 * `NadathurLauer2020.TemporalLocationConstraint`: the constraint (28) on backgrounds
 * `NadathurLauer2020.VolitionalActionConstraint`: the constraint on volitional action (43)
 
-* the judgments on the circuit (26), fire (31), bus (33), lighthouse (35) and dancing (40)–(44)
+* the judgments on the circuit (26), fire (31), bus (33), lighthouse (35), and dancing (40)–(44)
   scenarios
 * `NadathurLauer2020.Dancing.FreeDecision`: the children might change the outcome by exercising
   their will, the notion of the coercive implication (39)
@@ -204,7 +204,7 @@ structure Context where
   deriving DecidableEq, Fintype, Inhabited, Repr
 
 /-- In the fire dynamics (Figure 2) the grass is inflammable in a drought, and the field burns
-when the grass is inflammable, the power is on and the line is down. -/
+when the grass is inflammable, the power is on, and the line is down. -/
 def fireModel : CausalModel Context V fun _ ↦ Bool where
   graph := ⟨fun w v ↦ (w, v) ∈ edges⟩
   eqn

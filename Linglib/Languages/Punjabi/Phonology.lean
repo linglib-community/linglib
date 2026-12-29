@@ -20,10 +20,10 @@ and a nasal vowel is its oral counterpart with [+nasal].
 Segments carry no length, so a long vowel and a short one differ in quality alone, and the
 distinctive length of consonants is not represented. Tone is not represented. The stops and the
 nasal that the grammar calls apico-dental are the chart's dentals, while its apico-dental
-fricatives, lateral and trill are the chart's `s`, `z`, `l` and `r`. Its palatal affricates are the
-chart's postalveolar ones, its fricative transcribed *sh*, which it calls retroflex, the chart's
+fricatives, lateral, and trill are the chart's `s`, `z`, `l`, and `r`. Its palatal affricates are
+the chart's postalveolar ones, its fricative transcribed *sh*, which it calls retroflex, the chart's
 `ʃ`, its voiced glottal fricative the chart's `ɦ`, and its labial semivowel the chart's labiodental
-approximant. The grammar gives `f`, `z`, `x`, `ɣ` and `q` as sounds of Perso-Arabic and English
+approximant. The grammar gives `f`, `z`, `x`, `ɣ`, and `q` as sounds of Perso-Arabic and English
 words, whose phonemic status it calls questionable; they are `loanConsonants`. Its chart of segments
 has a palatal and a velar nasal, which its description gives as realizations of `n` before palatal
 and velar stops; they are not phonemes here. On the chart's values the glottal fricative is

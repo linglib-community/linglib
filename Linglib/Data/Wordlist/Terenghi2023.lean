@@ -403,7 +403,7 @@ def all : List (Form Cell) := [mundari_ni, mundari_in, mundari_hin, mundari_ne, 
   portuguese_esse_ai, portuguese_aquele, portuguese_aquele_ali, portuguese_aquele_la, satawal_minne,
   satawal_minnen, satawal_minna, satawal_minimu, satawal_minnan]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 end Terenghi2023.Wordlist

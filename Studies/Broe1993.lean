@@ -45,7 +45,7 @@ lower than /i/ and /ɑ/.
 ## Implementation notes
 
 The objects of the context are the members of a finite inventory and its attributes all the feature
-values, so that the lattice is mathlib's `Concept` and its order, meets and joins are those of
+values, so that the lattice is mathlib's `Concept` and its order, meets, and joins are those of
 formal concept analysis. `naturalClasses` lists the classes by meeting the classes of the feature
 values, in any meet-semilattice, for computation.
 

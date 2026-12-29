@@ -12,7 +12,7 @@ public import Linglib.Syntax.Person.Valued
 /-!
 # The participant sets of a valued person feature
 
-Harbour takes the deixis of objects, spaces and paths to be built from the person features: a
+Harbour takes the deixis of objects, spaces, and paths to be built from the person features: a
 demonstrative locates its referent in the vicinity of the referents that have its feature value. The
 plus value of a feature covers the participant sets that bear it and the minus value the rest, so
 [+speaker], the value of English *this*, covers what the first person does, and [−participant] what

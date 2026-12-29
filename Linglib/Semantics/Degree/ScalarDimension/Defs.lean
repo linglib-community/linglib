@@ -7,7 +7,7 @@ public import Linglib.Semantics.Degree.Boundedness.Defs
 # Scalar dimensions
 
 `ScalarDimension` lists the dimensions along which gradable adjectives and degree achievements
-measure, such as height, temperature and fullness. A dimension has the shape of its scale.
+measure, such as height, temperature, and fullness. A dimension has the shape of its scale.
 
 ## Main definitions
 

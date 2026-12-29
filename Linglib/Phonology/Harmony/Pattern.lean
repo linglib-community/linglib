@@ -11,7 +11,7 @@ public import Linglib.Core.Data.List.Edge
 /-!
 # Harmony patterns
 
-A harmony pattern consists of a valuation of the segments, a tier, the triggers and the
+A harmony pattern consists of a valuation of the segments, a tier, the triggers, and the
 undergoers on it, and a direction of spreading. A trigger passes its value on to the next segment
 of the tier, and an undergoer takes the value of the segment before it. A word is harmonic when
 every two adjacent segments of its tier, read in the direction of spreading, are compatible: if
@@ -37,7 +37,7 @@ transparent.
 
 ## Implementation notes
 
-The tier, the triggers and the undergoers are sets of segments, so a pattern cannot make a
+The tier, the triggers, and the undergoers are sets of segments, so a pattern cannot make a
 segment's role depend on its neighbours. Parasitic harmony, in which trigger and target must both
 lie in a subclass of the vowels, and the low vowels of Yakut, which block rounding after a high
 vowel only, are forbidden-pair grammars with a relation of their own. The value of an opaque
@@ -61,7 +61,7 @@ universe u v
 variable {α : Type u} {V : Type v}
 
 /-- A harmony pattern over segments `α` with harmonic values in `V` consists of a valuation, a
-tier, the triggers and the undergoers, and the edge from which a word is read. -/
+tier, the triggers, and the undergoers, and the edge from which a word is read. -/
 structure Pattern (α : Type u) (V : Type v) where
   /-- The harmonic value of a segment, `none` for a segment without one. -/
   value : α → Option V

@@ -48,7 +48,7 @@ non-finite complement as on White's account.
   the gerund's past over the perfect. Plain infinitives are simultaneous with the matrix reference
   time, after Wurmbrand.
 * Pre-existence is `Tense.PreExists` of `Semantics/Tense/Lifespan.lean`, shared with
-  `Studies/Bondarenko2020`, at the subjective now of the derivations (32), (34) and (36), here the
+  `Studies/Bondarenko2020`, at the subjective now of the derivations (32), (34), and (36), here the
   run time of the forgetting (`PreEx`). The contradiction of (36) holds whatever the predicate, so a
   form needs the modal when no predicate of events meets pre-existence under it (`lf`), and with
   dense time every other form has predicates that do (`forall_needsMod_den_iff`).
@@ -63,7 +63,7 @@ non-finite complement as on White's account.
   a plain infinitive the modal, which the paper adapts from Copley, places an event of the
   infinitive no earlier than the end of the reference time in the worlds of the plan
   (`mod_aspP_iff`), built as `Aspect.imperfective` is; the prospective viewpoint has the event
-  strictly later. The scenarios count days in `ℚ`, Monday `1`, Tuesday `2` and Wednesday `3`, so
+  strictly later. The scenarios count days in `ℚ`, Monday `1`, Tuesday `2`, and Wednesday `3`, so
   that a perfect gerund has room between the event and the forgetting.
 * The English language file has an implicative *forget* taking an infinitive and a factive one
   taking a finite clause or a gerund, `English.Verbs.forget` and `English.Verbs.forget_rog`;
@@ -71,7 +71,7 @@ non-finite complement as on White's account.
 
 ## TODO
 
-* The finite complements of (4), (11a) and (18), which the paper leaves to future work, and the
+* The finite complements of (4), (11a), and (18), which the paper leaves to future work, and the
   English ban on perfect infinitives with *forget* of fn. 5.
 
 ## References
@@ -139,7 +139,7 @@ def Head.denote (h : Head) (C : Complement W E T) : Complement W E T :=
   fun w t e ↦ ◇[IntervalAlgebra.toSetRel h.cell] (fun t' ↦ C w t' e) t
 
 /-- The non-finite complement whose AspP is under the heads `hs`, outermost first, (30): the plain
-infinitive `den []`, the gerund `den [.past]`, the perfect infinitive `den [.perf]` and the perfect
+infinitive `den []`, the gerund `den [.past]`, the perfect infinitive `den [.perf]`, and the perfect
 gerund `den [.past, .perf]`. -/
 def den (τ : E → NonemptyInterval T) (hs : List Head) (P : W → E → Prop) :
     Complement W E T :=

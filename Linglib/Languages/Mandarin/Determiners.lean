@@ -8,14 +8,14 @@ public import Linglib.Semantics.Quantifier.Global
 
 Mandarin has no articles. A bare noun serves as a unique definite, an anaphoric definite needs
 the demonstrative *nà* 'that', in donkey sentences too, and possession is marked with *de*. The
-quantifiers are cardinal, *yīxiē* 'some', *méiyǒu* 'no' and *hěnduō* 'many', proportional,
+quantifiers are cardinal, *yīxiē* 'some', *méiyǒu* 'no', and *hěnduō* 'many', proportional,
 *shǎoshù* 'a minority of', *duōshù* and *dàbùfèn* 'most', or universal, *měi* 'every', *suǒyǒu*
 and *quánbù* 'all'. Words that mean the same differ in what may follow them: *měi* must be
 followed by a classifier, as numerals and demonstratives must, *hěnduō* may be, and the other
 words stand directly before the noun. Whether a word needs the adverb *dōu* follows its meaning
 instead. A preverbal phrase with a universal word needs *dōu* before the verb, as in *suǒyǒu
 shīrén dōu zuò báirìmèng* 'all poets daydream', and one with *hěnduō* admits it. The existential
-verb *yǒu* introduces phrases with *yīxiē*, *hěnduō* and *shǎoshù* and not the universal ones.
+verb *yǒu* introduces phrases with *yīxiē*, *hěnduō*, and *shǎoshù* and not the universal ones.
 
 ## Main results
 
@@ -36,7 +36,7 @@ verb *yǒu* introduces phrases with *yīxiē*, *hěnduō* and *shǎoshù* and no
 * No source stars *dàbùfèn* before a classifier. It is entered with the words that take none
   since its *bùfèn* 'part' is itself a partitive measure for Chao, as the *xiē* of *yīxiē* is,
   which Li and Thompson count a classifier and `Mandarin.Classifiers` enters as one.
-* On Tsai's analysis *suǒyǒu*, *quánbù* and *dàbùfèn* are not determiners but introduce sets of
+* On Tsai's analysis *suǒyǒu*, *quánbù*, and *dàbùfèn* are not determiners but introduce sets of
   alternatives that *dōu* closes. That reading lives at another type and is not among the sets
   recorded here.
 
@@ -189,14 +189,14 @@ def zhe : DemonstrativePronoun :=
   { morphs := [.free "zhè"], ontology := {.determiner}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *nà* 那 'that', the distal demonstrative, which [jenks-2018] finds required in anaphoric
-definites outside a continuing topic, donkey anaphora and producer–product bridging included. -/
+definites outside a continuing topic, donkey anaphora, and producer–product bridging included. -/
 def na : DemonstrativePronoun :=
   { morphs := [.free "nà"], ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- *de* 的, the marker of possession and of nominal modification. -/
 def de : PossessiveDeterminer := { form := "de" }
 
-/-- The determiner inventory holds the demonstratives, the quantifiers and the possessive
+/-- The determiner inventory holds the demonstratives, the quantifiers, and the possessive
 marker, there being no articles. -/
 def inventory : Determiner.Inventory :=
   [.demonstrative zhe, .demonstrative na] ++

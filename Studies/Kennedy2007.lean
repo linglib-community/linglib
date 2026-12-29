@@ -15,8 +15,8 @@ public import Linglib.Data.Examples.Gloss
 A relative gradable adjective such as *tall* compares with a standard the context supplies, and an
 absolute one with an endpoint of its scale: the minimum for *wet* and *bent*, the maximum for *full*
 and *dry*. The positive form of a measure `μ` at these standards is the preimage of `Set.Ioi θ`, of
-`Set.Ioi ⊥` and of `Set.Ici ⊤`. The file derives from them the contrasts between relative and
-absolute adjectives in definite descriptions, the Sorites argument, comparatives and antonym pairs,
+`Set.Ioi ⊥`, and of `Set.Ici ⊤`. The file derives from them the contrasts between relative and
+absolute adjectives in definite descriptions, the Sorites argument, comparatives, and antonym pairs,
 checks the judgments on *perfectly* and *slightly* and the inferences between antonyms against the
 entries of the English adjectives, and states what Interpretive Economy admits on those scales.
 

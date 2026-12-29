@@ -36,7 +36,7 @@ is a regular extension of the classical one that says less, and Haug's universal
 * `Trivalent.kLE_strongExtension₂`: the strong extension is the greatest regular extension.
 * `Trivalent.strongExtension₂_and`, `Trivalent.strongExtension₂_or`,
   `Trivalent.strongExtension₂_imp`, `Trivalent.strongExtension₂_beq`: the Strong Kleene
-  connectives are the strong extensions of `&&`, `||`, the material conditional and `==`.
+  connectives are the strong extensions of `&&`, `||`, the material conditional, and `==`.
 * `Trivalent.IsRegular.kLE_deployQuantifier`: the deployment of a quantifier is its greatest
   regular extension.
 * `Trivalent.deployQuantifier_eq_forallStrong`, `Trivalent.deployQuantifier_eq_existsStrong`: the

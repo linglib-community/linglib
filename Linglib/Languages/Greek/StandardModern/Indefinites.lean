@@ -10,7 +10,7 @@ built on the interrogatives; the non-specific *tipota*-series (*kanenas*, *tipot
 heterogeneous; and the free-choice series in *-dhipote* (*opjosdhipote*), built on the relatives.
 The members are those of Haspelmath's table, which parenthesizes *me kanenan tropo* 'in any way'
 as no member of the *tipota*-series. The *tipota*-series serves questions, conditionals,
-imperatives and complements of *want*, and both functions of negation, where it co-occurs with
+imperatives, and complements of *want*, and both functions of negation, where it co-occurs with
 verbal negation. Under emphatic accent its members are the n-words of
 `Greek.StandardModern.PolarityItems`.
 

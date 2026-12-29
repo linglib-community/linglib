@@ -17,7 +17,7 @@ An indeterminate quantifier is built from an indeterminate pronoun, a proform th
 interrogative in a question, and a particle. Japanese *dare-ka* 'someone' and *dare-mo*
 'everyone' combine *dare* 'who' with *ka* and *mo*, and Latin *quisque* 'each' combines *quis*
 'who' with the enclitic *-que*. The particle often has the form of a coordinator or of an
-additive focus particle of the language, as *ka* 'or', *mo* 'and, also' and *-que* 'and' do.
+additive focus particle of the language, as *ka* 'or', *mo* 'and, also', and *-que* 'and' do.
 
 ## Main definitions
 
@@ -34,7 +34,7 @@ The particle is a morph, and the readings are those of the quantifier as a whole
 on what the particle is. For Kratzer and Shimoyama it is the quantifier over the alternatives the
 indeterminate introduces. Shimoyama keeps the universal *mo* apart from the additive and
 conjunctive *mo*, and Haspelmath takes the identity of form with 'and' and 'or' to be largely
-accidental. Mitrović and Sauerland take one morpheme to conjoin, quantify and add, and for
+accidental. Mitrović and Sauerland take one morpheme to conjoin, quantify, and add, and for
 Szabolcsi one particle occurs in all these contexts without itself denoting meet or join. Each
 account is stated in its own study over the same entries.
 
@@ -76,7 +76,7 @@ def morphs : List Morphology.Morph :=
 /-- The citation form is the surface form of the exponent in boundary notation. -/
 def form : String := Morphology.Morph.surface q.morphs
 
-/-- The indefinite pronoun an indeterminate quantifier is: its indeterminate's features, category
+/-- The indefinite pronoun an indeterminate quantifier is: its indeterminate's features, category,
 and word classes under its citation form. -/
 def toIndefinite : IndefinitePronoun := .ofProForm (fun _ ↦ q.morphs) q.indeterminate
 

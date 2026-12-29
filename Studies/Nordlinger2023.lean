@@ -24,9 +24,9 @@ public import Linglib.Languages.Wambaya.Reciprocals
 # Nordlinger (2023): The Typology of Reciprocal Constructions
 
 Nordlinger's review of reciprocal constructions organizes the classificatory work of Nedjalkov,
-Maslova, Evans, Siloni and Hurst.
+Maslova, Evans, Siloni, and Hurst.
 
-* Strategies. König and Kokutani, Nedjalkov and Evans sort the same strategies differently, and
+* Strategies. König and Kokutani, Nedjalkov, and Evans sort the same strategies differently, and
   the review's examples (9)–(13) show where: the Wambaya clitic is nominal for the first,
   a class of its own for the second and argument-marking for the third, and the Mandarin compound
   is morphological for Nedjalkov and a multiple-predicate strategy for Evans
@@ -40,7 +40,7 @@ Maslova, Evans, Siloni and Hurst.
 * Discontinuous reciprocals are licensed exactly for lexically formed reciprocal verbs on
   Siloni's typology, which the review's examples confirm (`discontinuous_iff_lexical`).
 * Levels. Hurst's four reciprocation strategies are all the ways of having one or two arguments
-  at argument, functional and constituent structure without gaining one from a level to the next
+  at argument, functional, and constituent structure without gaining one from a level to the next
   (`exists_arguments_eq_iff`), and a reciprocal verb is lexically formed exactly when it has one
   argument at argument structure (`lexical_iff_one_argument`).
 * Semantics. The six configurations of a mutual event, from strong reciprocity to the ring, are
@@ -291,7 +291,7 @@ theorem objectSlot_bivalent_of_accusative :
 
 König and Kokutani divide strategies into nominal and verbal, the nominal ones quantificational
 or pronominal and the verbal ones synthetic or compound. Nedjalkov divides the grammatical
-reciprocals by the means that express the marker, syntactic, morphological or clitic. Evans
+reciprocals by the means that express the marker, syntactic, morphological, or clitic. Evans
 divides single-clause strategies into argument-marking and predicate-marking and sets
 multiple-predicate strategies apart, `Reciprocal.Strategy.codingSite`. -/
 
@@ -336,7 +336,7 @@ def surveyed : List Language := [.russian, .hausa, .wambaya, .swahili, .mandarin
 
 /-- The review's sorting of examples (9)–(13): nominal in (9)–(11) and verbal in (12)–(13) for
 König and Kokutani; syntactic in (9)–(10), a clitic in (11) and morphological in (12)–(13) for
-Nedjalkov; argument-marking in (9)–(11), predicate-marking in (12) and multiple predicates in
+Nedjalkov; argument-marking in (9)–(11), predicate-marking in (12), and multiple predicates in
 (13) for Evans. -/
 theorem typologies_on_examples :
     (surveyed.filter fun l ↦ ∃ k ∈ konigKokutani l.construction.strategy, k.IsNominal) =
@@ -364,7 +364,7 @@ theorem nedjalkov_crosses_codingSite :
 /-! ### Levels of structure (§3.3)
 
 Hurst sorts reciprocation strategies by the number of arguments at argument structure, at
-functional structure and at constituent structure. -/
+functional structure, and at constituent structure. -/
 
 /-- The three levels of syntactic structure, from the most abstract. -/
 inductive Level where
@@ -637,7 +637,7 @@ end Configurations
 review's example: strong (*The members of this family love one another*), pairwise (*The people
 at the dinner party were married to one another*), chain (*The graduating students followed one
 another up onto the stage*), radial (*The teacher and her pupils intimidated one another*), melee
-(*The drunks in the pub were punching one another*) and ring (*The children chased each other
+(*The drunks in the pub were punching one another*), and ring (*The children chased each other
 round in a ring*). -/
 inductive ReciprocityType where
   | strong
@@ -690,7 +690,7 @@ end Realizes
 /-! ### Weak reciprocity among five children -/
 
 /-- The seeing of the review's five children: the first sees the second and third, the second
-the third, fourth and fifth, the third the first and second, the fourth the fifth, and the fifth
+the third, fourth, and fifth, the third the first and second, the fourth the fifth, and the fifth
 the third. -/
 def Sees (a b : Fin 5) : Prop :=
   (a, b) ∈ ([(0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (2, 0), (2, 1), (3, 4), (4, 2)] :

@@ -42,13 +42,13 @@ nineteen languages of the 40-language sample, as Appendix A draws them, and the 
 functions attested in the sample (Table 4.1).
 
 In a connected region with a second function each function has a neighbour in the region. A series
-covering a leaf of the map, such as specific known, direct negation or free choice, therefore covers
-the leaf's only neighbour. The specific-known case is a ban on ABA syncretism, so a connected region
-covers an interval of the three specificity functions.
+covering a leaf of the map, such as specific known, direct negation, or free choice, therefore
+covers the leaf's only neighbour. The specific-known case is a ban on ABA syncretism, so a connected
+region covers an interval of the three specificity functions.
 
 The map itself is explained by features (§5.6), binary properties of the functions such as
 specificity and the scope of negation. The functions sharing a value of a feature form a contiguous
-area, and the features tell every function apart but question, conditional and comparative. An
+area, and the features tell every function apart but question, conditional, and comparative. An
 original free-choice indefinite extended toward the specific end loses one feature at each step.
 
 ## Main results
@@ -160,10 +160,10 @@ theorem definiteness_ne_definite (u : SpecificityFunction) :
 
 Haspelmath explains the arrangement of the map by binary features of the functions: whether the
 referent is known to the speaker, whether the indefinite is specific, whether it denotes a scalar
-endpoint and whether it is in the scope of negation, with two subclassifying features, the
+endpoint, and whether it is in the scope of negation, with two subclassifying features, the
 reversal of the scale among the scalar endpoints and anti-morphicity among the negations. His
 requirement is that the functions sharing a value of a feature form a contiguous area of the map
-(`contiguous`). The features then tell every function apart but question, conditional and
+(`contiguous`). The features then tell every function apart but question, conditional, and
 comparative, whose relative position he explains otherwise (`features_eq_iff`), adjacent functions
 differ in at most one feature (`card_distinguishes_le_one`), and an original free-choice
 indefinite extended toward the specific end loses one feature at each step (`substance_chain`). -/
@@ -236,7 +236,7 @@ theorem card_distinguishes_le_one :
       (Finset.univ.filter fun φ : Feature ↦ φ.Distinguishes f g).card ≤ 1 := by
   decide
 
-/-- Question, conditional and comparative, which the features do not tell apart. -/
+/-- Question, conditional, and comparative, which the features do not tell apart. -/
 def undistinguished : Finset HaspelmathFunction := {.question, .conditional, .comparative}
 
 theorem features_eq_iff :
@@ -259,7 +259,7 @@ theorem strictMono_features_toFunction :
 /-- `region ns` is the set of functions whose numbers are in `ns`, the book's digit notation. -/
 def region (ns : List ℕ) : Finset HaspelmathFunction := Finset.univ.filter (·.number ∈ ns)
 
-/-- The middle of the map is question, conditional, indirect negation and comparative. -/
+/-- The middle of the map is question, conditional, indirect negation, and comparative. -/
 def middle : Finset HaspelmathFunction := region [4, 5, 6, 8]
 
 /-- A region satisfies Principle 1 if it covers at least three functions whenever it is confined
@@ -348,7 +348,7 @@ structure Series extends IndefinitePronoun.Series where
   functions : Finset HaspelmathFunction
   deriving DecidableEq
 
-/-- The English series (A.3, §4.3.1) are *some-* 12345, *any-* 456789 and *no-* 7. -/
+/-- The English series (A.3, §4.3.1) are *some-* 12345, *any-* 456789, and *no-* 7. -/
 def english : List Series :=
   [ { English.Indefinites.someSeries with functions := region [1, 2, 3, 4, 5] },
     { English.Indefinites.anySeries with functions := region [4, 5, 6, 7, 8, 9] },
@@ -369,7 +369,7 @@ def russian : List Series :=
     { Russian.Indefinites.ljubojSeries with functions := region [9] } ]
 
 /-- The German series (A.1) are *etwas* 123456, *irgend-* 2345689, temporal *je* 4568, *jeder*
-689 and *n-* 7. -/
+689, and *n-* 7. -/
 def german : List Series :=
   [ { German.Indefinites.etwasSeries with functions := region [1, 2, 3, 4, 5, 6] },
     { German.Indefinites.irgendSeries with functions := region [2, 3, 4, 5, 6, 8, 9] },
@@ -394,7 +394,7 @@ def yakut : List Series :=
     { Yakut.Indefinites.daSeries with functions := region [6, 7, 8, 9] },
     { Yakut.Indefinites.bayararSeries with functions := region [9] } ]
 
-/-- The Kannada series (A.35) are *-oo* 2, *-aadaruu* 345 and *-uu* 6789; no series expresses a
+/-- The Kannada series (A.35) are *-oo* 2, *-aadaruu* 345, and *-uu* 6789; no series expresses a
 referent the speaker has in mind. -/
 def kannada : List Series :=
   [ { Kannada.Indefinites.ooSeries with functions := region [2] },
@@ -402,7 +402,7 @@ def kannada : List Series :=
     { Kannada.Indefinites.uuSeries with functions := region [6, 7, 8, 9] } ]
 
 /-- The Latvian series (A.18) are *kaut* 12345, the figure not separating the specific
-functions, *ne-* 7 and *jeb-* 689. The bare interrogatives are also used as indefinites, *kāds*
+functions, *ne-* 7, and *jeb-* 689. The bare interrogatives are also used as indefinites, *kāds*
 'somebody' in conditionals and under indirect negation, and the figure draws no region for
 them. -/
 def latvian : List Series :=
@@ -410,7 +410,7 @@ def latvian : List Series :=
     { Latvian.Indefinites.neSeries with functions := region [7] },
     { Latvian.Indefinites.jebSeries with functions := region [6, 8, 9] } ]
 
-/-- The Japanese series (A.38) are *-ka* 12345, *-mo* 678 and *-demo* 9. -/
+/-- The Japanese series (A.38) are *-ka* 12345, *-mo* 678, and *-demo* 9. -/
 def japanese : List Series :=
   [ { Japanese.Indefinites.kaSeries with functions := region [1, 2, 3, 4, 5] },
     { Japanese.Indefinites.moSeries with functions := region [6, 7, 8] },
@@ -426,7 +426,7 @@ def mandarin : List Series :=
     { Mandarin.Indefinites.yeSeries with functions := region [7] },
     { Mandarin.Indefinites.renheSeries with functions := region [6, 7, 8, 9] } ]
 
-/-- The Turkish series (A.23) are *bir-* 1234567, *hiç* 467 and *herhangi* 23456789. The figure
+/-- The Turkish series (A.23) are *bir-* 1234567, *hiç* 467, and *herhangi* 23456789. The figure
 starts the *herhangi* outline at irrealis non-specific; the text admits either series in every
 function from specific unknown to direct negation and gives *herhangi biri* as a
 specific-unknown example, and the region follows the text. -/
@@ -449,7 +449,7 @@ def french : List Series :=
     { French.Indefinites.nImporteSeries with functions := region [8, 9] } ]
 
 /-- The Italian series (A.10) are *qualche-* 123456, *nessuno* 467 (questions but not
-conditionals) and *-unque* 89. -/
+conditionals), and *-unque* 89. -/
 def italian : List Series :=
   [ { Italian.Indefinites.qualcheSeries with functions := region [1, 2, 3, 4, 5, 6] },
     { Italian.Indefinites.nessunoSeries with functions := region [4, 6, 7] },
@@ -480,7 +480,7 @@ def hungarian : List Series :=
     { Hungarian.Indefinites.akárSeries with functions := region [5, 6, 8, 9] },
     { Hungarian.Indefinites.bárSeries with functions := region [5, 6, 8, 9] } ]
 
-/-- The Georgian series (A.34) are *-γac* 12, *-me* 34568 and *ara-* 7. The text also puts the
+/-- The Georgian series (A.34) are *-γac* 12, *-me* 34568, and *ara-* 7. The text also puts the
 potential *vera-* and prohibitive *nura-* series in direct negation, where the figure does not
 draw them, and free choice is expressed by the adjective *nebismieri*, not by a series. -/
 def georgian : List Series :=
@@ -538,7 +538,7 @@ theorem mo_comparative_with_negation :
 
 /-! ### The book's examples -/
 
-/-- The paradigm of a language of the sample, by Glottocode; Latin, Yakut and Kannada have no
+/-- The paradigm of a language of the sample, by Glottocode; Latin, Yakut, and Kannada have no
 example rows. -/
 def paradigm? (l : Glottocode) : Option (List Series) :=
   List.lookup l [(.english, english), (.russian, russian), (.latvian, latvian),

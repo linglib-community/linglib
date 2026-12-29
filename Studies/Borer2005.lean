@@ -13,12 +13,12 @@ For Borer the mass and count distinction is structural and not lexical. A noun s
 and the nominal spine has two open values, ⟨e⟩DIV at the classifier head and ⟨e⟩# at the quantity
 head, to which the functional lexicon assigns range. Plural inflection assigns range to ⟨e⟩DIV alone
 and so divides without counting. Cardinals and the plural-taking quantifiers assign range to ⟨e⟩#
-alone, and *a*, *one*, *every*, *each* and the cardinals of Hungarian are portmanteau morphemes that
-assign range to both. An open value takes range once, so two assigners to one value exclude each
-other, and a counter counts the cells of a division, of which an undivided stem has none. Among the
-pure counters only *zero* takes a bare stem. It follows that no determiner selects both singulars
-and plurals, and the conditions sort the judged nominals of the chapter. Dividing creates no
-individuals. A portion that is no unit has a reticule without a complete cell, and individuals
+alone, and *a*, *one*, *every*, *each*, and the cardinals of Hungarian are portmanteau morphemes
+that assign range to both. An open value takes range once, so two assigners to one value exclude
+each other, and a counter counts the cells of a division, of which an undivided stem has none. Among
+the pure counters only *zero* takes a bare stem. It follows that no determiner selects both
+singulars and plurals, and the conditions sort the judged nominals of the chapter. Dividing creates
+no individuals. A portion that is no unit has a reticule without a complete cell, and individuals
 emerge only under a counter.
 
 ## Main results
@@ -36,11 +36,11 @@ The open values ⟨e⟩DIV and ⟨e⟩# are the heads `Q` and `Num` of the subst
 a range assigner is the set of heads whose value it assigns together with its row of the typology of
 determiners. A nominal is the list of its range assigners, plural inflection among them. A cardinal
 carries the number of complete cells it counts, which is what lets *zero*, a counter, take undivided
-mass; the vague standards of *several*, *many* and *few* and the fractional counts of the decimals
+mass; the vague standards of *several*, *many*, and *few* and the fractional counts of the decimals
 are not represented. A reticule on a portion of stuff is a `Finpartition` of it, a finite set of
 pairwise disjoint cells that sum to the portion. The determiners the typology takes to be ambiguous
 (*some*, *any*, *no*) and the definite article, the existential closure and generic binding of ⟨e⟩d,
-the Hebrew and Chinese systems and the measure phrases of the later chapters are not formalized.
+the Hebrew, and Chinese systems, and the measure phrases of the later chapters are not formalized.
 
 ## References
 
@@ -94,7 +94,7 @@ instance : DecidablePred Measures
 
 end Quantity
 
-/-- A range assigner, an f-morph or a head feature of the functional lexicon. -/
+/-- A range assigner, an f-morph, or a head feature of the functional lexicon. -/
 structure Assigner where
   /-- The heads whose open value it assigns range to. -/
   values : Finset Cat
@@ -256,7 +256,7 @@ end Reticules
 /-! ### The nominal spine -/
 
 /-- The spine of a nominal expression such as *three cats* (27): the noun, the dividing head, the
-quantity head and the determiner. -/
+quantity head, and the determiner. -/
 def spine : Spine Cat := ⟨[.N, .Q, .Num, .D]⟩
 
 -- (27): the dividing head is in the complement of the quantity head.

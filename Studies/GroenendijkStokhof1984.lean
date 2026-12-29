@@ -327,7 +327,7 @@ end Men
 
 The answers compatible with a set of indices, (14) of chapter IV, one set being closer to an
 answer than another, (30), and access to the true answer, (31), are `Setoid.compatible`,
-`Setoid.CloserToAnswer` and `Setoid.GivesAccess`. -/
+`Setoid.CloserToAnswer`, and `Setoid.GivesAccess`. -/
 
 section Information
 

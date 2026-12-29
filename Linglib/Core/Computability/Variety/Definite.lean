@@ -23,7 +23,7 @@ same way a language is generalized `k`-definite exactly when its syntactic semig
 by its suffix of length `k`.
 
 Over a finite alphabet the definite, reverse definite and generalized definite languages are
-therefore the languages of the pseudovarieties of definite, reverse definite and locally trivial
+therefore the languages of the pseudovarieties of definite, reverse definite, and locally trivial
 semigroups. The languages of the semigroups that are both definite and reverse definite, the
 nilpotent ones, are the finite and the cofinite languages.
 
@@ -36,13 +36,13 @@ nilpotent ones, are the finite and the cofinite languages.
   `k`-definite exactly when its syntactic semigroup is locally `k`-trivial.
 * `Semigroup.mem_languages_definiteVariety`, `Semigroup.mem_languages_reverseDefiniteVariety`,
   `Semigroup.mem_languages_locallyTrivialVariety`: over a finite alphabet, the languages of the
-  definite, reverse definite and locally trivial pseudovarieties are the definite, reverse
-  definite and generalized definite languages.
+  definite, reverse definite, and locally trivial pseudovarieties are the definite, reverse
+  definite, and generalized definite languages.
 * `Semigroup.mem_languages_definiteVariety_inf_reverseDefiniteVariety`: over a finite alphabet, the
   languages of the nilpotent semigroups are the finite and the cofinite languages.
 * `Language.exists_isDefinite_iff_forall_isIdempotentElem` and its two siblings: over a finite
-  alphabet, a language is definite, reverse definite or generalized definite exactly when its
-  syntactic semigroup is finite and its idempotents `e` satisfy `s * e = e`, `e * s = e` or
+  alphabet, a language is definite, reverse definite, or generalized definite exactly when its
+  syntactic semigroup is finite and its idempotents `e` satisfy `s * e = e`, `e * s = e`, or
   `e * s * e = e`.
 
 ## References

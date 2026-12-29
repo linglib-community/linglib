@@ -5,7 +5,7 @@ public import Linglib.Semantics.Questions.Hamblin.Possibility
 import Mathlib.Tactic.Ring
 
 /-!
-# Ciardelli, Groenendijk and Roelofsen (2009): Attention! 'Might' in inquisitive semantics
+# Ciardelli, Groenendijk, and Roelofsen (2009): Attention! 'Might' in inquisitive semantics
 
 A sentence expresses a set of *possibilities*, sets of worlds, computed by one recursion on its
 form. A disjunction collects the possibilities of its disjuncts, a conjunction their pairwise

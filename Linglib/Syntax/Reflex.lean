@@ -16,7 +16,7 @@ A′-extraction site, of an intermediate landing site of successive-cyclic movem
 perceptible perturbation at a host constituent: a displaced exponent, a morpheme with its marker,
 a phrase edge, or metrical prominence. A marking system assigns each designated target its finite
 set of reflexes. Reflexes classify by `Reflex.Modality` and further by `Reflex.Channel`, the
-phonological, morphological and syntactic cut. Like `Judgment` for acceptability, this is a
+phonological, morphological, and syntactic cut. Like `Judgment` for acceptability, this is a
 vocabulary for what a theory predicts: studies translate their predictions into it, and no theory
 consumes it as machinery.
 
@@ -49,7 +49,7 @@ consumes it as machinery.
   predicates are stated in the order vocabulary over a reflex set and an explicit target, so a
   study asserts the target in the claim.
 * `Reflex.Perceptible` is the claim that every designated target receives an overt reflex,
-  which Tangale, Hausa and Yorùbá focus each refute.
+  which Tangale, Hausa, and Yorùbá focus each refute.
 
 ## TODO
 
@@ -68,7 +68,7 @@ consumes it as machinery.
 @[expose] public section
 
 /-- The channel of a reflex is the module whose output carries the trace, the literature's cut
-between phonological, morphological and syntactic reflexes of one process. -/
+between phonological, morphological, and syntactic reflexes of one process. -/
 inductive Reflex.Channel where
   | phonological | morphological | syntactic
   deriving DecidableEq, Repr
@@ -149,7 +149,7 @@ def Perceptible {ι : Type*} (realize : ι → Finset (Reflex C)) : Prop :=
 /-! ### Host–target containment
 
 With constituents ordered by containment, [branan-erlewine-2023] distinguish exact targeting,
-pied-piping (a host properly contains the target) and anti-pied-piping (a host is properly
+pied-piping (a host properly contains the target), and anti-pied-piping (a host is properly
 contained in the target, attested in over sixty languages). -/
 
 section Containment

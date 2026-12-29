@@ -28,9 +28,9 @@ applies, and one that harmony alone changes is covert only if harmony applies. O
 the underlying forms of [ɑɑʋɑ̃ɑ̃m] 'general public' are /ɑɑʋɑɑm/ alone.
 
 The morphemes are taken to be the words over the phonemes with no nasal vowel before a nasal
-consonant. Their surface forms have no nasal glide, nasal vowel and nasal consonant in sequence, and
-they are not a strictly 2-local language, while the words that are their own surface forms are one.
-The stimuli with a postposition that begins in a nasal consonant have that sequence across the
+consonant. Their surface forms have no nasal glide, nasal vowel, and nasal consonant in sequence,
+and they are not a strictly 2-local language, while the words that are their own surface forms are
+one. The stimuli with a postposition that begins in a nasal consonant have that sequence across the
 boundary.
 
 In Berbice Dutch Creole, identity to the base [nimi] keeps the nasal of [nim-tɛ] from assimilating
@@ -44,7 +44,7 @@ in place, and the same strings without a base assimilate.
   two differ on a nasal glide in the input, which triggers here; the phonemes have none.
 * The rules are those the paper prints. The targets of the printed rule are the segments that are
   [−consonantal]. Among the phonemes these are the targets of the cut at the glides on the
-  nasalization hierarchy of [walker-2000], the vowels, the glides and [h], where the paper's prose
+  nasalization hierarchy of [walker-2000], the vowels, the glides, and [h], where the paper's prose
   names the vowels and the two glides. Its prose restricts assimilation to a vowel before a nasal
   consonant of its own syllable; the printed rule, and `assimilation`, have no such condition, so a
   vowel is nasalized before a nasal consonant that begins a postposition. The paper's oral and pre-N
@@ -56,10 +56,10 @@ in place, and the same strings without a base assimilate.
 * The glide of /sɑɑ-ɑ̃ɑ̃/ 'breath-PL', which breaks hiatus, and the [x] of [ʃɑɑxɑ̃ɑ̃] 'branch-PL'
   are not derived. The stimuli are written with their glides, as the paper writes them, and
   'branch-PL' is compared with its underlying form in nasality.
-* The paper states the constraint against a nasal glide, a nasal vowel and a nasal consonant without
-  a boundary, and considers a restriction of underlying forms to those without a nasal vowel before
-  a nasal consonant. Here the restriction is on morphemes and the constraint is proved of morphemes
-  standing alone.
+* The paper states the constraint against a nasal glide, a nasal vowel, and a nasal consonant
+  without a boundary, and considers a restriction of underlying forms to those without a nasal vowel
+  before a nasal consonant. Here the restriction is on morphemes and the constraint is proved of
+  morphemes standing alone.
 * The tableau of Berbice Dutch Creole is run on the transderivational correspondence of
   [benua-1997], with the forms of [dow-2014] as the paper gives them, in chart segments. The
   identity constraint counts the corresponding segments that differ in place, where the paper's
@@ -462,7 +462,7 @@ theorem surface_surface_generalPublic :
     surface [«ɑɑ», «ʋ», «ɑ̃ɑ̃», m] = [«ɑ̃ɑ̃», «ʋ̃», «ɑ̃ɑ̃», m] := by
   decide +kernel
 
--- the phonemes that differ in nasality alone from [ɑɑ], [ʋ] and [m]
+-- the phonemes that differ in nasality alone from [ɑɑ], [ʋ], and [m]
 theorem eq_of_denasal_eq : ∀ x ∈ phonemes,
     (denasal x = denasal «ɑɑ» → x = «ɑɑ» ∨ x = «ɑ̃ɑ̃») ∧ (denasal x = denasal «ʋ» → x = «ʋ») ∧
       (denasal x = denasal m → x = m) := by
@@ -491,7 +491,7 @@ def morphemes : Set (List Segment) :=
 /-- The surface forms of the morphemes standing alone. -/
 def citationForms : Language Segment := surface '' morphemes
 
-/-- A nasal glide, a nasal vowel and a nasal consonant, the sequence that the constraint
+/-- A nasal glide, a nasal vowel, and a nasal consonant, the sequence that the constraint
 `*[G̃ṼN]` bans. -/
 def NasalGVN (g v c : Segment) : Prop :=
   nasalVocoid ≤ g ∧ ¬ g.IsSyllabic ∧ nasalVocoid ≤ v ∧ nasalConsonant ≤ c
@@ -502,7 +502,7 @@ instance (g v c : Segment) : Decidable (NasalGVN g v c) :=
 theorem isSyllabic_of_nasalVocoid_le : ∀ x ∈ phonemes, nasalVocoid ≤ x → x.IsSyllabic := by
   decide +kernel
 
--- the surface form of no morpheme has a nasal glide, a nasal vowel and a nasal consonant in
+-- the surface form of no morpheme has a nasal glide, a nasal vowel, and a nasal consonant in
 -- sequence
 theorem not_nasalGVN_of_infix {w : List Segment} (hw : w ∈ citationForms) {g v c : Segment}
     (h : [g, v, c] <:+: w) : ¬ NasalGVN g v c := by
@@ -601,7 +601,7 @@ def t : Segment := .ofChart .«t»
 /-- The segment [ɛ]. -/
 def «ɛ» : Segment := .ofChart .«ɛ»
 
-/-- The place of articulation of a segment, its values for [labial], [coronal] and [dorsal]. -/
+/-- The place of articulation of a segment, its values for [labial], [coronal], and [dorsal]. -/
 def place (s : Segment) : Option Bool × Option Bool × Option Bool :=
   (s .labial, s .coronal, s .dorsal)
 
@@ -682,14 +682,14 @@ theorem map_nasal_surface_underlying : ∀ a ∈ Wordlist.analyses, a.form.segme
     ∃ u ∈ underlying? a, ∃ s ∈ printed? a, (surface u).map (· .nasal) = s.map (· .nasal) := by
   decide +kernel
 
-/-- The values of [nasal] that the label of a condition gives the vowel, the glide and the vowel
+/-- The values of [nasal] that the label of a condition gives the vowel, the glide, and the vowel
 that end a stem. -/
 def nasality : Wordlist.Condition → List Bool
   | .oral => [false, false, false]
   | .preN => [false, false, true]
   | .nasalNV | .nasalCV => [true, true, true]
 
-/-- The last three [−consonantal] segments among the first `n` of a word: the vowel, the glide
+/-- The last three [−consonantal] segments among the first `n` of a word: the vowel, the glide,
 and the vowel that end a stem of `n` segments. -/
 def stemEnd (n : ℕ) (w : List Segment) : List Segment :=
   ((w.take n).filter fun s : Segment ↦ decide (s .consonantal = false)).rtake 3
@@ -705,7 +705,7 @@ theorem surface_surface_iff : ∀ a ∈ Wordlist.analyses, ∀ c ∈ a.condition
     (surface (surface u) = surface u ↔ c ≠ .preN) := by
   decide +kernel
 
-/-- A word has a nasal glide, a nasal vowel and a nasal consonant from position `i`. -/
+/-- A word has a nasal glide, a nasal vowel, and a nasal consonant from position `i`. -/
 def NasalGVNAt (w : List Segment) (i : ℕ) : Prop :=
   match w.drop i with
   | g :: v :: c :: _ => NasalGVN g v c
@@ -714,7 +714,7 @@ def NasalGVNAt (w : List Segment) (i : ℕ) : Prop :=
 instance (w : List Segment) (i : ℕ) : Decidable (NasalGVNAt w i) := by
   unfold NasalGVNAt; split <;> infer_instance
 
--- Table 3: before a postposition that begins in a nasal consonant, the glide and the vowel
+-- Table 3: before a postposition that begins in a nasal consonant, the glide, and the vowel
 -- ending the stem form that sequence with the consonant
 theorem nasalGVNAt_nasalNV : ∀ a ∈ Wordlist.analyses, a.condition = some .nasalNV →
     ∃ u ∈ underlying? a, NasalGVNAt (surface u) (a.underlying.length - 2) := by

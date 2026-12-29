@@ -8,7 +8,7 @@ public import Linglib.Syntax.Category.Verb.Basic
 /-!
 # French verbs
 
-The French verb entries comprise causatives, attitude verbs, anticausatives, transitive verbs and
+The French verb entries comprise causatives, attitude verbs, anticausatives, transitive verbs, and
 monadic verbs. An entry gives the argument frames of a verb and the proto-role entailments of its
 arguments, and a verb with several senses has one entry for each.
 
@@ -26,9 +26,9 @@ state that results, and every other verb takes *avoir*. Meaning does not decide 
 
 ## Implementation notes
 
-The auxiliaries of the monadic verbs are those of Grevisse and Goosse. Martin, Schäfer and Kastner's
-classification of the anticausatives, and Staps and Rooryck's of the transitive verbs by the
-preposition of the passive agent, are not recorded in the entries.
+The auxiliaries of the monadic verbs are those of Grevisse and Goosse. Martin, Schäfer, and
+Kastner's classification of the anticausatives, and Staps and Rooryck's of the transitive verbs by
+the preposition of the passive agent, are not recorded in the entries.
 
 A verb of manner of motion selects no directional phrase, so *Marie a couru jusqu'à la maison*
 'Marie ran home' keeps *avoir*.
@@ -36,7 +36,7 @@ A verb of manner of motion selects no directional phrase, so *Marie a couru jusq
 The basic diathesis of an anticausative is intransitive, its patient the subject, carrying the
 entry's profile; the second diathesis is the transitive one, with the patient as object and a
 causer as subject. The entries record no
-inflectional forms; the future, the conditional and the imperfect are in `French.Conjugation`.
+inflectional forms; the future, the conditional, and the imperfect are in `French.Conjugation`.
 
 ## References
 
@@ -74,7 +74,7 @@ def Verb.pastParticiple (v : Verb) : Option String :=
     | _ => none
 
 /-- The endings of a past participle, which agrees in gender and number: none in the masculine
-singular, *-e* in the feminine and *-s* in the plural. -/
+singular, *-e* in the feminine, and *-s* in the plural. -/
 def participleEndings : Agreement.Paradigm Morphology.Morph :=
   [(.of (number := some .singular) (gender := some .Masc), .suff ""),
     (.of (number := some .singular) (gender := some .Fem), .suff "e"),
@@ -110,7 +110,7 @@ def laisser : Verb where
 
 /-! ### Anticausatives
 
-The anticausatives with an optional *se* that Martin, Schäfer and Kastner test: the verbs of
+The anticausatives with an optional *se* that Martin, Schäfer, and Kastner test: the verbs of
 their experiment 1a, whose change a human undergoer typically does not control, and the verbs
 of their experiment 1b, whose change the undergoer typically controls. -/
 

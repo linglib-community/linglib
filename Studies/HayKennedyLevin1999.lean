@@ -11,7 +11,7 @@ public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.HayKennedyLevin1999
 
 /-!
-# Hay, Kennedy and Levin (1999): Scalar Structure Underlies Telicity in "Degree Achievements"
+# Hay, Kennedy, and Levin (1999): Scalar Structure Underlies Telicity in "Degree Achievements"
 
 A *degree achievement* is a verb formed from a gradable adjective, such as *lengthen* or *cool*. The
 morpheme that forms the verb contributes an increase, true of an event when the affected argument's
@@ -264,12 +264,12 @@ end Semantics
 
 /-! ### The English degree achievements (§3.2, (25)) -/
 
-/-- The closed-range adjectives the paper names are *straight*, *empty* and *dry* ((25a)), and
+/-- The closed-range adjectives the paper names are *straight*, *empty*, and *dry* ((25a)), and
     *flat*. -/
 def closedRange : List Adjective :=
   open English.Adjectives in [straight, empty, dry, flat]
 
-/-- The open-range adjectives the paper names are *long*, *wide* and *short* ((25b)). -/
+/-- The open-range adjectives the paper names are *long*, *wide*, and *short* ((25b)). -/
 def openRange : List Adjective :=
   open English.Adjectives in [long, wide, short]
 

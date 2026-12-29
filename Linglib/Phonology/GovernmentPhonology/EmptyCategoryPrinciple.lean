@@ -102,7 +102,7 @@ theorem EmptyCategoryPrinciple.enclosed_or_enclosed
 
 variable (A) in
 /-- The obligatory realization of a stretch whose first nucleus is nucleus `i` of its domain:
-from the right, a nucleus is left unexpressed exactly when it would be governed, enclosed or
+from the right, a nucleus is left unexpressed exactly when it would be governed, enclosed, or
 final where final nuclei may be empty, unless it has associated melody or is one of `R`, the
 nuclei required to be expressed. -/
 def obligatoryFrom (R : Finset ℕ) : ℕ → List Nucleus → List Nucleus
@@ -185,7 +185,7 @@ private theorem ite_cons_eq_cons_iff {c : Prop} [Decidable c] {o : List Nucleus}
 
 /-- A stretch is its own obligatory realization exactly when each nucleus is expressed just in
 case it has associated melody, is required to be expressed, or would otherwise be neither
-governed, enclosed nor final. -/
+governed, enclosed, nor final. -/
 theorem obligatoryFrom_eq_self_iff : obligatoryFrom A R k l = l ↔
     ∀ i x, l[i]? = some x → (x.expressed = true ↔ x.melody = .associated ∨ i + k ∈ R ∨
       ¬ (Governed A (l.set i { x with expressed := false }) i ∨
@@ -202,7 +202,7 @@ theorem obligatoryFrom_eq_self_iff : obligatoryFrom A R k l = l ↔
 
 /-- A domain is its own obligatory realization exactly when each nucleus is expressed just in
 case it has associated melody, is required to be expressed, or would otherwise be neither
-governed, enclosed nor final. -/
+governed, enclosed, nor final. -/
 theorem obligatory_eq_self_iff : obligatory A R l = l ↔
     ∀ i x, l[i]? = some x → (x.expressed = true ↔ x.melody = .associated ∨ i ∈ R ∨
       ¬ (Governed A (l.set i { x with expressed := false }) i ∨

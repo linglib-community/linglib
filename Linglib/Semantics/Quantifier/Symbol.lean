@@ -20,7 +20,7 @@ L(GQ) of Barwise and Cooper do. A lexical record lists the readings of a word by
 ## Implementation notes
 
 The eight symbols are a choice made here. The logical determiner symbols of Barwise and Cooper are
-*some*, *every*, *no*, *both*, *neither*, the numerals and *the n*, their non-logical ones include
+*some*, *every*, *no*, *both*, *neither*, the numerals, and *the n*, their non-logical ones include
 *most* and *few*, and they have no *half*.
 
 ## References

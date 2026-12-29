@@ -18,7 +18,7 @@ the sole argument of an intransitive, and so splits the alignment.
 
 ## Implementation notes
 
-The four statuses, the five classes and the reading of the statuses as viewpoint aspects are
+The four statuses, the five classes, and the reading of the statuses as viewpoint aspects are
 Bohnemeyer's. The suffixes are those of Hofling's conjugation tables for Yucatec, in his orthography
 and segmentation, as the person markers of `Yukatek/Agreement.lean` are; Bohnemeyer's table of
 status patterns gives the same suffixes unsegmented, with *h* for *j*. *V* is a vowel harmonic with

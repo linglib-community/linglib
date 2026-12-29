@@ -11,7 +11,7 @@ public import Mathlib.Data.Set.Basic
 # Gender assignment
 
 A language assigns its nouns their genders by ordered rules. A semantic rule reads what a noun
-means and a formal rule reads its form, its derivation, declension or sound shape. A rule gives a
+means and a formal rule reads its form, its derivation, declension, or sound shape. A rule gives a
 gender to the nouns it applies to, and a noun has the gender given by the first rule that applies
 to it. In Russian the rule for sex precedes those for declension, so *djadja* 'uncle' is masculine
 though its declension is that of feminines. In German the rule for diminutives precedes the one

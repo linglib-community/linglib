@@ -18,7 +18,7 @@ For a semigroup `S`, `Semigroup.longProducts S k` is the set of products of at l
 the `k`-th power of `S`. The semigroup is *`k`-definite* when every such product `x` satisfies
 `s * x = x` for all `s`, *reverse `k`-definite* when these products satisfy `x * s = x`, and
 *locally `k`-trivial* when they satisfy `x * s * x = x`. Each class grows with `k` and is closed
-under subsemigroups, quotients and products, and passing to the opposite semigroup exchanges the
+under subsemigroups, quotients, and products, and passing to the opposite semigroup exchanges the
 first two.
 
 A finite semigroup is `k`-definite for some `k` exactly when `s * e = e` for every idempotent `e`,

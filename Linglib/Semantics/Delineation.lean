@@ -63,11 +63,11 @@ characterizes have the form `X ∩ ofStandard m σ X`.
 
 On a gapless delineation the consistency constraint says that the relation *u is in the positive
 extension relative to X* between entities and classes is a biorder, also called a Ferrers relation.
-The ordering of entities by inclusion of degrees is its left trace, and Doignon, Ducamp and Falmagne
-prove that a relation is a biorder iff this ordering is connected. The condition is stated here with
-mathlib's `IsChain`, on the degrees and on the positive extensions. For finite sets a biorder is
-represented by two real scales. Here the threshold of a class is an upper set of degrees, which
-needs no finiteness.
+The ordering of entities by inclusion of degrees is its left trace, and Doignon, Ducamp, and
+Falmagne prove that a relation is a biorder iff this ordering is connected. The condition is stated
+here with mathlib's `IsChain`, on the degrees and on the positive extensions. For finite sets a
+biorder is represented by two real scales. Here the threshold of a class is an upper set of degrees,
+which needs no finiteness.
 
 The equative is the ordering a family of sets induces, the construction that orders worlds by a set
 of propositions, with the positive extensions for the propositions.
@@ -196,7 +196,7 @@ def IsMonotoneOn (S : Set (Set E)) : Prop :=
 def IsMonotone : Prop := d.IsMonotoneOn Set.univ
 
 /-- Two entities are **nondistinct** in `C` ([klein-1980] (30)) if every subclass of `C` containing
-both gives them the same value, which is positive, negative or in the gap. -/
+both gives them the same value, which is positive, negative, or in the gap. -/
 def Nondistinct (C : Set E) (u v : E) : Prop :=
   ∀ X ⊆ C, u ∈ X → v ∈ X → (u ∈ d X ↔ v ∈ d X) ∧ (u ∈ d.neg X ↔ v ∈ d.neg X)
 

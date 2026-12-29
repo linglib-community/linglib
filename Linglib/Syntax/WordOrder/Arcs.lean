@@ -39,7 +39,7 @@ The dependencies of a tree are its *arcs*, each a pair of a head and a dependent
 
 ## Implementation notes
 
-A tree is a type with the instances `PartialOrder`, `PredOrder` and `OrderBot`, as in
+A tree is a type with the instances `PartialOrder`, `PredOrder`, and `OrderBot`, as in
 `Mathlib/Order/SuccPred/Tree.lean`. The positions in a `RoseTree` carry these instances, and
 `ParentMap` builds such a type from the head of each word. The arcs are defined for any preorder.
 Since a word has at most one head, a labelling of the dependencies by relations is a function on the

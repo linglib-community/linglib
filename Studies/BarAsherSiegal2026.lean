@@ -130,7 +130,7 @@ end Selection
 inductive V | handle | lock | circuit | electricity | button | doorOpens
   deriving DecidableEq, Fintype, Repr
 
-/-- The button closes the circuit; handle, lock, circuit and power bear on the door. -/
+/-- The button closes the circuit; handle, lock, circuit, and power bear on the door. -/
 def edges : Finset (V × V) :=
   {(.button, .circuit), (.handle, .doorOpens), (.lock, .doorOpens), (.circuit, .doorOpens),
     (.electricity, .doorOpens)}
@@ -143,7 +143,7 @@ structure Context where
   button : Bool
   deriving DecidableEq, Fintype, Inhabited, Repr
 
-/-- The structural entailments G, H and I: the circuit closes when the button is pressed, and
+/-- The structural entailments G, H, and I: the circuit closes when the button is pressed, and
 the door opens manually (handle on, lock off) or automatically (circuit and power on, lock
 off). -/
 def model : CausalModel Context V fun _ ↦ Bool where

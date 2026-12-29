@@ -16,7 +16,7 @@ the highest role in which it is realized.
 ## Main definitions
 
 * `Centering.Realization`, `Centering.Utterance`: a noun phrase as an entity,
-  a role and a form, and an utterance as a list of them in surface order.
+  a role, and a form, and an utterance as a list of them in surface order.
 * `Centering.Utterance.cf`: the forward-looking centers, a finset of entities.
 * `Centering.Utterance.rank`: the rank of an entity, the highest role in which the
   utterance realizes it.

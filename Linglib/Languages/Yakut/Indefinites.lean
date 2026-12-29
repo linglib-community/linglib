@@ -10,7 +10,7 @@ Yakut builds its indefinite pronouns from an interrogative pronoun and an enclit
 series on *kim* 'who': *kim ere* 'somebody' for a referent the speaker has in mind or presupposes;
 *kim eme* 'somebody, anybody' for irrealis non-specific reference and in questions and conditionals;
 *kim da* 'anybody', with the variant *kim dayanï*, in affirmative and negative sentences alike,
-under negation, in comparatives and for free choice; and the generalising *kim bayarar* 'whoever',
+under negation, in comparatives, and for free choice; and the generalising *kim bayarar* 'whoever',
 on *bayar* 'want', for free choice. The members are those of Haspelmath's table, each the
 interrogative followed by the particle; a seventh row of his table, on *xaja*, has no category and
 is left out.

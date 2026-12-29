@@ -49,10 +49,10 @@ out free choice.
   because the paper declines to choose between Gricean and grammatical strengthening.
 * One grammar covers the examples. Its clauses compose by Functional Application in the reader of
   worlds, to the hub's determiners at a restrictor and a predicate's extension in each world, the
-  square `sqAt`. *Permitted*, *required* and *optional* are those determiners over the deontic
-  alternatives, parallel to *some*, *all* and *not all* on the paper's own account of (52). A `Case`
-  is a prejacent with its lexicon, and each lexicon lists only the words the paper's discussion of
-  that example uses.
+  square `sqAt`. *Permitted*, *required*, and *optional* are those determiners over the deontic
+  alternatives, parallel to *some*, *all*, and *not all* on the paper's own account of (52). A
+  `Case` is a prejacent with its lexicon, and each lexicon lists only the words the paper's
+  discussion of that example uses.
 * `optional` is the O corner, [not strictly symmetric with *required*](##not_isSymmetric_O), as the
   paper argues from (54) and [(55)](##compl_O_eq_A). On the `I \ A` of [swanson-2010], [both
   readings of (52) are blocked](##blocked_of_sdiff_mem) and [both continuations in (54) are
@@ -68,7 +68,7 @@ out free choice.
 ## TODO
 
 The contextual cases (23), (58), (59), the disjunction (29), the embedding (79), the question
-effects (61)–(65) and the triples of footnote 17 are not rows; recoverability is not modelled.
+effects (61)–(65), and the triples of footnote 17 are not rows; recoverability is not modelled.
 [bar-lev-bassi-trinh-2025] derive blocking's effects from fatal competition and partition by
 exhaustification against the 2024 manuscript's equivalence version, and that comparison needs a
 theory of questions here.

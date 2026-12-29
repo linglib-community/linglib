@@ -6,8 +6,8 @@ public import Linglib.Languages.English.Verbs.Basic
 # English ditransitive verbs
 
 These are the ditransitive verbs of Bruening's study of implicit arguments, from *charge* and
-*pay* to *hand* and *lend*. Their participants are the agent, the recipient and the theme,
-numbered 0, 1 and 2, and a diathesis with an implicit argument is one of the verb's frames with
+*pay* to *hand* and *lend*. Their participants are the agent, the recipient, and the theme,
+numbered 0, 1, and 2, and a diathesis with an implicit argument is one of the verb's frames with
 that argument left unexpressed (`ArgumentFrame.leaveImplicit`).
 
 ## References

@@ -20,7 +20,7 @@ marks.
 The three rules of interpretation are one operation, CALCULATE, at three depths. At depth 0 it adds
 a mark, and at each greater depth it iterates itself at the depth below. For positive values it is
 the hyperoperation of level `d` at every depth, and so it is addition at a NUMBER, multiplication at
-a PHRASE and exponentiation at an M.
+a PHRASE, and exponentiation at an M.
 
 ## Main results
 
@@ -124,9 +124,9 @@ end
 
 /-! ### One operation at three depths
 
-The convention (28) of [hurford-1975], p. 34, gives a NUMBER depth 1, a PHRASE depth 2 and an M
+The convention (28) of [hurford-1975], p. 34, gives a NUMBER depth 1, a PHRASE depth 2, and an M
 depth 3, and the single projection rule (29) values a node of depth `d` whose immediate
-constituents have the values `x` and `y` as CALCULATE of `d`, `x` and `y`. -/
+constituents have the values `x` and `y` as CALCULATE of `d`, `x`, and `y`. -/
 
 /-- `calculate d x y` is CALCULATE, (26) of [hurford-1975], p. 32, at depth `d` on the values `x`
 and `y`. At depth 0 it adds a mark to `x`. Above, it starts from `y` and replaces the running
@@ -233,7 +233,7 @@ theorem M.exists_value_eq : ∀ m : M, ∃ k, m.value = 10 ^ (k + 1)
     obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero n.value_pos.ne'
     exact ⟨k + (k + 1) * j, by rw [value, hk, hj, ← pow_mul, Nat.mul_succ]; congr 1; ac_rfl⟩
 
-/-- The values of the Ms are the positive powers of ten, so that 100, 1,000 and 1,000,000 need
+/-- The values of the Ms are the positive powers of ten, so that 100, 1,000, and 1,000,000 need
 no place in the terminal vocabulary ([hurford-1975], p. 22). -/
 theorem M.range_value : Set.range value = {n | ∃ k, n = 10 ^ (k + 1)} := by
   ext n

@@ -12,7 +12,7 @@ public import Linglib.Syntax.Alignment.Basic
 The Georgian verb agrees with its subject and its objects by means of two sets of affixes. Set A
 has *v-* for the first person, nothing for the second and a suffix for the third, and adds *-t*
 for a first or second person plural. Set B has *m-* for the first person singular, *gv-* for
-the first person plural and *g-* for the second person, with *-t* for its plural. A third person
+the first person plural, and *g-* for the second person, with *-t* for its plural. A third person
 direct object has no Set B affix, while a third person indirect object has *h-* or *s-* before
 certain consonants.
 
@@ -33,7 +33,7 @@ as *c'on* 'like', have the third in every series.
 * `Georgian.Series`, `Georgian.VerbClass`: the series of the tenses and the classes of verbs.
 * `Georgian.Screeve`, `Georgian.Screeve.series`: the screeves and the series of each.
 * `Georgian.Pattern`: the case and the agreement set of the subject and the objects, with the
-  three patterns `Pattern.nominative`, `Pattern.ergative` and `Pattern.inverse`.
+  three patterns `Pattern.nominative`, `Pattern.ergative`, and `Pattern.inverse`.
 * `Georgian.pattern`: the pattern of each class in each series.
 
 ## Main results
@@ -48,13 +48,13 @@ as *c'on* 'like', have the third in every series.
   subject unless it is dative, and the direct object exactly when the subject is dative.
 * `Georgian.isMarker_nom_iff`, `Georgian.isMarker_dat_iff`: by the comparative definitions the
   nominative is a nominative marker in the first series and an absolutive marker in the others, and
-  the dative an accusative, a dative and an ergative marker in the three series in turn.
+  the dative an accusative, a dative, and an ergative marker in the three series in turn.
 
 ## Implementation notes
 
 The third person suffixes of Set A are those of the present; other tenses have *-a* or *-o* in
 the singular and *-es* or *-nen* in the plural. The classes are the four of Harris, who numbers
-them 1 (transitive), 2 (intransitive), 3 (medial) and 4 (indirect); Hewitt adds a small class of
+them 1 (transitive), 2 (intransitive), 3 (medial), and 4 (indirect); Hewitt adds a small class of
 stative verbs, which pattern with the intransitives.
 
 ## References
@@ -85,8 +85,8 @@ def setB : Paradigm (List Morph) :=
    (.personNumber .third .singular, []), (.personNumber .first .plural, [.pref "gv"]),
    (.personNumber .second .plural, [.pref "g", .suff "t"]), (.personNumber .third .plural, [])]
 
-/-- The Set B prefix of a third person indirect object. It stands before *k*, *k'*, *g*, *q'*
-and *p'*, becomes *s-* before *c*, *c'*, *j*, *č*, *č'*, *ǰ*, *t*, *t'* and *d*, and is dropped
+/-- The Set B prefix of a third person indirect object. It stands before *k*, *k'*, *g*, *q'*,
+and *p'*, becomes *s-* before *c*, *c'*, *j*, *č*, *č'*, *ǰ*, *t*, *t'*, and *d*, and is dropped
 before other consonants and before vowels. -/
 def thirdIndirect : Morph := .pref "h"
 
@@ -102,8 +102,8 @@ theorem hasObjectPrefix_iff_person_ne_third :
 
 /-! ### Series and verb classes -/
 
-/-- The three series of tenses. The first contains the present, the imperfect, the future and
-the conditional, the second the aorist and the optative, the third the perfect and the
+/-- The three series of tenses. The first contains the present, the imperfect, the future, and
+the conditional, the second the aorist, and the optative, the third the perfect, and the
 pluperfect. -/
 inductive Series where
   | present
@@ -128,7 +128,7 @@ inductive Screeve where
   deriving DecidableEq, Repr, Fintype
 
 /-- The series of a screeve: the first has the present and future sub-series, the second the
-aorist and its subjunctive, the third the perfect, the pluperfect and the third subjunctive. -/
+aorist and its subjunctive, the third the perfect, the pluperfect, and the third subjunctive. -/
 def Screeve.series : Screeve → Series
   | .presentIndicative | .imperfect | .presentSubjunctive | .future | .conditional
   | .futureSubjunctive => .present
@@ -177,7 +177,7 @@ namespace Pattern
 /-- The subject is nominative with Set A, and both objects are dative with Set B. -/
 def nominative : Pattern := ⟨⟨.nom, some .A⟩, ⟨.dat, some .B⟩, ⟨.dat, some .B⟩⟩
 
-/-- The subject is ergative with Set A, the direct object nominative and the indirect object
+/-- The subject is ergative with Set A, the direct object nominative, and the indirect object
 dative, both with Set B. -/
 def ergative : Pattern := ⟨⟨.erg, some .A⟩, ⟨.nom, some .B⟩, ⟨.dat, some .B⟩⟩
 
@@ -242,7 +242,7 @@ theorem isMarker_nom_iff (s : Series) (c : _root_.Case) :
   revert s c; decide
 
 /-- The case called dative is an accusative marker in the first series, a dative marker in the
-second and an ergative marker in the third. -/
+second, and an ergative marker in the third. -/
 theorem isMarker_dat_iff (s : Series) (c : _root_.Case) :
     c.IsMarker (marking s) .dat ↔
       c = match s with | .present => .acc | .aorist => .dat | .perfect => .erg := by

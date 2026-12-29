@@ -7,14 +7,14 @@ public import Linglib.Syntax.Category.Complementizer.Basic
 # Indonesian clause embedding
 
 The verbs and subordinators here are those of Arka's study of finiteness. *Ingin* 'want', *belajar*
-'learn', *menyuruh* 'order' and *mendorong* 'push' take a bare complement whose subject is
+'learn', *menyuruh* 'order', and *mendorong* 'push' take a bare complement whose subject is
 controlled, and *tahu* 'know' takes a *bahwa* clause. *Bahwa* 'that' and *agar* 'so that' introduce
 full clauses with subjects of their own, and *sambil* 'while' a clause whose subject is that of the
 main clause and is not expressed.
 
 ## Implementation notes
 
-*Menyuruh*, *mendorong* and *belajar* are entered with their prefixes, *meN-* on *suruh* and
+*Menyuruh*, *mendorong*, and *belajar* are entered with their prefixes, *meN-* on *suruh* and
 *dorong* and *ber-* on *ajar*, and `Indonesian.Phonology` gives the sound of each prefix.
 
 ## References

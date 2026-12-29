@@ -13,16 +13,16 @@ public import Studies.BejarRezac2003
 /-!
 # Adamson and Zompì 2025: polite pronouns and the Person Case Constraint
 
-Italian polite *Lei*, Spanish *usted* and German *Sie* address the hearer and agree as third
+Italian polite *Lei*, Spanish *usted*, and German *Sie* address the hearer and agree as third
 persons. Each has two bundles of features: the cell of the paradigm it is used for, which is a
 second person, and the bundle it agrees as, which Adamson and Zompì call its interpretable and its
 uninterpretable features. A configuration sensitive to person may consult either one, and a polite
 pronoun shows which.
 
-The finite verb, the reflexive, the order of clitics and the past participle consult the bundle the
+The finite verb, the reflexive, the order of clitics, and the past participle consult the bundle the
 pronoun agrees as, and so does the German copular sentence in which one individual takes on the
 role of another. The Person Case Constraint, its counterpart in causatives, the resolved person of
-a coordination and the predicative adjective consult the cell. Two sentences of the same form,
+a coordination, and the predicative adjective consult the cell. Two sentences of the same form,
 *glie la hanno affidata* with *la* 'her' or 'you', agree alike and differ in acceptability, so no
 condition on the bundles the two clitics agree as describes the constraint. Conversely *tu* and
 *Lei* fill the same cell and take different verbs.
@@ -115,7 +115,7 @@ def nominal (f : PersonalPronoun → Features) (x : Example) (s : Datum.Span) : 
   | some k => f k.entry
   | none => (glossed x s).set .person .third
 
-/-- The pronouns in the language files of Italian, Spanish and German. -/
+/-- The pronouns in the language files of Italian, Spanish, and German. -/
 def inventories : List (Glottocode × Finset PersonalPronoun) :=
   [(.italian, Italian.Pronouns.personal ∪ {Lexeme.tiRefl.entry, Lexeme.si.entry}),
     (.spanish, Spanish.Pronouns.personal), (.german, German.Pronouns.personal)]

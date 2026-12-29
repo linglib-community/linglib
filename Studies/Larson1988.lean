@@ -51,8 +51,8 @@ indirect object include the role *to* assigns. A verb shifts exactly when they d
 
 ## Implementation notes
 
-* C-command is that of the first branching node, which the paper assumes. The categories V, V′ and
-  VP are one category `V`, and I, I′ and IP one category `Aux`; an empty position is a node without
+* C-command is that of the first branching node, which the paper assumes. The categories V, V′, and
+  VP are one category `V`, and I, I′, and IP one category `Aux`; an empty position is a node without
   daughters.
 * The asymmetry among the arguments rests on `PhraseStructure.commands_of_covBy_of_lt` and
   `PhraseStructure.not_commands_of_covBy_of_lt`, which hold of a path in any dominance order.
@@ -98,8 +98,8 @@ variable {ls : List (Shell W)} {L : Shell W} {x : Tree Cat W} {i j k : ℕ}
 
 /-! ### The Thematic Hierarchy -/
 
-/-- The tiers of the Thematic Hierarchy, the lowest first: obliques of manner, place and time,
-then goal, theme and agent. -/
+/-- The tiers of the Thematic Hierarchy, the lowest first: obliques of manner, place, and time,
+then goal, theme, and agent. -/
 inductive Role where
   | oblique
   | goal

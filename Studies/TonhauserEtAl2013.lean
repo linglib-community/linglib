@@ -5,9 +5,9 @@ public import Linglib.Data.Examples.TonhauserEtAl2013
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Tonhauser, Beaver, Roberts and Simons (2013): Toward a Taxonomy of Projective Content
+# Tonhauser, Beaver, Roberts, and Simons (2013): Toward a Taxonomy of Projective Content
 
-Tonhauser, Beaver, Roberts and Simons sort projective contents by two properties, stated here
+Tonhauser, Beaver, Roberts, and Simons sort projective contents by two properties, stated here
 for a content `m`, a proposition, and the set `Acc` of contexts, sets of worlds, in which an
 utterance is acceptable. A trigger imposes a strong contextual felicity constraint when its
 sentence is acceptable only in contexts that entail `m`. The content has obligatory local effect

@@ -19,8 +19,8 @@ fuses falsifiers.
 
 A proposition is true at a state that contains one of its verifiers and false at a state that
 contains one of its falsifiers. The value of a proposition at a state records both, so it is one of
-four truth values: true, false, neither or both. The value of a negation, a conjunction and a
-disjunction is the complement, the meet and the join of the values in the truth order.
+four truth values: true, false, neither or both. The value of a negation, a conjunction, and a
+disjunction is the complement, the meet, and the join of the values in the truth order.
 
 ## Main definitions
 

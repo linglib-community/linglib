@@ -30,7 +30,7 @@ measure makes the first true and the second false.
 
 * Kratzer's *must* is necessity over the empty modal base, as in `Yalcin2010.must`.
 * The lottery has a million tickets, the holder `n` holding tickets `2n` and `2n + 1`: Sam is `0`,
-  Mary `1`, Sue `2`, and Tom, Alice, Bob, Hank and Murray `3` to `7`.
+  Mary `1`, Sue `2`, and Tom, Alice, Bob, Hank, and Murray `3` to `7`.
 * The injection of the m-lifting, (34) and (60), has `φ ∩ ⋂f(w)` as codomain, not as image.
 * Probabilities are mathlib probability measures on a discrete space, compared on their real values.
 * In §4 the measure lives on the epistemic space: almost every world is accessible.
@@ -115,7 +115,7 @@ theorem lottery_not_fourteen : ¬(lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins 
   rw [lottery_preimage_ge_iff, Set.ncard_compl, ncard_wins_zero]
   simp
 
-/-- The fair lottery makes (4) and the conjunctive reading of (5) true, and (2b), (8), (9), (12)
+/-- The fair lottery makes (4) and the conjunctive reading of (5) true, and (2b), (8), (9), (12),
 and (33c) false. -/
 theorem lottery_rows :
     ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {0})ᶜ ↔
@@ -398,7 +398,7 @@ def toQualAdd (h : μ.EqualShares) : QualAddMeasure ℝ W where
   univ' := μ.mu_univ
   qualAdd' A B := h B A
 
--- §2.2: by these, a symmetric fuzzy measure validates V1–V7, V11 and V12
+-- §2.2: by these, a symmetric fuzzy measure validates V1–V7, V11, and V12
 instance : IsLikelihoodMono (μ.mu ⁻¹'o (· ≥ ·)) := isLikelihoodMono_preimage_ge_iff.2 μ.mono
 
 instance : IsNontrivial (μ.mu ⁻¹'o (· ≥ ·)) :=

@@ -43,7 +43,7 @@ on a singular nothing to count.
 
 ## Implementation notes
 
-Denotations are the paper's: a noun is a set of individuals, the number heads and the numeral are
+Denotations are the paper's: a noun is a set of individuals, the number heads, and the numeral are
 functions on sets, and *sup* and the choice function are partial functions, the only two. A tree is
 interpreted by functional application over worlds that are sets of boys, a function applied to an
 undefined argument being undefined, and a tree's presupposition is the set of worlds where it has a
@@ -51,7 +51,7 @@ defined value. The plural is Harbour's $[-\text{atomic}]$, the paper's *sup* is 
 members, and the null determiner +DEF is `iota`, the factoring of
 `Linglib/Core/Data/Part/Iota.lean`. The allomorphs *-n* and *-ə* are one morpheme and the
 verb's agreement is spelled out with the subject, so a plural alternative replaces the number head
-alone, as the paper derives it. The number head, the numeral and the adjoined definite marker have
+alone, as the paper derives it. The number head, the numeral, and the adjoined definite marker have
 their own categories; the paper leaves the last two unlabelled, and as a determiner the marker could
 be replaced by +DEF.
 
@@ -574,7 +574,7 @@ section Alternatives
 
 variable {α : Type} {B : Finset α} {n : NumberHead}
 
-/-- The labels of the number phrase: phrases of the noun, the number head and the definite marker,
+/-- The labels of the number phrase: phrases of the noun, the number head, and the definite marker,
 and *dəgha*, the number heads and the definite marker under their categories. -/
 def IsNominalLabel : Label Cat Morpheme → Prop
   | .terminal .N .boy | .terminal .Num (.num _) | .terminal .Def .def_ => True
@@ -588,7 +588,7 @@ theorem IsNominalLabel.cat {l : Label Cat Morpheme} (h : IsNominalLabel l) :
     l.cat = .N ∨ l.cat = .Num ∨ l.cat = .Def := by
   unfold IsNominalLabel at h; split at h <;> simp_all [Label.cat]
 
--- no operation brings a determiner, a numeral or a verb into NumP*
+-- no operation brings a determiner, a numeral, or a verb into NumP*
 theorem licensed_of_mem_structuralAlternatives {ψ : Tree Cat Morpheme}
     (h : ψ ∈ structuralAlternatives lexicon (numPStar n)) : ψ.Licensed fun l _ ↦ IsNominalLabel l :=
   licensed_of_atMostAsComplex_of_cat (K := fun c ↦ c = .N ∨ c = .Num ∨ c = .Def)

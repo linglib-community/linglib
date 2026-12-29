@@ -10,11 +10,11 @@ public import Mathlib.Order.Sum.Order
 # Prior (1967): Past, Present and Future
 
 Prior correlates the postulates of tense logic with the structure of time, through the reading of
-`F`, `P`, `G` and `H` as quantifiers over later and earlier dates (Chapter III). The density of time
-matters only to a strict *later than*. A discrete time refutes `CFpFFp` under a strict relation, and
-a reflexive relation verifies it regardless. A time with a beginning and no end keeps `CGpFp` and
-loses its mirror image. Prior's law `CMNMpNMp` holds exactly when time branches neither way, which
-falls short of trichotomy, and `CFPpAApPpFp` and `CPFpAApPpFp` come apart on a fork.
+`F`, `P`, `G`, and `H` as quantifiers over later and earlier dates (Chapter III). The density of
+time matters only to a strict *later than*. A discrete time refutes `CFpFFp` under a strict
+relation, and a reflexive relation verifies it regardless. A time with a beginning and no end keeps
+`CGpFp` and loses its mirror image. Prior's law `CMNMpNMp` holds exactly when time branches neither
+way, which falls short of trichotomy, and `CFPpAApPpFp` and `CPFpAApPpFp` come apart on a fork.
 
 ## Main results
 
@@ -87,7 +87,7 @@ theorem cmnmpnmp_iff :
   · exact not_box.2 hn (h p t hp)
 
 /-- `CMNMpNMp` holds on two unconnected lines, where a date of one is neither identical with, later
-than nor earlier than a date of the other, so the law does not require trichotomy. -/
+than, nor earlier than a date of the other, so the law does not require trichotomy. -/
 theorem cmnmpnmp_not_trichotomous :
     (∀ (p : ℕ ⊕ ℕ → Prop) (t : ℕ ⊕ ℕ),
       ◇[toSetRel ⊤] (fun u ↦ ¬ ◇[toSetRel ⊤] p u) t → ¬ ◇[toSetRel ⊤] p t) ∧

@@ -209,7 +209,7 @@ theorem mem_necessity_iff_possibility {W : Type*} {f g : ConversationalBackgroun
 /-- The worlds `w₀`, `w₁`, `w₂`, `w₃` of the toy examples. -/
 abbrev World := Fin 4
 
-/-- The ordering source of §2.4, `{w₃}`, `{w₂, w₃}` and `{w₁, w₂, w₃}` at every world, which
+/-- The ordering source of §2.4, `{w₃}`, `{w₂, w₃}`, and `{w₁, w₂, w₃}` at every world, which
 induces the ranking `O₁` of §2.5. -/
 def ideal : ConversationalBackground World World := fun _ ↦ {Set.Ici 3, Set.Ici 2, Set.Ici 1}
 
@@ -355,7 +355,7 @@ theorem merelyPossible_tied_iff (s : Set World) :
   rw [xor_iff_or_and_not_and]
 
 /-- The probability measure of p. 46 gives `w₀`, `w₁`, `w₂`, `w₃` the probabilities `1/11`,
-`2/11`, `4/11` and `4/11`. -/
+`2/11`, `4/11`, and `4/11`. -/
 noncomputable def probTied : Measure World :=
   ∑ i : World, (((![1, 2, 4, 4] : World → ℕ) i : ℝ≥0∞) / 11) • Measure.dirac i
 

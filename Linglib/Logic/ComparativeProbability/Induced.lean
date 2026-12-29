@@ -18,7 +18,7 @@ order is monotone iff `f` is, non-trivial iff `f ⊥ < f ⊤`, and qualitatively
 compares two events as it compares their differences.
 
 A qualitatively additive measure is a function on the subsets of `W` with `m ∅ = 0`,
-`m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability. A
+`m Set.univ = 1`, and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability. A
 probability measure is one through its real values, and the order a measure induces is pulled back
 along preimages by `Measure.map` and along images by `Measure.comap`.
 
@@ -85,7 +85,7 @@ theorem isNontrivial_preimage_ge_iff [LinearOrder β] : IsNontrivial (f ⁻¹'o 
 
 /-- The order a function `f` induces is a qualitative probability iff `f ⊥ < f ⊤`, `f ⊥ ≤ f a` for
 every `a`, and `f` compares two events as it compares their differences. These are de Finetti's
-axioms (i), (ii) and (v) read through `f`; every induced order is total and transitive. -/
+axioms (i), (ii), and (v) read through `f`; every induced order is total and transitive. -/
 theorem isQualitativeProbability_preimage_ge_iff [LinearOrder β] :
     IsQualitativeProbability (f ⁻¹'o (· ≥ ·)) ↔
       f ⊥ < f ⊤ ∧ (∀ a, f ⊥ ≤ f a) ∧ ∀ a b, f a ≤ f b ↔ f (a \ b) ≤ f (b \ a) :=
@@ -101,7 +101,7 @@ end Induced
 /-! ### Qualitatively additive measures -/
 
 /-- A qualitatively additive measure on the subsets of `W` is a function `m` with `m ∅ = 0`,
-`m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It need not add over disjoint unions. -/
+`m Set.univ = 1`, and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It need not add over disjoint unions. -/
 structure QualAddMeasure (K : Type*) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (W : Type*) where
   /-- `toFun A` is the measure of `A`. Apply the measure itself, `m A`. -/

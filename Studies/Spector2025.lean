@@ -16,7 +16,7 @@ public import Linglib.Pragmatics.RSA.Maximin
 /-!
 # Spector (2025): Supervaluationist RSA
 
-Spector argues against reading exhaustification as presuppositional, Bassi, Del Pinal and
+Spector argues against reading exhaustification as presuppositional, Bassi, Del Pinal, and
 Sauerland's trivalent `pex` under Strong Kleene projection with Doron and Wehbe's
 Post-Accommodation Informativity. In the marbles context of (11), where the marbles are expected
 to behave alike, *some of the marbles sank* passes that constraint yet is odd, while *some but not
@@ -46,13 +46,13 @@ all*.
   them sank, and the literal meanings of the quantifiers are corners of the square. *Some* is
   exhaustified against *all* and *not all* against *no*; the other messages have no other
   alternatives.
-* Priors, rationality and costs are arguments, of which the paper's tables are instances.
+* Priors, rationality, and costs are arguments, of which the paper's tables are instances.
 
 ## TODO
 
 * Under a downward-entailing operator the least informative parse reads the item with the
   operator ((22), (25)): the weakest bivalent variant of a sentence reads each occurrence by its
-  polarity. The Magri effects (18) and (26) fit a three-world model of *no*, *one* and *several*
+  polarity. The Magri effects (18) and (26) fit a three-world model of *no*, *one*, and *several*
   pets or hats; (17) needs a quantifier, and the gradience of (29) a model with degrees.
 * Footnote 12 also says that the expected-utility speaker makes the other predictions less robust:
   she ranks by a geometric mean of the parses' probabilities, which depends on the prior over the
@@ -391,7 +391,7 @@ open Aristotelian.Triangle (corners)
 scoped instance : MeasurableSpace Triangle := ⊤
 scoped instance : DiscreteMeasurableSpace Triangle := ⟨fun _ ↦ trivial⟩
 
-/-- The messages: *some*, *all*, *some but not all*, *not all*, *no* and silence. -/
+/-- The messages: *some*, *all*, *some but not all*, *not all*, *no*, and silence. -/
 inductive Message
   | some | all | someButNotAll | notAll | no | null
   deriving DecidableEq, Repr, Fintype
@@ -558,7 +558,7 @@ end Model
 
 /-! ### Two marbles, (19)
 
-The model of Cremers, Wilcox and Spector: *the blue marble sank* (*A*), *the blue and the red
+The model of Cremers, Wilcox, and Spector: *the blue marble sank* (*A*), *the blue and the red
 marbles sank* (*A and B*) and *only the blue marble sank* (*A and not B*), with *A* exhaustified
 against *A and B*. -/
 
@@ -566,7 +566,7 @@ namespace TwoMarbles
 
 open CremersWilcoxSpector2023 (World truth Setting)
 
-/-- The `pex` meaning of a message, over the alternatives of Cremers, Wilcox and Spector. -/
+/-- The `pex` meaning of a message, over the alternatives of Cremers, Wilcox, and Spector. -/
 noncomputable def meaning (u : CremersWilcoxSpector2023.Message) : World → Trivalent :=
   pex (CremersWilcoxSpector2023.alternatives u) (truth u)
 

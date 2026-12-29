@@ -6,7 +6,7 @@ public import Linglib.Discourse.Gameboard.Defs
 # Dialogue gameboard updates
 
 In KoS, Ginzburg's theory of dialogue, each participant keeps a *dialogue gameboard*, with the facts
-taken for granted, the questions under discussion (QUD), the moves made and the utterances pending.
+taken for granted, the questions under discussion (QUD), the moves made, and the utterances pending.
 Its updates push a question onto QUD, add a fact, or record a move or a pending utterance.
 *QUD-downdate* removes from QUD every question that some fact resolves, and a gameboard satisfies
 `non-resolve-cond` if no fact resolves a question under discussion.
@@ -14,7 +14,7 @@ Its updates push a question onto QUD, add a fact, or record a move or a pending 
 ## Main definitions
 
 * `Gameboard.pushQud`, `Gameboard.addFact`, `Gameboard.recordMove`, `Gameboard.pushPending`,
-  `Gameboard.pendingUpdate`: the updates of QUD, FACTS, MOVES and PENDING.
+  `Gameboard.pendingUpdate`: the updates of QUD, FACTS, MOVES, and PENDING.
 * `Gameboard.NonResolveCond`, `Gameboard.downdateQud`: `non-resolve-cond` and QUD-downdate.
 
 ## Main results
@@ -28,12 +28,12 @@ Its updates push a question onto QUD, add a fact, or record a move or a pending 
 
 ## Implementation notes
 
-* The updates of FACTS, MOVES, PENDING and QUD hold of every gameboard. The operations that read a
+* The updates of FACTS, MOVES, PENDING, and QUD hold of every gameboard. The operations that read a
   question are stated for gameboards whose QUD holds information structures, and those that read a
   content for gameboards whose utterances are locutionary propositions.
 * Resolution is an explicit relation between facts and questions, not an instance on their types:
   resolvedness is "not purely semantic" but agent-relative, so the types do not determine it.
-* MOVES, PENDING and QUD are lists with their maximal element first, as Ginzburg writes them.
+* MOVES, PENDING, and QUD are lists with their maximal element first, as Ginzburg writes them.
 * Ginzburg states `non-resolve-cond` as resolution by FACTS as a whole, where the rules that use it
   quantify over its members; `NonResolveCond` follows the members, so that downdate establishes it.
 

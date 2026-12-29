@@ -214,7 +214,7 @@ theorem not_linearizes_of_not_isMax [Finite α] (hH : ∀ m d, H m d → m ⋖ d
 /-! #### The configuration (154)
 
 `K` has daughters `J` and `L`, and `L` has daughters `h` and `P`, so that `J` is a specifier,
-`h` a head and `P` its complement. -/
+`h` a head, and `P` its complement. -/
 
 /-- Every node a visible specifier dominates precedes the head. -/
 theorem precedes_of_spec (hJ : K ⋖ J) (hL : K ⋖ L) (hJL : J ≠ L) (hh : L ⋖ h)
@@ -500,7 +500,7 @@ theorem isLowerCopy_subjectRaised :
   decide
 
 /-- The raised subject is pronounced and its lower copy is silent: the pronounced terminals are
-*the*, *man*, I, *saw* and *it*. -/
+*the*, *man*, I, *saw*, and *it*. -/
 theorem pronounced_subjectRaised (p : subjectRaised.Positions) :
     p ∈ subjectRaised.toPlanar.pronounced CCommands ↔
       p = position subjectRaised [0, 0] ∨ p = position subjectRaised [0, 1] ∨

@@ -9,8 +9,8 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 A *test* checks a state and changes nothing. In relational dynamic semantics negations, implications
 and disjunctions are tests. In an antidomain monoid the tests are the antidomain elements, which are
 the elements that the double antidomain leaves unchanged. They form a Boolean algebra, with the
-product as meet, dynamic disjunction as join and the antidomain as complement. Tests thus combine by
-classical logic, although the double antidomain of an element is not in general that element.
+product as meet, dynamic disjunction as join, and the antidomain as complement. Tests thus combine
+by classical logic, although the double antidomain of an element is not in general that element.
 
 ## Main definitions
 
@@ -114,7 +114,7 @@ instance : Lattice (Test M) :=
       rw [coe_mul_dor, coe_mul_self, dor_mul_self, antidomain_antidomain_coe])
 
 /-- The tests of an antidomain monoid form a Boolean algebra, with the product as meet, dynamic
-disjunction as join and the antidomain as complement. -/
+disjunction as join, and the antidomain as complement. -/
 instance : BooleanAlgebra (Test M) :=
   { DistribLattice.ofInfSupLe fun p q r ↦ le_of_eq (coe_injective (coe_mul_dor p q r)) with
     inf_compl_le_bot := fun p ↦ le_of_eq <| coe_injective <|

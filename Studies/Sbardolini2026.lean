@@ -18,7 +18,7 @@ public import Linglib.Core.Data.Part.Iota
 the individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
 negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly when
 everything is `F` at some accessible world, so that each thing is possibly `F`. A consequence
-relation on a language contains truth preservation, validates contraposition and is transitive. On
+relation on a language contains truth preservation, validates contraposition, and is transitive. On
 classical propositions entailment is one. On a language that has `any x: F x`, every consequence
 relation relates each instance of `F` to each other, as Prior's *tonk* relates every sentence to
 every other.
@@ -33,7 +33,7 @@ takes the same value at comparable arguments wherever both values are defined.
 
 Necessity and the scope of *every* are SUM because *deny* and *no*, their inner negations, are
 anti-additive, and a possibility modal is not because *doubt* is not. The scope and the restrictor
-of *some*, the scope of *most* and the restrictor of the singular definite are SUM for one premise
+of *some*, the scope of *most*, and the restrictor of the singular definite are SUM for one premise
 and not for two, and *any* is ungrammatical in them.
 
 ## Implementation notes
@@ -115,7 +115,7 @@ theorem diamondStrong_atom_of_any {R : SetRel W W} {w : W}
 variable {S : Type*}
 
 /-- A consequence relation on a language `S`, whose sentences denote trivalent propositions and
-are negated by `neg`, contains truth preservation, validates contraposition and is transitive. -/
+are negated by `neg`, contains truth preservation, validates contraposition, and is transitive. -/
 structure IsConsequence (v : S → W → Trivalent) (neg : S → S) (R : S → S → Prop) : Prop where
   /-- The negation of a sentence denotes the complement of what the sentence denotes. -/
   map_neg : ∀ s, v (neg s) = (v s)ᶜ

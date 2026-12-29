@@ -11,14 +11,14 @@ public import Linglib.Languages.Slavic.Russian.Pronouns
 public import Linglib.Data.Statistics.GundelHedbergZacharski1993
 
 /-!
-# Gundel, Hedberg and Zacharski (1993): Cognitive status and the form of referring expressions
+# Gundel, Hedberg, and Zacharski (1993): Cognitive status and the form of referring expressions
 
 A referring form signals a cognitive status of its referent, and the six statuses of the Givenness
 Hierarchy are nested, so a form fits any referent at or above its status. Across Chinese, English,
-Japanese, Russian and Spanish, corresponding forms require the same status, except the demonstrative
-determiners. In discourse the forms meet their necessary conditions and occur at every status that
-meets them, and the maxim of Quantity governs which. An in-focus referent mostly takes the most
-restrictive form, a familiar full noun phrase the least.
+Japanese, Russian, and Spanish, corresponding forms require the same status, except the
+demonstrative determiners. In discourse the forms meet their necessary conditions and occur at every
+status that meets them, and the maxim of Quantity governs which. An in-focus referent mostly takes
+the most restrictive form, a familiar full noun phrase the least.
 
 ## Main results
 

@@ -18,7 +18,7 @@ leave together, so *know* with nothing assumed and *think* with the complement a
 same to her. The speaker is truthful, informative about the answer, and pays a cost that
 doubles for the complex utterances (`S1`). The pragmatic listener, who hears the utterance and
 the question, inverts the speaker jointly over worlds and assumptions (`L1`), as in the model of
-Qing, Goodman and Lassiter.
+Qing, Goodman, and Lassiter.
 
 ## Implementation notes
 
@@ -29,7 +29,7 @@ Qing, Goodman and Lassiter.
   actual world in the assumption set, as the released model does.
 * The world prior is a parameter, in the theorems a product of a belief prior and a complement
   prior. The paper's is such a product, the complement twice as likely as not or half as likely.
-  The prior over assumption sets is a parameter, and the paper's is that of Qing, Goodman and
+  The prior over assumption sets is a parameter, and the paper's is that of Qing, Goodman, and
   Lassiter.
 * A simple utterance costs `k` and a complex one `2 * k`, the paper's cost of a simple utterance
   doubled.
@@ -61,7 +61,7 @@ open scoped ENNReal
 namespace ScontrasTonhauser2025
 
 /-- The utterances of (3) are *Cole knows that C*, *Cole doesn't know that C*, *Cole thinks
-that C*, *Cole doesn't think that C*, *C* and *not C*. -/
+that C*, *Cole doesn't think that C*, *C*, and *not C*. -/
 inductive Utt
   | knowPos | knowNeg | thinkPos | thinkNeg | cPos | cNeg
   deriving DecidableEq, Fintype
@@ -74,7 +74,7 @@ def Utt.Complex (u : Utt) : Prop := u ≠ .cPos ∧ u ≠ .cNeg
 
 instance : DecidablePred Utt.Complex := fun u ↦ inferInstanceAs (Decidable (u ≠ .cPos ∧ u ≠ .cNeg))
 
-/-! ### World states, literal meanings and questions (4) -/
+/-! ### World states, literal meanings, and questions (4) -/
 
 /-- A world state of (4) records whether Cole believes the complement and whether it is true, as
 the pair of the two truth values, so that a prior over world states can be a product measure. -/
@@ -278,7 +278,7 @@ theorem S1_apply_singleton_of_not_literal (A : Finset World) (q : Question) {w :
   classical simp [S1_apply_singleton, h]
 
 /-- A speaker who assumes the complement produces negated *know* and negated *think* alike
-under either question, since they are true together, equally informative and equally costly. -/
+under either question, since they are true together, equally informative, and equally costly. -/
 theorem S1_knowNeg_eq_thinkNeg {A : Finset World} (hA : A ⊆ sem .cPos) (q : Question) {w : World}
     (hw : w ∈ A) : S1 α k A q w {.knowNeg} = S1 α k A q w {.thinkNeg} := by
   have e : literal .knowNeg w ↔ literal .thinkNeg w :=

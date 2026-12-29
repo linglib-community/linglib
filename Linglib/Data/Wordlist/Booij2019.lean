@@ -286,7 +286,7 @@ def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.baker, Lexemes.servant, Lexe
 def all : List (Form Cell) := [xabbaaz, xaddaam, bawwaab, sammaak, tamu, tetamu, jawah, jejawah,
   geni, gegeni, kibiir, akbar, tixiin, atxan]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

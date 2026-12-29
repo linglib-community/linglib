@@ -14,7 +14,7 @@ public import Mathlib.Tactic.DeriveFintype
 A controller such as Russian *vrač* 'doctor' denoting a woman, or British English *committee*,
 admits two agreements: syntactic agreement follows the feature value the controller is assigned,
 semantic agreement its meaning. Corbett ranges the targets of agreement in four positions, the
-attributive modifier, the predicate, the relative pronoun and the personal pronoun, and claims, in
+attributive modifier, the predicate, the relative pronoun, and the personal pronoun, and claims, in
 the *Agreement Hierarchy*, that the likelihood of semantic agreement never decreases from one to the
 next. A record of that likelihood maps some of the positions to degrees, and the claim is that it is
 monotone where it records a value.

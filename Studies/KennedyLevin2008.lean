@@ -20,7 +20,7 @@ closed above. The telic reading is the positive form of the adjective at the end
 entails the atelic one and is preferred. *Widen* thus has no telic reading and never means *become
 wide*.
 
-On every set of positive difference values the measure of change agrees with Hay, Kennedy and
+On every set of positive difference values the measure of change agrees with Hay, Kennedy, and
 Levin's difference value, so the two accounts differ only in the values a modifier names. For
 Kennedy and Levin a measure phrase requires at least its degree of change, and for the earlier
 account exactly that degree.
@@ -35,14 +35,14 @@ account exactly that degree.
 * The amount of change is the distance above the derived zero, the positive part of the difference
   (`coe_measureOfChange_sub`), as the paper glosses the difference function (23). A verbal degree
   modifier compares it with a degree, and on positive values it then has the reading of Hay, Kennedy
-  and Levin's modifier with the same comparison (`describes_interval_iff`); their measure phrase
+ , and Levin's modifier with the same comparison (`describes_interval_iff`); their measure phrase
   compares by `Comparison.eq` and the one here by `Comparison.ge`.
 * The minimum standard is read strictly, `⊥ < ·`, after the prose and Kennedy's positive form,
   though the verbal positive form is printed with `⪰`. An argument that begins with the greatest
   degree meets the maximum standard without changing, so the theorems relating the two readings
   assume it does not.
 * An ordered additive group with a greatest element is trivial, so the comparison with Hay, Kennedy
-  and Levin's additive difference values is stated against a maximal degree `top`, as their study
+ , and Levin's additive difference values is stated against a maximal degree `top`, as their study
   does, not `⊤`.
 * As printed, the denotation of *slightly* in (34b) has both relations reversed; the file follows
   the prose, a degree above the minimum and at most a small one.
@@ -211,8 +211,8 @@ theorem defaultAspectualClass_eq {α T : Type*} (d : ScalarDimension) (m : α �
   simp only [Boundedness.ofOrder_Ici, Boundedness.ofOrder_degreeShape]
   rfl
 
-/-- The adjective–verb pairs of the language file are *clean*, *dry*, *straight*, *flat* and *open*
-with scales closed above, *bent* with one closed only below, and *long*, *wide*, *cool* and
+/-- The adjective–verb pairs of the language file are *clean*, *dry*, *straight*, *flat*, and *open*
+with scales closed above, *bent* with one closed only below, and *long*, *wide*, *cool*, and
 *warm* with open ones. -/
 def pairs : List (Adjective × Verb) :=
   [(English.Adjectives.clean, English.Verbs.clean.toVerb),

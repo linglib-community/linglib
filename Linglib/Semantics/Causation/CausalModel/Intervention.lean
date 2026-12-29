@@ -10,7 +10,7 @@ An intervention, a partial assignment of values to variables, replaces the equat
 variables it settles by constants, which gives the submodel `CausalModel.intervene`, Pearl's
 `M_x`. The solution of a submodel is the world the intervention brings about, and read as a
 counterfactual, the value a variable would have had, had the intervened variables been held at
-their values. Galles and Pearl show that these counterfactuals satisfy composition, effectiveness
+their values. Galles and Pearl show that these counterfactuals satisfy composition, effectiveness,
 and reversibility; all three hold here. A submodel is itself an acyclic model, so each law is
 stated once, for an arbitrary model.
 

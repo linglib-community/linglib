@@ -15,7 +15,7 @@ public import Mathlib.Tactic.FinCases
 In Lexical-Functional Grammar an open complement, as in *Mary persuaded Tom to leave* or *they
 regard him as pompous*, has no subject of its own. Its verb's lexical entry carries a control
 equation, which identifies the complement's subject with a function of the verb. The controller is
-a subject, object or second object, the functions that are semantically unrestricted. It is the
+a subject, object, or second object, the functions that are semantically unrestricted. It is the
 last of these that the verb has, unless the entry marks another: *promise* and *strike* mark the
 subject across an object.
 
@@ -149,7 +149,7 @@ theorem isFunctionallyControlled_iff_forall_isSome (hd : ∀ p ∈ d.control, p.
     exact ⟨2, by simp [subjectless, hs], by simp [subjectless, ht']⟩
 
 /-- The functional structure of *Mary persuaded Tom to leave*, whose nodes are the clause, *Mary*,
-*Tom* and the complement. The object is the subject of the complement. -/
+*Tom*, and the complement. The object is the subject of the complement. -/
 def persuadeTomToLeave : FStructure (Fin 4) where
   step
     | 0, .external => some 1

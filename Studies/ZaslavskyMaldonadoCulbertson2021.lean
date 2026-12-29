@@ -4,11 +4,11 @@ public import Linglib.Pragmatics.InformationBottleneck.Basic
 public import Studies.Harbour2016
 
 /-!
-# Zaslavsky, Maldonado and Culbertson (2021): Person systems and efficient compression
+# Zaslavsky, Maldonado, and Culbertson (2021): Person systems and efficient compression
 
-Zaslavsky, Maldonado and Culbertson apply the Information Bottleneck to personal pronouns. The
-person space has eleven referents, built from the speaker, the addressee and others, one, exactly
-two or more of them. A speaker's meaning for a referent spreads over the space in proportion to
+Zaslavsky, Maldonado, and Culbertson apply the Information Bottleneck to personal pronouns. The
+person space has eleven referents, built from the speaker, the addressee, and others, one, exactly
+two, or more of them. A speaker's meaning for a referent spreads over the space in proportion to
 $\exp(-\gamma d)$, $d$ a weighted Hamming distance between the referents' features, and a pronoun
 system is an encoder of meanings into forms. Zwicky's generalization, that no language gives the
 inclusive the form of the second person to the exclusion of the exclusive, is where the models part.
@@ -168,8 +168,8 @@ end Symmetry
 
 /-! ### The person space -/
 
-/-- Fig. 1A: the referents of the person space, by the speaker, the addressee and others they
-hold and by number, one, exactly two or more than two. -/
+/-- Fig. 1A: the referents of the person space, by the speaker, the addressee, and others they
+hold and by number, one, exactly two, or more than two. -/
 inductive Referent
   /-- The speaker. -/
   | s
@@ -179,7 +179,7 @@ inductive Referent
   | soo
   /-- The speaker and the addressee. -/
   | sa
-  /-- The speaker, the addressee and others. -/
+  /-- The speaker, the addressee, and others. -/
   | sao
   /-- The addressee. -/
   | a
@@ -241,7 +241,7 @@ end Referent
 
 open Referent
 
-/-- The weights of the speaker, addressee, others and number features. -/
+/-- The weights of the speaker, addressee, others, and number features. -/
 structure Weights where
   /-- The weight of the speaker feature. -/
   speaker : ℝ

@@ -80,7 +80,7 @@ theorem forall_mem_substitutionSource {lex : Finset (Tree C W)} {φ : Tree C W}
 
 /-- A structural operation on a parse tree substitutes it by a same-category item of the source,
 deletes one of its children, or contracts it to one of its same-category children, the last two
-when it is a phrase, a projection or an adjunction structure. `RoseTree.Rewrites` applies an
+when it is a phrase, a projection, or an adjunction structure. `RoseTree.Rewrites` applies an
 operation at any constituent. -/
 inductive StructuralOp (source : Set (Tree C W)) : Tree C W → Tree C W → Prop where
   /-- Substitute a tree by a same-category item of the source. -/

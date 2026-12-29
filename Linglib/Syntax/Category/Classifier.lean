@@ -22,7 +22,7 @@ A numeral classifier stands next to a numeral or quantifier, as a free form in M
 
 The entry records neither the nouns the classifier counts nor a semantic class. The choice of
 classifier is made by the noun, so a noun's entry lists the classifiers that count it, and a
-grouping of classifiers by animacy, shape or function is an analysis of a whole inventory.
+grouping of classifiers by animacy, shape, or function is an analysis of a whole inventory.
 
 Two classifiers of one language can share a form, as Japanese *-ken* 軒 for buildings and *-ken* 件
 for incidents do, and they are then distinct entries by their spelling in the native script.

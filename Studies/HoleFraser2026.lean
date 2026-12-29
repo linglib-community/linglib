@@ -44,14 +44,14 @@ the former admits are those of the heads in between (§4).
   to reject something the sentence presupposes.
 * *even* under negation is the paper's (36), a presupposition of a value below a low threshold, and
   not a comparison of likelihood with the focus alternatives.
-* Tonhauser, Beaver, Roberts and Simons classify projective contents, and the paper does not test
+* Tonhauser, Beaver, Roberts, and Simons classify projective contents, and the paper does not test
   projection, so the class is this file's inference. The contexts of (30)–(32), a normal count, are
   neutral about an unusually high one, and the sentences are read without *nur so*; (50a)'s "isn't a
   big deal" bears on remarkableness as much as on amount.
 * Mirativity is just below Cinque's evaluative mood, the paper's "probably right below", and
   scalarity just above his past tense (§4.1); "continuative aspect I" is his continuative. Cinque
   pairs *surprisingly* with the evaluative mood, so (52)–(53) split his class. Future tense,
-  irrealis mood and the alethic modals are below past tense, so *then*, *perhaps*, *possibly* and
+  irrealis mood, and the alethic modals are below past tense, so *then*, *perhaps*, *possibly*, and
   *necessarily* are predicted good in both gerunds, and evidential adverbs in the non-base one
   alone.
 

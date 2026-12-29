@@ -7,7 +7,7 @@ public import Linglib.Syntax.Reciprocal
 # Modern Greek reciprocals
 
 Modern Greek marks reciprocity with nonactive verbal morphology, which also expresses reflexives,
-passives and middles, and with the periphrastic *o enas ton allon* 'the one the other'. Nonactive
+passives, and middles, and with the periphrastic *o enas ton allon* 'the one the other'. Nonactive
 reciprocal verbs form discontinuous reciprocals with *me* 'with', *O Giannis filithike me ti Maria*
 'John and Maria kissed each other', Nordlinger's examples 27b and 36, from Dimitriadis (p. 388).
 

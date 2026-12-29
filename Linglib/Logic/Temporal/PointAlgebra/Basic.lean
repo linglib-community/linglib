@@ -13,11 +13,11 @@ import Mathlib.Order.CountableDenseLinearOrder
 /-!
 # The point algebra
 
-Two points of time stand in one of the relations `<`, `=` and `>`. An element of the *point algebra*
-of Vilain and Kautz is a set of these, read as their disjunction, so that `≤` is the set of `<` and
-`=`. The elements form a Boolean algebra with a converse and a product, which is the composition of
-orderings extended to sets of them. If `x` is before `y` and `y` is before `z`, the product says
-that `x` is before `z`.
+Two points of time stand in one of the relations `<`, `=`, and `>`. An element of the *point
+algebra* of Vilain and Kautz is a set of these, read as their disjunction, so that `≤` is the set of
+`<` and `=`. The elements form a Boolean algebra with a converse and a product, which is the
+composition of orderings extended to sets of them. If `x` is before `y` and `y` is before `z`, the
+product says that `x` is before `z`.
 
 Each element is a relation on any ordered type. The relation of a product contains the composite of
 the relations, and it is the composite for all elements if and only if the order is dense and has no
@@ -420,7 +420,7 @@ theorem mul_inv_rev (C D : PointAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := by
 
 /-! ### The partition scheme of a linear order -/
 
-/-- The partition scheme of a linear order: two points stand in `<`, `=` or `>`. -/
+/-- The partition scheme of a linear order: two points stand in `<`, `=`, or `>`. -/
 def scheme (T : Type*) [LinearOrder T] : PartitionScheme T Ordering where
   index p := compare p.2 p.1
   inv := Ordering.swap

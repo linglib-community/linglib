@@ -14,7 +14,7 @@ public import Mathlib.Order.Nat
 
 A rose tree over `α` is a root carrying a value in `α` with an ordered list of child subtrees, the
 n-ary counterpart of mathlib's `BinaryTree`. A leaf is `node a []`. We define the fold of a rose
-tree, and from it relabelling, the number of nodes, the frontier and the height.
+tree, and from it relabelling, the number of nodes, the frontier, and the height.
 
 ## Main definitions
 

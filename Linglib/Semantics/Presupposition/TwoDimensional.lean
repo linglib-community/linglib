@@ -25,7 +25,7 @@ Examples [karttunen-1974-presupposition]: (28)
 
 * `TwoDim.toTrivalent`: the trivalent proposition of a two-dimensional one.
 * `TwoDim.andFilter`, `TwoDim.impFilter`, `TwoDim.orFilter`: the filtering conjunction, conditional
-  and disjunction.
+ , and disjunction.
 * `TwoDim.factive`: the sentence of a factive predicate.
 
 ## Main results
@@ -37,7 +37,7 @@ Examples [karttunen-1974-presupposition]: (28)
 
 ## Implementation notes
 
-`andFilter`, `impFilter` and `factive` are binds of the writer monad. The presupposition of a bind
+`andFilter`, `impFilter`, and `factive` are binds of the writer monad. The presupposition of a bind
 entails that of its first argument, so `orFilter` is defined directly.
 
 ## References

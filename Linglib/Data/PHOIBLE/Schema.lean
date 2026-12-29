@@ -51,9 +51,9 @@ inductive SegmentClass where
   deriving DecidableEq, Fintype
 
 /-- The source database of an inventory, the `Source` column. The sources differ in what they
-record. The AA, PH and SPA sources list the allophones of every phoneme and the others of none,
-and all but RA, SAPHON and SPA say of every phoneme whether it is marginal. Tones appear only in
-inventories from AA, PH, RA and SPA. -/
+record. The AA, PH, and SPA sources list the allophones of every phoneme and the others of none,
+and all but RA, SAPHON, and SPA say of every phoneme whether it is marginal. Tones appear only in
+inventories from AA, PH, RA, and SPA. -/
 inductive Source where
   /-- The Stanford Phonology Archive. -/
   | spa
@@ -61,7 +61,7 @@ inductive Source where
   | upsid
   /-- Hartell's *Alphabets des langues africaines*, as digitized by Chanard. -/
   | aa
-  /-- The inventories the PHOIBLE contributors took from grammars, articles and theses, with
+  /-- The inventories the PHOIBLE contributors took from grammars, articles, and theses, with
   Christopher Green and Steven Moran's inventories of African and Southeast Asian languages. -/
   | ph
   /-- Ramaswami's survey of the phonetics of the languages of India. -/
@@ -75,7 +75,7 @@ inductive Source where
   deriving DecidableEq, Fintype
 
 /-- Each PHOIBLE feature is a column of the table. The feature system is loosely based on Hayes's
-and goes beyond it, with features for length, tone and stress among others. -/
+and goes beyond it, with features for length, tone, and stress among others. -/
 inductive Feature where
   | syllabic | short | long | consonantal | sonorant | continuant | delayedRelease
   | approximant | tap | trill | nasal | lateral | labial | round | labiodental | coronal

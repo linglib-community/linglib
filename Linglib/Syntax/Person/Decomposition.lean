@@ -12,7 +12,7 @@ public import Linglib.Syntax.Person.Geometry
 # The features of the person values
 
 A person value bears a feature when every participant set it covers does. On [participant] and
-[speaker], the first person bears both, the second bears [participant] alone and the third bears
+[speaker], the first person bears both, the second bears [participant] alone, and the third bears
 neither, so the person hierarchy, first over second over third, is inclusion of these bundles.
 These two features do not tell the inclusive from the exclusive.
 

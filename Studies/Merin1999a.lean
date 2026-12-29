@@ -8,7 +8,7 @@ public import Linglib.Semantics.Focus.Particles
 # Merin (1999): Information, Relevance, and Social Decisionmaking
 
 The *relevance* of a proposition `E` to a proposition `H` at issue is the weight of evidence that
-`E` provides for `H`, `log (μ[E | H] / μ[E | Hᶜ])`. Merin states conditions on *or*, *but*, *even*
+`E` provides for `H`, `log (μ[E | H] / μ[E | Hᶜ])`. Merin states conditions on *or*, *but*, *even*,
 and *also* with it.
 
 For `A` and `B` independent given `H` and given `Hᶜ`, each of positive finite relevance, the

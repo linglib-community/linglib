@@ -34,7 +34,7 @@ relation, as in *my cloud*.
 Properties are taken in a lattice, so the definitions apply both to predicates `κ → Prop` and to
 situation-relative predicates `κ → σ → Prop`. The converse shift, from a relational noun to a sortal
 one, is the supremum `⨆ x, R x`: Barker's detransitivizer, Adamson's alienator, Partee and
-Borschev's first projection and Hanink and Koontz-Garboden's range operator.
+Borschev's first projection, and Hanink and Koontz-Garboden's range operator.
 
 ## References
 

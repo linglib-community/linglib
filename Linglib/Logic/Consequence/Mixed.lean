@@ -269,7 +269,7 @@ theorem monotone_isTransitive_iff_exists_mixedConsequence :
   · rintro ⟨_, p, q, hqp, rfl⟩
     exact ⟨monotone_uncurry_mixedConsequence, isTransitive_mixedConsequence hqp⟩
 
-/-- A monotone, reflexive and transitive relation is the consequence relation whose models are
+/-- A monotone, reflexive, and transitive relation is the consequence relation whose models are
 the sets `T` of formulas that it does not relate to their complements, a model satisfying its
 members. -/
 theorem eq_mixedConsequence_setOf (hm : Monotone (Function.uncurry r))
@@ -282,7 +282,7 @@ theorem eq_mixedConsequence_setOf (hm : Monotone (Function.uncurry r))
         hn (overlap hm hr ⟨φ, hT, hU⟩)).antisymm (Set.compl_subset_iff_union.2 hTU)
       exact ⟨⟨T, hn⟩, hΓ, hΔ⟩
 
-/-- A relation between sets of formulas is monotone, reflexive and transitive exactly when it is
+/-- A relation between sets of formulas is monotone, reflexive, and transitive exactly when it is
 the consequence relation of one notion of satisfaction ([scott-1974];
 [shoesmith-smiley-1978], Theorem 2.1). -/
 theorem monotone_stdRefl_isTransitive_iff_exists_mixedConsequence :
@@ -320,7 +320,7 @@ theorem mixedConsequence_self_eq_iff {Model' : Type*} {p' : Model' → Formula �
   ⟨fun h ↦ by rw [← setOf_not_mixedConsequence_compl, ← setOf_not_mixedConsequence_compl, h],
     fun h ↦ by ext; simp only [mixedConsequence_self_iff_forall_mem_range, h]⟩
 
-/-- The monotone, reflexive and transitive relations between sets of formulas correspond to the
+/-- The monotone, reflexive, and transitive relations between sets of formulas correspond to the
 families of sets of formulas, with the order reversed: a relation is sent to the sets that it does
 not relate to their complements, and a family to the consequence relation whose models are its
 members. -/

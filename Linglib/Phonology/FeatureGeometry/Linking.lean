@@ -10,7 +10,7 @@ public import Mathlib.Data.Fintype.Sum
 
 In a *feature geometry* the features of a segment hang from class nodes, such as Place and
 Laryngeal, and the class nodes from a root node. A word of segments is then an autosegmental
-representation on a tree of tiers, with the timing slots at the root, a tier for each node and a
+representation on a tree of tiers, with the timing slots at the root, a tier for each node, and a
 tier for each feature.
 
 *Spreading* is a change of lines. When Place spreads from a stop to a preceding nasal, the nasal is
@@ -66,7 +66,7 @@ universe u
 variable {N F : Type*} {β : Type u}
 
 /-- The tiers of a geometry that places the features at the nodes `node` are the timing slots, a
-tier for each class node and a tier for each feature. -/
+tier for each class node, and a tier for each feature. -/
 inductive Tier (node : F → Option N) where
   | slot
   | node (a : N)
@@ -406,7 +406,7 @@ theorem mem_melody_ofWord_iff :
     (exists_congr fun _ ↦ mem_melody_ofSpec_iff)
 
 /-- A slot of a representation in which each token has at most one line to each lower tier is
-bisimilar to a segment of a word exactly when it bears a slot, the nodes the segment bears and
+bisimilar to a segment of a word exactly when it bears a slot, the nodes the segment bears, and
 the values the segment gives the placed features. -/
 theorem exists_isBisimulation_ofWord_iff {X : AR (Tiers node β)}
     (hX : X.IsFunctional) {k' : ℕ} (hk' : k' < w.length) :

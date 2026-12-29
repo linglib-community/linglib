@@ -16,7 +16,7 @@ De Haan's WALS map codes a language as having no grammatical evidentials, indire
 direct and indirect ones, counting every grammaticalized evidential, auxiliaries and particles among
 them. An inventory of direct evidentials alone has no value. The map's value of each language with a
 language file is that of what de Haan counts, namely its evidentials, its evidentiality strategies,
-and for Turkish, Bulgarian and Georgian a past read as witnessed, which makes an A1 system.
+and for Turkish, Bulgarian, and Georgian a past read as witnessed, which makes an A1 system.
 Aikhenvald counts the evidentials alone, so the map agrees with her where a language has neither of
 the others. Of her kinds only A5 is off the map, and its one language, Euchee, is coded without
 evidentials, after a grammar that takes the auditory *-ke* for a locative.
@@ -181,7 +181,7 @@ theorem lookup_walsCode_of_nil {l : Language} (h : l.strategies = []) (h' : l.wi
     allData.lookup l.walsCode = value? l.evidentials := by
   simp [lookup_walsCode, Language.counted, h, h']
 
-/-- Read with its past as witnessed, each of Turkish, Bulgarian and Georgian has an A1 system,
+/-- Read with its past as witnessed, each of Turkish, Bulgarian, and Georgian has an A1 system,
 firsthand against non-firsthand. -/
 theorem realizes_a1 :
     ∀ l ∈ [Language.turkish, .bulgarian, .georgian], Aikhenvald2004.Realizes l.counted .a1 := by

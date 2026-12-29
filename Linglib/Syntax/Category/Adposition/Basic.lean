@@ -13,7 +13,7 @@ public import Mathlib.Data.Finset.Image
 # Adpositions
 
 An adposition is a grammatical word that forms a phrase with a term it governs and, like a case
-affix, relates that term to another unit, mostly a verb, noun or adjective, by marking the
+affix, relates that term to another unit, mostly a verb, noun, or adjective, by marking the
 grammatical and semantic link between them (Hagège's definition, p. 8). Case markers and
 adpositions cannot be told apart consistently across languages (Haspelmath p. 97), so an entry
 records the relations it marks as the functions that case markers mark (`Case.Function`), a set
@@ -40,7 +40,7 @@ p. 54).
 
 ## Implementation notes
 
-* The positions are Dryer's prepositions, postpositions and inpositions (WALS chapter 85) and
+* The positions are Dryer's prepositions, postpositions, and inpositions (WALS chapter 85) and
   the circumpositions, whose two parts stand at the beginning and the end of the phrase (Hagège
   p. 115). They are a set, since an ambiposition is one adposition that can be preposed or
   postposed to its term (Hagège p. 114), as Dutch *op* is; two adpositions that share a form,

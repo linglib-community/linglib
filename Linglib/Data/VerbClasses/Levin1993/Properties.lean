@@ -8,7 +8,7 @@ public import Linglib.Data.VerbClasses.Levin1993.Alternation
 
 `LevinClass.properties` is the property table of a class's entry in Part II of Levin's *English
 Verb Classes and Alternations*: each line names an alternation of Part One by its section number,
-or a further property, with the mark the book puts before it, the members it applies to and any
+or a further property, with the mark the book puts before it, the members it applies to, and any
 further qualifier. A line names an alternation (`PropertyLine.Names`) by its number, and stars it
 (`PropertyLine.Stars`) when it carries an asterisk and names it or a section grouping it, a prefix
 of its number. A class shows an alternation (`LevinClass.Participates`) when a line names it

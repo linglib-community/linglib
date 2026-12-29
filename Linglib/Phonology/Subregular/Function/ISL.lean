@@ -17,7 +17,7 @@ public import Mathlib.Data.Set.Finite.List
 A function on words is *`k`-input strictly local* (`k`-ISL) if its residuals factor through the last
 `k - 1` symbols of the input, so that two inputs ending alike are continued alike. Place
 assimilation to an adjacent segment and final devoicing are such functions. The condition is the one
-by which Chandlee, Eyraud and Heinz define the class that Chandlee introduced for the local
+by which Chandlee, Eyraud, and Heinz define the class that Chandlee introduced for the local
 phonological processes applying simultaneously.
 
 An *ISL rule* emits, for each input symbol, a block computed from that symbol and the `k - 1`

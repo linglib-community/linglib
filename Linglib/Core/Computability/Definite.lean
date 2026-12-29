@@ -67,13 +67,13 @@ least `k + 2` states.
 
 ## Implementation notes
 
-`L.IsDefinite k` is what Perles, Rabin and Shamir call *weakly `k`-definite*. They keep
+`L.IsDefinite k` is what Perles, Rabin, and Shamir call *weakly `k`-definite*. They keep
 *`k`-definite* for the least such `k`, the degree of the language, which here is the hypothesis
 `L.IsDefinite (k + 1) ∧ ¬ L.IsDefinite k`. Eilenberg indexes his classes by the window as this
 file does.
 
 Ginzburg introduces the generalized definite languages as those of the regular expressions
-`E + H₁Σ*G₁ + ⋯ + HₘΣ*Gₘ` with `E`, `Hᵢ` and `Gᵢ` finite, and takes the reverse definite ones to
+`E + H₁Σ*G₁ + ⋯ + HₘΣ*Gₘ` with `E`, `Hᵢ`, and `Gᵢ` finite, and takes the reverse definite ones to
 be those of `E + HΣ*`. Here all three classes are defined by the window.
 
 The alphabet is arbitrary, where the sources fix a finite one. Finiteness is assumed only for

@@ -1019,7 +1019,7 @@ def all : List (Form Cell) := [navalis, natalis, criminalis, solaris, militaris,
   latiaris, palearis, proeliaris, linearis, latialis, palealis, proelialis, linealis, caligaris,
   vulgaris, letalis, caelibalis, fulminalis]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every analysis of the data. -/

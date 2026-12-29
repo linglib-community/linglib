@@ -13,7 +13,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
 /-!
-# Assmann, Büring, Jordanoska and Prüller (2023): Towards a Theory of Morphosyntactic Focus Marking
+# Assmann, Büring, Jordanoska, and Prüller (2023): Towards a Theory of Morphosyntactic Focus Marking
 
 In languages that mark focus morphosyntactically, each focal marking marks one constituent,
 possibly the whole clause, which may realize any focus within it, and Blocking chooses the most
@@ -33,7 +33,7 @@ focal marking is the clause mark it like the clause.
 * An exocentric marking is defined by the first of the paper's two formulations, realizing no
   subconstituent; the second, realizing no one-word focus, agrees with it on every inventory
   here.
-* The English theorems hold for any meanings of subject, verb and object, and any alternatives
+* The English theorems hold for any meanings of subject, verb, and object, and any alternatives
   to them that differ from them.
 
 ## TODO
@@ -246,7 +246,7 @@ theorem guruntum_exocentric_disjunctive :
 /-! ### The Hausa particle -/
 
 /-- The gender of each node of a Hausa clause, given those of its subject and object: a verb, a
-verb phrase and a clause have none. -/
+verb phrase, and a clause have none. -/
 def hausaGender (sbj obj : Option Hausa.Gender.Value) : Node → Option Hausa.Gender.Value
   | .sbj => sbj
   | .obj => obj
@@ -265,7 +265,7 @@ theorem stabilizer_of_usable_obj {m : Node} (h : Usable hausa m {.obj})
 open HartmannZimmermann2004
 
 /-- Tangale follows Hausa in the progressive, where only subject focus must be marked
-(footnote 13), and Gùrùntùm in the perfective, where verb, VP and object focus share a marking
+(footnote 13), and Gùrùntùm in the perfective, where verb, VP, and object focus share a marking
 (footnote 18). -/
 def tangale : Tangale.TAM → Option (Finset Node)
   | .continuous => some hausa
@@ -319,7 +319,7 @@ def marked : Restriction → Restriction → Option Node
   | .weak, .strong => some .v
   | .strong, .strong => none
 
-/-- Whether a focus on the parts `F` contains the subject, the verb and the object. -/
+/-- Whether a focus on the parts `F` contains the subject, the verb, and the object. -/
 def words (F : Finset Node) : Bool × Bool × Bool :=
   (decide (∃ x ∈ F, Node.sbj ≤ x), decide (∃ x ∈ F, Node.v ≤ x), decide (∃ x ∈ F, Node.obj ≤ x))
 

@@ -12,7 +12,7 @@ public import Mathlib.Tactic.DeriveFintype
 # Clause chaining
 
 A clause chain is a sequence of medial clauses, dependent and morphologically reduced, closed by
-one final clause that supplies tense, mood and often agreement for the whole chain; Foley and Van
+one final clause that supplies tense, mood, and often agreement for the whole chain; Foley and Van
 Valin and Longacre take it as the prototypical cosubordinate combination of clauses, dependent but
 not embedded. In many chaining languages a medial form marks switch-reference, whether the subject
 of its clause is that of the clause it is evaluated against. A language's medial forms are an

@@ -12,7 +12,7 @@ produce an utterance that is false, if it is true at another state with the same
 a question about whether a kettle was expensive, *it cost a million dollars* conveys that it was.
 
 A listener who is unsure of the question holds it as a latent coordinate of the state. This is how
-the models of Kao and colleagues derive hyperbole, metaphor and irony.
+the models of Kao and colleagues derive hyperbole, metaphor, and irony.
 
 ## Main definitions
 

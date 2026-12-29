@@ -60,7 +60,7 @@ right edge of the word.
   that ranking with left and right exchanged in Chain and in the constraints on the adjunct, which
   puts dactyls at the right edge; the stresses of the Cayuvava words are compared with its optima.
 * The tableaux of the paper's second section abstract over foot form, with heads foot-initial and
-  the adjunct on the right; their marks are checked on words over `una`, `bin` and `ter`.
+  the adjunct on the right; their marks are checked on words over `una`, `bin`, and `ter`.
 
 ## TODO
 
@@ -194,7 +194,7 @@ def binary : List MetricalTree := [(Foot.trochee () ()).toProsTree, (Foot.iamb (
 /-- (6c): the unary foot `(σ́)`. -/
 def una : MetricalTree := (Foot.monosyllable ()).toProsTree
 
-/-- (6): the seven maximal feet, four layered, two binary and one unary. -/
+/-- (6): the seven maximal feet, four layered, two binary, and one unary. -/
 def feet : List MetricalTree := ternary ++ binary ++ [una]
 
 -- (5b): each of the seven is a well-formed foot with at most one layer of recursion.
@@ -232,7 +232,7 @@ def ter : MetricalTree := adjoin .right (.trochee () ())
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
 
-/-- The sizes of the daughters of the word are an unfooted syllable, or a unary, binary or ternary
+/-- The sizes of the daughters of the word are an unfooted syllable, or a unary, binary, or ternary
 foot. A string of sizes is a pattern of foot distribution. -/
 inductive Size
   /-- An unfooted syllable. -/
@@ -469,21 +469,21 @@ private theorem language_eq_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 
     · exact hlt.trans h'
 
 /-- (32): the strata for Cayuvava, with Chain-R, the alignment of non-recursive and unary feet,
-Trochee and Iamb-non-min over Chain-L over the rest. -/
+Trochee, and Iamb-non-min over Chain-L over the rest. -/
 def cayuvava : Con → Fin 3
   | .align .syl .right | .align .min _ | .align .unary _ | .trochee | .adjunct .right => 0
   | .align .syl .left => 1
   | .align .max _ | .align .nonMin _ | .iamb | .adjunct .left => 2
 
 /-- The strata of (32) with left and right exchanged in Chain and in the constraints on the
-adjunct: Chain-L, the alignment of non-recursive and unary feet, Trochee and Trochee-non-min over
+adjunct: Chain-L, the alignment of non-recursive and unary feet, Trochee, and Trochee-non-min over
 Chain-R over the rest. -/
 def cayuvavaRight : Con → Fin 3
   | .align .syl .left | .align .min _ | .align .unary _ | .trochee | .adjunct .left => 0
   | .align .syl .right => 1
   | .align .max _ | .align .nonMin _ | .iamb | .adjunct .right => 2
 
-/-- (30a): the strata for Chugach and Estonian, with both Chain constraints, Iamb and
+/-- (30a): the strata for Chugach and Estonian, with both Chain constraints, Iamb, and
 Trochee-non-min on top and Align-R-min over Align-L-min. -/
 def chugach : Con → Fin 4
   | .align .syl _ | .align .unary _ | .iamb | .adjunct .left => 0
@@ -491,7 +491,7 @@ def chugach : Con → Fin 4
   | .align .nonMin _ | .adjunct .right => 2
   | .align .min .left => 3
 
-/-- (27a): the strata for Garawa, with both Chain constraints, Align-L-non-min, Trochee and
+/-- (27a): the strata for Garawa, with both Chain constraints, Align-L-non-min, Trochee, and
 Trochee-non-min on top. -/
 def garawa : Con → Fin 2
   | .align .syl _ | .align .nonMin .left | .align .unary _ | .trochee | .adjunct .left => 0

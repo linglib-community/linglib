@@ -61,7 +61,7 @@ satisfies the result.
 ## TODO
 
 * The judgments of the data rows are not paired with the model. Contradiction of *but* is proved
-  under *some* only, not under *exactly n*, *at most n* and the other modified numerals.
+  under *some* only, not under *exactly n*, *at most n*, and the other modified numerals.
 * Existential determiners and *wh*-phrases, where maximality ranges over pluralities.
 * *Sufficient* and *can*, and collective predicates with entailments between degrees, as
   *gather*.

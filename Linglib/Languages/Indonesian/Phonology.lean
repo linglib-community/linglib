@@ -11,13 +11,14 @@ The segments of Standard Indonesian are named by their spelling, with `e` the sc
 vowel /e/.
 
 The prefixes *meN-* and *peN-* end in a nasal that alternates. It is a velar /ŋ/, and it takes the
-place of a following obstruent, as in *membeli* from *beli*, and it is lost before a nasal, a liquid
-or a glide, as in *melihat* from *lihat*. A root-initial *p*, *t*, *k* or *s* fuses with it into one
-nasal, as in *memakai* from *pakai*, which is called *nasal substitution*. A base that keeps such an
-initial, as borrowings may, has the nasal before it, as in *mentraktir* from *traktir*. Following
-Pater, assimilation applies throughout the word and fusion only at the left edge of the root.
+place of a following obstruent, as in *membeli* from *beli*, and it is lost before a nasal, a
+liquid, or a glide, as in *melihat* from *lihat*. A root-initial *p*, *t*, *k*, or *s* fuses with it
+into one nasal, as in *memakai* from *pakai*, which is called *nasal substitution*. A base that
+keeps such an initial, as borrowings may, has the nasal before it, as in *mentraktir* from
+*traktir*. Following Pater, assimilation applies throughout the word and fusion only at the left
+edge of the root.
 
-The prefixes *ber-*, *per-* and *ter-* lose their *r* before a base in *r*, as in *berenang* from
+The prefixes *ber-*, *per-*, and *ter-* lose their *r* before a base in *r*, as in *berenang* from
 *renang*, and before one such as *serta* or *kerja*, as in *beserta*.
 
 ## Implementation notes
@@ -153,7 +154,7 @@ def ofGlyph? (g : String) : Option Segment :=
 `h` is not consonantal. -/
 def trigger : Segment := [+consonantal, −sonorant]
 
-/-- The sonorant consonants, [+sonorant, −syllabic], which are the nasals, liquids and
+/-- The sonorant consonants, [+sonorant, −syllabic], which are the nasals, liquids, and
 glides. -/
 def sonorantConsonant : Segment := [+sonorant, −syllabic]
 
@@ -210,7 +211,7 @@ def peN : List Segment → List Segment := prefixN juncture [p, e]
 
 /-! ### The prefixes in *r* -/
 
-/-- A base begins with a consonant, the schwa, *r* and a consonant, as *serta* and *kerja* do. -/
+/-- A base begins with a consonant, the schwa, *r*, and a consonant, as *serta* and *kerja* do. -/
 def BeginsCerC (base : List Segment) : Prop :=
   (∃ x ∈ base[0]?, x ∈ consonants) ∧ base[1]? = some e ∧ base[2]? = some r ∧
     ∃ x ∈ base[3]?, x ∈ consonants
@@ -218,7 +219,7 @@ def BeginsCerC (base : List Segment) : Prop :=
 instance : DecidablePred BeginsCerC := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
 /-- `prefixR pre base` attaches to `base` the prefix that consists of `pre` and *r*, whose *r*
-is lost before a base in *r* and before one that begins with a consonant, the schwa, *r* and a
+is lost before a base in *r* and before one that begins with a consonant, the schwa, *r*, and a
 consonant. -/
 def prefixR (pre base : List Segment) : List Segment :=
   if base.head? = some r ∨ BeginsCerC base then pre ++ base else pre ++ r :: base

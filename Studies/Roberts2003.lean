@@ -21,7 +21,7 @@ every referent of the domain equally salient it is the definite's (`pronounPresu
 ## Implementation notes
 
 * A context ⟨Dom, Sat⟩ (31) is a `DynamicSemantics.File`. Weak familiarity is membership in the
-  domain, whether the referent was introduced by mention, acquaintance or contextual entailment,
+  domain, whether the referent was introduced by mention, acquaintance, or contextual entailment,
   so it needs no predicate of its own.
 * The salience order of (50) is a relation `r` on referents, `r k i` reading *`k` is at least as
   salient as `i`*.
@@ -135,7 +135,7 @@ theorem strangeMen :
 
 /-! ### Pronouns (50) -/
 
-/-- A pronoun at referent `i` with the content of its person, number and gender presupposes that
+/-- A pronoun at referent `i` with the content of its person, number, and gender presupposes that
 `i` is salient and entailed to have the content, and that every salient referent at least as
 salient as `i` and entailed to have the content is `i` (50); `r k i` reads *`k` is at least as
 salient as `i`*. -/

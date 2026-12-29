@@ -8,7 +8,7 @@ public import Linglib.Semantics.Modality.Dataset
 
 The modal suffixes and predicates of Turkish that a speaker offered in the Cross-linguistic Dataset
 of Force-Flavor Combinations: the obligative *-mAlI*, the possibility suffix *-(y)Abil*, the suffix
-*-DIr*, and the predicates *gerek*, *lazım*, *şart* and *mümkün*, which take a nominalized clause.
+*-DIr*, and the predicates *gerek*, *lazım*, *şart*, and *mümkün*, which take a nominalized clause.
 
 ## Implementation notes
 

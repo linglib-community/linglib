@@ -43,7 +43,7 @@ Boolean algebra.
 
 ## Implementation notes
 
-The congruence is defined by its universal property, so one definition serves magmas, semigroups
+The congruence is defined by its universal property, so one definition serves magmas, semigroups,
 and monoids, and the description by contexts is a theorem where contexts exist.
 
 ## References

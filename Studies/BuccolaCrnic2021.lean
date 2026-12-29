@@ -29,7 +29,7 @@ quantifier over a nonempty domain fails it because it entails its existential al
   item.
 * `BuccolaCrnic2021.Licensed`: some domain of the item meets the condition.
 * `BuccolaCrnic2021.conj`, `BuccolaCrnic2021.numeral`, `BuccolaCrnic2021.every`: a conjunction, a
-  numeral sentence and a universal sentence over the restrictor of the item, each with its scalar
+  numeral sentence, and a universal sentence over the restrictor of the item, each with its scalar
   alternatives.
 * `BuccolaCrnic2021.licensing?`, `BuccolaCrnic2021.entailment?`: the condition for the model of an
   example, and the entailment in the models for an inference judgment.
@@ -59,7 +59,7 @@ quantifier over a nonempty domain fails it because it entails its existential al
 ## TODO
 
 * The operator-based Revised Additional Restriction and its undergeneration and overgeneration under
-  boolean, non-boolean and ambiguous conjunction; conjunctions of singular and mass DPs, whose
+  boolean, non-boolean, and ambiguous conjunction; conjunctions of singular and mass DPs, whose
   *or*-alternative may be ill-formed; collective universal quantification; *always*; mixed
   predicates disambiguated to the collective reading; the movement-based accounts; the pruning
   constraints.
@@ -562,7 +562,7 @@ theorem strongApply_andNode_wroteTogether :
 /-! ### The judgments -/
 
 /-- The Revised NPI Licensing Condition for the model of an example, read from its intervener, the
-number of its conjoined DPs and the class of its predicate, for the sentences the models
+number of its conjoined DPs, and the class of its predicate, for the sentences the models
 instantiate. -/
 def licensing? (x : Examples.Example) : Option Prop :=
   match x.coordination, x.number, x.numeral, x.quantifier, x.predicate with

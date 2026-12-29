@@ -9,7 +9,7 @@ A polarity item introduces alternatives, and its distribution follows from how t
 yields is ordered with respect to the alternative propositions, together with the kind of assertion
 made.
 
-A *BFA structure* is a triple of a background, a foreground and a set of alternatives to the
+A *BFA structure* is a triple of a background, a foreground, and a set of alternatives to the
 foreground. The background applied to the foreground is its proposition, and applied to the
 alternatives it gives the alternative propositions. A monotone operator keeps the order between the
 proposition and its alternatives, and an antitone one reverses it.
@@ -69,7 +69,7 @@ open Exhaustification
 
 variable {W D : Type*}
 
-/-- A BFA structure consists of a background, a foreground and the alternatives to the
+/-- A BFA structure consists of a background, a foreground, and the alternatives to the
 foreground. -/
 structure BFA (W D : Type*) where
   /-- The background, which applies to the foreground and to its alternatives. -/

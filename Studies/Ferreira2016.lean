@@ -203,7 +203,7 @@ theorem not_IMP_atlantic : ¬ IMP id atomize atlanticBase notInterrupted cross .
 /-! ### Habituals (54)
 
 The events are sets of games, ordered by inclusion, and a set of games runs from its first to its
-last game. In `plays` John plays at times `0`, `2`, `4` and `6`; in `accident` he cannot move his
+last game. In `plays` John plays at times `0`, `2`, `4`, and `6`; in `accident` he cannot move his
 legs after time `2`. The sentence is uttered at time `3`. -/
 
 /-- The run time of a set of games, from its first game to its last. -/

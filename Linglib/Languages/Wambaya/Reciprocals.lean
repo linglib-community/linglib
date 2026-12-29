@@ -10,7 +10,7 @@ Wambaya marks reflexivity and reciprocity with the clitic *-ngg-* (glossed RR) i
 position of the second-position auxiliary: *Alag-bulu wurlu-ngg-a nyurrunyurru* 'The two children
 are chasing each other', example (5-25) of Nordlinger's grammar. Nordlinger calls it a bound
 pronoun, and it looks like a reflexive or reciprocal object pronoun such as Warlpiri *-nyanu*,
-but Evans, Gaby and Nordlinger show (§3.2.2) that the clause is intransitive: the subject noun
+but Evans, Gaby, and Nordlinger show (§3.2.2) that the clause is intransitive: the subject noun
 phrase is nominative rather than ergative, a controlled complement takes the subject-control
 form, and *-ngg-* also occurs with semi-transitive verbs, whose indirect objects the auxiliary
 never cross-references. It is a valency-reducing marker of the predicate, not an argument.

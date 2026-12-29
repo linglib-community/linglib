@@ -15,11 +15,11 @@ public import Linglib.Syntax.Tree.Basic
 # Planar syntactic objects
 
 A planar syntactic object is a syntactic object with an order on the daughters of each Merge.
-Marcolli, Chomsky and Berwick define the planar syntactic objects as the free nonassociative
+Marcolli, Chomsky, and Berwick define the planar syntactic objects as the free nonassociative
 magma on the same leaves, and here `PlanarSyntacticObject α` is the free magma on `α`. Four maps
 go out of it. Forgetting the order is a homomorphism onto the syntactic objects, the yield is a
 homomorphism to nonempty strings that takes Merge to concatenation, the constituency tree has the
-items as its terminals and an unlabelled binary node for each Merge, and the constituent structure,
+items as its terminals, and an unlabelled binary node for each Merge, and the constituent structure,
 which interpretation reads, has the items as its words and a plain binary node for each Merge.
 
 Where there is an item, no homomorphism goes back from syntactic objects to planar ones. A

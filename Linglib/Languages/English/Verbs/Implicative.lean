@@ -5,10 +5,10 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English implicative and control verbs
 
-The verbs here are the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget* and
+The verbs here are the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget*, and
 *neglect*, the control verbs *persuade* and *promise*, the raising verb *seem*, and the prerequisite
-implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend* and *happen*, with the entailment
-each carries from its complement.
+implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend*, and *happen*, with the
+entailment each carries from its complement.
 
 ## References
 
@@ -81,7 +81,7 @@ def remember : Verb where
 
 /-- *forget* with an infinitive is one of [karttunen-1971]'s negative implicatives, so *forgot
     to lock the door* entails *did not lock the door*. The factive sense that takes a finite
-    clause, a gerund or a question is `forget_rog`; [williams-2025] takes the two senses to be one
+    clause, a gerund, or a question is `forget_rog`; [williams-2025] takes the two senses to be one
     verb whose plain infinitive carries a covert modal. -/
 def forget : Verb where
   morphs := [.root "forget"]
@@ -121,7 +121,7 @@ def seem : Verb where
 /-! ### Prerequisite implicatives -/
 
 /-! Implicatives whose complement is entailed through a prerequisite the verb names,
-[nadathur-2023-implicatives]'s causal analysis of *manage*, *dare* and their kin; the
+[nadathur-2023-implicatives]'s causal analysis of *manage*, *dare*, and their kin; the
 occasion verbs of [solstad-bott-2024] (*thank*, *criticize*, *congratulate*) presuppose an
 occasioning eventuality in a parallel way the authors draw and then set apart. -/
 

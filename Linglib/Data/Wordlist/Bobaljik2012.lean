@@ -5295,7 +5295,7 @@ def all : List (Form Cell) := [eng_good_positive, eng_good_comparative, eng_good
   grc_few_comparative, grc_few_superlative, grc_few_comparative_2, grc_few_superlative_2,
   krl_many_onego_positive, krl_many_onego_comparative, krl_many_onego_superlative]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := [krl_many_superlative_questionnaire]
 
 /-- Every root-class judgment of the data. -/

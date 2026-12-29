@@ -9,9 +9,9 @@ Auto-generated from `Linglib/Data/Statistics/BillEtAl2025.json` by `scripts/gen_
 Do not edit by hand: edit the JSON and re-run the generator.
 
 An act-out comprehension study of the three conjunctive expressions of Georgian and of Hungarian, J,
-MU and J-MU, with children and adults. Each trial showed three objects and a sentence saying that
+MU, and J-MU, with children and adults. Each trial showed three objects and a sentence saying that
 two of them are on the table; the two measures were accuracy, whether the end state matched the
-exhaustified sentence, and sentence-played-n, how often the sentence was replayed. Tables 1, 2, 4
+exhaustified sentence, and sentence-played-n, how often the sentence was replayed. Tables 1, 2, 4,
 and 5 print the likelihood-ratio tests of the fixed effects, Table 3 the Tukey follow-up contrasts
 among the Georgian sentence types, and footnote 12 the kinds of error the Georgian children made.
 
@@ -111,7 +111,7 @@ inductive ErrorKind where
 the page images.) -/
 def objectsPerTrial : ℕ := 3
 
-/-- The starting pictures: none, one or both mentioned objects already on the table. (§2.3, Fig.
+/-- The starting pictures: none, one, or both mentioned objects already on the table. (§2.3, Fig.
 3, 5:6; checked against the PDF text layer only.) -/
 def startingPictures : ℕ := 3
 

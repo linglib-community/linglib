@@ -14,7 +14,7 @@ compositional or stipulated per object.
 ## Implementation notes
 
 The class has one field, like `FunLike`: the parameters an interpretation is relativized to, the
-model, context, index and assignment of Montague and of Kaplan, are not slots of the class but
+model, context, index, and assignment of Montague and of Kaplan, are not slots of the class but
 Reader arguments of the domain `D`, in that order, so a Kaplanian expression denotes a `Character`,
 an assignment-sensitive one an `(ℕ → E) → _`, and an intension a `W → _`. Instance resolution
 requires every type parameter of `D` to be fixed by `α`. An object interpreted relative to data its

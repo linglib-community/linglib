@@ -49,7 +49,7 @@ non-classical behaviour.
 * [aloni-vanormondt-2023] Aloni and van Ormondt, Modified Numerals and Split Disjunction: The
   First-Order Case
 * [aloni-2022] Aloni, Logic and Conversation: The Case of Free Choice
-* [anttila-haggblom-yang-2025] Anttila, Häggblom and Yang, Axiomatizing modal inclusion logic
+* [anttila-haggblom-yang-2025] Anttila, Häggblom, and Yang, Axiomatizing modal inclusion logic
   and its variants
 * [yan-2023] Yan, Monotonicity in Intensional Contexts: Weakening and Pragmatic Effects under
   Modals and Attitudes

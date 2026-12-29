@@ -12,19 +12,19 @@ public import Linglib.Syntax.Category.Pronoun.Basic
 # Proforms
 
 The pronouns divide into the personal pronouns, which denote speech roles, and the *proforms*, which
-are the demonstratives, interrogatives, indefinites and relatives. A proform is made of two
+are the demonstratives, interrogatives, indefinites, and relatives. A proform is made of two
 elements. Its *general term* names the ontological category it ranges over, a person (*who*,
-*someone*), a thing (*what*, *something*) or a place (*where*, *somewhere*), and its *pronominal
+*someone*), a thing (*what*, *something*), or a place (*where*, *somewhere*), and its *pronominal
 element* gives its function. The proforms of a language therefore line up in a table of
 correlatives, with a row for each general term and a column for each pronominal element.
 
-The function is given by the kind of the proform, interrogative, indefinite or demonstrative. A
+The function is given by the kind of the proform, interrogative, indefinite, or demonstrative. A
 proform of no kind is an *indeterminate*, such as Japanese *dare*, whose particle or clause gives it
 its function. A place proform may distinguish a direction, as Hungarian *hol* 'where', *hova*
-'whither' and *honnan* 'whence' do.
+'whither', and *honnan* 'whence' do.
 
 Proforms cut across the word classes, and the categories of a proform make it a pronoun, a
-determiner or an adverb by default.
+determiner, or an adverb by default.
 
 
 ## Main definitions
@@ -35,9 +35,9 @@ determiner or an adverb by default.
 
 ## Implementation notes
 
-The directions within the place category are the values of `Locative.Direction`, place, goal, source
-and route, rather than further categories, so that a directional proform and a spatial case are
-classified alike. The direction is optional, and a place proform whose entry records none has no
+The directions within the place category are the values of `Locative.Direction`, place, goal,
+source, and route, rather than further categories, so that a directional proform and a spatial case
+are classified alike. The direction is optional, and a place proform whose entry records none has no
 direction.
 
 A form that stands in more than one row of the table is one proform with those categories, as
@@ -70,7 +70,7 @@ whether such a form is a determiner or a pronoun adjoined to the noun is not dec
 
 @[expose] public section
 
-/-- The ontological categories of proforms. Person, thing, property, place, time, manner and
+/-- The ontological categories of proforms. Person, thing, property, place, time, manner, and
 amount are the seven Haspelmath finds most often expressed by simple means, the cut between
 person and thing (*somebody* against *something*) being made nearly everywhere. The commonest
 addition is a distinction of direction within the place category, as *whither* and *whence*. Many
@@ -78,7 +78,7 @@ languages add a determiner (*which*) distinct from the substantival *who* and *w
 adjectival *what kind*, and some a reason (*why*), which English and German have as an
 interrogative but not as an indefinite. -/
 inductive ProForm.OntologicalCategory where
-  /-- Person is the category of *somebody*, *someone* and interrogative *who*. -/
+  /-- Person is the category of *somebody*, *someone*, and interrogative *who*. -/
   | person
   /-- Thing is the category of *something* and interrogative *what*. -/
   | thing
@@ -86,7 +86,7 @@ inductive ProForm.OntologicalCategory where
   | property
   /-- Place is the category of *somewhere* and interrogative *where*, with the direction the
   proform distinguishes, if any: static place for Hungarian *hol* 'where', goal for *hova*
-  'whither', source for *honnan* 'whence' and route for Polish *tędy* 'this way'. -/
+  'whither', source for *honnan* 'whence', and route for Polish *tędy* 'this way'. -/
   | place (direction : Option Locative.Direction := none)
   /-- Time is the category of *sometime* and interrogative *when*. -/
   | time
@@ -103,8 +103,8 @@ inductive ProForm.OntologicalCategory where
 namespace ProForm.OntologicalCategory
 
 /-- The word class a category gives a proform by default: a pronoun where it stands for a person,
-a thing or an amount, a determiner where it stands for a property or selects among the referents
-of a noun, and an adverb where it stands for a place, a time, a manner or a reason. -/
+a thing, or an amount, a determiner where it stands for a property or selects among the referents
+of a noun, and an adverb where it stands for a place, a time, a manner, or a reason. -/
 def upos : OntologicalCategory → UD.UPOS
   | .person | .thing | .amount => .PRON
   | .property | .determiner => .DET

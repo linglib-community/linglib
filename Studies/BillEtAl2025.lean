@@ -14,7 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Multiset.Filter
 
 /-!
-# Bill, Gonzalez, Driemel, Makharoblidze and Pintér (2025): Is DP conjunction always complex?
+# Bill, Gonzalez, Driemel, Makharoblidze, and Pintér (2025): Is DP conjunction always complex?
 
 Georgian and Hungarian conjoin two noun phrases with a J particle alone, with a μ particle on each
 conjunct, or with both. A *sentence type* pronounces some of the heads of Mitrović and Sauerland's
@@ -278,7 +278,7 @@ theorem headPattern_mu_self (l : Language) (i : Fin 2) :
     headPattern (.mu i) i = {(additiveParticle l).side} := by
   revert l i; decide
 
-/-! ### Structures, accounts and their measures -/
+/-! ### Structures, accounts, and their measures -/
 
 /-- A structure for the conjunction of two noun phrases, Fig. 1. -/
 inductive Structure where

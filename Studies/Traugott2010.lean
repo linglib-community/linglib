@@ -25,11 +25,12 @@ of Eckardt with the event made imminent by the subject's intention or by the spe
 Each use is included in the later ones, and a use is nonsubjective exactly when its character is
 constant in the context.
 
-The binominals *a piece of*, *a bit of* and *a shred of* pass through the stages Partitive, Extended
-Partitive and Quantifier, and *a bit of* goes on to Degree Modifier and Adjunct. The meaning is
-subjective from the Quantifier on, and the attested stages follow the cline. The Quantifier is also
-the least stage by which host-class, syntactic and semantic-pragmatic expansion have all occurred,
-so the stages that meet these three criteria of grammaticalization are the subjective ones.
+The binominals *a piece of*, *a bit of*, and *a shred of* pass through the stages Partitive,
+Extended Partitive, and Quantifier, and *a bit of* goes on to Degree Modifier and Adjunct. The
+meaning is subjective from the Quantifier on, and the attested stages follow the cline. The
+Quantifier is also the least stage by which host-class, syntactic, and semantic-pragmatic expansion
+have all occurred, so the stages that meet these three criteria of grammaticalization are the
+subjective ones.
 
 ## Main results
 
@@ -73,7 +74,7 @@ inductive SubjectivityLevel where
   /-- The meaning describes the world or an event. Traugott labels this level as non-subjective
   or less subjective. -/
   | nonSubjective
-  /-- The meaning codes the speaker's attitude, belief or evaluation. -/
+  /-- The meaning codes the speaker's attitude, belief, or evaluation. -/
   | subjective
   /-- The meaning codes the speaker's attention to the addressee's face or self-image. -/
   | intersubjective

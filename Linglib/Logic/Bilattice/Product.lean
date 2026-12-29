@@ -219,9 +219,9 @@ instance [Lattice L] [Lattice R] : IsInterlaced (L ⊙ R) where
 ### Negation
 
 When the evidence for and the evidence against come from one lattice, Ginsberg's negation swaps them
-([ginsberg-1988]; [avron-1996] Thm 2.5(2)). It undoes itself, reverses the truth order and preserves
-the knowledge order. Over a bounded distributive lattice the truth order with this negation obeys
-the De Morgan laws ([fitting-2021] §8.3).
+([ginsberg-1988]; [avron-1996] Thm 2.5(2)). It undoes itself, reverses the truth order, and
+preserves the knowledge order. Over a bounded distributive lattice the truth order with this
+negation obeys the De Morgan laws ([fitting-2021] §8.3).
 -/
 
 section Negation
@@ -255,8 +255,9 @@ end Negation
 ### Conflation
 
 Conflation swaps the two coordinates and complements each ([fitting-1994] §7, [fitting-2021] §8.8).
-It undoes itself, reverses the knowledge order, preserves the truth order and commutes with Ginsberg
-negation. Whether a pair is exact, consistent or anticonsistent can be read off its coordinates.
+It undoes itself, reverses the knowledge order, preserves the truth order, and commutes with
+Ginsberg negation. Whether a pair is exact, consistent or anticonsistent can be read off its
+coordinates.
 -/
 
 section Conflation
@@ -345,7 +346,7 @@ section Kalman
 
 variable [DistribLattice L] [BoundedOrder L]
 
-/-- A pair of Kalman's construction is a value of the product, and the bounds, meets and joins of
+/-- A pair of Kalman's construction is a value of the product, and the bounds, meets, and joins of
 Kalman's lattice are those of the truth order. -/
 def ofKalman : BoundedLatticeHom (Kalman L) (L ⊙ L) where
   toFun x := mk x.pro x.con

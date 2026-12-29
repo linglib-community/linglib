@@ -8,16 +8,16 @@ public import Mathlib.Algebra.BigOperators.Expect
 # Bybee (1985): Relevance and Lexical Strength
 
 Bybee codes the verbal morphology of a stratified sample of fifty languages for valence, voice,
-aspect, tense, mood and number, person and gender agreement. The *relevance hierarchy* ranks these
+aspect, tense, mood, and number, person, and gender agreement. The *relevance hierarchy* ranks these
 categories by how directly their meaning affects that of the verb stem.
 
 A category is *closer* to the stem than another if its marker stands closer in more languages than
-not. The counts are reported for aspect, tense, mood and person, and on those four categories
+not. The counts are reported for aspect, tense, mood, and person, and on those four categories
 closeness is the relevance order. The share of languages that express a category on the verb,
 inflectionally or derivationally, is greatest for valence, which has the smallest share once only
 inflection is counted.
 
-The modern descendants of the Old English Strong Verbs of classes I, II and VII are listed with
+The modern descendants of the Old English Strong Verbs of classes I, II, and VII are listed with
 their token frequencies in Francis and Kučera. In each class the verbs that have regularized have
 the lower mean frequency, over all forms and over the Past Tense form.
 
@@ -37,7 +37,7 @@ only person was tested; number markers mostly share a portmanteau with person ma
 
 ## TODO
 
-The implications among inflectional aspect, tense, mood and subject agreement in the sample are
+The implications among inflectional aspect, tense, mood, and subject agreement in the sample are
 reported without the per-language coding they quantify over, and the comparison of fusion with the
 stem is reported without counts; neither is formalized.
 

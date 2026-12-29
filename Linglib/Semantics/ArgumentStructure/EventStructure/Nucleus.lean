@@ -13,7 +13,7 @@ and a state it gives rise to, a nucleus is a path through `C` and then `B`.
 
 ## Main definitions
 
-* `ArgumentStructure.EventStructure.Nucleus`: a preparation, a culmination and a consequent state,
+* `ArgumentStructure.EventStructure.Nucleus`: a preparation, a culmination, and a consequent state,
   linked by a completion relation and a relation of giving rise to a state.
 * `ArgumentStructure.EventStructure.Nucleus.map`: a nucleus along two relations is a nucleus along
   any larger ones.
@@ -51,7 +51,7 @@ open scoped SetRel
 universe u
 
 /-- A nucleus along a completion relation `C` and a relation `B` of giving rise to a state consists
-of a preparatory process, a culmination that completes it and the consequent state. -/
+of a preparatory process, a culmination that completes it, and the consequent state. -/
 structure Nucleus {State Event : Type*} (C : SetRel Event Event) (B : SetRel Event State) where
   /-- The preparatory process. -/
   preparation : Event

@@ -14,10 +14,10 @@ public import Linglib.Phonology.GovernmentPhonology.ElementTheory.Autosegmental
 public import Linglib.Phonology.Segmental.PHOIBLE
 
 /-!
-# Kaye, Lowenstamm and Vergnaud (1985): The internal structure of phonological elements
+# Kaye, Lowenstamm, and Vergnaud (1985): The internal structure of phonological elements
 
 An element is a fully specified feature matrix in which exactly one feature has its marked
-value. That feature is the hot feature of the element. The element I is [−BACK], U is [+ROUND]
+value. That feature is the hot feature of the element. The element I is [−BACK], U is [+ROUND],
 and A is [−HIGH]. The cold vowel is the matrix with no marked value. Each element lies on a
 line named by its hot feature.
 
@@ -79,14 +79,14 @@ def feature : Line → Feature
   | .round => .round
   | .high => .high
 
-/-- The marked value of the feature of a line: [+front], which is the paper's [−BACK], [+round]
+/-- The marked value of the feature of a line: [+front], which is the paper's [−BACK], [+round],
 and [−high]. -/
 def markedValue : Line → Bool
   | .back => true
   | .round => true
   | .high => false
 
-/-- The element on a line: I on the BACK line, U on the ROUND line and A on the HIGH line. -/
+/-- The element on a line: I on the BACK line, U on the ROUND line, and A on the HIGH line. -/
 def element : Line → Element
   | .back => .I
   | .round => .U
@@ -263,7 +263,7 @@ theorem fuse_high_back_ne : fuse .high (Line.matrix .back) ≠ fuse .back (Line.
 def features : Finset Feature := {.round, .front, .high, .atr, .low}
 
 /-- On the features of (1), each matrix is the chart's vowel that the paper labels it with: the
-elements I, U and A are [i], [u] and [a], the fusions of (7), (8) and (9) are [ɛ], [æ] and [ə],
+elements I, U, and A are [i], [u], and [a], the fusions of (7), (8), and (9) are [ɛ], [æ], and [ə],
 and A fused into U is [ɔ]. -/
 theorem eqOn_ofChart :
     Set.EqOn (interpret (.headedSimplex .I)) (Phonology.Segment.ofChart .«i») ↑features ∧

@@ -6,7 +6,7 @@ public import Linglib.Semantics.Composition.Effect
 # The base sorts and their domains
 
 The semantic types of the library are the types over five sorts of things: the entities and
-indices of two-sorted type theory, and the times, degrees and eventualities of its extensions.
+indices of two-sorted type theory, and the times, degrees, and eventualities of its extensions.
 Truth values are a type of their own, which every type grammar has. An intension is a function
 from worlds.
 

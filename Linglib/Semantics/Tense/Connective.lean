@@ -6,7 +6,7 @@ public import Linglib.Syntax.Category.Verb.Tense
 # Temporal connectives
 
 A *temporal connective* is a subordinator or preposition that locates the time of its host clause
-relative to the time of its complement, such as *before*, *after*, *when*, *while*, *until* and
+relative to the time of its complement, such as *before*, *after*, *when*, *while*, *until*, and
 *since*. Its lexical entry records the relation that the word lexicalizes, and the tense that its
 complement takes where the word fixes one, as Japanese *mae* 'before' takes a non-past complement
 under a past.
@@ -20,7 +20,7 @@ under a past.
 
 There is one relation for each connective that Heinämäki gives an account of. An entry carries no
 truth conditions, since what *before* means is contested, from the quantificational relations of
-Anscombe to the reference points of Heinämäki, the branching-time analysis of Beaver and Condoravdi
+Anscombe to the reference points of Heinämäki, the branching-time analysis of Beaver and Condoravdi,
 and the scalar one of Rett.
 
 Whether an *until* word is punctual or durative, the distinction of Karttunen's two *until*s, is

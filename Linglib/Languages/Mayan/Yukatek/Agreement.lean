@@ -7,10 +7,10 @@ public import Linglib.Syntax.Alignment.Role
 /-!
 # Yucatec Maya agreement
 
-Yucatec person markers fall into two sets. Set A, the prefixes *in(w)-*, *a(w)-* and *u(y)-*
+Yucatec person markers fall into two sets. Set A, the prefixes *in(w)-*, *a(w)-*, and *u(y)-*
 with the plural *k-* and the suffixes *-e'ex* and *-o'ob'*, marks transitive subjects,
 intransitive subjects in the incompletive status and possessors; Set B, the suffixes *-en*,
-*-ech*, zero, *-o'on*, *-e'ex* and *-o'ob'*, marks transitive objects, intransitive subjects in
+*-ech*, zero, *-o'on*, *-e'ex*, and *-o'ob'*, marks transitive objects, intransitive subjects in
 the completive and dependent statuses and the subjects of stative predicates. The prevocalic
 Set A forms carry the glides *w* and *y*, and the second and third person plurals are
 discontinuous, the singular prefix with a plural suffix. The verbal complex runs aspect, Set A,

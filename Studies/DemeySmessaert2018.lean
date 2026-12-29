@@ -57,8 +57,8 @@ strong case.
 
 * The sharper bounds of Section 3.3 for contingent fragments closed under negation, $2 \lceil \log_2
   n \rceil \le m \le 2^n - 2$ and $\lceil \log_2 (m + 2) \rceil \le n \le 2^{m/2}$.
-* The Buridan octagons of Section 5.2, whose partitions have four, five or six cells, and the public
-  announcement logic fragment of Section 6.
+* The Buridan octagons of Section 5.2, whose partitions have four, five, or six cells, and the
+  public announcement logic fragment of Section 6.
 
 ## References
 
@@ -231,14 +231,14 @@ instance : DecidablePred IsFOLPattern := fun _ ↦ inferInstanceAs (Decidable (F
 
 instance : DecidablePred IsSYLPattern := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
-/-- The categorical statements *all*, *no*, *some* and *not all* `S` are `P`, each the set of
+/-- The categorical statements *all*, *no*, *some*, and *not all* `S` are `P`, each the set of
 models of a logic where it holds, the models being the patterns satisfying `L`. -/
 def categorical (L : Finset (Bool × Bool) → Prop) [DecidablePred L] : Fin 4 → Finset {m // L m} :=
   ![univ.filter fun m ↦ every (InS m.1) (InP m.1), univ.filter fun m ↦ no (InS m.1) (InP m.1),
     univ.filter fun m ↦ Det.some (InS m.1) (InP m.1),
     univ.filter fun m ↦ ¬ every (InS m.1) (InP m.1)]
 
-/-- The categorical statements as a square, with corners `A`, `E`, `I` and `O`. -/
+/-- The categorical statements as a square, with corners `A`, `E`, `I`, and `O`. -/
 def categoricalSquare (L : Finset (Bool × Bool) → Prop) [DecidablePred L] :
     Square (Finset {m // L m}) :=
   ⟨categorical L 0, categorical L 1, categorical L 2, categorical L 3⟩
@@ -572,12 +572,12 @@ def strongJSB : Fin 6 → Finset S5Type :=
 def weakJSB : Fin 6 → Finset S5Type :=
   ![boxP, boxNotP, diaP, diaNotP, atP ⊓ diaNotP, atPᶜ ⊔ boxP]
 
--- Section 5.1: the strong hexagon is the JSB hexagon on `□p`, `□¬p` and `◇p ∧ ◇¬p`.
+-- Section 5.1: the strong hexagon is the JSB hexagon on `□p`, `□¬p`, and `◇p ∧ ◇¬p`.
 theorem strongJSB_eq : strongJSB = jsbHexagon boxP boxNotP (diaP ⊓ diaNotP) := by
   funext i
   fin_cases i <;> decide
 
--- Section 5.1: the weak hexagon is the JSB hexagon on `□p`, `□¬p` and `p ∧ ◇¬p`.
+-- Section 5.1: the weak hexagon is the JSB hexagon on `□p`, `□¬p`, and `p ∧ ◇¬p`.
 theorem weakJSB_eq : weakJSB = jsbHexagon boxP boxNotP (atP ⊓ diaNotP) := by
   funext i
   fin_cases i <;> decide

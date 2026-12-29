@@ -40,7 +40,7 @@ alone and `[T]` does not enter the prediction.
 
 The calculus on the inflectional head is stated on [landau-2004]'s rule, whose value at a head with
 both features is their conjunction. Nominative assignment is the condition of the variant of the
-calculus attributed to Nunes and to Boeckx, Hornstein and Nunes.
+calculus attributed to Nunes and to Boeckx, Hornstein, and Nunes.
 
 The tense marker of a complement is the inflection that the last suffix of its predicate realizes
 after its stem, by the realization of the Japanese verb suffixes, and not what the gloss line says.
@@ -177,7 +177,7 @@ theorem hasOC_head_iff : ∀ x : Example,
   decide
 
 /-- The tense of a predicate's complement: that of *hazimeru* 'begin' is untensed, those of
-*tikau* 'swear', *kuyamu* 'regret' and *kessinsuru* 'decide' have dependent tense, and that of
+*tikau* 'swear', *kuyamu* 'regret', and *kessinsuru* 'decide' have dependent tense, and that of
 *kangaeru* 'think' independent tense. -/
 def Examples.Lexeme.tense : Lexeme → EmbeddedTense
   | .hazimeru => .anaphoric

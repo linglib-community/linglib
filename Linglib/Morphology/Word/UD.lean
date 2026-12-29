@@ -11,16 +11,16 @@ public import Linglib.Morphology.Word.Features
 /-!
 # Universal Dependencies tags of feature values
 
-The annotation guidelines say which tag a value of person, number, case, tense or verb form is
+The annotation guidelines say which tag a value of person, number, case, tense, or verb form is
 written as, so realization, a map from the analytical inventories to the tags, is the map the
-guidelines fix, and ingestion, from the tags back to the values, is read off it. Person, tense and
+guidelines fix, and ingestion, from the tags back to the values, is read off it. Person, tense, and
 verb form realize injectively, and their ingestion is the partial inverse. Clusivity realizes
 bijectively. Number realizes partially, the annotation having no tag for five values, and
 realization and ingestion of number are a partial equivalence. Every case realizes as a tag, the
 oblique as `Acc` and the purposive as `Cau`, so ingestion inverts realization away from these two.
 The kind of a participle realizes as a tense tag, which the guidelines use to tell the kinds of
 participle apart. The analytical inventories have no value for the zero and the fourth person, four
-tags of number, five of case, three of tense and four of verb form.
+tags of number, five of case, three of tense, and four of verb form.
 
 ## Main definitions
 
@@ -111,7 +111,7 @@ end Clusivity
 
 namespace Number
 
-/-- Realize as an annotation; general, minimal, augmented, unit augmented and global plural
+/-- Realize as an annotation; general, minimal, augmented, unit augmented, and global plural
 have no tag. -/
 def toUD : Number → Option UD.Number
   | .general => none
@@ -127,7 +127,7 @@ def toUD : Number → Option UD.Number
   | .unitAugmented => none
   | .globalPlural => none
 
-/-- Ingest an annotation; the inverse, collective, count and plurale tantum tags have no value. -/
+/-- Ingest an annotation; the inverse, collective, count, and plurale tantum tags have no value. -/
 def fromUD : UD.Number → Option Number
   | .Sing => some .singular
   | .Plur => some .plural
@@ -188,7 +188,7 @@ def toUD : Case → UD.Case
   | .purp => .Cau
   | .cmpr => .Cmp
 
-/-- Ingest an annotation; the considerative, distributive, equative, additive and lative tags
+/-- Ingest an annotation; the considerative, distributive, equative, additive, and lative tags
 have no value. -/
 def fromUD : UD.Case → Option Case
   | .Abs => some .abs
@@ -244,7 +244,7 @@ def toUD : Tense → UD.Tense
   | .present => .Pres
   | .future => .Fut
 
-/-- Ingest a tense tag; the imperfect, the non-future and the pluperfect have no value. -/
+/-- Ingest a tense tag; the imperfect, the non-future, and the pluperfect have no value. -/
 def fromUD : UD.Tense → Option Tense
   | .Past => some .past
   | .Pres => some .present
@@ -272,7 +272,7 @@ def toUD : VerbForm → UD.VerbForm
   | .participle => .Part
   | .converb => .Conv
 
-/-- Ingest a verb form tag; the gerundive, the gerund, the supine and the verbal noun have no
+/-- Ingest a verb form tag; the gerundive, the gerund, the supine, and the verbal noun have no
 value. -/
 def fromUD : UD.VerbForm → Option VerbForm
   | .Fin => some .finite

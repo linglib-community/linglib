@@ -48,8 +48,8 @@ wherever the actual world is known.
   `Character.diag id`. The dagger is the substrate's `Character.shiftBy` with the context shifted to
   the world of evaluation. The upside-down dagger of note 6, which projects the diagonal onto the
   vertical, is `Character.dthat` of the diagonal.
-* The worlds `i`, `j` and `k` of each example are one type, `World`. Each example's matrix is
-  derived from the facts the paper stipulates for it. Demonstratives, indexicals and terms whose
+* The worlds `i`, `j`, and `k` of each example are one type, `World`. Each example's matrix is
+  derived from the facts the paper stipulates for it. Demonstratives, indexicals, and terms whose
   reference is fixed by a description are `Character.dthat`, and proper names are constant
   characters, which is the paper's assumption that both are rigid designators.
 * A truth-value gap, for the second principle, is the value `undefined` of a `Trivalent`-valued
@@ -240,7 +240,7 @@ end Fool
 
 section Meter
 
-/-- The length in meters of the metal bar is one, two and three in `i`, `j` and `k`. -/
+/-- The length in meters of the metal bar is one, two, and three in `i`, `j`, and `k`. -/
 def barLength : World → ℕ
   | .i => 1
   | .j => 2

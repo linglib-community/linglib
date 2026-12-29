@@ -7,10 +7,11 @@ public import Linglib.Syntax.Category.Verb.Deranking
 # English attitude verbs
 
 The English clause-embedding verbs of attitude comprise the factives *know*, *regret*, *resent*,
-*realize*, *discover* and *notice*, the doxastics *believe*, *think* and *doubt*, the preferentials
-*want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread* and *worry*, the
+*realize*, *discover*, and *notice*, the doxastics *believe*, *think*, and *doubt*, the
+preferentials
+*want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread*, and *worry*, the
 clause-embedding predicates of Degen and Tonhauser's experiments, and the question-embedding
-*wonder*, *ask*, *investigate* and *depend on* with the rogative senses of *remember* and *forget*.
+*wonder*, *ask*, *investigate*, and *depend on* with the rogative senses of *remember* and *forget*.
 
 ## References
 
@@ -88,8 +89,8 @@ def notice : Verb where
 
 /-- *believe* is a doxastic attitude verb. It is gradable, measuring the holder's degree of
 certainty in the complement ([hawthorne-rothschild-spectre-2016]; [koev-2026] (3), (7)–(10)), on the
-confidence scale of *certain*, *sure* and *confident*, and takes the maximizers *fully*,
-*completely* and *entirely* ((12)). Besides a finite clause it takes an infinitive whose subject it
+confidence scale of *certain*, *sure*, and *confident*, and takes the maximizers *fully*,
+*completely*, and *entirely* ((12)). Besides a finite clause it takes an infinitive whose subject it
 raises to its object, an object that is no participant of its own (*believe Julia to be a princess*;
 [noonan-2007] §2.2) and that is the subject of the passive (*Julia is believed to be a
 princess*). -/
@@ -342,7 +343,7 @@ def remember_rog : Verb where
   senseTag := .rogative
 
 /-- "forget" in factive/question-embedding sense, with a finite clause, a PRO-ing gerund
-(*John forgot having stopped by the flower shop*, [williams-2025] (8)) or a question. -/
+(*John forgot having stopped by the flower shop*, [williams-2025] (8)), or a question. -/
 def forget_rog : Verb where
   morphs := [.root "forget"]
   levin := none

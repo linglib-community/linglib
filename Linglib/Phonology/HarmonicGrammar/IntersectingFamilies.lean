@@ -16,7 +16,7 @@ interaction, and so do the MaxEnt log-odds of the two variants.
 
 ## Main definitions
 
-* `Square X`: four forms `tl`, `tr`, `bl` and `br`, rows by columns.
+* `Square X`: four forms `tl`, `tr`, `bl`, and `br`, rows by columns.
 * `Square.Independent sq T a b`: each constraint of the tableau `T` is insensitive to the rows or
   to the columns of `sq`, on the variants `a` and `b`.
 * `Square.interaction sq`: the linear map `f ↦ f tl - f tr - f bl + f br`.

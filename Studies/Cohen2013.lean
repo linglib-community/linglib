@@ -40,7 +40,7 @@ nettles* with focus on the auxiliary denies that any cow eats nettles.
 * Both devices apply one operator, $\lambda x.\,\mathbf{gen}_y[R(y, x)][P(y)]$, and differ only in
   where they apply. It uses the absolute reading of $\mathbf{gen}$ with trivial alternatives, the
   chapter deferring the quantifier's content to Cohen's earlier work.
-* Kinds are `Unit`, and individuals, cigarettes and intervals are `Fin n`; the relation $e \le
+* Kinds are `Unit`, and individuals, cigarettes, and intervals are `Fin n`; the relation $e \le
   \mathrm{int}(t)$ of the habitual shift is a parameter.
 * An oddness judgment is derived as the falsity of every available reading in a model where the
   plausible reading is true; plausibility itself is not modelled.

@@ -5,9 +5,9 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 /-!
 # English indefinite pronouns
 
-English prefixes *some-*, *any-* and *no-* to the generic nouns *one*, *body* and *thing* and to the
-interrogative *where*, so that its series mix bases. The *some-* series is used for a referent the
-speaker has in mind, for one the speaker presupposes but cannot identify and for irrealis
+English prefixes *some-*, *any-*, and *no-* to the generic nouns *one*, *body*, and *thing* and to
+the interrogative *where*, so that its series mix bases. The *some-* series is used for a referent
+the speaker has in mind, for one the speaker presupposes but cannot identify, and for irrealis
 non-specific reference, and reaches into questions and conditionals; the *any-* series takes over
 from questions and conditionals through both negations and the comparative to free choice; the *no-*
 series is confined to direct negation. The two longer series overlap in questions and conditionals

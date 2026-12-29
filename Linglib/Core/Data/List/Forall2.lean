@@ -9,7 +9,7 @@ public import Mathlib.Data.List.Forall2
 public import Mathlib.Order.Basic
 
 /-!
-# Transitivity, antisymmetry and decidability of `List.Forall₂`
+# Transitivity, antisymmetry, and decidability of `List.Forall₂`
 
 `List.Forall₂ R` relates two lists of the same length whose entries are related by `R` position by
 position. It is transitive when `R` is and antisymmetric when `R` is. For `R := (· ≤ ·)` it is the

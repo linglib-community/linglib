@@ -29,7 +29,7 @@ a sentence felicitous.
 
 A context is the set of worlds compatible with common knowledge, and contextual equivalence of `φ`
 and `ψ` in `C` is written `φ ∩ C = ψ ∩ C`. Numerals have their *at least* meaning, `Set.Ici` over
-the number of wives, gloves or brothers.
+the number of wives, gloves, or brothers.
 
 ## TODO
 

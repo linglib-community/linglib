@@ -9,19 +9,19 @@ public import Linglib.Data.Examples.Readers
 # Sag (2010): English Filler-Gap Constructions
 
 English has five kinds of clause in which a phrase at the front is understood in a gap further
-in: topicalized clauses, wh-exclamatives, nonsubject wh-interrogatives, wh-relatives and
+in: topicalized clauses, wh-exclamatives, nonsubject wh-interrogatives, wh-relatives, and
 the-clauses. The paper analyses them as constructions that share the *filler-head* construction
 and each add a few constraints of their own.
 
 A row of the paper's examples describes a construct, and the row is acceptable exactly when that
 construct is a model of the grammar (`judgments`). A clause is an *absolute island* when the
 grammar entails that every construct of its sort has a mother with an empty `GAP` list;
-topicalized clauses, wh-exclamatives and the-clauses are islands (`isIsland_iff`). No wh-form
+topicalized clauses, wh-exclamatives, and the-clauses are islands (`isIsland_iff`). No wh-form
 occurs in all three wh-constructions (`no_universal_wh_word`).
 
 ## Implementation notes
 
-The features `WH`, `REL` and `VAL` are not in the signature, so the distinguished element is
+The features `WH`, `REL`, and `VAL` are not in the signature, so the distinguished element is
 checked against the wh-word inventory, and S and VP are not told apart. The inventory is read
 off the judgment triples; the paper's table of wh-words differs from them in two cells.
 Independence is identified with the absence of embedding. The island rows are checked in one
@@ -95,7 +95,7 @@ def Cat.sort : Cat → Srt
   | .VP | .S => .verb
   | .CP => .comp
 
-/-- The entities of a worked construct are the construct, its mother, head daughter and filler
+/-- The entities of a worked construct are the construct, its mother, head daughter, and filler
 daughter, their categories, two list cells and the empty list, two gaps with their indices and
 the second gap's category, the mother's semantic object, and the values of the head's
 features. -/
@@ -105,7 +105,7 @@ inductive Ent
   deriving DecidableEq, Fintype, Repr
 
 /-- The construct of sort `σ` whose filler and head daughters have the categories `filler` and
-`head`, whose head has the inversion, independence and verb-form values `inv`, `ic` and `vform`,
+`head`, whose head has the inversion, independence, and verb-form values `inv`, `ic`, and `vform`,
 whose mother has the semantic type `semSort`, and whose mother's `GAP` list is `rest`, either
 the empty list `nil` or the list `g2` of a second gap. The filler shares its category and index
 with the first gap, and the mother its category with the head daughter. As the signature
@@ -236,7 +236,7 @@ theorem sortAt_fillerDtr_cat (hI : I.Models grammar) (hs : I.IsSortResolved)
     · exact (hI.sortAt infWhRelPrinciple h (σ := .prep)).mono (by decide)
   · exact hI.sortAt thePrinciple hu
 
-/-- The head daughter of a topicalized clause, wh-exclamative, wh-interrogative or wh-relative is a
+/-- The head daughter of a topicalized clause, wh-exclamative, wh-interrogative, or wh-relative is a
 projection of a verb (27). -/
 theorem sortAt_hdDtr_cat (hI : I.Models grammar) (hw : I.IsWellTyped) {c : FGClause}
     (hc : c ≠ .theClause) (hu : I.S u ≤ c.sort) : I.SortAt u [.HDDTR, .CAT] .verb := by
@@ -253,7 +253,7 @@ theorem sortAt_hdDtr_cat (hI : I.Models grammar) (hw : I.IsWellTyped) {c : FGCla
         (hI.sortAt relativePrinciple (hu.trans (by decide))))
   · exact absurd rfl hc
 
-/-- The head daughter of a topicalized clause, wh-exclamative or wh-relative is uninverted (28).
+/-- The head daughter of a topicalized clause, wh-exclamative, or wh-relative is uninverted (28).
 A wh-relative inherits this from the relative construction on its mother. -/
 theorem sortAt_hdDtr_inv (hI : I.Models grammar) {c : FGClause}
     (hc : c = .topicalized ∨ c = .whExclamative ∨ c = .whRelative) (hu : I.S u ≤ c.sort) :
@@ -264,7 +264,7 @@ theorem sortAt_hdDtr_inv (hI : I.Models grammar) {c : FGClause}
   · exact (sortAt_mtr_cat_iff hI (hu.trans (by decide)) [.INV] .minus).1
       (hI.sortAt relativePrinciple (hu.trans (by decide)))
 
-/-- The head daughter of a topicalized clause, wh-exclamative, the-clause or finite wh-relative is
+/-- The head daughter of a topicalized clause, wh-exclamative, the-clause, or finite wh-relative is
 finite (29). -/
 theorem sortAt_hdDtr_vform (hI : I.Models grammar)
     (hu : I.S u ≤ .topCl ∨ I.S u ≤ .whExclCl ∨ I.S u ≤ .theCl ∨ I.S u ≤ .finWhRelCl) :
@@ -384,7 +384,7 @@ def embeddings : List (String × Ent) := [("true", .minus), ("false", .plus)]
 def verbForms : List (String × Ent) := [("true", .fin), ("false", .inf)]
 
 /-- The construct of the clause `c` that a row describes, with its filler and head categories
-and the inversion, embedding and finiteness of its head. The filler is an NP and the head an
+and the inversion, embedding, and finiteness of its head. The filler is an NP and the head an
 uninverted, finite, matrix S unless the row records otherwise. -/
 @[reducible] def rowConstruct (c : FGClause) (x : Datum) : Interpretation sig Ent :=
   let vform := (x.parse? "finite" verbForms).getD .fin
@@ -426,7 +426,7 @@ theorem distinguished :
       (x.judgment = .acceptable ↔ c.marker ∈ fillerMarkers x) := by
   decide +kernel
 
-/-- The rows probing the categories of the daughters and the inversion, finiteness and
+/-- The rows probing the categories of the daughters and the inversion, finiteness, and
 independence of the head are acceptable exactly when the construct they describe is a model of
 the grammar. -/
 theorem judgments :

@@ -64,7 +64,7 @@ with belief `μ` can obtain. For it we also prove Blackwell's theorem comparing 
 ## Implementation notes
 
 The decision value is a supremum over the action type, `0` when there is no action. The
-theorems about it assume finitely many parameters, observations and actions, and the regret
+theorems about it assume finitely many parameters, observations, and actions, and the regret
 bound `C` stays inside the proofs of the inequalities.
 
 ## TODO

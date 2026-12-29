@@ -39,11 +39,11 @@ public import Mathlib.Order.Concept
 Kuhn and Ramdani ask which sets of modal flavors modal items express together, and what the
 answer says about the structure of the space of flavors. They count the flavor profiles of the
 items of Uegaki and colleagues' dataset and compare three kinds of structure by the natural
-classes each makes available: linear orders, semantic maps and features. We compute the counts
+classes each makes available: linear orders, semantic maps, and features. We compute the counts
 from the dataset and prove the comparison.
 
 On a semantic map a natural class is a connected set, so a class of three flavors comes with a
-class of two. The frequent profile of the three root flavors, deontic, teleological and
+class of two. The frequent profile of the three root flavors, deontic, teleological, and
 circumstantial, then brings a pair with circumstantial modality, and those pairs are rare. In a
 feature system a natural class is the set of all flavors with some feature values, which brings
 no such pair but is closed under intersection. The model with deontic and teleological modality
@@ -86,7 +86,7 @@ The paper finds its best models by adding one class at a time. Here the model wi
 modality is compared with all 1,024 sets of classes that include the trivial ones. The model with
 bouletic modality is taken from the paper and compared with the semantic space alone.
 
-The nine classes of the semantic space are those of the paper's figure. Deontic, teleological and
+The nine classes of the semantic space are those of the paper's figure. Deontic, teleological, and
 circumstantial modality alone are not among them, and are classes only by the assumption that
 single flavors are.
 

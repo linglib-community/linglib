@@ -33,8 +33,8 @@ variety](##existsUnique_generates).
 
 ## TODO
 
-The data of (5), (13), (22) and (32) are not encoded. Contexts fix the two themes, where the paper's
-claim is over any following vowel or consonant, which (13) would test.
+The data of (5), (13), (22), and (32) are not encoded. Contexts fix the two themes, where the
+paper's claim is over any following vowel or consonant, which (13) would test.
 
 ## References
 
@@ -60,7 +60,7 @@ def glide₀ : Segment := [+high, +back]
 def v : Segment :=
   [−syllabic, +consonantal, +high, +back]
 
-/-- `vowel back high` is the vowel with the given backness and height, one of [o], [u], [e]
+/-- `vowel back high` is the vowel with the given backness and height, one of [o], [u], [e],
 and [i]. -/
 def vowel (back high : Bool) : Segment :=
   (([+syllabic, −consonantal] : Segment).setFeature .back back).setFeature .high high
@@ -175,7 +175,8 @@ def system : ConstraintSystem Context Candidate Con where
     | .depHigh => dep c .high true k
     | .maxNode => ((corr c k).rel .lhs .rhs).maxViol
 
-/-- The constraints on the well-formedness of a string, against hiatus, clusters and empty nodes. -/
+/-- The constraints on the well-formedness of a string, against hiatus, clusters, and empty nodes.
+-/
 def wellFormedness : Finset Con := {.noHiatus, .noCluster, .specify}
 
 -- [u] is the one well-formed candidate before /-je-/, where a following [v] forms a cluster.
@@ -319,7 +320,7 @@ inductive Group where
   | uv
   deriving DecidableEq, Fintype, Repr
 
-/-- The hierarchies (17), (21) and (29) of the three groups. -/
+/-- The hierarchies (17), (21), and (29) of the three groups. -/
 def Group.ranking : Group → Ranking Con
   | .ov => .ofList (hierarchy .noShare .depNonhigh .depBack)
   | .ovEv => .ofList (hierarchy .depBack .depNonhigh .noShare)

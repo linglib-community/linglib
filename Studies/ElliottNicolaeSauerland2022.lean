@@ -8,11 +8,11 @@ public import Linglib.Data.Examples.ElliottNicolaeSauerland2022
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Elliott, Nicolae and Sauerland (2022): who and what do *who* and *what* range over?
+# Elliott, Nicolae, and Sauerland (2022): who and what do *who* and *what* range over?
 
 A question presupposes that it has a strongest true answer. For a singular *which* phrase, whose
 answers name atoms, this is uniqueness, and for a plural one, whose answers name sums, existence.
-Singular simplex phrases in Greek, Hungarian and Spanish presuppose neither, and their plurals
+Singular simplex phrases in Greek, Hungarian, and Spanish presuppose neither, and their plurals
 convey that more than one individual satisfies the nucleus.
 
 A simplex phrase over a domain `D` ranges over individuals or over the upward-entailing generalized

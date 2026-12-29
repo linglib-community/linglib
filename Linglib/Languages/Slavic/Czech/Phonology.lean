@@ -10,16 +10,16 @@ public import Linglib.Phonology.Segmental.Sonority.Basic
 Czech has five vowels, each short and long, and twenty-five consonantal phonemes (Short). The
 *second* palatalization replaces *k* by *c*, *h* and *g* by *z*, and *ch* by *š*.
 
-The spelling is close to the phonemes. A palatal *ď*, *ť* or *ň* is written on a following *ě* or
+The spelling is close to the phonemes. A palatal *ď*, *ť*, or *ň* is written on a following *ě* or
 *i*, as in *dě* and *di*, a labial before *ě* is followed by /j/ and *m* by /ň/, and *i* and *y*
 write one vowel.
 
 ## Main definitions
 
-* `Czech.Phonology.a`, `Czech.Phonology.ch` and the like: the phonemes, named by the letters Short
+* `Czech.Phonology.a`, `Czech.Phonology.ch`, and the like: the phonemes, named by the letters Short
   writes them with, and `Czech.Phonology.inventory` the set of them.
 * `Czech.Phonology.palatalizing`, `Czech.Phonology.secondPalatalization`: the segments the second
-  palatalization of velars changes, *k*, *g*, *h* and *ch*, and the rule.
+  palatalization of velars changes, *k*, *g*, *h*, and *ch*, and the rule.
 * `Czech.Phonology.letterValues`: the phonemes each letter writes, with `valuesBeforeĚ` and
   `valuesBeforeI` for the letters a following *ě* or *i* reads differently.
 * `Czech.Phonology.ofString?`, `Czech.Phonology.letter`: the phonemes a word writes, and the letter
@@ -42,13 +42,13 @@ as not phonemic (p. 457).
 Hayes's features have no length, so a long vowel is two segments of its quality, and a diphthong,
 which the chart leaves unspecified where its quality changes, is its two vowels. A vowel keeps the
 features that distinguish the five, since the chart gives the short high vowel as the lax [ɪ] and
-the long one as the tense [iː]. The chart's *t*, *d* and *n* are alveolar where Short calls them
+the long one as the tense [iː]. The chart's *t*, *d*, and *n* are alveolar where Short calls them
 dental, a difference in [distributed] on which no Czech contrast depends.
 
 `ofString?` reads the phonemes and not their realization: the final devoicing and the voicing
 assimilation of obstruents (p. 458) are left out, so that *oběd* 'lunch' is /objed/ where Short
 writes /objet/. It follows Short's rules for the palatals without exception, so a loan-word in which
-*di*, *ti* or *ni* writes a plain dental is misread, and it reads *x* as [ks], one of Short's two
+*di*, *ti*, or *ni* writes a plain dental is misread, and it reads *x* as [ks], one of Short's two
 readings.
 
 ## References
@@ -67,7 +67,7 @@ namespace Czech.Phonology
 /-! ### Phonemes
 
 The phonemes are Short's (pp. 456–457), each named by the letter he writes it with, so that
-`ť` is [c], `c` is [ts] and `h` is [ɦ]. -/
+`ť` is [c], `c` is [ts], and `h` is [ɦ]. -/
 
 /-- The features that distinguish the five vowels. -/
 def contrastive : Finset Phonology.Feature := {.high, .low, .back, .round}
@@ -196,7 +196,7 @@ theorem exists_mem_ces :
 
 /-! ### The second palatalization -/
 
-/-- The segments that the second palatalization changes, *k*, *g*, *h* and *ch* (p. 462). -/
+/-- The segments that the second palatalization changes, *k*, *g*, *h*, and *ch* (p. 462). -/
 def palatalizing : Finset Segment := {k, g, h, ch}
 
 /-- The second palatalization of velars, "*k* › *c*; *h* › *z*; *ch* › *š* (NB not *s*). Here
@@ -213,7 +213,7 @@ def alphabet : List String :=
     "r", "ř", "s", "š", "t", "u", "v", "w", "x", "y", "z", "ž"]
 
 /-- The phonemes each letter writes where no neighbouring letter changes its reading. A long
-vowel is two segments, *ě* on its own writes /e/, and *q*, *w* and *x* write [kv], [v] and [ks] in
+vowel is two segments, *ě* on its own writes /e/, and *q*, *w*, and *x* write [kv], [v], and [ks] in
 loan-words (p. 459). -/
 def letterValues : List (Char × List Segment) :=
   [('a', [a]), ('á', [a, a]), ('b', [b]), ('c', [c]), ('č', [č]), ('d', [d]), ('ď', [ď]),
@@ -223,13 +223,13 @@ def letterValues : List (Char × List Segment) :=
     ('ř', [ř]), ('s', [s]), ('š', [š]), ('t', [t]), ('ť', [ť]), ('u', [u]), ('ú', [u, u]),
     ('ů', [u, u]), ('v', [v]), ('w', [v]), ('x', [k, s]), ('z', [z]), ('ž', [ž])]
 
-/-- The letters whose reading *ě* changes, with what they write before it. There *d*, *t* and *n*
-write /ď/, /ť/ and /ň/, *b*, *p*, *v* and *f* are followed by /j/, and *m* by /ň/ (p. 459). -/
+/-- The letters whose reading *ě* changes, with what they write before it. There *d*, *t*, and *n*
+write /ď/, /ť/, and /ň/, *b*, *p*, *v*, and *f* are followed by /j/, and *m* by /ň/ (p. 459). -/
 def valuesBeforeĚ : List (Char × List Segment) :=
   [('d', [ď]), ('t', [ť]), ('n', [ň]), ('b', [b, j]), ('p', [p, j]), ('v', [v, j]), ('f', [f, j]),
     ('m', [m, ň])]
 
-/-- The letters whose reading *i* or *í* changes, *d*, *t* and *n*, which write /ď/, /ť/ and /ň/
+/-- The letters whose reading *i* or *í* changes, *d*, *t*, and *n*, which write /ď/, /ť/, and /ň/
 before it (p. 459). -/
 def valuesBeforeI : List (Char × List Segment) := [('d', [ď]), ('t', [ť]), ('n', [ň])]
 
@@ -243,7 +243,7 @@ def ofCharBeforeĚ (x : Char) : Option (List Segment) := (valuesBeforeĚ.lookup 
 def ofCharBeforeI (x : Char) : Option (List Segment) := (valuesBeforeI.lookup x).or (ofChar x)
 
 /-- `ofChars w` is the phonemes that the letters `w` write, if they are all Czech letters. The
-letters *c* and *h* together write /ch/, and a letter before *ě*, *i* or *í* writes what it
+letters *c* and *h* together write /ch/, and a letter before *ě*, *i*, or *í* writes what it
 writes there. -/
 def ofChars : List Char → Option (List Segment)
   | 'c' :: 'h' :: w => (ch :: ·) <$> ofChars w
@@ -257,7 +257,7 @@ def ofChars : List Char → Option (List Segment)
 def ofString? (w : String) : Option (List Segment) := ofChars w.toList
 
 /-- The letter that writes a phoneme on its own, the first in the alphabet that does, or the
-palatal *ď*, *ť* or *ň*. -/
+palatal *ď*, *ť*, or *ň*. -/
 def letter (x : Segment) : Option String :=
   (alphabet ++ ["ď", "ť", "ň"]).find? (ofString? · = some [x])
 

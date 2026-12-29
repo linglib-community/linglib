@@ -77,9 +77,9 @@ hard-feminine roots for the masculine a-stems rebuild Short's separate *hrdina* 
 soft-masculine coradical of velar stems gives the locative plurals in -ích that *Mluvnice češtiny*'s
 rule gives the hard-masculine stem.
 
-Sanskrit endings are read off exemplars, chosen by declension among PRATYAÑC, NĀMAN and MANAS. Rules
-compete by domain inclusion, the rendering of Pāṇini's principle, and selection falls back on the
-root. Gender is taken as lexical: PRATYAÑC's masculine and neuter are two lexemes, the clause of
+Sanskrit endings are read off exemplars, chosen by declension among PRATYAÑC, NĀMAN, and MANAS.
+Rules compete by domain inclusion, the rendering of Pāṇini's principle, and selection falls back on
+the root. Gender is taken as lexical: PRATYAÑC's masculine and neuter are two lexemes, the clause of
 `f₁` that drops gender from oblique property sets is vacuous, and the feminine, built on the ī-stem
 *pratīcī*, is left out, as are the default rule of stem indexing and the optional Strong alternants
 of the an-stems. Sanskrit sandhi (*aho-bhis*, *pratyag-*) is unstated, so no forms are built.
@@ -119,9 +119,9 @@ def cellsOf (σ : CzCell) : Finset Wordlist.Cell :=
 -- each content cell is one column of the tables
 theorem card_cellsOf : ∀ σ : CzCell, (cellsOf σ).card = 1 := by decide +kernel
 
-/-- The Czech nouns of Tables 1, 6 and 8 are POKOJ 'room', PRAMEN 'spring', MOST 'bridge',
+/-- The Czech nouns of Tables 1, 6, and 8 are POKOJ 'room', PRAMEN 'spring', MOST 'bridge',
 ŽENA 'woman', PŘEDSEDA 'president', FILOSOF 'philosopher', SLUHA 'servant', FILOLOG
-'philologist' and MUŽ 'man'. -/
+'philologist', and MUŽ 'man'. -/
 inductive CzNoun
   | pokoj
   | pramen
@@ -157,7 +157,7 @@ theorem filosof_cellMates : 2 ≤ (attested .filosof (.dat, .singular)).card := 
 
 /-! ### Stems and lexical entries -/
 
-/-- The three declensions the tables juxtapose are the soft masculine, the hard masculine and
+/-- The three declensions the tables juxtapose are the soft masculine, the hard masculine, and
 the hard feminine. -/
 inductive Decl
   | softMasc
@@ -204,7 +204,7 @@ def CzNoun.IsAnimate (l : CzNoun) : Prop := l.noun.gender.IsAnimate
 instance : DecidablePred CzNoun.IsAnimate :=
   fun l ↦ inferInstanceAs (Decidable l.noun.gender.IsAnimate)
 
-/-- The PRAMEN class of rule (14), to which PRAMEN, PŘEDSEDA and SLUHA belong, is a lexical
+/-- The PRAMEN class of rule (14), to which PRAMEN, PŘEDSEDA, and SLUHA belong, is a lexical
 stipulation. -/
 def CzNoun.InPramenClass (l : CzNoun) : Prop := l = .pramen ∨ l = .predseda ∨ l = .sluha
 
@@ -321,7 +321,7 @@ coradical, if σ = {locative plural X}, then the content-cell ⟨L, σ⟩ has �
 form-correspondent." -/
 def rule17 (l : CzNoun) : Option CellRule := l.softMascCoradical.map (⟨locPl, ·⟩)
 
-/-- The language-specific rules of paradigm linkage applying to a noun are those of (14), (15)
+/-- The language-specific rules of paradigm linkage applying to a noun are those of (14), (15),
 and (17) whose coradicals and classes the noun has. The universal default (5) is not among
 them: it is the root that `Linkage.ofRules` falls back on. -/
 def czRules (l : CzNoun) : List CellRule :=
@@ -350,7 +350,7 @@ theorem stemFor_lexeme (l : CzNoun) (σ : CzCell) : (stemFor l σ).lexeme = l :=
   RuleSet.realizeMinimalD_induction (fun z ↦ z.lexeme = l) rfl fun _ hr ↦
     lexeme_stem_of_mem_czRules hr
 
--- the domains of rules (14), (15) and (17) that overlap are nested
+-- the domains of rules (14), (15), and (17) that overlap are nested
 theorem czRules_nested : ∀ l, ∀ r ∈ czRules l, ∀ s ∈ czRules l,
     ¬ Disjoint r.dom s.dom → r.dom ⊆ s.dom ∨ s.dom ⊆ r.dom := by
   decide +kernel
@@ -404,7 +404,7 @@ def nomVocPl : Finset CzCell := {σ | σ.number = .plural ∧ (σ.case = .nom �
 FILOSOF's -ové. Short's tables leave out the "many formally and semantically distinctive groups
 with nominative plural in -é or -ové" without placing *filosof* in one (Short, p. 466), and
 *Mluvnice češtiny* gives no plural of *filozof*, its borrowed compounds in -ové being those in
--graf, -fil, -fob and -nom (p. 296). -/
+-graf, -fil, -fob, and -nom (p. 296). -/
 def nomPlOverride : CzNoun → Option (List (List String))
   | .filosof => some [["o", "v", "é"]]
   | _ => none
@@ -433,7 +433,7 @@ theorem czRealize_stemFor : ∀ l σ, czRealize (stemFor l σ) σ = attested l �
   decide +kernel
 
 /-- The rules of paradigm linkage, with the endings of the language file and FILOSOF's nominative
-plural, realize every form of Tables 1, 6 and 8. -/
+plural, realize every form of Tables 1, 6, and 8. -/
 theorem realize_matches_tables (l : CzNoun) (σ : CzCell) :
     czLinkage.realized czRealize l σ = {(attested l σ, σ)} :=
   (Linkage.ofFun_realized _ _ czRealize l σ).trans <|
@@ -495,7 +495,7 @@ def cellClass (l : CzNoun) (σ : CzCell) : Decl := (stemFor l σ).decl
 
 theorem pramen_heteroclite : czLinkage.IsHeteroclite Stem.decl .pramen := by decide +kernel
 
-/-- Exactly PRAMEN, PŘEDSEDA, SLUHA and FILOLOG are heteroclite. -/
+/-- Exactly PRAMEN, PŘEDSEDA, SLUHA, and FILOLOG are heteroclite. -/
 theorem heteroclite_iff : ∀ l, czLinkage.IsHeteroclite Stem.decl l ↔
     l = .pramen ∨ l = .predseda ∨ l = .sluha ∨ l = .filolog := by
   decide +kernel
@@ -837,7 +837,7 @@ theorem privileged_number : Privileged caseNumber cellClass .number :=
 -- p. 316
 theorem not_privileged_case : ¬ Privileged caseNumber cellClass .case := by decide +kernel
 
-/-- The Czech rules (14), (15) and (17) satisfy the privileged category restriction (40). -/
+/-- The Czech rules (14), (15), and (17) satisfy the privileged category restriction (40). -/
 theorem pcr : SatisfiesPCR caseNumber cellClass czRules := by decide +kernel
 
 -- (39), p. 313
@@ -849,7 +849,7 @@ theorem fracturedHavePrivilegedCorrelate : FracturedHavePrivilegedCorrelate case
 The rules (41a,b) give a type-I verb its class-B coradical in the plural and a type-II verb its
 class-B coradical in the third person of the past (Table 26). -/
 
-/-- The inflectional categories of the hypothetical verbs are tense, person and number. -/
+/-- The inflectional categories of the hypothetical verbs are tense, person, and number. -/
 inductive VCategory
   | tense
   | person
@@ -862,14 +862,14 @@ inductive HTense
   | past
   deriving DecidableEq, Fintype, Repr
 
-/-- The persons of Table 26 are the first, the second and the third. -/
+/-- The persons of Table 26 are the first, the second, and the third. -/
 inductive HPerson
   | first
   | second
   | third
   deriving DecidableEq, Fintype, Repr
 
-/-- A cell of Table 26 has a tense, a person and a number. -/
+/-- A cell of Table 26 has a tense, a person, and a number. -/
 structure HCell where
   /-- `tense` is the cell's tense. -/
   tense : HTense
@@ -952,13 +952,13 @@ theorem not_fracturedHavePrivilegedCorrelate_hClass :
     h ⟨.number, (privileged_iff_number _).mpr rfl⟩ .typeII typeII_fractured
   exact key S ((privileged_iff_number c).mp hpriv ▸ hc) hS
 
-/-! ### Sanskrit cells, stems and form property sets -/
+/-! ### Sanskrit cells, stems, and form property sets -/
 
 /-- The Sanskrit cases are the nominative, vocative, accusative, instrumental, dative, ablative,
-genitive and locative. -/
+genitive, and locative. -/
 abbrev SktCase : Finset Case := {.nom, .voc, .acc, .inst, .dat, .abl, .gen, .loc}
 
-/-- The Sanskrit numbers are the singular, the dual and the plural. -/
+/-- The Sanskrit numbers are the singular, the dual, and the plural. -/
 abbrev SktNumber : Finset Number := {.singular, .dual, .plural}
 
 /-- A Sanskrit content cell pairs a case with a number, gender being constant within a
@@ -984,7 +984,7 @@ def SktGender.ud : SktGender → UD.Gender
   | .neut => .Neut
 
 /-- The Sanskrit declensions considered are the neuter a-stem declension of HṚD(AYA)'s *hṛdaya*
-(Table 4), the general consonant-stem declension, followed by HṚD(AYA)'s *hṛd* and by every stem
+(Table 4), the general consonant-stem declension, followed by HṚD(AYA)'s *hṛd*, and by every stem
 of PRATYAÑC (Table 9), and the neuter an-stem and neuter as-stem declensions (Table 10). -/
 inductive SktDecl
   | aStem
@@ -1035,7 +1035,7 @@ inductive SktNoun
   | hrdaya
   deriving DecidableEq, Fintype, Repr
 
-/-- The direct cases are the nominative, vocative and accusative. -/
+/-- The direct cases are the nominative, vocative, and accusative. -/
 abbrev direct : Finset Case := {.nom, .voc, .acc}
 
 /-- `hrdStem σ` is the stem of the cell `σ`, since "the direct ... case forms of HṚD(AYA) are
@@ -1073,7 +1073,7 @@ property sets expressed by those cells; in instances of morphologically conditio
 heteroclisis, the choice of inflection class in the realization of a paradigm's individual cells
 is instead determined by an independently observable pattern of stem alternation" (p. 293).
 PRAMEN's is of the first sort. In Sanskrit, rules (20a,b) give each cell of an alternating
-nominal its Strong, Middle or Weakest stem by the strength (19) of its property set and by the
+nominal its Strong, Middle, or Weakest stem by the strength (19) of its property set and by the
 ending that follows; they make PRATYAÑC 'westerly' alternate among stems of one declension and
 AHAN 'day' among stems of two. -/
 

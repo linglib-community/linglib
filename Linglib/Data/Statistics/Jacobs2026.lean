@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/Jacobs2026.json` by `scripts/gen_st
 Do not edit by hand: edit the JSON and re-run the generator.
 
 Counts of Latialis/Latiaris and linealis/linearis in the Library of Latin Texts, from the combined
-searches *latiali/*latiale, *latiari/*latiare, *lineale/*lineali and *lineari/*lineare, per period.
+searches *latiali/*latiale, *latiari/*latiare, *lineale/*lineali, and *lineari/*lineare, per period.
 
 ## References
 
@@ -30,7 +30,7 @@ inductive Period where
   | from200To500
   deriving DecidableEq, Repr, Fintype
 
-/-- A row of (23), p. 138: the occurrences of Latialis, Latiaris, linealis and linearis per
+/-- A row of (23), p. 138: the occurrences of Latialis, Latiaris, linealis, and linearis per
 period. -/
 structure HiatusCounts where
   /-- Occurrences of Latialis. -/

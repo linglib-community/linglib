@@ -15,15 +15,15 @@ public import Linglib.Syntax.Person.Defs
 /-!
 # Token features
 
-The morphosyntactic features a word token carries: person, number, case, tense, verb form and the
+The morphosyntactic features a word token carries: person, number, case, tense, verb form, and the
 kind of a participle, valued in the analytical inventories `Person`, `Number`, `Case`, `Tense`,
-`VerbForm` and `Participle`, and gender, definiteness, pronoun type, reflexivity, mood and polarity,
-valued in the Universal Dependencies tags. Gender has no analytical inventory, a language's genders
-being its own; the other tag-valued features keep the tags until an analytical inventory exists.
-Clusivity is a feature beside person, valued in `Clusivity`, and the foreign-word, abbreviation and
-typo flags describe the written token rather than its morphosyntax and stay in the annotation
-record. A token's features give each feature a value or none, a partial function on the features;
-the Universal Dependencies tags of the values are the matter of `Morphology/Word/UD.lean`.
+`VerbForm`, and `Participle`, and gender, definiteness, pronoun type, reflexivity, mood, and
+polarity, valued in the Universal Dependencies tags. Gender has no analytical inventory, a
+language's genders being its own; the other tag-valued features keep the tags until an analytical
+inventory exists. Clusivity is a feature beside person, valued in `Clusivity`, and the foreign-word,
+abbreviation, and typo flags describe the written token rather than its morphosyntax and stay in the
+annotation record. A token's features give each feature a value or none, a partial function on the
+features; the Universal Dependencies tags of the values are the matter of `Morphology/Word/UD.lean`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ inductive Feature where
   deriving DecidableEq, Repr, Fintype
 
 /-- A feature takes its values in the analytical inventory for person, number, case, tense, verb
-form and participle and in the Universal Dependencies tags otherwise, reflexivity being
+form, and participle and in the Universal Dependencies tags otherwise, reflexivity being
 privative. -/
 abbrev Feature.Value : Feature → Type
   | .person => Person

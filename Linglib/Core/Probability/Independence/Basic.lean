@@ -13,7 +13,7 @@ public import Mathlib.Probability.Independence.Basic
 # Independent events
 
 Lemmas on mathlib's `IndepSet` that mathlib does not state: symmetry and complements, the
-independence of null and sure events from every event, the product rule and the
+independence of null and sure events from every event, the product rule, and the
 inclusion-exclusion law on real-valued masses, the product rule as conditioning that leaves a
 probability unchanged, independence of an event from a family and from a disjoint union, and
 independence under a uniform measure as an equation between counts. For random variables,

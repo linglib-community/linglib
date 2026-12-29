@@ -10,22 +10,22 @@ public import Linglib.Discourse.SpeechAct.Role
 /-!
 # The context of utterance
 
-A *context of utterance* consists of an agent, an addressee, a world, a time and a position. The
+A *context of utterance* consists of an agent, an addressee, a world, a time, and a position. The
 agent is the speaker and the addressee is the hearer.
 
 For example, when Ann says *I am here now* to Bo in Paris at noon, the agent of the context is Ann,
-the addressee is Bo, the position is Paris and the time is noon.
+the addressee is Bo, the position is Paris, and the time is noon.
 
 ## Main definitions
 
 * `SpeechAct.Context W E P T`: the type of contexts with agent and addressee in `E`, world in `W`,
-  time in `T` and position in `P`.
+  time in `T`, and position in `P`.
 * `SpeechAct.Context.holder c r`: the agent of `c` if `r` is the speaker role, and the addressee of
   `c` if `r` is the addressee role.
 
 ## Implementation notes
 
-Kaplan's contexts have an agent, a time, a position and a world. The addressee is a coordinate of
+Kaplan's contexts have an agent, a time, a position, and a world. The addressee is a coordinate of
 the contexts of Schlenker and of the later work on indexical shift, where a context and an index are
 tuples of one type.
 
@@ -41,7 +41,7 @@ tuples of one type.
 
 namespace SpeechAct
 
-/-- A **context of utterance** consists of an agent, an addressee, a world, a time and a
+/-- A **context of utterance** consists of an agent, an addressee, a world, a time, and a
 position. -/
 @[ext]
 structure Context (W : Type*) (E : Type*) (P : Type*) (T : Type*) where

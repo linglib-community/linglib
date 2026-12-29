@@ -31,7 +31,7 @@ of its complement and disjunction filters symmetrically, then this environment i
 but not anti-additive. With the Strong Kleene disjunction it would be anti-additive.
 
 Entailment here is standard entailment, not entailment modulo presupposition. *Only DP*,
-adversatives and conditional antecedents are anti-additive modulo presupposition and do not license
+adversatives, and conditional antecedents are anti-additive modulo presupposition and do not license
 strict NPIs, so anti-additivity modulo presupposition is not the licensing condition. Superlatives
 are anti-additive modulo presupposition in the same way and do license them, which is left open.
 
@@ -54,7 +54,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
   the paper states it, as anti-additivity of that function, with no further condition.
 * The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the functions the library gives the
   scope of *nobody* and the complement of *doubt*. *Only DP*, adversatives, conditional antecedents
-  and superlatives are the library's functions for those constructions.
+ , and superlatives are the library's functions for those constructions.
 * The stressed reading without neg-raising cancels the presupposition with Beaver and Krahmer's
   assertion operator, so it negates `fun w ↦ (p w).assert`.
 * The model (7) of Appendix 2 lists no belief worlds for the higher subject. The frame here adds
@@ -374,9 +374,9 @@ inductive Environment
   | superlative
   /-- No licenser, (12a), (13a). -/
   | positive
-  /-- NOT(SOME(_)), as in *not a single*, *not allowed*, *can't* and *not possible*. -/
+  /-- NOT(SOME(_)), as in *not a single*, *not allowed*, *can't*, and *not possible*. -/
   | notSome
-  /-- NOT(EVERY(_)), as in *not every*, *didn't claim*, *not required* and *not certain*. -/
+  /-- NOT(EVERY(_)), as in *not every*, *didn't claim*, *not required*, and *not certain*. -/
   | notEvery
   /-- A neg-raising predicate under stressed negation, fn. 7 (ii). -/
   | notThinkStressed
@@ -541,9 +541,9 @@ theorem superlative_exception :
     decide +kernel
   exact fun p hp he ↦ ⟨(h p hp he).1, Context.strawsonAntitone_superlative, (h p hp he).2⟩
 
-/-- *Only DP*, adversatives, conditional antecedents and superlatives are anti-additive modulo
+/-- *Only DP*, adversatives, conditional antecedents, and superlatives are anti-additive modulo
 presupposition and not downward entailing outright. Strict NPIs are out under the first three,
-(123), (126) and (127), so Strawson anti-additivity does not license them, and acceptable in a
+(123), (126), and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
     ((∀ q, Presupposition.StrawsonAntiAdditive (Context.onlyFocus q)) ∧

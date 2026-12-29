@@ -61,7 +61,7 @@ namespace Truthmaker
 
 variable {S : Type*} [SemilatticeSup S] {P : LowerSet S} {A B : Set S ⊙ Set S}
 
-/-! ### Incompatibility, exclusivity and exhaustivity -/
+/-! ### Incompatibility, exclusivity, and exhaustivity -/
 
 /-- Two states are incompatible over the possible states `P` if their fusion is not possible. -/
 def Incompatible (P : LowerSet S) (s t : S) : Prop :=

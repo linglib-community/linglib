@@ -4,7 +4,7 @@ public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.RSA.Tradeoff
 
 /-!
-# Zaslavsky, Hu and Levy (2021): The rational speech act recursion as alternating maximization
+# Zaslavsky, Hu, and Levy (2021): The rational speech act recursion as alternating maximization
 
 The recursion of the Rational Speech Act model takes a listener to the Bayesian listener of the
 speaker who soft-maximizes against it. With a speaker who knows the meaning, each round of the

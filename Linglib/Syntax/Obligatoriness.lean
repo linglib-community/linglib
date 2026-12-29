@@ -15,7 +15,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Obligatoriness
 
-An element or process is *obligatory*, *optional* or *excluded* in a context, as a particle is in a
+An element or process is *obligatory*, *optional*, or *excluded* in a context, as a particle is in a
 sentence type, or overt case on an object of a given prominence. The values are ordered by how far
 the element is required. A grammar that can supply up to some amount of the element admits all of it
 where the element is obligatory, any amount where it is optional and none where it is excluded, and

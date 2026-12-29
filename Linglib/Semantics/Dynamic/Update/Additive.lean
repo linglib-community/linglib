@@ -102,7 +102,7 @@ theorem piecewise {ι : Type*} (hf : IsAdditive f) (s : Set ι) [∀ i, Decidabl
 
 end IsAdditive
 
-/-- An update is additive if and only if it satisfies Strengthening, Monotony, Idempotence and
+/-- An update is additive if and only if it satisfies Strengthening, Monotony, Idempotence, and
 Persistence. -/
 theorem isAdditive_iff : IsAdditive f ↔
     f ≤ id ∧ Monotone f ∧ (∀ σ, IsFixedPt f (f σ)) ∧ IsLowerSet (fixedPoints f) :=

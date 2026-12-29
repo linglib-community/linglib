@@ -219,7 +219,7 @@ theorem apply_harmony_back_öçlerin :
 
 end Fronting
 
-/-! ### Turkish /t/, /d/ and /D/ -/
+/-! ### Turkish /t/, /d/, and /D/ -/
 
 section Turkish
 

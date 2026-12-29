@@ -20,7 +20,7 @@ For a path `p`, `I.SortAt u p σ` says that `p` leads from `u` to an entity of t
 `I.PathEq u p q` that `p` and `q` lead from `u` to one entity. Both pass along any simulation of
 the machine at `u` (`HPSG.RSRL.Interpretation.SortAt.of_simulatedBy`).
 
-A *homomorphism* of interpretations keeps sorts, commutes with the attributes and preserves the
+A *homomorphism* of interpretations keeps sorts, commutes with the attributes, and preserves the
 relations. It maps the components of an entity onto those of its image
 (`HPSG.RSRL.Interpretation.HomClass.image_isComponentOf`). An *isomorphism* is a bijection that
 does so and reflects the relations, and a bijection carries an interpretation over to an
@@ -32,7 +32,7 @@ The universe is a parameter, not a field, as the carrier of a first-order struct
 mathlib. The conditions that [richter-2024] builds into an interpretation are separate
 predicates (`IsSortResolved`, `IsTotallyWellTyped`, `IsFull`), since a worked example often
 interprets only part of a feature structure. Chains are not formalized. `Hom`, `Embedding`,
-`Equiv` and `HomClass` follow their namesakes in `FirstOrder.Language`. Being a component is
+`Equiv`, and `HomClass` follow their namesakes in `FirstOrder.Language`. Being a component is
 being reached in the machine, the reflexive transitive closure of its transitions. The machine
 outputs the sort in the dual order, in which the more specific sort is the greater.
 
@@ -200,7 +200,7 @@ instance [IsEmpty Sig.Rel] (ρ : Sig.Rel) : DecidablePred (· ∈ I.R ρ) := isE
 variable {V : Type w} {W : Type*}
 
 /-- A homomorphism of interpretations is a map of entities that preserves sorts, commutes with
-the attributes and preserves the relations. -/
+the attributes, and preserves the relations. -/
 structure Hom (I : Interpretation Sig U) (J : Interpretation Sig V) where
   /-- The map of entities. -/
   toFun : U → V

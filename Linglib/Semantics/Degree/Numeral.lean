@@ -15,7 +15,7 @@ public import Linglib.Semantics.Quantifier.Predicative
 /-!
 # Numeral meanings
 
-A bare numeral and its modified forms *more than*, *fewer than*, *at least* and *at most* express
+A bare numeral and its modified forms *more than*, *fewer than*, *at least*, and *at most* express
 the five comparisons with a number. On the *two-sided* semantics *three* means exactly three, and on
 the *lower-bounded* semantics it means three or more. In the first, which is de-Fregean, the form
 with comparison `c` and number `m` is the degree quantifier `MaxIn (c.interval m)`. In the second
@@ -46,7 +46,7 @@ at most 10 sides* is odd, and the modifier conveys that the speaker does not kno
 The two-sided semantics is Kennedy's, and the lower-bounded one is in the tradition of Horn.
 
 Kennedy and Rett reduce the two classes to the ordering that the modifier expresses, exclusive for
-Class A and inclusive for Class B, and derive the ignorance as an implicature. Schwarz, Buccola and
+Class A and inclusive for Class B, and derive the ignorance as an implicature. Schwarz, Buccola, and
 Hamilton show that *at most* and *up to* dissociate. Cremers and colleagues find the ignorance
 contrast graded and dependent on the question under discussion, and Enguehard derives the inferences
 of comparative numerals from granularity.
@@ -189,7 +189,7 @@ def ModifierKind.modifierClass : ModifierKind → ModifierClass
   | .comparative | .locative => .classA
   | .superlative | .directional | .adverbial | .equative => .classB
 
-/-- A numeral modifier, an expression that combines with a numeral to bound, fix or approximate
+/-- A numeral modifier, an expression that combines with a numeral to bound, fix, or approximate
 the amount it names. -/
 structure NumeralModifier where
   /-- The surface form. -/

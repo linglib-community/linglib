@@ -46,7 +46,7 @@ conflicts with itself and so none makes a proposition both true and false.
 
 ## Implementation notes
 
-Fine takes the possible states as given and constrains exclusion against them. Plebani, Rosella and
+Fine takes the possible states as given and constrains exclusion against them. Plebani, Rosella, and
 Saitta, and Champollion and Bernard, derive them from exclusion, which is what `possible` does.
 Fine's conditions on exclusion and his negations are in `Studies/Fine2017a.lean`. A state space with
 `Conflict excl` is a perp frame in Dunn's sense, the polars are his two Galois connected negations,

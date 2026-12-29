@@ -7,7 +7,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 The universal features of Universal Dependencies v2, an inductive of the values of each, and the
 annotation record `UD.MorphFeatures`, which gives each feature a value or `none`, and each feature
-whose one value is `Yes` a `Bool`. The analytical inventories of person, number and case realize
+whose one value is `Yes` a `Bool`. The analytical inventories of person, number, and case realize
 as these tags and ingest from them in `Morphology/Word/UD.lean`; the other tags serve as the
 values of a token's features until an analytical inventory exists.
 
@@ -37,16 +37,16 @@ namespace UD
 /-- Pronominal type, the values of `PronType`. -/
 inductive PronType where
   | Art    -- article
-  | Dem    -- demonstrative pronoun, determiner, numeral or adverb
+  | Dem    -- demonstrative pronoun, determiner, numeral, or adverb
   | Emp    -- emphatic determiner
   | Exc    -- exclamative determiner
-  | Ind    -- indefinite pronoun, determiner, numeral or adverb
-  | Int    -- interrogative pronoun, determiner, numeral or adverb
-  | Neg    -- negative pronoun, determiner or adverb
+  | Ind    -- indefinite pronoun, determiner, numeral, or adverb
+  | Int    -- interrogative pronoun, determiner, numeral, or adverb
+  | Neg    -- negative pronoun, determiner, or adverb
   | Prs    -- personal or possessive personal pronoun or determiner
   | Rcp    -- reciprocal pronoun
-  | Rel    -- relative pronoun, determiner, numeral or adverb
-  | Tot    -- total (collective) pronoun, determiner or adverb
+  | Rel    -- relative pronoun, determiner, numeral, or adverb
+  | Tot    -- total (collective) pronoun, determiner, or adverb
   deriving DecidableEq, Repr, Inhabited, Fintype
 
 /-- Numeral type, the values of `NumType`. -/
@@ -93,7 +93,7 @@ inductive Number where
   | Tri    -- trial
   deriving DecidableEq, Repr, Inhabited, Fintype
 
-/-- Case, the values of `Case`: the core, the non-core and the local cases, as the guidelines
+/-- Case, the values of `Case`: the core, the non-core, and the local cases, as the guidelines
 group them and Table 2 rows them. -/
 inductive Case where
   | Abs    -- absolutive

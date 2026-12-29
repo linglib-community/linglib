@@ -9,12 +9,12 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Grammatical person, clusivity and the person features
+# Grammatical person, clusivity, and the person features
 
-Languages distinguish three persons, first, second and third, as English *I*, *you* and *she*. In
+Languages distinguish three persons, first, second, and third, as English *I*, *you*, and *she*. In
 the traditional description the first person is that of the speaker, the second that of the
-addressee and the third that of anyone else. Person is marked on pronouns and on the words that
-agree with them, as the verb forms *am*, *are* and *is* are. Some languages have two forms where
+addressee, and the third that of anyone else. Person is marked on pronouns and on the words that
+agree with them, as the verb forms *am*, *are*, and *is* are. Some languages have two forms where
 English has *we*, an *inclusive* one for a group that has the addressee in it and an *exclusive* one
 for a group that does not, as Tagalog *tayo* and *kami*.
 
@@ -24,10 +24,10 @@ Ritter add the third.
 
 ## Main definitions
 
-* `Person`: first, second or third.
+* `Person`: first, second, or third.
 * `Clusivity`: inclusive or exclusive.
-* `Person.Feature`: [participant], [speaker] or [addressee].
-* `Person.Features`: a set of features, an inventory or a bundle.
+* `Person.Feature`: [participant], [speaker], or [addressee].
+* `Person.Features`: a set of features, an inventory, or a bundle.
 
 ## Implementation notes
 
@@ -56,7 +56,7 @@ The impersonal is not a value: it is `none : Option Person`, as the Universal De
 
 @[expose] public section
 
-/-- Grammatical person: first, second or third. -/
+/-- Grammatical person: first, second, or third. -/
 inductive Person where
   /-- The first person. -/
   | first
@@ -86,7 +86,7 @@ inductive Feature where
   | addressee
   deriving DecidableEq, Repr, Fintype
 
-/-- A set of person features, an inventory or a bundle. -/
+/-- A set of person features, an inventory, or a bundle. -/
 abbrev Features := Finset Feature
 
 end Person

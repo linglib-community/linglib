@@ -215,7 +215,7 @@ theorem minimal_mem_iff_maximal_isIrreducible (hp : IsClosed p) :
 
 end PartialOrder
 
-/-- If `y ∈ p`, `z ∉ p` and `z` is not part of `y`, then `y ⊔ z` does not exemplify `p`. -/
+/-- If `y ∈ p`, `z ∉ p`, and `z` is not part of `y`, then `y ⊔ z` does not exemplify `p`. -/
 theorem not_exemplifies_sup [SemilatticeSup α] [Topology.IsLowerSet α] {p : Set α} {y z : α}
     (hy : y ∈ p) (hz : z ∉ p) (hzy : ¬ z ≤ y) : ¬ Exemplifies p (y ⊔ z) :=
   not_exemplifies_of_lt (left_lt_sup.2 hzy) hy le_sup_right hz

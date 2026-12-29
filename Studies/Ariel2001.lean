@@ -13,7 +13,7 @@ public import Studies.GundelHedbergZacharski1993
 Referring expressions are *accessibility markers*. Each class on the Accessibility Marking Scale
 codes a degree of accessibility of the mental representation the addressee is to retrieve, from a
 modified full name, coding the least, to a zero. A form codes less accessibility the more
-informative, rigid and unattenuated it is, and these criteria jointly order every pair they rank as
+informative, rigid, and unattenuated it is, and these criteria jointly order every pair they rank as
 the scale does, except against a short definite description. Attenuation alone never runs against
 the scale. The rival theories fall short of the scale. The Givenness Hierarchy gives four of its
 forms one status, and Centering's Rule 1 holds whenever every center is lexical, so it does not
@@ -34,7 +34,7 @@ lexical backward-looking center.
 
 ## Implementation notes
 
-* The substrate's `criteria` compares informativity, rigidity and attenuation jointly, in the
+* The substrate's `criteria` compares informativity, rigidity, and attenuation jointly, in the
   product order. The exceptions are [the partial names and the modified demonstrative
   phrases](##criteria_lt_and_shortDefDescription_lt_iff), which the criteria rank below a short
   definite description and the scale above it. The chapter grants that some aspects of the scale are
@@ -47,7 +47,7 @@ lexical backward-looking center.
 * The criteria tie proximate and distal demonstratives, which the scale [ranks
   apart](##distal_lt_proximate) on distributional evidence.
 * `givennessKind` reads the kind of form Gundel et al. list in their Table 1 off a class's features;
-  names, clitics and verbal agreement have none.
+  names, clitics, and verbal agreement have none.
 * Rows record their markers by the scale's labels as printed, read through `markerTable`.
 * In (12) the roles follow Centering's ranking for English; the first clause's forms are as printed
   and the second's are those its row records.
@@ -68,7 +68,7 @@ open AccessibilityLevel
 
 /-! ### The criteria -/
 
-/-- The more informative, rigid and unattenuated a form, the lower the accessibility it codes:
+/-- The more informative, rigid, and unattenuated a form, the lower the accessibility it codes:
 where the criteria jointly rank one form below another, the scale does too, unless the higher is
 a short definite description. -/
 theorem lt_of_criteria_lt {a b : AccessibilityLevel} (h : criteria a < criteria b)
@@ -183,7 +183,7 @@ section Givenness
 open GundelHedbergZacharski1993
 
 /-- The kind of form in Table 1 of [gundel-hedberg-zacharski-1993] that a class of the scale is,
-read off its head, stress, boundness, lexical content and deixis, where they list one. -/
+read off its head, stress, boundness, lexical content, and deixis, where they list one. -/
 def givennessKind (l : AccessibilityLevel) : Option Form.Kind :=
   match l.head, l.deixis with
   | .zero, _ => some .zero
@@ -198,7 +198,7 @@ def givennessKind (l : AccessibilityLevel) : Option Form.Kind :=
 def cognitiveStatus (l : AccessibilityLevel) : Option CognitiveStatus :=
   (givennessKind l).bind (required .english)
 
-/-- The Givenness Hierarchy codes *this N*, *that*, *this* and stressed *IT* for one status,
+/-- The Givenness Hierarchy codes *this N*, *that*, *this*, and stressed *IT* for one status,
 activated, though the scale ranks them apart. -/
 theorem cognitiveStatus_eq_activated :
     [proxDemNP, distalDem, proxDem, stressedPron].Pairwise (· < ·) ∧

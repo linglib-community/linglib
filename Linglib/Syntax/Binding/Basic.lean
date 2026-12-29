@@ -33,8 +33,8 @@ position is left out of account.
 
 ## Main definitions
 
-* `Binding.BindingClass`: anaphor, pronominal or R-expression.
-* `Binding.Configuration`: a command relation, a binding domain and a pronominal domain, ordered
+* `Binding.BindingClass`: anaphor, pronominal, or R-expression.
+* `Binding.Configuration`: a command relation, a binding domain, and a pronominal domain, ordered
   pointwise; `Configuration.comap` pulls one back along a map of positions,
   `Configuration.monoclausal` is the configuration of a single binding domain, and
   `Configuration.pronominal` takes the pronominal domains as binding domains.
@@ -42,7 +42,7 @@ position is left out of account.
 * `Binding.Configuration.Binds`, `Binding.Configuration.Bound`,
   `Binding.Configuration.LocallyBound`, `Binding.Configuration.exempt`; `LocallyCommanded` is local
   binding along the dependency relating any two positions.
-* `Binding.Configuration.Condition`, `Binding.Configuration.Satisfies`: Conditions A, B and C.
+* `Binding.Configuration.Condition`, `Binding.Configuration.Satisfies`: Conditions A, B, and C.
 * `Binding.Configuration.covertlyBound`: the positions bound in their domain by a position that a
   restriction of the configuration leaves out.
 
@@ -81,7 +81,7 @@ namespace Binding
 /-! ### Binding classes -/
 
 /-- A nominal's binding class is an anaphor, reflexive or reciprocal, a pronominal, or an
-R-expression, which fall under Conditions A, B and C. -/
+R-expression, which fall under Conditions A, B, and C. -/
 inductive BindingClass where
   /-- Reflexive anaphor (*himself*, *herself*, *themselves*). -/
   | reflexive
@@ -102,7 +102,7 @@ instance (c : BindingClass) : Decidable c.IsAnaphor := inferInstanceAs (Decidabl
 
 end BindingClass
 
-/-- A part of speech is nominal when it is a proper noun, a common noun or a pronoun. -/
+/-- A part of speech is nominal when it is a proper noun, a common noun, or a pronoun. -/
 def IsNominal (cat : UD.UPOS) : Prop := cat = .PROPN ∨ cat = .NOUN ∨ cat = .PRON
 
 instance : DecidablePred IsNominal := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _ ∨ _))

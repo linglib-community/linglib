@@ -6,11 +6,11 @@ public import Mathlib.Order.Interval.Set.Basic
 /-!
 # English numeral modifiers
 
-English numeral modifiers bound, fix or approximate the amount a numeral names. The modifiers that
+English numeral modifiers bound, fix, or approximate the amount a numeral names. The modifiers that
 set a bound are built on four constructions in Nouwen's survey: the comparatives *more than* and
 *fewer than*, the superlatives *at least* and *at most*, the locative prepositions *over* and
-*under* and the directional prepositions *up to* and *from*, beside the adverbs *minimally* and
-*maximally*. *Exactly* and *precisely* fix the amount, *about*, *around*, *approximately* and
+*under*, and the directional prepositions *up to* and *from*, beside the adverbs *minimally* and
+*maximally*. *Exactly* and *precisely* fix the amount, *about*, *around*, *approximately*, and
 *roughly* place it near the numeral, and *almost* and *nearly* place it near the numeral and short
 of it.
 
@@ -18,7 +18,7 @@ A modifier is entered with the readings the literature makes available for it, e
 sets of amounts. A bound-setting modifier and an exactifier have the one reading of the comparison
 they express, so a modifier of one class and its counterpart of the other differ in whether the
 interval keeps the number. An approximator has a reading for each value of a tolerance the context
-supplies: Égré, Spector, Mortier and Verheyen give *around n* the amounts within the tolerance of
+supplies: Égré, Spector, Mortier, and Verheyen give *around n* the amounts within the tolerance of
 `n` on either side, and on Penka's analysis *almost n* is false of `n` and true of an amount close
 below it.
 

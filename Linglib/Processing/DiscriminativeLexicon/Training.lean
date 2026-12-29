@@ -43,7 +43,7 @@ the forms as `SG`, and comprehension predicts the meanings as `CF`.
 
 ## Implementation notes
 
-The mappings are matrices and not bundled linear maps, and `S`, `C` and `q` are separate arguments,
+The mappings are matrices and not bundled linear maps, and `S`, `C`, and `q` are separate arguments,
 so that statements read as the papers' equations. The papers' weight matrix `Q` is
 `Matrix.diagonal q`.
 

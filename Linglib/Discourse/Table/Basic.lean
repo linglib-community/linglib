@@ -27,7 +27,7 @@ with `f`, the projected set is `{f ⊓ 𝓟 p, f ⊓ 𝓟 pᶜ}`.
 
 ## Main definitions
 
-* `Table A W I`: a Table with participants `A`, worlds `W` and items `I`.
+* `Table A W I`: a Table with participants `A`, worlds `W`, and items `I`.
 * `Table.map K g`: `K` with `g : I → J` applied to every item, a Table with items `J`.
 * `Table.project ps H`: the consistent filters `f ⊓ 𝓟 q` with `f ∈ ps` and `q ∈ H`.
 * `Table.projectedSet K ans`: the projected set of `K`.

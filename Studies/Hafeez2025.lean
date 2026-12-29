@@ -12,7 +12,7 @@ public import Linglib.Syntax.Voice.Causativization
 # Hafeez (2025): Agentivity and causation in Urdu
 
 A *scene* is a causal chain classified by three variables. Its causer is an intentional human, an
-accidental human or a natural force. Its second participant is a controlling human causee, a
+accidental human, or a natural force. Its second participant is a controlling human causee, a
 physically or psychologically impacted human, or an inanimate affectee. A third participant may
 *mediate* the chain. A *scene type* is a conjunction of signed predictors such as [+IHCr,
 -Mediation, +InanCEAF], and it denotes the scenes that have each of them.
@@ -23,7 +23,7 @@ response type. The leaves of a tree are pairwise disjoint and cover the scenes. 
 response type is the set of scenes of the leaf with the highest share of ceiling ratings, if that
 share exceeds 50%, and empty otherwise.
 
-The response types are the lexical ergative, instrumental and dative, the morphological causative
+The response types are the lexical ergative, instrumental, and dative, the morphological causative
 verb with the indirect causative *-va*, two clauses joined by *keyoonkeh* 'because', and two
 adjuncts, one naming a cause and one a causer.
 
@@ -280,7 +280,7 @@ inductive Degree where
   | marginal
   deriving DecidableEq, Repr
 
-/-- The degree of agentivity of a participant, from whether it is human, acts intentionally and
+/-- The degree of agentivity of a participant, from whether it is human, acts intentionally, and
 has control, the ability to initiate or terminate an action in [bohnemeyer-2004]'s sense. Only a
 human has a degree. -/
 def Degree.of (human intentional control : Prop) [Decidable human] [Decidable intentional]

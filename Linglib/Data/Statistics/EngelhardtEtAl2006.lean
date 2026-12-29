@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/EngelhardtEtAl2006.json` by
 `scripts/gen_statistics.py`. Do not edit by hand: edit the JSON and re-run the generator.
 
 Three experiments on the Gricean maxim of Quantity with displays of an apple on a towel, an empty
-towel, an empty box and either a frog or a second apple. In Experiment 1 speakers instruct a
+towel, an empty box, and either a frog or a second apple. In Experiment 1 speakers instruct a
 confederate to move the apple, and the first instruction of each trial is coded for a modified
 target; in Experiments 2 and 2b listeners rate instructions from 1 (incorrect) to 5 (perfect),
 Experiment 2b replacing *put the apple on the towel* by *put the apple on the other towel*;
@@ -152,7 +152,7 @@ def comparisons : List Comparison :=
    ⟨.bare, .different, .modified, .different, ⟨38, 2⟩⟩]
 
 /-- A row of pp. 560, 564, Table 4: a test of production in Experiment 1 or of ratings in
-Experiments 2 and 2b, by subjects, by items and as min F'. -/
+Experiments 2 and 2b, by subjects, by items, and as min F'. -/
 structure Test where
   /-- The experiment. -/
   experiment : Experiment

@@ -12,10 +12,11 @@ public import Linglib.Syntax.Number.Reference
 /-!
 # The referential categories of a pronoun
 
-A pronoun fills cells of a paradigm, each labelled by a person, a clusivity and a number. The labels
-stand for the referents they cover, which are the referential categories of Cysouw whose referents
-lie in the region of the person, narrowed by the clusivity, and have the number. English *we*, a
-first person plural with no clusivity, has the three groups that contain the speaker, and Tagalog
+A pronoun fills cells of a paradigm, each labelled by a person, a clusivity, and a number. The
+labels stand for the referents they cover, which are the referential categories of Cysouw whose
+referents lie in the region of the person, narrowed by the clusivity, and have the number. English
+*we*, a first person plural with no clusivity, has the three groups that contain the speaker, and
+Tagalog
 *tayo*, a first person inclusive plural, the speaker and the addressee with others. A cell with no
 person or no number has no category.
 
@@ -39,7 +40,7 @@ categories the person-case constraint and resolved agreement.
 
 @[expose] public section
 
-/-- The referential categories of [cysouw-2003] that a cell covers, those its person, clusivity
+/-- The referential categories of [cysouw-2003] that a cell covers, those its person, clusivity,
 and number cover: none when the person or the number is unspecified, several for a syncretism
 such as the first person plural with no clusivity. -/
 def Agreement.Features.categories (b : Agreement.Features) : Finset Person.Category :=

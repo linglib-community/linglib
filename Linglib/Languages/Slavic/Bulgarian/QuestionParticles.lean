@@ -12,7 +12,7 @@ it marks the canonical information-seeking question. *Dali* adds a 'wondering' c
 not necessarily solicit a response, and so is out of place in a quiz (Šimík fn. 40, after
 Simeonova and Kamali). Both introduce embedded polar questions (Simeonova and Kamali's (5); Franks
 and King §8.1.2), and *li* also follows a focused wh-phrase in a constituent question. *Dali*
-occurs only in interrogatives, while *li* has non-interrogative uses in conditionals, disjunctions
+occurs only in interrogatives, while *li* has non-interrogative uses in conditionals, disjunctions,
 and expressions such as *edva li* 'hardly'. The mirative *nima* is the Bulgarian kin of Russian
 *razve* (Šimík §4.2.4).
 

@@ -14,7 +14,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 A stress pattern is a set of words over the two syllable types `σ` (unstressed) and `σ'` (stressed).
 Its complexity is the weakest class of stringsets that contains it. The classes are those of
-propositional formulas over affixes, *definite* (suffixes), *reverse definite* (prefixes) and
+propositional formulas over affixes, *definite* (suffixes), *reverse definite* (prefixes), and
 *generalized definite* (both), and their *multitier* extensions, where each affix may be read on its
 own tier.
 
@@ -52,7 +52,7 @@ tell one stress from two.
 
 ## TODO
 
-The unbounded stress, harmony and tone patterns are not formalized. Neither are the equations for
+The unbounded stress, harmony, and tone patterns are not formalized. Neither are the equations for
 the multitier classes; refuting membership needs only that they are necessary.
 
 ## References

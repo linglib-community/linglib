@@ -6,8 +6,8 @@ public import Mathlib.Data.Finset.Card
 /-!
 # Feature classes
 
-Hayes's grouping of the distinctive features into manner, laryngeal and place features, with the
-place features split among the three major articulators [labial], [coronal] and [dorsal]. The
+Hayes's grouping of the distinctive features into manner, laryngeal, and place features, with the
+place features split among the three major articulators [labial], [coronal], and [dorsal]. The
 classes are finite sets of features, the features listed under each of five labels, and the
 place class is the union of the three articulator classes. No two of them overlap unless one
 contains the other. A complex segment is one with more than one major articulator, and two
@@ -16,9 +16,9 @@ segments are homorganic when they agree on the major articulator features.
 ## Main definitions
 
 * `FeatureClass.features c`: the features of the class `c`.
-* `FeatureClass.place`: the union of the labial, coronal and dorsal classes.
-* `Segment.Homorganic s t`: `s` and `t` agree on [labial], [coronal] and [dorsal].
-* `Segment.IsComplex s`: `s` is `+` for more than one of [labial], [coronal] and [dorsal].
+* `FeatureClass.place`: the union of the labial, coronal, and dorsal classes.
+* `Segment.Homorganic s t`: `s` and `t` agree on [labial], [coronal], and [dorsal].
+* `Segment.IsComplex s`: `s` is `+` for more than one of [labial], [coronal], and [dorsal].
 
 ## Main results
 
@@ -29,7 +29,7 @@ segments are homorganic when they agree on the major articulator features.
 ## Implementation notes
 
 The classes are sets rather than the nodes of a tree. Hayes treats Place as a group concept and
-draws no tree, Padgett defines feature classes as sets of features, and Halle, Vaux and Wolfe
+draws no tree, Padgett defines feature classes as sets of features, and Halle, Vaux, and Wolfe
 record that there is no consensus on which revisions of the geometry to adopt. Trees are built
 on `Phonology/FeatureGeometry.lean` in the studies of the works that argue for them.
 
@@ -56,7 +56,7 @@ inductive FeatureClass where
   deriving DecidableEq, Repr, Fintype
 
 /-- The class of a feature, with [syllabic] a manner feature by the sonority hierarchy
-([hayes-2009] §4.4.1), and none for [tense], [ATR] and [RTR]. -/
+([hayes-2009] §4.4.1), and none for [tense], [ATR], and [RTR]. -/
 def Feature.featureClass? : Feature → Option FeatureClass
   | .syllabic | .consonantal | .sonorant | .approximant | .continuant | .delayedRelease
   | .nasal | .tap | .trill => some .manner
@@ -101,7 +101,7 @@ end FeatureClass
 
 /-! ### Major articulators -/
 
-/-- The major articulator features [labial], [coronal] and [dorsal] ([hayes-2009] §4.6.1). -/
+/-- The major articulator features [labial], [coronal], and [dorsal] ([hayes-2009] §4.6.1). -/
 def Feature.majorArticulators : Finset Feature := {.labial, .coronal, .dorsal}
 
 @[simp] theorem Feature.mem_majorArticulators {f : Feature} :
@@ -109,7 +109,7 @@ def Feature.majorArticulators : Finset Feature := {.labial, .coronal, .dorsal}
   simp [Feature.majorArticulators]
 
 /-- The major articulators of a segment, the major articulator features it is specified `+` for:
-Halle, Vaux and Wolfe's designated articulators ([halle-vaux-wolfe-2000] §1.2.2). -/
+Halle, Vaux, and Wolfe's designated articulators ([halle-vaux-wolfe-2000] §1.2.2). -/
 def Segment.articulators (s : Segment) : Finset Feature :=
   Feature.majorArticulators.filter (s · = true)
 
@@ -124,7 +124,7 @@ instance : DecidableRel Segment.Homorganic := fun s t ↦
 /-- A complex segment has more than one major articulator, as the labial-velars are [+labial,
 +dorsal] and the palatals [+coronal, +dorsal] ([hayes-2009] p. 84, Table 4.8). Whether [kʷ] is
 complex depends on its representation: labialization adds [+labial, +round] for Hayes
-([hayes-2009] p. 86), and leaves [labial] unspecified for Halle, Vaux and Wolfe
+([hayes-2009] p. 86), and leaves [labial] unspecified for Halle, Vaux, and Wolfe
 ([halle-vaux-wolfe-2000] p. 435). -/
 def Segment.IsComplex (s : Segment) : Prop := 1 < s.articulators.card
 

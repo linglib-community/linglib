@@ -15,7 +15,7 @@ public import Linglib.Phonology.OptimalityTheory.Correspondence.Order
 # Coindexed candidates
 
 A candidate of correspondence theory is a string for each role, the input and the output, or the
-input, the base and the reduplicant, with a correspondence relation between each two of them. A
+input, the base, and the reduplicant, with a correspondence relation between each two of them. A
 constraint is named for the two strings it reads, MAX-IO for the input and the output, IDENT-OI
 for the output and the input, IDENT-CC for the consonants of the output among themselves. Here
 each segment bears indices on its correspondence with the string of each role. Two positions
@@ -24,7 +24,7 @@ of every two roles, and the constraints on the two strings are those on that cor
 
 A candidate with one input and one output can be written by indexing the input by position and
 giving each output segment the positions it realizes. The fully faithful candidate, deletion,
-insertion and coalescence differ in those positions alone, and MAX, DEP and the two contiguity
+insertion, and coalescence differ in those positions alone, and MAX, DEP, and the two contiguity
 constraints are read off them.
 
 ## Main definitions
@@ -44,7 +44,7 @@ constraints are read off them.
   independent.
 * The positions of a role are those of its string, whichever role it is related to, so that the
   relations of a candidate compose.
-* MAX, DEP and the other constraints that read positions alone are applied to `c.rel r₁ r₂`. Only
+* MAX, DEP, and the other constraints that read positions alone are applied to `c.rel r₁ r₂`. Only
   the constraints that read segments, IDENT and the MAX and DEP of a property, are defined here.
 * A constraint over binary candidates is faithfulness when the fully faithful candidate
   satisfies it, and markedness when it reads only the output string.
@@ -72,7 +72,7 @@ inductive BinaryRole where
   | rhs
   deriving DecidableEq, Repr
 
-/-- The roles of the basic model of reduplication are the input, the base and the
+/-- The roles of the basic model of reduplication are the input, the base, and the
 reduplicant. -/
 inductive ReduplicationRole where
   | input
@@ -396,7 +396,7 @@ def ofStrings (f : Role → List (Segment α)) : Coindexation Role α where
     (ofStrings f).string r = (f r).map (·.seg) := by
   simp [string, ofStrings]
 
-/-- The input, the base and the reduplicant, coindexed position by position. -/
+/-- The input, the base, and the reduplicant, coindexed position by position. -/
 def reduplication (input base reduplicant : List α) : Coindexation ReduplicationRole α :=
   ofStrings fun
     | .input => indexed input

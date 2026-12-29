@@ -16,7 +16,7 @@ not mix within a word, and the neutral vowels /e i/ occur with either set. A suf
 with the stem, so that the partitive is *kirja-a* 'book' but *käsi-ä* 'hand', and the inessive
 *talo-ssa* 'in the house' but *metsä-ssä* 'in the forest'. Harmony is a single system in the sense
 of Rose and Walker. The feature [back] spreads rightward from the last harmonic stem vowel to suffix
-vowels unspecified for it, consonants and the neutral vowels are transparent, and a stem with no
+vowels unspecified for it, consonants, and the neutral vowels are transparent, and a stem with no
 harmonic vowel takes front suffixes.
 
 The feature values come from the PHOIBLE chart, read at the vowels of a PHOIBLE Finnish inventory
@@ -40,7 +40,7 @@ short vowel stands between the stop and the ending, so that *katto* 'roof' gives
 
 ## Main definitions
 
-* `Finnish.a`, `Finnish.k` and the like: the vowels and the consonants of the example forms, and
+* `Finnish.a`, `Finnish.k`, and the like: the vowels and the consonants of the example forms, and
   `Finnish.vowels`, `Finnish.consonants` the sets of them.
 * `Finnish.A`, `Finnish.O`: the alternating suffix vowels.
 * `Finnish.V`, `Finnish.C`: the copy vowel, which as a rule context is any vowel, and any consonant.
@@ -64,11 +64,11 @@ short vowel stands between the stop and the ending, so that *katto* 'roof' gives
   neutral vowels has no source.
 * `Finnish.round_eq_bot_iff`, `Finnish.syllabic_eq_false_of_mem_consonants`: `V` is the only vowel
   without [round], and every consonant is [−syllabic], as vowel copy requires.
-* `Finnish.surface_suffix`: the suffix vowel after back, front and neutral stems, and `V` after a
+* `Finnish.surface_suffix`: the suffix vowel after back, front, and neutral stems, and `V` after a
   vowel and after the suffix vowel.
 * `Finnish.card_diphthongs`: the diphthongs that vowel harmony allows are the traditional eighteen.
-* `Finnish.katto`: Karlsson's paradigm of *katto*, gradation in *katon*, *katolla* and *katolta* and
-  none in *kattona*.
+* `Finnish.katto`: Karlsson's paradigm of *katto*, gradation in *katon*, *katolla*, and *katolta*
+  and none in *kattona*.
 * `Finnish.quantitative_gradation`, `Finnish.qualitative_gradation`: his examples of the two types.
 
 ## Implementation notes
@@ -115,7 +115,7 @@ open Phonology Phonology.Harmony Subregular.LocalRewrite Data.PHOIBLE
 
 /-! ### Phonemes
 
-A phoneme is named by its letter, so `a` is ɑ, `ä` is æ and `ö` is ø. -/
+A phoneme is named by its letter, so `a` is ɑ, `ä` is æ, and `ö` is ø. -/
 
 /-- The features that distinguish the vowels. -/
 def contrastive : Finset Phonology.Feature := {.high, .low, .back, .round}
@@ -213,7 +213,7 @@ def C : Segment := [−syllabic]
 /-- A back vowel is [+syllabic, +back]. -/
 def IsBackVowel (s : Segment) : Prop := s.IsVowel ∧ s .back = true
 
-/-- A neutral vowel is front, unrounded and non-low, and is transparent to harmony. -/
+/-- A neutral vowel is front, unrounded, and non-low, and is transparent to harmony. -/
 def IsNeutral (s : Segment) : Prop :=
   s.IsVowel ∧ s .back = false ∧ s .round = false ∧ s .low = false
 
@@ -298,7 +298,7 @@ theorem surface_suffix :
 /-! ### Syllables -/
 
 /-- Two vowels are a diphthong when the second is another vowel and high, as in *hai* 'shark', or
-when they are one of the three that end in a mid vowel, as in *tie* 'road', *suo* 'marsh' and
+when they are one of the three that end in a mid vowel, as in *tie* 'road', *suo* 'marsh', and
 *yö* 'night'. -/
 def IsDiphthong (x z : Segment) : Prop :=
   x.IsVowel ∧ z.IsVowel ∧ x ≠ z ∧
@@ -312,7 +312,7 @@ theorem card_diphthongs : ((vowels ×ˢ vowels).filter fun p ↦ IsDiphthong p.1
     (IsNeutral p.1 ∨ IsNeutral p.2 ∨ p.1 .back = p.2 .back)).card = 18 := by
   decide +kernel
 
-/-- The number of syllables of a word, one for each long vowel, diphthong and other vowel, read
+/-- The number of syllables of a word, one for each long vowel, diphthong, and other vowel, read
 from the left. -/
 def syllables : List Segment → ℕ
   | [] => 0
@@ -321,7 +321,7 @@ def syllables : List Segment → ℕ
     if x.IsVowel ∧ x = z ∨ IsDiphthong x z then syllables w + 1
     else syllables (z :: w) + if x.IsVowel then 1 else 0
 
-/-- *Maa* 'country', *tie* 'road' and *hai* 'shark' are one syllable, *Porvoo* two, and *asia*
+/-- *Maa* 'country', *tie* 'road', and *hai* 'shark' are one syllable, *Porvoo* two, and *asia*
 'thing' three. -/
 theorem syllables_eq :
     syllables [m, a, a] = 1 ∧ syllables [t, i, e] = 1 ∧ syllables [h, a, i] = 1 ∧
@@ -398,7 +398,7 @@ def quantitativeGradation : List Rule :=
 /-- Consonant gradation is the qualitative rules followed by the quantitative ones. -/
 def consonantGradation : List Rule := qualitativeGradation ++ quantitativeGradation
 
-/-- Karlsson's paradigm of *katto* 'roof'. The genitive, adessive and ablative endings close
+/-- Karlsson's paradigm of *katto* 'roof'. The genitive, adessive, and ablative endings close
 the syllable and the long stop shortens, and before the essive -na it does not. -/
 theorem katto :
     derive consonantGradation [k, a, t, t, o, n] = [k, a, t, o, n] ∧
@@ -413,7 +413,7 @@ theorem quantitative_gradation :
       derive consonantGradation [k, u, k, k, a, n] = [k, u, k, a, n] := by
   decide
 
-/-- Qualitative gradation in *tupa* 'hut', *katu* 'street', *lähte-* 'leave' and *tauko*
+/-- Qualitative gradation in *tupa* 'hut', *katu* 'street', *lähte-* 'leave', and *tauko*
 'pause'. -/
 theorem qualitative_gradation :
     derive consonantGradation [t, u, p, a, s, s, a] = [t, u, v, a, s, s, a] ∧

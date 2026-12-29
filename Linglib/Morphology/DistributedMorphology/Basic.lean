@@ -12,7 +12,7 @@ public import Mathlib.Data.Finset.Basic
 
 Distributed Morphology builds words in the syntax and supplies their forms late. The syntax combines
 abstract morphemes: roots, which have no category, and functional morphemes, bundles of features,
-which bear the categories of the syntax, among them the categorizers *n*, *v* and *a* with one of
+which bear the categories of the syntax, among them the categorizers *n*, *v*, and *a* with one of
 which every root combines. Head movement and the operations after syntax gather a root and the heads
 above it into a complex head, and Vocabulary Insertion realizes its terminals, choosing among
 Vocabulary Items by the Subset Principle.
@@ -76,7 +76,7 @@ def Root.equivNat : Root ≃ ℕ where
 instance : Infinite Root := Root.equivNat.infinite_iff.mpr inferInstance
 
 /-- The category of a terminal of the syntax: a root, which has none of the syntax's categories, a
-head of one of them, the categorizers `Minimalist.Cat.n`, `Minimalist.Cat.v` and `Minimalist.Cat.a`
+head of one of them, the categorizers `Minimalist.Cat.n`, `Minimalist.Cat.v`, and `Minimalist.Cat.a`
 among them, or a functional head that its source leaves unnamed, written F. -/
 inductive Cat
   | root

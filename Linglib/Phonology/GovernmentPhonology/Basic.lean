@@ -130,7 +130,7 @@ and licenses. Schwa, a nucleus expressed without associated melody, and the unex
 nucleus have the strengths `schwa` and `final` and license as `schwaLicenses` and
 `finalLicenses` say; a final nucleus that governs only nuclei without melody ((378)) has the
 strength of an empty melody. An unexpressed empty nucleus between consonants that may contract
-infrasegmental government, which is ungoverned when it is enclosed, governs and licenses as a
+infrasegmental government, which is ungoverned when it is enclosed, governs, and licenses as a
 full nucleus does, after [brun-trigaud-scheer-2010]; any other unexpressed nucleus that is not
 final does neither. Expressed nuclei support a domain of infrasegmental government, and the
 unexpressed final nucleus does where `finalSupports`. That an epenthetic vowel acts as schwa

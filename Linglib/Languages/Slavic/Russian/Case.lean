@@ -57,7 +57,7 @@ def Case.label : Case → _root_.Case
   | loc => .loc
 
 /-- The case of each argument role in an affirmative clause. The nominative marks the subject
-([wade-2020] §77), the accusative the object of a transitive verb (§79) and the dative the indirect
+([wade-2020] §77), the accusative the object of a transitive verb (§79), and the dative the indirect
 object, the recipient of *davat'* 'give' among them (§89). Under negation the object is genitive or
 accusative (§87). -/
 def marking : ArgumentRole → Case
@@ -65,7 +65,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

@@ -60,7 +60,7 @@ namespace Itzhaki2021
 
 open ArchimedeanClass Hyperreal Relation MarginalScale
 
-/-! ### Finite, infinitesimal and infinite hyperreals -/
+/-! ### Finite, infinitesimal, and infinite hyperreals -/
 
 -- (9d): an infinite number plus a finite one is infinite
 theorem mk_add_neg {H a : ℝ*} (hH : mk H < 0) (ha : 0 ≤ mk a) : mk (H + a) < 0 :=

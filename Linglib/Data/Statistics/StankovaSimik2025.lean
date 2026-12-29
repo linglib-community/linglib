@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/StankovaSimik2025.json` by `scripts
 Do not edit by hand: edit the JSON and re-run the generator.
 
 Naturalness ratings of Czech negative polar questions on a seven-point scale from 75 native
-speakers: a main experiment crossing verb position, indefinite and context, and subexperiments on
+speakers: a main experiment crossing verb position, indefinite, and context, and subexperiments on
 the particles *náhodou* and *copak*. The paper reports the fixed effects of cumulative link mixed
 models with random intercepts for items and participants.
 
@@ -39,7 +39,7 @@ inductive Model where
 
 /-- The effects the paper reports a test for. -/
 inductive Effect where
-  /-- indefinite: the main effect of the indefinite, concord item or polarity item -/
+  /-- indefinite: the main effect of the indefinite, concord item, or polarity item -/
   | indefinite
   /-- context: the main effect of the context -/
   | context

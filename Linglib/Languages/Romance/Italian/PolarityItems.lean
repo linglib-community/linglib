@@ -7,7 +7,7 @@ public import Linglib.Semantics.Polarity.Item
 # Italian polarity items
 
 Italian gives the negative polarity and free choice uses that English *any* combines to separate
-items (Chierchia). The n-words *nessuno* 'no one', *niente* 'nothing' and *neanche* 'not even' take
+items (Chierchia). The n-words *nessuno* 'no one', *niente* 'nothing', and *neanche* 'not even' take
 part in negative concord. After the verb they need *non* or another n-word before it, *Non ho detto
 niente a nessuno* 'I haven't said anything to anybody', while before the verb they are negative on
 their own, *Nessuno ha telefonato* 'Nobody called' (Chierchia; Maiden and Robustelli). Chierchia
@@ -15,7 +15,7 @@ likens them to strong NPIs, restricted to roughly the anti-additive environments
 not licensed in the restriction of *ogni* 'every'; but *nessuno* and *niente* also follow *senza*
 'without' and colloquially mean 'anybody', 'anything' in questions (Maiden and Robustelli). *Mai*
 'never' takes the same two positions, and after the verb it is the weak NPI 'ever' of questions,
-superlatives and comparatives; the high-register *alcuno* 'any' is a weak NPI without free choice
+superlatives, and comparatives; the high-register *alcuno* 'any' is a weak NPI without free choice
 uses. *Qualsiasi* and its variant *qualunque* head two free choice constructions, [*qualsiasi* N],
 read universally, and [*un* N *qualsiasi*], read existentially, neither of them an NPI (Chierchia).
 *Pur con* 'even with' needs its clause negated, and *affatto* 'at all' is an NPI as well (Napoli and

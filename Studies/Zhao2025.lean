@@ -10,7 +10,7 @@ public import Linglib.Semantics.Mereology.Stratified
 /-!
 # Zhao (2025): Cross-Linguistic and Cross-Domain Temporal Expressions
 
-Zhao analyzes the Mandarin particles *le*, *méi-yǒu* and *guò*, which locate an event in time with
+Zhao analyzes the Mandarin particles *le*, *méi-yǒu*, and *guò*, which locate an event in time with
 verbs and a degree on a scale in comparatives. A verbal projection denotes a quantifier over events,
 atomically distributive when the traces it applies at form a lower set, which for an existential
 quantifier is the subinterval property. *Le* is defined only of a quantifier that is not, so it
@@ -281,7 +281,7 @@ theorem le_dom_dur_some_iff :
   rw [le_dom_dur_iff fun ⟨_, _, h⟩ ↦ h, dur_some]
   exact ⟨fun ⟨_, e, ⟨he, hP⟩, _⟩ ↦ ⟨e, he, hP⟩, fun ⟨e, he, hP⟩ ↦ ⟨τ e, e, ⟨he, hP⟩, rfl⟩⟩
 
--- (5.45): a modified numeral, *less than*, *at least* or *exactly* `d`, is one such measure phrase
+-- (5.45): a modified numeral, *less than*, *at least*, or *exactly* `d`, is one such measure phrase
 theorem le_dom_dur_interval_iff (c : Comparison) (d : α) :
     (le τ (dur τ (· ∈ c.interval d) (Det.some A)) a).Dom ↔
       ∃ e ∈ A, ∃ ℓ ∈ norm (τ e), c.Rel ℓ d :=

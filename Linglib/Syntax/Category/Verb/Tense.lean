@@ -11,7 +11,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Tense and tense forms
 
-A *tense* is past, present or future. A *tense form* of a verb, in the sense of the traditional
+A *tense* is past, present, or future. A *tense form* of a verb, in the sense of the traditional
 grammars, is a member of the verb's tense paradigm, such as the simple past or the present perfect.
 It is described by its make-up, the tense inflection of its finite verb and the nonfinite forms
 stacked under that verb.
@@ -28,7 +28,7 @@ the double perfect *has had built* of the South German dialects.
 * `Tense.Form`: a tense form, by the inflection of its finite verb and its nonfinite chain.
 * `Tense.Form.under`, `Tense.Form.perfect`, `Tense.Form.progressive`: the periphrastic form built on
   a form.
-* `Tense.Form.simplePresent`, `Tense.Form.simplePast` and the forms built on them, among them
+* `Tense.Form.simplePresent`, `Tense.Form.simplePast`, and the forms built on them, among them
   `Tense.Form.presentPerfect`, `Tense.Form.doublePerfect` and `Tense.Form.future`.
 * `Tense.Form.IsPerfect`: the form is the perfect of some form.
 * `Tense.Periphrasis`, `Tense.Periphrasis.realize`: a language's means of building tense forms over
@@ -47,7 +47,7 @@ form expresses in each is a matter of analysis.
 
 @[expose] public section
 
-/-- A grammatical tense is past, present or future. -/
+/-- A grammatical tense is past, present, or future. -/
 inductive Tense where
   | past
   | present

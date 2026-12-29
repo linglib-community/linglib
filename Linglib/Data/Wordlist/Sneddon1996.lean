@@ -3103,7 +3103,7 @@ def all : List (Form Cell) := [renang, berenang, rusak, perusak, rasa, terasa, s
   mengaji, mengkaji, pengajian, pengkajian, penglihatan, rajin, pengrajin, perajin, lepas,
   penglepasan, pelepasan, syair, menyair, penyair, besar, memperbesar]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

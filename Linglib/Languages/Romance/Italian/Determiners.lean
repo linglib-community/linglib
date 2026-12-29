@@ -34,7 +34,7 @@ available for it and the forms it takes in agreement. The description follows Ma
 ## Implementation notes
 
 The tables give the forms Maiden and Robustelli give as standard. They also report *il* beside *lo*
-before *gn*, *ps*, [j] and *x*, *lo pneumatico* beside the *il pneumatico* of `Onset.of`, *la* and
+before *gn*, *ps*, [j], and *x*, *lo pneumatico* beside the *il pneumatico* of `Onset.of`, *la* and
 *una* before a vowel, increasingly common in print, and *gli* as the plural article of *dei* 'gods';
 the elided *quest'* is optional.
 
@@ -86,7 +86,7 @@ def indefinite : Gender.Value → Onset → String
 
 /-- `combine p x o` is the stem `p` combined with the definite article of the cell `x` before `o`,
 as a preposition combines with it in Table 4.A (p. 63): *il* becomes *l*, *i* and *gli* stay, and
-the other forms double their *l*, as in *del*, *dello* and *dell'*. -/
+the other forms double their *l*, as in *del*, *dello*, and *dell'*. -/
 def combine (p : String) (x : Row × Gender.Value) (o : Onset) : String :=
   p ++ match x, o with
     | (.sg, .masculine), .consonant => "l"

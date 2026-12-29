@@ -42,7 +42,7 @@ def quivis : IndefinitePronoun := { morphs := [.free "quivis"], ontology := {.pe
 
 /-! ### The series -/
 
-/-- The *-dam* series of *quidam* 'somebody', *quiddam* 'something' and the determiner *quidam*
+/-- The *-dam* series of *quidam* 'somebody', *quiddam* 'something', and the determiner *quidam*
 'a certain'. -/
 def damSeries : IndefinitePronoun.Series :=
   ⟨"-dam", {quidam, { morphs := [.free "quiddam"], ontology := {.thing} }}⟩

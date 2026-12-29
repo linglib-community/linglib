@@ -7,9 +7,9 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # Modern Standard Arabic case
 
-Modern Standard Arabic has three cases, the nominative (*rafʿ*), the genitive (*jarr*) and the
+Modern Standard Arabic has three cases, the nominative (*rafʿ*), the genitive (*jarr*), and the
 accusative (*naSb*), marked by a suffix at the end of a noun or adjective: in the base declension
-*-u*, *-i* and *-a*, followed on an indefinite by nunation, a final *-n* (Ryding ch. 7 §5, p. 166).
+*-u*, *-i*, and *-a*, followed on an indefinite by nunation, a final *-n* (Ryding ch. 7 §5, p. 166).
 The spoken varieties do not mark case (p. 166), so the case system is that of the written language.
 
 A noun is in one of three states. It takes the definite article *al-*, or it is annexed, the first
@@ -26,9 +26,9 @@ A declension is "a class of substantives (nouns or adjectives) that exhibits sim
 markings for case and definiteness" (§5.4, p. 182), and Ryding sorts nouns and adjectives into eight
 of them (pp. 182–183), a classification she calls her own, "not standardized" (p. 167). A declension
 is therefore given here by its endings, and a noun by its stem and its declension, its form being
-the article, the stem and the ending. What a declension's endings do not distinguish no noun of the
+the article, the stem, and the ending. What a declension's endings do not distinguish no noun of the
 declension distinguishes. The triptote gives each case its own ending (§5.4.1, p. 183). The dual,
-the two sound plurals and the indefinite diptote have one ending for the genitive and the
+the two sound plurals, and the indefinite diptote have one ending for the genitive and the
 accusative, and "are considered to exhibit all three cases; it is just that the genitive and
 accusative have exactly the same form" (§5.4.2, p. 187). The defectives have one for the nominative
 and the genitive (§5.4.3, p. 197), and the indeclinables and the invariables one for all three cases
@@ -65,7 +65,7 @@ endings are the definite ones less the final *nuun* of the dual and the sound ma
 Ryding hyphenates morph boundaries, but not consistently (*al-bayt-u* and *bayt-u-n* beside
 *al-muHaamii*, *mustashfan*), so the forms are her transliterations without the hyphens inside the
 word, the boundary between stem and ending being given by the stem. The endings of the defectives
-and the indeclinables are the ones Ryding names, *-in* (p. 198, fn. 99), *-ii*, *-an* and *-aa* (p.
+and the indeclinables are the ones Ryding names, *-in* (p. 198, fn. 99), *-ii*, *-an*, and *-aa* (p.
 169, fn. 55); the ending of the invariables is their *-aa* (p. 169, fn. 55), and the sound feminine
 plural's ending includes its suffix *-aat*, on which it is marked for case (p. 191).
 
@@ -139,7 +139,7 @@ abbrev Declension := State → Case → String
 
 namespace Declension
 
-/-- The triptote, with *-u*, *-i* and *-a*, followed by nunation on an indefinite (pp. 183–184). -/
+/-- The triptote, with *-u*, *-i*, and *-a*, followed by nunation on an indefinite (pp. 183–184). -/
 def triptote : Declension
   | .definite | .construct => forms "u" "i" "a"
   | .indefinite => forms "un" "in" "an"
@@ -195,7 +195,7 @@ structure Noun where
 
 namespace Noun
 
-/-- The form of a noun in a state and a case: the article, the stem and the ending of its
+/-- The form of a noun in a state and a case: the article, the stem, and the ending of its
 declension (p. 166). -/
 def form (n : Noun) (s : State) (c : Case) : String :=
   article s ++ n.stem ++ n.declension s c
@@ -335,7 +335,7 @@ theorem nunation : ∀ D ∈ [triptote, soundFemininePlural], ∀ c,
     D .indefinite c = D .definite c ++ "n" := by
   decide
 
-/-- The dual, the sound masculine plural and the invariables have the same definite and indefinite
+/-- The dual, the sound masculine plural, and the invariables have the same definite and indefinite
 endings (p. 164, p. 188, p. 200). -/
 theorem definite_eq_indefinite :
     ∀ D ∈ [dual, soundMasculinePlural, invariable], D .definite = D .indefinite := by

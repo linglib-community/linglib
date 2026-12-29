@@ -49,7 +49,7 @@ conceding, the latest first. The chapter evaluates after a sequence that may con
 withdrawing and reduces it to such a history first; here an act of withdrawing is applied to the
 history when its modality is evaluated, so only reduced histories arise. The truth definition and
 the model at a stage are defined by mutual recursion on the total size of the formula and the
-history, with the worlds, atoms and agents in one universe.
+history, with the worlds, atoms, and agents in one universe.
 
 ## TODO
 
@@ -229,7 +229,7 @@ theorem realize_cmt_and :
 /-! ### The reduction axioms -/
 
 /-- After `i` asserts or concedes `χ`, `i` has a commitment of the kind incurred, or of a weaker
-kind, to `ψ` where it had one to `χ` implying that `ψ` holds after the act: axioms (A6), (A8) and
+kind, to `ψ` where it had one to `χ` implying that `ψ` holds after the act: axioms (A6), (A8), and
 (C7). -/
 theorem realize_after_cmt_self (h : a ≤ k) :
     (after a i χ (cmt k i ψ)).realize M = (cmt k i (χ.imp (after a i χ ψ))).realize M := by
@@ -430,8 +430,8 @@ inductive Formula (P I : Type*)
   | withdraw (a : Kind) (i : I) (χ φ : Formula P I)
   deriving DecidableEq
 
-/-- An act of asserting or conceding consists of its kind, its agent and its content. A history is a
-list of acts, the latest first. -/
+/-- An act of asserting or conceding consists of its kind, its agent, and its content. A history is
+a list of acts, the latest first. -/
 abbrev Act (P I : Type*) := Kind × I × Formula P I
 
 namespace Formula

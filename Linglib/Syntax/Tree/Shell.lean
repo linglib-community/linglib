@@ -47,7 +47,7 @@ of a phrase is the path of a context and the subtree there is found by
 `RoseTree.Context.getElem?_plug_path`, without induction on the stack. C-command is that of the
 first branching node. The asymmetries rest on `PhraseStructure.commands_of_covBy_of_lt` and
 `PhraseStructure.not_commands_of_covBy_of_lt`, which hold of a path in any dominance order, so they
-do not depend on what the specifiers, heads and adjuncts are. A lowest head and its complement are
+do not depend on what the specifiers, heads, and adjuncts are. A lowest head and its complement are
 sisters and c-command each other, so the lowest complement is among the arguments and not compared
 with the heads.
 

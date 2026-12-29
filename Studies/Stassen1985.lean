@@ -24,11 +24,11 @@ comparison. The standard has a derived case in a *conjoined* or a *particle* com
 direct object of a verb of exceeding in an *exceed* comparative. It is in an adverbial phrase in an
 *adverbial* comparative, as in Turkish *sen gul-den güzel-sin* 'you are more beautiful than a rose',
 where it is in the ablative. A temporal chain of two predicates is *balanced*, *conditionally
-deranked* or *absolutely deranked*.
+deranked*, or *absolutely deranked*.
 
 The adverbial comparatives and the absolutely deranked chains both order a figure with respect to a
 ground on a line. For a comparative the ground is the standard and the line is a path, so the ground
-precedes the figure in the separative comparative, follows it in the allative and coincides with it
+precedes the figure in the separative comparative, follows it in the allative, and coincides with it
 in the locative. For a chain the ground is the deranked predicate and the line is time. Each type of
 comparative is modelled on certain types of chain. The chaining-based universals hold of a language
 if and only if each of its comparative types is modelled on one of its chain types.
@@ -44,13 +44,13 @@ several of each. A universal that says a language is balancing is read as saying
 balanced chain, and likewise for deranking.
 
 An adverbial standard is classed by the direction of the function of its marker, and by the localist
-analysis for the instrument, the recipient, the beneficiary and the companion. The Finnish partitive
-standard gets no type; the book lists it as a secondary separative comparative.
+analysis for the instrument, the recipient, the beneficiary, and the companion. The Finnish
+partitive standard gets no type; the book lists it as a secondary separative comparative.
 
 ## TODO
 
 * The Principle of Parallel Chaining, the word orders of each type of deranking, the mixed
-  comparatives and the procedure-based universals are not formalized.
+  comparatives, and the procedure-based universals are not formalized.
 * The book's chaining examples are not recorded as rows, and its Korean separative marker *-eso* is
   not in the language file, so the universals are checked on Turkish alone.
 
@@ -93,7 +93,7 @@ inductive ComparativeType
   | exceed
   /-- The standard is in an adverbial phrase, with `o` the order of the standard and the
   comparee along the path the phrase expresses: the separative comparative, `lt`, for a source,
-  the allative, `gt`, for a goal and the locative, `eq`, for a location. -/
+  the allative, `gt`, for a goal, and the locative, `eq`, for a location. -/
   | adverbial (o : Ordering)
   deriving DecidableEq, Repr, Fintype
 
@@ -299,8 +299,8 @@ structure Universals (C : Set ChainType) (T : Set ComparativeType) : Prop where
   conditional_of_exceed : .exceed ∈ T → ∃ τ, .conditional τ ∈ C
   /-- Universal 2B: a language with an adverbial comparative has absolute deranking. -/
   absolute_of_adverbial : ∀ o, .adverbial o ∈ T → ∃ o', .absolute o' ∈ C
-  /-- Universals 3A to 3C: a language with a separative, an allative or a locative comparative
-  has an absolutely deranked anterior consecutive, posterior consecutive or simultaneous
+  /-- Universals 3A to 3C: a language with a separative, an allative, or a locative comparative
+  has an absolutely deranked anterior consecutive, posterior consecutive, or simultaneous
   construction. -/
   absolute_of_adverbial_same : ∀ o, .adverbial o ∈ T → .absolute o ∈ C
   /-- Universal 4: a language with a conjoined comparative has a balanced simultaneous

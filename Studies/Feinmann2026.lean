@@ -54,7 +54,7 @@ represented.
 * The strategy-of-inquiry and ignorance-inference responses of sections 3.2 and 3.3, among them that
   learning which parent is the more reliable makes the opposite reports of (12) relevant and leaves
   the conflicting reports of (13) irrelevant.
-* Subject matters of embedded clauses, which (D-VI) needs for (19), (22) and (23).
+* Subject matters of embedded clauses, which (D-VI) needs for (19), (22), and (23).
 
 ## References
 

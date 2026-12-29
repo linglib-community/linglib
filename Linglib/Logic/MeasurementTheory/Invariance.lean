@@ -13,7 +13,7 @@ under a set of changes of scale when none of them changes its value, and a state
 under the changes of a scale is meaningful on it. The changes of an ordinal scale are the strictly
 increasing maps, those of an interval scale the positive affine maps, and those of a ratio scale,
 whose degrees are positive, the similarities. These are the maps relating any two measures of an
-order, of the differences of a torsor, and of an ordered group, as `Scale`, `Difference` and
+order, of the differences of a torsor, and of an ordered group, as `Scale`, `Difference`, and
 `Extensive` show.
 
 ## Main definitions

@@ -31,7 +31,7 @@ need not make the whole undefined.
 ## Main results
 
 * `Trivalent.toPart_transplication`, `Trivalent.toPart_meetMiddle`, `Trivalent.toPart_meetWeak`:
-  transplication, Middle Kleene and Weak Kleene as evaluation in the partiality monad.
+  transplication, Middle Kleene, and Weak Kleene as evaluation in the partiality monad.
 
 ## Implementation notes
 

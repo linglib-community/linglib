@@ -26,7 +26,7 @@ public import Linglib.Data.Languages
 # Šimík (2024): Polar question semantics and bias: Lessons from Slavic/Czech
 
 A polar question over a prejacent is asked in a *situation*. The contextual evidence supports the
-prejacent, supports its negation or supports neither, and so does what the speaker believed
+prejacent, supports its negation, or supports neither, and so does what the speaker believed
 beforehand. Šimík surveys how the forms of a polar question in the Slavic languages are distributed
 over these nine situations.
 

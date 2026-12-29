@@ -5,7 +5,7 @@ public import Linglib.Semantics.Evidentiality.Basic
 /-!
 # Quechua (Cuzco) evidentiality
 
-Cuzco Quechua has three evidentials, the canonical Andean system: direct *-mi*, reportative *-si*
+Cuzco Quechua has three evidentials, the canonical Andean system: direct *-mi*, reportative *-si*,
 and conjectural *-chá*, second-position enclitics on finite clauses.
 
 ## References
@@ -28,7 +28,7 @@ def reportative : Evidential := { morphs := [.encl "si"], covers := {.hearsay, .
 /-- The conjectural *-chá*. -/
 def conjectural : Evidential := { morphs := [.encl "chá"], covers := {.inference, .assumption} }
 
-/-- The evidentials: direct, reportative and conjectural. -/
+/-- The evidentials: direct, reportative, and conjectural. -/
 def evidentials : List Evidential := [direct, reportative, conjectural]
 
 end Quechua.Evidentiality

@@ -8,7 +8,7 @@ public import Mathlib.Order.UpperLower.Basic
 # Thematic roles
 
 A predicate with one argument singled out, such as `x` murders someone in `e`, entails various
-things of that argument, such as that `x` is sentient, acts volitionally and causes a change. Given
+things of that argument, such as that `x` is sentient, acts volitionally, and causes a change. Given
 a vocabulary `F` of entailments and the predicate `I f` that each expresses, the *thematic role* of
 a predicate `φ` is the set `{f | φ ≤ I f}` of the entailments it has. The role of a group of
 predicates consists of the entailments they share, and it is the role of their join. If `F` is

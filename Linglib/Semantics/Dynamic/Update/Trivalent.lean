@@ -10,8 +10,8 @@ Heim's context change potentials are the partial updates of sets of worlds, whos
 is the presupposition. A trivalent proposition gives the update defined on the contexts where it is
 defined throughout, and under this update the filtering connectives, Peters' Middle Kleene
 connectives, are the admittance conditions of the dynamic connectives. More strongly, the update map
-is injective and carries the constant truth, Peters' conjunction and the Weak Kleene difference,
-disjunction and conjunction to the null update, sequencing, difference, union and intersection. It
+is injective and carries the constant truth, Peters' conjunction, and the Weak Kleene difference,
+disjunction, and conjunction to the null update, sequencing, difference, union, and intersection. It
 therefore carries Peters' connectives to Heim's.
 
 ## Main definitions
@@ -20,7 +20,7 @@ therefore carries Peters' connectives to Heim's.
 * `ContextChange.Partial.disj`: the disjunction that updates its second disjunct with the negation
   of the first.
 * `ContextChange.Partial.diff`, `ContextChange.Partial.union`, `ContextChange.Partial.inter`: the
-  difference, union and intersection of updates, defined where both updates are.
+  difference, union, and intersection of updates, defined where both updates are.
 
 ## Main results
 
@@ -42,8 +42,8 @@ therefore carries Peters' connectives to Heim's.
 The partiality is of the update and not of the points. The partial assignments of
 `Dynamic/State/Basic.lean` encode referential growth rather than presupposition, the sense of
 partial dynamic semantics in Haug's work. Heim gives context change potentials for negation,
-conjunction and the conditional only, and the disjunction follows Beaver. George's error context `#`
-is the undefinedness of a `Part`, so every update sends `#` to `#`, as the update of a trivalent
+conjunction, and the conditional only, and the disjunction follows Beaver. George's error context
+`#` is the undefinedness of a `Part`, so every update sends `#` to `#`, as the update of a trivalent
 proposition does.
 
 ## References
@@ -237,8 +237,8 @@ theorem admits_disj_ofTrivalent (p q : W → Trivalent) (s : Set W) :
 /-! ### The update map and the operations on updates
 
 The update map is injective and carries the constant truth, Peters' conjunction and the Weak Kleene
-difference `meetWeak p qᶜ`, disjunction and conjunction to the null update, sequencing, difference,
-union and intersection. Heim's connectives are built from these operations, so they are the images
+difference `meetWeak p qᶜ`, disjunction, and conjunction to the null update, sequencing, difference,
+union, and intersection. Heim's connectives are built from these operations, so they are the images
 of Peters'. -/
 
 /-- Distinct trivalent propositions give distinct updates, as the update of a singleton context

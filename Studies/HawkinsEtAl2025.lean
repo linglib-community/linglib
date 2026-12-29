@@ -10,7 +10,7 @@ public import Linglib.Pragmatics.Agent.InversePlanning
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
-# Hawkins, Tsvilodub, Bergey, Goodman and Franke (2025): Relevant answers to polar questions
+# Hawkins, Tsvilodub, Bergey, Goodman, and Franke (2025): Relevant answers to polar questions
 
 In the PRIOR-PQ model of Hawkins and colleagues a questioner has a *decision problem*, a utility
 over worlds and actions with a belief about the world. Its policy soft-maximizes the expected
@@ -70,7 +70,7 @@ some but not all of the cards worse off than the exhaustive list does.
 * Both terms of the respondent's score read the questioner's belief after the update by the
   truth-only base respondent `m.R0'`, which is defined at unsafe responses.
 * The credit-card model is stated over any finite type `ι` of cards. The dialogues about Visa,
-  Mastercard and American Express instantiate it at the cards of the data file.
+  Mastercard, and American Express instantiate it at the cards of the data file.
 
 ## TODO
 
@@ -130,7 +130,7 @@ structure Model (W Q R A D : Type*) [MeasurableSpace W] where
   /-- The production cost of a response. -/
   cost : R → ℝ
 
-/-- The parameters of PRIOR-PQ are the rationalities of the policy, the questioner and the
+/-- The parameters of PRIOR-PQ are the rationalities of the policy, the questioner, and the
 respondent, the weight of cost, and the weight `β` of action relevance against informativity. -/
 structure Params where
   /-- The rationality `αℵ` of the policy. -/

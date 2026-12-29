@@ -24,7 +24,7 @@ complement and is positive, *fear* expresses dispreference and is negative.
 For a factive the factivity alone decides `IsVeridical`, so the alternatives of a factive entry do
 not bear on its veridicality. Entries classify them by Hintikka's knowledge: a factive whose meaning
 entails that the holder knows its complement, as *know*, *realize*, *discover*, *notice*,
-*remember*, *forget* and *see* do, quantifies over epistemic alternatives.
+*remember*, *forget*, and *see* do, quantifies over epistemic alternatives.
 
 The binary cut between veridical and non-veridical is the classical default; Giannakidou's three-way
 veridical, nonveridical, and antiveridical taxonomy and finer attitude typologies such as Anand and

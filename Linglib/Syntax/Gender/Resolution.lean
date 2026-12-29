@@ -15,7 +15,7 @@ public import Mathlib.Data.Finset.Insert
 A coordination of nouns of different genders agrees in a gender of its own, which a language's
 resolution rules give. For nouns denoting people the rules follow from the way the language assigns
 gender to such nouns. A language has a gender for nouns denoting males, one for nouns denoting
-females and one for nouns denoting people of both, the mixed gender, which is the masculine in
+females, and one for nouns denoting people of both, the mixed gender, which is the masculine in
 French, *les Américains* 'the Americans', and the neuter in Icelandic, *hjón* 'man and wife'. The
 referents of a coordination are those of its conjuncts together, so a coordination is of the gender
 that a noun denoting them all would have.

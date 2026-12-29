@@ -12,7 +12,7 @@ public import Studies.Baker1985
 
 The Chichewa verbal suffixes are spelled out cyclically in order of scope, but a feature may first
 mark off, or *circumscribe*, the final morph of its base. A pair of suffixes surfaces in an order
-exactly when valency, the *Repeated Morph Constraint* (RMC) and circumscription allow it, and
+exactly when valency, the *Repeated Morph Constraint* (RMC), and circumscription allow it, and
 circumscription makes the negative filters redundant. An applicative on a reciprocal base spells
 *-an-* again, a morph the RMC does not see, and the only starred stem the account derives is
 *mang-ir-an-its-*. The order of applicative and passive follows the applied role on the thematic
@@ -20,7 +20,7 @@ hierarchy, not the passive subject.
 
 ## Main results
 
-* `HymanMchombo1992.occurs_iff`: a pair of suffixes surfaces if and only if valency, the RMC and
+* `HymanMchombo1992.occurs_iff`: a pair of suffixes surfaces if and only if valency, the RMC, and
   circumscription allow it.
 * `HymanMchombo1992.filtered_of_mem_spellOut`: circumscription makes the negative filters redundant.
 * `HymanMchombo1992.rows_doubled`: the stems in which *-an-* is spelled again.
@@ -34,7 +34,7 @@ hierarchy, not the passive subject.
   initial frame. The intensive, an adverbial, has no voice.
 * The intensive is spelled out by the causative morph with a high tone (5b), so the RMC treats the
   two alike; the tone is written in capitals and the intensive reduplicates before another suffix
-  (5a). As an adverbial it takes widest scope, so (3d), (7c) and (7d) owe its early position to
+  (5a). As an adverbial it takes widest scope, so (3d), (7c), and (7d) owe its early position to
   circumscription (fn. 16).
 * The causative marks off one morph after another (18), every other feature at most one (fn. 16),
   and a cycle leaving an obligatory circumscription undone has no output. The applicative spells
@@ -71,7 +71,7 @@ namespace HymanMchombo1992
 
 open Morphology
 
-/-! ### Features, suffixes and the RMC -/
+/-! ### Features, suffixes, and the RMC -/
 
 /-- The morphosyntactic features the verbal suffixes spell out (1). -/
 inductive Feature where
@@ -357,8 +357,8 @@ instance (f g : Feature) : Decidable (Occurs f g) :=
   inferInstanceAs (Decidable (∃ _ ∈ _, _ ∧ ∃ _ ∈ _, _))
 
 /-- Two suffixes surface in an order exactly when the root's valency admits them, their morphs
-differ and no obligatory circumscription reverses them. Of the ten pairs, four surface in both
-orders (3), two in neither (4) and four in one (7). -/
+differ, and no obligatory circumscription reverses them. Of the ten pairs, four surface in both
+orders (3), two in neither (4), and four in one (7). -/
 theorem occurs_iff {f g : Feature} (h : f ≠ g) :
     Occurs f g ↔ (Licensed Chichewa.Verbs.mang [f, g] ∨ Licensed Chichewa.Verbs.mang [g, f]) ∧
       f.morphs ≠ g.morphs ∧ rules g f ≠ some .obligatory := by
@@ -402,7 +402,7 @@ instance (r : Role) : Decidable r.IsArgument := inferInstanceAs (Decidable (_ �
 instance (r : Role) : Decidable r.IsAdjunct := inferInstanceAs (Decidable (_ < _))
 
 /-- The role a feature's suffix targets (33): an agent for the causative, the prototypical
-benefactive for the applicative and a patient for the reciprocal and the passive; the intensive,
+benefactive for the applicative, and a patient for the reciprocal and the passive; the intensive,
 an adverbial, ranks above every role. -/
 def Feature.target : Feature → WithTop Role
   | causative => Role.agent

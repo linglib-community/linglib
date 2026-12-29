@@ -12,7 +12,7 @@ public import Linglib.Morphology.Morph.Basic
 # Adjectives
 
 An adjective lexeme has a surface form, its degree semantics if it is gradable, a comparison
-paradigm and a lexical antonym. Gradability is not a split of the type: *wooden* or *former* is
+paradigm, and a lexical antonym. Gradability is not a split of the type: *wooden* or *former* is
 the same type without a degree semantics, so that the scale and the positive standard of an
 adjective are optional, as a verb's are. An `AntonymPair` is the positive and the negative
 adjective of one scale, stored once. It is contradictory when its poles take complementary
@@ -63,7 +63,7 @@ structure Adjective.Comparison where
 /-! ### The adjective object -/
 
 /-- An adjective lexeme records the syntactic core every adjective shares, its surface form, its
-    degree semantics, its comparison morphology and its lexical antonym. It carries no denotation
+    degree semantics, its comparison morphology, and its lexical antonym. It carries no denotation
     of its own, and a non-gradable adjective has no degree semantics. -/
 structure Adjective where
   /-- Surface form (citation/positive-grade). -/

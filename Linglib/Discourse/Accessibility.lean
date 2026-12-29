@@ -140,7 +140,7 @@ def stressed : AccessibilityLevel → Prop
   | .stressedPronGesture | .stressedPron => True
   | _ => False
 
-/-- A form is a bound pronominal, cliticized or verbal agreement. -/
+/-- A form is a bound pronominal, cliticized, or verbal agreement. -/
 def bound : AccessibilityLevel → Prop
   | .cliticizedPron | .verbalAgreement => True
   | _ => False
@@ -155,7 +155,7 @@ instance : DecidablePred bound := fun l ↦ by cases l <;> unfold bound <;> infe
 
 /-- A piece of the information a form incorporates. -/
 inductive Information where
-  /-- Grammatical features, the person, number and gender that any overt form marks. -/
+  /-- Grammatical features, the person, number, and gender that any overt form marks. -/
   | grammatical
   /-- A lexical head, a noun or a name. -/
   | lexical
@@ -177,7 +177,7 @@ instance (l : AccessibilityLevel) : DecidablePred (Information.CarriedBy · l) :
 
 /-- The informativity of a form is the information it incorporates, one form being more
 informative than another when it carries everything the other does. It separates a zero from a
-pronoun, a pronoun or a bare demonstrative from a lexical phrase, a partial name from a full one
+pronoun, a pronoun or a bare demonstrative from a lexical phrase, a partial name from a full one,
 and an unmodified form from a modified one, and nothing else. -/
 def informativity (l : AccessibilityLevel) : Finset Information :=
   Finset.univ.filter (Information.CarriedBy · l)
@@ -207,7 +207,7 @@ def rigidity : AccessibilityLevel → Rigidity
 
 /-- The phonological size of a form. -/
 inductive Attenuation where
-  /-- A lexical phrase is a name, a description or a demonstrative with a noun. -/
+  /-- A lexical phrase is a name, a description, or a demonstrative with a noun. -/
   | phrase
   /-- A stressed word is a stressed pronoun or a bare demonstrative. -/
   | stressedWord
@@ -226,7 +226,7 @@ inductive Attenuation where
 instance : LinearOrder Attenuation := LinearOrder.lift' Attenuation.ctorIdx (by decide)
 
 /-- The attenuation of a form is its phonological reduction, from a lexical phrase through bare
-demonstratives and stressed, unstressed and cliticized pronouns and verbal agreement to a
+demonstratives and stressed, unstressed, and cliticized pronouns and verbal agreement to a
 zero. -/
 def attenuation (l : AccessibilityLevel) : Attenuation :=
   match l.head with
@@ -237,7 +237,7 @@ def attenuation (l : AccessibilityLevel) : Attenuation :=
   | .name | .description => .phrase
 
 /-- The three criteria jointly, in the product order: the lower of two forms is at least as
-informative, as rigid and as unattenuated as the higher. -/
+informative, as rigid, and as unattenuated as the higher. -/
 def criteria (l : AccessibilityLevel) : (Finset Information)ᵒᵈ × Rigidityᵒᵈ × Attenuation :=
   (OrderDual.toDual l.informativity, OrderDual.toDual l.rigidity, l.attenuation)
 

@@ -5,8 +5,8 @@ public import Linglib.Syntax.Category.Pronoun.Interrogative
 /-!
 # Georgian interrogative pronouns
 
-The Georgian interrogative pronouns are *vin* 'who', *ra* 'what' and *romeli* 'which', and the
-interrogative pro-adverbs are *sad(a)* 'where', *rodis* 'when' and *rogor* 'how'. Each is recorded
+The Georgian interrogative pronouns are *vin* 'who', *ra* 'what', and *romeli* 'which', and the
+interrogative pro-adverbs are *sad(a)* 'where', *rodis* 'when', and *rogor* 'how'. Each is recorded
 with the ontological category it asks about. Hewitt notes that *ra* combines only with non-human
 nouns and *romeli* with human and non-human nouns alike. The interrogatives are the bases of the
 indefinite series.

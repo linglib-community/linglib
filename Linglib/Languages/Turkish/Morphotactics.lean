@@ -18,9 +18,9 @@ juncture. After a vowel-final stem this is a repair of hiatus.
 
 The finite verb and the nominal each have their positions, the exponents of each position and a
 template. The verb's positions are voice, possibility, negation, auxiliary, tense with aspect and
-modality, copula, person and -DIr, of which voice alone stacks. The nominal's are number, possession
-and case. A form has the order of the template, but a person marker may also come before the copular
-marker or after -DIr where the grammar allows it.
+modality, copula, person, and -DIr, of which voice alone stacks. The nominal's are number,
+possession, and case. A form has the order of the template, but a person marker may also come before
+the copular marker or after -DIr where the grammar allows it.
 
 ## Implementation notes
 
@@ -151,19 +151,19 @@ namespace Verb
 
 /-- The suffix slots of a finite verb (§8.2, §8.2.3). -/
 inductive Slot where
-  /-- Causative, passive, reflexive and reciprocal (§8.2.1). -/
+  /-- Causative, passive, reflexive, and reciprocal (§8.2.1). -/
   | voice
   /-- The possibility suffix -(y)A of negative forms, position 1 (§8.2.3.1). -/
   | possibility
   /-- -mA (§8.2.2). -/
   | negation
-  /-- The bound auxiliaries -(y)Abil, -(y)Iver, -(y)Agel, -(y)Ayaz, -(y)Akal and
+  /-- The bound auxiliaries -(y)Abil, -(y)Iver, -(y)Agel, -(y)Ayaz, -(y)Akal, and
   -(y)Adur, position 2 (§8.2.3.2). -/
   | auxiliary
-  /-- The position 3 markers -DI, -mIş, -sA, the aorist, -(y)AcAK, -(I)yor, -mAlI, -mAktA and
+  /-- The position 3 markers -DI, -mIş, -sA, the aorist, -(y)AcAK, -(I)yor, -mAlI, -mAktA, and
   the optative -(y)A (§8.2.3.3). -/
   | tam
-  /-- The copular markers -(y)DI, -(y)mIş and -(y)sA, position 4 (§8.3.2). -/
+  /-- The copular markers -(y)DI, -(y)mIş, and -(y)sA, position 4 (§8.3.2). -/
   | copula
   /-- Person markers (§8.4). -/
   | person
@@ -174,7 +174,7 @@ inductive Slot where
 /-- The slots in the order of the template. -/
 instance : LinearOrder Slot := .lift' Slot.ctorIdx (by decide)
 
-/-- A person-marker group of §8.4. Group 1 follows -DI, -sA and the copular markers -(y)DI and
+/-- A person-marker group of §8.4. Group 1 follows -DI, -sA, and the copular markers -(y)DI and
 -(y)sA, group 2 follows the other position-3 markers, the copular -(y)mIş and nominal
 predicates, and group 3 the optative, its third-person forms following the verb directly. The
 imperative group 4 is not represented. -/
@@ -223,7 +223,7 @@ inductive Exponent : Slot → Type where
   | reciprocal : Exponent .voice
   /-- -(I)n (§8.2.1.3). -/
   | reflexive : Exponent .voice
-  /-- -DIr, with the stem-conditioned allomorphs -t, -It, -Ir, -Ar and -Art (§8.2.1.1). -/
+  /-- -DIr, with the stem-conditioned allomorphs -t, -It, -Ir, -Ar, and -Art (§8.2.1.1). -/
   | causative : Exponent .voice
   /-- -Il, with -In after `l` and -n after a vowel (§8.2.1.2). -/
   | passive : Exponent .voice
@@ -430,7 +430,7 @@ def forms : List (Σ σ, Exponent σ) → List Suffix
     (if Exponent.IsThirdPossessive e ∧ ∃ e' ∈ es.head?, e'.1 = .case then
       { e.2.form with segments := e.2.form.segments ++ [n] } else e.2.form) :: forms es
 
-/-- The template of the nominal lists the slots number, possession and case, in that order,
+/-- The template of the nominal lists the slots number, possession, and case, in that order,
 each of which a nominal may skip (§8.1). -/
 def template : Morphotactics.Template Slot :=
   { suffixSlots := [.number, .possession, .case] }

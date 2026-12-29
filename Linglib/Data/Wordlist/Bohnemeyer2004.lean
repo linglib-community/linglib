@@ -874,7 +874,7 @@ def all : List (Form Cell) := [meyah, baaxal, haan, balak, peek, tsiirin, nikich
   kultal, chiltal, xoltal, meyah_t, baax_t, kim_s, luub_s, peek_s, haan_t, balak_t, tsiirin_t,
   wal_kunt]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

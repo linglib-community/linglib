@@ -35,7 +35,7 @@ containing the anchor cannot start before the anchor does.
 
 * The entry is the revised one, for complements with aspect. The aspects are elements of the
   interval algebra: the prospective is the converse of precedence, the perfective containment in the
-  reference time and the imperfective its converse, which is not strict. The head that introduces
+  reference time, and the imperfective its converse, which is not strict. The head that introduces
   them says only that some relation holds between the time and the event, and is left out.
 * The matrix clause binds the anchor by the viewpoint operator. Tense is left out, and sentences are
   evaluated at a reference time.

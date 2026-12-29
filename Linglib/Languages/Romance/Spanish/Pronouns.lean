@@ -6,8 +6,8 @@ public import Linglib.Syntax.Category.Pronoun.Demonstrative
 /-!
 # Spanish pronouns
 
-The subject pronouns are *yo*, *tú*, *usted*, *él* and *ella* in the singular and *nosotros*,
-*nosotras*, *vosotros*, *vosotras*, *ustedes*, *ellos* and *ellas* in the plural, with *vos* for
+The subject pronouns are *yo*, *tú*, *usted*, *él*, and *ella* in the singular and *nosotros*,
+*nosotras*, *vosotros*, *vosotras*, *ustedes*, *ellos*, and *ellas* in the plural, with *vos* for
 *tú* in some Latin-American countries. *Tú* and *vosotros* address familiars, *usted* and *ustedes*
 others; *vosotros* is used in Spain only, and in Latin America *ustedes* is the plural of *tú* as
 well as of *usted*. Descending from *Vuestra Merced* 'Your Grace', *usted* and *ustedes* take
@@ -32,7 +32,7 @@ namespace Spanish
 
 /-- The honorific grades of Spanish pronouns, lowest first. -/
 inductive Grade where
-  /-- The familiar grade, *tú*, *vos*, *vosotros* and *vosotras*. -/
+  /-- The familiar grade, *tú*, *vos*, *vosotros*, and *vosotras*. -/
   | familiar
   /-- The polite grade, *usted* and *ustedes*. -/
   | polite

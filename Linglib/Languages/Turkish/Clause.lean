@@ -10,7 +10,7 @@ public import Linglib.Syntax.Clause.Chaining
 Turkish chains clauses with converbs, the non-finite verbs of adverbial clauses, without
 switch-reference. `Converb` lists the converbial suffixes on one verb, with their forms and
 `Converb.follows`, the last position of the finite verb that may precede each. Most stand in
-place of the marker of tense, aspect or modality and all that follows it, *-(y)ken* attaches to
+place of the marker of tense, aspect, or modality and all that follows it, *-(y)ken* attaches to
 that marker or to a nominal, and *-cAsInA* to the aorist or *-mIş*. `DoubledConverb` lists the
 three subordinators that go on two verbs in succession. The converbs are a `MedialForm`.
 
@@ -22,7 +22,7 @@ converbs is in `Studies/SarvasyAikhenvald2025.lean`.
 
 ## TODO
 
-The other converbs built on the subordinators -DIK, -(y)AcAK, -mA and -mAK, such as
+The other converbs built on the subordinators -DIK, -(y)AcAK, -mA, and -mAK, such as
 *-mAksIzIn* 'without', and those with a postposition, such as *-mAzdAn önce*, are not
 represented.
 
@@ -82,7 +82,7 @@ def follows : Converb → Verb.Slot
   | casina => .person
   | madan => .possibility
 
-/-- A position-3 marker of tense, aspect or modality may precede the converb. -/
+/-- A position-3 marker of tense, aspect, or modality may precede the converb. -/
 def Tensed (c : Converb) : Prop := .tam ≤ c.follows
 
 instance : DecidablePred Tensed := fun _ ↦ inferInstanceAs (Decidable (_ ≤ _))

@@ -42,8 +42,8 @@ interval it occupies depends on the world.
 
 * The fragment translates each syntactic rule into intensional logic, and the LFs are composed by
   those rules: a clause is a property of times, which the complementizer (9), the relative pronoun
-  (12), the rule for a noun phrase raised to S (13a) and the matrix rule (1) close; a noun phrase, a
-  trace included, is a quantifier; and a tense is its Aux. Individuals are rigid and a predicate
+  (12), the rule for a noun phrase raised to S (13a), and the matrix rule (1) close; a noun phrase,
+  a trace included, is a quantifier; and a tense is its Aux. Individuals are rigid and a predicate
   takes its index of a world and an interval last, so that the intension and extension operators of
   the translations disappear and a rule that applies one translation to the intension of another is
   Functional Application. A transitive verb takes a quantifier and is extensional in it, as the
@@ -77,8 +77,8 @@ interval it occupies depends on the world.
   (64') and (69) are outputs.
 * Hypotheses 3 to 5 of chapter 4, with the counterfactual of (48), the case against (52) on pp.
   315-318, and the discriminators (50a,b) on p. 314 and (41) on p. 305.
-* The anchoring conditions for tense of section 2.3.1, and the interaction of QR, intensionality and
-  scope of section 2.2, with *seek* and the examples (62) and (66).
+* The anchoring conditions for tense of section 2.3.1, and the interaction of QR, intensionality,
+  and scope of section 2.2, with *seek* and the examples (62) and (66).
 * The temporal adverbial clauses of section 2.4.4, and the second Japanese fragment.
 
 ## References
@@ -172,7 +172,7 @@ inductive Name
   | john | mary | bill | speaker | addressee | everybody
   deriving DecidableEq
 
-/-- The one-place predicates of the fragment: common nouns, intransitive verbs and adjectives have
+/-- The one-place predicates of the fragment: common nouns, intransitive verbs, and adjectives have
 one semantic type, and `Cat` tells them apart. -/
 inductive Pred
   | man | fish | ill | inAustin | laughing | supporter | holding | alive | ignorant | magicTricks
@@ -231,7 +231,7 @@ inductive Word
 
 namespace Word
 
-/-- The tense feature of a word, as the cell it denotes (p. 178): [+past] on the past, the perfect
+/-- The tense feature of a word, as the cell it denotes (p. 178): [+past] on the past, the perfect,
 and *earlier*, [-past] on the present. -/
 def feature? : Word → Option PointAlgebra
   | past _ | perf _ | earlier _ => some ⟦Tense.past⟧
@@ -440,7 +440,7 @@ theorem deletes_saidFish :
     Relation.ReflTransGen Deletes (saidFish (.past 2) (.past 4)) (saidFish .null .null) :=
   .head (by decide : Deletes _ (saidFish .null (.past 4))) (.single (by decide))
 
--- (59), (60b) and note 54 of chapter 2: the first rule misses the triggers that are not tenses
+-- (59), (60b), and note 54 of chapter 2: the first rule misses the triggers that are not tenses
 theorem tenseDeletable_misses_triggers :
     ∀ x ∈ [(report .pres [.woll 1, .perf 2] .john .claim (.past 3) [] .john .ill, Word.past 3),
         (claimClause (.earlier 1) (.past 2), .past 2)],
@@ -583,7 +583,7 @@ theorem now_eq {p : Index W T → Prop} : M.now p = fun i ↦ p ⟨i.world, M.sp
 variable (M)
 
 /-- The translations of the words. A tense is its Aux, which holds its clause at a time the tense
-describes (3d, 4b, with 5 and 14); *woll*, the perfect and *earlier* quantify over a time of their
+describes (3d, 4b, with 5 and 14); *woll*, the perfect, and *earlier* quantify over a time of their
 own (3a, 3c, 16); a noun phrase is a quantifier (6b, 15, 8b) and a transitive verb takes one
 (10b); the complementizer closes its clause (9), as the relative pronoun does (12). -/
 def lex : Word → Σ a : Ty Base, a.Dom (domains E W T).Dom
@@ -885,7 +885,7 @@ def twoLevels (t : Word) (ws : List Word) (x : Name) (v : Att) (t' : Word) (ws' 
   clause t ws (untensed (np x) (complement v (clause t' ws' (untensed (np y) (complement v'
     (clause (.past 4) [] (intrans (np y) c)))))))
 
-/-- The rows on a tense, each with the LFs QR gives its sentence, the tense its readings are about
+/-- The rows on a tense, each with the LFs QR gives its sentence, the tense its readings are about,
 and the word for the time of the verb above it. -/
 def rows : List (Datum × List LF × Word × Word) :=
   [(Examples.ex_2_1a, [saidIll (.past 2)], .past 2, .past 1),

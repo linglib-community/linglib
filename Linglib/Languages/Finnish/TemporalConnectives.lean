@@ -7,7 +7,7 @@ public import Linglib.Semantics.Tense.Connective
 
 Lexical entries for the Finnish temporal connectives: *ennen* and *ennen kuin* 'before',
 *jälkeen* 'after', *kun* 'when' with its compounds *sillä aikaa kun* 'while', *aina kun*
-'whenever' and *heti kun* 'as soon as', and the durative *kunnes* and *saakka* 'until'. Finnish
+'whenever', and *heti kun* 'as soon as', and the durative *kunnes* and *saakka* 'until'. Finnish
 separates Karttunen's two *until*s and, uniquely in his sample, has both polarities of the
 punctual one: the negated *ennen kuin*, whose form is that of *before*, and the positive polarity
 item *vasta* 'only then', the twin of German *erst* (his (37) and (39)), which is a focus particle

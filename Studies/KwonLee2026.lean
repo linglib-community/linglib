@@ -15,7 +15,7 @@ that gender tells apart, and with two that nothing tells apart. Every contrast f
 predicted direction, but the overt pronoun and the full noun phrase come apart only under global
 ambiguity. Elsewhere only the null pronoun differs from the others, and only the null pronoun
 responds to the context. The overt pronoun of the ambiguous experiment prefers the object, as in
-earlier work on Italian, Spanish and Korean, and unlike two studies of Chinese and Korean.
+earlier work on Italian, Spanish, and Korean, and unlike two studies of Chinese and Korean.
 
 ## Main results
 

@@ -9,9 +9,9 @@ public import Studies.Benua1997
 # Walker (2000): Nasalization, Neutral Segments, and Opacity Effects
 
 Nasal harmonies differ in the segments that nasality spreads through, and the variation follows one
-hierarchy, from vowels through glides, liquids and fricatives to obstruent stops. A harmony is a cut
-on the hierarchy, with the classes above the cut undergoing and the classes below it blocking. In
-Sundanese nasality spreads rightward from a nasal stop through vowels and glottals, and in the
+hierarchy, from vowels through glides, liquids, and fricatives to obstruent stops. A harmony is a
+cut on the hierarchy, with the classes above the cut undergoing and the classes below it blocking.
+In Sundanese nasality spreads rightward from a nasal stop through vowels and glottals, and in the
 Johore dialect of Malay through glides as well. In the Kolokuma dialect of Ijo it spreads leftward
 from a nasal consonant or a nasal vowel, through liquids as well.
 

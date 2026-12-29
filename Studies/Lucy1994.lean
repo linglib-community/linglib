@@ -135,7 +135,7 @@ def paak : SampledRoot := ofForm Wordlist.paak {.manner}
 
 /-! ### Agent-patient-salient roots ((1b), p. 629)
 
-Root transitives, carrying no uniform signature: *kuč*, *p'is*, *ha¢* and *loš* are manner-only,
+Root transitives, carrying no uniform signature: *kuč*, *p'is*, *ha¢*, and *loš* are manner-only,
 surface contact without an entailed result, while *k'os* 'cut' is manner and result. -/
 
 /-- kuč 'carry' (1b). -/

@@ -13,7 +13,7 @@ the segment of that chart entry, so the feature values are PHOIBLE's.
 
 ## Main definitions
 
-* `Latin.a`, `Latin.p` and the like: the phonemes, as segments of their chart entries.
+* `Latin.a`, `Latin.p`, and the like: the phonemes, as segments of their chart entries.
 * `Latin.inventory`: the set of them.
 * `Latin.L`: the liquid of the adjectival suffix, unspecified for [lateral].
 * `Latin.ofChar`: the phoneme that a letter of a phonemic transcription writes.

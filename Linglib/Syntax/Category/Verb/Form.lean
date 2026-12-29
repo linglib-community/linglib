@@ -16,9 +16,9 @@ A verb form is *finite*, or one of the nonfinite forms, which are the *infinitiv
 *writing*, or *past*, as *written*.
 
 Which forms carry tense differs between languages. Of the six forms of an English lexical verb, the
-preterite and the two present tense forms are primary, and the plain form, the gerund-participle and
-the past participle are secondary. A Bulgarian verb form is specified for tense if and only if it is
-indicative or a participle.
+preterite and the two present tense forms are primary, and the plain form, the gerund-participle,
+and the past participle are secondary. A Bulgarian verb form is specified for tense if and only if
+it is indicative or a participle.
 
 ## Main definitions
 

@@ -10,8 +10,8 @@ in the verbal complex between Set B and Set A, as in *ma ∅ kub' n-tz'ib'-'n=i 
 'I wrote (down) a few words'. A directional combines with a transitive or an intransitive verb,
 the two describing a single event. With most transitive verbs a directional is obligatory, and
 many intransitive verbs take one optionally. The directionals of spatial orientation, *jaw* 'up',
-*kub'* 'down', *el* 'out' and *ok* 'in', also name the cardinal points. Each of them combines with
-*xi'* 'go', *tzaj* 'come', *ul* 'arrive here' or *pon* 'arrive there' into a compound
+*kub'* 'down', *el* 'out', and *ok* 'in', also name the cardinal points. Each of them combines with
+*xi'* 'go', *tzaj* 'come', *ul* 'arrive here', or *pon* 'arrive there' into a compound
 directional, one word with the spatial directional first and both reduced, as *jawx* 'go up' and
 *ku'tz* 'come down'.
 
@@ -105,7 +105,7 @@ def basic : List Verb := [xi', tzaj, ul, pon, jaw, kub', el, ok, kyaj, aj, iky',
 ([scott-2023] Table 2.26). -/
 def spatial : List Verb := [jaw, kub', el, ok]
 
-/-- The directionals of going, coming and arriving, the second member of a compound directional
+/-- The directionals of going, coming, and arriving, the second member of a compound directional
 ([scott-2023] Table 2.26). -/
 def deictic : List Verb := [xi', tzaj, ul, pon]
 

@@ -7,7 +7,7 @@ public import Linglib.Languages.English.Adjectives
 # English verbs by Levin class
 
 The verbs here belong to the smaller of Levin's classes, from putting and removing through creation,
-perception, judgment, the body, emission, existence and appearance, motion and weather, each with
+perception, judgment, the body, emission, existence, and appearance, motion, and weather, each with
 the frames Levin's alternations require.
 
 ## References
@@ -460,7 +460,7 @@ def drown : Verb where
 
 /-! ### Emission (§ 43) -/
 
-/-- *glow*, a verb of light emission. Among these only *beam*, *shine* and *flash* have a causative
+/-- *glow*, a verb of light emission. Among these only *beam*, *shine*, and *flash* have a causative
 use ([levin-hovav-1995] p. 116), so the entry records none. -/
 def glow : Verb where
   morphs := [.root "glow"]

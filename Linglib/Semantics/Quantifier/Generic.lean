@@ -28,7 +28,7 @@ consequence relation of `N` as a determiner denotation: `N.gen R S ↔ N.select 
 
 ## Implementation notes
 
-GEN is a `Quantifier.Det`, so that it is compared with *every*, *most* and the frequency
+GEN is a `Quantifier.Det`, so that it is compared with *every*, *most*, and the frequency
 determiners as one determiner among others.
 
 ## References

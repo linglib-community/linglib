@@ -10,8 +10,8 @@ public import Linglib.Morphology.Morph.Basic
 A noun of Tanti Dargwa has a direct stem, its absolutive singular, and an oblique stem, the direct
 stem with *-li*, which is its ergative singular and the base of most other forms. The dative and the
 comitative add their suffix to the oblique stem, as do the locative forms, while the absolutive and
-the adverbial are built on the direct stem. Tanti has the absolutive, ergative, genitive, dative and
-comitative of most Dargwa varieties and an adverbial case of nominal and secondary predicates
+the adverbial are built on the direct stem. Tanti has the absolutive, ergative, genitive, dative,
+and comitative of most Dargwa varieties and an adverbial case of nominal and secondary predicates
 besides, which goes under the comparative label of the essive. As Sumbatova describes it, the
 alignment is ergative without a split, A ergative and S and P absolutive, and the recipient is
 dative.
@@ -26,8 +26,8 @@ dative.
 
 ## Main results
 
-* `Dargwa.Tanti.Case.builtOnOblique_iff`: the ergative, dative and comitative are the cases built on
-  the oblique stem
+* `Dargwa.Tanti.Case.builtOnOblique_iff`: the ergative, dative, and comitative are the cases built
+  on the oblique stem
 * `Dargwa.Tanti.isErgative_marking`: the marking is the ergative alignment
 * `Dargwa.Tanti.isMarker_label_marking`: the cases of the marking are markers of the values they are
   named for
@@ -81,7 +81,7 @@ def label : Case → _root_.Case
   | adv => .ess
 
 /-- The suffixes of a case after the direct singular stem. The absolutive is unmarked, the
-ergative is the oblique stem, the genitive takes *-la*, the dative *-ž* and the comitative
+ergative is the oblique stem, the genitive takes *-la*, the dative *-ž*, and the comitative
 *-cːele* on the oblique stem, and the adverbial *-le*. -/
 def exponent : Case → List Morph
   | abs => []
@@ -96,7 +96,7 @@ def BuiltOnOblique (c : Case) : Prop := c.exponent.head? = some obliqueStem
 
 instance : DecidablePred BuiltOnOblique := fun _ ↦ inferInstanceAs (Decidable (_ = _))
 
-/-- The ergative, dative and comitative are the cases built on the oblique stem. -/
+/-- The ergative, dative, and comitative are the cases built on the oblique stem. -/
 theorem builtOnOblique_iff (c : Case) :
     BuiltOnOblique c ↔ c = .erg ∨ c = .dat ∨ c = .com := by
   cases c <;> decide
@@ -115,7 +115,7 @@ def marking : ArgumentRole → Case
 theorem isErgative_marking : Alignment.IsErgative (Case.label ∘ marking) := by
   decide
 
-/-- The absolutive, the ergative and the dative are markers of the values they are named for. -/
+/-- The absolutive, the ergative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

@@ -35,7 +35,7 @@ person subject stands between the aspect positions and the stem.
 orders by a stated principle. The order of first and second person subjects after the aspect
 positions is described there as fixed without a principle of its own, so the two are left unordered;
 `position_strictMono` holds of any further pair that respects the template. The voice and valence
-position, the root and the aspect suffix enter no principle.
+position, the root, and the aspect suffix enter no principle.
 
 ## TODO
 

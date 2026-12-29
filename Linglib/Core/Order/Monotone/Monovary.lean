@@ -23,7 +23,7 @@ product order if and only if its second coordinate monovaries with its first.
 ## Implementation notes
 
 `[UPSTREAM]` The statement belongs beside `monovary_comm` in mathlib's
-`Mathlib/Order/Monotone/Monovary.lean`. Mathlib has union, insertion and image lemmas for chains
+`Mathlib/Order/Monotone/Monovary.lean`. Mathlib has union, insertion, and image lemmas for chains
 and none for `MonovaryOn`, so a condition on pairs is best stated as a chain.
 -/
 

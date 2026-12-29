@@ -34,7 +34,7 @@ caseless nominals that another is counted against, so a pass is not monotone.
 * `CaseRule`: a case rule.
 * `CaseRule.pass`: a pass of a rule over a domain.
 * `CaseRule.inOrder`: the rule that values by rank, as default case marking does for Zaenen, Maling
-  and Thráinsson.
+ , and Thráinsson.
 * `CaseRule.downward`, `CaseRule.upward`: the rules of dependent case assigned downward and upward.
 * `CaseRule.caseFrame`: the cases that a rule gives a chain of `n` unvalued nominals.
 

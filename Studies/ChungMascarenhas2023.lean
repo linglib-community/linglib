@@ -53,7 +53,7 @@ against its negation and at none against the other people Kim might marry.
   negation of the prejacent.
 * The Korean construction is not built from entries of the Korean language file, whose modal
   inventory has *-ya ha-* and *-to toy-* and not *-(e)ya toy-*.
-* No theorem reads the rows for Linda, Jack, the cold and the helicopter. The plausibility
+* No theorem reads the rows for Linda, Jack, the cold, and the helicopter. The plausibility
   requirement on the prior of the prejacent and the felicity condition on a known prejacent are
   not formalized.
 
@@ -110,7 +110,7 @@ negation of `φ`. -/
 def might : Set (Set W) := {φ | φᶜ ∉ must p R {φ} θ}
 
 /-- `ofForce p R alts θ f` is the paper's entry for a modal of force `f`: (6) for necessity, (17)
-for weak necessity and (59) for possibility. -/
+for weak necessity, and (59) for possibility. -/
 def ofForce : ModalForce → Set (Set W)
   | .necessity => must p R alts θ
   | .weakNecessity => ought p R alts θ
@@ -309,7 +309,7 @@ def saved : World → ℕ
   | (.block s, s') => if s = s' then 10 else 0
   | (.blockNeither, _) => 9
 
-/-- (18): the ideals, after Cariani, Kaufmann and Kaufmann, of which the `k`th holds where more
+/-- (18): the ideals, after Cariani, Kaufmann, and Kaufmann, of which the `k`th holds where more
 than `k` miners are saved. -/
 abbrev ideals (k : Fin 10) : Set World := {w | k < saved w}
 
@@ -482,7 +482,7 @@ theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V V) (
   · exact disjoint_left.1 hA (hAB (key inA hv')) (hN hv)
   · exact disjoint_left.1 hB (hBB (key inB hv')) (hN hv)
 
-/-! The sentences of (15), (25) and (26), read from the rows. -/
+/-! The sentences of (15), (25), and (26), read from the rows. -/
 
 /-- The action a row's prejacent names. -/
 def action : Examples.Prejacent → Action

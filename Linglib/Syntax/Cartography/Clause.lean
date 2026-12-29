@@ -22,7 +22,7 @@ adverb class. A head is below another if it is merged lower.
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
 heads lower in the order, so the clause truncated at a head contains exactly those.
 
-The kinds of head that the labels name, mood, modality, tense, aspect and Voice, are not intervals
+The kinds of head that the labels name, mood, modality, tense, aspect, and Voice, are not intervals
 of the hierarchy: the anterior tense and the volitional modality lie among the aspects.
 
 ## Main definitions

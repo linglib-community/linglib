@@ -28,7 +28,7 @@ finitely many possibilities, the same inquisitive content.
 * `Inquisitive.Unrestricted.nontrivial_iff_isInquisitive_or_isAttentive`: a proposition has two
   possibilities iff it is inquisitive or attentive.
 * `Inquisitive.Unrestricted.eq_singleton_univ_iff`: the tautology is the one proposition that is
-  neither informative, inquisitive nor attentive.
+  neither informative, inquisitive, nor attentive.
 * `Inquisitive.Unrestricted.isInquisitive_iff_question`: a finite proposition is inquisitive iff the
   question it generates is.
 * `Inquisitive.Unrestricted.univ_mem_iff`: a finite proposition contains the trivial possibility iff
@@ -66,7 +66,7 @@ def IsInquisitive (P : Set (Set W)) : Prop := {p | Maximal (· ∈ P) p}.Nontriv
 ([ciardelli-groenendijk-roelofsen-2009], Definition 16). -/
 def IsAttentive (P : Set (Set W)) : Prop := ∃ p ∈ P, ¬ Maximal (· ∈ P) p
 
-/-! ### Informative, inquisitive and attentive content -/
+/-! ### Informative, inquisitive, and attentive content -/
 
 /-- A proposition is not attentive just in case no possibility in it includes another, as the
 propositions of restricted inquisitive semantics require ([ciardelli-groenendijk-roelofsen-2009],
@@ -105,7 +105,7 @@ theorem nontrivial_iff_isInquisitive_or_isAttentive :
     exact iff_of_true ⟨p, hp, q, hq, hpq.ne⟩ (.inr ⟨p, hp, hnm⟩)
   · rw [or_iff_left h, isInquisitive_iff_nontrivial (not_isAttentive_iff.1 h)]
 
-/-- The tautology `{univ}` is the one proposition that is neither informative, inquisitive nor
+/-- The tautology `{univ}` is the one proposition that is neither informative, inquisitive, nor
 attentive ([ciardelli-groenendijk-roelofsen-2009], Proposition 19). -/
 theorem eq_singleton_univ_iff :
     P = {univ} ↔ P.Nonempty ∧ ¬ IsInformative P ∧ ¬ IsInquisitive P ∧ ¬ IsAttentive P := by

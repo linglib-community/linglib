@@ -8,10 +8,10 @@ public import Linglib.Syntax.Category.Determiner.Basic
 /-!
 # German determiners
 
-A German determiner declines for the case, number and gender of its noun, and its forms are the main
-way these categories are shown. A paradigm has sixteen cells, the four cases in each of the three
-genders of the singular and in the plural, where the genders fall together. Many determiners take
-one set of endings, the strong endings of *dieser* 'this'. The indefinite article *ein*, its
+A German determiner declines for the case, number, and gender of its noun, and its forms are the
+main way these categories are shown. A paradigm has sixteen cells, the four cases in each of the
+three genders of the singular and in the plural, where the genders fall together. Many determiners
+take one set of endings, the strong endings of *dieser* 'this'. The indefinite article *ein*, its
 negative *kein* and the possessives take them too, except in the nominative singular masculine and
 the nominative and accusative singular neuter, where they have none, and *ein* has no plural. The
 definite article *der* has forms of its own. The paradigms are Durrell's.
@@ -72,7 +72,7 @@ declines like it. -/
 def dieser (x : GenderNumber) (c : Case) : String := "dies" ++ strongEnding x c
 
 /-- `Endingless x c` holds of the nominative singular masculine and the nominative and accusative
-singular neuter, the cells where *ein*, *kein* and the possessives have no ending. -/
+singular neuter, the cells where *ein*, *kein*, and the possessives have no ending. -/
 def Endingless (x : GenderNumber) (c : Case) : Prop :=
   x = .sg .masc ∧ c = .nom ∨ x = .sg .neut ∧ (c = .nom ∨ c = .acc)
 

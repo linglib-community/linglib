@@ -11,9 +11,9 @@ public import Linglib.Semantics.Polarity.Basic
 # Karlsson (2017): Finnish: A Comprehensive Grammar
 
 The case of a Finnish object follows from a few rules. The object is *partitive* if the sentence is
-negative, the action irresultative or the quantity indefinite, and otherwise takes a *total-object
+negative, the action irresultative, or the quantity indefinite, and otherwise takes a *total-object
 case*. This is the accusative for a personal pronoun, the nominative for a numeral or a plural, and
-for a singular the genitive, or the nominative under an imperative, a passive, an obligation or an
+for a singular the genitive, or the nominative under an imperative, a passive, an obligation, or an
 infinitival subject. The partitive is thus the stronger case. The printed objects of the grammar's
 examples and the forms of its tables derive from their stems by the morphotactics of Finnish.
 
@@ -73,7 +73,7 @@ inductive Quantity
   deriving DecidableEq, Repr
 
 /-- An object with the factors the grammar's rules read: the polarity of the sentence, the
-resultativity of the action, the quantity the object expresses, its kind of nominal, its number
+resultativity of the action, the quantity the object expresses, its kind of nominal, its number,
 and the type of its clause. -/
 structure Object where
   polarity : Polarity
@@ -86,7 +86,7 @@ structure Object where
 
 namespace Object
 
-/-- The partitive conditions of section 12.2.2: a negative sentence, an irresultative action and
+/-- The partitive conditions of section 12.2.2: a negative sentence, an irresultative action, and
 an indefinite quantity. -/
 def IsPartitive (o : Object) : Prop :=
   o.polarity = .negative ∨ o.resultativity = .irresultative ∨ o.quantity = .indefinite
@@ -109,14 +109,14 @@ theorem totalCase_ne_part (o : Object) : o.totalCase ≠ .part := by
   split <;> (try split_ifs) <;> decide
 
 /-- The partitive is the stronger object case: the object is partitive exactly under a partitive
-condition, whatever its kind of nominal, its number and its clause (section 13.3.1). -/
+condition, whatever its kind of nominal, its number, and its clause (section 13.3.1). -/
 theorem case_eq_part_iff (o : Object) : o.case = .part ↔ o.IsPartitive := by
   unfold case
   split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false (totalCase_ne_part o) h
 
-/-- A total object needs an affirmative sentence, a resultative action and a definite quantity,
+/-- A total object needs an affirmative sentence, a resultative action, and a definite quantity,
 all three. -/
 theorem case_ne_part_iff (o : Object) :
     o.case ≠ .part ↔ o.polarity = .positive ∧ o.resultativity = .resultative ∧
@@ -131,7 +131,7 @@ theorem part_iff_irresultative {o : Object} (hp : o.polarity = .positive)
   simp [case_eq_part_iff, IsPartitive, hp, hq]
 
 /-- The cases the rules assign to objects are the ones the grammar's table of cases gives the
-object function (p. 120): the nominative, the genitive, the accusative and the partitive. -/
+object function (p. 120): the nominative, the genitive, the accusative, and the partitive. -/
 theorem argument_P_mem_functions_iff (c : Finnish.Case) :
     .argument .P ∈ c.functions ↔ ∃ o : Object, o.case = c := by
   constructor
@@ -267,7 +267,7 @@ def numberOf (c : Wordlist.Cell) : Number.SgPl :=
 
 /-- The word of a form of the tables in the case `c` is the stem the grammar segments off, then
 the function ending of its infinitive, the endings of its number and of `c`, its possessive
-ending and its clitic. -/
+ending, and its clitic. -/
 def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
   let stem ← f.morphs.head?.bind (spell ·.toList)
   let inf := (f.cell.features.infinitive : Option Wordlist.Infinitive).map infinitiveOf

@@ -668,7 +668,7 @@ def tone (e : String) : String :=
   | 'e' :: r | 'i' :: r => String.ofList ('ê' :: r)
   | _ => e
 
--- the forms of 'that' are segmented into the prefix, the stem and the ending
+-- the forms of 'that' are segmented into the prefix, the stem, and the ending
 theorem ending_ta :
     (∀ i, ending slv_ta_n.paradigm i = (ending slv_tisti_n.paradigm i).tail.map tone) ∧
       tone "em" = tone "im" ∧ IsContiguous (form slv_tisti_n.paradigm) := by
@@ -697,7 +697,7 @@ theorem isContiguous_ulice :
 
 /-! ### The silent marker of the instrumental plural
 
-The Czech plural marks the prepositional, the dative and the instrumental analytically, with a
+The Czech plural marks the prepositional, the dative, and the instrumental analytically, with a
 marker after a vowel, (51). The instrumental plural in *-y* is analysed the same way, as the
 accusative *-y* and a silent marker, (52). Pronunciation drops the silent marker, so the two
 cells sound alike while their endings differ. -/

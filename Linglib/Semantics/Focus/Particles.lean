@@ -10,7 +10,7 @@ public import Linglib.Semantics.Polarity.Strawson
 public import Linglib.Logic.Trivalent.Proposition
 
 /-!
-# The focus particles *only*, *even* and *too*
+# The focus particles *only*, *even*, and *too*
 
 A focus particle relates its *prejacent*, the sentence without the particle, to a set of
 alternatives ranked by strength.

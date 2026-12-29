@@ -29,7 +29,7 @@ other head bearing [+CAUS] is realized by *-DIr*, whichever causative projection
 whatever else it bundles.
 
 Pylkkänen's causative heads are read on the hierarchy. Cause is expressed on v when it selects a
-root, at the lower Caus when it selects a verb and at the upper Caus when it selects a phase.
+root, at the lower Caus when it selects a verb, and at the upper Caus when it selects a phase.
 
 The order of the hierarchy is paired with Jung's Hiaki judgments. An applicative suffix outside a
 causative one is acceptable when the causative is lexical, expressed on v below the applicative, and
@@ -55,7 +55,7 @@ unacceptable when it is the causative of an unergative, expressed at the upper C
 ## TODO
 
 * Hiaki verb entries, so that the class of a causativized verb is derived and not listed.
-* Harley's diagnostics for Chol, Persian, Hiaki and Chemehuevi; Italian passives and light verb
+* Harley's diagnostics for Chol, Persian, Hiaki, and Chemehuevi; Italian passives and light verb
   constructions; the footnote setting English apart from Pylkkänen's analysis.
 
 ## References
@@ -360,7 +360,7 @@ def vFeatures : Layer → Finset Feature
   | .root => {.caus}
   | _ => ∅
 
-/-- The projections a causative structure realizes, from the root up: v, Voice and the position
+/-- The projections a causative structure realizes, from the root up: v, Voice, and the position
 of Cause. -/
 def spine : Layer → Spine Projection
   | .root => ⟨[.v, .voice]⟩

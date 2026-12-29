@@ -107,7 +107,7 @@ abbrev poss (s x : Rep) : Rep := .node .Det [s, x]
 abbrev pp (p : Word) (x : Rep) : Rep := .node .P [word .P p, x]
 
 /-- `clause subj infl v cs` is the clause `NP INFL VP` of the subject `subj`, the inflection
-`infl` and the verb phrase of `v` and `cs`. -/
+`infl`, and the verb phrase of `v` and `cs`. -/
 abbrev clause (subj : Rep) (infl v : Word) (cs : List Rep) : Rep :=
   .node .S [subj, word .Aux infl, .node .V (word .V v :: cs)]
 

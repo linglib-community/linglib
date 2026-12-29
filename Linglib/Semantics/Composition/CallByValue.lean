@@ -13,9 +13,9 @@ a predicate not true of exactly one individual. Every function type is then the 
 functions, and a constituent may lack a value. This is the *call-by-value* translation of types at
 the effect of partiality.
 
-Functional application is defined where the function, the argument and the result are, and predicate
-modification where both predicates are. A constituent with no partial word in it never lacks a
-value.
+Functional application is defined where the function, the argument, and the result are, and
+predicate modification where both predicates are. A constituent with no partial word in it never
+lacks a value.
 
 ## Main definitions
 

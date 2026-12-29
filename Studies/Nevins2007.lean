@@ -17,7 +17,7 @@ public import Linglib.Languages.English.Verbs.Basic
 Nevins argues that the third person has person features of its own. Every person value is fully
 specified for two binary features, [±participant] and [±author], with [+F] holding of a referent
 whose participant set bears $F$ and [−F] of one whose set does not. The first person is [+author,
-+participant], the second [−author, +participant] and the third [−author, −participant], and no
++participant], the second [−author, +participant], and the third [−author, −participant], and no
 person is [+author, −participant]. These bundles follow from the participant sets each person
 covers.
 
@@ -25,7 +25,7 @@ Morphology refers to the third person. Under the Subset Principle a rule applies
 extending its bundle, so with privative features, where the third person has none, a rule applying
 to the third person singular applies to the first person singular as well. The English present, with
 *-s* in the third person singular alone, is then an ABA pattern across the third person plural, the
-third person singular and the first person singular, which no rule set without two rules of one
+third person singular, and the first person singular, which no rule set without two rules of one
 exponent realizes. With binary features a rule for [−participant, +singular] beside an elsewhere
 rule realizes it.
 
@@ -35,7 +35,7 @@ once, relativizing its search for each feature to its contrastive or its marked 
 of them. Two conditions hold for each relativization. They are *Contiguous Agree*, that no goal
 outside the domain of the relativization dominates one inside, and *Matched Values*, that the goals
 inside share a value of the feature. With a dative dominating an accusative, the nine choices of
-relativization for the two features yield the weak, the strong, the Me-First and the ultrastrong
+relativization for the two features yield the weak, the strong, the Me-First, and the ultrastrong
 Person Case Constraint, no constraint, a Me-Last constraint, and no convergent derivation at all. No
 choice yields a You-First constraint, a constraint against a first person dative alone, or one
 against combining the first with the third person.
@@ -51,7 +51,7 @@ the singular applies to singular subjects alone.
 
 ## TODO
 
-The Spanish, Catalan, Greek, Romanian and Classical Arabic clitic combinations are not entered as
+The Spanish, Catalan, Greek, Romanian, and Classical Arabic clitic combinations are not entered as
 data. Spurious *se*, the Basque constraint on *g-* and *z-*, the Menominee suffix *-w*, which needs
 a context with several arguments, and the argument against [±hearer] are not modelled.
 
@@ -84,7 +84,7 @@ def features : Finset Feature := {.participant, .speaker}
 def bundle (p : Person) : Finset ValuedFeature :=
   Finset.univ.filter fun v ↦ v.feature ∈ features ∧ Has p v
 
-/-- The first person is [+author, +participant], the second [−author, +participant] and the
+/-- The first person is [+author, +participant], the second [−author, +participant], and the
 third [−author, −participant]. -/
 theorem bundle_first_second_third :
     bundle .first = {⟨.participant, .plus⟩, ⟨.speaker, .plus⟩} ∧

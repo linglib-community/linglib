@@ -85,7 +85,7 @@ end ConstituentStructure
 
 `tree%` writes a structure in brackets: `[x y]` is the binary node over `x` and `y`, `[λ n x]` the
 binder of index `n` over `x`, a bare identifier `w` the word `.w`, `⟨e⟩` the word `e`, and `(t)` the
-structure `t`, such as a trace `(.tr n)`. It expands to `.word`, `.bin` and `.binder`, so the
+structure `t`, such as a trace `(.tr n)`. It expands to `.word`, `.bin`, and `.binder`, so the
 expected type says whether it is a constituent structure or a constituency tree without
 categories. -/
 

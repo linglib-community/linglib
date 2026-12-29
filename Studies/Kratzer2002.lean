@@ -98,7 +98,7 @@ end Facts
 /-! ### Teapots and stars
 
 The situations of the first model are the nonempty sets of four things, three teapots `0`, `1`,
-`2` and a pair of scissors `3`, ordered by inclusion. -/
+`2`, and a pair of scissors `3`, ordered by inclusion. -/
 
 section Models
 

@@ -60,7 +60,7 @@ open PhraseStructure PhraseStructure.Tree DistributedMorphology
 def dp : Tree Cat Unit := .terminal (.head .D) ()
 
 /-- (20): `[XP ZP [X' X [YP WP [Y' Y SP]]]]`, with ZP at `[0]`, X at `[1, 0]`, WP at `[1, 1, 0]`,
-Y at `[1, 1, 1, 0]` and SP at `[1, 1, 1, 1]`. -/
+Y at `[1, 1, 1, 0]`, and SP at `[1, 1, 1, 1]`. -/
 def tree : Tree Cat Unit :=
   .node (.head .Voice) [dp, .node (.head .Voice)
     [.terminal (.head .Voice) (), .node .root [dp, .node .root [.terminal .root (), dp]]]]
@@ -80,7 +80,7 @@ def raised : Tree Cat Unit :=
 variable {β : GornAddress}
 
 /-- (1′) on (20): the triggers that may condition Y are those within Y′, so SP and neither WP,
-X nor ZP. -/
+X, nor ZP. -/
 theorem mayCondition'_tree_iff : MayCondition' tree ⟨[1, 1, 1, 0]⟩ β ↔ ⟨[1, 1, 1]⟩ ≤ β :=
   mayCondition'_iff_le (of_decide_eq_true rfl) (of_decide_eq_true rfl) (of_decide_eq_true rfl)
 

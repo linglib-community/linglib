@@ -18,9 +18,9 @@ a cell of the dissertation's table of datives, an applicative head with the verb
 with. A language's *inventory* is a set of cells, and the meanings of a dative are those of its
 licensed sites. A low applicative needs the theme as the complement of the root, so the double
 object construction is incompatible with causatives and inchoatives. English has one cell, the low
-applicative TO under an activity, and so takes no dative with a causative, an inchoative or a simple
-verb of change, while Spanish has the construction with *llegar*. A high applicative requires an
-animate dative, so an inanimate dative with an inchoative is affected and nothing else, and the
+applicative TO under an activity, and so takes no dative with a causative, an inchoative, or a
+simple verb of change, while Spanish has the construction with *llegar*. A high applicative requires
+an animate dative, so an inanimate dative with an inchoative is affected and nothing else, and the
 Spanish high applicative over an activity is defective, so an unergative takes a dative clitic and
 no dative DP.
 
@@ -53,7 +53,7 @@ no dative DP.
   by pragmatics: a recipient with a verb directed to the dative, a source with one directed away, a
   possessor otherwise.
 * Dative case, clitic doubling, the movement of the dative to the subject position of unaccusatives,
-  two datives in one clause, the resultatives and particles that build complex structures, and the
+  two datives in one clause, the resultatives, and particles that build complex structures, and the
   defective applicatives of other languages are not represented. Italian is left out, since the
   dissertation attests its double object construction with *arrivare* alone.
 
@@ -76,7 +76,7 @@ open Minimalist
 inductive LittleV where
   /-- Dynamic activity: the root names a manner of acting; the only head Voice combines with. -/
   | vDO
-  /-- Dynamic change, movement or happening; unaccusative. -/
+  /-- Dynamic change, movement, or happening; unaccusative. -/
   | vGO
   /-- State; unaccusative. -/
   | vBE
@@ -208,7 +208,7 @@ end Site
 
 /-- The meanings a dative argument can have, the columns of the table of datives. -/
 inductive Meaning where
-  /-- Related to the theme as a recipient, a source or a possessor. -/
+  /-- Related to the theme as a recipient, a source, or a possessor. -/
   | low (relation : Appl.LowRelation)
   | affected
   | experiencer
@@ -487,7 +487,7 @@ theorem spanish_licenses_correrTransitive :
 theorem Inventory.Licenses.not_high (h : i.Licenses p d) (ha : d.animate = false) : ¬ d.site.High :=
   fun hh ↦ by simp [h.2.2.2 hh] at ha
 
-/-- An animate dative with an inchoative is affected, an experiencer or a benefactive, and an
+/-- An animate dative with an inchoative is affected, an experiencer, or a benefactive, and an
 inanimate one only affected. -/
 theorem spanish_dativeMeanings_inchoative (hp : p.heads = [.vGO, .vBE]) :
     spanish.dativeMeanings p true fullDP = {.affected, .experiencer, .benefactive} ∧

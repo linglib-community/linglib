@@ -13,7 +13,7 @@ the union and the product of `S` and `T` is the set of intersections `a ∩ b` w
 `b ∈ T`. Two sets of possibilities with the same nonempty members are congruent, and the
 propositional closure does not change the class of a set. In the quotient, the proposition of a
 disjunction in unrestricted inquisitive semantics is the sum of the propositions of its disjuncts,
-that of a conjunction their product, the tautology is `1` and the contradiction is `0`.
+that of a conjunction their product, the tautology is `1`, and the contradiction is `0`.
 
 ## Main definitions
 

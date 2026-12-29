@@ -17,7 +17,7 @@ A nonempty interval `i` precedes `j` when `i` ends strictly before `j` starts. P
 strict order on the intervals of any preorder and an interval order on those of a linear order.
 
 Two intervals overlap when neither precedes the other, which is mathlib's `IncompRel Precedes`,
-and the position of one interval relative to another, before it, after it or overlapping it, is
+and the position of one interval relative to another, before it, after it, or overlapping it, is
 `cmpUsing Precedes`. Precedence passes to subintervals and incomparability to larger intervals.
 In a linear order two intervals are incomparable exactly when they share a point.
 
@@ -35,7 +35,7 @@ In a linear order two intervals are incomparable exactly when they share a point
 ## Implementation notes
 
 Overlap and position have no definitions of their own. `IncompRel Precedes` brings reflexivity,
-symmetry and decidability from mathlib, and `cmpUsing Precedes` brings `cmpUsing_eq_lt`,
+symmetry, and decidability from mathlib, and `cmpUsing Precedes` brings `cmpUsing_eq_lt`,
 `cmpUsing_eq_gt` and `cmpUsing_eq_eq`, whose right-hand side is `IncompRel Precedes` unfolded.
 Incomparability is the weakest of three notions that agree on a linear order: sharing a point
 implies `i.fst ≤ j.snd ∧ j.fst ≤ i.snd`, which implies incomparability, in any preorder.

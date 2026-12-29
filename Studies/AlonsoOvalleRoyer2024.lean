@@ -23,7 +23,7 @@ worlds where the decision behind the event is fulfilled, which gives random choi
 the assertion, which projects the speaker's doxastic alternatives and gives an epistemic component.
 Either way, an anchor whose worlds all lack some item rules the component out. Modal indefinites
 vary in the anchors they admit. *Uno cualquiera* admits only those with normative conditions,
-decisions and orders. Since the extension of a number-neutral noun is closed under sums, the
+decisions, and orders. Since the extension of a number-neutral noun is closed under sums, the
 component says that the whole domain might satisfy the scope. With the noun restricted to atoms the
 model predicts every judgment in the contexts it models, and with the sums it mispredicts four.
 
@@ -50,7 +50,7 @@ model predicts every judgment in the contexts it models, and with the sums it mi
   the restrictor does not vary with the world.
 * A row's judgments are of the readings it names. Its item, its negation, the site of its DP and
   whether its verb is volitional are read off its glossed words: the site from the Agent Focus
-  marking of `Chuj.Extraction.realize`, the passive of `Chuj.passive` and the verbs of
+  marking of `Chuj.Extraction.realize`, the passive of `Chuj.passive`, and the verbs of
   `Languages/Mayan/Chuj/Verbs.lean`, whose subjects' entailments also give volitionality. Each
   context the study models is a typed definition quoting the paper.
 * The bounds of *algún* and *uno cualquiera*, the first a quantity implicature, are part of the
@@ -113,7 +113,7 @@ instance : Decidable (NotAll D Q w) := by unfold NotAll; infer_instance
 
 end Schema
 
-/-! ### Individuals, worlds and anchors -/
+/-! ### Individuals, worlds, and anchors -/
 
 /-- The events the anchor of a modal indefinite can be bound to. -/
 inductive Binder
@@ -157,7 +157,7 @@ theorem mem_sums_iff {y : Finset ι} :
 variable (ι) in
 /-- A scenario fixes the worlds each anchor projects: the worlds where the decision behind the VP
 event is fulfilled, if the event has one; the content of the speech event, the speaker's doxastic
-alternatives for an assertion and the worlds where the decision leading to an order is fulfilled
+alternatives for an assertion, and the worlds where the decision leading to an order is fulfilled
 for an order; and the belief state of an attitude embedding the DP, if any. -/
 structure Scenario where
   decision : Option (Finset (Finset ι))
@@ -498,7 +498,7 @@ def Context.gate (row : Datum) (c : Context) : Context :=
 
 /-- `ReadsFrom s e r` holds when the reading `r` the paper names projects from the anchor `e`:
 random choice from the VP event (§4.1), an epistemic reading from an assertion (§4.2), and a
-harmonic one from the anchor of an external modal, an order or an attitude (§4.3). -/
+harmonic one from the anchor of an external modal, an order, or an attitude (§4.3). -/
 def ReadsFrom (s : Scenario Item) (e : Binder) (r : String) : Prop :=
   if r = "random choice" then e = .vpEvent
   else if r = "epistemic" then e = .speechAct ∧ s.force = .assertion
@@ -536,7 +536,7 @@ theorem context_rows :
 
 /-- With the noun of *yalnhej* closed under sums, as (59) has it, the model's judgments differ
 from the paper's in exactly four rows: (22) in (23a), where the speaker knows that not everyone
-danced, and (37), (41) and (82) in (38a), (42a) and (49), where the agent is to choose one at
+danced, and (37), (41), and (82) in (38a), (42a), and (49), where the agent is to choose one at
 random. -/
 theorem sums_mispredict :
     (contexts.filter fun p ↦

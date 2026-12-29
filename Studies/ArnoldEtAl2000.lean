@@ -8,7 +8,7 @@ public import Linglib.Core.Probability.Distributions.Logistic
 public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid.Difference
 
 /-!
-# Arnold, Losongco, Wasow and Ginstrom (2000): Heaviness vs. Newness
+# Arnold, Losongco, Wasow, and Ginstrom (2000): Heaviness vs. Newness
 
 In heavy NP shift and the English dative alternation two postverbal constituents may come in either
 order. The paper models the choice by a logistic regression. End weight and given before new read
@@ -251,7 +251,7 @@ def constituents (r : Datum) : Option (ℕ × ℕ) := do
   pure (wordCount a, wordCount b)
 
 /-- A verb and the two constituents after it, of `c.1` and `c.2` words, as Hawkins's recognition
-domain reads them, each constituent constructed by its first word: a preposition, a determiner
+domain reads them, each constituent constructed by its first word: a preposition, a determiner,
 or a name. -/
 def verbPhrase (c : ℕ × ℕ) : List Hawkins1994.IC := [⟨0, 0⟩, ⟨0, c.1 - 1⟩, ⟨0, c.2 - 1⟩]
 

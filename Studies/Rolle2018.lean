@@ -273,7 +273,7 @@ theorem recessive_unvalued (host : List (TBU S T)) (tier : C → Fin host.length
 
 /-! ### Tableaux on the target's tier
 
-The candidates of Tableaux 5, 8 and 9 of ch. 5, read through the tones of the target. -/
+The candidates of Tableaux 5, 8, and 9 of ch. 5, read through the tones of the target. -/
 
 -- Kalabari *mí* 'this' with *námá* 'meat': OMxOBM(T) keeps the tune's L H and the toneless
 -- target and rejects the target's own H H, leaving the choice to IO(T).

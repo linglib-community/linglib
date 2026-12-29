@@ -42,7 +42,7 @@ are ordered by inclusion of the forms of each cell.
 * `Realization.isSyncretic_iff_cells`: an index is syncretic exactly when one of its forms fills
   two cells.
 * `Realization.IsSuppletive.mono`, `Realization.IsOverabundant.mono`,
-  `Realization.IsSyncretic.mono`: suppletion, overabundance and syncretism pass to a realization
+  `Realization.IsSyncretic.mono`: suppletion, overabundance, and syncretism pass to a realization
   with more forms.
 
 ## Implementation notes
@@ -51,8 +51,8 @@ are ordered by inclusion of the forms of each cell.
   differently: a root of Distributed Morphology, a phonological index in Borer's sense, a lexeme of
   Paradigm Function Morphology, Spencer's lexemic index. The interface does not say whether indices
   are listed or constructed.
-* Totality, univalence and the absence of syncretism are `Relator.LeftTotal`, `Relator.RightUnique`
-  and `Relator.LeftUnique` of `Rel r`, and the same properties of the transpose compare indices in
+* Totality, univalence, and the absence of syncretism are `Relator.LeftTotal`, `Relator.RightUnique`
+ , and `Relator.LeftUnique` of `Rel r`, and the same properties of the transpose compare indices in
   one context. Invariance and suppletion are `Set.Subsingleton` and `Set.Nontrivial` of
   `exponents`.
 * Syncretism is two contexts sharing a form. Where no cell has two forms this is the kernel of
@@ -198,7 +198,7 @@ theorem IsUnivalent.isSyncretic_iff_not_injective (h : S.IsUnivalent) (ht : S.Is
     S.IsSyncretic r ↔ ¬ Injective (S.realize r) := by
   simp [h.isSyncretic_iff, leftTotal_rel_iff.1 (ht r) _, Function.not_injective_iff, and_comm]
 
-/-! ### Exponents, invariance and suppletion -/
+/-! ### Exponents, invariance, and suppletion -/
 
 variable (S)
 

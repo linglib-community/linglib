@@ -203,7 +203,7 @@ theorem _root_.Quantifier.Det.Family.Constant.isom (h : Q.Constant) : Q.Isom :=
   (Det.Family.constant_iff.1 h).2
 
 /-- A global determiner denotation is closed under isomorphism if and only if its value, on whatever
-universe, depends only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`
+universe, depends only on the sizes of `A ∩ B`, `A \ B`, `B \ A`, and `(A ∪ B)ᶜ`
 ([peters-westerstahl-2006]). -/
 theorem _root_.Quantifier.Det.Family.isom_iff_forall_ncard_eq :
     Q.Isom ↔ ∀ ⦃α β : Type u⦄ [Finite α] [Finite β] (A B : Set α) (A' B' : Set β),
@@ -310,7 +310,7 @@ theorem toFamily_le_toFamily_iff {q r : NumberTree} :
   rwa [toDet_apply, ha, hb] at this
 
 /-- The conservative constant global determiner denotations are the trees of numbers, as
-Boolean algebras: the tree of a meet, join or complement is the meet, join or complement of
+Boolean algebras: the tree of a meet, join, or complement is the meet, join, or complement of
 the trees. -/
 noncomputable def familyOrderIso :
     {Q : Det.Family.{u} // Q.Conservative ∧ Q.Constant} ≃o NumberTree where
@@ -483,7 +483,7 @@ variable {α : Type*} {A B : Set α} {n : ℕ}
 /-! ### The families of the canonical denotations
 
 Each canonical denotation given on every finite universe, the readings a lexicon entry draws
-on. Each is the global denotation of its tree, so each is conservative, extensional and closed
+on. Each is the global denotation of its tree, so each is conservative, extensional, and closed
 under isomorphism, as Peters and Westerståhl's universal for determiners requires. -/
 
 namespace Family

@@ -22,13 +22,13 @@ public import Linglib.Data.Languages
 
 Chapter 2 of Aikhenvald's *Evidentiality* gives a typology of grammatical evidentiality systems. A
 system is classified by how many information sources a speaker must choose among and how they are
-grouped. There are five kinds with two choices (A1–A5), five with three, three with four and one
+grouped. There are five kinds with two choices (A1–A5), five with three, three with four, and one
 with five (D1). Table 2.1 draws the systems as rows over the six semantic parameters, each term
 spanning the parameters it covers, and leaves out the four kinds organized around an
 evidentiality-neutral "everything else" term.
 
 An inventory *realizes* a kind if its evidentials cover the terms of one of the kind's systems, one
-evidential to a term. It then realizes no other kind. Turkish, Abkhaz and Bulgarian realize A2,
+evidential to a term. It then realizes no other kind. Turkish, Abkhaz, and Bulgarian realize A2,
 their unmarked pasts read as evidentiality-neutral, Aymara and Cuzco Quechua B1, Tuyuca and Tariana
 D1. The Kashaya performative lies outside the six parameters, so a spontaneous remark realizes no
 kind.

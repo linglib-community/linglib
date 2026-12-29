@@ -13,7 +13,7 @@ transition for some letters. `M.evalFrom s x` is the state that the word `x` lea
 state `s`, or `none` if the machine stops before the end of `x`.
 
 When the outputs are ordered, `M` at `s` is *simulated by* `N` at `t` when a map of states sends
-`s` to `t`, never decreases the output and matches every transition, on the states reached from
+`s` to `t`, never decreases the output, and matches every transition, on the states reached from
 `s`. The main result, `PartialMoore.simulatedBy_iff`, says that this holds exactly when `N`
 reads every word that `M` reads, ending at an output at least as large, and any two words that
 lead `M` to one state also lead `N` to one state.

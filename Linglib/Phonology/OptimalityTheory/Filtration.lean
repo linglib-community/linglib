@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Evaluation in Optimality Theory is *filtration*. The candidates pass through the constraints one at
 a time, most dominant first, and each constraint keeps the candidates that violate it least. The
 filtration of a candidate set is defined along any list of constraints, so that it evaluates a
-prefix of a ranking, a ranking of some of the constraints and a whole ranking alike. The survivors
+prefix of a ranking, a ranking of some of the constraints, and a whole ranking alike. The survivors
 are the candidates whose violations along the list are lexicographically least, and along a whole
 ranking they are the optimal candidates of the ranking. Filtration never empties a nonempty
 candidate set, a longer list keeps a subset of the candidates that its prefix keeps, and the

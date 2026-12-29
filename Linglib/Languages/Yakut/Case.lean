@@ -6,7 +6,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Yakut (Sakha) case
 
-Sakha has eight cases: nominative, accusative, genitive, dative, ablative, instrumental, comitative
+Sakha has eight cases: nominative, accusative, genitive, dative, ablative, instrumental, comitative,
 and partitive. There is no locative: the dative expresses location, and the old locative suffix
 marks the partitive. The genitive is homophonous with the nominative except after a third-person
 possessive suffix. The suffixes are those of Stachowski and Menz (p. 421), who count no genitive and
@@ -102,7 +102,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

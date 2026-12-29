@@ -42,8 +42,8 @@ variable {α β : Type*}
 
 /-! ### Reference properties
 
-A region is a set of individuals. Cumulative, divisive and quantized reference are the mathlib
-predicates `SupClosed`, `IsLowerSet` and `IsAntichain (· ≤ ·)` of a region, so hypotheses of
+A region is a set of individuals. Cumulative, divisive, and quantized reference are the mathlib
+predicates `SupClosed`, `IsLowerSet`, and `IsAntichain (· ≤ ·)` of a region, so hypotheses of
 these forms are applied directly: `hC hx hy : x ⊔ y ∈ s`, `hD hle hx : y ∈ s`,
 `hQ hx hy hne : ¬ x ≤ y`. -/
 

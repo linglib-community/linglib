@@ -18,7 +18,7 @@ Weak Supplementation with type-2 fusions, and by unique type-2 fusions. It is al
 upper bounds, either with Weak Supplementation and Filtration, that a part of the least upper bound
 of a set overlaps a member, or with strong complements. The order axioms are partly redundant. A
 transitive relation with Weak Supplementation and type-2 fusions, with Weak Supplementation,
-Filtration and least upper bounds, or with unique type-2 fusions, is reflexive and antisymmetric.
+Filtration, and least upper bounds, or with unique type-2 fusions, is reflexive and antisymmetric.
 
 Finite models separate type-1 from type-2 fusions. Weak Supplementation does not suffice with type-1
 fusions. In a model with two atoms and two wholes made of both, the wholes have no product and the
@@ -252,7 +252,7 @@ abbrev M4 := Family {{0}, {1}, {0, 1, 2}, {0, 1, 3}}
 /-- The model M. 5: M. 4 with an `e` of which everything is part. -/
 abbrev M5 := Family {{0}, {1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 2, 3}}
 
-/-- The model M. 6: each two of `a`, `b` and `c` are the proper parts of one of `i`, `j` and `k`,
+/-- The model M. 6: each two of `a`, `b`, and `c` are the proper parts of one of `i`, `j`, and `k`,
 and all three are the proper parts of `o`. -/
 abbrev M6 := Family {{0}, {1}, {2}, {0, 1, 3}, {0, 2, 4}, {1, 2, 5}, {0, 1, 2, 6}}
 

@@ -65,7 +65,7 @@ def malus : Adjective :=
     comparison :=
       { comparative := [.root "peior"], superlative := [.root "pessimus"] } }
 
-/-- *magnus*, *maior*, *maximus* 'great' is irregular and not suppletive, *mag-*, *mai-* and
+/-- *magnus*, *maior*, *maximus* 'great' is irregular and not suppletive, *mag-*, *mai-*, and
 *max-* being one root; the triple is absent from [bobaljik-2012]'s Table 4.1. -/
 def magnus : Adjective :=
   { form := "magnus"

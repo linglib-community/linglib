@@ -7,7 +7,7 @@ public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
-# Bergen, Levy and Goodman (2016): Pragmatic reasoning through semantic inference
+# Bergen, Levy, and Goodman (2016): Pragmatic reasoning through semantic inference
 
 In the *Rational Speech Act* model a speaker of rationality `α` chooses an utterance by a softmax of
 the listener's log probability of the intended meaning, less a cost, and a listener inverts the
@@ -34,7 +34,7 @@ set of meanings, under a uniform prior; every lexicon keeps the null utterance t
 meanings, so the speaker can always speak. The speaker knows the meaning. The paper simulates the
 Horn game at one setting and reports the same behaviour at every rationality above one. Here the
 first listener's association holds at every positive rationality, every prior favouring the frequent
-meaning and every cost of the null utterance, and rationality one is the threshold for its
+meaning, and every cost of the null utterance, and rationality one is the threshold for its
 amplification by the further levels. The association is stated across utterances, as the rare
 meaning's probability after the costly utterance against its probability after the cheap one, not as
 the rare meaning's being the likelier one after the costly utterance. The proof reduces the listener
@@ -366,7 +366,7 @@ instance : IsFiniteKernel (L1 α C μ) := inferInstanceAs (IsFiniteKernel (liste
 /-! ### Without lexical uncertainty -/
 
 /-- Without lexical uncertainty the cheap and the costly utterance are interpreted
-alike at every level of the recursion, whatever their costs, the rationality and the prior. -/
+alike at every level of the recursion, whatever their costs, the rationality, and the prior. -/
 theorem iterate_recurse_short_eq_long (n : ℕ) :
     (RSA.recurse μ Kernel.id Measure.dirac α C)^[n] (L0 μ base) .short =
       (RSA.recurse μ Kernel.id Measure.dirac α C)^[n] (L0 μ base) .long :=
@@ -470,8 +470,8 @@ private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (h
 
 /-! ### The inequality
 
-Write `s`, `l` and `m` for the cost weights `exp (-(α * C u))` of the cheap, the costly and the null
-utterance, and `t` for the weight `(μ {w} / μ univ) ^ α` that the speaker at `w` gives the
+Write `s`, `l`, and `m` for the cost weights `exp (-(α * C u))` of the cheap, the costly, and the
+null utterance, and `t` for the weight `(μ {w} / μ univ) ^ α` that the speaker at `w` gives the
 unrefined meaning against her own. Her production of the cheap utterance, summed over the lexica,
 is `s * B s l m t`, and her production of the costly one is `l * B l s m t`, the same with the two
 cost weights exchanged. The two differ by `B l s m t = B s l m t + (s - l) * E s l m t`, so the
@@ -668,7 +668,7 @@ theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFini
 
 /-- Under lexical uncertainty the listener who hears the costly utterance takes the rare meaning
 to be likelier than the listener who hears the cheap one, at every rationality, every prior
-favouring the frequent meaning and every cost of the null utterance. -/
+favouring the frequent meaning, and every cost of the null utterance. -/
 theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
     (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
     (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by

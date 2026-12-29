@@ -12,7 +12,7 @@ public import Linglib.Logic.Aggregation.Basic
 
 Let a rule take profiles of individual values over objects to orderings of the objects. With three
 or more objects and finitely many individuals, a rule that is ordinally invariant, outputs weak
-orderings, respects weak Pareto and is independent of irrelevant alternatives has a dictator, an
+orderings, respects weak Pareto, and is independent of irrelevant alternatives has a dictator, an
 individual whose strict rankings are the strict overall rankings. Ordinal invariance makes the
 values carry no more than each individual's ranking, which recovers Arrow's setting. The proof is by
 *field expansion* and *group contraction*. The whole population is decisive, an almost decisive
@@ -260,7 +260,7 @@ theorem exists_decisive_ssubset (hO : Invariant (ordinal ι K) a) (hW : WeakOrde
 variable [Fintype ι]
 
 /-- Arrow's theorem says that with three or more alternatives a rule that is ordinally invariant,
-outputs weak orderings, respects weak Pareto and is independent has a dictator. -/
+outputs weak orderings, respects weak Pareto, and is independent has a dictator. -/
 theorem exists_isDictator (hO : Invariant (ordinal ι K) a) (hW : WeakOrderValued a)
     (hP : WeakPareto a) (hI : Independent a) (h₃ : 3 ≤ ENat.card α) :
     ∃ i, IsDictator a i := by

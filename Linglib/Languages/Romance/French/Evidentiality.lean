@@ -10,7 +10,7 @@ French has no evidentials proper, but its conditional and its future have eviden
 The conditional in a statement marks information as taken from another source that the speaker does
 not vouch for, a use frequent in newspaper reports. In a yes–no question it marks a conjecture. The
 future marks one too, though rarely today. The main meanings of the two tenses are others, for the
-conditional future in the past, hypothesis and counterfactual, which makes these uses evidentiality
+conditional future in the past, hypothesis, and counterfactual, which makes these uses evidentiality
 strategies in Aikhenvald's sense. Mélac and Bres argue that the uses belong to the meaning of the
 two tenses. The evidential readings of the *passé composé* and the imperfect, they find, come from
 the context, and the strategies here leave those out.

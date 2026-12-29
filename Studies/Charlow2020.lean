@@ -29,14 +29,14 @@ restrictor holds a bound pronoun cannot outscope the pronoun's binder.
 * `closureCond`, `det`, `distr`: the conditional (31), the determiners (65) and (84), and the
   distributivity operator (41), each closing off the alternatives of its scope.
 * `lawyerOuter`, `relativeOuter`: the two higher-order islands of Figure 10.
-* `Si.pro`, `Si.beta`, `Si.det`: pronouns (58), `β`-binding (61) and determiners over
+* `Si.pro`, `Si.beta`, `Si.det`: pronouns (58), `β`-binding (61), and determiners over
   `ReaderT (ℕ → E) Set`.
 * `Si.a`, `Si.that`: the indefinite determiner (83) and the relative pronoun (87).
 * `Si.abstractChoice`: abstraction by a choice function in alternative semantics (74).
 
 ## Implementation notes
 
-* `η`, `≫=` and flattening are `pure`, `>>=` and `joinM` of mathlib's `Set.monad`, and the
+* `η`, `≫=`, and flattening are `pure`, `>>=`, and `joinM` of mathlib's `Set.monad`, and the
   closure `⇓` (19) is `sSup` on `Set Prop`. Truth values are `Prop`, as in the paper's main text.
 * The paper's conditional `if : t → t → t` is a parameter `cond`; the witnesses that separate
   readings use the material conditional. Pluralities are `Finset`s of atoms.

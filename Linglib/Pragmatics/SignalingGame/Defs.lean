@@ -7,11 +7,11 @@ public import Mathlib.Probability.Kernel.Posterior
 /-!
 # Signaling games
 
-A signaling game has states `S`, signals `M` and actions `A`. A state is drawn from a prior, the
-sender sees it and gives a signal, and the receiver, who sees only the signal, acts. Each player's
-utility depends on the state, the signal and the action. A sender is a kernel from states to
+A signaling game has states `S`, signals `M`, and actions `A`. A state is drawn from a prior, the
+sender sees it, and gives a signal, and the receiver, who sees only the signal, acts. Each player's
+utility depends on the state, the signal, and the action. A sender is a kernel from states to
 signals and a receiver a kernel from signals to actions, and the value of the game to either player
-is the expectation of her utility, `SignalingGame.senderValue` and `SignalingGame.receiverValue`.
+is the expectation of her utility, `SignalingGame.senderValue`, and `SignalingGame.receiverValue`.
 
 Each player is an agent. Against a sender, the receiver believes the posterior of the prior given
 the signal (`SignalingGame.receiver`), and against a receiver the sender, who knows the state,

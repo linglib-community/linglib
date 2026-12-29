@@ -50,7 +50,7 @@ sisters, states the correspondence, which the coindexation alone carries.
 * Typed variables need slots that hold descriptions strictly between `⊥` and a segment, which the
   flat order does not have.
 * The higher-order schema (5) for Dutch *-er* and its four subschemas, the sister schemas (10)′,
-  (11) and (14), the allomorphy schema (18), whose `f/s` and `v/z` are classes of segments, and the
+  (11), and (14), the allomorphy schema (18), whose `f/s` and `v/z` are classes of segments, and the
   affixoid subschemas of Section 4.
 
 ## References
@@ -78,7 +78,7 @@ abbrev occupation : Pattern (Fin 6) (Part String) :=
   .ofTerms ![.inr 1, .inl "a", .inr 2, .inr 2, .inl "aa", .inr 3]
 
 /-- A word instantiates the occupation schema exactly when it is $C_1aC_2C_2aaC_3$ for some
-consonants $C_1$, $C_2$ and $C_3$. -/
+consonants $C_1$, $C_2$, and $C_3$. -/
 theorem occupation_le_iff {g : Fin 6 → String} :
     occupation ≤ ofItem (Part.some ∘ g) ↔ ∃ c₁ c₂ c₃, g = ![c₁, "a", c₂, c₂, "aa", c₃] := by
   refine ofTerms_le_ofItem_iff.trans ⟨fun ⟨x, hg⟩ ↦ ⟨x 1, x 2, x 3, ?_⟩,

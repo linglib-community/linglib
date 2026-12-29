@@ -14,7 +14,7 @@ individuals that a gradable predicate holds of to degree `d`. For *some* it is t
 individuals' sets of degrees, and for *every* it is their intersection.
 
 A *degree quantifier* says that the maximum of a set of degrees lies in a set `U`, which is
-`Set.Ioi t` for *taller than `t`*, `Set.Ici t` for *at least `t` tall* and `{t}` for *exactly `t`
+`Set.Ioi t` for *taller than `t`*, `Set.Ici t` for *at least `t` tall*, and `{t}` for *exactly `t`
 tall*. Under a quantifier `Q` over individuals a degree quantifier `𝒟` can scope low, in
 `Q {x | 𝒟 (P x)}`, where it applies to the degrees of each individual, or high, in
 `𝒟 (scopeDegrees Q P)`, where it applies to the degrees of `Q`.

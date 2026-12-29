@@ -16,19 +16,19 @@ public import Mathlib.Tactic.DeriveFintype
 # Propositional formulas
 
 The *formulas* over sentence letters `A` are built by negation, by one operator for each member of a
-type `O` and by one binary connective for each member of a type `B`. A propositional language has no
-operators, and a modal language has one for each of its modalities.
+type `O`, and by one binary connective for each member of a type `B`. A propositional language has
+no operators, and a modal language has one for each of its modalities.
 
 An *interpretation* of the language in a type `β` is a negation on `β`, an operation on `β` for each
-operator and a binary operation for each connective. The value of a formula is computed from the
+operator, and a binary operation for each connective. The value of a formula is computed from the
 values of its letters. In the Boolean values this is the truth table of the formula, and in the sets
 of worlds it is the proposition the formula expresses. A map between two types that commutes with
 the operations commutes with the values of all formulas.
 
 ## Main definitions
 
-* `Propositional.Formula`: formulas over operators `O`, binary connectives `B` and letters `A`.
-* `Propositional.Interpretation`: a negation, an operation for each operator and a binary operation
+* `Propositional.Formula`: formulas over operators `O`, binary connectives `B`, and letters `A`.
+* `Propositional.Interpretation`: a negation, an operation for each operator, and a binary operation
   for each connective.
 * `Propositional.Formula.atoms`, `Propositional.Formula.operators`: the letters and the operators
   that occur in a formula.
@@ -40,7 +40,7 @@ the operations commutes with the values of all formulas.
   connectives are terms of another, and the translation of formulas by those terms.
 * `Propositional.Interpretation.free`: the interpretation of the connectives in the formulas.
 * `Propositional.Interpretation.lattice`, `Propositional.Interpretation.heyting`: the
-  interpretations by `ᶜ`, `⊓` and `⊔`, and by those and `⇨` for the conditional, of which the
+  interpretations by `ᶜ`, `⊓`, and `⊔`, and by those and `⇨` for the conditional, of which the
   classical ones in Boolean values and in sets are cases.
 * `Propositional.Formula.bind`: substitution of formulas for sentence letters.
 * `Propositional.Formula.Interchange`: a formula with occurrences of one subformula replaced by
@@ -84,7 +84,7 @@ namespace Propositional
 
 /-! ### Formulas and their values -/
 
-/-- Formulas over the operators `O`, the binary connectives `B` and the sentence letters `A`. -/
+/-- Formulas over the operators `O`, the binary connectives `B`, and the sentence letters `A`. -/
 inductive Formula (O B A : Type*) where
   /-- A sentence letter. -/
   | atom (a : A) : Formula O B A
@@ -97,7 +97,7 @@ inductive Formula (O B A : Type*) where
   deriving DecidableEq
 
 /-- An interpretation of the operators `O` and the connectives `B` in `β` is a negation on `β`, an
-operation on `β` for each operator and a binary operation on `β` for each connective. -/
+operation on `β` for each operator, and a binary operation on `β` for each connective. -/
 @[ext]
 structure Interpretation (O B β : Type*) where
   /-- The interpretation of negation. -/
@@ -167,7 +167,7 @@ def operators : Formula O B A → Set O :=
 
 The value of a formula is computed by the operations of an interpretation, so a relation between
 two carriers that the operations preserve relates the two values of every formula. The results on
-homomorphisms, on the letters a value depends on and on substitution below are cases of this
+homomorphisms, on the letters a value depends on, and on substitution below are cases of this
 one. -/
 
 open Relator
@@ -208,7 +208,7 @@ end Formula
 namespace Interpretation
 
 /-- A map between the carriers of two interpretations is a homomorphism when it commutes with
-negation, with each operator and with each binary connective. -/
+negation, with each operator, and with each binary connective. -/
 structure IsHom (I : Interpretation O B β) (J : Interpretation O B γ) (h : β → γ) : Prop where
   /-- The map commutes with negation. -/
   map_neg (x : β) : h (I.neg x) = J.neg (h x)
@@ -353,7 +353,7 @@ inductive Subformula : Formula O B A → Formula O B A → Prop
 
 /-! ### Languages without operators -/
 
-/-- Induction on the formulas of a language without operators, by letters, negation and the binary
+/-- Induction on the formulas of a language without operators, by letters, negation, and the binary
 connectives. -/
 @[elab_as_elim]
 theorem induction_of_isEmpty [IsEmpty O] {motive : Formula O B A → Prop}
@@ -405,7 +405,7 @@ def lattice (D : Type*) [Compl D] [Min D] [Max D] : Interpretation Empty Junctio
 @[simp] theorem lattice_bin_disj [Compl D] [Min D] [Max D] (x y : D) :
     (lattice D).bin .disj x y = x ⊔ y := rfl
 
-/-- A map that preserves complement, meet and join is a homomorphism of the lattice
+/-- A map that preserves complement, meet, and join is a homomorphism of the lattice
 interpretations. -/
 theorem isHom_lattice [Compl D] [Min D] [Max D] [Compl D'] [Min D'] [Max D'] {h : D → D'}
     (hcompl : ∀ x, h xᶜ = (h x)ᶜ) (hinf : ∀ x y, h (x ⊓ y) = h x ⊓ h y)
@@ -416,7 +416,7 @@ end Interpretation
 
 /-! ### The conditional -/
 
-/-- The binary connectives conjunction, disjunction and the conditional. -/
+/-- The binary connectives conjunction, disjunction, and the conditional. -/
 inductive Connective
   | conj
   | disj
@@ -433,7 +433,7 @@ namespace Interpretation
 
 variable {D : Type*}
 
-/-- The interpretation of conjunction, disjunction and the conditional by the meet, the join and
+/-- The interpretation of conjunction, disjunction, and the conditional by the meet, the join, and
 the implication of a type, with its complement for negation. -/
 def heyting (D : Type*) [Compl D] [Min D] [Max D] [HImp D] : Interpretation Empty Connective D where
   neg := (·ᶜ)

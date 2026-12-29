@@ -34,9 +34,9 @@ plural subgroup is that of its tallest member, so `R` holds those members, and a
 
 ## TODO
 
-The evaluative branch of the M-implicature, (80), needs a contextual standard for each of (16), (20)
-and (21). The extension to modals in §4 and the implicatures of the remaining Class B modifiers are
-open, and *n or more* is not in the language file.
+The evaluative branch of the M-implicature, (80), needs a contextual standard for each of (16),
+(20), and (21). The extension to modals in §4 and the implicatures of the remaining Class B
+modifiers are open, and *n or more* is not in the language file.
 
 ## References
 
@@ -263,7 +263,7 @@ def Scenario.row : Scenario → Datum
   | s4 => T1S4
   | s5 => T1S5
 
-/-- The MP equative *The linguists are as tall as 5ft* with both implicatures, (84a), (84b) and
+/-- The MP equative *The linguists are as tall as 5ft* with both implicatures, (84a), (84b), and
 (84c). -/
 def Acceptable (s : Scenario) : Prop :=
   Strengthened (Det.some univ) s.heights 60 ∧ ¬ every univ {i | 60 ≤ s.heights i}
@@ -282,7 +282,7 @@ theorem acceptable_iff_judgment (s : Scenario) : Acceptable s ↔ s.row.judgment
   rw [acceptable_iff]
   cases s <;> decide
 
--- The rows of Table 1: (84a), (84b) and (84c), which differs from the printed row at S1.
+-- The rows of Table 1: (84a), (84b), and (84c), which differs from the printed row at S1.
 theorem exists_ge_iff (s : Scenario) : (∃ i, 60 ≤ s.heights i) ↔ s ≠ s1 := by
   cases s <;> decide
 
@@ -298,7 +298,7 @@ theorem exists_ne_iff (s : Scenario) : (∃ i j, s.heights i ≠ s.heights j) �
 
 /-! ### Continuations -/
 
-/-- A continuation of an equative: the value it gives a correlate, the standard and the row. -/
+/-- A continuation of an equative: the value it gives a correlate, the standard, and the row. -/
 structure Continuation where
   value : ℕ
   standard : ℕ

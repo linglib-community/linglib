@@ -8,7 +8,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Negated antonyms
 
-Sentential negation generates four forms from an antonym pair, *happy*, *not happy*, *unhappy* and
+Sentential negation generates four forms from an antonym pair, *happy*, *not happy*, *unhappy*, and
 *not unhappy*. Each is an adjective of either pole in a sentence of either polarity, and its literal
 denotation is the extension of its pole or, under negation, the complement of that extension.
 

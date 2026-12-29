@@ -14,7 +14,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Bounds.Defs
 
 /-!
-# Dalrymple, Kanazawa, Kim, Mchombo and Peters (1998): Reciprocal Expressions and the Concept of Reciprocity
+# Dalrymple, Kanazawa, Kim, Mchombo, and Peters (1998): Reciprocal Expressions and the Concept of Reciprocity
 
 The reciprocal is one polyadic quantifier over the antecedent set and the scope relation, whose six
 readings are ordered by entailment. No iteration of a quantifier over individuals and a

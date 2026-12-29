@@ -5,9 +5,9 @@ public import Linglib.Processing.DiscriminativeLexicon.Training
 public import Linglib.Syntax.Number.Basic
 
 /-!
-# Shafaei-Bajestan, Moradipour-Tari, Uhrig and Baayen (2024): The pluralization palette
+# Shafaei-Bajestan, Moradipour-Tari, Uhrig, and Baayen (2024): The pluralization palette
 
-Shafaei-Bajestan, Moradipour-Tari, Uhrig and Baayen find in word embeddings that the shift from a
+Shafaei-Bajestan, Moradipour-Tari, Uhrig, and Baayen find in word embeddings that the shift from a
 singular's meaning to its plural's varies with the noun's semantic class. Their *CosClassAvg* adds
 to a singular the average shift of its class, where *3CosAvg* adds one average shift to every noun.
 CosClassAvg is proportional analogy within each semantic class, and one analogy for all nouns

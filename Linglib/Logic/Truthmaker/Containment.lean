@@ -6,7 +6,7 @@ public import Mathlib.Order.Closure
 public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
-# Containment, regular propositions and subject-matter
+# Containment, regular propositions, and subject-matter
 
 In Fine's theory of content, entailment between unilateral propositions is inclusion of their sets
 of verifiers. *Containment* is a second relation of consequence, on which `t` is a conjunctive part

@@ -10,15 +10,15 @@ public import Linglib.Syntax.Voice.Basic
 /-!
 # Italian verbs
 
-Italian introduces a finite complement clause with *che*, and an infinitival one with *di*, with *a*
-or with no complementizer. Some verbs take both *di* and *a* with a difference in meaning. *Marco ha
-convinto Gianni di avere un figlio* 'Marco has convinced Gianni that he has a child' reports a
-belief, and *Marco ha convinto Gianni a avere un figlio* 'Marco has convinced Gianni to have a
-child' an intention.
+Italian introduces a finite complement clause with *che*, and an infinitival one with *di*, with
+*a*, or with no complementizer. Some verbs take both *di* and *a* with a difference in meaning.
+*Marco ha convinto Gianni di avere un figlio* 'Marco has convinced Gianni that he has a child'
+reports a belief, and *Marco ha convinto Gianni a avere un figlio* 'Marco has convinced Gianni to
+have a child' an intention.
 
 The perfect is formed with *avere* 'have' or *essere* 'be'. Transitive verbs take *avere*, and verbs
 with a clitic reflexive pronoun take *essere*. An intransitive verb takes *essere* if it expresses a
-change of location, state or condition, or the continuation or existence of a state, as in *Maria è
+change of location, state, or condition, or the continuation or existence of a state, as in *Maria è
 arrivata* 'Maria has arrived'. It takes *avere* if an activity is in the foreground, as in *Mario ha
 tossito* 'Mario has coughed'.
 
@@ -39,7 +39,7 @@ sportivo in un'ora* 'he ran to the sports ground in an hour'. *Nuotare* 'swim' s
 phrase and keeps *avere*.
 
 The mood and complementizer facts of the attitude and causative entries are Grano's and Fusco
-and Sgrizzi's. Grano treats *volere* 'want', *sperare* 'hope' and *intendere* 'intend' as desire
+and Sgrizzi's. Grano treats *volere* 'want', *sperare* 'hope', and *intendere* 'intend' as desire
 predicates, the last with a causative component the other two lack; the entries give all three
 the preferential attitude of [anand-hacquard-2013]'s classification and do not record that
 difference.
@@ -305,7 +305,7 @@ def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
   determines := .pastParticiple
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
-indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/
+indefinite personal, and passive uses ([maiden-robustelli-2007] §14.20). -/
 def reflexiveAuxiliary : PerfectAuxiliary := .be
 
 /-! ### Transitive verbs and verbs with a prepositional object -/
@@ -478,7 +478,7 @@ def allVerbs : List Verb :=
 /-- The auxiliary of the perfect of `v` on the frame `fr` without a clitic reflexive pronoun, with
 a path phrase `p` if there is one ([maiden-robustelli-2007] §14.20), is *avere* for a transitive
 verb. For an intransitive one it is
-*essere* when the verb expresses a change of location, the continuation of a state or a change
+*essere* when the verb expresses a change of location, the continuation of a state, or a change
 along a scale, when the entry records a subject that neither acts volitionally nor causes, as the
 subject of a change of state or of a state is, and when a phrase the verb selects brings it to an
 endpoint; and *avere* otherwise, where an activity is in the foreground. -/

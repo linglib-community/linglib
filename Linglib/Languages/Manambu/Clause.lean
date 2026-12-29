@@ -10,8 +10,8 @@ Manambu (Ndu, East Sepik Province, Papua New Guinea) chains medial clauses befor
 clause, marking the medial verb with one of nine suffixes. Seven mark switch-reference: the
 completives *-ku* (same subject) and *-k* (different subject) 'after', also read as reason or real
 condition, *-ta:y-kǝb* and *-kǝb* 'as soon as', and the same-subject *-ta:y* 'while', *-taka*
-'immediately after' and *-ga:y* 'if', an unlikely condition. *-lǝk* 'because' and *-n*, sequence,
-simultaneity or manner, are neutral. The verb before a marker is uninflected, partially inflected
+'immediately after', and *-ga:y* 'if', an unlikely condition. *-lǝk* 'because' and *-n*, sequence,
+simultaneity, or manner, are neutral. The verb before a marker is uninflected, partially inflected
 with subject cross-referencing (*-k*, *-kǝb*), or fully inflected with tensed cross-referencing
 (*-lǝk*). The completive auxiliary *napa-* carries the marker after a verb in *-n*, and the clause
 keeps only its temporal readings.
@@ -26,7 +26,7 @@ keeps only its temporal readings.
 
 The switch-reference values follow Aikhenvald's survey of the Ndu family (Table 3), which gives
 *-ku* and *-k* one meaning and *-ta:y-kǝb* and *-kǝb* another, where the grammar pairs only *-ku*
-with *-k* (§18.1). The verb type and the predicate, negation and *napa-* columns are the
+with *-k* (§18.1). The verb type and the predicate, negation, and *napa-* columns are the
 grammar's (Table 18.1), which lets *-ta:y* and *-kǝb* head a verbless predicate besides *-n*.
 The stand-alone clauses are the survey's (§9.2), the grammar adding desubordinated *-ta:y* and
 *-kǝb* clauses (18.35, 18.47). The times the markers give their clauses are in

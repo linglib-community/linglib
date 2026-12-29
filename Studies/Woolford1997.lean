@@ -19,11 +19,11 @@ public import Mathlib.Data.Fintype.Fin
 /-!
 # Woolford (1997): Four-Way Case Systems: Ergative, Nominative, Objective and Accusative
 
-Woolford derives the Case patterns of Nez Perce, Thangu and Kalkatungu from an inventory in which
+Woolford derives the Case patterns of Nez Perce, Thangu, and Kalkatungu from an inventory in which
 ergative is lexical and objects have two structural Cases, objective outside VP and accusative
 inside it. The formula $\#\text{arguments} - \#\text{lexical Cases} - 1$ bounds the accusatives and
 economy picks the argument that moves out of VP, so a lexically Cased subject denies accusative to
-its highest object. Settings for ergative, dative and accusative give each language its patterns,
+its highest object. Settings for ergative, dative, and accusative give each language its patterns,
 and the patterns determine the settings except where a Case never has the chance to surface: an
 accusative under obligatory ergative, and an optional dative without accusative. One Kalkatungu
 clause is ergative in morphology, accusative in agreement and tripartite in Case. The accusative
@@ -41,7 +41,7 @@ rule of dependent case derives the same patterns where objects can be nominative
 
 ## TODO
 
-* The passives (14), (15) and the claim of section 1.2.1 about them.
+* The passives (14), (15), and the claim of section 1.2.1 about them.
 * The number agreement of (28) to (34).
 * Accusative Case Blocking (p. 208).
 
@@ -567,7 +567,7 @@ namespace Setting
 
 variable (P : Setting)
 
-/-- The intransitive, transitive and ditransitive verbs the settings allow, intransitive subjects
+/-- The intransitive, transitive, and ditransitive verbs the settings allow, intransitive subjects
 being caseless as in the classic ergative type (p. 190). -/
 def entries : Finset (List (Option LexicalCase)) :=
   insert [none] ((options .erg P.ergative).image ([·, none])) ∪
@@ -650,7 +650,7 @@ theorem image_label_coreCases :
   decide
 
 -- pp. 202, 216
-/-- Languages of the classic ergative type that differ only in how ergative, dative and accusative
+/-- Languages of the classic ergative type that differ only in how ergative, dative, and accusative
 are assigned have the same Case patterns exactly when their strictest settings agree, so the
 patterns leave a setting undecided in three ways only. -/
 theorem patterns_eq_iff (e d a e' d' a' : Obligatoriness) :

@@ -6,12 +6,12 @@ public import Linglib.Logic.Aristotelian.Square
 /-!
 # The square of opposition of a quantifier
 
-A quantifier `Q` with its inner negation, its dual and its complement forms a square of
+A quantifier `Q` with its inner negation, its dual, and its complement forms a square of
 opposition, with `Q` and `Q.innerNeg` as the universal corners. Its diagonals are contradictory
 for every `Q`, and its other classical relations hold if and only if `Q` and `Q.innerNeg` cannot
 both hold, that is, if and only if `Q ≤ Q.dual`.
 
-For a restrictor `A`, the square of `every A` has the corners `every A`, `no A`, `Det.some A` and
+For a restrictor `A`, the square of `every A` has the corners `every A`, `no A`, `Det.some A`, and
 `everyᶜ A`. If `A` is empty then `every A` and `no A` both hold of every scope. So the classical
 relations hold if and only if `A` is nonempty, and `every A` and `no A` are contrary if and only
 if `A` has at least two members.
@@ -44,12 +44,12 @@ variable {α : Type*} {Q : Quantifier α}
 
 /-! ### The square of a quantifier
 
-The square of opposition of a quantifier `Q` has the corners `Q`, `Q.innerNeg`, `Q.dual` and
+The square of opposition of a quantifier `Q` has the corners `Q`, `Q.innerNeg`, `Q.dual`, and
 `Qᶜ`. In every such square the diagonals are contradictory. The other relations of the classical
 square say that the two universal corners `Q` and `Q.innerNeg` cannot both hold; this is the
 case if and only if `Q ≤ Q.dual`. -/
 
-/-- The square of opposition of a quantifier `Q`, with corners `Q`, `Q.innerNeg`, `Q.dual` and
+/-- The square of opposition of a quantifier `Q`, with corners `Q`, `Q.innerNeg`, `Q.dual`, and
 `Qᶜ` ([peters-westerstahl-2006]). -/
 @[simps]
 def square (Q : Quantifier α) : Aristotelian.Square (Quantifier α) := ⟨Q, Q.innerNeg, Q.dual, Qᶜ⟩
@@ -78,13 +78,13 @@ theorem le_dual_iff_not_apply_empty (hm : Monotone Q) (hi : ∀ B C, Q B → Q C
 
 end Quantifier
 
-/-! ### The square of *every*, *no*, *some* and *not every* -/
+/-! ### The square of *every*, *no*, *some*, and *not every* -/
 
 namespace Quantifier.Det
 
 variable {α : Type*} {A B : Set α}
 
-/-- The square of opposition with corners `every A`, `no A`, `Det.some A` and `everyᶜ A`. -/
+/-- The square of opposition with corners `every A`, `no A`, `Det.some A`, and `everyᶜ A`. -/
 def square (A : Set α) : Aristotelian.Square (Quantifier α) where
   A := every A
   E := no A

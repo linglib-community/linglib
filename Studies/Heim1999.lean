@@ -23,7 +23,7 @@ When nobody shares a mountain with John and John's finitely many mountains diffe
 readings are equivalent.
 
 Under an attitude verb the theories come apart. Asked how high a mountain they want to climb, Mary,
-John and Bill each name a height, with no mountain in mind. Moved above *want*, *-est* compares the
+John, and Bill each name a height, with no mountain in mind. Moved above *want*, *-est* compares the
 heights wanted. The reading on which John wants to outclimb the others is false in the same
 situation, and there is no mountain that John wants to climb.
 

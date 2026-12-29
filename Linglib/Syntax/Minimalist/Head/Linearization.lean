@@ -15,7 +15,7 @@ public import Linglib.Syntax.Minimalist.SyntacticObject.Planar
 # The word order a projection relation gives
 
 A projection relation `P` says which of two merged objects projects, and putting the daughter that
-projects on the left at every Merge gives a syntactic object a planar form. Marcolli, Chomsky and
+projects on the left at every Merge gives a syntactic object a planar form. Marcolli, Chomsky, and
 Berwick call this the harmonic head-initial order. The head of the object is then its first word.
 Its mirror image, with the daughter that projects on the right, is the harmonic head-final order,
 whose string is the reverse and whose last word is the head. An object has such an order exactly

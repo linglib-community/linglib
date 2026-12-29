@@ -11,13 +11,13 @@ public import Linglib.Core.Probability.UniformOn
 # Holliday and Icard (2013): Measure semantics and qualitative semantics for epistemic modals
 
 Holliday and Icard compare semantics for the comparative epistemic modal *at least as likely
-as* against the inference patterns of their Figure 1: Yalcin's V1–V7, V11, V12 and I1–I3, and
+as* against the inference patterns of their Figure 1: Yalcin's V1–V7, V11, V12, and I1–I3, and
 V13, which Lassiter suggested. Kratzer's world-ordering semantics, which lifts a preorder on
 worlds to propositions by Lewis's l-lifting, validates the invalid patterns and misses V11 and
 V13; Kratzer's later k-lifting does no better for disjoint propositions. Finitely additive
 measures validate exactly the intended patterns, but so do the paper's two qualitative
 alternatives, qualitatively additive measures and the m-lifting. What separates the two kinds
-of additivity is Kraft, Pratt and Seidenberg's ordering on five worlds: the paper's World Cup
+of additivity is Kraft, Pratt, and Seidenberg's ordering on five worlds: the paper's World Cup
 comparisons (3)–(6) are consistent with FA but no finitely additive measure satisfies them, and
 the paper doubts speakers find them inconsistent.
 
@@ -36,7 +36,7 @@ the paper doubts speakers find them inconsistent.
   the measures, only for regular ones.
 * V8–V10, which Fact 1 names but Figure 1 leaves out, are not formalized.
 * The refutations use the uniform measure on three worlds and the indiscriminate world order on
-  two or three worlds. Theorems 2, 6 and 8 are represented by the model-theoretic results they
+  two or three worlds. Theorems 2, 6, and 8 are represented by the model-theoretic results they
   rest on; Theorems 3–5 and 7 and Fact 4 concern the logics themselves.
 * Figure 7's chain of four worlds shows the two liftings apart: only the l-lifting makes `{a}`
   more likely than `{b, c}`, and the m-lifting leaves `{a, d}` and `{b, c}` incomparable.
@@ -275,7 +275,7 @@ theorem mLift_not_total :
 /-! ### Theorem 8: what separates FA from finite additivity -/
 
 /-- Every FA order on `Fin n` is representable by a probability measure iff `n < 5`
-(Theorem 8, after Kraft, Pratt and Seidenberg). -/
+(Theorem 8, after Kraft, Pratt, and Seidenberg). -/
 theorem fa_representable_iff_card_lt_five (n : ℕ) :
     (∀ r : Set (Fin n) → Set (Fin n) → Prop, IsQualitativeProbability r → Representable r) ↔
       n < 5 :=
@@ -285,7 +285,7 @@ theorem fa_representable_iff_card_lt_five (n : ℕ) :
     fun h r _ ↦ representable_of_card_lt_five r (by simpa using h)⟩
 
 /-- `WorldCup r` says that `r` makes strict the comparisons of Theorem 8, the World Cup
-sentences (3)–(6) with Argentina, Brazil, China, Denmark and England as the worlds `0`–`4`. -/
+sentences (3)–(6) with Argentina, Brazil, China, Denmark, and England as the worlds `0`–`4`. -/
 def WorldCup (r : Set (Fin 5) → Set (Fin 5) → Prop) : Prop :=
   AsymmRel r {0, 4} {2, 3} ∧ AsymmRel r {1, 2} {0, 3} ∧ AsymmRel r {3} {0, 2} ∧
     AsymmRel r {0, 2, 3} {1, 4}
@@ -299,11 +299,11 @@ theorem worldCup_not_finitelyAdditive (μ : Measure (Fin 5)) [IsFiniteMeasure μ
     (funext fun s ↦ by fin_cases s <;> simp [Fin.sum_univ_four])
     (fun i ↦ by fin_cases i; exacts [h₁.1, h₂.1, h₃.1, h₄.1]) 0 h₁
 
-/-- The World Cup teams as Kraft, Pratt and Seidenberg's atoms `p, q, r, s, t` (`0`–`4`), with
-Argentina `q`, Brazil `r`, China `s`, Denmark `p` and England `t`. -/
+/-- The World Cup teams as Kraft, Pratt, and Seidenberg's atoms `p, q, r, s, t` (`0`–`4`), with
+Argentina `q`, Brazil `r`, China `s`, Denmark `p`, and England `t`. -/
 def worldCupEquiv : Fin 5 ≃ Fin 5 := ⟨![1, 2, 3, 0, 4], ![3, 0, 1, 2, 4], by decide, by decide⟩
 
-/-- The World Cup comparisons are consistent with FA (Theorem 8): Kraft, Pratt and Seidenberg's
+/-- The World Cup comparisons are consistent with FA (Theorem 8): Kraft, Pratt, and Seidenberg's
 order, with the teams as its atoms, makes them strict. -/
 theorem worldCup_kraftPrattSeidenberg :
     WorldCup (Set.preimage worldCupEquiv.symm ⁻¹'o KraftPrattSeidenberg.Rel) := by

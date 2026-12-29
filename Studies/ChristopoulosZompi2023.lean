@@ -7,7 +7,7 @@ public import Mathlib.Data.Finset.Grade
 /-!
 # Christopoulos and Zompì (2023): Weak Case Containment
 
-A decomposition assigns the nominative, the accusative and the dative each a set of privative case
+A decomposition assigns the nominative, the accusative, and the dative each a set of privative case
 features, and rules of exponence compete under the Subset Principle. Strong Case Containment is the
 chain $\varnothing \subset \{k_1\} \subset \{k_1, k_2\}$, No Case Containment makes the three sets
 pairwise incomparable, and Weak Case Containment keeps the accusative inside the dative and gives
@@ -54,7 +54,7 @@ open SubsetRule (card)
 inductive K | k0 | k1 | k2 | k3
   deriving DecidableEq, Repr
 
-/-- A decomposition gives the case features of the nominative, the accusative and the dative. -/
+/-- A decomposition gives the case features of the nominative, the accusative, and the dative. -/
 structure Decomposition where
   /-- The features of the nominative. -/
   nom : Finset K
@@ -137,7 +137,7 @@ end Contexts
 
 /-! ### The stems of Latvian *pats* -/
 
-/-- The stem of *pats* in a case, number and gender. -/
+/-- The stem of *pats* in a case, number, and gender. -/
 def stem (c : Latvian.Case) (n : Number) (g : UD.Gender) : Option Morph :=
   (Latvian.Pronouns.pats c n g).bind List.head?
 

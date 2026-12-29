@@ -20,7 +20,7 @@ three conditions are conditions on `S` and on how many individuals there are.
 
 * `Mereology.Boundedness.IsDivisive`, `Mereology.Boundedness.IsCumulative`: Kiparsky's divisive
   and cumulative reference.
-* `Mereology.IsUnbounded`: a predicate that is divisive, cumulative and not quantized.
+* `Mereology.IsUnbounded`: a predicate that is divisive, cumulative, and not quantized.
 
 ## Main results
 

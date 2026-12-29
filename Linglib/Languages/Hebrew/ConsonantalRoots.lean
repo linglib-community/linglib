@@ -7,7 +7,7 @@ public import Linglib.Languages.Hebrew.Phonology
 # Modern Hebrew consonantal roots
 
 A Modern Hebrew consonantal root is a sequence of segments. A radical that alternates between a stop
-and a fricative is an archisegment, `B`, `K` or `P`, and the /k/ of ק is the plain segment, so a
+and a fricative is an archisegment, `B`, `K`, or `P`, and the /k/ of ק is the plain segment, so a
 root is the same root in Arad's transcription (√qlt) and in Faust's (√klt). Roots are named in a
 transliteration that writes ח as x, ש as š and צ as c.
 
@@ -17,7 +17,7 @@ transliteration that writes ח as x, ש as š and צ as c.
 * `Hebrew.dmj`, `Hebrew.bnj`, `Hebrew.glj`, `Hebrew.rmj`, `Hebrew.skt`, `Hebrew.ktv`: the roots of
   his taQTiL nouns and their bases.
 * `Hebrew.lmd`, …, `Hebrew.ʔdm`: Arad's roots of the binyanim, the geminate slot, roots across
-  patterns and conjugation classes.
+  patterns, and conjugation classes.
 
 ## References
 
@@ -33,15 +33,15 @@ namespace Hebrew
 
 /-! ### The QaTaT–QaTa triplet -/
 
-/-- √klt (קלט), the root of *kalat* 'received', *klita* and *kalut*, and of *hiqlit* 'record',
+/-- √klt (קלט), the root of *kalat* 'received', *klita*, and *kalut*, and of *hiqlit* 'record',
 which Arad writes √qlt. -/
 def klt : ConsonantalRoot Segment := ⟨[k, l, t]⟩
 
-/-- √kl (כלל), the biradical root of *kalal* 'included', *klila* and *kalul*, whose identical
+/-- √kl (כלל), the biradical root of *kalal* 'included', *klila*, and *kalul*, whose identical
 final consonants arise by template satisfaction. -/
 def kl : ConsonantalRoot Segment := ⟨[K, l]⟩
 
-/-- √klj (קלה), the root of *kala* 'roasted', *klija* and *kaluj*, whose final *j* surfaces only
+/-- √klj (קלה), the root of *kala* 'roasted', *klija*, and *kaluj*, whose final *j* surfaces only
 outside the past tense. -/
 def klj : ConsonantalRoot Segment := ⟨[k, l, j]⟩
 
@@ -62,7 +62,7 @@ def rmj : ConsonantalRoot Segment := ⟨[«ʁ», m, j]⟩
 /-- √skt (סכת), the *t*-final root of the masculine *taskit* 'radio drama'. -/
 def skt : ConsonantalRoot Segment := ⟨[s, K, t]⟩
 
-/-- √ktv (כתב), the root of *katuv* 'written', *kituv* 'script' and *ktiva* 'writing'. -/
+/-- √ktv (כתב), the root of *katuv* 'written', *kituv* 'script', and *ktiva* 'writing'. -/
 def ktv : ConsonantalRoot Segment := ⟨[K, t, B]⟩
 
 /-! ### The binyanim -/
@@ -106,15 +106,15 @@ def rkk : ConsonantalRoot Segment := ⟨[«ʁ», K, K]⟩
 
 /-! ### Roots across patterns -/
 
-/-- √šmn (שמן), the root of *šemen* 'oil', *šamenet* 'cream', *hišmin* 'fatten' and *šimen*
+/-- √šmn (שמן), the root of *šemen* 'oil', *šamenet* 'cream', *hišmin* 'fatten', and *šimen*
 'grease'. -/
 def «šmn» : ConsonantalRoot Segment := ⟨[«ʃ», m, n]⟩
 
-/-- √xšb (חשב), the root of *xašav* 'think', *xišev* 'calculate', *maxšev* 'computer' and
+/-- √xšb (חשב), the root of *xašav* 'think', *xišev* 'calculate', *maxšev* 'computer', and
 *xešbon* 'arithmetic'. -/
 def «xšb» : ConsonantalRoot Segment := ⟨[x, «ʃ», B]⟩
 
-/-- √sgr (סגר), the root of *sagar* 'close', *hisgir* 'extradite', *seger* 'closure' and
+/-- √sgr (סגר), the root of *sagar* 'close', *hisgir* 'extradite', *seger* 'closure', and
 *misgeret* 'frame'. -/
 def sgr : ConsonantalRoot Segment := ⟨[s, «ɡ», «ʁ»]⟩
 

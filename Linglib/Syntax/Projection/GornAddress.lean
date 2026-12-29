@@ -13,7 +13,7 @@ public import Linglib.Syntax.Projection.Basic
 # Projection on Gorn addresses
 
 On the positions of an ordered tree a head relation is given by the index of each position's head
-daughter, `hd : GornAddress → Option ℕ`. The head relation, the levels of projection and the
+daughter, `hd : GornAddress → Option ℕ`. The head relation, the levels of projection, and the
 maximal projection of a position are then decidable, and a set of segment positions splits the
 head relation into projection and adjunction.
 

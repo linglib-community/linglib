@@ -35,7 +35,7 @@ That both outcomes have the same nasal follows Donohue.
 
 Assimilation spreads the major articulator features, Hayes's rule with a smaller class, and the
 result is realized as a nasal of the language's inventory. Spreading Hayes's whole place class
-copies features such as [strident], [lateral] and [labiodental] that no nasal of the inventory
+copies features such as [strident], [lateral], and [labiodental] that no nasal of the inventory
 bears.
 
 Pater analyses substitution as fusion, one nasal that corresponds to both input segments, and not as

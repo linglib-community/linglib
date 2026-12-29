@@ -8,19 +8,19 @@ public import Linglib.Languages.Finnish.Phonology
 
 Karlsson names the Finnish infinitives after their function endings, as the *Iso suomen
 kielioppi* does. There are the A infinitive, which is the dictionary form, the E infinitive,
-the MA infinitive and the rare MINEN infinitive, traditionally the first to the fourth.
+the MA infinitive, and the rare MINEN infinitive, traditionally the first to the fourth.
 Infinitives take case endings as nouns do, but few of them. The A infinitive has its basic
 form, a nominative, and a translative that takes a possessive ending, as in *sano-a-kse-ni*
 'in order for me to say'. The E infinitive has an inessive of time, as in *sano-e-ssa* 'while
 saying', and an instructive of manner, as in *itki-e-n* 'crying'. The MA infinitive has the
-inessive, elative, illative, adessive and abessive, as in *luke-ma-ssa* 'reading', and a rare
+inessive, elative, illative, adessive, and abessive, as in *luke-ma-ssa* 'reading', and a rare
 instructive of necessity, as in *tule-ma-n*. The MINEN infinitive has only a nominative and a
 partitive, both of obligation.
 
 The A and E infinitives are built on the infinitive stem, and the MA and MINEN infinitives on
 the inflectional stem, the stem of the present, as *ole-ma-* against *ol-la* 'be'. The ending
 of the A infinitive depends on how its stem ends. It is -dA after a long vowel or a diphthong,
-as in *saa-da* 'get', and -tA after `s`, as in *juos-ta* 'run'. After `l`, `n` or `r` it
+as in *saa-da* 'get', and -tA after `s`, as in *juos-ta* 'run'. After `l`, `n`, or `r` it
 repeats that consonant, as in *tul-la* 'come', and after a short vowel or a `t` it is -A, as
 in *sano-a* 'say' and *huomat-a* 'notice'. The E infinitive changes the -A to -e, as in
 *sano-e-* and *juos-te-*, and a final -e of the stem to -i, as in *luki-e-ssa* 'while reading'.
@@ -86,7 +86,7 @@ theorem exists_mem_cases_ma_spatial_iff :
   decide
 
 /-- The A infinitive ends in -dA after a long vowel or a diphthong, -tA after `s`, the stem's
-final consonant with -A after `l`, `n` or `r`, and -A otherwise. -/
+final consonant with -A after `l`, `n`, or `r`, and -A otherwise. -/
 def aEnding (w : List Segment) : List Segment :=
   if EndsInLongVowel w ∨ EndsInDiphthong w then [d, A]
   else match w.getLast? with
@@ -105,8 +105,8 @@ def base : Infinitive → List Segment → List Segment
   | .ma, w => w ++ [m, A]
   | .minen, w => w ++ [m, i, n, Finnish.e, n]
 
-/-- The E infinitive of *luke-a* 'read', *itke-ä* 'cry', *tunte-a* 'feel' and *koke-a*
-'experience' is built on *luki-*, *itki-*, *tunti-* and *koki-*, and that of *sano-a* 'say' on
+/-- The E infinitive of *luke-a* 'read', *itke-ä* 'cry', *tunte-a* 'feel', and *koke-a*
+'experience' is built on *luki-*, *itki-*, *tunti-*, and *koki-*, and that of *sano-a* 'say' on
 *sano-*. -/
 theorem surface_base_e :
     surface (base .e [l, u, k, Finnish.e]) = [l, u, k, i, Finnish.e] ∧

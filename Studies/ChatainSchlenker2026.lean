@@ -39,7 +39,7 @@ presupposition holds.
 
 ## Implementation notes
 
-`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its theorems
+`restriction` is one enrichment that derives the judgments of (34), (38), and (39), and its theorems
 follow from the model stated here. It has not been checked against the source's own derivation of
 (34a).
 
@@ -53,7 +53,7 @@ functional application and abstraction. With partial truth values a type of thei
 possible word meaning, a function from them to truth values: the case against it is the parallelism
 of ellipsis, not its meaning.
 
-The paper's truth values are three, 1, 0 and #. In the derivation a partial truth value stands for
+The paper's truth values are three, 1, 0, and #. In the derivation a partial truth value stands for
 them, undefined for #, and `Trivalent.ofPart` reads it back.
 
 ## TODO
@@ -83,7 +83,7 @@ variable {E W : Type*}
 
 /-! ### Operators and parallelism -/
 
-/-- An operator applied pointwise that keeps defined values defined, such as `A`, negation or
+/-- An operator applied pointwise that keeps defined values defined, such as `A`, negation, or
 their composite, either keeps the gap of every argument or fills the gap of every argument, so an
 elided clause accommodates exactly when its antecedent does (Table 1). -/
 theorem pointwise_projects_or_accommodates (f : Trivalent → Trivalent)
@@ -309,7 +309,7 @@ end Projects
 
 /-! ### The reported inferences
 
-For each sentence of (34), (38) and (39) the source reports which presuppositions of the trigger
+For each sentence of (34), (38), and (39) the source reports which presuppositions of the trigger
 follow. The presuppositions a clause accommodates are read off those judgments. -/
 
 section Inferences

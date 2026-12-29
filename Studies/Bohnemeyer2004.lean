@@ -198,7 +198,7 @@ theorem underdetermines_stemClass {α : Type*} (g : VerbStemClass → α) :
   ⟨Wordlist.haan.analysis, by decide, Wordlist.kim.analysis, by decide, rfl, rfl, _, rfl, rfl⟩
 
 /-- The inherent aspect [kraemer-wunderlich-1999] assign a stem class, imperfective for the active
-class and perfective for the inactive, inchoative and positional classes. -/
+class and perfective for the inactive, inchoative, and positional classes. -/
 def inherentAspect : VerbStemClass → Option Perfectivity
   | .active => some .imperfective
   | .inactive | .inchoative | .positional => some .perfective

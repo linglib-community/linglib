@@ -14,17 +14,17 @@ Horn and Krifka give rival accounts of negative strengthening, by which *not lar
 restricted to the semantic gap left by its simpler antonym *large*, an asymmetric pattern. On
 Krifka's, the M principle gives each negated form the non-stereotypical part of its co-extensive
 antonym's range, a symmetric pattern, unless *small* carries a covert negative morpheme, as
-Ruytenbeek, Verheyen and Spector's Negative Adjectives Complexity Hypothesis (NACH) has it, so that
+Ruytenbeek, Verheyen, and Spector's Negative Adjectives Complexity Hypothesis (NACH) has it, so that
 *not small* deviates further. Horn's account needs a semantic gap and Krifka's a co-extensive
-antonym, so weak relative, weak absolute and strong pairs pull the two apart. Two rating experiments
-found an asymmetry for the weak relative pair only, the pattern Horn's account predicts and Krifka's
-does not, whatever the cost of the covert morpheme.
+antonym, so weak relative, weak absolute, and strong pairs pull the two apart. Two rating
+experiments found an asymmetry for the weak relative pair only, the pattern Horn's account predicts
+and Krifka's does not, whatever the cost of the covert morpheme.
 
 ## Main results
 
 * `AlexandropoulouGotzner2024a.deviation_eq_iff`: *not small* deviates further if and only if its
   antonym carries the covert morpheme.
-* `AlexandropoulouGotzner2024a.table1`: weak relative, weak absolute and strong pairs pull the two
+* `AlexandropoulouGotzner2024a.table1`: weak relative, weak absolute, and strong pairs pull the two
   accounts apart.
 * `AlexandropoulouGotzner2024a.finding_eq_asymmetric_iff`: the experiments find an asymmetry for the
   weak relative pair only.

@@ -7,7 +7,7 @@ public import Mathlib.Algebra.Group.End
 /-!
 # The cylindric algebra of a register structure
 
-The conditions over a register structure form a cylindric algebra in the sense of Henkin, Monk and
+The conditions over a register structure form a cylindric algebra in the sense of Henkin, Monk, and
 Tarski. Cylindrification along `r` holds at the states some update of `r` takes into the condition,
 `cyl r C = {i | ∃ e, extend i r e ∈ C}`, and the diagonal of `r` and `r'` holds where the two
 registers have the same value. At `V → E` this is the cylindric set algebra.

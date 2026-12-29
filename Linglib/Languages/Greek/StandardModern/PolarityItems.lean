@@ -12,7 +12,7 @@ license it, while *amfivalo* 'I doubt' and a rhetorical question do not. The sen
 it and star it are rows of `Data/Examples/Giannakidou2002.json`. The members of the
 *tipota*-series are n-words under emphatic accent, which the literature writes in capitals:
 emphatic *TIPOTA* 'nothing' needs negation or *xoris*, and is out in the questions, conditionals,
-imperatives and complements of intensional verbs that admit the unaccented pronoun.
+imperatives, and complements of intensional verbs that admit the unaccented pronoun.
 
 ## Implementation notes
 
@@ -52,7 +52,7 @@ def paraMonon : PolarityItem :=
 
 /-- Emphatic *TIPOTA* (τίποτα) 'nothing', the pronoun *tipota* under emphatic accent, as in *dhen
 ipa TIPOTA* 'I said nothing'. Negation and *xoris* 'without' license it; a question, a
-conditional, an imperative and *elpizo* 'I hope' do not. -/
+conditional, an imperative, and *elpizo* 'I hope' do not. -/
 def emphaticTipota : PolarityItem :=
   { form := Indefinites.tipota.form }
 

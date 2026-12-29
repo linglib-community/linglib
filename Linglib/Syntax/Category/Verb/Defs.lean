@@ -21,9 +21,9 @@ public import Linglib.Morphology.Morph.Basic
 # Verb entries
 
 A verb entry records what a grammar and a dictionary say of one verb: the morphs of its citation
-form, its valency, the auxiliaries of its perfect, the viewpoint, scale, direction of motion and
+form, its valency, the auxiliaries of its perfect, the viewpoint, scale, direction of motion, and
 phase it lexicalizes, and what it does with a clausal complement. A language with verbal inflection extends `Verb` with its paradigm. The
-classifications of an entry, unaccusative, factive, control verb and so on, are not recorded:
+classifications of an entry, unaccusative, factive, control verb, and so on, are not recorded:
 they are predicates the theories define on these fields.
 
 ## Main definitions
@@ -41,8 +41,8 @@ they are predicates the theories define on these fields.
 * The degree semantics of a verb is one optional `Gradability` and not a dimension with a pole
   and a standard beside it, so an entry without a scale records no pole.
 * The citation form is the list `morphs`, and `Verb.form` is its surface string, so a language
-  file builds a derived form, a converb or a causative, by attaching morphs to `v.morphs`.
-* An entry stores no classification of the verb, unaccusative, factive or otherwise. A class that
+  file builds a derived form, a converb, or a causative, by attaching morphs to `v.morphs`.
+* An entry stores no classification of the verb, unaccusative, factive, or otherwise. A class that
   a reference grammar prints is a list in that language's file (`Dutch.Verbs.unaccusatives`), and
   a class that a theory assigns is a predicate on the entry.
 
@@ -127,9 +127,9 @@ structure Verb extends Clause.Embedding where
   direction ([levin-hovav-1995] p. 147, *roll*, *walk*, *swim* against *arrive*, *come*,
   *fall*), and `none` for a verb that says nothing of its theme's path. -/
   direction : Option Locative.Direction := none
-  /-- The phasal class of a phasal verb such as *stop*, *start* or *continue*. -/
+  /-- The phasal class of a phasal verb such as *stop*, *start*, or *continue*. -/
   phasal : Option Phasal := none
-  /-- The verb denotes the performance of an illocutionary act, as *say*, *tell*, *claim* and
+  /-- The verb denotes the performance of an illocutionary act, as *say*, *tell*, *claim*, and
   *ask* do. -/
   speechActVerb : Bool := false
   deriving DecidableEq

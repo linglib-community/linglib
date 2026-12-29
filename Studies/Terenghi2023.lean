@@ -13,7 +13,7 @@ A demonstrative locates its referent near a discourse atom, and a measure can fu
 vectors from that atom by length, so every system has a person core that distance contrasts modify.
 A term locates the referents in the image of its anchors under a relation of atoms to referents, and
 the measure narrows the relation. The relations of a three-way measure partition NEAR. Mundari
-grades each of its terms, Brazilian Portuguese only its non-local term and Satawal only its
+grades each of its terms, Brazilian Portuguese only its non-local term, and Satawal only its
 participant terms. A demonstrative read at such a relation denotes where its term locates, which is
 Harbour's semantics if there is no measure. Spanish *ese* has two readings that overlap but differ,
 of which only the hearer's narrows the *ese* of the grammars.
@@ -28,13 +28,13 @@ of which only the hearer's narrows the *ese* of the grammars.
 ## Implementation notes
 
 * A discourse atom is a participant set: the speaker's region `{speaker}`, the joint region
-  `{speaker, addressee}`, the hearer's `{addressee}` and the others' `∅`. A term's anchors are the
+  `{speaker, addressee}`, the hearer's `{addressee}`, and the others' `∅`. A term's anchors are the
   atoms its person features admit, so a cell of the person partitions of
   `Linglib/Syntax/Category/Pronoun/Demonstrative.lean`.
 * The vector lengths are an abstract linear order; the context gives the length of the vector from
   each atom's region to each referent and the cut-offs `r₋ₙ` of the lengths, `r₋₀ = r` the maximal
   length for NEAR to apply. The paper's offsets `n₁ < n₂` are taken as `1` and `2`.
-* The first, second and third terms of Mundari and Satawal anchor on the author, hearer and
+* The first, second, and third terms of Mundari and Satawal anchor on the author, hearer, and
   non-participant cells, and the local and non-local terms of Brazilian Portuguese on the
   participant and non-participant cells; a reinforcer that centres the local term on the speaker or
   the hearer narrows its anchors, and Satawal's contact term is the innermost class of its person
@@ -93,7 +93,7 @@ def DistanceClass.Mem (k : DistanceClass) (cut : ℕ → D) (v : D) : Prop :=
 instance (k : DistanceClass) (cut : ℕ → D) (v : D) : Decidable (k.Mem cut v) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-/-- The innermost, middle and outermost classes of a three-way measure. -/
+/-- The innermost, middle, and outermost classes of a three-way measure. -/
 def DistanceClass.nearest : DistanceClass := ⟨none, 2⟩
 
 @[inherit_doc DistanceClass.nearest]
@@ -278,7 +278,7 @@ theorem ese_anchors :
   decide
 
 /-- The vectors to one referent whose lengths from the speaker's atoms are `s`, from the hearer's
-atom `h` and from the others' atom `o`, under the cut-offs `9 > 6 > 3`. -/
+atom `h`, and from the others' atom `o`, under the cut-offs `9 > 6 > 3`. -/
 def config (s h o : ℕ) : Vectors Unit ℕ :=
   ⟨fun a _ ↦ if Role.speaker ∈ a then s else if Role.addressee ∈ a then h else o,
     fun n ↦ 9 - 3 * n⟩

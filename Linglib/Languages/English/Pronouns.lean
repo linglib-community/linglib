@@ -13,10 +13,11 @@ public import Linglib.Syntax.Category.Pronoun.Reference
 The personal pronouns of English distinguish a nominative from an accusative form, except *you* and
 *it*, and distinguish gender in the third person singular only. *You* serves one addressee or
 several, and *we* makes no clusivity distinction. *They* and *them* have a single referent as well
-as several. Singular *they* bears no gender feature, where *he*, *she* and *it* each bear one. Every
-personal pronoun has a reflexive in *-self* or *-selves*, singular *they* having *themself* beside
+as several. Singular *they* bears no gender feature, where *he*, *she*, and *it* each bear one.
+Every personal pronoun has a reflexive in *-self* or *-selves*, singular *they* having *themself*
+beside
 *themselves*. The reciprocals *each other* and *one another* are two-part noun phrases rather than
-dedicated pronouns. The interrogatives ask about a person, a thing, a place, a time or a manner, or
+dedicated pronouns. The interrogatives ask about a person, a thing, a place, a time, or a manner, or
 choose among the referents of a noun. The demonstratives contrast a proximal with a distal form in
 each number, and each stands before a noun and alone.
 
@@ -34,7 +35,7 @@ each number, and each stands before a noun and alone.
   `English.Pronouns.paradigm_others_subset` — the forms do not distinguish the number of addressees
   or clusivity, and the plural third person forms also serve a single referent
 * `English.Pronouns.exists_reflexive` — every personal pronoun has a reflexive with its person,
-  number and gender
+  number, and gender
 
 ## References
 
@@ -191,7 +192,7 @@ def their : PersonalPronoun :=
 
 /-! ### Reflexive pronouns -/
 
-/-- The reflexive of a personal pronoun, with the person, number and gender of its cells. -/
+/-- The reflexive of a personal pronoun, with the person, number, and gender of its cells. -/
 def reflexive (p : PersonalPronoun) (form : String) : ReflexivePronoun :=
   { morphs := [.free form], cells := p.cells.image Agreement.Features.index }
 
@@ -226,7 +227,7 @@ def themself : ReflexivePronoun := reflexive them_sg "themself"
 def reflexives : Finset ReflexivePronoun :=
   {myself, yourself, himself, herself, itself, ourselves, yourselves, themselves, themself}
 
-/-- Every personal pronoun has a reflexive with its person, number and gender. -/
+/-- Every personal pronoun has a reflexive with its person, number, and gender. -/
 theorem exists_reflexive :
     ∀ p ∈ personal, ∃ r ∈ reflexives,
       r.person = p.person ∧ r.number = p.number ∧ r.gender = p.gender := by

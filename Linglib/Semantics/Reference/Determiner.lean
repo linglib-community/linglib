@@ -82,7 +82,7 @@ noncomputable def _root_.PossessiveDeterminer.denote (_p : PossessiveDeterminer)
     Definite (ℕ → E) W E :=
   possessive R possessor rel
 
-/-- A possessive determiner denotes on every model, the restrictor, the possessor and the
+/-- A possessive determiner denotes on every model, the restrictor, the possessor, and the
 possession relation being the Reader arguments of its domain. -/
 noncomputable instance : Denotes PossessiveDeterminer
     (∀ (E W : Type), ((ℕ → E) → W → Set E) → ((ℕ → E) → W → E) →

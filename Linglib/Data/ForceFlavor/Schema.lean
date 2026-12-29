@@ -56,11 +56,11 @@ structure Judgments where
   rejected : List (Force × Flavor) := []
   deriving DecidableEq, Repr
 
-/-- An expression of the dataset, a modal word, affix or construction. -/
+/-- An expression of the dataset, a modal word, affix, or construction. -/
 structure Expression where
   /-- The `expression` column, the transcription. -/
   form : String
-  /-- The judgments in positive contexts, of necessity, weak necessity and possibility. -/
+  /-- The judgments in positive contexts, of necessity, weak necessity, and possibility. -/
   positive : Judgments := {}
   /-- The judgments in negative contexts, of non-necessity and impossibility. -/
   negative : Judgments := {}

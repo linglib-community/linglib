@@ -7,8 +7,8 @@ public import Linglib.Languages.Romance.Italian.Gender
 # Italian agreement targets
 
 The Italian adjective is an agreement target with an ending in each cell. A cell gives a person, a
-number and a gender, since Italian adjectives distinguish no case and no definiteness. An adjective
-whose masculine singular ends in *-o* has the feminine singular *-a*, the masculine plural *-i* and
+number, and a gender, since Italian adjectives distinguish no case and no definiteness. An adjective
+whose masculine singular ends in *-o* has the feminine singular *-a*, the masculine plural *-i*, and
 the feminine plural *-e*, as *furbo* 'crafty' does. It agrees with its noun both when it modifies
 the noun and when it is in its predicate, so the one target occurs at both positions.
 
@@ -27,7 +27,7 @@ open Number (SgPl)
 /-! ### Cells -/
 
 /-- The values Italian distinguishes in each dimension are the three persons, the singular and
-the plural and the two genders, and it distinguishes no case and no definiteness. -/
+the plural, and the two genders, and it distinguishes no case and no definiteness. -/
 abbrev Value := Values SgPl Gender.Value
 
 /-! ### The adjective -/

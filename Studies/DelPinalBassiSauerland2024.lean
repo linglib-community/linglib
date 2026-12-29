@@ -7,14 +7,14 @@ public import Linglib.Semantics.Plurality.Homogeneity
 public import Studies.BarLevFox2020
 
 /-!
-# Del Pinal, Bassi and Sauerland (2024): Free choice and presuppositional exhaustification
+# Del Pinal, Bassi, and Sauerland (2024): Free choice and presuppositional exhaustification
 
-Del Pinal, Bassi and Sauerland's operator `pex^{IE+II}` asserts its prejacent and presupposes
+Del Pinal, Bassi, and Sauerland's operator `pex^{IE+II}` asserts its prejacent and presupposes
 that the relevant includable alternatives are homogeneous. On `◇(p ∨ q)` it presupposes
 `◇p ↔ ◇q`, so free choice is the presupposition and the assertion together, while negation
 denies only the assertion and leaves double prohibition. The flat `exh^{IE+II}` of Bar-Lev and
 Fox yields the same overall content without the split, and the paper's puzzles about free choice
-under negative factives, in disjunctions and under quantifiers all turn on the split.
+under negative factives, in disjunctions, and under quantifiers all turn on the split.
 
 ## Implementation notes
 
@@ -520,7 +520,7 @@ theorem existential_free_choice_bound :
   exact exists_congr fun x ↦ and_congr_right fun hx ↦ free_choice (hF x hx)
 
 /-- *Exactly one student can take Logic or Calculus* says that one student has free choice and
-every other has double prohibition, (81), (83) and (76a). -/
+every other has double prohibition, (81), (83), and (76a). -/
 theorem exactly_one_free_choice
     (hw : exactlyOne S (fun x ↦ pexPossOr R (p x) (q x)) w = .true) :
     ∃ x, S x ∧ (w ∈ R.preimage (p x) ∧ w ∈ R.preimage (q x)) ∧

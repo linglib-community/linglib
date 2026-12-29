@@ -10,7 +10,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 Bybee ranks the categories of verbal inflection by their *relevance* to the verb, which is how far
 the meaning of the category affects that of the verb. The order is valence, voice, aspect, tense,
-mood and agreement, and more relevant categories tend to stand closer to the stem.
+mood, and agreement, and more relevant categories tend to stand closer to the stem.
 
 A template is compared with the scale through a partial map from its positions to the scale. Its
 suffixes or its prefixes respect the hierarchy if they ascend along the scale outwards from the
@@ -24,9 +24,9 @@ stem.
 
 The scale is a comparative concept and not an inventory of positions: a language's language file
 owns the positions of its templates. Bybee calls the order approximate, and her diagram lists
-number, person and gender agreement as three rows; the scale takes her single category of agreement.
-A category outside her list, such as derivation, negation or nonfiniteness, has no rank, and a
-position of that kind maps to nothing.
+number, person, and gender agreement as three rows; the scale takes her single category of
+agreement. A category outside her list, such as derivation, negation, or nonfiniteness, has no rank,
+and a position of that kind maps to nothing.
 
 ## References
 
@@ -50,7 +50,7 @@ inductive RelevanceHierarchy where
   | tense
   /-- How the speaker presents the truth of the proposition, evidentials included. -/
   | mood
-  /-- Person, number and gender agreement with the verb's arguments. -/
+  /-- Person, number, and gender agreement with the verb's arguments. -/
   | agreement
   deriving DecidableEq, Repr, Fintype
 

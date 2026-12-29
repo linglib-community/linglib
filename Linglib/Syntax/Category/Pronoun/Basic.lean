@@ -19,19 +19,19 @@ public import Linglib.Syntax.Person.Defs
 # Pronouns
 
 A *pronoun* is an exponent together with the cells of the pronoun paradigm that it fills. A cell is
-a bundle of a person, a clusivity, a number, a gender and a case. Most forms fill one cell, and a
+a bundle of a person, a clusivity, a number, a gender, and a case. Most forms fill one cell, and a
 syncretic form several. German *Sie* fills the polite second person in both numbers.
 
-The person, number, gender and case of a pronoun are those that its cells share. Italian *le* fills
+The person, number, gender, and case of a pronoun are those that its cells share. Italian *le* fills
 the third person singular feminine dative and the plural feminine accusative, so it is a third
 person feminine with no number and no case.
 
 The *strength* of a pronoun is its class in the typology of Cardinaletti and Starke, which orders
-clitic, weak and strong pronouns by structural deficiency.
+clitic, weak, and strong pronouns by structural deficiency.
 
 ## Main definitions
 
-* `Pronoun.Strength`: the clitic, weak and strong classes.
+* `Pronoun.Strength`: the clitic, weak, and strong classes.
 * `Pronoun`: an exponent and the cells it fills.
 * `Pronoun.cell`: the features that the cells of a pronoun share.
 * `Pronoun.ofTable`: the pronoun of a form in a table with labelled cells.
@@ -67,7 +67,7 @@ recorded as its strength.
 /-- The three pronoun classes of [cardinaletti-starke-1999], ordered by structural deficiency
 with the most deficient least. The classes are distributional: stress does not define them. -/
 inductive Pronoun.Strength where
-  /-- A clitic is a deficient head, adjacent to the verb, clustering and prosodically dependent,
+  /-- A clitic is a deficient head, adjacent to the verb, clustering, and prosodically dependent,
   as Italian *lo* and French *le*. -/
   | clitic
   /-- A weak pronoun is a deficient phrase, confined to derived positions and not coordinable,
@@ -104,7 +104,7 @@ end Pronoun.Strength
 /-- A **pronoun** is an exponent with the cells of the paradigm that it fills. -/
 @[ext]
 structure Pronoun where
-  /-- The exponent, in surface order, romanized or orthographic. -/
+  /-- The exponent, in surface order, romanized, or orthographic. -/
   morphs : List Morphology.Morph
   /-- The cells of the pronoun paradigm the form fills, each with the features the paradigm
   labels it by: one for most forms, several for a syncretic one such as English *you*, none where

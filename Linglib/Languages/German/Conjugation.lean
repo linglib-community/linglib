@@ -14,14 +14,14 @@ of its root, and its forms have to be learnt. A root in *-d* or *-t*, or in *-m*
 consonant other than *l* or *r*, puts a linking *-e-* before these endings, as in *arbeitet* and
 *zeichnete*. The past participle has the prefix *ge-* when the verb is stressed on its first
 syllable, and so lacks it in the verbs in *-ieren* and in the verbs with an inseparable prefix such
-as *be-*, *ver-* or *ent-*: *gratuliert*, *bezahlt*.
+as *be-*, *ver-*, or *ent-*: *gratuliert*, *bezahlt*.
 
 A separable verb conjugates like the simple verb it is formed from. Its particle stands at the end
 of a main clause, *ruft … an*, and is joined to the non-finite forms, with the *ge-* of the simple
 verb and the *zu* of the infinitive after it: *angerufen*, *anzurufen*. The present participle is
 the infinitive with *-d*, *kaufend* and *ankommend*, in all but the irregular verbs. The present
-tense has the endings *-e*, *-st*, *-t*, *-en*, *-t* and *-en* in weak and strong verbs alike. The
-Konjunktiv I, the present subjunctive, adds *-e*, *-est*, *-e*, *-en*, *-et* and *-en* to the root
+tense has the endings *-e*, *-st*, *-t*, *-en*, *-t*, and *-en* in weak and strong verbs alike. The
+Konjunktiv I, the present subjunctive, adds *-e*, *-est*, *-e*, *-en*, *-et*, and *-en* to the root
 of every verb but *sein*, with none of the vowel changes of the present, so that *es gebe* stands
 beside *es gibt*. In practice it differs from the present indicative only in the third person
 singular. The rules and the examples are Durrell's.
@@ -71,7 +71,7 @@ def root (inf : String) : String :=
   | _ => inf
 
 /-- `linking r` is the *-e-* a root in *-d* or *-t*, or in *-m* or *-n* after a consonant other
-than *l* or *r*, puts before the endings *-st*, *-t* and *-te*, and is empty otherwise. -/
+than *l* or *r*, puts before the endings *-st*, *-t*, and *-te*, and is empty otherwise. -/
 def linking (r : String) : String :=
   match r.toList.reverse with
   | 'd' :: _ | 't' :: _ => "e"
@@ -100,7 +100,7 @@ structure Stem where
   syllable does. -/
   prefixGe : Bool := true
   /-- The present participle, the infinitive with *-d* unless the verb is irregular there, as
-  *kaufend*, *wandernd* and *singend*. -/
+  *kaufend*, *wandernd*, and *singend*. -/
   presentParticiple : String := infinitive ++ "d"
   deriving DecidableEq, Repr
 
@@ -112,7 +112,7 @@ def Stem.pastParticiple (s : Stem) : String :=
 def Stem.zuInfinitive (s : Stem) : String := "zu " ++ s.infinitive
 
 /-- `weak inf` is the stem of the weak verb with the infinitive `inf`: the root with the endings
-*-t*, *-te* and *-t*, after the linking *-e-* where the root takes one, and stressed on its first
+*-t*, *-te*, and *-t*, after the linking *-e-* where the root takes one, and stressed on its first
 syllable unless it is a verb in *-ieren*. -/
 def weak (inf : String) : Stem :=
   let r := root inf ++ linking (root inf)

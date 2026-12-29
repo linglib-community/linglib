@@ -2471,7 +2471,7 @@ def all : List (Form Cell) := [auto, auton, hanet, kenet, meidat, teidat, heidat
   kivissa, lapsia, talojen, poikia, poikien, kirjoja, kirjojen, paivia, paivien, kasien, maita,
   maiden, maitten, teita, teiden, esteitten, valtioiden, kalojensa]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 end Karlsson2017.Wordlist

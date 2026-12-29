@@ -16,10 +16,10 @@ public import Mathlib.Tactic.FinCases
 
 Exhaustification with Innocent Inclusion returns the cell of the partition induced by the
 alternatives whenever that cell is consistent. Free-choice disjunction `◇(a ∨ b)`, whose
-alternatives are `◇a`, `◇b` and `◇(a ∧ b)`, strengthens to `◇a ∧ ◇b ∧ ¬◇(a ∧ b)`; plain `a ∨ b`,
+alternatives are `◇a`, `◇b`, and `◇(a ∧ b)`, strengthens to `◇a ∧ ◇b ∧ ¬◇(a ∧ b)`; plain `a ∨ b`,
 whose conjunctive alternative is the conjunction of the other two, only denies it. `only`
 presupposes the includable alternatives, so free choice under `only` projects. Free choice
-under a universal quantifier, its negative counterpart, the existential-over-universal case
+under a universal quantifier, its negative counterpart, the existential-over-universal case,
 and *most* with a disjunctive restrictor are one computation over eight alternatives.
 Simplification of disjunctive antecedents is the same strengthening over a variably strict
 conditional: it fails when the consequent is one of the disjuncts, and an *or both*

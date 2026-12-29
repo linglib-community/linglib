@@ -6,7 +6,7 @@ public import Linglib.Core.Data.Part
 /-!
 # Implication signatures
 
-A complement-taking operator such as *manage*, *force* or *refuse* implies something about its
+A complement-taking operator such as *manage*, *force*, or *refuse* implies something about its
 complement in a positive context, in a negative context, or in both. Its implication signature
 gives the polarity of the complement that each context implies, if any: *manage* is `+/−`, since
 *managed to leave* implies *left* and *didn't manage to leave* implies *didn't leave*; *force* is

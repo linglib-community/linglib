@@ -48,8 +48,8 @@ form is the one its predecessor determines, and only the order of the auxiliarie
   subject as the plain present.
 * The table prints no mark on the rows with two secondary forms of *be*, as *will be being taken*,
   and they are acceptable here. The grammar says that some speakers avoid them (p. 106).
-* Only examples whose verbs are modals, *have*, *be* and a lexical verb are recorded, and not all of
-  those. The examples with *do*, with aspectual *use* and with *be able* are not.
+* Only examples whose verbs are modals, *have*, *be*, and a lexical verb are recorded, and not all
+  of those. The examples with *do*, with aspectual *use*, and with *be able* are not.
 
 ## References
 
@@ -146,7 +146,7 @@ theorem judgment_acceptable_iff_parses :
 
 /-! ### The table
 
-The table [43] gives the lexical verb *take* with no auxiliary and with *is*, *has* or *will*
+The table [43] gives the lexical verb *take* with no auxiliary and with *is*, *has*, or *will*
 first. -/
 
 /-- The rows of the table, in its order. -/

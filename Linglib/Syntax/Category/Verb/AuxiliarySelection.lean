@@ -39,23 +39,24 @@ consistent in taking *have*. The transitions and states come first, by decreasin
 then the processes, by increasing control. The two ends are the core types, whose verbs choose
 their auxiliary categorically. -/
 inductive AuxiliarySelectionHierarchy where
-  /-- A telic change of location, as *arrive*, *come* and *fall* denote. -/
+  /-- A telic change of location, as *arrive*, *come*, and *fall* denote. -/
   | changeOfLocation
-  /-- A change of state, mostly without a specified endpoint, as *rise*, *rot*, *become* and *die*
+  /-- A change of state, mostly without a specified endpoint, as *rise*, *rot*, *become*, and *die*
 denote. -/
   | changeOfState
-  /-- The continuation of a pre-existing state, as *stay*, *remain*, *last* and *survive* denote. -/
+  /-- The continuation of a pre-existing state, as *stay*, *remain*, *last*, and *survive* denote.
+  -/
   | continuationOfState
-  /-- The existence of a state, as *be*, *exist*, *belong* and *seem* denote. -/
+  /-- The existence of a state, as *be*, *exist*, *belong*, and *seem* denote. -/
   | existenceOfState
-  /-- A process without volition, as *tremble*, *cough*, verbs of emission and weather verbs
+  /-- A process without volition, as *tremble*, *cough*, verbs of emission, and weather verbs
 denote. -/
   | uncontrolledProcess
   /-- A controlled process of motion, whose agent undergoes an undirected displacement, as *run*,
-      *swim* and *walk* denote. -/
+      *swim*, and *walk* denote. -/
   | motionalProcess
   /-- A controlled process without motion, which leaves its agent unaffected, as *work*, *play*
-      and *talk* denote. -/
+     , and *talk* denote. -/
   | nonmotionalProcess
   deriving DecidableEq, Repr, Fintype
 

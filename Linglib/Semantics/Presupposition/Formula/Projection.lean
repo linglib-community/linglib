@@ -49,8 +49,8 @@ namespace Formula
 
 open SyntacticEnvironment
 
-/-- The triggers of a formula are listed as triples `(K, p, p')` of an environment, a presupposition
-and an assertion, so that `K.plug (trigger p p') = F`. -/
+/-- The triggers of a formula are listed as triples `(K, p, p')` of an environment, a
+presupposition, and an assertion, so that `K.plug (trigger p p') = F`. -/
 def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | atom _ => []
   | trigger p p' => [([], p, p')]

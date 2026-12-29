@@ -7,7 +7,7 @@ public import Mathlib.Order.Basic
 
 Bilateral state-based modal logic (BSML) extends classical modal logic with the non-emptiness atom
 `NE`. Its formulas are built from proposition letters, `⊥` and `NE` by negation, conjunction,
-disjunction and the possibility modality `◇`. Classical modal logic is the fragment without `NE`.
+disjunction, and the possibility modality `◇`. Classical modal logic is the fragment without `NE`.
 
 ## Main definitions
 

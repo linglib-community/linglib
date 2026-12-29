@@ -117,7 +117,7 @@ theorem exists_mem_optimal_second_iff_length_eq_one (h₁ : ms[i]? = some m₁)
       violations_first_subset_second_iff h₁ h₂ hne₁ hne₂,
       violations_second_subset_first_iff h₁ h₂ hne₁ hne₂, hl, hr, h, Morph.Kind.JoinsAt]
 
-/-- Two final-vowel suffixes after a root, as in (10): the first is a vowel, a consonant and a
+/-- Two final-vowel suffixes after a root, as in (10): the first is a vowel, a consonant, and a
 vowel, and its last vowel elides under every ranking. -/
 example (r : Ranking (Option Prominence)) :
     optimal [(.root, [C, V]), (.bound .after .affix, [V, C, V]), (.bound .after .affix, [V])] 1 r =

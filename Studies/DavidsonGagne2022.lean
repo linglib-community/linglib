@@ -10,7 +10,7 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Davidson and Gagne (2022): "More is up" for domain restriction in ASL
 
-In ASL a plural pronoun, a directional verb or a quantifier signed above the neutral plane ranges
+In ASL a plural pronoun, a directional verb, or a quantifier signed above the neutral plane ranges
 over a wider domain than the contextually given one. The paper analyses height as a presuppositional
 feature of the plural pronoun. The neutral height is defined of the referents whose parts all lie in
 the context and a marked height of those that properly contain it, so a referent at a marked height

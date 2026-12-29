@@ -20,7 +20,7 @@ namespace Farsi.Agreement
 open _root_.Agreement
 
 /-- The values Persian distinguishes in each dimension are the three persons and the singular
-and the plural, and it distinguishes no gender, no case and no definiteness. -/
+and the plural, and it distinguishes no gender, no case, and no definiteness. -/
 abbrev Value := Values Number.SgPl
 
 /-- The adjective, used attributively and predicatively, has no ending and inflects for

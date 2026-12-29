@@ -6,8 +6,8 @@ public import Linglib.Syntax.Category.Verb.Deranking
 /-!
 # English communication verbs
 
-The English verbs of communication here are *say*, *tell* and *claim*, and Levin's
-manner-of-speaking class, *whisper*, *shout*, *mumble* and the rest, with *speak* and *talk*.
+The English verbs of communication here are *say*, *tell*, and *claim*, and Levin's
+manner-of-speaking class, *whisper*, *shout*, *mumble*, and the rest, with *speak* and *talk*.
 
 ## References
 

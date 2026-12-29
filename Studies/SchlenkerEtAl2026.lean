@@ -49,8 +49,8 @@ static viewpoints only, a traveling shot needs Role Shift.
   the real numbers.
 * A meaning is a character whose index is a pair of a time and a world. The assignment is fixed, so
   a free viewpoint variable is a constant character. Role Shift abstracts over an individual, a time
-  and a world. The time and the world are the index of the shifted character. Role Shift replaces
-  the agent, the time and the world of the context and keeps its addressee and position, which the
+ , and a world. The time and the world are the index of the shifted character. Role Shift replaces
+  the agent, the time, and the world of the context and keeps its addressee and position, which the
   contexts of the paper do not have.
 
 ## TODO

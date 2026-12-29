@@ -42,7 +42,7 @@ with the feature, so French, having lost its past subjunctive, keeps the past in
 Exclusion is disjointness of sets of times or worlds, the speaker's coordinate being a set of
 epistemically accessible alternatives; the *before* of temporal past is `TemporalPast`. The `…_rows`
 theorems read the example rows: each conditional row's layer count, reading by Aktionsart,
-evaluation time and aspect requirement follows from the definitions above, the future neutral vivid
+evaluation time, and aspect requirement follows from the definitions above, the future neutral vivid
 rows falling outside the counterfactual table. That a French row has the imperfective is also read
 off its two finite verbs, formed by `French.Conjugation`. The antecedent's is an imperfect and the
 consequent's a conditional, whose last ending is an imperfect's.
@@ -71,7 +71,7 @@ theorem excludes_of_temporalPast [Preorder X] {topic speaker : Set X}
     (h : TemporalPast topic speaker) : Excludes topic speaker :=
   Set.disjoint_left.2 fun t ht hu ↦ lt_irrefl t (h t ht t hu)
 
-/-- The claim the feature contributes to an assertion is that the situation, the p-worlds or
+/-- The claim the feature contributes to an assertion is that the situation, the p-worlds, or
 the situation time, holds throughout a topic that excludes the speaker's. -/
 structure Claim (X : Type*) where
   topic : Set X
@@ -94,7 +94,7 @@ theorem Claim.excludes_situation_iff (c : Claim X) :
 /-! ### The three counterfactuals -/
 
 /-- The counterfactual conditionals of the paper are the future less vivid, the present
-counterfactual and the past counterfactual. -/
+counterfactual, and the past counterfactual. -/
 inductive CounterfactualType where
   | flv
   | presCF
@@ -115,7 +115,7 @@ def CounterfactualType.dimensions : CounterfactualType → Finset ExclDimension
   | .pastCF => {.modal, .temporal}
 
 /-- The Aktionsart of the antecedent's predicate is telic, activity (footnote 24),
-individual-level stative or stage-level stative. -/
+individual-level stative, or stage-level stative. -/
 inductive Aktionsart where
   | telic
   | activity
@@ -276,8 +276,8 @@ theorem aspect_rows : Datum.Checks aspect?
   decide
 
 open French.Conjugation Agreement in
-/-- The finite verbs of the antecedent and the consequent in the French counterfactuals (100), (101)
-and (102). -/
+/-- The finite verbs of the antecedent and the consequent in the French counterfactuals (100),
+(101), and (102). -/
 def frenchVerbs : List (Datum × Option String × Option String) :=
   [(fr_flv, imperfect "part" (.personNumber .third .singular),
       conditional "arriver" (.personNumber .third .singular)),

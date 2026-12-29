@@ -16,8 +16,8 @@ A *quantifier* on a universe `α` is a property of its subsets, the denotation o
 denotation* maps a restrictor `A` to a quantifier, as *every* maps the set of students to the
 quantifier of *every student*.
 
-Quantifiers and determiner denotations each form a Boolean algebra, whose complement, meet and join
-are outer negation, conjunction and disjunction.
+Quantifiers and determiner denotations each form a Boolean algebra, whose complement, meet, and join
+are outer negation, conjunction, and disjunction.
 
 ## Main definitions
 
@@ -120,19 +120,19 @@ inside or outside the scope. On the number triangle, with `k = |A \ B|` and `m =
 `(k, m + 1)` to `(k, m)` and `DownNEMon` moves `(k + 1, m)` to `(k, m)`. -/
 
 /-- A determiner denotation is **↑SE monotone** if enlarging the restrictor by elements of the scope
-preserves it: `A ⊆ A'`, `A' \ B = A \ B` and `d A B` give `d A' B`. -/
+preserves it: `A ⊆ A'`, `A' \ B = A \ B`, and `d A B` give `d A' B`. -/
 def UpSEMon (d : Det α) : Prop := ∀ A B A', A ⊆ A' → A' \ B ⊆ A → d A B → d A' B
 
 /-- A determiner denotation is **↑SW monotone** if enlarging the restrictor by elements outside the
-scope preserves it: `A ⊆ A'`, `A' ∩ B = A ∩ B` and `d A B` give `d A' B`. -/
+scope preserves it: `A ⊆ A'`, `A' ∩ B = A ∩ B`, and `d A B` give `d A' B`. -/
 def UpSWMon (d : Det α) : Prop := ∀ A B A', A ⊆ A' → A' ∩ B ⊆ A → d A B → d A' B
 
 /-- A determiner denotation is **↓NW monotone** if shrinking the restrictor by elements of the scope
-preserves it: `A' ⊆ A`, `A' \ B = A \ B` and `d A B` give `d A' B`. -/
+preserves it: `A' ⊆ A`, `A' \ B = A \ B`, and `d A B` give `d A' B`. -/
 def DownNWMon (d : Det α) : Prop := ∀ A B A', A' ⊆ A → A \ B ⊆ A' → d A B → d A' B
 
 /-- A determiner denotation is **↓NE monotone** if shrinking the restrictor by elements outside the
-scope preserves it: `A' ⊆ A`, `A' ∩ B = A ∩ B` and `d A B` give `d A' B`. -/
+scope preserves it: `A' ⊆ A`, `A' ∩ B = A ∩ B`, and `d A B` give `d A' B`. -/
 def DownNEMon (d : Det α) : Prop := ∀ A B A', A' ⊆ A → A ∩ B ⊆ A' → d A B → d A' B
 
 /-- A determiner denotation is **smooth** if it is ↓NE and ↑SE monotone. -/
@@ -159,7 +159,7 @@ def RightAntiAdditive (d : Det α) : Prop := ∀ A B B', d A (B ∪ B') ↔ d A 
 
 /-! ### Relational properties
 
-A determiner denotation is a binary relation between sets, so it can be reflexive, transitive or
+A determiner denotation is a binary relation between sets, so it can be reflexive, transitive, or
 symmetric in the usual sense. Barwise and Cooper's positive strong determiners are the reflexive
 ones and their negative strong determiners the irreflexive ones. The properties below are those that
 the theory of quantifiers adds. -/
@@ -179,7 +179,7 @@ def AlmostConnected (d : Det α) : Prop := ∀ A B C, d A B → d A C ∨ d C B
 def Circular (d : Det α) : Prop := ∀ A B C, d A B → d B C → d C A
 
 /-- A determiner denotation is **right continuous** if every set of scopes `{B | d A B}` is
-order-connected, so that `d A B₁`, `d A B₂` and `B₁ ⊆ B ⊆ B₂` give `d A B`. -/
+order-connected, so that `d A B₁`, `d A B₂`, and `B₁ ⊆ B ⊆ B₂` give `d A B`. -/
 def RightContinuous (d : Det α) : Prop := ∀ A, {B | d A B}.OrdConnected
 
 /-- A determiner denotation satisfies Barwise and Cooper's determiner universal and monotonicity

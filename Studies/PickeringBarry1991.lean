@@ -30,7 +30,7 @@ its verb assigns, and (82d) has no derivation.
 
 ## Implementation notes
 
-An annotated sentence is written as the paper writes it, a list of words, fillers, subcategorisers
+An annotated sentence is written as the paper writes it, a list of words, fillers, subcategorisers,
 and empty categories, with brackets around the phrases Chomsky's definition compares. Positions and
 spans are computed from that list, which prints as the example's row of the data. A bracketed filler
 such as *[on which]* is one word (the paper's footnote 3). The gap-free analysis reads its filler
@@ -138,7 +138,7 @@ theorem nestedIn_nil_iff {A B : NonemptyInterval ℕ} : NestedIn [] A B ↔ B.fs
 
 /-! ### Annotated sentences -/
 
-/-- A token of an annotated sentence: a word, the filler, subcategoriser or empty category of the
+/-- A token of an annotated sentence: a word, the filler, subcategoriser, or empty category of the
 `i`th dependency, or a bracket opening or closing a phrase. -/
 inductive Token where
   | word (form : String)
@@ -196,7 +196,7 @@ def deps (s : List Token) : List Dependency :=
     ⟨position s Token.filler? i, position s Token.gap? i, position s Token.subcat? i⟩
 
 /-- An annotated sentence is well formed when each of its dependencies has exactly one filler,
-one subcategoriser and one empty category. -/
+one subcategoriser, and one empty category. -/
 @[mk_iff]
 structure WellFormed (s : List Token) : Prop where
   /-- No two fillers belong to the same dependency. -/
@@ -384,7 +384,7 @@ def verbFinal (n : ℕ) : List Dependency :=
 
 /-- The `n` clauses from position `a` that each place a filler and two words later its verb,
 while the empty-category analysis sites every empty category at the end of the sentence in
-reverse order: multiple pied piping (42), (54), (55), the double-object relatives (62) and the
+reverse order: multiple pied piping (42), (54), (55), the double-object relatives (62), and the
 recursive passive (93). -/
 def peripheralGaps (a n : ℕ) : List Dependency :=
   List.ofFn fun k : Fin n ↦ ⟨a + 5 * k, a + 5 * n + k.rev, a + 5 * k + 2⟩
@@ -485,7 +485,7 @@ theorem difficulty : ∀ p ∈ rows, Hard p.1 ↔ IsNested (p.2.map fillerVerb) 
   decide
 
 -- The empty-category analysis, which predicts a sentence hard when either of its patterns is
--- nested, errs on exactly the multiple pied piping of (42), (54) and (55), the double-object
+-- nested, errs on exactly the multiple pied piping of (42), (54), and (55), the double-object
 -- relatives of (62) and the recursive passive of (93).
 theorem trace_prediction_fails : ∀ p ∈ rows,
     ¬ (Hard p.1 ↔ IsNested (p.2.map fillerGap) ∨ IsNested (p.2.map gapVerb)) ↔
@@ -505,7 +505,7 @@ theorem heavy_np :
 /-! ### Unbounded dependencies in categorial grammar -/
 
 /-- The basic categories of the fragment are declarative sentence, embedded question, noun
-phrase and prepositional phrase. -/
+phrase, and prepositional phrase. -/
 inductive Basic where
   | S
   | Q

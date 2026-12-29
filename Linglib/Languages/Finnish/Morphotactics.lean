@@ -9,7 +9,7 @@ public import Linglib.Morphology.Realization.Basic
 /-!
 # Finnish morphotactics
 
-A Finnish nominal takes number, case and possessive endings and clitics, always in that order, as
+A Finnish nominal takes number, case, and possessive endings and clitics, always in that order, as
 *pullo-i-ssa-nne-kin* 'in your bottles too' (Karlsson §3.1), and a non-finite verb form puts the
 function ending of its infinitive before them, as *sano-e-ssa-ni* 'while I say' (§3.3). The plural
 is -t in the nominative and -i elsewhere, -j between two vowels, and clitics come last, more than
@@ -31,7 +31,7 @@ partitive -A that follows a stem-final A, as in *kala-a-nsa* (§14.1).
 
 * `Finnish.Clitic`: the common clitics.
 * `Finnish.Nominal.Slot`, `Finnish.Nominal.Exponent`, `Finnish.Nominal.template`: the positions,
-  their exponents and their order.
+  their exponents, and their order.
 * `Finnish.Nominal.WellFormed`: the strings of endings that make a word.
 * `Finnish.Nominal.realize`: the surface forms of a stem with a string of endings.
 * `Finnish.Nominal.endings`: the endings of a number and a case.
@@ -42,7 +42,7 @@ partitive -A that follows a stem-final A, as in *kala-a-nsa* (§14.1).
 * `Finnish.Nominal.not_wellFormed_nominativePlural_case`,
   `Finnish.Nominal.not_wellFormed_comitative`: the nominative plural takes no case ending and a
   comitative needs a possessive ending.
-* `Finnish.Nominal.realize_plural_ill`: the plural illatives in -in, -hin and -siin.
+* `Finnish.Nominal.realize_plural_ill`: the plural illatives in -in, -hin, and -siin.
 * `Finnish.Nominal.continuations_third`: the third-person possessive ending after the inessive and
   after the illative.
 * `Finnish.Nominal.realize_gen_possessive`: with a possessive ending the genitive is the nominative.
@@ -121,7 +121,7 @@ inductive Exponent : Slot → Type where
   | clitic (c : Clitic) : Exponent .clitic
   deriving DecidableEq
 
-/-- The endings come in the order function, number, case and possessive, each of which a word may
+/-- The endings come in the order function, number, case, and possessive, each of which a word may
 lack, and are followed by any number of clitics (§3.1, §3.3). -/
 def template : Morphotactics.Template Slot where
   suffixSlots := [.function, .number, .case, .possession, .clitic]
@@ -255,7 +255,7 @@ contexts are the numbers with the cases. -/
 def realization : Morphology.Realization (List Segment) (SgPl × Case) (List Segment) :=
   ⟨fun w (num, c) ↦ (realize w (endings num c)).toFinset⟩
 
-/-- The plural illatives of *vesi* 'water', *maa* 'country' and *vapaa* 'free'. -/
+/-- The plural illatives of *vesi* 'water', *maa* 'country', and *vapaa* 'free'. -/
 theorem realize_plural_ill :
     realize [v, Finnish.e, s] (endings .plural .ill) = [[v, Finnish.e, s, i, i, n]] ∧
       realize [m, Finnish.a] (endings .plural .ill) = [[m, Finnish.a, i, h, i, n]] ∧

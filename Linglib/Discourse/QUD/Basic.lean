@@ -49,7 +49,7 @@ what (13) rules out.
 `Inquisitive.Proposition.IsRelevantTo` is existential, so weaker
 than (15), which requires every complete answer to the move to contextually entail a partial
 answer to the QUD; and it targets a set of questions where (15) targets only `last(QUD)`. The set
-version is the relevance assumption of Ippolito, Kiss and Williams, used by the definedness
+version is the relevance assumption of Ippolito, Kiss, and Williams, used by the definedness
 condition of discourse *only* in their (16); that the set holds subquestions of the QUD is the
 caller's obligation. Ginzburg's KoS orders the QUD partially, with its own update rules, in
 `Discourse/Gameboard/`.

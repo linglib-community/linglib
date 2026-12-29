@@ -17,7 +17,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 In Element Theory a segment is built from six privative elements, |A I U ʔ H L|, rather than from
 binary features. A melodic expression is a set of elements, some of which are its heads, and a
-segment has one expression at each of its manner, place and laryngeal nodes. Expressions are
+segment has one expression at each of its manner, place, and laryngeal nodes. Expressions are
 ordered by containment, a headed element lying above its unheaded self, and they form a
 distributive lattice. Its join is the union by which elements combine, so that docking a floating
 expression onto a host is `host ⊔ floating`, and what a set of segments shares is their meet.
@@ -46,7 +46,7 @@ expression onto a host is `host ⊔ floating`, and what a set of segments shares
   (`Element.AntagonismFree.of_card_le_one`).
 * Antagonism is a predicate and not a condition on expressions, since languages differ in which
   antagonistic pairs they let combine.
-* The inventory, the pairs and the fundamentals are Backley's, and the three nodes with the
+* The inventory, the pairs, and the fundamentals are Backley's, and the three nodes with the
   elements they host follow Harris as Cavirani and Vanden Wyngaerd adopt them.
 
 ## References
@@ -90,9 +90,9 @@ inductive Element
   | U
   /-- The element |ʔ| of occlusion, an abrupt and sustained drop in amplitude. -/
   | glottal
-  /-- The element |H| of noise, voicelessness and high tone, high-frequency energy. -/
+  /-- The element |H| of noise, voicelessness, and high tone, high-frequency energy. -/
   | H
-  /-- The element |L| of nasality, voicing and low tone, low-frequency energy. -/
+  /-- The element |L| of nasality, voicing, and low tone, low-frequency energy. -/
   | L
   deriving DecidableEq, Repr, Fintype
 
@@ -245,7 +245,7 @@ end MR
 
 /-! ### Segments -/
 
-/-- A segment has a melodic expression at each of its manner, place and laryngeal nodes, empty
+/-- A segment has a melodic expression at each of its manner, place, and laryngeal nodes, empty
 unless given. -/
 @[ext]
 structure Segment where
@@ -323,7 +323,7 @@ def toProdOrderEmbedding : Segment ↪o MR × MR × MR :=
 /-! ### Well-formedness -/
 
 /-- A segment is well-formed if each node holds only elements that it hosts: |ʔ H L A| at the
-manner node, |I U A| at the place node and |L H| at the laryngeal node. -/
+manner node, |I U A| at the place node, and |L H| at the laryngeal node. -/
 def WellFormed (s : Segment) : Prop :=
   s.manner.elements ⊆ {Element.glottal, .H, .L, .A} ∧ s.place.elements ⊆ {Element.I, .U, .A} ∧
     s.laryngeal.elements ⊆ {Element.L, .H}

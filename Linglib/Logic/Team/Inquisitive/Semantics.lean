@@ -89,7 +89,7 @@ variable [DecidableEq W]
 
 /-- The **support set** of `φ` in `M` is the set of information states that settle it. Support is
 persistent (Proposition 3.3.1), so the support set is a lower set of states, and conjunction,
-implication and inquisitive disjunction are the operations `⊓`, `⇨`, `⊔` of the Heyting algebra
+implication, and inquisitive disjunction are the operations `⊓`, `⇨`, `⊔` of the Heyting algebra
 of lower sets ([ciardelli-groenendijk-roelofsen-2018]); `⊥` is supported by the empty state
 alone. -/
 def support (M : Model W Atom) : Formula Atom → LowerSet (Finset W)

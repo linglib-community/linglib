@@ -6,7 +6,7 @@ public import Linglib.Syntax.Clause.Marker
 # Czech particles
 
 The Czech discourse particles of polar questions are `Particle` values. Staňková uses *náhodou*,
-*ještě*, *fakt* and *vůbec* to diagnose the position of negation, and *snad* and *copak* are
+*ještě*, *fakt*, and *vůbec* to diagnose the position of negation, and *snad* and *copak* are
 question particles. The diagnostics are in `Studies/Stankova2026.lean` and the bias experiments
 in `Studies/StankovaSimik2025.lean`.
 

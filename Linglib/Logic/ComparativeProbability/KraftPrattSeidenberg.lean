@@ -12,7 +12,7 @@ public import Mathlib.Tactic.FinCases
 
 A probability measure *induces* the qualitative probability on which `a` is at least as likely as
 `b` if the measure of `a` is at least that of `b`. Below five atoms every qualitative probability is
-induced by a probability measure. On five atoms this fails. Kraft, Pratt and Seidenberg's order on
+induced by a probability measure. On five atoms this fails. Kraft, Pratt, and Seidenberg's order on
 the subsets of five atoms satisfies de Finetti's axioms but no probability measure induces it, and
 adding null atoms carries it to every larger set. Every qualitative probability on a finite set is
 induced by a qualitatively additive measure.
@@ -45,7 +45,7 @@ namespace ComparativeProbability
 namespace KraftPrattSeidenberg
 
 /-- `order` lists the subsets of the atoms `p, q, r, s, t`, numbered `0, …, 4`, from least to most
-likely in Kraft, Pratt and Seidenberg's counterexample (p. 415). The less likely half is
+likely in Kraft, Pratt, and Seidenberg's counterexample (p. 415). The less likely half is
 `∅ < q < r < s < qr < qs < p < pq < rs < t < qrs < rp < ps < tq < qrp < rt`; the more likely
 half is their complements in reverse order, as in any additive simple ordering
 (Proposition 1, p. 414). -/
@@ -84,7 +84,7 @@ instance : IsQualitativeProbability Rel where
   simp only [Rel, Finset.toFinset_coe]
 
 /-- No probability measure induces the Kraft–Pratt–Seidenberg order. It makes the comparisons
-`p ≻ qs`, `pqs ≻ rt`, `rs ≻ pq` and `qt ≻ ps` strict, yet each atom lies on as many of their
+`p ≻ qs`, `pqs ≻ rt`, `rs ≻ pq`, and `qt ≻ ps` strict, yet each atom lies on as many of their
 left sides as right sides, which no probability measure allows (p. 414). -/
 theorem not_representable : ¬Representable Rel := by
   rintro ⟨μ, _, hμ⟩

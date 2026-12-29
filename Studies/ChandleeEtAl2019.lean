@@ -166,11 +166,11 @@ end Grammar
 abbrev pair (a b : Char) : (wordLanguage Char {.succ}).Factor 2 :=
   diagram {.succ} ({·}) [a, b] le_rfl
 
-/-- The grammar of sections 4 and 6 forbids aa, bb and c. -/
+/-- The grammar of sections 4 and 6 forbids aa, bb, and c. -/
 def abGrammar : Set ((wordLanguage Char {.succ}).Factor 2) :=
   {pair 'a' 'a', pair 'b' 'b', diagram {.succ} ({·}) ['c'] (by simp)}
 
-/-- The grammar of section 6 forbids the two-letter factors aa, bb and those with a c. -/
+/-- The grammar of section 6 forbids the two-letter factors aa, bb, and those with a c. -/
 def twoLetterGrammar : Set ((wordLanguage Char {.succ}).Factor 2) :=
   {pair 'a' 'a', pair 'b' 'b', pair 'a' 'c', pair 'b' 'c', pair 'c' 'c', pair 'c' 'a',
     pair 'c' 'b'}

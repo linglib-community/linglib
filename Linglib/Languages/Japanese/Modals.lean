@@ -18,7 +18,7 @@ not, it will not do', for necessity, and *-te mo ii*, 'even if, it is good', for
 * Forms are in the dataset's romanization. *koto-ga deki* and *koto-ga dekiru* are separate
   expressions there and one modal here, the verb *dekiru* with a clause in *koto*; its meaning is
   what was accepted of either.
-* Glosses follow Kaiser, Ichikawa, Kobayashi and Yamamoto, and Narrog.
+* Glosses follow Kaiser, Ichikawa, Kobayashi, and Yamamoto, and Narrog.
 * *darō* is also a clause-typing particle, `Japanese.Particles.daroo`.
 
 ## References

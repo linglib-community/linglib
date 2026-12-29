@@ -12,7 +12,7 @@ public import Linglib.Logic.Modal.Semantics
 public import Linglib.Logic.Propositional.Basic
 
 /-!
-# Tense and historical necessity: frames, language and satisfaction
+# Tense and historical necessity: frames, language, and satisfaction
 
 A frame for tense with necessity is a set of points with a relation for the tenses and a relation
 for each necessity. At a point, `G` and `H` are necessity along the tense relation and its converse
@@ -30,7 +30,7 @@ equivalence at the time of the index.
 
 * `Temporal.Operator`: the tenses `G` and `H` and a necessity `nec m` for each `m`, with
   `Temporal.Operator.rel` the relation each is necessity along.
-* `Temporal.Formula`: formulas in atoms, negation, conjunction and the operators.
+* `Temporal.Formula`: formulas in atoms, negation, conjunction, and the operators.
 * `Temporal.Formula.Sat`: truth of a formula at a point, given a relation for the tenses and a
   relation for each necessity.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
@@ -88,7 +88,7 @@ def Operator.rel {M I : Type*} (F : SetRel I I) (R : M → SetRel I I) : Operato
   | .nec m => R m
 
 /-- Formulas with the tenses `G` and `H` and a necessity for each `m : M`: the formulas in
-negation, the operators and one binary connective, conjunction. -/
+negation, the operators, and one binary connective, conjunction. -/
 abbrev Formula (M Atom : Type*) : Type _ := Propositional.Formula (Operator M) Unit Atom
 
 namespace Formula

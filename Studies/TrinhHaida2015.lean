@@ -278,7 +278,7 @@ theorem formalAlternatives_subset (φ : RoseTree α) :
 
 end Substitution
 
-/-! ### The derivations (31), (33) and (55) -/
+/-! ### The derivations (31), (33), and (55) -/
 
 section Derivations
 
@@ -339,7 +339,7 @@ theorem ranAndSmoked_mem_substitutionAlternatives :
     .child _ [_] [] (.child _ [_, _] [] (.child _ [_] [] (.here (by decide))))
   exact .tail (.single h₁) h₂
 
--- (35): *run ∧ ¬smoke*, *smoke* and *¬smoke* remain formal alternatives under Atomicity
+-- (35): *run ∧ ¬smoke*, *smoke*, and *¬smoke* remain formal alternatives under Atomicity
 theorem mem_formalAlternatives_run :
     clause .john ranAndDidntSmoke ∈
       formalAlternatives runSource (clause .john (tense goForARun)) ∧

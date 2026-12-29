@@ -36,7 +36,7 @@ constituent question.
 ## Implementation notes
 
 * `Clause` keeps only the heads that decide Affix Hopping. An auxiliary in T stands for *have*, *be*
-  or a modal, and Σ carries its polarity and whether it is F-marked.
+ , or a modal, and Σ carries its polarity and whether it is F-marked.
 * Givenness is Schwarzschild's at the propositional level, an antecedent entailing the existential
   F-closure, here the informative content of the question the focus alternatives generate. The
   existential type shifting of other constituents is not modelled.
@@ -46,9 +46,9 @@ constituent question.
 * Each row is linked to the language file entries its sentence stands under: the embedding verb, the
   complementizer or interrogative word typing its clause, its context's interrogative word, and
   *yes*. Its clause type is derived from their fields, the sentence types a typer allows and the
-  verb's recorded factivity class, with the paper's own grouping of *believe*, *appear* and *seem*,
+  verb's recorded factivity class, with the paper's own grouping of *believe*, *appear*, and *seem*,
   and checked against [the paper's heading](##heading_derived); the linked forms are [checked
-  against its words](##links_attested). Clefts, relatives, adverbial clauses and preposing are
+  against its words](##links_attested). Clefts, relatives, adverbial clauses, and preposing are
   structural and name no entry.
 * The account excludes a contrastive topic from interrogative clauses, with Büring, so it rejects an
   interrogative complement on two grounds, the paper citing only the Yes-answer one there.
@@ -113,7 +113,7 @@ def DoSupport (c : Clause) : Prop := ¬c.aux ∧ ¬c.AffixHopping
 /-- A clause has polarity focus when Σ is present and F-marked. -/
 def PolarityFocus (c : Clause) : Prop := ∃ s, c.sigma = some (s, .focused)
 
-/-- Emphatic *do* is *do*-support motivated by none of the contexts of (1), negation, inversion
+/-- Emphatic *do* is *do*-support motivated by none of the contexts of (1), negation, inversion,
 or an empty verb. -/
 def EmphaticDo (c : Clause) : Prop :=
   c.DoSupport ∧ (∀ f, c.sigma ≠ some (.negative, f)) ∧ ¬c.inversion ∧ ¬c.emptyV
@@ -249,7 +249,7 @@ theorem ctValue_polarityFocus {γ : Type*} (P : γ → Set W) (cts : Set γ) :
   simp only [ctValue, generate_polarityFocus]
 
 /-- The strategy the contrastive-topic verb phrase of (106) and (107) indicates asks whether he is
-a good doctor, divided into whether he has a lot of patients, diagnoses well and treats his
+a good doctor, divided into whether he has a lot of patients, diagnoses well, and treats his
 patients politely. -/
 def doctorStrategy (good patients diagnose polite : Set W) : Question.Strategy W :=
   .node (Inquisitive.Proposition.polar good)

@@ -8,7 +8,7 @@ public import Linglib.Semantics.Reference.Animacy
 /-!
 # Latin noun gender
 
-Latin has three genders, masculine, feminine and neuter, and its adjectives differ in how many of
+Latin has three genders, masculine, feminine, and neuter, and its adjectives differ in how many of
 them they distinguish: in the nominative singular *acer* 'sharp' has a form for each, *facilis*
 'easy' sets the neuter against the other two, and *felix* 'happy' has one form for all three
 (Corbett). The nouns are those of Corbett's examples of resolved agreement, *pater* 'father' and
