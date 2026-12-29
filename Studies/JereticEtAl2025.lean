@@ -56,7 +56,7 @@ dual expression for it with at most as many nodes.
 * The grading by the number of atoms is `Mereology.gradeMinOrder`, a local instance here: on
   `Finset` it would stand beside mathlib's grading by cardinality.
 * Node counts of the cross-linguistic cells follow the paper: *always* is *all* and *ways*,
-  *toujours* is *tous*, and *jours*, *immer* is suppletive for the same two heads, and the partitive
+  *toujours* is *tous* and *jours*, *immer* is suppletive for the same two heads, and the partitive
   *which of the two* has four.
 
 ## TODO

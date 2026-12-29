@@ -275,7 +275,7 @@ open Interpreter.Ty (e et ett)
 /-- The domains of the model: the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
-/-- The words of the logical forms: two nouns, a predicate of individuals, a relative clause, and
+/-- The words of the logical forms: two nouns, a predicate of individuals, a relative clause and
 a verb phrase that are predicates of pluralities, the numerals, and the overt and silent
 operators, those the paper uses at several types typed by a parameter. -/
 inductive Word where

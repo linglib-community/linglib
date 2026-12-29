@@ -152,7 +152,7 @@ theorem lowAppl_eventIdentification_eq_bot_iff {agent theme : Entity → E → P
 section Engine
 
 /-- A model of the book's applicative sentences consists of the relations of Voice by instruction,
-the benefactive of the high applicative (13), the theme, and the transfer relations of the low
+the benefactive of the high applicative (13), the theme and the transfer relations of the low
 applicatives (15), the events of the verbs, and the individuals. -/
 structure Model (Entity V : Type) where
   role : Voice.Instruction → Entity → V → Prop

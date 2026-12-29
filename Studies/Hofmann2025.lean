@@ -422,7 +422,7 @@ end Models
 inductive Ent where
   | b | sue
 
-/-- The four worlds have a bathroom that is upstairs, a bathroom that is not, no bathroom, and
+/-- The four worlds have a bathroom that is upstairs, a bathroom that is not, no bathroom and
 something upstairs, and neither. -/
 inductive World where
   | wbu | wb | wu | w0

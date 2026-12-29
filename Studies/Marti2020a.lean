@@ -14,7 +14,7 @@ where it is true of atoms as well. In Harbour's theory of number a plural is exc
 carries `[−atomic]`, alone in a language with a singular and a plural and with `[−minimal]` in a
 language with a dual, where it is true of sums of three or more. English, Ljubljana Slovenian, and
 Biak plurals are nonetheless inclusive under negation, in the restriction of a universal quantifier,
-in the antecedent of a conditional and in questions.
+in the antecedent of a conditional, and in questions.
 
 An inclusive-only account gives the plural form the denotation of the noun phrase, with no number
 feature, and derives exclusivity by competition with the singular. Every number but the singular is

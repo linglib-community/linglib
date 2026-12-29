@@ -284,7 +284,7 @@ end
 
 /-! ### The verdicts -/
 
-/-- The events of the contexts of (39), of (47), and (66), and of (71). -/
+/-- The events of the contexts of (39), of (47) and (66), and of (71). -/
 inductive Ev where
   | bathe
   | watch

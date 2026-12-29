@@ -491,7 +491,7 @@ theorem sortAt_hdDtr_ic (hI : I.Models grammar) (hu : I.S u ≤ .auxInitialCxt)
 /-- The entities of a worked wh-interrogative with an aux-initial head: the two constructs, the
 mother, filler daughter, and semantic object of the interrogative, the filler's category and
 index, the mother, and head daughter of the aux-initial construct with the verbal category that
-they share with the interrogative's mother, the one-gap list, its gap, and the empty list, and
+they share with the interrogative's mother, the one-gap list, its gap and the empty list, and
 the values of the head features. -/
 inductive WhEnt where
   | wh | whMtr | fl | flCat | ix | whSem | cxt | mtr | hd | cat | gaps | gp | nil | plus | minus

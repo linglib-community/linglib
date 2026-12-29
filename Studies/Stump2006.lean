@@ -984,7 +984,7 @@ def SktGender.ud : SktGender → UD.Gender
   | .neut => .Neut
 
 /-- The Sanskrit declensions considered are the neuter a-stem declension of HṚD(AYA)'s *hṛdaya*
-(Table 4), the general consonant-stem declension, followed by HṚD(AYA)'s *hṛd*, and by every stem
+(Table 4), the general consonant-stem declension, followed by HṚD(AYA)'s *hṛd* and by every stem
 of PRATYAÑC (Table 9), and the neuter an-stem and neuter as-stem declensions (Table 10). -/
 inductive SktDecl
   | aStem
