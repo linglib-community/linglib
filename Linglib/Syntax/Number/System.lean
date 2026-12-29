@@ -17,12 +17,13 @@ plural. `Number.universals` lists these implications, and a set of values
 `Number.SatisfiesUniversals` when it has, with the antecedent of each, one of its consequents.
 
 The labels of a system narrow each other. The plural covers any group, and in a system with a dual
-it is left with the groups of three or more. A system gives a referent the narrowest of its labels
-that cover the referent, and it has unique values when each referent has one such label. Where no
-number is approximative, this accounts for three of the implications: the dual requires the
-singular, the plural the singular or the minimal, and the minimal the augmented or the plural.
-The others are independent of it, as a singular, a trial and a plural give each referent one value.
-That the dual requires the singular rests on the inclusive, whose minimal is its dual.
+it is left with the groups of three or more. A system whose numbers are obligatory gives a referent
+the narrowest of its labels that cover the referent, and it has unique values when each referent
+has one such label. Where no number is approximative, unique values imply three of the
+implications: the dual requires the singular, the plural the singular or the minimal, and the
+minimal the augmented or the plural. The others are independent of it, as a singular, a trial and
+a plural give each referent one value. That the dual requires the singular rests on the inclusive,
+whose minimal is its dual.
 
 ## Main definitions
 
@@ -38,15 +39,26 @@ That the dual requires the singular rests on the inclusive, whose minimal is its
   that unique values account for, and those that they do not.
 * `Number.satisfiesUniversals_and_hasUniqueValues_iff`: six systems satisfy the universals and have
   unique values.
+* `Number.isValue_plural_iff_isValue_augmented`: beside a minimal, the plural and the augmented are
+  the value of the same referents, so that two of the six systems differ only in a label.
 
 ## Implementation notes
 
-A label covers at the least what its description allows, so an approximative number covers what the
-plural does and ties with it. The results are about systems without one.
+That a wider label is left with what a narrower one does not cover is the Lexical Complementarity
+of [harbour-2016], stated there of feature specifications and here of labels. The
+condition of unique values is not drawn from these sources, and [harbour-2014] derives the
+implications from number features instead.
+
+A facultative number, such as the dual of Slovene, leaves the plural in use for what it covers.
+The values of `Number.IsValue` are those of a system without facultative numbers.
+
+What a label covers is an upper bound, which for an approximative number is that of the plural, so
+the two tie. The results are about systems without an approximative number.
 
 ## References
 
 * [harbour-2014]
+* [harbour-2016]
 * [corbett-2000]
 -/
 
@@ -96,7 +108,7 @@ variable {s : Finset Number} {S : Finset (Finset Role)} {x : Configuration} {v :
 /-- The number `v` is a value the system `s` gives the referent `x` of the region of `S` when it is
 a narrowest of the labels of `s` that cover `x`, none of them covering strictly less. The value of
 two individuals is the plural where a system has a singular and a plural, and the dual where it
-has a dual too. -/
+has an obligatory dual too. -/
 def IsValue (s : Finset Number) (S : Finset (Finset Role)) (x : Configuration) (v : Number) :
     Prop :=
   MinimalFor (fun n ↦ n ∈ s ∧ x ∈ covered S n) (covered S) v
@@ -261,6 +273,16 @@ theorem satisfiesUniversals_and_hasUniqueValues_iff (hs : s ⊆ nonapproximative
   rw [← Finset.mem_powerset] at hs
   revert s
   decide +kernel
+
+/-- Beside a minimal, the plural is the value of the referents whose value the augmented is. -/
+theorem isValue_plural_iff_isValue_augmented {t : Finset Role} :
+    IsValue {.minimal, .plural} {t} x .plural ↔
+      IsValue {.minimal, .augmented} {t} x .augmented := by
+  have key : ∀ t : Finset Role, ∀ y ∈ Finset.Iic (⟨.univ, 4⟩ : Configuration),
+      (IsValue {.minimal, .plural} {t} y .plural ↔
+        IsValue {.minimal, .augmented} {t} y .augmented) := by
+    decide +kernel
+  simpa only [isValue_truncate] using key t _ (Finset.mem_Iic.2 x.truncate_le_univ_four)
 
 /-- Outside the inclusive, a minimal, a dual and a plural have unique values, the minimal covering
 what the singular does. That the dual requires the singular rests on the inclusive. -/

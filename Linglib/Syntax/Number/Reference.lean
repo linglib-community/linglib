@@ -56,11 +56,12 @@ instance (P : Configuration → Prop) [DecidablePred P] (x : Configuration) :
     Decidable (Minimal P x) :=
   decidable_of_iff (P x ∧ ∀ y ∈ Finset.Iio x, ¬ P y) <| by simp [minimal_iff_forall_lt]
 
-/-- The referents in the region of `S` that a number label covers at the least. An exact number
+/-- The referents in the region of `S` that a number label covers at the most. An exact number
 covers those with that many members. The minimal covers the smallest referents of the region, the
-augmented the rest, and the unit augmented the smallest of the rest. The plural and the
-approximative numbers cover the groups. A system narrows a label further by its other labels, as
-the plural excludes two where there is a dual. -/
+augmented the rest, and the unit augmented the smallest of the rest. The plural covers the groups,
+and so bounds the approximative numbers, whose own boundaries vary with the speaker and the
+occasion. A system narrows a label further by its other labels, as the plural excludes two where
+there is an obligatory dual. -/
 def covered (S : Finset (Finset Role)) : Number → Set Configuration
   | .general => region S
   | .singular => {x ∈ region S | x.card = 1}

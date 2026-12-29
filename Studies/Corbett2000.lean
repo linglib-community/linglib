@@ -101,6 +101,7 @@ Verbal number, of events or of participants, is a category apart.
 * [comrie-1975]
 * [smith-stark-1974]
 * [corbett-hayward-1987]
+* [mckay-1978]
 -/
 
 @[expose] public section
@@ -566,8 +567,8 @@ namespace Rembarrnga
 open Person (Configuration)
 open Number
 
-/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. That of
-Table 5.18 is `rembarrnga`. -/
+/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. The
+minimal-augmented analysis of Table 5.18 is `rembarrnga`. Both follow [mckay-1978]. -/
 def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
 theorem unitAugmented_one_more :
