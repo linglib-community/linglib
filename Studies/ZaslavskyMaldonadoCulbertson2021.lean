@@ -3,7 +3,7 @@ module
 public import Linglib.Pragmatics.InformationBottleneck.Basic
 public import Linglib.Syntax.Person.Configuration
 public import Studies.Harbour2016
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+import Linglib.Core.InformationTheory.Entropy.BinaryEntropy
 
 /-!
 # Zaslavsky, Maldonado, and Culbertson (2021): Person systems and efficient compression
@@ -240,47 +240,24 @@ variable {s t s' t' : ℝ}
 
 private theorem mergeCost_eq (hs : 0 < s) (ht : 0 < t) :
     mergeCost s t = (s + t) * binEntropy (s / (s + t)) := by
-  have h : 1 - s / (s + t) = t / (s + t) := by field_simp; ring
-  simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub, h, mergeCost, negMulLog]
-  rw [log_div hs.ne' (by positivity), log_div ht.ne' (by positivity)]
-  field_simp
-  ring
-
-private theorem div_add_mem_Icc (hs : 0 < s) (ht : 0 < t) : s / (s + t) ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨by positivity, (div_le_one (by positivity)).2 (by linarith)⟩
-
-private theorem add_div_add_eq (hs : 0 < s) (ht : 0 < t) (hs' : 0 < s') (ht' : 0 < t') :
-    (s + s') / (s + s' + (t + t')) = (s + t) / (s + t + (s' + t')) * (s / (s + t)) +
-      (s' + t') / (s + t + (s' + t')) * (s' / (s' + t')) := by
-  field_simp
-  ring
+  rw [mul_binEntropy_div hs (by linarith), add_sub_cancel_left, mergeCost]
 
 private theorem mergeCost_add_le (hs : 0 < s) (ht : 0 < t) (hs' : 0 < s') (ht' : 0 < t') :
     mergeCost s t + mergeCost s' t' ≤ mergeCost (s + s') (t + t') := by
-  have h := strictConcave_binEntropy.concaveOn.2 (div_add_mem_Icc hs ht) (div_add_mem_Icc hs' ht')
-    (show 0 ≤ (s + t) / (s + t + (s' + t')) by positivity)
-    (show 0 ≤ (s' + t') / (s + t + (s' + t')) by positivity) (by field_simp)
   rw [mergeCost_eq hs ht, mergeCost_eq hs' ht', mergeCost_eq (by positivity) (by positivity),
-    add_div_add_eq hs ht hs' ht']
-  refine le_trans (le_of_eq ?_)
-    (mul_le_mul_of_nonneg_left h (show 0 ≤ s + s' + (t + t') by positivity))
-  simp only [smul_eq_mul]
-  field_simp
-  ring
+    add_add_add_comm s s']
+  exact mul_binEntropy_div_add_le (by positivity) (by positivity) ⟨hs.le, by linarith⟩
+    ⟨hs'.le, by linarith⟩
 
 private theorem mergeCost_add_lt (hs : 0 < s) (ht : 0 < t) (hs' : 0 < s') (ht' : 0 < t')
     (hne : s * t' ≠ s' * t) :
     mergeCost s t + mergeCost s' t' < mergeCost (s + s') (t + t') := by
-  have h := strictConcave_binEntropy.2 (div_add_mem_Icc hs ht) (div_add_mem_Icc hs' ht')
-    (fun h ↦ hne (by rw [div_eq_div_iff (by positivity) (by positivity)] at h; linarith))
-    (show 0 < (s + t) / (s + t + (s' + t')) by positivity)
-    (show 0 < (s' + t') / (s + t + (s' + t')) by positivity) (by field_simp)
   rw [mergeCost_eq hs ht, mergeCost_eq hs' ht', mergeCost_eq (by positivity) (by positivity),
-    add_div_add_eq hs ht hs' ht']
-  refine lt_of_eq_of_lt ?_ (mul_lt_mul_of_pos_left h (show 0 < s + s' + (t + t') by positivity))
-  simp only [smul_eq_mul]
-  field_simp
-  ring
+    add_add_add_comm s s']
+  refine mul_binEntropy_div_add_lt (by positivity) (by positivity) ⟨hs.le, by linarith⟩
+    ⟨hs'.le, by linarith⟩ fun h ↦ hne ?_
+  rw [div_eq_div_iff (by positivity) (by positivity)] at h
+  linarith
 
 variable {U : Type*} {a e i : U → ℝ}
 

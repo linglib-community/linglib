@@ -24,6 +24,7 @@ larger event removes. It decreases as the larger event grows.
 
 ## Main results
 
+* `Real.mul_binEntropy_div_add_le`: the entropy that is lost by merging two masses is superadditive.
 * `InformationTheory.entropy_mem`: the entropy of an event.
 * `InformationTheory.condEntropy_mem_mem`: the entropy of an event given another.
 * `InformationTheory.uncertaintyCoeff_mem_mem_of_subset`: the uncertainty coefficient of an event
@@ -69,6 +70,41 @@ theorem strictMonoOn_mul_binEntropy_div {p : ℝ} (hp : 0 < p) :
     linarith [log_lt_log (sub_pos.2 hu) (sub_lt_self u hp)]
   exact fun a ha b hb hab ↦ by
     simpa only [mul_binEntropy_div hp ha, mul_binEntropy_div hp hb] using key ha hb hab
+
+section Superadditive
+
+variable {p q u v : ℝ}
+
+private theorem add_div_add_eq_smul_add_smul (hu : 0 < u) (hv : 0 < v) :
+    (p + q) / (u + v) = (u / (u + v)) • (p / u) + (v / (u + v)) • (q / v) := by
+  simp only [smul_eq_mul]
+  field_simp
+
+private theorem add_mul_smul_add_smul (hu : 0 < u) (hv : 0 < v) (a b : ℝ) :
+    (u + v) * ((u / (u + v)) • a + (v / (u + v)) • b) = u * a + v * b := by
+  simp only [smul_eq_mul]
+  field_simp
+
+/-- The function `(p, u) ↦ u * binEntropy (p / u)` is superadditive. -/
+theorem mul_binEntropy_div_add_le (hu : 0 < u) (hv : 0 < v) (hp : p ∈ Set.Icc 0 u)
+    (hq : q ∈ Set.Icc 0 v) :
+    u * binEntropy (p / u) + v * binEntropy (q / v) ≤ (u + v) * binEntropy ((p + q) / (u + v)) := by
+  rw [add_div_add_eq_smul_add_smul hu hv, ← add_mul_smul_add_smul hu hv]
+  exact mul_le_mul_of_nonneg_left (strictConcave_binEntropy.concaveOn.2
+    ⟨div_nonneg hp.1 hu.le, div_le_one_of_le₀ hp.2 hu.le⟩
+    ⟨div_nonneg hq.1 hv.le, div_le_one_of_le₀ hq.2 hv.le⟩ (by positivity) (by positivity)
+    (by field_simp)) (by positivity)
+
+theorem mul_binEntropy_div_add_lt (hu : 0 < u) (hv : 0 < v) (hp : p ∈ Set.Icc 0 u)
+    (hq : q ∈ Set.Icc 0 v) (hne : p / u ≠ q / v) :
+    u * binEntropy (p / u) + v * binEntropy (q / v) < (u + v) * binEntropy ((p + q) / (u + v)) := by
+  rw [add_div_add_eq_smul_add_smul hu hv, ← add_mul_smul_add_smul hu hv]
+  exact mul_lt_mul_of_pos_left (strictConcave_binEntropy.2
+    ⟨div_nonneg hp.1 hu.le, div_le_one_of_le₀ hp.2 hu.le⟩
+    ⟨div_nonneg hq.1 hv.le, div_le_one_of_le₀ hq.2 hv.le⟩ hne (by positivity) (by positivity)
+    (by field_simp)) (by positivity)
+
+end Superadditive
 
 end Real
 
