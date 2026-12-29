@@ -5,37 +5,50 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Exhaustification.Basic
 public import Mathlib.Data.Set.Lattice.Indexed
 public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Order.Minimal
 
 /-!
-# Presuppositional strengthening
+# Maximize Presupposition
 
-An expression that competes with alternatives of stronger presupposition is strengthened by the
-inference that those presuppositions do not hold. These inferences are Percus's
-*anti-presuppositions* and Sauerland's *implicated presuppositions*. The strengthening of an
-expression is the exhaustification of its presupposition against the strictly stronger
-presuppositions of its alternatives.
+*Maximize Presupposition* is a condition on the use of a sentence in a context, the set of worlds
+compatible with what the speakers take for granted. The presupposition of the sentence must hold
+throughout the context, and no alternative that is assertively equivalent to it there may have a
+strictly stronger presupposition that also holds throughout. *John believes that it is raining* is
+not used where it is taken for granted that it is raining, since *John knows that it is raining* is
+then preferred.
 
-*Maximize Presupposition*, as Schlenker states it, compares the presuppositions satisfied throughout
-a context and requires an expression to be a strongest alternative defined there.
+A hearer infers that the stronger presupposition is not taken for granted, which is Percus's
+*anti-presupposition* and Sauerland's *implicated presupposition*. The inference is not that the
+presupposition is false. *Tom's children* does not exclude that Tom has one child if the number of
+his children is unknown. Only in a context that settles the presuppositions of the alternatives does
+the use of a sentence imply that the stronger ones fail. The *strengthening* of a presupposition is
+the set of worlds at which the sentence could be used if everything were known.
 
 ## Main definitions
 
+* `Presupposition.MaximizesPresupposition`: Maximize Presupposition for a sentence in a context.
 * `Presupposition.strengthen`: the strengthening of a presupposition by its alternatives.
 
 ## Main results
 
-* `Presupposition.minimalFor_preimage_Ici_iff`: a characterization of Maximize Presupposition in a
-  context.
-* `Presupposition.mem_strengthen_iff_minimalFor_singleton`: strengthening is Maximize
-  Presupposition at one-point contexts.
+* `Presupposition.maximizesPresupposition_iff_minimalFor`: if every alternative agrees with the
+  sentence where it is defined, then Maximize Presupposition says that the presupposition of the
+  sentence is minimal among those that hold throughout the context.
+* `Presupposition.subset_strengthen_iff`: in a context that settles the presuppositions of the
+  alternatives, the strengthened presupposition holds throughout if and only if Maximize
+  Presupposition does.
 * `Presupposition.strengthen_eq_sdiff`: with one strictly stronger alternative above the others,
   strengthening removes its presupposition.
 * `Presupposition.strengthen_preimage_Ici`: for a map `π` into a partial order, strengthening the
   presupposition that `π` is at least `a` gives the presupposition that `π` is equal to `a`.
+
+## Implementation notes
+
+The statement is Schlenker's, on which whole sentences are compared. Percus compares lexical items,
+so that *all* is ruled out by *both* even where the presupposition of *both* is filtered. Sauerland
+requires the speaker to believe the alternative, in place of assertive equivalence.
 
 ## References
 
@@ -50,26 +63,34 @@ a context and requires an expression to be a strongest alternative defined there
 
 namespace Presupposition
 
-variable {S W : Type*} {alts : S → Set S} {content : S → Set W} {φ ψ : S} {c : Set W} {w : W}
+variable {S W : Type*} {alts : S → Set S} {content assertion : S → Set W} {φ ψ : S} {c : Set W}
+  {w : W}
 
-/-- The **strengthening** of the presupposition of `φ` by its alternatives is its exhaustification
-against the strictly stronger presuppositions among them. -/
-def strengthen (alts : S → Set S) (content : S → Set W) (φ : S) : Set W :=
-  Exhaustification.exh (content '' alts φ ∩ Set.Iio (content φ)) (content φ)
+/-! ### The principle -/
 
-theorem mem_strengthen_iff :
-    w ∈ strengthen alts content φ ↔
-      w ∈ content φ ∧ ∀ ψ ∈ alts φ, w ∈ content ψ → ¬ content ψ ⊂ content φ := by
-  refine Exhaustification.mem_exh_inter_Iio.trans (and_congr_right fun _ ↦ ?_)
-  simp only [Set.forall_mem_image]
-  exact forall₂_congr fun _ _ ↦ ⟨fun h hw hss ↦ h hss hw, fun h hss hw ↦ h hw hss⟩
+/-- **Maximize Presupposition** holds of a sentence `φ` in a context `c`, given the alternatives,
+the presupposition, and the assertion of each sentence. -/
+@[mk_iff]
+structure MaximizesPresupposition (alts : S → Set S) (content assertion : S → Set W) (c : Set W)
+    (φ : S) : Prop where
+  /-- The presupposition of `φ` holds throughout the context. -/
+  subset : c ⊆ content φ
+  /-- An alternative whose strictly stronger presupposition holds throughout the context differs
+  from `φ` in assertion there. -/
+  assertion_ne : ∀ ψ ∈ alts φ, content ψ ⊂ content φ → c ⊆ content ψ →
+    c ∩ assertion ψ ≠ c ∩ assertion φ
 
-theorem strengthen_subset (alts : S → Set S) (content : S → Set W) (φ : S) :
-    strengthen alts content φ ⊆ content φ :=
-  Exhaustification.exh_subset _ _
+/-- If every alternative agrees with `φ` where it is defined, then Maximize Presupposition holds of
+`φ` in a context if and only if `φ` is defined throughout it and no strictly stronger alternative
+is. -/
+theorem maximizesPresupposition_iff_of_eqOn
+    (h : ∀ ψ ∈ alts φ, content ψ ∩ assertion ψ = content ψ ∩ assertion φ) :
+    MaximizesPresupposition alts content assertion c φ ↔
+      c ⊆ content φ ∧ ∀ ψ ∈ alts φ, content ψ ⊂ content φ → ¬ c ⊆ content ψ := by
+  refine (maximizesPresupposition_iff ..).trans (and_congr_right fun _ ↦
+    forall₃_congr fun ψ hψ _ ↦ ⟨fun H hc ↦ H hc ?_, fun H hc ↦ (H hc).elim⟩)
+  rw [← Set.inter_eq_left.2 hc, Set.inter_assoc, h ψ hψ, Set.inter_assoc]
 
-/-- Maximize Presupposition holds of `φ` in a context `c` iff `φ` is defined throughout `c` and no
-strictly stronger alternative is. -/
 theorem minimalFor_preimage_Ici_iff :
     MinimalFor (· ∈ insert φ (alts φ) ∩ content ⁻¹' Set.Ici c) content φ ↔
       c ⊆ content φ ∧ ∀ ψ ∈ alts φ, content ψ ⊂ content φ → ¬ c ⊆ content ψ := by
@@ -83,23 +104,46 @@ theorem minimalFor_preimage_Ici_iff :
     · by_contra hn
       exact h ψ hψ ⟨hle, hn⟩ hcψ
 
-/-- Strengthening is Maximize Presupposition at one-point contexts. -/
-theorem mem_strengthen_iff_minimalFor_singleton :
-    w ∈ strengthen alts content φ ↔
-      MinimalFor (· ∈ insert φ (alts φ) ∩ content ⁻¹' Set.Ici {w}) content φ := by
-  rw [minimalFor_preimage_Ici_iff, mem_strengthen_iff, Set.singleton_subset_iff]
-  exact and_congr_right fun _ ↦
-    ⟨fun h ψ hψ hss hw ↦ h ψ hψ (Set.singleton_subset_iff.1 hw) hss,
-      fun h ψ hψ hw hss ↦ h ψ hψ hss (Set.singleton_subset_iff.2 hw)⟩
+/-- If every alternative agrees with `φ` where it is defined, then Maximize Presupposition holds of
+`φ` in a context if and only if the presupposition of `φ` is minimal among those of `φ` and its
+alternatives that hold throughout the context. -/
+theorem maximizesPresupposition_iff_minimalFor
+    (h : ∀ ψ ∈ alts φ, content ψ ∩ assertion ψ = content ψ ∩ assertion φ) :
+    MaximizesPresupposition alts content assertion c φ ↔
+      MinimalFor (· ∈ insert φ (alts φ) ∩ content ⁻¹' Set.Ici c) content φ :=
+  (maximizesPresupposition_iff_of_eqOn h).trans minimalFor_preimage_Ici_iff.symm
 
-/-- Under a knowledge operator, whose presupposition holds of the information states that support
-it, strengthening is Maximize Presupposition in a context. -/
-theorem mem_strengthen_Iic_iff :
-    c ∈ strengthen alts (fun ψ ↦ Set.Iic (content ψ)) φ ↔
-      c ⊆ content φ ∧ ∀ ψ ∈ alts φ, content ψ ⊂ content φ → ¬ c ⊆ content ψ := by
-  rw [mem_strengthen_iff]
-  exact and_congr_right fun _ ↦ ⟨fun h ψ hψ hss hc ↦ h ψ hψ hc (Set.Iic_ssubset_Iic.2 hss),
-    fun h ψ hψ hc hss ↦ h ψ hψ (Set.Iic_ssubset_Iic.1 hss) hc⟩
+/-! ### Strengthened presuppositions -/
+
+/-- The **strengthening** of the presupposition of `φ` by its alternatives, which are taken to agree
+in assertion, consists of the worlds `w` such that Maximize Presupposition holds of `φ` in the
+context `{w}`. -/
+def strengthen (alts : S → Set S) (content : S → Set W) (φ : S) : Set W :=
+  {w | MaximizesPresupposition alts content (fun _ ↦ Set.univ) {w} φ}
+
+theorem mem_strengthen_iff :
+    w ∈ strengthen alts content φ ↔
+      w ∈ content φ ∧ ∀ ψ ∈ alts φ, w ∈ content ψ → ¬ content ψ ⊂ content φ := by
+  refine (maximizesPresupposition_iff_of_eqOn fun _ _ ↦ rfl).trans ?_
+  simp only [Set.singleton_subset_iff]
+  exact and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦ imp_not_comm
+
+theorem strengthen_subset (alts : S → Set S) (content : S → Set W) (φ : S) :
+    strengthen alts content φ ⊆ content φ :=
+  fun _ hw ↦ (mem_strengthen_iff.1 hw).1
+
+/-- In a nonempty context that settles the presuppositions of the alternatives, the strengthened
+presupposition of `φ` holds throughout if and only if Maximize Presupposition holds of `φ`. -/
+theorem subset_strengthen_iff (hc : c.Nonempty)
+    (h : ∀ ψ ∈ alts φ, c ⊆ content ψ ∨ Disjoint c (content ψ)) :
+    c ⊆ strengthen alts content φ ↔
+      MaximizesPresupposition alts content (fun _ ↦ Set.univ) c φ := by
+  rw [maximizesPresupposition_iff_of_eqOn fun _ _ ↦ rfl]
+  refine ⟨fun H ↦ ⟨H.trans (strengthen_subset ..), fun ψ hψ hss hcψ ↦ ?_⟩, fun H w hw ↦
+    mem_strengthen_iff.2 ⟨H.1 hw, fun ψ hψ hwψ hss ↦ ?_⟩⟩
+  · obtain ⟨w, hw⟩ := hc
+    exact (mem_strengthen_iff.1 (H hw)).2 ψ hψ (hcψ hw) hss
+  · exact (h ψ hψ).elim (H.2 ψ hψ hss) fun hd ↦ Set.disjoint_left.1 hd hw hwψ
 
 theorem strengthen_anti {alts' : S → Set S} (h : alts φ ⊆ alts' φ) :
     strengthen alts' content φ ⊆ strengthen alts content φ := fun _ hw ↦
@@ -115,9 +159,8 @@ presupposition. -/
 theorem strengthen_eq_sdiff (hψ : ψ ∈ alts φ) (hss : content ψ ⊂ content φ)
     (hother : ∀ χ ∈ alts φ, content χ ⊂ content φ → content χ ⊆ content ψ) :
     strengthen alts content φ = content φ \ content ψ :=
-  Exhaustification.exh_eq_sdiff_of_forall ⟨Set.mem_image_of_mem _ hψ, hss⟩ hss.not_subset <| by
-    rintro _ ⟨⟨χ, hχ, rfl⟩, hlt⟩
-    exact .inr (hother χ hχ hlt)
+  Set.ext fun _ ↦ mem_strengthen_iff.trans <| and_congr_right fun _ ↦
+    ⟨fun h hw ↦ h ψ hψ hw hss, fun h χ hχ hw hlt ↦ h (hother χ hχ hlt hw)⟩
 
 theorem disjoint_strengthen_of_ssubset (hψ : ψ ∈ alts φ) (h : content ψ ⊂ content φ) :
     Disjoint (content ψ) (strengthen alts content φ) :=
@@ -138,13 +181,16 @@ strengthening the presupposition that `π` is at least the value of `φ` gives t
 theorem strengthen_preimage_Ici (hφ : β φ ∈ Set.range π)
     (h : ∀ w, β φ < π w → ∃ ψ ∈ alts φ, β ψ = π w) :
     strengthen alts (fun ψ ↦ π ⁻¹' Set.Ici (β ψ)) φ = π ⁻¹' {β φ} := by
-  refine Exhaustification.exh_preimage_Ici hφ ?_ fun w hlt ↦ ?_
-  · rintro _ ⟨⟨ψ, -, rfl⟩, -⟩
-    exact ⟨β ψ, rfl⟩
-  · obtain ⟨ψ, hψ, e⟩ := h w hlt
-    obtain ⟨y, hy⟩ := hφ
-    exact ⟨⟨ψ, hψ, congrArg (π ⁻¹' Set.Ici ·) e⟩, fun x hx ↦ hlt.le.trans hx,
-      fun hsub ↦ hlt.not_ge (hy ▸ hsub (Set.mem_preimage.2 (Set.mem_Ici.2 hy.ge)))⟩
+  obtain ⟨y, hy⟩ := hφ
+  ext w
+  simp only [mem_strengthen_iff, Set.mem_preimage, Set.mem_Ici, Set.mem_singleton_iff]
+  refine ⟨fun ⟨hw, H⟩ ↦ ?_, fun hw ↦ ⟨hw.ge, fun ψ _ hψ hss ↦ hss.not_subset fun x hx ↦
+    (hψ.trans hw.le).trans hx⟩⟩
+  by_contra hne
+  have hlt := lt_of_le_of_ne hw (Ne.symm hne)
+  obtain ⟨ψ, hψ, e⟩ := h w hlt
+  exact H ψ hψ e.le ⟨fun x hx ↦ (hlt.le.trans e.ge).trans hx,
+    fun hsub ↦ hlt.not_ge (e ▸ hy ▸ hsub (show β φ ≤ π y from hy.ge))⟩
 
 end PreimageIci
 
