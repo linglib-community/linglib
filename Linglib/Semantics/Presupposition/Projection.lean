@@ -54,8 +54,8 @@ and an assertion, so that `K.plug (trigger p p') = F`. -/
 def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | atom _ => []
   | trigger p p' => [([], p, p')]
-  | not F => (triggers F).map fun o ↦ (o.1 ++ [.neg], o.2)
-  | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
+  | .neg F => (triggers F).map fun o ↦ (o.1 ++ [.neg], o.2)
+  | .bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
 
 theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
@@ -63,7 +63,7 @@ theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom �
   induction F using Formula.induction generalizing o with
   | atom => simp [triggers] at h
   | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
-  | not F ih =>
+  | neg F ih =>
     obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
     rw [Propositional.Formula.Context.plug_append, ih ho']; rfl
   | bin c F G ihF ihG =>
@@ -76,7 +76,7 @@ theorem inr_mem_atoms_iff {F : Formula Atom} {p p' : Atom} :
   induction F using Formula.induction with
   | atom q => simp [triggers]
   | trigger q q' => simp [triggers]
-  | not F ih => simp [triggers, ih]
+  | neg F ih => simp [triggers, ih]
   | bin c F G ihF ihG => simp [triggers, ihF, ihG, exists_or]
 
 end Formula
@@ -88,8 +88,8 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
   induction F using Formula.induction with
   | atom p => simp [middleKleene, eval_atom, triggers]
   | trigger p p' => simp [middleKleene, eval_trigger, triggers]
-  | not F ih =>
-    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
+  | neg F ih =>
+    simp only [middleKleene, eval_neg, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
         triggers,
         List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
         Step.initial_neg, Step.Initial.localContext_not]

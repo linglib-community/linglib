@@ -132,7 +132,7 @@ theorem Sentence.quantifier_apply (s : Sentence) (X : Set (Fin children)) :
 /-- The nuclear scope of a target sentence (2), *opened the present in front of him*, a trigger of
 the presupposition, negated in nm-neg. -/
 def Sentence.scope : Sentence → Formula Atom
-  | .nmNeg => .not (.trigger .presupposition .opened)
+  | .nmNeg => .neg (Formula.trigger .presupposition .opened)
   | _ => .trigger .presupposition .opened
 
 /-- A target sentence (3) as the quantified clause `(Q child. S)`. -/
@@ -164,7 +164,7 @@ theorem Sentence.scopeAt_apply {σ : Type*} (s : Sentence) (π o : σ → Prop) 
       | _ => Trivalent.transplication (ofProp (π (w e))) (ofProp (o (w e))) := by
   cases s <;> by_cases hπ : π (w e) <;> by_cases ho : o (w e) <;>
     simp [Sentence.scopeAt, Sentence.scope, Formula.strongKleene, Formula.eval_trigger,
-      Formula.eval_not, Trivalent.condEvent, interp, Trivalent.ofProp, hπ, ho]
+      Formula.eval_neg, Trivalent.condEvent, interp, Trivalent.ofProp, hπ, ho]
 
 theorem mem_truth_clause_iff {σ : Type*} (s : Sentence) (π o : σ → Prop) [DecidablePred π]
     [DecidablePred o] (w : Fin children → σ) :

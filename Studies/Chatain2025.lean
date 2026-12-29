@@ -4,7 +4,7 @@ public import Mathlib.Logic.Equiv.Basic
 public import Linglib.Data.Examples.Chatain2025
 public import Linglib.Logic.Trivalent.UniversalInference
 public import Linglib.Semantics.Dynamic.FileChange
-public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Quantified
 public import Linglib.Semantics.Reference.ChoiceFunction
 
 /-!

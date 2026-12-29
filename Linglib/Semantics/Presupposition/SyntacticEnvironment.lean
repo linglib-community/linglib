@@ -263,8 +263,8 @@ theorem Step.exists_dependsAt_left (c : Connective) (G : Formula Atom) (w : W) :
     ∃ G', DependsAt (Step.truth I (.left c G')) w := by
   cases c
   · exact ⟨.bin .cond G G, by simp [DependsAt, Connective.eval]⟩
-  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
-  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨.neg (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨.neg (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
 
 /-- Karttunen's table for one step: a world is in the local context of the gap iff the truth value
 there depends on the gap for some step with the same initial part. -/

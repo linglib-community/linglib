@@ -76,26 +76,15 @@ namespace Formula
 @[match_pattern] abbrev trigger (presup assert : Atom) : Formula Atom :=
   Propositional.Formula.atom (.inr (presup, assert))
 
-/-- The negation of a formula. -/
-@[match_pattern] abbrev not (F : Formula Atom) : Formula Atom := Propositional.Formula.neg F
-
-/-- A binary connective applied to two formulas. -/
-@[match_pattern] abbrev bin (c : Connective) (F G : Formula Atom) : Formula Atom :=
-  Propositional.Formula.bin c F G
-
 /-- Induction on formulas by atoms, triggers, negation and the binary connectives. -/
 @[elab_as_elim]
 theorem induction {motive : Formula Atom → Prop} (atom : ∀ p, motive (atom p))
-    (trigger : ∀ p p', motive (trigger p p')) (not : ∀ F, motive F → motive (not F))
-    (bin : ∀ c F G, motive F → motive G → motive (bin c F G)) (F : Formula Atom) : motive F := by
+    (trigger : ∀ p p', motive (trigger p p')) (neg : ∀ F, motive F → motive (.neg F))
+    (bin : ∀ c F G, motive F → motive G → motive (.bin c F G)) (F : Formula Atom) : motive F := by
   induction F using Propositional.Formula.induction_of_isEmpty with
   | atom a => rcases a with p | ⟨p, p'⟩ <;> [exact atom p; exact trigger p p']
-  | neg F ih => exact not F ih
+  | neg F ih => exact neg F ih
   | bin c F G ihF ihG => exact bin c F G ihF ihG
-
-end Formula
-
-namespace Formula
 
 open Classical Bilattice
 
@@ -113,10 +102,10 @@ def truth (F : Formula Atom) : Set W :=
 
 @[simp] theorem truth_trigger (p p' : Atom) : (trigger p p').truth I = I p ∩ I p' := rfl
 
-@[simp] theorem truth_not (F : Formula Atom) : (not F).truth I = (F.truth I)ᶜ := rfl
+@[simp] theorem truth_neg (F : Formula Atom) : truth I (.neg F) = (F.truth I)ᶜ := rfl
 
 @[simp] theorem truth_bin (c : Connective) (F G : Formula Atom) :
-    (bin c F G).truth I = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := by
+    truth I (.bin c F G) = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := by
   cases c <;> rfl
 
 /-- The trivalent model at a world interprets an atom classically and a trigger as the conditional
@@ -139,10 +128,10 @@ theorem eval_atom (p : Atom) : eval I C (atom p) = fun w ↦ Trivalent.ofProp (w
 theorem eval_trigger (p p' : Atom) :
     eval I C (trigger p p') = Trivalent.condEvent (· ∈ I p) (· ∈ I p') := rfl
 
-theorem eval_not (F : Formula Atom) : eval I C (not F) = (eval I C F)ᶜ := rfl
+theorem eval_neg (F : Formula Atom) : eval I C (.neg F) = (eval I C F)ᶜ := rfl
 
 theorem eval_bin (c : Connective) (F G : Formula Atom) :
-    eval I C (bin c F G) = fun w ↦ c.table C (eval I C F w) (eval I C G w) := rfl
+    eval I C (.bin c F G) = fun w ↦ c.table C (eval I C F w) (eval I C G w) := rfl
 
 end Eval
 
@@ -192,7 +181,7 @@ end Classical
 /-- The local accommodation of [heim-1983] replaces each trigger by the conjunction of its
 presupposition and its assertion. -/
 def accommodate (F : Formula Atom) : Formula Atom :=
-  Propositional.Formula.bind (Sum.elim atom fun t ↦ bin .conj (atom t.1) (atom t.2)) F
+  Propositional.Formula.bind (Sum.elim atom fun t ↦ .bin .conj (atom t.1) (atom t.2)) F
 
 /-- With every trigger locally accommodated, the filtering evaluation of a formula is its classical
 meaning, so no presupposition projects. -/
