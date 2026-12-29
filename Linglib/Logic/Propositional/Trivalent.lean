@@ -62,13 +62,18 @@ and Strong Kleene leaves it undefined.
 
 namespace Propositional
 
-open Trivalent
+open Bilattice Trivalent
 
 /-- The truth table that the trivalent connectives `C` give a binary connective. -/
 @[simp] def Connective.table (C : Connectives) : Connective → Trivalent → Trivalent → Trivalent
   | .conj => C.conj
   | .disj => C.disj
   | .cond => C.cond
+
+theorem Connective.table_middleKleene_kLE (c : Connective) (x y : Trivalent) :
+    c.table .middleKleene x y ≤ₖ c.table .strongKleene x y := by
+  cases c
+  exacts [meetMiddle_kLE_inf x y, joinMiddle_kLE_sup x y, joinMiddle_kLE_sup xᶜ y]
 
 /-- The interpretation of the connectives by the trivalent connectives `C`, with Kleene's
 negation. -/

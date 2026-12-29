@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.PositionsWhere
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Syntax.Minimalist.SyntacticObject.Planar
 

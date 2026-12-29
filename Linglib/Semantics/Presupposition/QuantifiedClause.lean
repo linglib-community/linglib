@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Presupposition.Formula
-public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Quantified
 
 /-!
 # Quantified clauses

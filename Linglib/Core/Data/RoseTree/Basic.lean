@@ -296,16 +296,6 @@ theorem height_lt_of_mem {t c : RoseTree α} (h : c ∈ t.children) : c.height <
     rw [height_node]
     exact Nat.lt_succ_of_le (List.le_max_of_le (l := cs.map height) (List.mem_map_of_mem h) le_rfl)
 
-theorem exists_mem_children_height_add_one {t : RoseTree α} (h : 1 < t.height) :
-    ∃ c ∈ t.children, c.height + 1 = t.height := by
-  cases t with
-  | node a cs =>
-    rw [height_node] at h ⊢
-    have hcs : cs ≠ [] := by rintro rfl; simp at h
-    obtain ⟨c, hc, hce⟩ := List.mem_map.mp (List.maximum_mem
-      (List.foldr_max_of_ne_nil (l := cs.map height) (by simpa using hcs)).symm)
-    exact ⟨c, hc, by rw [hce]; rfl⟩
-
 @[simp] theorem height_map (f : α → β) (t : RoseTree α) : (map f t).height = t.height :=
   fold_hom height (fun a ps ↦ height_node (f a) ps) t
 

@@ -122,13 +122,9 @@ theorem terminals_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
   · rw [raise_of_getElem?_eq_none h]
   · rw [raise_of_getElem? h, adjoin, terminals_phrase]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, terminals_bind]
-    have h₁ := RoseTree.leafList_replaceAt h (trace n (Tree.cat a))
-    have h₂ := RoseTree.take_append_leafList_append_drop h
-    rw [terminals, terminals, terminals, h₁]
-    conv_rhs => rw [← h₂]
-    simp only [List.filterMap_append]
+    obtain ⟨pre, post, ht, hnew⟩ := RoseTree.exists_filterMap_leafList_eq Label.terminal? h
     have : (trace n (Tree.cat a) : Tree C W).leafList.filterMap Label.terminal? = [] := rfl
-    rw [this, List.append_nil, List.append_assoc]
+    rw [terminals, terminals, terminals, hnew, ht, this, List.append_nil, List.append_assoc]
     exact List.perm_append_comm_assoc _ _ _
 
 theorem yield_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
@@ -215,11 +211,8 @@ theorem Raises.mono (h : I ≤ I') (ht : Raises I' t t') : Raises I t t' :=
 
 theorem Raises.terminals_perm (h : Raises I t t') : t'.terminals.Perm t.terminals := by
   obtain ⟨q, s, _, hq, ⟨n, p, -, -, rfl⟩, rfl⟩ := RoseTree.rewrites_iff_exists_replaceAt.1 h
-  have h₁ := RoseTree.leafList_replaceAt hq (Tree.raise n p s)
-  have h₂ := RoseTree.take_append_leafList_append_drop hq
-  rw [terminals, terminals, h₁]
-  conv_rhs => rw [← h₂]
-  simp only [List.filterMap_append]
+  obtain ⟨pre, post, ht, hnew⟩ := RoseTree.exists_filterMap_leafList_eq Label.terminal? hq
+  rw [terminals, terminals, hnew, ht]
   exact ((terminals_raise_perm n p s).append_left _).append_right _
 
 namespace IsLogicalForm
