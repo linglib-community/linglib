@@ -54,6 +54,7 @@ open scoped Preorder
 namespace Lassiter2015
 
 open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
+open Yalcin2010 (MustToProbably)
 open scoped Function
 
 variable {W : Type*}

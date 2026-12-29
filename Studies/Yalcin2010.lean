@@ -69,6 +69,63 @@ namespace Yalcin2010
 
 open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
 
+/-! ### Inference patterns
+
+A pattern is a predicate on a likelihood relation, with the account's modals (V6, V7) and
+conditional (V8–V10) as parameters. -/
+
+section Patterns
+
+variable {α : Type*} [BooleanAlgebra α]
+
+section Defs
+
+variable (r : α → α → Prop)
+
+/-- V6, *must* to *probably*, holds when `□a` gives `△a` for the account's necessity modal. -/
+def MustToProbably (must : α → Prop) : Prop := ∀ a : α, must a → Probably r a
+/-- V7, *probably* to *might*, holds when `△a` gives `◇a` for the account's possibility
+modal. -/
+def ProbablyToMight (might : α → Prop) : Prop := ∀ a : α, Probably r a → might a
+/-- V8, chancy modus ponens, holds when *if `a`, `b`* and `△a` give `△b` for the account's
+indicative conditional. -/
+def ChancyModusPonens (ifThen : α → α → Prop) : Prop :=
+  ∀ a b : α, ifThen a b → Probably r a → Probably r b
+/-- V9, chancy modus tollens, holds when *if `a`, `b`* and `¬△b` give `¬△a`. -/
+def ChancyModusTollens (ifThen : α → α → Prop) : Prop :=
+  ∀ a b : α, ifThen a b → ¬ Probably r b → ¬ Probably r a
+/-- V10, conditional to comparative, holds when *if `a`, `b`* gives `b ≽ a`. -/
+def ConditionalToComparative (ifThen : α → α → Prop) : Prop := ∀ a b : α, ifThen a b → r b a
+
+/-- E1, Conjunctivitis, holds when `△a` and `△b` give `△(a ⊓ b)`. It is Halpern's condition
+for beliefs to be closed under conjunction. -/
+def Conjunctivitis : Prop := ∀ a b : α, Probably r a → Probably r b → Probably r (a ⊓ b)
+
+end Defs
+
+variable {r : α → α → Prop}
+
+/-- V9 is V8 by contraposition, for any conditional. -/
+theorem chancyModusTollens_iff {ifThen : α → α → Prop} :
+    ChancyModusTollens r ifThen ↔ ChancyModusPonens r ifThen :=
+  ⟨fun h a b hab ha ↦ by_contra (h a b hab · ha), fun h a b hab hb ha ↦ hb (h a b hab ha)⟩
+
+/-- V10 and V11 give V8: the consequent is at least as likely as the probable antecedent. -/
+theorem chancyModusPonens_of_conditionalToComparative {ifThen : α → α → Prop}
+    (h₁₀ : ConditionalToComparative r ifThen) (h₁₁ : PositiveFormTransfer r) :
+    ChancyModusPonens r ifThen := fun a b hab ha ↦ h₁₁ a b (h₁₀ a b hab) ha
+
+/-- V6 for the necessity modal `a = ⊤` says exactly that the tautology is probable. -/
+theorem mustToProbably_eq_top_iff : MustToProbably r (· = ⊤) ↔ Probably r ⊤ :=
+  ⟨fun h ↦ h ⊤ rfl, fun h _ ha ↦ ha ▸ h⟩
+
+/-- V7 for the possibility modal `a ≠ ⊥` says exactly that the contradiction is not
+probable. -/
+theorem probablyToMight_ne_bot_iff : ProbablyToMight r (· ≠ ⊥) ↔ ¬ Probably r ⊥ :=
+  ⟨fun h hb ↦ h ⊥ hb rfl, fun h _ ha hb ↦ h (hb ▸ ha)⟩
+
+end Patterns
+
 /-! ### §3: the relative likelihood approach
 
 The ordering source `O` induces the preorder `v ≤[O] u`, `v` at least as high as `u`; the
@@ -163,7 +220,7 @@ theorem kratzer_V12 : ComplementTransfer (likelihood O) := complementTransfer_le
 ranks any two worlds. -/
 theorem kratzer_E1 (h : IsChain (· ⊆ ·) O) : Conjunctivitis (likelihood O) :=
   haveI := Preorder.total_ofLowerSets h
-  qualitative_lewis.conjunctivitis
+  fun _ _ ↦ qualitative_lewis.probably_inf
 
 end Kratzer
 
@@ -213,7 +270,7 @@ theorem hamblin_V12 : ComplementTransfer (poss ⁻¹'o (· ≥ ·)) :=
 
 /-- Hamblin's account validates Conjunctivitis for every possibility measure. -/
 theorem hamblin_E1 : Conjunctivitis (poss ⁻¹'o (· ≥ ·)) :=
-  conjunctivitis_of_rightUnion (hamblin_I1 poss)
+  fun _ _ ↦ (qualitative_of_rightUnion (hamblin_I1 poss)).probably_inf
 
 theorem hamblin_V6 (h : poss ⊤ ≠ ⊥) : MustToProbably (poss ⁻¹'o (· ≥ ·)) (· = ⊤) :=
   haveI : IsNontrivial (poss ⁻¹'o (· ≥ ·)) :=
