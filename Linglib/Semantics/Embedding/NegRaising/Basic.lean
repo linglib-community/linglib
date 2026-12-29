@@ -11,14 +11,27 @@ public import Linglib.Logic.Trivalent.Proposition
 /-!
 # Neg-raising predicates
 
-A neg-raising predicate such as *think* or *want* quantifies universally over a modal base, and its
-negation is understood as the predicate applied to the negated complement. The accounts of this
-share one proposition, the excluded middle: the modal base settles the complement. Together with the
-negated universal it yields the lowered reading. The accounts differ on its status. On the
-presuppositional account the predicate presupposes it, so the negation is true exactly where the
-modal base is nonempty and lies outside the complement and is anti-additive in the complement. On
-the scalar account the predicate is the plain universal `SetRel.core` and the excluded middle is its
-alternative.
+A *neg-raising predicate* such as *think* or *want* quantifies universally over a modal base, and
+its negation is understood as the predicate applied to the negated complement. *Ann doesn't think it
+is raining* is understood as *Ann thinks it isn't raining*.
+
+The *excluded middle* of a modal base about a proposition says that the proposition holds throughout
+the base or fails throughout it. Together with the negated universal it gives the lowered reading.
+On the presuppositional account the predicate presupposes the excluded middle, and on the scalar
+account the excluded middle is an alternative to the predicate.
+
+## Main definitions
+
+* `NegRaising.excludedMiddle`: the excluded middle of a modal base about a proposition.
+* `NegRaising.box`: the presuppositional neg-raising predicate.
+* `NegRaising.negation`: its negation.
+
+## Main results
+
+* `NegRaising.compl_core_inter_excludedMiddle`: a failed universal, with the excluded middle, is the
+  universal of the negation.
+* `NegRaising.posExt_negation_sup`: a negated neg-raising predicate is anti-additive in its
+  complement.
 
 ## Implementation notes
 
@@ -47,8 +60,8 @@ variable {W : Type*} {R H : SetRel W W} {φ : W → Trivalent} {p : Set W} {w : 
 
 /-! ### The excluded middle -/
 
-/-- The excluded middle of a modal base about a proposition: the proposition holds throughout the
-modal base or fails throughout it. -/
+/-- The **excluded middle** of a modal base about a proposition says that the proposition holds
+throughout the modal base or fails throughout it. -/
 def excludedMiddle (R : SetRel W W) (p : Set W) : Set W := R.core p ∪ R.core pᶜ
 
 @[simp] theorem mem_excludedMiddle : w ∈ excludedMiddle R p ↔ w ∈ R.core p ∨ w ∈ R.core pᶜ :=
@@ -70,10 +83,9 @@ theorem compl_core_inter_excludedMiddle (R : SetRel W W) (p : Set W) :
 /-! ### The presuppositional account -/
 
 open Classical in
-/-- The presuppositional neg-raising predicate over the modal base `R`, as an operator on a
-complement ([gajewski-2007]). It presupposes the excluded middle of `R` about the complement's
-truth set and that the complement's presupposition holds throughout `H`, and it asserts the
-complement throughout `R`. -/
+/-- The **presuppositional neg-raising predicate** over the modal base `R` asserts the complement
+throughout `R`. It presupposes the excluded middle of `R` about the complement's truth set, and that
+the complement's presupposition holds throughout `H` ([gajewski-2007]). -/
 noncomputable def box (R H : SetRel W W) (φ : W → Trivalent) : W → Trivalent :=
   Trivalent.condEvent
     (fun w ↦ □[H] (φ · ≠ .undefined) w ∧ (□[R] (φ · = .true) w ∨ □[R] (φ · ≠ .true) w))
@@ -85,8 +97,6 @@ theorem box_ne_undefined_iff :
       w ∈ H.core (Trivalent.dom φ) ∧ w ∈ excludedMiddle R (Trivalent.posExt φ) :=
   (not_congr Trivalent.condEvent_eq_undefined_iff).trans not_not
 
-/-- The predicate is false exactly when the complement's presupposition holds throughout `H` and
-the complement fails throughout the nonempty modal base. -/
 theorem box_eq_false_iff :
     box R H φ w = .false ↔
       □[H] (φ · ≠ .undefined) w ∧ (∃ u, w ~[R] u) ∧ □[R] (φ · ≠ .true) w := by
@@ -97,8 +107,6 @@ theorem box_eq_false_iff :
   push Not at hne
   exact hna fun u hu ↦ absurd hu (hne u)
 
-/-- When `H` is the modal base, the predicate is false exactly when the complement is false
-throughout the nonempty modal base. -/
 theorem box_self_eq_false_iff :
     box R R φ w = .false ↔ (∃ u, w ~[R] u) ∧ □[R] (φ · = .false) w := by
   rw [box_eq_false_iff]
@@ -109,7 +117,8 @@ theorem box_self_eq_false_iff :
   cases h : φ u <;> simp_all
 
 open Classical in
-/-- Negation over the presuppositional predicate with a presuppositionless complement. -/
+/-- The **negation** of the presuppositional predicate, with a complement that presupposes
+nothing. -/
 noncomputable def negation (R H : SetRel W W) (p : Set W) : W → Trivalent :=
   (box R H fun u ↦ Trivalent.ofProp (u ∈ p))ᶜ
 
@@ -120,7 +129,6 @@ theorem posExt_negation (R H : SetRel W W) (p : Set W) :
   ext w
   simp [negation, box_eq_false_iff, Box]
 
-/-- A negated neg-raising predicate is nowhere true of the trivial complement. -/
 theorem posExt_negation_univ (R H : SetRel W W) :
     Trivalent.posExt (negation R H Set.univ) = ∅ := by
   rw [posExt_negation, Set.compl_univ]

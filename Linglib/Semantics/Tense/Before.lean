@@ -11,13 +11,12 @@ public import Linglib.Logic.Temporal.IntervalProperty
 /-!
 # Before ever
 
-A clause holds at some intervals of time, an interval property (`Logic/Temporal/IntervalProperty`):
-a stative clause holding throughout `i` has the property `(· ≤ i)`, an accomplishment over `i`
-the property `(· = i)`, and an event predicate the run times of its events ([krifka-1989]). One
-clause is before ever another, `Tense.beforeEver`, when a time of the first precedes every time
-of the second, the universal rendering of *before* in [anscombe-1964]. The times before every
-time of a clause are the strict lower bounds of its time trace, so *before* is *not yet*, and
-they form a lower set, so *before ever* is anti-additive in its temporal clause.
+One clause is *before ever* another if some time of the first precedes every time of the second.
+This is Anscombe's universal rendering of *before*. *Ann left before Ben arrived* is true on this
+rendering if Ann left at a time earlier than every time at which Ben arrived.
+
+A clause holds at some intervals of time. A stative clause that holds throughout `i` has the
+property of being a subinterval of `i`, and an accomplishment over `i` the property of being `i`.
 
 ## Main definitions
 
@@ -44,8 +43,8 @@ section Preorder
 
 variable {T : Type*} [Preorder T] {A B : NonemptyInterval T → Prop}
 
-/-- *p before ever q* holds when a time of `p` precedes every time of `q`, Anscombe's universal
-rendering of *before* ([anscombe-1964] §IV–V). -/
+/-- *p* **before ever** *q* holds if a time of `p` precedes every time of `q` ([anscombe-1964]
+§IV–V). -/
 def beforeEver (A B : NonemptyInterval T → Prop) : Prop :=
   ∃ t ∈ timeTrace A, ∀ t' ∈ timeTrace B, t < t'
 
@@ -81,8 +80,8 @@ end Preorder
 
 variable {T : Type*} [LinearOrder T] {A B C : NonemptyInterval T → Prop}
 
-/-- *Before* is *not yet*. `A` is before ever `B` exactly when some time of `A` lies outside the
-upward closure of `B`'s times, the times at which `B` holds or has held. -/
+/-- `A` is before ever `B` if and only if some time of `A` is one at which `B` neither holds nor has
+held. -/
 theorem beforeEver_iff_not_subset_upperClosure :
     beforeEver A B ↔ ¬ timeTrace A ⊆ upperClosure (timeTrace B) := by
   rw [beforeEver_iff, strictLowerBounds_eq_compl_upperClosure, Set.inter_compl_nonempty_iff]
@@ -96,8 +95,7 @@ theorem beforeEver_sup_right : beforeEver A (B ⊔ C) ↔ beforeEver A B ∧ bef
   · rwa [Set.inter_eq_left.2 h]
   · rwa [Set.inter_eq_right.2 h]
 
-/-- *Before ever* is anti-additive in its temporal clause, since the times before every time of a
-clause form a lower set and the lower sets of a linear order are nested. -/
+/-- *Before ever* is anti-additive in its temporal clause. -/
 theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :
     beforeEver A (p ⊔ q) = (beforeEver A p ⊓ beforeEver A q) :=
   propext beforeEver_sup_right
