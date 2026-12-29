@@ -14,11 +14,11 @@ pluralities only. If the phrases range over conjunctions and disjunctions of the
 question where two groups form committees has a strongest answer, and under *must* a disjunction can
 be the complete answer, which conveys free choice between its disjuncts.
 
-Elliott, Nicolae and Sauerland keep the singular strong and the plural weak. Where Ana and Blas lift
-a piano together, or between them talk to ten professors, their *quién* has no strongest answer over
-individuals, and over quantifiers the strongest is the tautology. Their *quiénes* has disjunctions
-of atoms as complete answers under *must*, and competition with the other forms does not remove
-them.
+Elliott, Nicolae, and Sauerland keep the singular strong and the plural weak. Where Ana and Blas
+lift a piano together, or between them talk to ten professors, their *quién* has no strongest answer
+over individuals, and over quantifiers the strongest is the tautology. Their *quiénes* has
+disjunctions of atoms as complete answers under *must*, and competition with the other forms does
+not remove them.
 
 With a predicate that is defined of pluralities only, the two Spanish phrases have the same
 presupposition by Dayal's condition. By Fox's, that pointwise exhaustification partition the
@@ -36,7 +36,7 @@ it is defined in no context either, since the disjunction of two answers overlap
   `Question.hasStrongestTrueAnswer_box_iff` allows at one world. Forms are compared over every set
   of pluralities, the empty one included; since (14) compares domains of worlds, this takes each
   base to be realized.
-* The paper's Hamblin sets have undefined members, `#` in (41), (54) and (77). For the strong
+* The paper's Hamblin sets have undefined members, `#` in (41), (54), and (77). For the strong
   singular the set is over the atoms, as (50c) lists it, and for collective predicates an undefined
   member is the empty proposition. Since `#` is never true neither affects Dayal's presupposition.
 * The paper restricts Elliott et al.'s range to conjunctions and disjunctions for illustration,
@@ -44,7 +44,7 @@ it is defined in no context either, since the disjunction of two answers overlap
   *must*, as §5.3 says. On the printed fragment it is not: no member is strongest on the modal base
   of (68b), competition excludes (68a), and EXHp drops where the form is undefined, the paper's
   fallback argument.
-* §5.3 treats *quién_e*, *quiénes_e* and *quién(et)t* as competitors of *quiénes(et)t*, a wider set
+* §5.3 treats *quién_e*, *quiénes_e*, and *quién(et)t* as competitors of *quiénes(et)t*, a wider set
   than Elliott et al.'s.
 * The weak singular ranges over nonempty restrictors, (32), (35), so it presupposes existence, where
   Elliott et al.'s (57) and n. 19 have *quién* acceptable without it.

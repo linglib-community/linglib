@@ -22,7 +22,7 @@ phonemes differ in that feature alone.
 
 ## Main definitions
 
-* `Korean.p`, `Korean.ŋ` and the like: the phonemes of the illustration, as segments.
+* `Korean.p`, `Korean.ŋ`, and the like: the phonemes of the illustration, as segments.
 * `Korean.inventory`: the set of them.
 * `Korean.stopNasalization`: a non-affricate stop becomes a voiced nasal sonorant before a
   nasal.
@@ -81,7 +81,7 @@ def u : Segment := .ofChart .«u»
 /-- The lateral /l/. -/
 def l : Segment := .ofChart .«l»
 
-/-- The phonemes of Hayes's illustration are the plain stops, the nasals, three vowels and the
+/-- The phonemes of Hayes's illustration are the plain stops, the nasals, three vowels, and the
 lateral, and they are pairwise distinct. -/
 def inventory : Finset Segment := ⟨↑[p, t, k, m, n, ŋ, a, i, u, l], by decide⟩
 

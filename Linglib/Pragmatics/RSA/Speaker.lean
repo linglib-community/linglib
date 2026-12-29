@@ -23,7 +23,7 @@ is never produced.
 ## Main definitions
 
 * `RSA.utility`: the utility of an utterance to a speaker.
-* `RSA.speaker`: the speaker with a given belief, rationality and cost.
+* `RSA.speaker`: the speaker with a given belief, rationality, and cost.
 
 ## Main results
 

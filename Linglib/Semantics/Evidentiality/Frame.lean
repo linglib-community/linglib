@@ -24,7 +24,7 @@ the evidential perspective.
 
 ## Main definitions
 
-* `Evidential.Frame`: the speech time, the event time and the acquisition time of an assertion.
+* `Evidential.Frame`: the speech time, the event time, and the acquisition time of an assertion.
 * `Evidential.Frame.Downstream`: the event is no later than the acquisition of the evidence.
 * `Evidential.Frame.Constraint`: a cell for each of the frame's three relations, with
   `Constraint.Holds` its satisfaction and `Constraint.derived` the cell of the event relative to

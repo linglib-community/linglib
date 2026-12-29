@@ -4,6 +4,7 @@ public import Linglib.Core.Order.Grade
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Modification.Basic
 public import Linglib.Syntax.Number.Bivalent
+public import Mathlib.Order.Disjointed
 public import Mathlib.Order.KrullDimension
 
 /-!
@@ -24,6 +25,10 @@ A number head carries a bundle of features, whose values compose in a fixed orde
 `[±minimal]` commute with the map from individuals to their cardinalities, so what they select from
 a lattice of individuals can be computed on their numbers. The same does not hold of `[±additive]`.
 
+A language fixes which features are active and which may carry both values, and so its bundles.
+Where the regions of two bundles are nested, the bundle with the larger region is used only outside
+the smaller one, a competition that Harbour calls *Lexical Complementarity*.
+
 ## Main definitions
 
 * `Number.restrictAtomic`, `Number.restrictMinimal`: the regions `[±atomic]` and `[±minimal]` select
@@ -32,6 +37,7 @@ a lattice of individuals can be computed on their numbers. The same does not hol
 * `Number.restrictAdditive`: the region `[±additive]` selects, given what lies above its cut.
 * `Number.Feature.compose`: the region a list of valued features selects from a region.
 * `Number.Bundle.region`: the region a bundle selects, its values composing in a fixed order.
+* `Number.Setting.cell`: the region a bundle is used of in a system, after competition.
 
 ## Main results
 
@@ -60,13 +66,14 @@ parts of nonzero numerosity, is not modelled.
 `[−atomic]` gives the exclusive plural. Whether the inclusive reading in downward-entailing contexts
 is a second meaning or an implicature is open. Martí argues for the former within Harbour's
 typology, an inclusive-only plural lacking the `[−atomic]` that duals and paucals are built on, and
-the experiments of Tieu, Bill, Romoli and Crain favour the latter.
+the experiments of Tieu, Bill, Romoli, and Crain favour the latter.
 
 The operators apply to events as well as individuals.
 
 ## References
 
 * [harbour-2014]
+* [harbour-2016]
 * [marti-2020a]
 * [marti-2020b]
 * [marti-2022]
@@ -407,5 +414,32 @@ theorem region_eq_empty (ha : (.atomic, true) ∈ b) (hm : (.minimal, false) ∈
   exact (key _).subset
 
 end Bundle
+
+/-! ### Competition
+
+Two bundles of a system can both be true of a referent, as `[−atomic]` and `[+minimal −atomic]` are
+of a pair. The one with the larger region is then used only where the other is not true. -/
+
+namespace Setting
+
+variable [SemilatticeSup D] [OrderBot D] {σ : Setting} {cut : ℕ → Set D} {P : Set D}
+  {b : {b // b ∈ σ.bundles}} {x : D}
+
+open Classical in
+/-- The cell of a bundle in a setting is its region less the regions of the setting's bundles that
+lie properly inside it. -/
+noncomputable def cell (σ : Setting) (cut : ℕ → Set D) (P : Set D) (b : {b // b ∈ σ.bundles}) :
+    Set D :=
+  letI : LocallyFiniteOrderBot {R // R ∈ σ.bundles.map (Bundle.region cut · P)} :=
+    .ofIic' _ (fun R ↦ {R' | R' ≤ R}) (by simp)
+  disjointed (Subtype.val : {R // R ∈ σ.bundles.map (Bundle.region cut · P)} → Set D)
+    ⟨b.1.region cut P, List.mem_map_of_mem (f := (Bundle.region cut · P)) b.2⟩
+
+theorem mem_cell_iff : x ∈ σ.cell cut P b ↔ x ∈ b.1.region cut P ∧
+    ∀ b' ∈ σ.bundles, b'.region cut P ⊂ b.1.region cut P → x ∉ b'.region cut P := by
+  simp only [cell, disjointed_apply, Finset.sup_set_eq_biUnion]
+  simpa using by grind
+
+end Setting
 
 end Number

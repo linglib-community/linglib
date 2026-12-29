@@ -10,7 +10,7 @@ public import Mathlib.Init
 /-!
 # Applicative heads
 
-An *applicative head* introduces an applied argument, such as a benefactive, a recipient or an
+An *applicative head* introduces an applied argument, such as a benefactive, a recipient, or an
 affected dative. Pylkkänen distinguishes a *high* applicative, relating the applied argument to the
 event, from a *low* one, relating it to the theme as its recipient or its source, and Cuervo adds a
 low applicative of static possession.

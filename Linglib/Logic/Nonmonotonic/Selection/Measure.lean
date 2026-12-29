@@ -33,7 +33,7 @@ positive mass. The selected cases of `R` are those to which `κ R` gives positiv
   is a condition, a Popper space in van Fraassen's terminology, and on a finite set a conditional
   probability system of Myerson. The coherence condition is their product rule.
 * On a finite set of cases such a family is a list of probability measures with disjoint supports,
-  consulted in order, a lexicographic conditional probability system of Blume, Brandenburger and
+  consulted in order, a lexicographic conditional probability system of Blume, Brandenburger, and
   Dekel.
 * The selection of such a family satisfies Arrow's intersection condition, and by Spohn a selection
   with that condition and a selected case in every nonempty set is the selection of a well-ordered

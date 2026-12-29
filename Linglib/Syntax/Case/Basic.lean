@@ -21,7 +21,7 @@ traditional name corresponds to, and, where the grammar lists more than the name
 `L.Case.functions`, the functions the case marks ([haspelmath-2010], [blake-2001]). Two cases with
 one label may differ in their functions, so a comparison of languages goes by the functions. The
 functions a value is itself named for are `Case.functions`. Where the grammar gives its forms,
-`L.Case.exponents` lists the morphs that mark a case, allomorphs and register variants among them.
+`L.Case.exponents` lists the morphs that mark a case, allomorphs, and register variants among them.
 The type is for a language whose forms or functions are given; a claim about which values a
 language has states the set of values, as those of `Studies/Blake1994.lean` do.
 
@@ -32,7 +32,7 @@ are used, as Blake's in `Studies/Blake1994.lean`.
 
 The values take no side on what a case is in a grammar, on which accounts differ. Structural case
 has been taken to be an unvalued tense feature of the noun phrase ([pesetsky-torrego-2007]), the
-cases of Russian to be the categories N, D, V and P ([pesetsky-2013]), and different cases to be
+cases of Russian to be the categories N, D, V, and P ([pesetsky-2013]), and different cases to be
 different amounts of syntactic structure ([caha-2009]). Such an account can still use the values as
 labels. `CaseRule` serves the accounts on which case is a feature that a rule gives a value.
 

@@ -5,7 +5,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Latvian case
 
-Latvian has seven cases, the nominative, genitive, dative, accusative, instrumental, locative and
+Latvian has seven cases, the nominative, genitive, dative, accusative, instrumental, locative, and
 vocative, encoded by endings (Kalnača and Lokmane §2.1.4, p. 104). The instrumental has become
 homonymous with the accusative in the singular and with the dative in the plural, and only the
 preposition *ar* 'with' tells them apart (p. 118). It is the standard example of a case value with
@@ -77,7 +77,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

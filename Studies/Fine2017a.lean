@@ -304,7 +304,7 @@ theorem exclusionaryNeg_regularClosure (hU : UpwardExclusion excl) (hD : Downwar
     exact le_antisymm (sSup_le fun r ⟨_, hy, hry⟩ ↦ (hD (hU hry hy.2)).2)
       (sSup_le_sSup fun r ⟨p, hp, hr⟩ ↦ ⟨p, regularClosure.le_closure P hp, hr⟩)
 
-/-- Under Upward, Downward and Null Exclusion, the exclusionary negation of the conjunction of a
+/-- Under Upward, Downward, and Null Exclusion, the exclusionary negation of the conjunction of a
 family of propositions with verifiers, none verified by the null state, is the disjunction of their
 exclusionary negations. -/
 theorem exclusionaryNeg_iSups {ι : Type*} (hU : UpwardExclusion excl)
@@ -406,7 +406,7 @@ theorem exclusionaryNeg_regularClosure_iUnion {ι : Type*} (hU : UpwardExclusion
     regularClosure_iSups]
   rfl
 
-/-- In a distributive space, under Upward, Downward and Null Exclusion, if double exclusionary
+/-- In a distributive space, under Upward, Downward, and Null Exclusion, if double exclusionary
 negation restores every single state, it restores every regular proposition that the null state
 does not verify. -/
 theorem exclusionaryNeg_exclusionaryNeg (hU : UpwardExclusion excl) (hD : DownwardExclusion excl)
@@ -554,11 +554,11 @@ theorem exclusionaryNeg_iSups_ne {a b : α} (hab : a ≠ b) :
 
 end Canonical
 
-/-! ### Red, blue and green -/
+/-! ### Red, blue, and green -/
 
 namespace RedBlueGreen
 
-/-- In Fine's example of three colours, red `0`, blue `1` and green `2`, a single colour excludes
+/-- In Fine's example of three colours, red `0`, blue `1`, and green `2`, a single colour excludes
 every state containing another colour. -/
 def excl (s t : Set (Fin 3)) : Prop :=
   ∃ i, s = {i} ∧ ∃ j ∈ t, j ≠ i

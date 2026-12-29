@@ -10,7 +10,7 @@ public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import Mathlib.Logic.Relator
 
 /-!
-# MAX, DEP, INTEGRITY and UNIFORMITY
+# MAX, DEP, INTEGRITY, and UNIFORMITY
 
 A faithfulness constraint is a condition on a correspondence $ℜ$. MAX requires every position of
 the first structure to have a correspondent and DEP every position of the second:

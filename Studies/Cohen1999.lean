@@ -37,8 +37,8 @@ partitions, which strengthens the absolute reading.
 
 * The unboundedness constraint and lawlikeness restrict which sentences express generics at all and
   are not stated.
-* The calculus of alternatives, the quantification over cases and the default reasoning of the later
-  chapters are not formalized; the alternatives are taken as given.
+* The calculus of alternatives, the quantification over cases, and the default reasoning of the
+  later chapters are not formalized; the alternatives are taken as given.
 
 ## References
 

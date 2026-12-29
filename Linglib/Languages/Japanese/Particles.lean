@@ -6,7 +6,7 @@ public import Linglib.Languages.Japanese.Morphs
 /-!
 # Japanese particles
 
-The clause-final particles of Japanese questions and their distribution over matrix, embedded
+The clause-final particles of Japanese questions and their distribution over matrix, embedded,
 and quoted clauses: the question particle *ka*, obligatory in embedded questions and optional
 in matrix ones, its informal counterpart *no*, the declarative complementizer *koto*, the
 meta-question particle *kke*, which asks the addressee to remind the speaker of an answer and

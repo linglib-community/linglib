@@ -6,9 +6,9 @@ public import Linglib.Syntax.Category.Adposition.Basic
 # English adpositions
 
 The central prepositions of English as `Adposition` entries, after the Cambridge Grammar. *At*,
-*on* and *in* have distinct counterparts for the goal and the source of a change of location,
+*on*, and *in* have distinct counterparts for the goal and the source of a change of location,
 *to* and *from*, *onto* and *off*, *into* and *out*, and the only other source preposition is
-*away*. The grammaticised *by*, *for*, *of* and *with* and the postposed *ago* complete the list.
+*away*. The grammaticised *by*, *for*, *of*, and *with* and the postposed *ago* complete the list.
 
 ## Main definitions
 
@@ -16,20 +16,20 @@ The central prepositions of English as `Adposition` entries, after the Cambridge
 
 ## Main results
 
-* `English.Adpositions.exists_spatial_mem_functions_iff`: the location, goal and source prepositions
-  fill every configuration.
+* `English.Adpositions.exists_spatial_mem_functions_iff`: the location, goal, and source
+  prepositions fill every configuration.
 * `English.Adpositions.exists_direction?_eq_source_iff`: the source prepositions are *from*, *away*,
-  *off* and *out*.
+  *off*, and *out*.
 
 ## Implementation notes
 
 * An entry marks the functions of the uses its docstring lists. Left out are the temporal uses,
-  which extend the spatial ones, the static uses of *off*, *out* and *away*, and the uses that are
+  which extend the spatial ones, the static uses of *off*, *out*, and *away*, and the uses that are
   no function of the comparison, such as the *at* of *laugh at*.
 * *Out of* is *out* with an *of* phrase as its complement, since *out* alone occurs without one.
-* Which interval the measure phrase of *for*, *in* and *ago* measures (Dowty's tests) is left to
+* Which interval the measure phrase of *for*, *in*, and *ago* measures (Dowty's tests) is left to
   the studies; *in years* is
-  `English.PolarityItems.inYears`, and *before*, *since*, *until* and deadline *by* are
+  `English.PolarityItems.inYears`, and *before*, *since*, *until*, and deadline *by* are
   `English.TemporalConnectives`.
 
 ## References
@@ -44,7 +44,7 @@ namespace English
 
 namespace Adpositions
 
-/-! ### Location, goal and source -/
+/-! ### Location, goal, and source -/
 
 /-- *at* marks a point location, *I'm at Heathrow* ([huddleston-pullum-2002] pp. 648, 650), and
 takes an obligatory complement (p. 635). -/
@@ -152,7 +152,7 @@ def for_ : Adposition :=
 
 /-- *of* relates a noun phrase to the noun heading a larger one, as the genitive does, *the death
 of the emperor* beside *the emperor's death* ([huddleston-pullum-2002] p. 658), and heads the
-complement of *out*, *because* and *instead* (p. 659). -/
+complement of *out*, *because*, and *instead* (p. 659). -/
 def of_ : Adposition :=
   { morphs := [.free "of"], linearization := {.pre}, functions := {.possessor},
     complements := {some .np} }
@@ -167,14 +167,14 @@ def ago : Adposition :=
 def inventory : List Adposition :=
   [at_, to_, from_, on, onto, off, in_, into, out, away, by_, with_, for_, of_, ago]
 
-/-- The location, goal and source prepositions fill every configuration
+/-- The location, goal, and source prepositions fill every configuration
 ([huddleston-pullum-2002] p. 648). -/
 theorem exists_spatial_mem_functions_iff :
     ∀ (l : Locative.Configuration) (d : Locative.Direction),
       (∃ a ∈ inventory, .spatial (some l) d ∈ a.functions) ↔ d ≠ .route := by
   decide
 
-/-- There are no source prepositions beside *from*, *away*, *off* and *out*
+/-- There are no source prepositions beside *from*, *away*, *off*, and *out*
 ([huddleston-pullum-2002] p. 649). -/
 theorem exists_direction?_eq_source_iff : ∀ a ∈ inventory,
     (∃ f ∈ a.functions, f.direction? = some .source) ↔ a ∈ [from_, away, off, out] := by

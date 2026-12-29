@@ -18,7 +18,7 @@ person is contained in the person of the phrase.
 
 The functional structure of a phrase is the least one that its description allows, so the person of
 the phrase is the union of those of its conjuncts. The union gives the agreement of the Spanish,
-Slovak and Fula examples. In Fula, whose first person distinguishes inclusive from exclusive, *you
+Slovak, and Fula examples. In Fula, whose first person distinguishes inclusive from exclusive, *you
 and I* is inclusive and *Bill and I* exclusive.
 
 ## Implementation notes

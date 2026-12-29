@@ -19,7 +19,7 @@ Languages mark it by different *strategies*, such as a pronoun, as English *each
 the verb, or a clitic, as French *se*. A strategy marks an argument, the predicate, or several
 predicates, which is its *coding site*.
 
-The *indicators* of valency, such as case, agreement and the number of object slots, can disagree
+The *indicators* of valency, such as case, agreement, and the number of object slots, can disagree
 within one construction. This is the *mixed transitivity* effect of Evans and colleagues.
 
 ## Main definitions

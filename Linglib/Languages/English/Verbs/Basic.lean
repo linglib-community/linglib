@@ -13,15 +13,15 @@ public import Linglib.Languages.English.Verbs.Infinitive
 /-!
 # English verbs
 
-The entry of an English verb gives, besides its argument frames and its aspectual, semantic and
-other lexical properties, the forms a dictionary lists, the past and past participle of an irregular
-verb. In a cell with no listed form the verb is its base with the regular suffix.
+The entry of an English verb gives, besides its argument frames and its aspectual, semantic, and
+other lexical properties, the forms a dictionary lists, the past, and past participle of an
+irregular verb. In a cell with no listed form the verb is its base with the regular suffix.
 
 A citation form with several entries is a polysemous lexeme, whose entries a tag tells apart. An
 entry also names the record of its verb in Levin's catalogue, which lists every class the spelling
 belongs to in any sense, so the entry is not thereby assigned to any of them.
 
-The verbs here are plain intransitives, transitives and ditransitives, such as *sleep*, *kick* and
+The verbs here are plain intransitives, transitives, and ditransitives, such as *sleep*, *kick*, and
 *give*, and a few verbs of consumption and creation.
 
 ## References
@@ -300,7 +300,7 @@ def meet : Verb where
   past := "met"
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.objectDrop {.reciprocal}]
 
-/-- *set* is an irregular verb whose base, past and past participle coincide. -/
+/-- *set* is an irregular verb whose base, past, and past participle coincide. -/
 def set_ : Verb where
   morphs := [.root "set"]
   levin := some Levin1993.Index.set

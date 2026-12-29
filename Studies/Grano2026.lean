@@ -46,7 +46,7 @@ first puts every firefighter at one degree, the second is, over finitely many fi
 possibility for each.
 
 Gen and the adverbs of quantification are universal binders. The positions of a nominal are a
-function of its determiner and its frame, the strong determiners being *the*, *each*, *every* and
+function of its determiner and its frame, the strong determiners being *the*, *each*, *every*, and
 the partitive.
 
 ## TODO
@@ -121,7 +121,7 @@ inductive Binder
   deriving DecidableEq, Fintype
 
 /-- The force a binder gives: weak necessity for the positive morpheme, possibility for
-existential closure and an unselective binder (`pos_iff`, `closure_iff`, `unselective_iff`). -/
+existential closure, and an unselective binder (`pos_iff`, `closure_iff`, `unselective_iff`). -/
 def Binder.force : Binder → ModalForce
   | .pos => .weakNecessity
   | .closure | .unselective => .possibility
@@ -287,7 +287,7 @@ theorem jointlyPermissible_count (h : s.card < 2 * θ) : JointlyPermissible (cou
 end Count
 
 /-- The permissible worlds of a model with two cats, worlds `1` and `2` adopting one of them,
-`3` both and `0` neither: those where at most one cat is adopted. -/
+`3` both, and `0` neither: those where at most one cat is adopted. -/
 def permissible : Finset (Fin 4) := {0, 1, 2}
 
 /-- Adopting either cat. -/
@@ -345,7 +345,7 @@ theorem cat_rows :
       (fun x ↦ band x.1 x.2) Examples.all 15 := by
   decide
 
-/-- A reading of (1), (2), (61), (66) or (67) is available exactly when a binder available at
+/-- A reading of (1), (2), (61), (66), or (67) is available exactly when a binder available at
 the nominal's position gives it. -/
 theorem reading_rows :
     ∀ e ∈ Examples.all, ∀ x ∈ nominal? e, ∀ r, ∀ j ∈ Examples.reading e r,

@@ -12,9 +12,9 @@ public import Linglib.Data.Examples.Readers
 A plural noun is *exclusive* where it is true of sums of two or more atoms only, and *inclusive*
 where it is true of atoms as well. In Harbour's theory of number a plural is exclusive. Its bundle
 carries `[−atomic]`, alone in a language with a singular and a plural and with `[−minimal]` in a
-language with a dual, where it is true of sums of three or more. English, Ljubljana Slovenian and
+language with a dual, where it is true of sums of three or more. English, Ljubljana Slovenian, and
 Biak plurals are nonetheless inclusive under negation, in the restriction of a universal quantifier,
-in the antecedent of a conditional and in questions.
+in the antecedent of a conditional, and in questions.
 
 An inclusive-only account gives the plural form the denotation of the noun phrase, with no number
 feature, and derives exclusivity by competition with the singular. Every number but the singular is
@@ -46,8 +46,8 @@ stands for the distributivity operator and the trace of the moved noun phrase; n
 witness is imposed. The noun phrase is an arbitrary predicate on a partial order, and the results
 that compare `[+minimal]` with `[+atomic]` assume that each of its members has an atomic part in it,
 as in a lattice of atoms and their sums. Number is entailed, not presupposed, as in the paper. The
-settings also generate the cells one, two and three or more from a recursive `[±minimal]` without
-`[±atomic]`, labelled minimal, unit augmented and augmented; the paper's argument concerns the dual
+settings also generate the cells one, two, and three or more from a recursive `[±minimal]` without
+`[±atomic]`, labelled minimal, unit augmented, and augmented; the paper's argument concerns the dual
 built on `[−atomic]`. Loss of a feature is the erasure of its values from every bundle of a setting.
 For the examples a world is the number of witnesses, and the sentence of a number value holds from
 the least cardinality of the value up, as existential closure over sums gives
@@ -200,7 +200,7 @@ theorem label_eq_singular_of_notMem :
       (Feature.atomic, false) ∉ b → Bundle.label c b = .singular := by
   decide
 
--- (50): singular, dual and a plural without number
+-- (50): singular, dual, and a plural without number
 theorem bundles_ne_singular_dual_general :
     ∀ σ : Setting, σ.bundles.toFinset ≠
       {{(.minimal, true), (.atomic, true)}, {(.minimal, true), (.atomic, false)}, ∅} := by
@@ -269,11 +269,11 @@ def Examples.Environment.op : Examples.Environment → Set ℕ → Set ℕ
 
 /-- The number system the setting of English generates. -/
 abbrev englishSystem : Finset Number :=
-  (⟨.active, .inactive, .inactive⟩ : Setting).toSystem .none
+  Setting.toSystem ⟨.active, .inactive, .inactive⟩ .none
 
 /-- The number system the setting of Ljubljana Slovenian generates. -/
 abbrev slovenianSystem : Finset Number :=
-  (⟨.active, .active, .inactive⟩ : Setting).toSystem .none
+  Setting.toSystem ⟨.active, .active, .inactive⟩ .none
 
 theorem englishSystem_eq : englishSystem = {.singular, .plural} := by decide +kernel
 
@@ -388,16 +388,19 @@ theorem reading_isLeast :
     ∀ e ∈ Examples.all, ∀ σ ∈ setting e, ∀ f ∈ Examples.form e, ∀ env ∈ Examples.environment e,
       ∀ r,
         (Examples.reading e r = some .acceptable →
-          IsLeast ((fun i : Examples.Reading ↦ env.op (i.toSet (σ.toSystem .none))) '' f.readings)
-            (env.op (r.toSet (σ.toSystem .none)))) ∧
+          IsLeast ((fun i : Examples.Reading ↦
+            env.op (i.toSet (Setting.toSystem σ .none))) '' f.readings)
+            (env.op (r.toSet (Setting.toSystem σ .none)))) ∧
         (Examples.reading e r = some .unacceptable →
-          ¬ IsLeast ((fun i : Examples.Reading ↦ env.op (i.toSet (σ.toSystem .none))) '' f.readings)
-            (env.op (r.toSet (σ.toSystem .none)))) := by
+          ¬ IsLeast ((fun i : Examples.Reading ↦
+            env.op (i.toSet (Setting.toSystem σ .none))) '' f.readings)
+            (env.op (r.toSet (Setting.toSystem σ .none)))) := by
   intro e he σ hσ f hf env henv r
   obtain ⟨hcase, hacc, hunacc⟩ := selects_of_mem e he σ hσ f hf env henv r
   have key : (Examples.reading e r).isSome →
-      (IsLeast ((fun i : Examples.Reading ↦ env.op (i.toSet (σ.toSystem .none))) '' f.readings)
-        (env.op (r.toSet (σ.toSystem .none))) ↔ Selects σ f env r) := by
+      (IsLeast ((fun i : Examples.Reading ↦
+            env.op (i.toSet (Setting.toSystem σ .none))) '' f.readings)
+        (env.op (r.toSet (Setting.toSystem σ .none))) ↔ Selects σ f env r) := by
     intro hsome
     rcases hcase with rfl | ⟨rfl, rfl, hnd⟩
     · exact isLeast_iff_selects_of_eq _ (fun i _ ↦ toSet_slovenian i) env (toSet_slovenian r)
@@ -410,7 +413,7 @@ theorem reading_isLeast :
 or more in Ljubljana Slovenian. -/
 theorem sentence_plural_eq_Ici :
     ∀ e ∈ Examples.all, ∀ σ ∈ setting e, ∀ k ∈ e.nat? "at_least",
-      sentence (σ.toSystem .none) .plural = Set.Ici k := by
+      sentence (Setting.toSystem σ .none) .plural = Set.Ici k := by
   have h : ∀ e ∈ Examples.all, ∀ σ ∈ setting e, ∀ k ∈ e.nat? "at_least",
       σ = ⟨.active, .inactive, .inactive⟩ ∧ k = 2 ∨ σ = ⟨.active, .active, .inactive⟩ ∧ k = 3 := by
     decide

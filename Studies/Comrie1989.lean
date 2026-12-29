@@ -38,12 +38,12 @@ and need not match case marking.
 
 ## Implementation notes
 
-* S, A and P are `ArgumentRole.S`, `.A` and `.P`, and a case system is a marking of the roles, so
+* S, A, and P are `ArgumentRole.S`, `.A`, and `.P`, and a case system is a marking of the roles, so
   the five logically possible systems are the five alignments of `Alignment.marking_cases`.
 * A marking row records, for each argument the book discusses, the scales the book invokes for that
-  language and whether its position takes the special marking always, sometimes or never
+  language and whether its position takes the special marking always, sometimes, or never
   (`Obligatoriness`), and covers every value of a scale it does not cite. A language's rows follow
-  the information flow when a graded marking fitting the componentwise order of person, animacy and
+  the information flow when a graded marking fitting the componentwise order of person, animacy, and
   definiteness (`Alignment.FitsGraded`), A's overtness falling and P's rising, takes each row's
   value on what it covers. By `exists_monotone_forall_eq_iff` such a marking exists exactly when the
   rows agree pair by pair, which `decide` checks. A row whose marking the book attributes to a
@@ -60,7 +60,7 @@ and need not match case marking.
   book gives coordination and the Chukchi infinitive construction no such property.
 * A causee's control is its proto-agent entailments, sentience where it keeps less control and
   volition beside it where it keeps more. A case's control is that of the role it typically marks,
-  through the substrate's `ThetaRole.canonicalProfile`, which orders the accusative, the dative and
+  through the substrate's `ThetaRole.canonicalProfile`, which orders the accusative, the dative, and
   the instrumental as the book's control hierarchy does.
 * The Turkish marking rows are checked against `Turkish.ObjectMarking.accusative` rather than
   restated.
@@ -111,7 +111,7 @@ theorem ne_iff_not_isNeutral_and_not_isHorizontal :
   by_cases h₁ : m .S = m .A <;> by_cases h₂ : m .S = m .P <;> by_cases h₃ : m .A = m .P <;>
     simp_all
 
-/-- A marking keeps A and P apart with only two cases on S, A and P exactly when it is accusative
+/-- A marking keeps A and P apart with only two cases on S, A, and P exactly when it is accusative
 or ergative: since S never occurs with A or P, its case can serve one of them, and the tripartite
 system spends a third case on a distinction never needed (§6.1). -/
 theorem discriminates_two_cases_iff [DecidableEq κ] :
@@ -130,7 +130,7 @@ def acceptable : List Datum := Examples.all.filter (·.judgment = .acceptable)
 
 /-! ### Differential marking and the natural information flow (§6.2) -/
 
-/-- An argument's prominence is its person, animacy and degree of definiteness, ordered
+/-- An argument's prominence is its person, animacy, and degree of definiteness, ordered
 componentwise. -/
 abbrev Prominence := Person.Scale × Animacy × Definiteness
 
@@ -256,7 +256,7 @@ theorem marking_contrast : ∀ role : ArgumentRole, role = .A ∨ role = .P →
           (role = .A → m₂.overtness < m₁.overtness) := by
   decide
 
--- (13), (14) and (25): the Turkish rows mark P exactly on the degrees of definiteness the
+-- (13), (14), and (25): the Turkish rows mark P exactly on the degrees of definiteness the
 -- language file's accusative covers, the continuum cut at the specific indefinites.
 theorem turkish_rows : ∀ r ∈ Examples.all, r.language = .turkish → ∀ m ∈ Marking.ofRow r,
     ∀ d ∈ m.definiteness, (m.overtness = .obligatory ↔ d ∈ Turkish.ObjectMarking.accusative) := by
@@ -296,7 +296,7 @@ structure Parameters where
 
 /-- Among the languages with causative rows, Turkish doubles indirect objects and
 never demotes further, Sanskrit doubles direct objects and demotes to the instrumental,
-French, Hungarian, Japanese and Kannada demote further, and Hungarian has no passive. -/
+French, Hungarian, Japanese, and Kannada demote further, and Hungarian has no passive. -/
 def parameters : List (Glottocode × Parameters) :=
   [(.turkish, { doubles := {.indirectObject}, extended := false, passive := true }),
     (.sanskrit, { doubles := {.directObject}, extended := true, passive := true }),
@@ -346,7 +346,7 @@ def Causative.PassiveAdmits (c : Causative) : Prop :=
 instance (c : Causative) : Decidable c.PassiveAdmits := inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The causee hierarchy with each language's parameters admits exactly the accepted positions of
-(12)–(16), (17)–(18), (20) and (22). -/
+(12)–(16), (17)–(18), (20), and (22). -/
 theorem causee_rows : ∀ row ∈ Examples.all, ∀ c ∈ Causative.ofRow row,
     (row.judgment = .acceptable ↔ c.HierarchyAdmits) := by
   decide

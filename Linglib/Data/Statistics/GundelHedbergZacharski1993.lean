@@ -9,8 +9,8 @@ Auto-generated from `Linglib/Data/Statistics/GundelHedbergZacharski1993.json` by
 `scripts/gen_statistics.py`. Do not edit by hand: edit the JSON and re-run the generator.
 
 The referring expressions of naturally occurring discourse in Mandarin Chinese, English, Japanese,
-Russian and Spanish, from novels, short stories, magazine articles, news broadcasts, interviews and
-casual conversations, and for all languages but Russian narrative descriptions of a silent film,
+Russian, and Spanish, from novels, short stories, magazine articles, news broadcasts, interviews,
+and casual conversations, and for all languages but Russian narrative descriptions of a silent film,
 each token coded by two coders for the highest cognitive status its referent met in context. A blank
 cell of the printed tables is no token and is omitted. Spanish personal pronouns were mostly not
 coded for stress.

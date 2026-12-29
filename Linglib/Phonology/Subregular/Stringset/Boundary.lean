@@ -14,7 +14,7 @@ public import Mathlib.Data.List.OfFn
 
 The *boundary augmentation* of a word pads it with `k - 1` boundary markers on each side, so that
 its `k`-factors see the edges of the word. For `k = 2` the word *ab* becomes `⋊ab⋉`, whose factors
-of length two are `⋊a`, `ab` and `b⋉`. A constraint against a final `b` forbids the last of them.
+of length two are `⋊a`, `ab`, and `b⋉`. A constraint against a final `b` forbids the last of them.
 
 The *window* of width `k` of a word at an integer position `i` lists its entries on `[i, i + k)`.
 The `k`-factors of the padded word are the windows that start in `[1 - k, w.length)`.

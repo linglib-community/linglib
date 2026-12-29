@@ -12,7 +12,7 @@ true relative to that state. The states that accept the sentence are the fixed p
 update, so informational consequence is the third notion of validity of update semantics, and the
 updates of *might* and *must* are the tests of that semantics.
 
-The update of a proposition is monotone, and *might*, meets and joins keep an update monotone.
+The update of a proposition is monotone, and *might*, meets, and joins keep an update monotone.
 Conversely a sentence with a monotone update has the update of a sentence built from propositions
 by these operations, with joins and meets of any size.
 

@@ -19,8 +19,8 @@ A map predicts by the lines it lacks. Purpose is linked to direction only, so a 
 purpose and another function has direction. Of the three orders of purpose, direction and recipient,
 French *à* is a contiguous area on two and German *zu* on two, and the map has the one order on
 which both are. Its two lines are in every map on which both are, since each is the pair of
-functions one of them has. The passive agent is linked to the instrumental, the cause and the source
-only, so a contiguous area with the passive agent and another function has one of them.
+functions one of them has. The passive agent is linked to the instrumental, the cause, and the
+source only, so a contiguous area with the passive agent and another function has one of them.
 
 ## Implementation notes
 
@@ -225,7 +225,7 @@ def russianInstrumental : Finset InstrumentalFunction := {instrumental, passiveA
 
 end
 
-/-- English *with*, French *par*, German *aus* and *von*, Seychelles Creole *ek*, Russian *s* and
+/-- English *with*, French *par*, German *aus* and *von*, Seychelles Creole *ek*, Russian *s*, and
 the Russian instrumental each cover a contiguous area of the map of instrumental functions. -/
 theorem connected_instrumentalGrams :
     ∀ g ∈ [englishWith, frenchPar, germanAus, germanVon, seychellesEk, russianS,
@@ -247,7 +247,7 @@ theorem direction_mem_of_purpose_mem (h : (dativeMap.induce t).Connected) (ht : 
     (hp : purpose ∈ t) : direction ∈ t :=
   mem_of_induce_preconnected_of_forall_adj_eq h.preconnected ht hp (by decide)
 
--- p. 233, the chain of direction, recipient and predicative possessor
+-- p. 233, the chain of direction, recipient, and predicative possessor
 theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd : direction ∈ t)
     (hf : f ∈ t) (hne : f ≠ direction) (hne' : f ≠ purpose) : recipient ∈ t := by
   obtain ⟨a, -, b, hb, ha, hb', hab⟩ :=
@@ -289,7 +289,7 @@ theorem arrangement :
   simp only [SimpleGraph.le_iff_adj]
   decide
 
--- With a line added from recipient to purpose, any two of purpose, direction and recipient are
+-- With a line added from recipient to purpose, any two of purpose, direction, and recipient are
 -- a contiguous area, so the map excludes no gram (Fig. 8.4).
 theorem vacuous : ∀ a ∈ [purpose, direction, recipient], ∀ b ∈ [purpose, direction, recipient],
     a ≠ b → ((chain purpose direction recipient ⊔ fromEdgeSet {s(recipient, purpose)}).induce
@@ -300,8 +300,8 @@ end Predictions
 
 /-! ### Circles
 
-Each map has a circle, recipient, predicative possessor, external possessor and beneficiary on
-the first and recipient, beneficiary, cause, passive agent, instrumental, comitative and co-agent
+Each map has a circle, recipient, predicative possessor, external possessor, and beneficiary on
+the first and recipient, beneficiary, cause, passive agent, instrumental, comitative, and co-agent
 on the second, and a gram can cover two functions of a circle the other way round: the French
 dative clitics have recipient and external possessor without predicative possessor, and *ek* has
 recipient and cause without beneficiary. -/
@@ -328,7 +328,7 @@ open InstrumentalFunction
 
 variable {t : Set InstrumentalFunction}
 
--- The passive agent is linked to the instrumental, the cause and the source only (Fig. 8.12).
+-- The passive agent is linked to the instrumental, the cause, and the source only (Fig. 8.12).
 theorem instrumental_or_cause_or_source_mem_of_passiveAgent_mem
     (h : (instrumentalMap.induce t).Connected) (ht : t.Nontrivial) (hp : passiveAgent ∈ t) :
     instrumental ∈ t ∨ cause ∈ t ∨ source ∈ t := by
@@ -360,7 +360,7 @@ theorem japanese_ni :
   decide
 
 /-- The Latin dative and Japanese *ni* are stated to mark the recipient and the passive agent
-and none of the instrumental, the cause and the source, one of which every contiguous area with
+and none of the instrumental, the cause, and the source, one of which every contiguous area with
 the two has. -/
 theorem dative_passiveAgent :
     ∀ fs ∈ [Latin.Case.functions .dat, Japanese.Case.functions .dat],

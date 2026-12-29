@@ -5,15 +5,15 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Hungarian case
 
-Hungarian marks case by agglutinative suffix. Kenesei, Vago and Fenyvesi list eighteen cases:
+Hungarian marks case by agglutinative suffix. Kenesei, Vago, and Fenyvesi list eighteen cases:
 the nominative, the accusative *-t*, the dative *-nak ~ -nek*, the instrumental *-val ~ -vel*,
 the causal *-ért*, the essive *-ul ~ -ül*, the essive-formal *-ként*, the terminative *-ig*, the
 translative *-vá ~ -vé*, and the nine local cases, which form a matrix of three regions,
-interior, exterior and near, by three directions, motion toward, rest and motion away: the
-illative *-ba ~ -be*, inessive *-ban ~ -ben* and elative *-ból ~ -ből*, the sublative *-ra ~
--re*, superessive *-n* and delative *-ról ~ -ről*, and the allative *-hoz*, adessive *-nál ~
--nél* and ablative *-tól ~ -től*. Rounds adds the less productive temporal *-kor*, distributive
-*-nként*, distributive-temporal *-nta* and sociative *-stul ~ -stül*. There is no genitive: the
+interior, exterior, and near, by three directions, motion toward, rest, and motion away: the
+illative *-ba ~ -be*, inessive *-ban ~ -ben*, and elative *-ból ~ -ből*, the sublative *-ra ~
+-re*, superessive *-n*, and delative *-ról ~ -ről*, and the allative *-hoz*, adessive *-nál ~
+-nél*, and ablative *-tól ~ -től*. Rounds adds the less productive temporal *-kor*, distributive
+*-nként*, distributive-temporal *-nta*, and sociative *-stul ~ -stül*. There is no genitive: the
 possessor within the noun phrase is nominative or dative, and both grammars gloss *-nak ~ -nek*
 as a dative throughout, the reading under which Blake and Caha take Hungarian's missing
 genitive as a superficial exception to the case hierarchy.
@@ -33,7 +33,7 @@ genitive as a superficial exception to the case hierarchy.
 
 ## Implementation notes
 
-The essive-formal, the distributive, the distributive-temporal and the sociative have no
+The essive-formal, the distributive, the distributive-temporal, and the sociative have no
 comparative label and are left out; the instrumental *-val ~ -vel* also expresses
 accompaniment, and no separate comitative is recorded.
 
@@ -49,7 +49,7 @@ accompaniment, and no separate comitative is recorded.
 namespace Hungarian
 
 /-- The cases with a comparative label are the three grammatical cases, the nine local cases, the
-instrumental, the causal, the essive, the translative, the terminative and the temporal. -/
+instrumental, the causal, the essive, the translative, the terminative, and the temporal. -/
 inductive Case where
   /-- The nominative. -/
   | nom
@@ -137,7 +137,7 @@ def marking : ArgumentRole → Case
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

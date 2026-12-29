@@ -12,7 +12,7 @@ cannot, in the terms of Stassen and Cristofaro. An English infinitive is deranke
 
 Two maps of the World Atlas of Language Structures classify languages by the form of a complement,
 and a verb entry determines their values. The map of utterance complements asks whether the
-complement of a verb such as 'say' is balanced, deranked or either, and the map of 'want'
+complement of a verb such as 'say' is balanced, deranked, or either, and the map of 'want'
 complements asks whether the subject of the complement is left implicit or expressed when it is the
 wanter.
 
@@ -85,7 +85,7 @@ end Data.WALS
 open Data.WALS
 
 /-- The value of a verb's clausal complements on the map of [cristofaro-2013], for a verb of
-utterance: balanced, deranked or either, by the complement types its frames restrict them to. -/
+utterance: balanced, deranked, or either, by the complement types its frames restrict them to. -/
 def Verb.utteranceComplement (v : Verb) : Option F128A.UtteranceComplementType :=
   F128A.UtteranceComplementType.ofProps (∃ c ∈ v.valency.codings, c.IsBalanced)
     (∃ c ∈ v.valency.codings, ¬ c.IsBalanced)

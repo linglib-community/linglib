@@ -8,12 +8,12 @@ public import Linglib.Data.Statistics.Schema
 Auto-generated from `Linglib/Data/Statistics/KwonLee2026.json` by `scripts/gen_statistics.py`.
 Do not edit by hand: edit the JSON and re-run the generator.
 
-Three experiments on the Korean null pronoun, the colloquial overt pronoun kyay and a demonstrative
+Three experiments on the Korean null pronoun, the colloquial overt pronoun kyay, and a demonstrative
 with a noun, each the subject of a target sentence after a context sentence. Experiment 1 rates
 naturalness with a sole antecedent; Experiment 2 rates naturalness and asks a comprehension question
 where the gender of a noun picks the subject or the object of the context sentence as antecedent;
 Experiment 3 rates naturalness and asks for the antecedent where both are of the same gender. Means
-and percentages are given as printed, and each contrast with the estimate, standard error, z and
+and percentages are given as printed, and each contrast with the estimate, standard error, z, and
 p-value of the mixed model or Holm-adjusted comparison the paper reports for it. The subject-
 antecedent shares of earlier studies are those the paper's introduction reports.
 
@@ -152,12 +152,12 @@ def means : Setting → Form → Mean
   | .exp2NaturalnessObject, .nullPro => ⟨⟨394, 2⟩, none⟩
   | .exp2NaturalnessObject, .overt => ⟨⟨442, 2⟩, none⟩
   | .exp2NaturalnessObject, .fullNP => ⟨⟨456, 2⟩, none⟩
-  | .exp3SubjectChoice, .nullPro =>  -- Figure 3, which prints the object choices as 29.4, 57.2 and 64.7
+  | .exp3SubjectChoice, .nullPro =>  -- Figure 3, which prints the object choices as 29.4, 57.2, and 64.7
     ⟨⟨706, 1⟩,
      none⟩
   | .exp3SubjectChoice, .overt => ⟨⟨428, 1⟩, none⟩
   | .exp3SubjectChoice, .fullNP => ⟨⟨353, 1⟩, none⟩
-  | .exp3Naturalness, .nullPro =>  -- Table 5; the text gives the standard errors as 0.075, 0.069 and 0.071
+  | .exp3Naturalness, .nullPro =>  -- Table 5; the text gives the standard errors as 0.075, 0.069, and 0.071
     ⟨⟨53, 1⟩,
      some ⟨8, 2⟩⟩
   | .exp3Naturalness, .overt => ⟨⟨53, 1⟩, some ⟨7, 2⟩⟩

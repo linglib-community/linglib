@@ -23,7 +23,7 @@ Preminger's obligatory-operations model. Probes are ordered by their two conditi
 * `Minimalist.Probe`: an interaction predicate and a satisfaction predicate on goals.
 * `Minimalist.Probe.relativized`, `Minimalist.Probe.ofInt`, `Minimalist.Probe.insatiable`,
   `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`, `[INT:F, SAT:⊥]`
-  and `[INT:⊤, SAT:⊤]`.
+ , and `[INT:⊤, SAT:⊤]`.
 * `Minimalist.Probe.search`, `Minimalist.Probe.goal`: the first satisfying goal, and that goal when
   it interacts, the goal of Agree.
 * `Minimalist.Probe.comap`: a probe read through a map into its goals, as a probe on the positions

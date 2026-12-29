@@ -9,7 +9,7 @@ public import Mathlib.Data.List.Chain
 # Vowel hiatus
 
 Hiatus is the adjacency of two vowels in separate syllables, which many languages repair where a
-vowel-final morph meets a vowel-initial one by elision, glide formation, merger, diphthongization
+vowel-final morph meets a vowel-initial one by elision, glide formation, merger, diphthongization,
 or epenthesis. A form has a hiatus at a position when that position and the next both hold vowels.
 
 Where a form records its syllables, two adjacent vowels are either in hiatus, as in [.ku.a.], or a
@@ -34,7 +34,7 @@ are in hiatus.
 
 ## Implementation notes
 
-`Hiatus.Free`, `Hiatus.count` and `Hiatus.At` are for strings without syllable boundaries, so they
+`Hiatus.Free`, `Hiatus.count`, and `Hiatus.At` are for strings without syllable boundaries, so they
 also take a diphthong for a hiatus.
 
 ## References

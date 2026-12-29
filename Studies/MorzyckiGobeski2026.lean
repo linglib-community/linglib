@@ -7,8 +7,8 @@ public import Mathlib.Order.Cover
 /-!
 # Morzycki & Gobeski (2026): Ranges and paths
 
-Morzycki and Gobeski build the range expressions *from 5 to 10*, *between 5 and 10* and *5 through
-10* on the semantics of locatives. A *range path* is a set of locations, degrees, times or
+Morzycki and Gobeski build the range expressions *from 5 to 10*, *between 5 and 10*, and *5 through
+10* on the semantics of locatives. A *range path* is a set of locations, degrees, times, or
 individuals in an order, with a start and an end, and *from … to* is a property of paths. A
 *between* phrase also has a reading as a property of points, those on some path between its
 endpoints, which are the points from one endpoint to the other.

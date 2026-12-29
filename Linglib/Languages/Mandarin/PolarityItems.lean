@@ -11,7 +11,7 @@ Mandarin indefinite polarity items, typed by `PolarityItem`. The bare interrogat
 irrealis through direct negation, and not in specific contexts that lack an element of uncertainty;
 the emphatic wh + *dōu*~*yě* series ('even, also; every, all') is interchangeable between the two
 particles, restricted to direct negation, and preverbal only; and the determiner *rènhé* 任何 'any',
-used mainly with *dōu*, covers indirect and direct negation, the comparative and free choice
+used mainly with *dōu*, covers indirect and direct negation, the comparative, and free choice
 (Haspelmath, Fig. A.36).
 
 ## References
@@ -61,7 +61,7 @@ def sheiDou : PolarityItem :=
 /-- *rènhé* (任何 'any') is a free-choice determiner, used mainly with the adverb
     *dōu*. It gives free choice under modals (*Rènhé shíhou nǐ dōu kěyǐ lái* 'You
     can come anytime', A270) and occurs in comparatives (A271, a *bǐ* NP-comparative),
-    under direct negation (A272) and under superordinate negation (A273).
+    under direct negation (A272), and under superordinate negation (A273).
     Etymologically *rèn* 'allow; appoint' + old interrogative *hé* 'what'
     ([haspelmath-1997] A.36.2). -/
 def renhe : PolarityItem :=

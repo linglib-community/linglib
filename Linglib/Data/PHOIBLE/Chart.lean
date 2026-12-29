@@ -13,7 +13,7 @@ applicable, is left unspecified.
 
 The chart has 3142 glyphs. Of these 1486 are segments with one value in every column and 60
 are tones. The other 1596 are complex segments, among them the prenasalized and secondarily
-articulated consonants, the clicks and the diphthongs, with a contour such as `-,+` in some
+articulated consonants, the clicks, and the diphthongs, with a contour such as `-,+` in some
 column. The matrix of a complex segment leaves such a feature unspecified, which is the meet of
 the contour's phases, and the docstring of its entry records the contour. The readings of a
 complex segment at the first and at the last phase of each contour are `first.«kʷ»` and

@@ -12,7 +12,7 @@ plain coordinator: *both … and*, *either … or*, *neither … nor*.
 ## Main definitions
 
 * `English.Coordination.and_`, `English.Coordination.or_`, `English.Coordination.but_`,
-  `English.Coordination.nor_`: the conjunctive, disjunctive, adversative and negative
+  `English.Coordination.nor_`: the conjunctive, disjunctive, adversative, and negative
   coordinators.
 * `English.Coordination.bothAnd`, `English.Coordination.eitherOr`,
   `English.Coordination.neitherNor`: the emphatic constructions.

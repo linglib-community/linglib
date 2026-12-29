@@ -7,7 +7,7 @@ public import Linglib.Semantics.Reference.Rigidity
 # Gallin (1975): Intensional and Higher-Order Modal Logic
 
 Montague's intensional logic IL has variables and constants of every type, application,
-abstraction and identity, and two operators on indices: `^A`, the intension of `A`, a function
+abstraction, and identity, and two operators on indices: `^A`, the intension of `A`, a function
 from indices, and `ˇA`, the value at the current index of an intension. A term has a value at an
 index under an assignment, a constant denoting at each index what its meaning gives it there.
 Gallin translates IL into the two-sorted type theory Ty₂, where indices are the values of
@@ -53,7 +53,7 @@ open Interpreter
 
 universe u
 
-/-- The types of Ty₂ (p. 58): individuals, truth values, indices and functions. -/
+/-- The types of Ty₂ (p. 58): individuals, truth values, indices, and functions. -/
 abbrev Ty := Interpreter.Ty Base
 
 /-- The domain of a type in the standard frame based on individuals `E` and indices `W`
@@ -98,7 +98,7 @@ theorem Env.cons_lift {β : Ty} (x : Ty.Domain E W β) (g : Env E W Δ) (ρ : Re
 /-! ### Ty₂ -/
 
 /-- The terms of Ty₂ over the constants `K` in a context: constants and variables, abstraction,
-which binds the newest variable of its body, application and identity (p. 59). -/
+which binds the newest variable of its body, application, and identity (p. 59). -/
 inductive Ty2.Term (K : Ty → Type u) : List Ty → Ty → Type u
   | const {Γ : List Ty} {α : Ty} (c : K α) : Ty2.Term K Γ α
   | var {Γ : List Ty} {α : Ty} (x : Var Γ α) : Ty2.Term K Γ α
@@ -201,7 +201,7 @@ end Ty2.Term
 /-! ### IL -/
 
 /-- The terms of IL over the constants `K` in a context: variables, constants, application,
-abstraction, identity, the intension `^A` of a term and the value `ˇA` at the current index of an
+abstraction, identity, the intension `^A` of a term, and the value `ˇA` at the current index of an
 intension (p. 11). -/
 inductive IL.Term (K : Ty → Type u) : List Ty → Ty → Type u
   | var {Γ : List Ty} {α : Ty} (x : Var Γ α) : IL.Term K Γ α
@@ -286,7 +286,7 @@ def InUp : {Γ : List Ty} → {α β : Ty} → Var Γ β → IL.Term K Γ α →
   | _, _, _, x, .down a => InUp x a
 
 /-- The modally closed terms, the smallest class holding the variables and every `^A`, and closed
-under application, identity and abstraction (p. 14). -/
+under application, identity, and abstraction (p. 14). -/
 def ModallyClosed : {Γ : List Ty} → {α : Ty} → IL.Term K Γ α → Prop
   | _, _, .var _ | _, _, .up _ => True
   | _, _, .const _ | _, _, .down _ => False
@@ -452,7 +452,7 @@ def Constant.interp (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) :
   | _, .intension c => m c
 
 /-- The translate of a term of IL into Ty₂ (p. 61), its variables renamed by `ρ`, with `i` the
-index variable: a constant is its intension applied to `i`, application, abstraction and identity
+index variable: a constant is its intension applied to `i`, application, abstraction, and identity
 keep their shape, `^A` is the abstraction of the translate of `A` with the bound variable for its
 index variable, and `ˇA` the application of the translate of `A` to `i`. -/
 def IL.Term.toTy2 : {Γ Δ : List Ty} → {α : Ty} → IL.Term K Γ α → Renaming Γ Δ → Var Δ .s →
@@ -508,7 +508,7 @@ their order. -/
 abbrev IL.Term.translate {α : Ty} (A : IL.Term K Γ α) : Ty2.Term (Constant K) (.s :: Γ) α :=
   A.toTy2 (fun _ ↦ .succ) .zero
 
--- p. 61, clauses (ii), (iii) and (vi): `A(^B)` goes to `A*(λxₛ B*)`
+-- p. 61, clauses (ii), (iii), and (vi): `A(^B)` goes to `A*(λxₛ B*)`
 example (f : K (.intens .t ⇒ .t)) (p : K .t) :
     (IL.Term.app (.const f) (.up (.const p)) : IL.Term K Γ .t).translate =
       .app (.app (.const (.intension f)) (.var .zero))
@@ -520,7 +520,7 @@ theorem eval_translate (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) {α 
     A.translate.eval (Constant.interp m) (g.cons i) = A.value m g i :=
   eval_toTy2 m A _ _ _
 
-/-! ### Satisfiability, consequence and validity -/
+/-! ### Satisfiability, consequence, and validity -/
 
 /-- A set of formulas of Ty₂ is satisfiable when some standard model and assignment make each of
 them true (p. 60). -/
@@ -537,7 +537,7 @@ def Ty2.Entails (S : Set (Ty2.Term K Γ .t)) (A : Ty2.Term K Γ .t) : Prop :=
 /-- A formula of Ty₂ is valid when it is a semantical consequence of the empty set. -/
 def Ty2.Valid (A : Ty2.Term K Γ .t) : Prop := Ty2.Entails ∅ A
 
-/-- A set of formulas of IL is satisfiable when some model, index and assignment make each of them
+/-- A set of formulas of IL is satisfiable when some model, index, and assignment make each of them
 true (p. 15). -/
 def IL.Satisfiable (S : Set (IL.Term K Γ .t)) : Prop :=
   ∃ (E W : Type) (_ : Nonempty E) (_ : Nonempty W) (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)

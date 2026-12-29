@@ -44,7 +44,7 @@ ones before it.
 Mathlib's `ProbabilityTheory.Kernel.trajMeasure` indexes a trajectory up to time `n` by
 `Finset.Iic n`, starts it from a law on the state at time `0`, and allows the state space to vary
 with time. Here every draw lies in one space and a finite sequence is a function on `Fin n`, the
-form in which sequences are counted, permuted and extended by `Fin.snoc`. The rule is carried to
+form in which sequences are counted, permuted, and extended by `Fin.snoc`. The rule is carried to
 mathlib's indexing only to define `seqTrajectory`.
 
 `seqLaw` is defined by its own recursion, not as a marginal of the trajectory measure, so that it

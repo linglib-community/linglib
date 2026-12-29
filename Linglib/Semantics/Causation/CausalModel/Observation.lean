@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Order.Concept
 public import Linglib.Semantics.Causation.CausalModel.Intervention
 
 /-!
@@ -8,10 +7,8 @@ public import Linglib.Semantics.Causation.CausalModel.Intervention
 
 An observation is a situation, a partial assignment of values, and picks out the contexts whose
 actual world agrees with it; conditioning a counterfactual on evidence restricts it to them. An
-observation entails a fact when the fact holds in every one of its contexts. The contexts of an
-observation and the facts that hold throughout a set of contexts are the two polars of the
-relation between a context and the facts of its actual world, so entailment is monotone and an
-observation that holds in no context entails every fact.
+observation entails a fact when the fact holds in every one of its contexts. Entailment is therefore
+monotone in the observation, and an observation that holds in no context entails every fact.
 
 ## Main definitions
 
@@ -22,8 +19,7 @@ observation that holds in no context entails every fact.
 
 * `CausalModel.mem_contexts_iff_solve_intervene`: an observation holds in a context exactly when
   holding it there changes nothing
-* `CausalModel.contexts_eq_lowerPolar`: the contexts of an observation are the lower polar of its
-  facts
+* `CausalModel.Entails.mono`: a larger observation entails no less
 
 ## Implementation notes
 
@@ -33,8 +29,8 @@ undetermined value, mathlib's partial values `∀ v, Part (α v)`, and one situa
 situation too, the facts it holds. The contexts of an observation are the subteam of Barbero and
 Sandu: conditioning on it filters contexts, where an intervention changes the model.
 
-Entailment is stated over sets of facts `Σ v, α v` and not as a map between situations, since the
-situations have no greatest element for the empty set of contexts to be sent to.
+Entailment is a relation between an observation and a fact and not a map between situations, since
+the situations have no greatest element for an observation without contexts to be sent to.
 
 ## References
 
@@ -92,35 +88,12 @@ theorem contexts_update [DecidableEq V] {c : V} (hc : s c = ⊥) (x : α c) :
 /-! ### Entailment over contexts -/
 
 variable (M) in
-/-- `M.Holds u p` says that the fact `p`, a variable with a value, holds in the actual world of the
-context `u`. -/
-def Holds (u : U) (p : Σ v, α v) : Prop := M.solve u p.1 = p.2
-
-omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
-variable (α) in
-/-- The facts that a situation settles. -/
-def facts (s : ∀ v, Part (α v)) : Set (Σ v, α v) := {p | p.2 ∈ s p.1}
-
-omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
-theorem facts_subset_facts {t : ∀ v, Part (α v)} : facts α s ⊆ facts α t ↔ s ≤ t :=
-  ⟨fun h v x hx ↦ @h ⟨v, x⟩ hx, fun h p hp ↦ h p.1 p.2 hp⟩
-
-/-- The contexts of an observation are the lower polar of its facts: the contexts in which each
-of them holds. -/
-theorem contexts_eq_lowerPolar : M.contexts s = lowerPolar M.Holds (facts α s) :=
-  Set.ext fun _ ↦ mem_contexts_iff.trans
-    ⟨fun h p hp ↦ h p.1 p.2 (Part.eq_some_iff.2 hp),
-      fun h v x hx ↦ @h ⟨v, x⟩ (Part.eq_some_iff.1 hx)⟩
-
-variable (M) in
 /-- `M.Entails s v x` says that the observation `s` entails `v = x`: the fact holds in every
-context in which `s` holds. The entailed facts are the upper polar of the contexts of `s`. -/
+context in which `s` holds. -/
 def Entails (s : ∀ v, Part (α v)) (v : V) (x : α v) : Prop :=
-  (⟨v, x⟩ : Σ v, α v) ∈ upperPolar M.Holds (M.contexts s)
+  ∀ u ∈ M.contexts s, M.solve u v = x
 
 variable {v : V} {x : α v}
-
-theorem entails_iff : M.Entails s v x ↔ ∀ u ∈ M.contexts s, M.solve u v = x := .rfl
 
 /-- An observation entails what it settles. -/
 theorem entails_of_eq_some (h : s v = Part.some x) : M.Entails s v x :=
@@ -129,12 +102,12 @@ theorem entails_of_eq_some (h : s v = Part.some x) : M.Entails s v x :=
 /-- A larger observation entails no less. -/
 theorem Entails.mono {t : ∀ v, Part (α v)} (hst : s ≤ t) (h : M.Entails s v x) :
     M.Entails t v x :=
-  upperPolar_anti _ (contexts_anti hst) h
+  fun u hu ↦ h u (contexts_anti hst hu)
 
 /-- Adding what an observation entails leaves its contexts unchanged. -/
 theorem contexts_eq_of_entails {t : ∀ v, Part (α v)} (hst : s ≤ t)
     (ht : ∀ v x, t v = Part.some x → M.Entails s v x) : M.contexts t = M.contexts s :=
-  (contexts_anti hst).antisymm fun _ hu ↦ mem_contexts_iff.2 fun v x hx ↦ ht v x hx hu
+  (contexts_anti hst).antisymm fun _ hu ↦ mem_contexts_iff.2 fun v x hx ↦ ht v x hx _ hu
 
 instance [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ v, Fintype (α v)]
     [∀ v, Decidable (s v).Dom] : Decidable (u ∈ M.contexts s) :=
@@ -144,7 +117,7 @@ instance [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ 
 instance [Fintype U] [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
     [∀ v, Fintype (α v)] [∀ v, Decidable (s v).Dom] : Decidable (M.Entails s v x) :=
   haveI (u : U) : Decidable (M.solve u v = x) := M.decidableEqSolve u v x
-  decidable_of_iff _ entails_iff.symm
+  inferInstanceAs (Decidable (∀ u ∈ M.contexts s, M.solve u v = x))
 
 end Observation
 

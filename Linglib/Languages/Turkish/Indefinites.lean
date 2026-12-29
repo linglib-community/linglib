@@ -8,7 +8,7 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 
 Turkish has three indefinite series, as Haspelmath tabulates them, all built on generic nouns and
 the numeral *bir* 'one'. The non-emphatic *bir*-series has *biri(si)* 'someone', *bir şey*
-'something', *bir yerde* 'somewhere', *bir zaman* 'sometime', *bir şekilde* 'somehow' and the
+'something', *bir yerde* 'somewhere', *bir zaman* 'sometime', *bir şekilde* 'somehow', and the
 determiner *bir*. The negative *hiç*-series prefixes the Persian loan *hiç* to a *bir*-member and
 has *hiçbiri* and *hiç kimse* for a person. The free-choice *herhangi*-series prefixes *herhangi*,
 from *her* 'every' and *hangi* 'which', to a *bir*-member. The isolated *kimse* 'someone, anyone',

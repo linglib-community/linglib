@@ -8,9 +8,9 @@ public import Linglib.Data.Examples.CaoWhiteLassiter2025
 public import Studies.NadathurLauer2020
 
 /-!
-# Cao, White and Lassiter (2025): Cause, make, and force as graded causatives
+# Cao, White, and Lassiter (2025): Cause, make, and force as graded causatives
 
-Cao, White and Lassiter grade English *cause*, *make* and *force* by three measures on a causal
+Cao, White, and Lassiter grade English *cause*, *make*, and *force* by three measures on a causal
 model of tic-tac-toe whose players follow a soft-optimal policy. These are Pearl's *probability of
 sufficiency*, the number of alternatives open to the causee, and a degree of *intention*, an
 exponential tilting of the law of the action on the goal that is 1 for an action without
@@ -185,9 +185,10 @@ section Model
 variable {U V : Type*} {α : V → Type*} [DecidableEq V] [MeasurableSpace U]
   (M : CausalModel U V α) [M.IsAcyclic] [∀ v, Nonempty (α v)]
 
-/-- SUF, Pearl's probability of sufficiency ([pearl-2019]), is the law of the value `e` takes
-when `c` is set to `x`, over the contexts drawn from `ν` in which the observation `obs` holds
-(§2.4); `suf M ν obs c x e {y}` is the probability that setting `c := x` makes `e = y`. -/
+/-- SUF is the law of the value `e` takes when `c` is set to `x`, over the contexts drawn from `ν`
+in which the observation `obs` holds (§2.4); `suf M ν obs c x e {y}` is the probability that setting
+`c := x` makes `e = y`. When `obs` settles `c` and `e` at values other than `x` and `y`, it is
+Pearl's probability of sufficiency ([pearl-2019]). -/
 noncomputable def suf (ν : Measure U) (obs : ∀ v, Part (α v)) (c : V) (x : α c) (e : V)
     [MeasurableSpace (α e)] : Measure (α e) :=
   (ν[|M.contexts obs]).map fun u ↦ M[c ← x].solve u e
@@ -195,19 +196,22 @@ noncomputable def suf (ν : Measure U) (obs : ∀ v, Part (α v)) (c : V) (x : �
 variable {M} {c e : V} {x : α c} {y : α e} [MeasurableSpace (α e)]
 
 /-- Nadathur and Lauer's *make* entails maximal SUF. Whenever *make* holds of the empty
-background, the effect is certain under every distribution over contexts. -/
-theorem suf_eq_dirac_of_make (ν : Measure U) [IsProbabilityMeasure ν] {u₀ : U}
-    (h : NadathurLauer2020.Make M ⊥ u₀ c x e y) : suf M ν ⊥ c x e = Measure.dirac y := by
+background, the effect is certain given any observation of positive probability. Observing that the
+cause and the effect are both absent is the case of [pearl-2019] (p. 1, eq. 1). -/
+theorem suf_eq_dirac_of_make (ν : Measure U) [IsFiniteMeasure ν] {u₀ : U}
+    {obs : ∀ v, Part (α v)} (hobs : ν (M.contexts obs) ≠ 0)
+    (h : NadathurLauer2020.Make M ⊥ u₀ c x e y) : suf M ν obs c x e = Measure.dirac y := by
   have h' := h.1.2
   rw [Function.update_idem] at h'
   have hy : (fun u ↦ M[c ← x].solve u e) = fun _ ↦ y :=
     funext h'.solve_intervene_eq
-  rw [suf, contexts_bot, cond_univ, hy, Measure.map_const, measure_univ, one_smul]
+  have := cond_isProbabilityMeasure hobs
+  rw [suf, hy, Measure.map_const, measure_univ, one_smul]
 
 end Model
 
 -- §2.4: the displayed conditional probability
-theorem suf_apply {U V : Type*} {α : V → Type*} [DecidableEq V] [Finite V] [MeasurableSpace U]
+theorem suf_apply {U V : Type*} {α : V → Type*} [DecidableEq V] [MeasurableSpace U]
     [∀ v, MeasurableSpace (α v)] {M : CausalModel U V α} [M.IsAcyclic] [∀ v, Nonempty (α v)]
     (hM : ∀ v, Measurable (Function.uncurry (M.eqn v))) (ν : Measure U) (obs : ∀ v, Part (α v))
     (c : V) (x : α c) (e : V) {t : Set (α e)} (ht : MeasurableSet t) :

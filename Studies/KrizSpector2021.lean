@@ -50,7 +50,7 @@ every candidate when nobody is related to anybody. *None of them know each other
 The paper mentions reciprocals only in a citation. `Reciprocated` arises at logical form, so it
 carries indices as `dist` does, extending (63b) to two places, and its range keeps an index as the
 bound pronoun of (108) does. (88) and (91) are read for *none of*. The range of *them* follows the
-logical form Beck's (5) gives for Heim, Lasnik and May, with *none* in place of *each*.
+logical form Beck's (5) gives for Heim, Lasnik, and May, with *none* in place of *each*.
 
 Pluralities are `Finset Atom` ordered by inclusion, so parts are nonempty subsets, the convex
 closure of (21) is a union of `Finset.Icc` intervals, and candidate domains are finite. A candidate
@@ -1405,7 +1405,7 @@ theorem forall_noneInSitu_iff :
       hne hR
 
 /-- A range of *them* with the index neutralized gives the same truth condition, on the logical form
-Beck's (5) gives for Heim, Lasnik and May with *none* in place of *each*, which is not Beck's
+Beck's (5) gives for Heim, Lasnik, and May with *none* in place of *each*, which is not Beck's
 parse. -/
 theorem forall_noneNeutral_const_iff (hij : i ≠ j) :
     (∀ H : HParam Atom, H.Admissible → NoneNeutral i j R x (fun _ ↦ x) H w) ↔

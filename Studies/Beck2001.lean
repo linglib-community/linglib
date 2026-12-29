@@ -17,8 +17,8 @@ public import Studies.Sternefeld1998
 
 *Each other* is, on Beck's analysis, a plural definite, *the other ones among them*. It denotes the
 largest sum of cover cells in its range that do not overlap its contrast. A reciprocal sentence is a
-relational plural, and $*$, $**$ and $***$ are one operator on partial predicates, whose placement
-derives four readings, the collective, the strong, the weak and the situation-based weak. The weak
+relational plural, and $*$, $**$, and $***$ are one operator on partial predicates, whose placement
+derives four readings, the collective, the strong, the weak, and the situation-based weak. The weak
 reading presupposes a plural antecedent, and its distinctness projects past any quantifier in the
 relation, where asserted distinctness is trivial or idle.
 
@@ -49,7 +49,7 @@ relation, where asserted distinctness is trivial or idle.
 
 ## TODO
 
-* Non-singular covers beyond minimal covers: subgroup readings (89), (91), (92) and (130) to (133),
+* Non-singular covers beyond minimal covers: subgroup readings (89), (91), (92), and (130) to (133),
   where non-overlap and non-identity come apart.
 * The exception readings as closure at the covered part of the antecedent, which repairs (130a).
 * The contextual definite (155a), (165) to (170); Partitioned Strong Reciprocity from situations
@@ -92,7 +92,7 @@ open Classical in
 /-- (115): the pluralization of a partial predicate, defined of what divides into parts where the
 predicate is defined and true of what divides into parts where it is true. (115) states when `*`
 and `**` are undefined; the other two clauses and `***` complete it, and all three are this
-operator on individuals, on pairs and on triples. -/
+operator on individuals, on pairs, and on triples. -/
 noncomputable def pluralize (f : β → Trivalent) : β → Trivalent :=
   Trivalent.condEvent (· ∈ supClosure {y | f y ≠ .undefined}) (· ∈ supClosure {y | f y = .true})
 
@@ -640,7 +640,7 @@ theorem partitionedStrongReciprocity_iff_exists_pluralize (hA : A.Nonempty) :
       pluralize (fun X ↦ Trivalent.ofProp (X ∈ P.parts) ⊓ strongReading IsAtom R X) A = .true :=
   exists_congr fun P ↦ (pluralize_parts_eq_true_iff P hA).symm
 
-/-- A situation of (136), (141) and (142), given by its arrows. -/
+/-- A situation of (136), (141), and (142), given by its arrows. -/
 def Stares (arrows : List (Fin 6 × Fin 6)) (x y : Fin 6) : Prop := (x, y) ∈ arrows
   deriving Decidable
 

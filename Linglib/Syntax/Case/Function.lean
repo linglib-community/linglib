@@ -17,13 +17,13 @@ public import Mathlib.Data.Fintype.Sum
 # Functions of cases and adpositions
 
 A case or an adposition marks a noun phrase for a *function* in the clause, such as recipient,
-instrument or goal of motion. The cases of two languages rarely match, but their functions can be
+instrument, or goal of motion. The cases of two languages rarely match, but their functions can be
 compared. For example, the datives of two languages are compared by listing the functions that each
 one covers.
 
 Each function belongs to a type of case, and a comparative case value is named for the functions
 that determine it. Not every function is a semantic role. The core arguments are the coding roles S,
-A and P, and the predicative possessor and the passive agent belong to particular constructions.
+A, and P, and the predicative possessor and the passive agent belong to particular constructions.
 
 A spatial function is a direction with or without a configuration, and the function with none is the
 general one. In this sense the illative and the sublative are allatives, which mark motion into an
@@ -46,8 +46,8 @@ leaves its configuration open.
 ## Implementation notes
 
 The recipient is the role `R`: the recipient of a transfer verb, together with whatever is coded
-like it. The general map of case functions of [malchukov-narrog-2009] also places A, P, T and R
-beside the instrument, the beneficiary and the possessor.
+like it. The general map of case functions of [malchukov-narrog-2009] also places A, P, T, and R
+beside the instrument, the beneficiary, and the possessor.
 
 A function with no name of its own has the name of its case value, as `essive` does. The labels of
 the peripheral cases are close enough to semantic roles for this.
@@ -63,14 +63,14 @@ The allative and the ablative are named for the general goal and source. Descrip
 languages use the two labels in a narrower sense, for the goal and the source of the exterior, and a
 language file states that narrower function.
 
-The nominative, the accusative, the ergative, the absolutive and the dative are defined by what they
-do not mark as well as by what they mark. A dative marks the recipient where it is coded differently
-from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states both halves, of
-one marking of the roles. `Case.Matches` states the first half alone, of a list of functions, since
-the functions of a case are collected from many constructions and a case may contrast with another
-in one of them and not in the next. No other value is named for an argument role, and none has
-markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative and is named for
-no function, so that every case matches it.
+The nominative, the accusative, the ergative, the absolutive, and the dative are defined by what
+they do not mark as well as by what they mark. A dative marks the recipient where it is coded
+differently from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states both
+halves, of one marking of the roles. `Case.Matches` states the first half alone, of a list of
+functions, since the functions of a case are collected from many constructions and a case may
+contrast with another in one of them and not in the next. No other value is named for an argument
+role, and none has markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative
+and is named for no function, so that every case matches it.
 
 ## References
 
@@ -98,7 +98,7 @@ and of instrumental functions among them. -/
 inductive Function where
   /-- A core argument or an object of a transfer verb, the recipient as `R`. -/
   | argument (r : ArgumentRole)
-  /-- Location at a place, or motion to, from or past it, in a configuration of it, or in one left
+  /-- Location at a place, or motion to, from, or past it, in a configuration of it, or in one left
   open. -/
   | spatial (l : Option Configuration) (d : Direction)
   /-- The limit a motion or a time reaches (*as far as*, *until*). -/
@@ -153,7 +153,7 @@ inductive Kind where
   /-- A grammatical case marks a purely syntactic relation, as of a core argument or an adnominal
   possessor. -/
   | grammatical
-  /-- A spatial case marks location, source, destination or path, alone or with another notion. -/
+  /-- A spatial case marks location, source, destination, or path, alone or with another notion. -/
   | spatial
   /-- A semantic case marks another semantic relation, as of an instrument or a companion. -/
   | semantic
@@ -264,7 +264,7 @@ instance (c : Case) (fs : Finset Function) : Decidable (c.Matches fs) :=
 
 /-- Under a marking `m` of the argument roles, `k` is a *marker* of a comparative value when it
 marks a role the value is named for and, of the roles compared with that one, exactly those the
-value is named for. S, A and P are compared with one another, and R with T. So a nominative marker
+value is named for. S, A, and P are compared with one another, and R with T. So a nominative marker
 marks S and A but not P ([haspelmath-2022] (1)), and a dative marker R but not T ([haspelmath-2010]
 (2)). -/
 def IsMarker {κ : Type*} (c : Case) (m : ArgumentRole → κ) (k : κ) : Prop :=

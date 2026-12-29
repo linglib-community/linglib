@@ -4,7 +4,7 @@ public import Linglib.Pragmatics.InformationBottleneck.Basic
 public import Linglib.Core.InformationTheory.ChannelCapacity
 
 /-!
-# Zaslavsky, Kemp, Regier and Tishby (2018): Efficient Compression in Color Naming
+# Zaslavsky, Kemp, Regier, and Tishby (2018): Efficient Compression in Color Naming
 
 Zaslavsky and colleagues hypothesize that color naming systems trade off the complexity of the
 lexicon against the accuracy of communication as the Information Bottleneck principle prescribes. A

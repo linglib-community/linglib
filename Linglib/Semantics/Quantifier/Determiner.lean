@@ -21,7 +21,7 @@ context, such as *many*, records no symbol and denotes the empty set.
 * `QuantificationalDeterminer.ncard_denote`: a quantificational determiner has as many denotations
   as it records symbols.
 * `QuantificationalDeterminer.conservative_ext_isom_of_mem_denote`: every denotation of a
-  quantificational determiner is conservative, satisfies extension and is closed under isomorphism.
+  quantificational determiner is conservative, satisfies extension, and is closed under isomorphism.
 
 ## References
 
@@ -67,7 +67,7 @@ theorem ncard_denote (d : QuantificationalDeterminer) :
   rw [denote_def, Set.ncard_image_of_injective _ Det.Symbol.denote_injective,
     Set.ncard_coe_finset]
 
-/-- Every reading of a quantificational determiner is conservative, satisfies extension and is
+/-- Every reading of a quantificational determiner is conservative, satisfies extension, and is
 closed under isomorphism. -/
 theorem conservative_ext_isom_of_mem_denote (hQ : Q ∈ ⟦d⟧) :
     Q.Conservative ∧ Q.Ext ∧ Q.Isom := by

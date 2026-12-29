@@ -11,15 +11,15 @@ The quantificational determiners of English are `QuantificationalDeterminer` rec
 the readings available for it and what its readings leave open, the number the word selects and
 whether it selects mass nouns: a word with one consensus reading has one, so `⟦all⟧` is
 `{every}`, and *many* and *few*, whose standards are left to context, have none. Everything
-a reading fixes, its force, monotonicity, strength and conservativity, is a theorem about it, as
-in `Studies/BarwiseCooper1981.lean`. The articles, demonstratives and possessives are the other
+a reading fixes, its force, monotonicity, strength, and conservativity, is a theorem about it, as
+in `Studies/BarwiseCooper1981.lean`. The articles, demonstratives, and possessives are the other
 determiner kinds. The indefinite article has the liaison form *an* before a word that begins with
 a vowel sound, and the weak form of *the* varies in the same environment.
 
 ## Main declarations
 
 * `allQuantifiers`: the quantificational determiners, with the six-word scale `scale` of van
-  Tiel, Franke and Sauerland inside it.
+  Tiel, Franke, and Sauerland inside it.
 * `indefinite`, `theWeakForm`: the forms of the articles before each beginning of a word.
 * `inventory`: the English determiner inventory.
 
@@ -54,7 +54,7 @@ there. *Both* and *neither* select the dual, the core concept `[−atomic, +mini
 [harbour-2014], whose cardinality clause their readings reflect
 ([jeretic-bassi-gonzalez-yatsushiro-meyer-sauerland-2025]). -/
 
-/-- *No*, read as `no`, with a singular, a plural or a mass noun. -/
+/-- *No*, read as `no`, with a singular, a plural, or a mass noun. -/
 def no : QuantificationalDeterminer :=
   { form := "no", readings := {.no}, selectsMass := true }
 
@@ -108,7 +108,7 @@ quantifier theories such as those of [barwise-cooper-1981] and [von-fintel-1993]
 it. -/
 def scale : List QuantificationalDeterminer := [none_, few, some_, half, most, all]
 
-/-! ## Articles, demonstratives and possessives
+/-! ## Articles, demonstratives, and possessives
 
 The articles and demonstratives are not quantifiers, since what they denote is definiteness and
 not a generalized quantifier. -/

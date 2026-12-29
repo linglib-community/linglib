@@ -12,7 +12,7 @@ public import Mathlib.Probability.UniformOn
 
 The uniform measure on a finite set `s` gives `t` the proportion $|s ∩ t| / |s|$. Mathlib defines it
 as `ProbabilityTheory.uniformOn s`, which is `0` if `s` is infinite. The lemmas here evaluate it at
-points, finsets and predicates, in `ℝ≥0∞` and on reals, and compute its almost-everywhere filter,
+points, finsets, and predicates, in `ℝ≥0∞` and on reals, and compute its almost-everywhere filter,
 which is the principal filter of `s`.
 
 ## TODO

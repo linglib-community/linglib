@@ -191,7 +191,7 @@ def optimal (cs : List Morph.Kind → List (Constraint Cand)) (N x : Segment) (k
 def ncRanking (kinds : List Morph.Kind) : List (Constraint Cand) :=
   [uniformityRt kinds, nc, uniformity]
 
-/-- The reanalysis (38), (39) and (42): NASASSIM, IDENT[PHAREXP] ≫ CRISPEDGE[PRWD] ≫ UNIFORMITY
+/-- The reanalysis (38), (39), and (42): NASASSIM, IDENT[PHAREXP] ≫ CRISPEDGE[PRWD] ≫ UNIFORMITY
 ≫ IDENT[PLACE]. -/
 def ranking (kinds : List Morph.Kind) : List (Constraint Cand) :=
   [nasAssim, identPharExp, crispEdge kinds, uniformity, identPlace]
@@ -352,7 +352,7 @@ theorem muna_predicts : ∀ r ∈ Wordlist.Relation.rows .um,
       r.target ≠ Wordlist.wanu_irr) := by
   decide +kernel
 
--- MAX of infixation, deletion and fusion before *baru*
+-- MAX of infixation, deletion, and fusion before *baru*
 theorem max_baru :
     (segmentsOf Muna.mnb.segment? Wordlist.baru).map (fun root ↦ (Muna.cands root).map maxIO) =
       some [0, 2, 1] := by
@@ -398,7 +398,7 @@ theorem optimal_ranking_l : optimal ranking ng l prefixKind .root .univ = {.fuse
 
 /-! ### Typology -/
 
-/-- The constraints of (38) to (40), NASASSIM, IDENT[PHAREXP], CRISPEDGE[PRWD] and UNIFORMITY,
+/-- The constraints of (38) to (40), NASASSIM, IDENT[PHAREXP], CRISPEDGE[PRWD], and UNIFORMITY,
 on the candidates of the prefix nasal before `x` at the left edge of a root. -/
 def typologyCon (x : Segment) (o : Outcome) : Fin 4 → ℕ :=
   ![nasAssim (corr ng x o), identPharExp (corr ng x o),
@@ -408,7 +408,7 @@ def typologyCon (x : Segment) (o : Outcome) : Fin 4 → ℕ :=
 def fusingStops (ρ : Ranking (Fin 4)) : List Segment :=
   [p, t, k, b, d, g].filter fun x ↦ ρ.optimal (typologyCon x) .univ = {.fuse}
 
-/-- With NASASSIM undominated, the stops that fuse are none, the voiceless ones or all of them, as
+/-- With NASASSIM undominated, the stops that fuse are none, the voiceless ones, or all of them, as
 in Newman's Malay and Kalinga types, never only some of the voiced ones, as in Newman's intermediate
 types. -/
 theorem fusingStops_mem : ∀ ρ : Ranking (Fin 4), ρ 0 = 0 →

@@ -30,7 +30,7 @@ as neither anaphors nor pronominals.
 
 namespace Binding
 
-/-- A pronoun type is an operator's when it is interrogative, relative, indefinite, negative or
+/-- A pronoun type is an operator's when it is interrogative, relative, indefinite, negative, or
 total: the types of the wh-phrases and quantifier expressions, [chomsky-1981]'s operators. -/
 def IsOperator (t : UD.PronType) : Prop := t = .Int ∨ t = .Rel ∨ t = .Ind ∨ t = .Neg ∨ t = .Tot
 

@@ -8,7 +8,7 @@ public import Linglib.Morphology.Inflection.Paradigm.Agreement
 
 A possessed Finnish noun takes a possessive ending that agrees in person and number with the
 possessor, as in *talo-ni* 'my house', and the genitive of a personal pronoun may accompany
-it, as in *minu-n talo-ni*. The endings are -ni, -si and -nsA in the singular and -mme, -nne
+it, as in *minu-n talo-ni*. The endings are -ni, -si, and -nsA in the singular and -mme, -nne,
 and -nsA in the plural, so that the third person alone does not distinguish number.
 
 A possessive ending follows the case ending, and its form after one, and the case ending's

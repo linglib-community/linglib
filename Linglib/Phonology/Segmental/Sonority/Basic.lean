@@ -18,9 +18,9 @@ import Linglib.Phonology.Segmental.PHOIBLE
 /-!
 # The sonority hierarchy
 
-`Phonology.Sonority` is the hierarchy of obstruents, nasals, liquids, glides and vowels, a linear
+`Phonology.Sonority` is the hierarchy of obstruents, nasals, liquids, glides, and vowels, a linear
 order. `Sonority.toSegment` gives each class its values for [sonorant], [approximant],
-[consonantal] and [syllabic], and each of the four features holds on an upper set of the
+[consonantal], and [syllabic], and each of the four features holds on an upper set of the
 hierarchy, `Set.Ici` of a class (`Phonology.Sonority.setOf_toSegment_eq_Ici`). `Sonority.ofSegment`
 reads the class of a segment off the four features, and a segment with the values of a class has
 that class (`Phonology.Sonority.ofSegment_eq_of_le`). Among the classes, the natural classes are
@@ -68,7 +68,7 @@ def rank : Sonority → ℕ
 instance : LinearOrder Sonority :=
   LinearOrder.lift' rank fun a b h ↦ by cases a <;> cases b <;> simp_all [rank]
 
-/-- The column of a class in Table 4.1: its values for [syllabic], [consonantal], [approximant]
+/-- The column of a class in Table 4.1: its values for [syllabic], [consonantal], [approximant],
 and [sonorant], the four features that cut the hierarchy. -/
 def toSegment : Sonority → Segment
   | .obstruent =>
@@ -84,7 +84,7 @@ def toSegment : Sonority → Segment
 
 /-- The features that define a class (Hayes p. 77): [−sonorant] for an obstruent, [−approximant,
 +sonorant] for a nasal, [+consonantal, +approximant] for a liquid, [−syllabic, −consonantal] for a
-glide and [+syllabic, −consonantal] for a vowel. Hayes lists a vowel as [+syllabic] with the
+glide, and [+syllabic, −consonantal] for a vowel. Hayes lists a vowel as [+syllabic] with the
 complication of the syllabic consonants left to the next section, and Hayes's Table 4.1 has it
 [−consonantal]. -/
 def description : Sonority → Segment
@@ -122,7 +122,7 @@ theorem Coarsens.ordConnectedAlong (h : Coarsens τ σ) (hS : S.OrdConnectedAlon
 
 end Scale
 
-/-- Table 4.1: [sonorant], [approximant], [consonantal] and [syllabic] each hold on an upper set
+/-- Table 4.1: [sonorant], [approximant], [consonantal], and [syllabic] each hold on an upper set
 of the hierarchy. -/
 theorem setOf_toSegment_eq_Ici :
     {c : Sonority | c.toSegment .sonorant = true} = Set.Ici nasal ∧

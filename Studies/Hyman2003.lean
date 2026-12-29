@@ -11,7 +11,7 @@ public import Linglib.Data.Languages
 /-!
 # Hyman (2003): Suffix ordering in Bantu
 
-Hyman argues that the order of the Bantu verbal extensions, causative, applicative, reciprocal and
+Hyman argues that the order of the Bantu verbal extensions, causative, applicative, reciprocal, and
 passive, follows a Pan-Bantu template, CARP, and not semantic scope or Baker's Mirror Principle.
 TEMPLATE licenses sequences in the template's order, and suffix-specific MIRROR constraints license
 a sequence in the order of scope as an override. The licensors are ranked, sometimes freely, and a
@@ -42,8 +42,8 @@ templatic order or with the reciprocal doubled, a mirror override that the templ
   or not, all or nothing. A candidate doubles a suffix only where a conjunction of the grammar
   licenses the doubling, whatever its rank: the same form also succeeds with the conjunction ranked
   last and not invoked.
-* Chichewa's licensors are TEMPLATE, MIRROR (R, C) and the conjunction for (R, A), freely ranked, as
-  the appendix ranks them; MIRROR (A, C) is not activated and MIRROR (R, A) alone is dominated by
+* Chichewa's licensors are TEMPLATE, MIRROR (R, C), and the conjunction for (R, A), freely ranked,
+  as the appendix ranks them; MIRROR (A, C) is not activated and MIRROR (R, A) alone is dominated by
   TEMPLATE, so neither ever licenses an output.
 * Baker's rules run on Chichewa with the Chamorro-type causative and the passive of the first
   object, the asymmetric-object setting of the passives of §3.
@@ -285,7 +285,7 @@ def two (l₁ l₂ : Licensor) : Grammar :=
 
 end Grammar
 
-/-- Chichewa (§2, appendix) ranks TEMPLATE, MIRROR (R, C) and the conjunction for (R, A)
+/-- Chichewa (§2, appendix) ranks TEMPLATE, MIRROR (R, C), and the conjunction for (R, A)
 freely. -/
 def chichewa : Grammar := .free ![.template, .mirror .R .C, .mirrorTemplate .R .A]
 
@@ -496,7 +496,7 @@ inductive Applicative
   deriving DecidableEq, Repr
 
 /-- MIRROR (P, A) ranks against TEMPLATE by what the applicative licenses (12), below it for a
-benefactive, recipient or instrument, freely for a locative and above it for a circumstance. -/
+benefactive, recipient, or instrument, freely for a locative, and above it for a circumstance. -/
 def passiveGrammar : Applicative → Grammar
   | .locative => .free ![.template, .mirror .P .A]
   | .circumstance => .two (.mirror .P .A) .template

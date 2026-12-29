@@ -31,7 +31,7 @@ equation* has the answers three and one.
 
 ## Implementation notes
 
-* The atoms are the tokens, subkinds and kinds of any three types, with a map `inst` from a
+* The atoms are the tokens, subkinds, and kinds of any three types, with a map `inst` from a
   token to the subkind it instantiates and a map `sup` from a subkind to its kind. A context is
   the set of atoms it makes salient, and the definite is `iota`, undefined when no atom or several
   are salient.
@@ -194,13 +194,13 @@ theorem subkind_mem_iota_lex_inter_system_board (s : MathSystem) :
       iota (lex Prod.fst Prod.snd Value.two ∩ Atom.subkind '' (Prod.fst ⁻¹' {s})) :=
   subkind_mem_iota_lex_inter_system Prod.fst Prod.snd Prod.fst (fun _ _ h ↦ h) (s, Value.two)
 
-/-! ### The boards of (25), (68) and (85) -/
+/-! ### The boards of (25), (68), and (85) -/
 
 /-- The numerals of the equation `2 × (3 + 5) = (2 × 3) + (2 × 5)`, in order. -/
 def equation : List ℕ := [2, 3, 5, 2, 3, 2, 5]
 
 /-- The board of (68): two natural ones, a rational and a real one, a natural two, two rational
-twos and a real two. -/
+twos, and a real two. -/
 def board : List (MathSystem × Value) :=
   [(.nat, .one), (.nat, .one), (.rat, .one), (.real, .one),
     (.nat, .two), (.rat, .two), (.rat, .two), (.real, .two)]

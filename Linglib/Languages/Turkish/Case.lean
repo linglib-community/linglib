@@ -6,9 +6,9 @@ public import Linglib.Syntax.Case.Basic
 # Turkish case
 
 Turkish has six cases. Göksel and Kerslake list five case suffixes, the accusative *-(y)I*, the
-dative *-(y)A*, the locative *-DA*, the ablative *-DAn* and the genitive *-(n)In*, and Blake's table
-adds the unmarked nominative. The comitative and instrumental *-(y)lA* is not a case suffix in the
-grammar's analysis but an unstressable marker that forms postpositional phrases.
+dative *-(y)A*, the locative *-DA*, the ablative *-DAn*, and the genitive *-(n)In*, and Blake's
+table adds the unmarked nominative. The comitative and instrumental *-(y)lA* is not a case suffix in
+the grammar's analysis but an unstressable marker that forms postpositional phrases.
 
 ## Main definitions
 

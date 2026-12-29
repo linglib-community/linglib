@@ -25,7 +25,7 @@ corono-dorsal analysis adds.
 ## Main definitions
 
 * `Akan.vowel`: the segment of a vowel's chart entry, with [tense] read as [ATR].
-* `Akan.i`, `Akan.smallCapitalI` and the like: the nine vowels, and `Akan.vowels` the set of them.
+* `Akan.i`, `Akan.smallCapitalI`, and the like: the nine vowels, and `Akan.vowels` the set of them.
 * `Akan.k`, `Akan.tcCurl`: the velar stop and its palatalized output.
 * `Akan.t`, `Akan.s`: the plain coronal obstruents.
 

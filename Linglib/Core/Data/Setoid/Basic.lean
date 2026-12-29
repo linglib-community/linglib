@@ -11,7 +11,7 @@ public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Setoid.Partition
 
 /-!
-# Kernels, meets and the order of setoids
+# Kernels, meets, and the order of setoids
 
 A setoid on a type is an equivalence relation, and setoids are ordered by inclusion. The *kernel* of
 a map relates two points with the same value. The kernel of a map into a product is the meet of the

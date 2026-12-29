@@ -58,7 +58,7 @@ forms kind terms, as Dayal analyses the Romance one, is a reading that the entri
 
 @[expose] public section
 
-/-- The **covert type shifts** are kind formation ∩, the definite ι and the existential ∃ of
+/-- The **covert type shifts** are kind formation ∩, the definite ι, and the existential ∃ of
 [chierchia-1998], and the anaphoric definite ι^x of [jenks-2018]. -/
 inductive CovertShift where
   | down

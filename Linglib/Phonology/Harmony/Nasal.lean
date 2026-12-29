@@ -21,8 +21,8 @@ halts the search.
 ## Main definitions
 
 * `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal triggers
-  and the nasal targets.
-* `Phonology.Harmony.nasalHarmony`: the harmony system with given triggers, targets and edge.
+ , and the nasal targets.
+* `Phonology.Harmony.nasalHarmony`: the harmony system with given triggers, targets, and edge.
 * `Phonology.Harmony.nasalSpread`: its search-and-copy rule.
 
 ## Main results

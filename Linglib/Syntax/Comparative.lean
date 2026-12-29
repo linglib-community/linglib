@@ -51,7 +51,7 @@ inductive Comparative.Standard where
   | derived
   /-- The standard is the direct object of a transitive verb of exceeding. -/
   | directObject
-  /-- The standard is part of an adverbial phrase, whose marker, a case or an adposition, has the
+  /-- The standard is part of an adverbial phrase, whose marker, a case, or an adposition, has the
   function given where it has one: the general source for a separative, as with Japanese *yori* and
   Arabic *min*, and the partitive for the Finnish secondary construction. -/
   | adverbial (function : Option Case.Function)
@@ -86,7 +86,7 @@ a particle comparative when it has a standard marker, as English *than* and Germ
 conjoined one otherwise, two juxtaposed clauses that attribute the property to one item and deny
 it of the other or contrast them. A construction is an exceed comparative when the standard is a
 direct object, as of the exceed verb in Yoruba *X Adj ju Y lọ*, and a locational one when the
-standard is adverbial, as Japanese *yori*, Turkish *-DAn* and Hindi-Urdu *se*. -/
+standard is adverbial, as Japanese *yori*, Turkish *-DAn*, and Hindi-Urdu *se*. -/
 def type (c : Comparative) : Data.WALS.F121A.ComparativeType :=
   match c.standard with
   | .derived => if c.standardMarker = [] then .conjoined else .particle

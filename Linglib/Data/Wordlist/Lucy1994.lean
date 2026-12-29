@@ -1074,7 +1074,7 @@ def all : List (Form Cell) := [AFCT, ROOT, CAUS, POS, siit, siit_t, tziib, miis,
   maan, maan_s, peek, peek_s, bin, bin_s, taal, taal_s, uul, uul_s, ok, ok_s, luub, luub_s, liik,
   liik_s, naak, naak_s, cin, cin_0, cin_lah, cil]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- The rows of each relation, in the order of the data. -/

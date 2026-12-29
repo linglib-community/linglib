@@ -18,8 +18,8 @@ mentions together. A *`k`-factor* is a structure on `Fin n` for some `n ≤ k` w
 connected. It occurs in a structure `M` when it maps homomorphically into `M`. Homomorphisms are the
 weak ones of mathlib, so a factor may leave a relation unsaid, and a factor occurring in a structure
 occurs in every structure it maps into. One factor is a *subfactor* of another if it occurs in it.
-This preorder is the subfactor order of Chandlee, Eyraud, Heinz, Jardine and Rawski, and the factors
-of a structure form a lower set in it.
+This preorder is the subfactor order of Chandlee, Eyraud, Heinz, Jardine, and Rawski, and the
+factors of a structure form a lower set in it.
 
 A member of a family of structures avoids a factor that does not occur in it. The extents of
 avoidance are the sets of members cut out by a set of forbidden factors.

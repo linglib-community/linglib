@@ -46,7 +46,7 @@ entailing.
   the Montague lift `Quantifier.individual` of the chosen member, Distributive Choice Raising
   *every* on the chosen plurality, and Predicate Distributivity `𝒫 S \ {∅}`.
 * The logical forms are trees interpreted by Functional Application under a typing of the indices.
-  *A*, *no*, *every*, *and* and *or* each have one entry, typed by a parameter, and Choice Closure
+  *A*, *no*, *every*, *and*, and *or* each have one entry, typed by a parameter, and Choice Closure
   one for each of the two types at which the paper uses (48), over choice functions on the type it
   binds. Their totality turns the definedness condition `N ≠ ∅` of Choice Raising into a hypothesis.
 * Heycock and Zamparelli's common nouns denote sets of singletons. Their counterexamples are stated
@@ -291,7 +291,7 @@ choice functions on pluralities. -/
 def indexTy (n : ℕ) : Ty Base := if n ≤ 2 then et ⇒ e else ett ⇒ et
 
 /-- The denotations, over two nouns `N`, `N'`, a predicate `V` of individuals and predicates `R`
-and `S` of pluralities: the numerals (70), *a* (23), *no* and *every* at the type `σ` of what
+and `S` of pluralities: the numerals (70), *a* (23), *no*, and *every* at the type `σ` of what
 they quantify over, the coordinators at a conjoinable type, Determiner Fitting (92), Minimization
 (19), Choice Raising (46), Distributive Choice Raising (78), Predicate Distributivity (27), and
 Choice Closure over choice functions on `σ`, at a property of pluralities (49) and at a sentence

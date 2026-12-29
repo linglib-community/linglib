@@ -10,7 +10,7 @@ public import Linglib.Semantics.Reference.Rigidity
 /-!
 # Characters
 
-Let `C` be a type of contexts, `W` a type of worlds and `E` a type of values. A *content* is a
+Let `C` be a type of contexts, `W` a type of worlds, and `E` a type of values. A *content* is a
 function `W → E`, and a *character* is a function `C → W → E`, which gives the content of an
 expression at each context. For a sentence `E` is `Prop`, and its content at a context is a
 proposition.

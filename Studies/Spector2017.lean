@@ -10,7 +10,7 @@ public import Linglib.Pragmatics.RSA.Parse
 
 Spector reconstructs Križ and Spector's pragmatics of plural predication in the Rational Speech
 Act model. The worlds are the vertices of the triangle of opposition, no student came, some but not
-all did, or all did, and *no*, *some*, *all* and *not all* denote the corners of the square. A
+all did, or all did, and *no*, *some*, *all*, and *not all* denote the corners of the square. A
 plural definite is ambiguous between an existential and a universal reading: *the students came*
 denotes the corner `I` or the corner `A`, and *the students didn't come* its contradictory `E` or
 `O`. The first speaker, unsure which reading the literal listener uses, weighs a message by its
@@ -24,7 +24,7 @@ hears *the students came* entertains that only some came only under that questio
 
 ## Implementation notes
 
-* Priors are arguments, with positive mass on every world, question and interpretation, of which
+* Priors are arguments, with positive mass on every world, question, and interpretation, of which
   the paper's flat priors and its two priors over questions are instances.
 * A question maps a world to its answer, yes or no for the polar questions and the world itself
   for *what is the case*; the speaker's answer is that answer together with the question.

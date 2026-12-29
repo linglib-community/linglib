@@ -8,18 +8,18 @@ public import Linglib.Logic.Propositional.Basic
 The language of conditional logic is built from sentence letters by negation, material
 implication `⊃` and a conditional connective `>`, the corner. A formula expresses a set of worlds
 once the corner is interpreted by a binary operation on sets of worlds: the conditional of a
-selection function, a variably strict conditional, a strict conditional. Necessity, possibility
+selection function, a variably strict conditional, a strict conditional. Necessity, possibility,
 and the biconditional are defined from the corner.
 
 ## Main definitions
 
-* `Conditional.Connective`: the binary connectives, material implication and the corner.
+* `Conditional.Connective`: the binary connectives, material implication, and the corner.
 * `Conditional.Formula`: the formulas, propositional formulas over these connectives.
 * `Conditional.interpretation`: the interpretation in sets of worlds given by an operation for
   the corner.
 * `Conditional.Formula.eval`: the set of worlds a formula expresses.
 * `Conditional.Formula.box`, `Conditional.Formula.dia`, `Conditional.Formula.bicond`: necessity
-  `¬A > A`, possibility `¬(A > ¬A)` and the biconditional `(A > B) & (B > A)`.
+  `¬A > A`, possibility `¬(A > ¬A)`, and the biconditional `(A > B) & (B > A)`.
 * `Conditional.Formula.IsTautology`: truth under every valuation of the formulas that respects
   negation and material implication.
 

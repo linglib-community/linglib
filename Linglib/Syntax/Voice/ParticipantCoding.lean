@@ -30,7 +30,7 @@ and under P-alignment they are the anti-impersonal ones, with neither a P nor an
 
 ## Main definitions
 
-* `TransitiveCoding`: the codings of A, of P and of the sole argument.
+* `TransitiveCoding`: the codings of A, of P, and of the sole argument.
 * `TransitiveCoding.role`: the role of a coding in a clause.
 * `TransitiveCoding.roles`: the frame of roles of a coded frame.
 * `CaseFrame.codingFrame`: the coding frame of a diathesis, its terms labelled by case.

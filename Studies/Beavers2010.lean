@@ -141,7 +141,7 @@ end Role
 
 /-- A model of the logical forms: worlds with a modal base under which the actual world is
 accessible from itself, participants, scales, goals with the goal the predicate supplies, events,
-the verb's own relation and the result relation. -/
+the verb's own relation, and the result relation. -/
 structure Model where
   /-- The worlds. -/
   W : Type
@@ -212,7 +212,7 @@ inductive Result where
 
 namespace Result
 
-/-- What a result says of a participant, a scale and an event at a world. -/
+/-- What a result says of a participant, a scale, and an event at a world. -/
 def HoldsAt (M : Model) : Result → M.W → M.α → M.S → M.β → Prop
   | .goal, w, x, s, e => M.R w x s (M.goal x) e
   | .someGoal, w, x, s, e => ∃ g, M.R w x s g e
@@ -390,7 +390,7 @@ example : ∃ p q : EntailmentProfile, q.protoPatient.card < p.protoPatient.card
 
 /-! ### The attested alternations ((24), Tables 3–4, (75)) -/
 
-/-- An alternation: examples of a participant as direct argument and as oblique, the verb's class
+/-- An alternation: examples of a participant as direct argument and as oblique, the verb's class,
 and the section of Levin's catalogue the alternation falls under, if any, with what each variant's
 logical form says about the result of the participant or, for a path, of the theme that traverses
 it. -/

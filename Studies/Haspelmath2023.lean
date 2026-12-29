@@ -71,7 +71,7 @@ def now : Form := ⟨.free "now", none⟩
 def ouch : Form := ⟨.free "ouch", none⟩
 
 /-- The English free forms cited for Definitions 1 and 2 are *nice*, *work*, *now*, *ouch*,
-*my husband*, *a café* and *he is working*. -/
+*my husband*, *a café*, and *he is working*. -/
 def freeForms : List (List Form) :=
   [[nice], [work], [now], [ouch], [my, husband], [a, cafe], [he, is, work, ing]]
 
@@ -135,7 +135,7 @@ def i : Form := ⟨.procl "I", none⟩
 /-- The English action root *love*. -/
 def love : Form := ⟨.root "love", some .action⟩
 
-/-- The English genitives *Kim's umbrella*, *the dog's bone* and *the boy I love's umbrella*, with
+/-- The English genitives *Kim's umbrella*, *the dog's bone*, and *the boy I love's umbrella*, with
 the last also without its possessum. -/
 def genitives : List (List Form) :=
   [[kim, s_gen, umbrella], [the, dog, s_gen, bone], [the, boy, i, love, s_gen, umbrella],
@@ -258,12 +258,12 @@ def it : Form := ⟨.encl "it", none⟩
 /-- The English adverb *there*. -/
 def there : Form := ⟨.free "there", none⟩
 
-/-- The English free forms *a tree*, *to Leipzig* and *put it there*, with *Leipzig* and *there*,
+/-- The English free forms *a tree*, *to Leipzig*, and *put it there*, with *Leipzig* and *there*,
 which are free, and the forms above with *a* and *to*. -/
 def phrases : List (List Form) :=
   [[a, tree], [«to», leipzig], [put, it, there], [leipzig], [there]] ++ trees ++ infinitives
 
-/-- Bloomfield's definition is too broad: *a tree*, *to Leipzig* and *put it there* cannot be
+/-- Bloomfield's definition is too broad: *a tree*, *to Leipzig*, and *put it there* cannot be
 broken up into free forms, so they are minimum free forms, but they are not words. -/
 theorem bloomfield_too_broad :
     ∀ w ∈ phrases.take 3, IsMinimalFreeForm phrases w ∧ ¬ IsWord phrases Form.meaning w :=

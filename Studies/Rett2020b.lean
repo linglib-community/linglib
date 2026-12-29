@@ -8,7 +8,7 @@ public import Linglib.Semantics.Degree.MaxComparative
 
 An equative of a gradable adjective relates the set `S` of degrees its standard of comparison
 reaches to the set `T` of degrees its target reaches; for an adjective with measure `μ`, a target
-`a` and a standard `b` these are `Set.Iic (μ b)` and `Set.Iic (μ a)`. We define the four classes
+`a`, and a standard `b` these are `Set.Iic (μ b)` and `Set.Iic (μ a)`. We define the four classes
 of equative constructions that the chapter distinguishes by their truth conditions,
 `Class.Holds`. A predicative equative, formed with a word for *equal*, holds when `T = S`. A
 sufficientive equative, English *as … as*, is the degree quantifier `S ⊆ T`. A demonstrative
@@ -89,8 +89,8 @@ def Examples.Example.class? (x : Example) : Option Class := x.strategy.bind (·.
 variable {D : Type*} [LinearOrder D] {s x y : D} {S T : Set D} {c : Class}
 
 /-- The truth conditions of an equative of each class, for the degrees `S` of the standard of
-comparison, the degrees `T` of the target and a contextual standard `s`: the lexical equality of
-a predicative equative, the set-based *as* of (5b), the demonstrative equative of (86) and the
+comparison, the degrees `T` of the target, and a contextual standard `s`: the lexical equality of
+a predicative equative, the set-based *as* of (5b), the demonstrative equative of (86), and the
 two evaluative clauses of (81). -/
 def Class.Holds (s : D) : Class → Set D → Set D → Prop
   | .predicative, S, T => T = S

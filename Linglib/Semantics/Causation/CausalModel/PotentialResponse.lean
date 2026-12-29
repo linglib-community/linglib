@@ -13,7 +13,7 @@ on that graph.
 
 ## Main definitions
 
-* `CausalModel.IsPotentialResponse`: effectiveness, composition and dependence on the parents
+* `CausalModel.IsPotentialResponse`: effectiveness, composition, and dependence on the parents
 * `CausalModel.ofPotentialResponse`: the model of a potential response
 * `CausalModel.potentialResponse`: the potential response of a model
 * `CausalModel.potentialResponseEquiv`: potential responses on a well-founded graph are the

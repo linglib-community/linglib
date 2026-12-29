@@ -44,7 +44,7 @@ does.
   readings are labels of the rows. They are not the meanings of logical forms.
 * That Value Raising and Argument Raising are derivable in general, of which (16) is an instance,
   is not stated: it says that the rules of one system are term-definable in another.
-* Cooper storage, Combinatory Categorial Grammar and continuations are not formalized here, so
+* Cooper storage, Combinatory Categorial Grammar, and continuations are not formalized here, so
   that they assign the readings Quantifier Raising does is not stated.
 
 ## References
@@ -77,7 +77,7 @@ inductive Lexeme
   | amy | saw | someone | everyone | mother
   deriving DecidableEq, Repr
 
-/-- The lexical items by type are a name, a transitive verb, two generalized quantifiers and a
+/-- The lexical items by type are a name, a transitive verb, two generalized quantifiers, and a
 relational noun. -/
 inductive Item : Ty Base → Type
   | amy : Item .e

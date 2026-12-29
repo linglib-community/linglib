@@ -37,14 +37,14 @@ the other.
 ## Implementation notes
 
 The points of a state may define different referents, as in Elliott's example. The states of
-Groenendijk, Stokhof and Veltman and of Kamp, van Genabith and Reyle are those whose points all
+Groenendijk, Stokhof, and Veltman and of Kamp, van Genabith, and Reyle are those whose points all
 define the same referents, the *uniform* ones.
 
 A state has no domain apart from its points, so at the absurd state every referent is both familiar
 and novel. Heim's files keep their cards apart from their satisfaction set, and a false file still
 has cards. A result that needs a familiarity failure must assume its state nonempty.
 
-The more informed state lies lower, as with inclusion of sets. Kamp, van Genabith and Reyle orient
+The more informed state lies lower, as with inclusion of sets. Kamp, van Genabith, and Reyle orient
 the order the other way. Two states can each be as informative as the other without being equal, so
 the order is a preorder.
 
@@ -74,7 +74,7 @@ variable {W V M : Type*}
 A state holds two kinds of information: its *worldly* information is the worlds of its points, and
 its *anaphoric* information is their assignments. One state is at least as **informative** as
 another when each of its points extends a point of the other, having ruled out worlds, or settled
-more referents, or both. Groenendijk, Stokhof and Veltman call it an extension of the other.
+more referents, or both. Groenendijk, Stokhof, and Veltman call it an extension of the other.
 -/
 
 /-- An **information state** is a set of possibilities, that is, of world–assignment pairs. -/
@@ -141,7 +141,7 @@ theorem eq_empty_of_le_bot (h : s ≤ ⊥) : s = ∅ :=
 
 Two states **merge** into the state of their unifications: a point of each, in the same world, with
 assignments that agree wherever both are defined. Merging pools what the two states know. It is the
-consistent merge of Kamp, van Genabith and Reyle, for two states.
+consistent merge of Kamp, van Genabith, and Reyle, for two states.
 -/
 
 /-- The **merge** of two states, written `s * s'`, is the set of the unifications of a point of the

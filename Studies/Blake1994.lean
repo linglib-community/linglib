@@ -29,7 +29,7 @@ public import Linglib.Languages.Yakut.Case
 
 Blake surveys inflectional case systems from two members to a dozen and finds that they tend to be
 built up in one order. The nominative comes first, then accusative or ergative, genitive, dative,
-locative, ablative or instrumental, and then the rest. A language with a case at some position
+locative, ablative, or instrumental, and then the rest. A language with a case at some position
 usually has a case at every position to its left. Such a system fills the positions down to the last
 it fills and no others, so that the systems built in this order lie along one line of growth, as do
 the systems Blake cites for the successive stages. The vocative is set aside, since it marks no
@@ -37,13 +37,13 @@ relation of a dependent to a head.
 
 Blake stresses that this is a tendency and not an implicational universal. Bound pronouns can do the
 work of a higher case, which leaves a *gap*. Nanai has no genitive, and Warndarang lacks the
-genitive, the dative and a second core case. And a case of several functions bears one label, which
+genitive, the dative, and a second core case. And a case of several functions bears one label, which
 leaves an apparent gap at the position of a function it is not labelled for. The practice Blake
 reports is to label a case for the highest of its functions, and under it each apparent gap lies
 below the label of a case that fills it. The lowest case of a small system is an elsewhere case of
-this kind. The Latin ablative merges an older ablative, instrumental and locative, and its label, in
-Blake's words somewhat arbitrary, is not that of its highest function, so the Latin labels skip the
-locative position.
+this kind. The Latin ablative merges an older ablative, instrumental, and locative, and its label,
+in Blake's words somewhat arbitrary, is not that of its highest function, so the Latin labels skip
+the locative position.
 
 ## Main results
 
@@ -296,8 +296,8 @@ theorem image_label_slavonic :
 def tamil : Finset Case := {.nom, .acc, .gen, .dat, .loc, .abl, .inst, .com}
 
 /-- The systems Blake cites for the successive stages of the hierarchy, with the three cases of
-Modern Greek, the four of Ancient Greek, German and Icelandic, the six of the Slavonic languages
-and of Turkish, the seven of Classical Armenian, the eight of Tamil and the nine of Toda and
+Modern Greek, the four of Ancient Greek, German, and Icelandic, the six of the Slavonic languages
+and of Turkish, the seven of Classical Armenian, the eight of Tamil, and the nine of Toda and
 Irula, each beside its vocative where it has one. -/
 def systems : List (Finset Case) :=
   [Finset.univ.image Greek.StandardModern.Case.label,
@@ -321,14 +321,14 @@ theorem gaps_nanai : gaps {.nom, .acc, .dat, .loc, .abl, .inst, .all} = {.gen} :
 -- Tarascan (78), where recipients and beneficiaries take the accusative.
 theorem gaps_tarascan : gaps {.nom, .acc, .gen, .loc, .inst, .com} = {.dat} := by decide
 
-/-- Warndarang is missing the genitive, the dative and a second core case, ergative or
+/-- Warndarang is missing the genitive, the dative, and a second core case, ergative or
 accusative. -/
 theorem gaps_warndarang :
     gaps (Finset.univ.image Warndarang.Case.label) = {.accErg, .gen, .dat} := by decide
 
 /-! ### Latin and Ancient Greek
 
-Blake gives Latin as the five-case stage, nominative, accusative, genitive, dative and a last case
+Blake gives Latin as the five-case stage, nominative, accusative, genitive, dative, and a last case
 of many functions whose label is somewhat arbitrary. He sets the Ancient Greek dative beside the
 Latin one to show that cases are compared by the functions they cover and not by their labels.
 Greek has no ablative, and the functions of the Latin ablative fall to the Greek genitive, which
@@ -358,7 +358,7 @@ theorem ancient_greek_dat_functions :
 The inventories that do not conform each miss a position Blake's two sources of gaps account for.
 Finnish has no dative, and its allative *-lle* has dative functions. Hungarian and Basel German
 have no genitive, the dative marking the possessor, as in the Pama-Nyungan languages Blake
-mentions. Mongolian, Yakut and Georgian have no locative: the Mongolian dative expresses
+mentions. Mongolian, Yakut, and Georgian have no locative: the Mongolian dative expresses
 location, the Yakut dative has taken over the function of the old locative, and the Georgian
 dative keeps it with a few nouns. In each of these the functions conform, so that the gaps are
 apparent. The grammatical cases of Dargwa skip the locative and the ablative, which belong to its

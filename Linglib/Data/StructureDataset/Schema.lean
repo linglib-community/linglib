@@ -32,14 +32,14 @@ module of the Cross-Linguistic Data Formats.
   a parameter whose codes others take and which has no values of its own is a type and no field. The
   values, long in the JSON as CLDF has them, are emitted as one row per language with a field for
   each parameter, so a theorem about the sample reads each language once.
-* Each table of a paper is a contribution with its own list of rows. Languages, parameters and codes
-  are shared, so a language two tables list is one `Language` with a row in each.
+* Each table of a paper is a contribution with its own list of rows. Languages, parameters, and
+  codes are shared, so a language two tables list is one `Language` with a row in each.
 * A language may take several codes for a parameter, or none: a row's field is a list.
 * A Glottocode is a row of the language table `Linglib/Data/languages.csv`, which holds Glottolog's
   name for it, and no two languages of a sample share one; it is what joins a sample to the examples
   and wordlists of the same language. A language without a Glottocode is one the source names
   without saying which Glottolog language it means; the JSON records why.
-* Comments, footnotes and the lineage a source prints are its record: the generator validates them
+* Comments, footnotes, and the lineage a source prints are its record: the generator validates them
   and does not emit them.
 
 ## References

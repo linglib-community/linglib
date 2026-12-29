@@ -39,7 +39,7 @@ convention gives the paper's judgments, except for *few* in its restrictor, as L
   boundary intervenes. Its readings are the one with the item in scope and, for an NP, the one that
   stores the item above the expressions.
 * An expression is tested as the function it denotes on its scope, the library's function for the
-  construction where it has one. *Never* reads as *no* over times, *rarely*, *seldom* and *hardly*
+  construction where it has one. *Never* reads as *no* over times, *rarely*, *seldom*, and *hardly*
   as *few*, which the paper takes them to parallel, and *fail* as negation over an infinitive, its
   assertion. *Upward* stands for the expressions the paper's entailment tests find upward entailing,
   whose meanings it does not give.
@@ -96,7 +96,7 @@ theorem not_forall_monotone_of_le :
   simp only [δ, ↓reduceIte, Set.mem_empty_iff_false] at huniv
 
 -- An intersective modifier is upward entailing, which covers the identity meanings of *still*,
--- *yet*, *anymore* and *already* in the fragment, p. 130.
+-- *yet*, *anymore*, and *already* in the fragment, p. 130.
 example {W : Type*} (c : Set W) : Monotone (· ∩ c) := fun _ _ h ↦ Set.inter_subset_inter_left c h
 
 /-! ### Determiners and quantifier NPs -/
@@ -105,7 +105,7 @@ section Determiners
 
 variable {α : Type*}
 
--- (51), p. 151, boxes I, II and III, and the scopes of IV and V
+-- (51), p. 151, boxes I, II, and III, and the scopes of IV and V
 theorem determiner_boxes [Finite α] (n : ℕ) :
     ((Det.some : Det α).RestrictorMonotone ∧ (Det.some : Det α).ScopeMonotone ∧
       (atLeast n : Det α).RestrictorMonotone ∧ (atLeast n : Det α).ScopeMonotone) ∧
@@ -189,7 +189,7 @@ inductive Expression where
 on its scope reverses entailment in every model. A determiner is tested on its restrictor and a
 quantifier NP on its scope; a conditional antecedent is the antecedent of a material conditional,
 (128); NP-focus *only* asserts *no one who is not NP*, (113b), for an NP denoting a set of sets;
-and `upward` stands for *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage* and
+and `upward` stands for *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage*, and
 *if S*, which the entailment tests find upward entailing and whose meanings are not given. -/
 def Expression.IsTrigger : Expression → Prop
   | .not => ∀ α : Type, Antitone (Context.negation α)
@@ -326,8 +326,8 @@ block a positive polarity item, (139d), p. 170. -/
 theorem exists_trigger_not_negation : ∃ e : Expression, e.IsTrigger ∧ ¬ e.IsNegation :=
   ⟨.qnp .atMostThree, (isTrigger_iff _).2 (by decide), id⟩
 
-/-- The two kinds of polarity item of the fragment: *any*, *ever* and *yet* give an N-meaning, and
-*someone*, *already* and *rather* a W-meaning. -/
+/-- The two kinds of polarity item of the fragment: *any*, *ever*, and *yet* give an N-meaning, and
+*someone*, *already*, and *rather* a W-meaning. -/
 inductive Item where
   | n | w
   deriving DecidableEq
@@ -454,7 +454,7 @@ def items : List (String × Item) :=
   [(any.form, .n), (ever.form, .n), (yet.form, .n), (someone.form, .w),
     (already.form, .w), (rather.form, .w)]
 
-/-- The expressions of the rows. *Never* and *no* NP are `no`; *rarely*, *seldom*, *hardly* and
+/-- The expressions of the rows. *Never* and *no* NP are `no`; *rarely*, *seldom*, *hardly*, and
 *few* NP are `few`; *fail* is `not`. -/
 def expressions : List (String × Expression) :=
   [("not", .not), ("no", .qnp .noDet), ("few", .qnp .fewDet), ("some", .qnp .someDet),

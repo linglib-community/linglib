@@ -10,9 +10,9 @@ public import Linglib.Languages.Mayan.Mam.Verbs
 public import Linglib.Data.Examples.ElkinsRoyerScott2026
 
 /-!
-# Elkins, Royer and Scott (2026): Directionals and argument structure in Mam
+# Elkins, Royer, and Scott (2026): Directionals and argument structure in Mam
 
-Elkins, Royer and Scott observe that in Mam a transitive verb and an underived unaccusative need a
+Elkins, Royer, and Scott observe that in Mam a transitive verb and an underived unaccusative need a
 directional, that an unergative never does, and that an antipassive or a passive verb mostly does
 not. They sever the verb from both of its arguments. A root is a property of events, a directional
 introduces the theme, ⟦DIR⟧ = λx.λe. dir(e) ∧ THEME(e) = x, and the agentive Voice head introduces
@@ -26,7 +26,7 @@ these heads has two variables, its argument and an implicit argument. The fourth
 On this analysis a passive in *-Vt* is confined to roots compatible with an agent and a theme, while
 nothing in the analysis confines a passive in *-j* to roots compatible with an agent. Over the
 recorded examples the prediction fails only where a directional is added to *il*, a ban that Elkins,
-Royer and Scott leave unexplained.
+Royer, and Scott leave unexplained.
 
 ## Main definitions
 
@@ -47,12 +47,12 @@ Royer and Scott leave unexplained.
 
 ## Implementation notes
 
-The roles are relations, where Elkins, Royer and Scott write them as functions, AGENT(e) = y. The
+The roles are relations, where Elkins, Royer, and Scott write them as functions, AGENT(e) = y. The
 domain conditions of their passive entries, as in λx.λe: ∃y[y = AGENT(e)]. THEME(e) = x, are
 conjuncts, as in the library's denotation of a head with an implicit argument. A head records which
 role its implicit argument bears and not the restriction of the passives in *-njtz* and *-b'aj* to
 an implicit argument that is not a participant of the speech act, so those two denotations are
-defined here and shown to strengthen the denotations of their heads. Elkins, Royer and Scott adopt
+defined here and shown to strengthen the denotations of their heads. Elkins, Royer, and Scott adopt
 the analysis of the antipassive in which no theme is present, while the library's antipassive voice
 keeps the initial patient in participant structure as an oblique. The heads that introduce the theme
 take it in their specifier (52), so the theme is merged in the specifier of Voice in a passive and
@@ -82,7 +82,7 @@ open Examples (Example)
 
 /-! ### The Voice heads -/
 
-/-- AGT, the agentive head of the transitive, the unergative and the antipassive, *-n* (55): it
+/-- AGT, the agentive head of the transitive, the unergative, and the antipassive, *-n* (55): it
 introduces the agent. -/
 def agt : Head := Minimalist.Voice.agentive
 
@@ -202,7 +202,7 @@ end Passivization
 
 /-- A root incompatible with an agent may have a passive in *-j*: in a model in which every
 eventuality has a causer and a theme and none has an agent, the root true of every eventuality
-has one. Elkins, Royer and Scott leave open whether *tz'aq* 'fall', an unaccusative root that
+has one. Elkins, Royer, and Scott leave open whether *tz'aq* 'fall', an unaccusative root that
 takes a causative, has a passive in *-j* (fn. 17). -/
 theorem exists_denote_passCauser_and_not_compatible_agent :
     ∃ (M : Domains) (ρ : Instruction → M.entity → M.eventuality → Prop)
@@ -213,8 +213,8 @@ theorem exists_denote_passCauser_and_not_compatible_agent :
 
 /-! ### The prediction on the examples -/
 
-/-- The clause types with a theme: the transitive, the unaccusative and the passive. The
-unergative has none, and so has the antipassive, on the analysis Elkins, Royer and Scott
+/-- The clause types with a theme: the transitive, the unaccusative, and the passive. The
+unergative has none, and so has the antipassive, on the analysis Elkins, Royer, and Scott
 adopt. -/
 def HasTheme (c : Examples.Construction) : Prop :=
   c = .transitive ∨ c = .unaccusative ∨ c = .passive

@@ -10,9 +10,9 @@ public import Mathlib.Tactic.DeriveFintype
 A relation between individuals and events is cumulative when it relates the sum of two individuals
 to the sum of two events it relates them to; this is summativity of a thematic relation. The
 agent relation is cumulative: when four men between them remove the sod, dig a hole, place a rose
-bush in it, add compost and cover the roots, the planting is the sum of their actions and its
+bush in it, add compost, and cover the roots, the planting is the sum of their actions and its
 agent is the sum of the four. A theme relation shared by all verbs is not: the themes of the
-actions are the sod, the hole, the bush, the compost and the soil, and the theme of the planting
+actions are the sod, the hole, the bush, the compost, and the soil, and the theme of the planting
 is the rose bush alone. The relation between a planting and what is planted, which the verb
 itself denotes, is cumulative, so the theme is an argument of the verb and not of a separate
 thematic predicate.
@@ -31,7 +31,7 @@ converse fails, and the planting is the witness.
 ## Implementation notes
 
 An event of the scenario is a set of actions, and the planting of the rose bush is the set of its
-six. The different layers of soil are one portion of soil, and the manure, leaf mold and compost
+six. The different layers of soil are one portion of soil, and the manure, leaf mold, and compost
 are one portion of compost. The theme of the digging is the hole, where the source leaves open
 whether it is the hole or the soil removed. The planting of the lilies, from the source's example
 of planting roses and lilies, is one further action, for which the source names no agent.
@@ -88,7 +88,7 @@ inductive Thing
   deriving DecidableEq, Fintype
 
 /-- Who performs each action of the rose bush scenario: Alan removes the sod and digs, Brian
-loosens the bottom soil and places the bush, Campbell adds compost and Dunn covers the roots. -/
+loosens the bottom soil and places the bush, Campbell adds compost, and Dunn covers the roots. -/
 def Action.agent : Action → Option Person
   | .removeSod | .dig => some .alan
   | .loosen | .place => some .brian

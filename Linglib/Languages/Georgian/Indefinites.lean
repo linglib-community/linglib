@@ -8,8 +8,8 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 
 Georgian has five indefinite series, all built on the interrogatives. The specific *-γac*-series has
 *vi-γac* 'someone', the non-specific *-me*-series *vin-me* 'anyone', and the three negative series
-*ara-vin*, *vera-vin* and *nura-vin* 'nobody'. The negative prefixes come from the negators *ar*,
-*ver* and *nu*, and a clause takes the series of its negator. A negative indefinite normally
+*ara-vin*, *vera-vin*, and *nura-vin* 'nobody'. The negative prefixes come from the negators *ar*,
+*ver*, and *nu*, and a clause takes the series of its negator. A negative indefinite normally
 co-occurs with verbal negation, which may be omitted. Haspelmath knows of no rule for the omission
 (§8.2.4). Free choice has no series and is expressed by the adjective *nebismieri* 'arbitrary, any'.
 
@@ -51,7 +51,7 @@ def me : InterrogativePronoun → IndefinitePronoun :=
   IndefinitePronoun.ofInterrogative (· ++ [.suff "me"])
 
 /-- The negative series with prefix `neg` attaches `neg` to the interrogative; the prefix is
-*ara* in the neutral series, *vera* in the potential and *nura* in the prohibitive. -/
+*ara* in the neutral series, *vera* in the potential, and *nura* in the prohibitive. -/
 def negative (neg : String) : InterrogativePronoun → IndefinitePronoun :=
   IndefinitePronoun.ofInterrogative ([.pref neg] ++ ·)
 
@@ -92,12 +92,12 @@ def araSeries : IndefinitePronoun.Series :=
   ⟨"ara-", {araVin, peri "ara", negative "ara" ra, negative "ar" sad,
     { negative "ara" rodis with morphs := [.pref "ara", .free "sodes"] }, vitari "ara"}⟩
 
-/-- The potential series has the members *vera-vin* 'nobody', *vera-peri* 'nothing' and
+/-- The potential series has the members *vera-vin* 'nobody', *vera-peri* 'nothing', and
 *vera-vitari* 'no'. -/
 def veraSeries : IndefinitePronoun.Series :=
   ⟨"vera-", {negative "vera" vin, peri "vera", vitari "vera"}⟩
 
-/-- The prohibitive series has the members *nura-vin* 'nobody', *nura-peri* 'nothing' and
+/-- The prohibitive series has the members *nura-vin* 'nobody', *nura-peri* 'nothing', and
 *nura-vitari* 'no'. -/
 def nuraSeries : IndefinitePronoun.Series :=
   ⟨"nura-", {negative "nura" vin, peri "nura", vitari "nura"}⟩

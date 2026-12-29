@@ -98,7 +98,7 @@ structure Profile where
   freezer : Freezer
   deriving DecidableEq, Repr
 
-/-- The pure negative-polarity items *mai*, *ever* and *alcuno* are σ[D-MAX]. -/
+/-- The pure negative-polarity items *mai*, *ever*, and *alcuno* are σ[D-MAX]. -/
 def pureNPI : Profile := ⟨.max, false, .plain⟩
 
 /-- *Any* is σ[D-MIN], a negative-polarity item under negation and a universal free-choice item
@@ -993,13 +993,13 @@ def Accepted (j : Judgment) : Prop := j = .acceptable ∨ j = .marginal
 
 instance (j : Judgment) : Decidable (Accepted j) := inferInstanceAs (Decidable (_ ∨ _))
 
-/-- The paper rejects a reading or a sentence it marks `??`, `#` or `*`. -/
+/-- The paper rejects a reading or a sentence it marks `??`, `#`, or `*`. -/
 def Rejected (j : Judgment) : Prop := j = .questionable ∨ j = .unacceptable ∨ j = .ungrammatical
 
 instance (j : Judgment) : Decidable (Rejected j) := inferInstanceAs (Decidable (_ ∨ _))
 
 /-- `judgedReadings` lists, for each judged reading of an example that needs no covert device,
-the item's profile, the environment, the reading and its judgment. -/
+the item's profile, the environment, the reading, and its judgment. -/
 def judgedReadings : List (Profile × Environment × Reading × Judgment) :=
   Example.all.flatMap fun x ↦
     if x.device = none then
@@ -1007,7 +1007,7 @@ def judgedReadings : List (Profile × Environment × Reading × Judgment) :=
         x.environment.toList.flatMap fun env ↦ x.readings.map fun rj ↦ (i.profile, env, rj.1, rj.2)
     else []
 
-/-- `judgedSentences` lists the profile, the environment and the judgment of each example that
+/-- `judgedSentences` lists the profile, the environment, and the judgment of each example that
 needs no covert device and is judged as a whole. -/
 def judgedSentences : List (Profile × Environment × Judgment) :=
   Example.all.flatMap fun x ↦

@@ -9,7 +9,7 @@ public import Linglib.Semantics.Questions.Partition.Basic
 
 A partition question, in the sense of Groenendijk and Stokhof, is an equivalence relation on worlds.
 It is the inquisitive content whose alternatives are its cells. Not every content arises in this
-way. Mention-some, intermediate-exhaustive and conditional questions have alternatives that overlap
+way. Mention-some, intermediate-exhaustive, and conditional questions have alternatives that overlap
 or fail to cover the worlds, and are not the classes of any equivalence relation.
 
 ## Main definitions

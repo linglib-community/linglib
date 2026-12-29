@@ -13,14 +13,15 @@ non-subject forms *me* and *te*. The tonic second person distinguishes familiar 
 polite *Lei*, which agrees as a third person feminine singular, and the archaic polite plural
 *Loro*, which agrees as a third person plural.
 
-The atonic first and second persons, *mi*, *ti*, *ci* and *vi*, have one form each for direct
-object, indirect object and reflexive use. Only the third person distinguishes the three. The atonic
-forms are clitics except the plural dative *loro*, which Cardinaletti and Starke class as weak.
+The atonic first and second persons, *mi*, *ti*, *ci*, and *vi*, have one form each for direct
+object, indirect object, and reflexive use. Only the third person distinguishes the three. The
+atonic forms are clitics except the plural dative *loro*, which Cardinaletti and Starke class as
+weak.
 
 ## Main definitions
 
 * `Italian.Pronouns.personal`: the tonic series.
-* `Italian.Pronouns.atonic`: the atonic object pronouns by person, number, gender and case.
+* `Italian.Pronouns.atonic`: the atonic object pronouns by person, number, gender, and case.
 * `Italian.Pronouns.accusative`, `Italian.Pronouns.dative`, `Italian.Pronouns.reflexive`: the atonic
   series.
 
@@ -36,7 +37,7 @@ forms are clitics except the plural dative *loro*, which Cardinaletti and Starke
 
 An atonic pronoun is a form with every cell the tables give it, so *mi* is one clitic with the
 accusative and the dative of the first person singular, as Table 6.A gives it, and *le* one clitic
-with a singular dative and a plural accusative cell. The variants *me*, *te*, *glie*, *ce* and
+with a singular dative and a plural accusative cell. The variants *me*, *te*, *glie*, *ce*, and
 *ve* that clitics take before another clitic (§6.2) are not recorded.
 
 ## References
@@ -165,7 +166,7 @@ def Row.gender : Row → Option UD.Gender
   | .sg3f | .pl3f => some .Fem
   | _ => none
 
-/-- The person, number and gender of a row. -/
+/-- The person, number, and gender of a row. -/
 def Row.features (r : Row) : Agreement.Features :=
   .of (person := r.person) (number := r.number) (gender := r.gender)
 

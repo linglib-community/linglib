@@ -6,7 +6,7 @@ public import Linglib.Phonology.Prosody.Domination
 # Prosodic words
 
 A *prosodic word* ω is a node of the prosodic tree, well formed if it dominates only feet, prosodic
-words and stray syllables. A stray syllable and an ω over an ω are admitted, since Exhaustivity and
+words, and stray syllables. A stray syllable and an ω over an ω are admitted, since Exhaustivity and
 Nonrecursivity are violable. The second is the *extended* prosodic word of Ito and Mester.
 
 ## Main definitions

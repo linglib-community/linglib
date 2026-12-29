@@ -11,7 +11,7 @@ public import Linglib.Phonology.OptimalityTheory.Typology
 /-!
 # McCarthy and Prince (1995): Faithfulness and Reduplicative Identity
 
-In the basic model of McCarthy and Prince a reduplicated form has an input stem, a base and a
+In the basic model of McCarthy and Prince a reduplicated form has an input stem, a base, and a
 reduplicant. Faithfulness constraints relate the input to the base, identity constraints relate the
 base to the reduplicant, and a phonological constraint reads the surface string.
 
@@ -109,7 +109,7 @@ open Correspondence Correspondence.Coindexation
 /-- The input /paukta/ of (11b). -/
 def paukta : List Char := ['p', 'a', 'u', 'k', 't', 'a']
 
-/-- (11b): the violations of MAX, DEP and IDENT by the candidates for /paukta/. The faithful
+/-- (11b): the violations of MAX, DEP, and IDENT by the candidates for /paukta/. The faithful
 *paukta* has none, *paʔukta* has an epenthetic *ʔ*, *pukta* loses *a*, *pautta* has a non-identical
 correspondent of *k*, and no segment of *blurk* has a correspondent. -/
 theorem violations_paukta :
@@ -146,7 +146,7 @@ theorem noCrossing_iff_linearityViol_eq_zero {ι : Type*} {τ : ι → Type*}
 
 /-! ### Outputs of the basic model -/
 
-/-- An output form of the basic model: a base, a reduplicant and the correspondence between
+/-- An output form of the basic model: a base, a reduplicant, and the correspondence between
 them. -/
 structure Form (α : Type*) where
   /-- The base, the output of the stem. -/
@@ -201,7 +201,7 @@ end
 
 namespace Javanese
 
-/-- The segments of *bəḍah* 'broken', *arah* 'direction' and the demonstrative suffix *-e*. -/
+/-- The segments of *bəḍah* 'broken', *arah* 'direction', and the demonstrative suffix *-e*. -/
 inductive Seg where
   | b | schwa | d | a | h | e | r
   deriving DecidableEq, Repr
@@ -541,7 +541,7 @@ def candidate : Examples.Application → Form Segment
   | .normal => .aligned [k, a] [tcCurl, smallCapitalI]
   | .under => .aligned [k, a] [k, smallCapitalI]
 
-/-- The tableaux (126), (128) and (131), and that of *kita*. The surface string is the
+/-- The tableaux (126), (128), and (131), and that of *kita*. The surface string is the
 reduplicant followed by the base. -/
 def system : ConstraintSystem Examples.Input (Form Segment) Con where
   gen
@@ -555,7 +555,7 @@ def system : ConstraintSystem Examples.Input (Form Segment) Con where
     | .identIO => (c.correspondence (stem i)).maxViolFeature
         (fun s : Segment ↦ s .coronal = false) .input .base
 
-/-- The attested output of each input: *tɕɛ*, *kɛsɪ*, *kita* and *kɪ–ka*. -/
+/-- The attested output of each input: *tɕɛ*, *kɛsɪ*, *kita*, and *kɪ–ka*. -/
 def attested : Examples.Input → Form Segment
   | .divide => word .divide .palatalized
   | .bite => candidate .under

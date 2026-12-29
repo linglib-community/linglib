@@ -8,7 +8,7 @@ public import Linglib.Semantics.Polarity.Item
 
 The person members of the Hungarian negative and free-choice series of indefinites are polarity
 items. *Senki* 'nobody' is a strict negative-concord item. It requires clausemate negation, and
-under negation in a higher clause it gives way to *valaki is*, as Kenesei, Vago and Fenyvesi show
+under negation in a higher clause it gives way to *valaki is*, as Kenesei, Vago, and Fenyvesi show
 (§1.4.3, §1.4.5), who call *senki* and *semmi* universal negative polarity items. *Akárki* and
 *bárki* 'anyone' are free-choice items, as in *Akárki jöhet a konferenciára* 'Anyone may come to the
 conference'. Haspelmath (A.26.3) finds the two series mainly in the free-choice function, but also

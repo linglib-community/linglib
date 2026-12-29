@@ -17,7 +17,7 @@ public import Linglib.Data.Examples.Readers
 A *continuation* is what the rest of the sentence does with a constituent's value, and
 *continuizing* a grammar hands every constituent its continuation. Noun phrases then come out as
 generalized quantifiers, *everyone* and *someone* can be stated in situ, and they take scope without
-movement, storage or type-shifting. A rule with `n` daughters continuizes in `n!` ways, one per
+movement, storage, or type-shifting. A rule with `n` daughters continuizes in `n!` ways, one per
 order in which its daughters take scope, which is where scope ambiguity comes from. A scope island
 hands its continuation the finished clause, and coordination distributes its continuation over the
 conjuncts.
@@ -44,7 +44,7 @@ order of the sentence.
 
 ## TODO
 
-Derivations of (22a), (23a) and (26a), which need the rules N → N PP and PP → P NP, the determiner
+Derivations of (22a), (23a), and (26a), which need the rules N → N PP and PP → P NP, the determiner
 *two*, and a ditransitive verb.
 
 ## References
@@ -479,7 +479,7 @@ theorem john_saw_most_men_iff [Finite E] (hman : ∃ x, man' x) (σ τ υ : Equi
 
 /-! ### The scopings of *someone saw a friend of everyone* -/
 
-/-- The derivation, with a priority at the S, VP, NP and N nodes. -/
+/-- The derivation, with a priority at the S, VP, NP, and N nodes. -/
 def someoneSawAFriendOfEveryone (σS σVP σNP σN : Equiv.Perm (Fin 2)) : Deriv String Prop :=
   S σS someone (VP σVP (lex saw') (NP σNP a (N σN (lex friendOf) (PPof everyone))))
 

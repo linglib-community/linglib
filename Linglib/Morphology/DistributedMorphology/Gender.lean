@@ -64,7 +64,7 @@ open Minimalist
 
 /-- A binary gender dimension. -/
 inductive GenderDimension where
-  /-- [±FEM], as in Amharic, Spanish and Maa. -/
+  /-- [±FEM], as in Amharic, Spanish, and Maa. -/
   | fem
   /-- [±ANIM], as in Lealao Chinantec and Algonquian. -/
   | anim
@@ -76,7 +76,7 @@ inductive GenderValue.Pole where
   | neg
   deriving DecidableEq, Repr, Fintype
 
-/-- A valued gender feature is a dimension with a sign, as in [+FEM], [−FEM] and [+ANIM]. -/
+/-- A valued gender feature is a dimension with a sign, as in [+FEM], [−FEM], and [+ANIM]. -/
 structure GenderValue where
   /-- The dimension. -/
   dim : GenderDimension
@@ -102,11 +102,11 @@ structure GenderFeature where
 
 /-- A categorizing head with its gender feature, a head of a `ComplexHead`. -/
 structure Categorizer where
-  /-- The category, n, v or a. -/
+  /-- The category, n, v, or a. -/
   cat : Minimalist.Cat
   /-- The gender feature, if any. -/
   gender : Option GenderFeature := none
-  /-- The category is n, v or a. -/
+  /-- The category is n, v, or a. -/
   isCategorizer : cat.IsCategorizer := by decide
   deriving DecidableEq, Repr
 

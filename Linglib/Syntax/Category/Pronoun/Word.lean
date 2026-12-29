@@ -14,14 +14,14 @@ public import Linglib.Syntax.Category.Pronoun.Reflexive
 /-!
 # The token of a pronoun
 
-The token of a pronoun is the word with its form and its person, clusivity, number, gender and
+The token of a pronoun is the word with its form and its person, clusivity, number, gender, and
 case, of the word class and with the pronoun type and reflexive marking its kind supplies. A
 personal pronoun's token bears the labels the pronoun agrees as, which can differ from the labels
 of its paradigm cell.
 
 ## Main definitions
 
-* `Pronoun.toWord`: the token of a pronoun, the pronoun type, reflexive marking and word class
+* `Pronoun.toWord`: the token of a pronoun, the pronoun type, reflexive marking, and word class
   given.
 * `PersonalPronoun.toWord`, `ReflexivePronoun.toWord`, `ReciprocalPronoun.toWord`,
   `InterrogativePronoun.toWord`, `IndefinitePronoun.toWord`: the token of each kind.
@@ -38,7 +38,7 @@ of its paradigm cell.
 @[expose] public section
 
 /-- The token of a pronoun is a word with its agreement features, and with the pronoun type,
-reflexive marking and word class its kind supplies: a `PRON` unless the kind says otherwise, as
+reflexive marking, and word class its kind supplies: a `PRON` unless the kind says otherwise, as
 for a pro-adverb. -/
 def Pronoun.toWord (p : Pronoun) (pronType : Option UD.PronType := none)
     (reflex : Option Unit := none) (cat : UD.UPOS := .PRON) : Word :=

@@ -17,14 +17,15 @@ tables of Czech heteroclisis, whose classes follow from Short's grammar and the 
 A noun's class is that of its singular, and its plural follows the same class unless the noun
 changes class with number: "Modern masculines like *den* 'day' and *kořen* 'root' generally follow
 *stroj* in the singular and *hrady* in the plural" (Short, p. 469), and *Mluvnice češtiny* gives the
-masculines with a stem in *-en-*, *kořen* and *pramen* among them, the soft declension in the
+masculines with a stem in *-en-*, *kořen*, and *pramen* among them, the soft declension in the
 singular and the hard one in the plural (p. 310). The stem is the citation form less the nominative
 singular ending of its class.
 
 Where a class leaves the nominative plural of the masculine animates open, *Mluvnice češtiny*
-assigns it noun by noun: its three endings *-i*, *-ové* and *-é* are taken "buď jen jednu, nebo dvě"
-'either only one or two' by a noun (pp. 292–293). An entry records the endings the grammar assigns
-it, and its forms are those of its class with these endings in the nominative and vocative plural.
+assigns it noun by noun: its three endings *-i*, *-ové*, and *-é* are taken "buď jen jednu, nebo
+dvě" 'either only one or two' by a noun (pp. 292–293). An entry records the endings the grammar
+assigns it, and its forms are those of its class with these endings in the nominative and vocative
+plural.
 
 ## Main definitions
 
@@ -41,7 +42,7 @@ it, and its forms are those of its class with these endings in the nominative an
 * `Czech.stem_append_nomSg`: every entry's citation form is its stem followed by the nominative
   singular ending of its class
 * `Czech.isVelar_stem_iff`, `Czech.isSome_ofChars_forms`: the velar stems are those of *kluk*,
-  *sluha* and *filolog*, and every form is written in Czech letters
+  *sluha*, and *filolog*, and every form is written in Czech letters
 * `Czech.forms_examples`: the forms the grammars give Stump's nouns in the cells where they depart
   from the model nouns' tables
 
@@ -201,7 +202,7 @@ def pramen : Noun :=
 /-- *pokoj* 'room', a masculine inanimate declined as *stroj*. *Mluvnice češtiny* makes the soft
 declension obligatory for a stem ending in a morphonologically soft consonant (p. 290, of the
 animates) and the final consonant of the *stroj* type soft (p. 309), and the nouns it lists for
-the type include *kraj*, *boj* and *orloj*, in *j* like *pokoj* (p. 309). It names no soft
+the type include *kraj*, *boj*, and *orloj*, in *j* like *pokoj* (p. 309). It names no soft
 consonants, nor *pokoj* itself. -/
 def pokoj : Noun :=
   { form := "pokoj", gloss := "room", cls := .stroj }
@@ -226,7 +227,7 @@ def sluha : Noun :=
   { form := "sluha", gloss := "servant", cls := .hrdina, nomPlural := some [["o", "v", "é"]] }
 
 /-- *filosof* 'philosopher', a masculine animate declined as *chlap*, the hard subtype taking
-every noun whose stem ends in *b*, *f*, *m*, *p* or *v* (*Mluvnice češtiny*, p. 294). Its
+every noun whose stem ends in *b*, *f*, *m*, *p*, or *v* (*Mluvnice češtiny*, p. 294). Its
 nominative plural is in neither grammar: Short does not place it among the subclasses in *-é*
 or *-ové* (p. 466), and *Mluvnice češtiny* mentions the noun once, spelled *filozof*, among the
 Latin borrowings that lost *-us* (p. 340). -/
@@ -243,7 +244,7 @@ def filolog : Noun :=
   { form := "filolog", gloss := "philologist", cls := .chlap,
     nomPlural := some [["o", "v", "é"]] }
 
-/-- The entries are the model nouns of Short's tables, *kluk*, *den*, *kořen* and *pramen*, and
+/-- The entries are the model nouns of Short's tables, *kluk*, *den*, *kořen*, and *pramen*, and
 Stump's other nouns. -/
 def nouns : List Noun :=
   [chlap, hrad, muz, stroj, mesto, srdce, uceni, zena, hrdina, duse, pani, kost, jehne, kluk, den,
@@ -254,8 +255,8 @@ class, so each is declined in a class whose nominative singular it has. -/
 theorem stem_append_nomSg : ∀ n ∈ nouns, n.stem ++ n.cls.nomSg = segments n.form := by
   decide +kernel
 
-/-- The velar stems among the entries are those of *kluk*, *sluha* and *filolog*, ending in *k*,
-*h* and *g*. -/
+/-- The velar stems among the entries are those of *kluk*, *sluha*, and *filolog*, ending in *k*,
+*h*, and *g*. -/
 theorem isVelar_stem_iff :
     ∀ n ∈ nouns, IsVelar n.stem ↔ n = kluk ∨ n = sluha ∨ n = filolog := by
   decide +kernel

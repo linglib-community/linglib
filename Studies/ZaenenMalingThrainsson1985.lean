@@ -11,11 +11,11 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
 /-!
-# Zaenen, Maling and Thráinsson (1985): Case and grammatical functions
+# Zaenen, Maling, and Thráinsson (1985): Case and grammatical functions
 
-Zaenen, Maling and Thráinsson compare the Icelandic passive with its German look-alike. A verb's
+Zaenen, Maling, and Thráinsson compare the Icelandic passive with its German look-alike. A verb's
 arguments are thematic roles, some of which the verb marks with an *idiosyncratic* case.
-*Association principles* map the roles onto the grammatical functions SUBJ, OBJ and 2OBJ, one
+*Association principles* map the roles onto the grammatical functions SUBJ, OBJ, and 2OBJ, one
 function to a role. The passive is an operation on functions that suppresses SUBJ and makes OBJ the
 SUBJ. Only afterwards does default case marking give the highest function without a case the
 nominative and the next the accusative, so idiosyncratic case survives the passive. Every
@@ -44,8 +44,8 @@ subjecthood tests of both languages target SUBJ whatever its case.
 * The roles are the traditional labels of `ArgumentStructure.ThetaRole`, stored in the thematic
   structure rather than derived as the library's role labels are, since the paper's thematic level
   is a list of labelled roles. The paper gives no thematic structure for *þykja*, *finnast*,
-  *sakna*, *vanta*, *gefallen* and *übel sein*, whose subjects or datives are experiencers here, nor
-  for *abhören*, whose roles follow *biðja*'s.
+  *sakna*, *vanta*, *gefallen*, and *übel sein*, whose subjects or datives are experiencers here,
+  nor for *abhören*, whose roles follow *biðja*'s.
 * An association is an injective map from the arguments to the functions, functional uniqueness
   being injectivity. Default case marking is `CaseRule.inOrder` on the functions, highest first, a
   function no argument bears having an absent slot, and a pass keeps a case already valued, which is
@@ -54,7 +54,7 @@ subjecthood tests of both languages target SUBJ whatever its case.
   clause with no SUBJ has a case frame with no subject. The rows give the cases in order only.
 * Principle (61a) fixes no order among the objects, which gives *gefa* its two associations (63); it
   is read as giving SUBJ to the first role the language-specific principle leaves free, the order of
-  the thematic structures in (58), (60) and (63).
+  the thematic structures in (58), (60), and (63).
 * Default case marking assigns two cases, so a third function without idiosyncratic case receives
   none; no verb of the paper presents one. The agent phrase of (53a) is dropped, as the paper drops
   it.
@@ -128,7 +128,7 @@ end GF
 
 /-! ### Association principles -/
 
-/-- The association principles of a language, (61) and (87): the universal (61a), (61b) and
+/-- The association principles of a language, (61) and (87): the universal (61a), (61b), and
 (61d), and a language-specific principle that takes precedence over them, fixing the function
 of some arguments of a verb with `n` arguments; with the nominative and accusative of the
 language, which default case marking assigns. -/
@@ -288,7 +288,7 @@ theorem german_subject_eq_nom {t : List (Arg German.Case)} {a : Fin t.length →
     exact (Option.some.inj hc).symm
 
 /-- Two case-marked roles would both bear 2OBJ, so no German verb has two: there are no
-dative–dative, dative–genitive or genitive–genitive verbs (p. 479). -/
+dative–dative, dative–genitive, or genitive–genitive verbs (p. 479). -/
 theorem german_associations_eq_empty {t : List (Arg German.Case)} {i j : Fin t.length}
     (hij : i ≠ j) (hi : t[i].lexicalCase.isSome) (hj : t[j].lexicalCase.isSome) :
     german.associations t = ∅ :=
@@ -298,7 +298,7 @@ theorem german_associations_eq_empty {t : List (Arg German.Case)} {i j : Fin t.l
 
 /-! ### The verbs -/
 
-/-! The thematic structures of the paper's verbs, (58), (60), (63), (67) and Chart I. -/
+/-! The thematic structures of the paper's verbs, (58), (60), (63), (67), and Chart I. -/
 
 namespace Thematic
 
@@ -388,7 +388,7 @@ theorem icelandic_gen_gen :
       {⟨some .nom, [.gen, .gen]⟩} := by
   decide
 
--- (61) as printed, against (21c), (23d), (25c) and (27b)
+-- (61) as printed, against (21c), (23d), (25c), and (27b)
 theorem allows_thykja (ρ σ : ThetaRole) (hρ : ρ ≠ .agent) :
     icelandic.Allows [⟨ρ, some .dat⟩, ⟨σ, none⟩] ![.obj, .subj] := by
   refine ⟨show Function.Injective (![.obj, .subj] : Fin 2 → GF) by decide,
@@ -420,7 +420,7 @@ def icelandicCases : List (String × List Icelandic.Case) :=
 def germanCases : List (String × List German.Case) :=
   [("dat", [.dat]), ("nom acc", [.nom, .acc]), ("nom acc acc", [.nom, .acc, .acc])]
 
-/-- A row attesting a case frame, as the thematic structure, the voice and the case frame, the verb
+/-- A row attesting a case frame, as the thematic structure, the voice, and the case frame, the verb
 and the cases named by the tables of its language. -/
 def ofCasesRow {C : Type} (verbs : List (String × List (Arg C)))
     (cases : List (String × List C)) (ex : Datum) : Option (List (Arg C) × Voice × List C) := do
@@ -431,7 +431,7 @@ def ofCasesRow {C : Type} (verbs : List (String × List (Arg C)))
   let cs ← ex.parse? "cases" cases
   pure (t, v, cs)
 
-/-- A row applying a subjecthood test to an argument, as the thematic structure, the voice
+/-- A row applying a subjecthood test to an argument, as the thematic structure, the voice,
 and the role tested. -/
 def ofTestRow {C : Type} (verbs : List (String × List (Arg C))) (ex : Datum) :
     Option (List (Arg C) × Voice × ThetaRole) := do
@@ -466,7 +466,7 @@ theorem rows_cases :
   decide
 
 /-- Each subjecthood judgment of either language is acceptable exactly when the argument tested
-is assigned SUBJ, §§2, 3.1 and 5. -/
+is assigned SUBJ, §§2, 3.1, and 5. -/
 theorem rows_subject :
     (∀ ex ∈ Examples.all, ∀ r ∈ ofTestRow icelandicVerbs ex,
       (ex.judgment = .acceptable ↔ icelandic.IsSubject r.1 r.2.1 r.2.2)) ∧

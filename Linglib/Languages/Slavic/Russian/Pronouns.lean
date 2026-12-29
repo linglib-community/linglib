@@ -8,7 +8,7 @@ public import Linglib.Syntax.Category.Pronoun.Demonstrative
 
 The Russian interrogative pronouns, each with the ontological category it asks about: *kto*
 'who' for people and *čto* 'what' for things, as Wade describes them, and *gde* 'where', *kogda*
-'when', *kak* 'how', *skol'ko* 'how much' and the determiner *kakoj*, which Haspelmath tabulates
+'when', *kak* 'how', *skol'ko* 'how much', and the determiner *kakoj*, which Haspelmath tabulates
 with them. They are the bases of the indefinite series of `Russian.Indefinites`. The demonstratives
 *ètot* 'this', for something close to hand, and *tot* 'that', for something further removed, split
 the space at the speaker, and stand before a noun as well as alone.

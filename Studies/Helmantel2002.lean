@@ -17,7 +17,7 @@ Helmantel sorts the Dutch adpositions by whether their denotation specifies a pa
 directionality in a functional projection above the adposition. The postpositional order is the
 prepositional one with the object raised to the specifier of that projection, and its distribution
 is read off that specifier. The object must be readable as a path there, which excludes bare mass
-nouns, R-words and small objects together with the point locatives. Only a specifier leaves the
+nouns, R-words, and small objects together with the point locatives. Only a specifier leaves the
 phrase, and a phrase whose specifier is occupied cannot extrapose. Place vectors make the
 prepositions regions of an inner product space, where closure under lengthening coincides with the
 absence of a vector length restriction, while that restriction does not separate a rejected
@@ -47,7 +47,7 @@ preposition from an accepted postposition.
 * Only the first class of postpositional phrases of chapter 3 is modelled. In *het raam uit* the
   object is a border point rather than a path, and the thesis places it outside the specifier
   without saying where, so `postPP` does not cover it. The specific R-words that stay to the right
-  of *van*, *tot* and *naar*, (18) of chapter 6, are not modelled either.
+  of *van*, *tot*, and *naar*, (18) of chapter 6, are not modelled either.
 * The thesis does not say why point locatives lack the postpositional order, and sets them aside
   when it discusses that order (chapter 3, footnote 14). The reason derived here combines two of its
   statements: a point locative's location has dimension 0 (p. 11), and the specifier imposes
@@ -352,7 +352,7 @@ theorem not_escapes_prePP_rWordPP : ¬ Escapes o (prePP f (rWordPP p o)) :=
   not_escapes_of_spec_eq_none spec_prePP
 
 /-- A prepositional phrase with or without a directionality phrase can extrapose, and a phrase with
-its highest specifier occupied, postpositional, circumpositional or an R-word phrase, cannot. -/
+its highest specifier occupied, postpositional, circumpositional, or an R-word phrase, cannot. -/
 theorem extraposable_tree_iff (h : cat o = .D) (F : Form) :
     Extraposable (F.tree p f o) ↔ F = .prePP ∨ F = .prePPDir := by
   have h₁ : cat o ≠ .Path := by simp [h]
@@ -363,7 +363,7 @@ theorem extraposable_tree_iff (h : cat o = .D) (F : Form) :
 
 end Structures
 
-/-! ### The rows of chapters 1, 2, 3, 5 and 6 -/
+/-! ### The rows of chapters 1, 2, 3, 5, and 6 -/
 
 /-- A row's object: whether it can be read as a path. A definite can have dimension 1 (pp. 10, 76),
 no dimension can be determined for a bare mass noun (p. 76), an R-word cannot be read as a path,
@@ -377,7 +377,7 @@ def forms : List (String × Form) :=
    ("circumPP", .circumPP), ("circumRPP", .circumRPP), ("proPP", .proPP)]
 
 /-- The reading each test requires: *plek* and *zich bevinden* a location, *reis*, *zetten* with
-a postpositional phrase and resultative *wandelen* a path. -/
+a postpositional phrase, and resultative *wandelen* a path. -/
 def tests : List (String × Reading) :=
   [("plek", .location), ("bevinden", .location), ("reis", .path), ("zetten", .path),
    ("wandelen", .path)]
@@ -442,7 +442,7 @@ inductive Region where
   | zero
   /-- (11b), *bij* and *aan*, for a pragmatically given `r`. -/
   | ball
-  /-- (11c), *in*, *binnen* and *tussen*, for the radius of the object or the distance between
+  /-- (11c), *in*, *binnen*, and *tussen*, for the radius of the object or the distance between
   the objects `r`. -/
   | closedBall
   /-- (5b), *buiten*. -/

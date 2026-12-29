@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Cancellation on four atoms
 
-Every qualitative probability on four atoms satisfies Scott cancellation. Kraft, Pratt and
+Every qualitative probability on four atoms satisfies Scott cancellation. Kraft, Pratt, and
 Seidenberg state without proof that such an order is induced by a probability measure, and show that
 this fails on five atoms.
 

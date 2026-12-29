@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/Bybee1985.json` by `scripts/gen_sta
 Do not edit by hand: edit the JSON and re-run the generator.
 
 The verbal categories of Bybee's fifty-language sample: the share of languages expressing each
-category on the verb, and for aspect, tense, mood and person the languages in which one marker
+category on the verb, and for aspect, tense, mood, and person the languages in which one marker
 stands closer to the stem than another. Also the token frequencies of the modern descendants of Old
 English Strong Verbs.
 
@@ -57,7 +57,7 @@ inductive StrongClass where
   | seven
   deriving DecidableEq, Repr, Fintype
 
-/-- The modern descendants of the Class I, II and VII Strong Verbs. -/
+/-- The modern descendants of the Class I, II, and VII Strong Verbs. -/
 inductive Verb where
   /-- drive: *drive*, Class I -/
   | drive

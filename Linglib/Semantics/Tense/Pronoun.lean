@@ -15,7 +15,7 @@ as the denotation of a personal pronoun is a definite over individuals. The past
 are the pronouns of the relations of their cells of the point algebra. The zero tense of Kratzer,
 a variable with no presupposition, is the pronoun of the unconstrained cell `⊤`. A tense whose
 reference time is an interval is the pronoun of the relation of a cell of the interval algebra.
-One denotation serves the deictic, the anaphoric and the bound use, binding being abstraction
+One denotation serves the deictic, the anaphoric, and the bound use, binding being abstraction
 over the assignment (`Λ[n]`), and a free evaluation index is by convention
 the utterance time. Bound by an existential quantifier, a pronominal tense is the
 quantificational tense of its cell, and bound by a universal one it is the dual of that tense.
@@ -64,7 +64,7 @@ def pronoun (R : SetRel T T) (k j : ℕ) : Definite (ℕ → T) W T :=
 
 /-- The indexical tense of a relation is its pronominal tense evaluated at the index `0`, the
 utterance time: it denotes the time of `k` where the utterance time stands in `R` to it. An
-indexical past, present or nonfuture is the indexical tense of the relation of its cell, and the
+indexical past, present, or nonfuture is the indexical tense of the relation of its cell, and the
 zero tense is that of the relation that always holds. -/
 abbrev indexical (R : SetRel T T) (k : ℕ) : Definite (ℕ → T) W T := pronoun R k 0
 

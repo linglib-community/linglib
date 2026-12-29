@@ -61,7 +61,7 @@ variable {W U : Type*} [MeasurableSpace U] (sem : U → Set W)
 local notation:max (priority := high) "⟦" u "⟧" => sem u
 
 /-- The **truthful channel** puts mass one, at each state, on each utterance true there. The
-denotation `sem` may depend on a lexicon, a threshold or a context. -/
+denotation `sem` may depend on a lexicon, a threshold, or a context. -/
 noncomputable def truthful (w : W) : Measure U := Measure.count.restrict {u | w ∈ ⟦u⟧}
 
 instance [Finite U] (w : W) : IsFiniteMeasure (truthful sem w) :=

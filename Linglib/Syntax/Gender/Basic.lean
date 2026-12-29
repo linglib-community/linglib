@@ -41,13 +41,13 @@ Greenberg's thirty-seventh universal excludes.
 
 ## Implementation notes
 
-The index `T` is a target category, a morphosyntactic form or a pair of the two. That agreement
+The index `T` is a target category, a morphosyntactic form, or a pair of the two. That agreement
 distinguishes every two genders is `Function.Injective agr`, and the forms a target `t` shows are
 `Set.range (agr · t)`, which Corbett calls its target genders.
 
 ## TODO
 
-Subgenders, inquorate genders and overdifferentiated targets, which separate the genders of a
+Subgenders, inquorate genders, and overdifferentiated targets, which separate the genders of a
 language from its agreement classes, are not defined.
 
 ## References

@@ -10,7 +10,7 @@ public import Mathlib.Order.UpperLower.Basic
 # Bell (1984): Language style as audience design
 
 A speaker designs a style for an audience, so variation within one speaker derives from variation
-between speakers. Audience roles are ordered by whether the speaker knows, ratifies and addresses
+between speakers. Audience roles are ordered by whether the speaker knows, ratifies, and addresses
 the hearer, and a family of effects graded by that order varies by a role only if it varies by every
 closer one. A speaker who approaches the addressees without overshooting them shifts no further than
 the community differs. Against the speakers one addressee hears, with convergence by a fraction
@@ -20,7 +20,7 @@ variation exactly when $c_\uparrow + c_\downarrow \le 1$.
 ## Main results
 
 * `Bell1984.AudienceRole.le_iff`: the audience roles are ordered by whether the speaker knows,
-  ratifies and addresses the hearer.
+  ratifies, and addresses the hearer.
 * `Bell1984.Graded.isLowerSet_support`: graded effects vary by a role only if they vary by every
   closer one.
 * `Bell1984.Accommodates.diam_range_le`: a speaker who does not overshoot shifts no further than the
@@ -63,7 +63,7 @@ open scoped Pointwise
 
 /-- The role of a member of the audience, from the closest to the speaker to the farthest. -/
 inductive AudienceRole where
-  /-- The addressee is known, ratified and addressed. -/
+  /-- The addressee is known, ratified, and addressed. -/
   | addressee
   /-- An auditor is known and ratified but not addressed. -/
   | auditor

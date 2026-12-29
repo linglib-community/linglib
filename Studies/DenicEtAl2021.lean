@@ -12,7 +12,7 @@ public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Mathlib.Basic.Rel
 
 /-!
-# Denić, Homer, Rothschild and Chemla (2021): Polarity items and monotonicity inferences
+# Denić, Homer, Rothschild, and Chemla (2021): Polarity items and monotonicity inferences
 
 A monotonicity inference replaces a noun by one with a larger or a smaller extension, as *The purple
 alien saw doves* gives *The purple alien saw birds*. Participants judged such inferences in ten
@@ -40,7 +40,7 @@ entails *Exactly 12 aliens saw some birds* on the wide parses of both and not on
   standard to context, are *at least* and *at most* the standard of the model.
 * *Only 12* is the conjunction of *at least 12* and *at most 12*, with the lower bound entailed and
   not presupposed, since the paper classes it with *exactly 12*.
-* *Purple*, *hairy*, *siamese*, *spent*, *only*, *without* and the relative and demonstrative
+* *Purple*, *hairy*, *siamese*, *spent*, *only*, *without*, and the relative and demonstrative
   pronouns of the sentence frames have no entries here and are spelled in the grammar.
 * The environment and direction recorded with each inference are checked against the parses and feed
   no prediction.
@@ -101,7 +101,7 @@ def UE (e : Environment) : Prop := ∀ s, Monotone (e.denote s)
 /-- An environment is downward entailing. -/
 def DE (e : Environment) : Prop := ∀ s, Antitone (e.denote s)
 
--- *Every*, *no* and *exactly* denote in an environment what their entries do.
+-- *Every*, *no*, and *exactly* denote in an environment what their entries do.
 theorem every_mem_denote : (fun _ _ ↦ Det.every : Det.Family.{0}) ∈ ⟦Determiners.every⟧ :=
   QuantificationalDeterminer.mem_denote_iff.2 ⟨.every, by decide, rfl⟩
 

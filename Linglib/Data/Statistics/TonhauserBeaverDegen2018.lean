@@ -15,7 +15,8 @@ measured projectivity by the certain-that question and at-issueness by the askin
 on a no-yes slider, each stimulus a polar question; responses were coded so that 1 is projecting and
 not-at-issue. Experiments 2a and 2b re-measured at-issueness by an Are-you-sure dissent diagnostic
 on indicative stimuli. The by-expression means are plotted, not tabulated; the paper prints the
-mixed-effects estimates, the correlations, two Tukey pairwise-comparison tables and a summary table.
+mixed-effects estimates, the correlations, two Tukey pairwise-comparison tables, and a summary
+table.
 
 ## Raw data
 
@@ -255,7 +256,7 @@ def correlations : Experiment → Correlation
   | .exp2b => ⟨⟨54, 2⟩, ⟨28, 2⟩⟩
 
 /-- A row of the Participants and Data exclusion paragraphs of each experiment; data points in
-the regression paragraphs: recruitment, exclusions and the number of data points analysed -/
+the regression paragraphs: recruitment, exclusions, and the number of data points analysed -/
 structure Participants where
   /-- Participants recruited on Mechanical Turk. -/
   recruited : ℕ

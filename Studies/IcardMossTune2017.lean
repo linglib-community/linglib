@@ -12,9 +12,9 @@ public import Mathlib.Basic.Sign.Defs
 /-!
 # Marked types and their domains in the monotonicity calculus
 
-The monotonicity calculus of Icard, Moss and Tune is typed by simple types over a set of base types
-in which every arrow carries a marking: `+` for monotone functions, `−` for antitone functions and
-`·` for functions about which nothing is known. A marking is a sign, `+` being `1`, `−` being `-1`
+The monotonicity calculus of Icard, Moss, and Tune is typed by simple types over a set of base types
+in which every arrow carries a marking: `+` for monotone functions, `−` for antitone functions, and
+`·` for functions about which nothing is known. A marking is a sign, `+` being `1`, `−` being `-1`,
 and `·` being `0`. The marking `m` lies below `m'` in the information order, `m ⊑ m'`, when
 `m = m'` or `m' = ·`, and the types are ordered by the least relation `≼` such that
 `σ →ᵐ τ ≼ σ' →ᵐ' τ'` whenever `σ' ≼ σ`, `τ ≼ τ'` and `m ⊑ m'`.

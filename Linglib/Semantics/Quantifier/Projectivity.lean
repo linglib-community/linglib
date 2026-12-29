@@ -11,7 +11,7 @@ public import Linglib.Logic.Natural.ProjectivitySignature
 /-!
 # Projectivity of the determiners
 
-The argument positions of *every*, *some* and *no* belong to the function classes of natural logic.
+The argument positions of *every*, *some*, and *no* belong to the function classes of natural logic.
 A determiner denotation is a map of its scope for each restrictor and a map of its restrictor for
 each scope. The unit condition of each class holds if the other argument is not trivial, that is,
 for a nonempty restrictor or for a scope that is neither empty nor everything.

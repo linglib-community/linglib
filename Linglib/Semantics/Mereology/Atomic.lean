@@ -12,7 +12,7 @@ public import Mathlib.Order.Interval.Finset.Defs
 A part structure with a null individual `⊥` is *atomic*, mathlib's `IsAtomic`, if every other
 individual has an atom as a part, and *atomistic*, mathlib's `IsAtomistic`, if every individual is
 the least upper bound of its atoms. Classical mereology leaves both open: count domains are taken
-to be atomic, while events, matter and time need not be.
+to be atomic, while events, matter, and time need not be.
 
 An atomistic part structure is an atomic one whose individuals other than `⊥` satisfy Strong
 Supplementation, so the two agree in classical mereology. They differ on the natural numbers, where

@@ -14,8 +14,8 @@ public import Mathlib.Logic.Function.DependsOn
 /-!
 # Trivalent values of propositional formulas
 
-A propositional formula over conjunction, disjunction and the conditional has a value in
-`Trivalent` under a table of trivalent connectives, the Strong, Weak or Middle Kleene ones or
+A propositional formula over conjunction, disjunction, and the conditional has a value in
+`Trivalent` under a table of trivalent connectives, the Strong, Weak, or Middle Kleene ones or
 Cooper's or de Finetti's, with Kleene's negation throughout: the table is an interpretation of the
 connectives, and the value is `Propositional.Formula.eval` under it. The Middle and Weak Kleene
 tables are terms in the Strong Kleene one, and under the Weak Kleene tables a formula is undefined

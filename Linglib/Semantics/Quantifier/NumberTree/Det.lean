@@ -92,8 +92,8 @@ theorem _root_.Quantifier.exists_preimage_eq_iff {β : Type*} [Finite α] [Finit
   omega
 
 /-- On a finite universe a determiner denotation is permutation invariant if and only if it depends
-only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`, the four cells of the Venn diagram of
-its arguments. -/
+only on the sizes of `A ∩ B`, `A \ B`, `B \ A`, and `(A ∪ B)ᶜ`, the four cells of the Venn diagram
+of its arguments. -/
 theorem _root_.Quantifier.Det.quantityInvariant_iff_forall_ncard_eq [Finite α] :
     d.QuantityInvariant ↔ ∀ A B A' B' : Set α, (A ∩ B).ncard = (A' ∩ B').ncard →
       (A \ B).ncard = (A' \ B').ncard → (B \ A).ncard = (B' \ A').ncard →

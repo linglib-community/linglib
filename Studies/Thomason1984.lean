@@ -259,7 +259,7 @@ theorem valid_nineteen (p : Atom) (i : Point M) :
   simp only [sat_imp, sat_nec, sat_poss, sat_G, sat_Fut]
   exact box_box_diamond_diamond_le (v p) i
 
-/-- A treelike frame with a root, a branch that ends at once and a branch that never ends. -/
+/-- A treelike frame with a root, a branch that ends at once, and a branch that never ends. -/
 abbrev Comb : Type := WithBot (Unit ⊕ ℕ)
 
 private theorem isMax_tip : IsMax ((Sum.inl () : Unit ⊕ ℕ) : Comb) := by

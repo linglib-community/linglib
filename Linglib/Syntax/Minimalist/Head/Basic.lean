@@ -11,7 +11,7 @@ public import Linglib.Syntax.Minimalist.SyntacticObject.Term
 # Head functions
 
 A *head function* gives the item that heads a syntactic object, where the object has a head.
-Following Marcolli, Chomsky and Berwick, a function `h` from syntactic objects to items is a head
+Following Marcolli, Chomsky, and Berwick, a function `h` from syntactic objects to items is a head
 function if an item is the only head its own leaf can have and the head of a Merge is the head of
 one of the two objects merged. An object then contains the leaf of its head.
 
@@ -32,7 +32,7 @@ one of the two objects merged. An object then contains the leaf of its head.
   projects is exocentric and has no head, and an item that does not label has none either.
 * A head function here is a function of the object, the same wherever the object occurs.
 * In the object Internal Merge forms, the raised term keeps its lower occurrence, where Marcolli,
-  Chomsky and Berwick put a cancelled copy. The remnant has neither.
+  Chomsky, and Berwick put a cancelled copy. The remnant has neither.
 
 ## References
 

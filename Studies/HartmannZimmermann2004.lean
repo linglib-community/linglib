@@ -17,7 +17,7 @@ public import Linglib.Data.Examples.Readers
 # Hartmann and Zimmermann (2004): Focus strategies in Chadic
 
 Tangale marks a focused subject by placing it after the verb, a focused intransitive predicate
-by the verbal suffix *-i*, and a focus on the verb, the verb phrase or the object of a transitive
+by the verbal suffix *-i*, and a focus on the verb, the verb phrase, or the object of a transitive
 perfective clause by a prosodic boundary after the verb, which blocks vowel elision and left line
 delinking there. In the progressive, a focus that is not on the subject is not marked at all.
 We define `realize`, the marking of each focus configuration, and the paper's two models of what
@@ -28,11 +28,11 @@ clauses of either aspect with the same displaced constituents.
 A constituent is marked whenever it is focused exactly when it is the subject, and the marking
 of a clause determines its focus exactly when the focus is the subject. The first model reads
 displacement as subject focus, the suffix as focus on the verb or the verb phrase, the boundary
-as focus on the verb, the verb phrase or the object, and no marking as no narrow focus, and it
+as focus on the verb, the verb phrase, or the object, and no marking as no narrow focus, and it
 admits the focus of a clause exactly when the clause is perfective or its focus is the subject.
 The second reads displacement as subject focus and anything else as focus on the verb, the verb
-phrase or the object. The particle *núm* 'only' stands before the object whether it associates
-with the object, the verb phrase or the verb, and the foci of the boundary give that one string
+phrase, or the object. The particle *núm* 'only' stands before the object whether it associates
+with the object, the verb phrase, or the verb, and the foci of the boundary give that one string
 pairwise distinct readings.
 
 ## Implementation notes
@@ -148,7 +148,7 @@ def strategy (m : Finset (Reflex Focused)) : Examples.Strategy :=
   else .unmarked
 
 /-- The model (30) reads postposing as subject focus, suffixation as focus on the verb or the
-verb phrase, the boundary as focus on the verb, the verb phrase or the object, and no marking
+verb phrase, the boundary as focus on the verb, the verb phrase, or the object, and no marking
 as no narrow focus. -/
 theorem model_realize : ∀ c ∈ paradigm {.perfective, .continuous},
     model (realize c) = match strategy (realize c) with
@@ -159,7 +159,7 @@ theorem model_realize : ∀ c ∈ paradigm {.perfective, .continuous},
   decide
 
 /-- The alternative model (35) reads postposing as subject focus and any other marking as focus
-on the verb, the verb phrase or the object. -/
+on the verb, the verb phrase, or the object. -/
 theorem altModel_realize : ∀ c ∈ paradigm {.perfective, .continuous},
     altModel (realize c) =
       if strategy (realize c) = .postposing then {.subject} else {.verb, .vp, .object} := by
@@ -180,7 +180,7 @@ theorem foci_realize_eq_singleton_iff : ∀ c ∈ paradigm {.perfective, .contin
 /-! ### Association with *núm*
 
 The particle *núm* 'only' combines only with nominal expressions, so (36a–c) are one string, and
-it associates with the object, the verb phrase or the verb. -/
+it associates with the object, the verb phrase, or the verb. -/
 
 /-- The facts the continuations of (36a–c) deny. -/
 inductive Fact where

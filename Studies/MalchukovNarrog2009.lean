@@ -44,7 +44,7 @@ open SimpleGraph
 /-! ### The general map -/
 
 /-- The roles of the general map (Fig. 34.8): the agent, the comitative, the instrument, the
-possessor, the source, the material or means, the beneficiary, the theme, the recipient, the goal
+possessor, the source, the material, or means, the beneficiary, the theme, the recipient, the goal,
 and the patient. -/
 inductive Role where
   | A
@@ -87,13 +87,13 @@ section
 open Role
 
 /-- The cases of West Greenlandic (Fig. 34.9): *-up* for the agent and the possessor, *-mit* for
-the source, *-mik* for the instrument, the material and the theme, *-mut* for the beneficiary,
-the recipient and the goal, and the unmarked case for the patient and the recipient. -/
+the source, *-mik* for the instrument, the material, and the theme, *-mut* for the beneficiary,
+the recipient, and the goal, and the unmarked case for the patient and the recipient. -/
 def westGreenlandic : List (Finset Role) :=
   [{A, POS}, {SO}, {INS, MAT, T}, {BEN, R, G}, {P, R}]
 
 /-- The cases of Imbabura Quechua (Fig. 34.10): the unmarked case for the agent, *-wan* for the
-comitative, the instrument and the material, *manda* for the source, *-paj* for the possessor and
+comitative, the instrument, and the material, *manda* for the source, *-paj* for the possessor and
 the beneficiary, *-ta* for the theme and the patient, and *-man* for the recipient and the
 goal. -/
 def imbaburaQuechua : List (Finset Role) :=
@@ -107,8 +107,8 @@ theorem connected_systems :
     ∀ g ∈ westGreenlandic ++ imbaburaQuechua, (generalMap.induce ↑g).Connected := by
   decide +kernel
 
-/-- The upper part of the map, the agent with the comitative, the instrument, the possessor and
-the source, has no line to the lower part, the theme, the patient, the recipient and the goal:
+/-- The upper part of the map, the agent with the comitative, the instrument, the possessor, and
+the source, has no line to the lower part, the theme, the patient, the recipient, and the goal:
 the two are joined through the material and through the beneficiary (p. 531). -/
 theorem routes :
     (∀ a ∈ [Role.A, .COM, .INS, .POS, .SO], ∀ b ∈ [Role.T, .P, .R, .G], ¬ generalMap.Adj a b) ∧

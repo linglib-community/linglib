@@ -32,7 +32,7 @@ subtrees at them begin with the same leaf.
 
 ## Main definitions
 
-* `GornAddress`: an address, with `1` the root, `p * q` chaining and `GornAddress.of i` the `i`th
+* `GornAddress`: an address, with `1` the root, `p * q` chaining, and `GornAddress.of i` the `i`th
   daughter of the root.
 * `GornAddress.toFreeMonoid`: the isomorphism with `FreeMonoid ℕ`.
 * `GornAddress.mulLeft`: chaining on the left, as an order embedding.

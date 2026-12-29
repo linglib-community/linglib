@@ -12,7 +12,7 @@ public import Linglib.Data.Languages
 # Baker (1985): The Mirror Principle
 
 Baker's *Mirror Principle* (4) says that morphological derivations must directly reflect syntactic
-derivations. Passive, causative, applicative and reciprocal formation each add an affix to the verb
+derivations. Passive, causative, applicative, and reciprocal formation each add an affix to the verb
 and rearrange the grammatical functions of its arguments, so the order of the affixes outward from
 the root is the order in which the syntactic components applied.
 
@@ -92,7 +92,7 @@ open ArgumentFrame (Slot Position)
 
 Each rule is the voice of the frame it applies to, Baker's schema with the "…" material
 carried along ([baker-1985] §2.2): the subject is the external argument, the objects are the
-nominal complements and the obliques the adpositional ones. -/
+nominal complements, and the obliques the adpositional ones. -/
 
 /-- A nominal position demoted to an oblique. -/
 def demote : Position → Position
@@ -110,7 +110,7 @@ def passiveAt (j : ℕ) (fr : ArgumentFrame) : Option Voice :=
   else none
 
 /-- The Chamorro-type causative (18), (50): a causer is the new subject, the old subject becomes
-the object and the old objects become obliques. -/
+the object, and the old objects become obliques. -/
 def causativeChamorro (fr : ArgumentFrame) : Voice :=
   .of fr ⟨some .nominal, .nominal :: fr.complements.map demote⟩ <|
     some (.complement 0) :: (List.range fr.complements.length).map (fun i ↦
@@ -375,7 +375,7 @@ def suffixes (w : GlossedWord) : List GlossedMorpheme :=
 def rootMorph (w : GlossedWord) : Morph :=
   .root ((w.lexicalMorph?.map String.ofList).getD "")
 
-/-- The morphs of a verb are its prefixes, root and suffixes in surface order. -/
+/-- The morphs of a verb are its prefixes, root, and suffixes in surface order. -/
 def morphs (w : GlossedWord) : List Morph :=
   (prefixes w).map (Morph.pref <| form ·) ++ rootMorph w :: (suffixes w).map (Morph.suff <| form ·)
 
@@ -386,7 +386,7 @@ def derivation (w : GlossedWord) : Derivation :=
     (suffixes w).filterMap fun m ↦ (process? m.gloss).map (·, Morph.suff (form m))
 
 /-- The initial stage of a verb of giving has the agent as subject, the recipient as first
-object and the theme, here the patient, as second (58a). -/
+object, and the theme, here the patient, as second (58a). -/
 def initialGive : Stage where
   frame := .np_np
   slots := [(.agent, .external), (.recipient, .complement 0), (.patient, .complement 1)]
@@ -398,7 +398,7 @@ def initialOf (x : Examples.Example) : Stage :=
   | some .ditransitive => initialGive
   | v => initial (v = some .transitive) (.applicative ∈ processes x)
 
-/-- In a row's language settings, Chamorro, Bemba, Huichol and Chi-Mwi:ni have the Chamorro
+/-- In a row's language settings, Chamorro, Bemba, Huichol, and Chi-Mwi:ni have the Chamorro
 causative and Quechua its own, and Kinyarwanda's passive reaches a second object. -/
 def grammar? (r : Datum) : Option Grammar :=
   r.byLanguage [(.chamorro, ⟨.chamorro, false⟩), (.bembaZambia, ⟨.chamorro, false⟩),

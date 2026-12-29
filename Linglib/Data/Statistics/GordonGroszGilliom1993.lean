@@ -60,7 +60,7 @@ inductive Effect where
   | entity1
   /-- pronominalizing Entity2: a pronoun or a repeated name for the second-named entity -/
   | entity2
-  /-- number of pronouns: the three conditions pro-pro, pro-name and name-name -/
+  /-- number of pronouns: the three conditions pro-pro, pro-name, and name-name -/
   | numberOfPronouns
   /-- subject: a pronoun or a repeated name for the subject of the critical sentence -/
   | subject

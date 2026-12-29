@@ -15,7 +15,7 @@ sorted by how they select the form of an article before them, as in *an apple* a
 
 ## Main definitions
 
-* `English.Phonology.p`, `English.Phonology.esh` and the like: the phonemes, as segments of their
+* `English.Phonology.p`, `English.Phonology.esh`, and the like: the phonemes, as segments of their
   chart entries.
 * `English.Phonology.phonemes`, `English.Phonology.inventory`: the phonemes by glyph, and the set of
   them.
@@ -203,7 +203,7 @@ theorem naturalClass_nasal :
 /-- The voiceless stops /p t k/ are a natural class. -/
 theorem isNaturalClass_voicelessStops : IsNaturalClass inventory {p, t, k} := by decide
 
-/-- The glides, liquids and nasals, contiguous on the sonority hierarchy, are a natural
+/-- The glides, liquids, and nasals, contiguous on the sonority hierarchy, are a natural
 class. -/
 theorem isNaturalClass_sonorantConsonants :
     IsNaturalClass inventory {w, j, l, turnedR, m, n, ŋ} := by

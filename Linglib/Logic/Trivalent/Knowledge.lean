@@ -24,7 +24,7 @@ likewise for false.
 
 ## Main definitions
 
-* the `PartialOrder`, `OrderBot` and `SemilatticeInf` instances on `Know Trivalent`.
+* the `PartialOrder`, `OrderBot`, and `SemilatticeInf` instances on `Know Trivalent`.
 * `Trivalent.IsRegular`: an operation into the truth values is monotone in the knowledge order.
 
 ## Main results

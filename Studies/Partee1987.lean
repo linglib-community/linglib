@@ -10,7 +10,7 @@ public import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Partee (1987): Noun phrase interpretation and type-shifting principles
 
-A noun phrase may denote an entity, a predicate or a generalized quantifier, and the shifts among
+A noun phrase may denote an entity, a predicate, or a generalized quantifier, and the shifts among
 the three types pair a total injection with its partial inverse. The pairs are *lift* and *lower*,
 *ident* and *iota*, and Chierchia's ∩ and ∪. The last is a partial bijection between properties and
 their entity correlates, which cannot be total and is no function of extensions. `BE` is the only

@@ -39,7 +39,7 @@ one. The *canonical* diagram attains the bound.
 ## Implementation notes
 
 The family `φ : ι → α` stands in for the papers' set `F ⊆ α`, and a corner bijection is a bijection
-of index types. `AristotelianIso` asks for `Disjoint`, `Codisjoint` and `≤` to be preserved and
+of index types. `AristotelianIso` asks for `Disjoint`, `Codisjoint`, and `≤` to be preserved and
 reflected, which is to say disjointness of any two literals. On injective families this is the
 papers' definition by the four relations (`AristotelianIso.mk'`). Asking for `<` in place of `≤`
 would let an isomorphism send two copies of one corner to two unconnected corners, and consistency
@@ -76,7 +76,7 @@ variable {ι ι' ι'' α α' α'' : Type*} [BooleanAlgebra α] [BooleanAlgebra �
 open BooleanSubalgebra
 
 /-- An **Aristotelian isomorphism** is a corner bijection preserving and reflecting `Disjoint`,
-`Codisjoint` and `≤`, and hence the four Aristotelian relations (`map_isCompl` and
+`Codisjoint`, and `≤`, and hence the four Aristotelian relations (`map_isCompl` and
 siblings). -/
 structure AristotelianIso (φ : ι → α) (φ' : ι' → α') extends ι ≃ ι' where
   /-- Joint inconsistency (`⊓ = ⊥`) is preserved and reflected. -/
@@ -209,7 +209,7 @@ theorem minterm_le_literal [Fintype ι] (σ : ι → Bool) (i : ι) :
 namespace AristotelianIso
 
 /-- An Aristotelian isomorphism from a corner bijection preserving and reflecting disjointness of
-literals, which is what preserving `Disjoint`, `Codisjoint` and `≤` amounts to
+literals, which is what preserving `Disjoint`, `Codisjoint`, and `≤` amounts to
 (`disjoint_literal_iff`). -/
 def ofDisjointLiteral (e : ι ≃ ι')
     (h : ∀ a b i j, Disjoint (literal (φ' (e i)) a) (literal (φ' (e j)) b) ↔

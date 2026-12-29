@@ -81,7 +81,7 @@ structure Schema (V α : Type*) [Bot α] where
 
 namespace Schema
 
-/-! ### Variables, constructors and pullback -/
+/-! ### Variables, constructors, and pullback -/
 
 section Bot
 variable [Bot α] {s : Schema V α} {v : V}

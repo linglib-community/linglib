@@ -7,7 +7,7 @@ public import Linglib.Syntax.Category.Verb.Tense
 /-!
 # Grammatical tense
 
-A *tense*, past, present or future, denotes a set of the orderings in which a reference time may
+A *tense*, past, present, or future, denotes a set of the orderings in which a reference time may
 stand to a perspective time, an element of the point algebra. The constraint that a tense `t`
 imposes on times `r` and `p` is `compare r p ∈ ⟦t⟧`. Tense locates the reference time relative to
 the perspective time and not the speech time, so *was* in *she will say that she was ill* need not
@@ -40,7 +40,7 @@ open PointAlgebra SetRel
 open scoped Denotes
 
 /-- A tense denotes the orderings in which the reference time may stand to the perspective time,
-before it for the past, at it for the present and after it for the future. -/
+before it for the past, at it for the present, and after it for the future. -/
 def denote : Tense → PointAlgebra
   | past => {.lt}
   | present => 1

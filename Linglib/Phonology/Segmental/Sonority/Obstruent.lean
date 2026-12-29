@@ -111,7 +111,7 @@ example (v : Bool) :
 
 /-- The ranking of the obstruent classes that compares the voiceless fricatives with the voiced
 stops by `o`: below them for `lt`, level with them for `eq`, and above them for `gt`. These are
-the three hierarchies of [parker-2002]'s (3.6), (b), (c) and (a) in that order. -/
+the three hierarchies of [parker-2002]'s (3.6), (b), (c), and (a) in that order. -/
 def rank (o : Ordering) : ObstruentClass → ℕ
   | ⟨false, false⟩ => 1
   | ⟨true, false⟩ => if o = .gt then 3 else 2

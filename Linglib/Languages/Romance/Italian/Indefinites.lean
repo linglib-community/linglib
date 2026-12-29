@@ -48,7 +48,7 @@ def nessunoSeries : IndefinitePronoun.Series :=
     { morphs := [.free "nulla"], ontology := {.thing} },
     { morphs := [.free "in", .free "nessun", .free "luogo"], ontology := {.place} }}⟩
 
-/-- The *-unque* series, which has no member for a thing, a time or a manner. -/
+/-- The *-unque* series, which has no member for a thing, a time, or a manner. -/
 def unqueSeries : IndefinitePronoun.Series :=
   ⟨"-unque", {chiunque, { morphs := [.free "dovunque"], ontology := {.place} },
     { morphs := [.free "qualunque"], ontology := {.determiner} }}⟩

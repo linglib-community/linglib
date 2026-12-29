@@ -24,11 +24,11 @@ and `Q A B` does not. The set `C` is the *exception set* if it is the least set 
 
 ## Implementation notes
 
-Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and disjointness
-`Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally `R ≤ S` and `no R S`
-definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness condition is equivalent to
-the definition only for an exception set within the restrictor, which the definition entails and the
-formulation does not.
+Restrictor, scope, and exception set are sets, so subtraction is `\`, inclusion `≤`, and
+disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally `R ≤ S`
+and `no R S` definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness condition is
+equivalent to the definition only for an exception set within the restrictor, which the definition
+entails and the formulation does not.
 
 Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one, and
 `Restrictive` is contradictory.

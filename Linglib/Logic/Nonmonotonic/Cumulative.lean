@@ -6,8 +6,8 @@ public import Mathlib.Order.BooleanAlgebra.Set
 # Cumulative consequence relations
 
 A consequence relation `φ |~ ψ` between propositions is *cumulative* when it satisfies
-reflexivity, right weakening, cut and cautious monotonicity. This is the system C of Kraus,
-Lehmann and Magidor, the weakest of their systems: a consequence may be added to the premise,
+reflexivity, right weakening, cut, and cautious monotonicity. This is the system C of Kraus,
+Lehmann, and Magidor, the weakest of their systems: a consequence may be added to the premise,
 and a premise that is a consequence may be dropped, without changing what follows. And is
 derivable in it, and Or is not, so a preferential relation is a cumulative one that satisfies Or.
 

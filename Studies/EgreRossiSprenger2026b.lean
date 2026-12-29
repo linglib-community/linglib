@@ -8,10 +8,10 @@ public import Linglib.Semantics.Modality.DomainSemantics
 public import Linglib.Semantics.Conditionals.Basic
 
 /-!
-# Égré, Rossi and Sprenger (2026): Trivalent conditionals, Kratzer style
+# Égré, Rossi, and Sprenger (2026): Trivalent conditionals, Kratzer style
 
-Égré, Rossi and Sprenger extend the three-valued semantics of indicative conditionals to epistemic
-*must* and *might*. A sentence takes a value, true, false or *void*, at a *context*, which is a set
+Égré, Rossi, and Sprenger extend the three-valued semantics of indicative conditionals to epistemic
+*must* and *might*. A sentence takes a value, true, false, or *void*, at a *context*, which is a set
 of worlds, and a world. The Boolean connectives are those of Cooper, Kleene's negation with a
 conjunction and a disjunction that skip a void operand. *Must A* is false if `A` is false somewhere
 in the context, void if `A` is void throughout it, and true otherwise. The restriction of a context
@@ -19,7 +19,7 @@ to `A` keeps its worlds at which `A` is not false. The conditional is a binary c
 restricts the context of its consequent, and it is void at the worlds the restriction removes.
 
 A context *accepts* a sentence that is false at none of its worlds. A context accepts *if A, B*
-exactly when its update with `A` accepts `B`. Hence *if A, B*, *if A, must B* and *must (if A, B)*
+exactly when its update with `A` accepts `B`. Hence *if A, B*, *if A, must B*, and *must (if A, B)*
 are accepted by the same contexts, although the first can be true where the second is false. No
 nonempty context accepts *might p and not p*. Consequence preserves acceptance. It validates modus
 ponens, the inference from `A` to *must A* and back, and the commutation of the conditional with
@@ -52,8 +52,9 @@ set of worlds.
 
 ## TODO
 
-* The failures of uniform substitution, of replacement of equivalents and of modus tollens for modal
-  sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for modal `B`.
+* The failures of uniform substitution, of replacement of equivalents, and of modus tollens for
+  modal sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for
+  modal `B`.
 
 ## References
 

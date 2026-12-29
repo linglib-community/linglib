@@ -34,11 +34,11 @@ confirmation is cooperative and the denial is not.
   world-sets, an atom a constant one, and negation and conjunction the pointwise complement and
   meet. `IsFree a b π` holds of every formula in which $C_{a,b}$ does not occur, by `isFree_const`,
   `IsFree.compl`, `IsFree.inf`, `IsFree.believes` and `IsFree.commits`.
-* The $\models_{SAL}$ claims, for every space $C$, member $c$ and world, are stated at the root,
+* The $\models_{SAL}$ claims, for every space $C$, member $c$, and world, are stated at the root,
   $C_c$ (Definition 13) being again a space with root $c$. Theorem 32, possibility, is the totality
   of `update`.
 * Theorem 30 is stated for a content free of every commitment operator, since [an act may change a
-  commitment the content mentions](##exists_isFree_commits_not_commits_update). Theorems 29, 31 and
+  commitment the content mentions](##exists_isFree_commits_not_commits_update). Theorems 29, 31, and
   35 carry the freeness that Definition 10 uses, whose confirmation is evaluated at the new root.
 * A state is a model of Yamada's logic of propositional commitments, in which [the update is the act
   of asserting](##toModel_restrictCommitment) and [his formulas free of an agent's commitments are

@@ -12,7 +12,7 @@ The description language of RSRL has terms and formulae.
 A *term* picks out an entity, starting from the one being described. It is the colon, which stands
 for that entity, a variable, or a term followed by an attribute. A *formula* says that a term has a
 sort, that two terms denote the same entity, or that some variables stand in a relation, and
-formulae are closed under negation, implication and universal quantification. A *description* is a
+formulae are closed under negation, implication, and universal quantification. A *description* is a
 formula with no free variables, and a *grammar* is a set of descriptions.
 
 Most principles of a grammar are *constraints* `σ ⇒ A`, which require the entities of the sort `σ`
@@ -21,7 +21,7 @@ equating two paths.
 
 ## Implementation notes
 
-Negation, implication and universal quantification are primitive and the other connectives are
+Negation, implication, and universal quantification are primitive and the other connectives are
 defined from them, as in mathlib's `FirstOrder.Language.BoundedFormula`. As in Richter's syntax, a
 relation symbol applies to variables only.
 
@@ -97,8 +97,8 @@ end Term
 
 /-! ### Formulae -/
 
-/-- A formula of the description language is a sort assignment, a path equation or a relational
-formula, or is built from formulae by negation, implication and universal quantification
+/-- A formula of the description language is a sort assignment, a path equation, or a relational
+formula, or is built from formulae by negation, implication, and universal quantification
 ([richter-2024], Definition 4). -/
 inductive Formula (Sig : Signature Srt) where
   /-- The sort assignment `t ∼ σ` says that `t` denotes an entity whose sort is at least as

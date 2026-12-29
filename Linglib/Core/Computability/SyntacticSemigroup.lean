@@ -20,7 +20,7 @@ congruence is the restriction of the syntactic congruence of the free monoid, so
 semigroup embeds in the syntactic monoid, which has at most one more element, the class of the
 empty word.
 
-The definite, reverse definite and locally trivial pseudovarieties consist of semigroups, since a
+The definite, reverse definite, and locally trivial pseudovarieties consist of semigroups, since a
 monoid satisfying any of the three conditions is trivial, so their languages are read off the
 syntactic semigroup.
 

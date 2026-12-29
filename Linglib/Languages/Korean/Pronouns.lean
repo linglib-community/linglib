@@ -17,19 +17,20 @@ or referent's age and status relative to the speaker, as Sohn tabulates them: th
 the neutral *na* and the humble *jeo*, with the plurals *uri* and *jeohui*; the second has the plain
 *neo* for a child or intimate, the familiar *jane*, the blunt *dangsin*, used to an adult equal or
 inferior and affectionately between spouses, and the deferential *taek* to an adult stranger,
-kinship terms and titles serving a superior. Each has a plural: *neohui* for the plain, with the
+kinship terms, and titles serving a superior. Each has a plural: *neohui* for the plain, with the
 suffix *-hui* that only *neo* and the humble *jeo* take, and for the others the singular with the
-plural suffix *-deul*, which *uri*, *jeohui* and *neohui* may add as well. *jagi* is a recent second
-person of the blunt level, used between young couples and close friends. In the third person *geu*
-'he' and *geunyeo* 'she', with the plural *geudeul*, are recent innovations of written narrative
-used anaphorically, while the colloquial *gyae*, contracted from *geu ai*, is neutral for gender and
-implies familiarity with the referent, as Kwon and Lee describe. Before the nominative particle
+plural suffix *-deul*, which *uri*, *jeohui*, and *neohui* may add as well. *jagi* is a recent
+second person of the blunt level, used between young couples and close friends. In the third person
+*geu* 'he' and *geunyeo* 'she', with the plural *geudeul*, are recent innovations of written
+narrative used anaphorically, while the colloquial *gyae*, contracted from *geu ai*, is neutral for
+gender and implies familiarity with the referent, as Kwon and Lee describe. Before the nominative
+particle
 *na*, *jeo* and *neo* become *nae*, *je* and *ne*. The sentence-final speech-style particles *-yo*
 and *-seumnida* occur in root clauses only. Both present the addressee as above the speaker, and
 they differ in the formality of the discourse: *-yo* is the polite particle of informal speech and
 *-seumnida* that of formal speech, *-mnida* after a vowel. Forms are in the Revised Romanization;
 Sohn writes *na*, *ce*, *wuli*, *ce-huy*, *ne*, *ne-huy*, *caney*, *tangsin*, *caki*, *tayk*, *ku*,
-*ku nye* and *ku-tul*, and *-tul* for the plural suffix.
+*ku nye*, and *ku-tul*, and *-tul* for the plural suffix.
 
 ## Main definitions
 

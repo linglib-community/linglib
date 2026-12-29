@@ -6,7 +6,7 @@ public import Linglib.Semantics.Evidentiality.Basic
 # Tuyuca evidentiality
 
 Tuyuca (East Tucanoan, Vaupés) has five evidentials, the most frequently cited system of five:
-visual *-wi*, non-visual sensory *-ti*, apparent (inferred) *-yi*, secondhand (reported) *-yigi*
+visual *-wi*, non-visual sensory *-ti*, apparent (inferred) *-yi*, secondhand (reported) *-yigi*,
 and assumed *-hiyi*, obligatory verbal suffixes, classically described by Barnes.
 
 ## References
@@ -36,7 +36,7 @@ def secondhand : Evidential := { morphs := [.suff "yigi"], covers := {.hearsay, 
 /-- The assumed *-hiyi*. -/
 def assumed : Evidential := { morphs := [.suff "hiyi"], covers := {.assumption} }
 
-/-- The evidentials, in the order visual, non-visual, apparent, secondhand and assumed. -/
+/-- The evidentials, in the order visual, non-visual, apparent, secondhand, and assumed. -/
 def evidentials : List Evidential := [visual, nonvisual, apparent, secondhand, assumed]
 
 end Tuyuca.Evidentiality

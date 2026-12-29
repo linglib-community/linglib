@@ -16,7 +16,7 @@ public import Mathlib.Order.UpperLower.Basic
 # The cardinality of a number value, and number resolution
 
 A determinate number value is for a fixed number of individuals, one for the singular, two for
-the dual and three for the trial. A system of number values gives a referent of `n` individuals
+the dual, and three for the trial. A system of number values gives a referent of `n` individuals
 the determinate value of `n` if it has one and the plural otherwise, so that its values partition
 the positive cardinalities. A target agreeing with conjoined noun phrases takes the value of the
 group they form, whose cardinality is the sum of theirs: in Slovene the dual for two singulars
@@ -29,7 +29,7 @@ plural in its place, as a Modern Hebrew verb does with a dual noun.
 * `Number.exactCardPEquiv`: the partial equivalence of number values and cardinalities.
 * `Number.ofCard`: the value a system gives a referent of `n` individuals.
 * `Number.DeterminateInitial`: the determinate values of a system are an initial segment of the
-  singular, dual and trial.
+  singular, dual, and trial.
 * `Number.resolve`: the resolved number of two conjuncts.
 * `Number.coarsen`: the value a system gives the referent of a value of another system.
 
@@ -83,7 +83,7 @@ namespace Number
 /-! ### Determinate values -/
 
 /-- A determinate value's referent has an exact cardinality, one for the singular, two for the
-dual and three for the trial; the other values have none. -/
+dual, and three for the trial; the other values have none. -/
 def exactCard : Number → Option ℕ+
   | .singular => some 1
   | .dual     => some 2
@@ -133,7 +133,7 @@ theorem exists_fromCard?_eq_some {n : ℕ+} (h : n ≤ 3) : ∃ v, fromCard? n =
 
 /-! ### Number systems -/
 
-/-- A system's determinate values are an initial segment of the singular, dual and trial when,
+/-- A system's determinate values are an initial segment of the singular, dual, and trial when,
 with the value of a cardinality, it has the value of every smaller one, as the dual requires the
 singular and the trial the dual ([harbour-2014] Table 1). -/
 def DeterminateInitial (s : Finset Number) : Prop :=
@@ -285,7 +285,7 @@ theorem resolve_ofCard (h : DeterminateInitial s) (m n : ℕ+) :
 
 /-- A system gives a coordination a value its conjuncts' values determine, and that agrees with
 the values of cardinalities, exactly when its determinate values are an initial segment of
-singular, dual and trial. A system with a dual and no singular fails: it gives one individual and
+singular, dual, and trial. A system with a dual and no singular fails: it gives one individual and
 four alike the plural, but one more makes two, which is dual, and five, which is plural. -/
 theorem determinateInitial_iff_factorsThrough : DeterminateInitial s ↔
     (fun p : ℕ+ × ℕ+ ↦ ofCard s (p.1 + p.2)).FactorsThrough (Prod.map (ofCard s) (ofCard s)) := by

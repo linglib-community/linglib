@@ -15,9 +15,9 @@ left adjoint to `𝐆` and `𝐅` to `𝐇`, which is the minimal tense logic.
 
 A schema *defines* a property of time if it holds of every proposition exactly on the models with
 that property. The first-order correspondences are those of Goranko's textbook, each for the weakest
-structure that states it: no end, no beginning, density and transitivity for a bare `<`, a beginning
-and an end for a preorder, and the linearity schemas for a bare `<`, with their form on a partial
-order.
+structure that states it: no end, no beginning, density, and transitivity for a bare `<`, a
+beginning and an end for a preorder, and the linearity schemas for a bare `<`, with their form on a
+partial order.
 
 ## Notation
 

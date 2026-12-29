@@ -9,7 +9,7 @@ public import Linglib.Core.Order.OrdConnected
 # Information sources
 
 Following Aikhenvald, information source is carved into six semantic parameters, numbered I to
-VI: visual, non-visual sensory, inference, assumption, hearsay and quotative. They form a chain
+VI: visual, non-visual sensory, inference, assumption, hearsay, and quotative. They form a chain
 in that order. Willett divides evidence into direct and indirect, and into three types: attested
 evidence, which is direct, and reported and inferring evidence, which are indirect. The types
 group the six parameters in consecutive pairs, so the maps
@@ -23,11 +23,11 @@ have intervals of the parameters as fibres (`Parameter.isContiguous_evidenceType
 ## Implementation notes
 
 The six parameters are Aikhenvald's recurrent terms and nothing finer: no spoken language has an
-evidential for smell, taste or touch alone, and general knowledge is a meaning an assumed
+evidential for smell, taste, or touch alone, and general knowledge is a meaning an assumed
 evidential may carry, often cast in the visual, rather than a parameter. They do not exhaust
 the sources a language may mark: the Kashaya performative, for the speaker's own act, marks a
 source outside the six. Willett's own subdivisions are finer in places, attested evidence into
-visual, auditory and other sensory, reported evidence into second-hand, third-hand and folklore;
+visual, auditory, and other sensory, reported evidence into second-hand, third-hand, and folklore;
 the pairing of his types with the six parameters is Aikhenvald's.
 
 The types of evidence carry no order. The parameters place inferring evidence between attested

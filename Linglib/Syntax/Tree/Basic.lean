@@ -117,7 +117,7 @@ def IsPhrase : Label C W → Prop
 instance : DecidablePred (IsPhrase (C := C) (W := W)) := fun l ↦ by
   cases l <;> unfold IsPhrase <;> infer_instance
 
-/-- A label is a segment label when it marks the mother of an adjunction, of a phrase to its host
+/-- A label is a segment label when it marks the mother of an adjunction, of a phrase to its host,
 or of an index to the body it binds a trace in. -/
 def IsSegment : Label C W → Prop
   | .phrase _ .adjunction | .bind _ _ => True
@@ -176,7 +176,7 @@ variable {C W : Type*}
 /-! ### Labelled-bracket notation
 
 `ltree%` writes a tree with categories in labelled-bracket style: `[S x y z]` is the phrase of
-category `.S` over `x`, `y` and `z`, `[N ⟨w⟩]` the word `w` of category `.N`, `[N "w"]` the same
+category `.S` over `x`, `y`, and `z`, `[N ⟨w⟩]` the word `w` of category `.N`, `[N "w"]` the same
 for a string, `[λ n S x]` the binder of index `n` and category `.S` over `x`, and `(t)` the tree
 `t`, such as a trace. -/
 

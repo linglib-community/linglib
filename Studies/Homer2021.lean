@@ -347,7 +347,7 @@ theorem flipFlop :
   ⟨⟨not_licenses_notImpossible, licenses_notImpossibleNot⟩, not_licenses_clausemateNot,
     licenses_impossibleNot_some, not_licenses_notImpossibleNot_some⟩
 
--- under *not that*, *impossible* and a clausemate negation, *some* is licensed although the
+-- under *not that*, *impossible*, and a clausemate negation, *some* is licensed although the
 -- sentence is downward entailing with respect to it, since a smaller domain is not
 theorem localist_ppi :
     Antitone (notThatImpossibleNot.environment notThatImpossibleNot.layers) ∧
@@ -479,7 +479,7 @@ def impossible₂ (c : Clause) : Clause := fun x ↦ {_w | Disjoint modalBase₂
 /-- *I'm not sure that `c`*. -/
 def notSure (c : Clause) : Clause := fun x ↦ {_w | ¬modalBase₂ ⊆ c x}
 
-/-- *Someone*, *something*, *anyone* and *anything*: some of the two people or things. -/
+/-- *Someone*, *something*, *anyone*, and *anything*: some of the two people or things. -/
 def someOne : Quantifier (Fin 2) := Quantifier.Det.some univ
 
 /-- A logical form with polarity items indexed by `ι`, all entangled with one another, as
@@ -600,7 +600,7 @@ theorem not_modalBase₂_subset_empty : ¬modalBase₂ ⊆ ∅ := fun h ↦
 -- the object is item `0`, the subject item `1`
 
 /-- *It is impossible that `subj` stole `obj`*, the subject above its clause: the polarity phrase,
-TP and CP of the embedded clause, and the polarity phrase and TP of the matrix. -/
+TP, and CP of the embedded clause, and the polarity phrase and TP of the matrix. -/
 def impossibleSubjObj (obj subj : Requirement) : LF (Fin 2) where
   item := ![obj, subj]
   height := 5
@@ -975,7 +975,7 @@ inductive Word : Cat Atom → Type
   | consequent : Word C
   deriving DecidableEq
 
-/-- The meaning of a word when the indefinite means `Q`. Subjects, complementizers and the
+/-- The meaning of a word when the indefinite means `Q`. Subjects, complementizers, and the
 adjuncts are vacuous. -/
 def Word.meaning (Q : Quantifier (Fin 2)) : ∀ c, Word c → (c.toTy .base).Dom Atom.Dom
   | _, .item => Q
@@ -1180,7 +1180,7 @@ def objectClass : Examples.Object → Requirement
   | .something => someItem
 
 /-- The logical form of a reading of a row with two items, read from its subject, object,
-superordinate expression and clausemate negation, and from the scopes the reading names. -/
+superordinate expression, and clausemate negation, and from the scopes the reading names. -/
 def lf? (e : Datum) (r : Examples.Reading) : Option (LF (Fin 2)) :=
   match Examples.subject e, Examples.object e, Examples.superordinate e, Examples.clause e, r with
   | some s, some o, some .impossible, some .positive, .imposSome =>

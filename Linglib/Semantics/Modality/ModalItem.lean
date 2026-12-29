@@ -6,14 +6,14 @@ public import Linglib.Semantics.Modality.ForceFlavor
 # Modal items
 
 A modal item pairs a form with the force-flavor pairs it can express, the representation of a
-modal's meaning in Imel, Guo and Steinert-Threlkeld's analysis of modal typology. A modal
+modal's meaning in Imel, Guo, and Steinert-Threlkeld's analysis of modal typology. A modal
 auxiliary's entry extends it and a modal adverb's instantiates it directly. Two items form a Horn
 scale when they differ in quantificational force and share a flavor.
 
 ## Main definitions
 
 * `ModalItem`, with the forces and the flavors it expresses, `ModalItem.forces`,
-  `ModalItem.quantificationalForces` and `ModalItem.flavors`.
+  `ModalItem.quantificationalForces`, and `ModalItem.flavors`.
 * `ModalItem.Scalemates`: two items form a Horn scale, with `ModalItem.scalemateForces`, the
   forces of an item's scalemates in an inventory.
 

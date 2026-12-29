@@ -42,8 +42,8 @@ criterion of selection, of which lack of word-class selectivity is the first.
 * The degree of selection is that of a single category when one class of root is present at every
   occurrence of a morph, and low otherwise; a closed list of stems is not read off the free forms.
 * In Zwicky and Pullum's three sentences each written word is one morph, a root when it is a noun,
-  a verb or an adjective.
-* The three Russian questions are joined with the 2021 paper's *znaeš' li?*, *zdorov li?* and
+  a verb, or an adjective.
+* The three Russian questions are joined with the 2021 paper's *znaeš' li?*, *zdorov li?*, and
   *zdes' li?*, since in each of the questions a noun follows *li*.
 
 ## TODO
@@ -155,16 +155,16 @@ def knigu : Form := ⟨.root "knigu", some .object⟩
 /-- The Russian adverb *včera* 'yesterday'. -/
 def vcera : Form := ⟨.free "včera", none⟩
 
-/-- The language file's morphs for *li*, as forms that denote no action, object or property. -/
+/-- The language file's morphs for *li*, as forms that denote no action, object, or property. -/
 def liForms : List Form := Russian.QuestionParticles.li.morphs.map (⟨·, none⟩)
 
-/-- The Russian questions *Pročita-la li Anna knigu?*, *Knigu li Anna pročita-la?* and
+/-- The Russian questions *Pročita-la li Anna knigu?*, *Knigu li Anna pročita-la?*, and
 *Včera li Anna čita-la?*, with the language file's morph for *li*. -/
 def questions : List (List Form) :=
   [[procita, la] ++ liForms ++ [anna, knigu], knigu :: liForms ++ [anna, procita, la],
    vcera :: liForms ++ [anna, cita, la]]
 
-/-- The three questions together with *znaeš' li?*, *zdorov li?* and *zdes' li?*, in which
+/-- The three questions together with *znaeš' li?*, *zdorov li?*, and *zdes' li?*, in which
 nothing follows *li*. -/
 def russian : List (List Form) := Haspelmath2021c.russian ++ questions
 
@@ -194,15 +194,15 @@ def ali : Form := ⟨.root "Ali", some .object⟩
 /-- The Turkish adverb *dün* 'yesterday'. -/
 def dun : Form := ⟨.free "dün", none⟩
 
-/-- The language file's morphs for *mI*, as forms that denote no action, object or property. -/
+/-- The language file's morphs for *mI*, as forms that denote no action, object, or property. -/
 def miForms : List Form := Turkish.QuestionParticles.mi.morphs.map (⟨·, none⟩)
 
-/-- The Turkish questions *geldi mi?*, *öldü mü?*, *Ali mi?* and *dün mü?*, with the language file's
-morph for *mI*. -/
+/-- The Turkish questions *geldi mi?*, *öldü mü?*, *Ali mi?*, and *dün mü?*, with the language
+file's morph for *mI*. -/
 def turkish : List (List Form) :=
   [[gel, di] ++ miForms, [ol, di] ++ miForms, ali :: miForms, dun :: miForms]
 
-/-- Turkish *mI* follows a verb, a noun and an adverb and ends each question, so on these forms
+/-- Turkish *mI* follows a verb, a noun, and an adverb and ends each question, so on these forms
 it is an enclitic by the definition, and the language file labels it one. -/
 theorem mi_isEnclitic :
     ∀ m ∈ miForms, IsEnclitic turkish Form.meaning m ∧ m.shape.kind = .bound .after .clitic := by
@@ -231,7 +231,7 @@ def new : Form := ⟨.root "new", some .property⟩
 def bike : Form := ⟨.root "bike", some .object⟩
 
 open Haspelmath2023 (my s_gen «to» infinitives) in
-/-- The English forms *my friend's*, *my friend's house* and *the boy I like's new bike*. -/
+/-- The English forms *my friend's*, *my friend's house*, and *the boy I like's new bike*. -/
 def genitives : List (List Form) :=
   [[my, friend, s_gen], [my, friend, s_gen, house], [the, boy, i, like, s_gen, new, bike]]
 
@@ -254,7 +254,7 @@ def ed : Form := ⟨.suff "ed", none⟩
 /-- English *however*, written as a word. -/
 def however : Form := ⟨.free "however", none⟩
 
-/-- The English sentences with *however* at the beginning, in the middle and at the end. -/
+/-- The English sentences with *however* at the beginning, in the middle, and at the end. -/
 def howevers : List (List Form) :=
   [[however, our, ambitious, proposal, fail, ed], [our, ambitious, proposal, however, fail, ed],
      [our, ambitious, proposal, fail, ed, however]]
@@ -311,11 +311,11 @@ def noun (s : String) : Form := ⟨.root s, some .object⟩
 def verb (s : String) : Form := ⟨.root s, some .action⟩
 /-- An adjective as a form that denotes a property. -/
 def adj (s : String) : Form := ⟨.root s, some .property⟩
-/-- A word that denotes no action, object or property. -/
+/-- A word that denotes no action, object, or property. -/
 def other (m : Morph) : Form := ⟨m, none⟩
 
 /-- Zwicky and Pullum's sentences *The ball you hit's just broken my dining room window*, *Any
-answer not entirely right's going to be marked as an error* and *The drive home tonight's been
+answer not entirely right's going to be marked as an error*, and *The drive home tonight's been
 really easy*. -/
 def contractions : List (List Form) :=
   [[other (.procl "the"), noun "ball", other (.procl "you"), verb "hit", contracted,
@@ -327,7 +327,7 @@ def contractions : List (List Form) :=
    [other (.procl "the"), noun "drive", other (.free "home"), other (.free "tonight"),
     contracted, other (.free "been"), other (.free "really"), adj "easy"]]
 
-/-- The contracted auxiliary follows a verb, an adjective and an adverb in Zwicky and Pullum's
+/-- The contracted auxiliary follows a verb, an adjective, and an adverb in Zwicky and Pullum's
 sentences, so its selection read off them is the low degree they record, and it is not an
 affix. -/
 theorem contracted_selection :

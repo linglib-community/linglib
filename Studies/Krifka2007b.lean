@@ -110,7 +110,7 @@ theorem isContrary_safe_iff : IsContrary (safe Θ .positive) (safe Θ .negative)
 /-! ### The four regions -/
 
 /-- After strengthening ((18)–(20)) the scale divides into the regions safely happy, mildly
-happy, mildly unhappy and safely unhappy. -/
+happy, mildly unhappy, and safely unhappy. -/
 inductive Region
   | positive
   | plateauHigh

@@ -7,7 +7,7 @@ public import Linglib.Core.Order.Interval.Precedes
 # Narrog (2009): Modality in Japanese
 
 Narrog tests eighteen modal markers of Modern Japanese against aspect, negation, tense,
-nominalization and illocutionary modulation in a corpus, recording for each marker and category
+nominalization, and illocutionary modulation in a corpus, recording for each marker and category
 whether the marker can embed the category, be embedded by it, or both.
 
 A model of clause structure assigns each marker and each category a stretch of a scale of scope, an
@@ -51,7 +51,7 @@ open NonemptyInterval
 
 variable {β : Type*} [LinearOrder β]
 
-/-- A marker is volitive when it is boulomaic, deontic or a mood. -/
+/-- A marker is volitive when it is boulomaic, deontic, or a mood. -/
 def Marker.IsVolitive (m : Marker) : Prop :=
   (markers m).category = .boulomaic ∨ (markers m).category = .deontic ∨
     (markers m).category = .mood

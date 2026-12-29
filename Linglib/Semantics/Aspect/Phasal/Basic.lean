@@ -6,7 +6,7 @@ public import Linglib.Semantics.Aspect.Phasal.Defs
 /-!
 # Phasal verbs
 
-The *phasal verbs* *stop*, *start* and *continue* have the meanings of Löbner's *phase quantifiers*
+The *phasal verbs* *stop*, *start*, and *continue* have the meanings of Löbner's *phase quantifiers*
 on the scale of times. A phase quantifier presupposes that the time of evaluation lies in a stretch
 that begins with a phase of one polarity and has at most one change of polarity, and it asserts the
 state description at that time. Its four types are *already*, with a negative initial phase,
@@ -38,7 +38,7 @@ continuation.
 The times are any linear order, and a state description that depends on a world as well is the
 description of each world.
 
-Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the change
+Löbner's own account of *begin*, *stop*, and *continue* places the time of evaluation at the change
 and looks at the stretch that follows it, the mirror image of the particles. The reading here is of
 the state that results, which is what a phasal verb contributes as a presupposition trigger.
 

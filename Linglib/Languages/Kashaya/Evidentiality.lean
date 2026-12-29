@@ -27,7 +27,7 @@ the factual-visual pair taking its place. The narrative construction, with the e
 assertive enclitic and the main verb in the absolutive, collapses all direct evidence to the
 personal experience *-yowă* against the quotative, and the archaic remote past *-miyă* marks
 personal experience in an irretrievable past. Inferential II *-bi-* is never verb-final. It precedes
-a subordinating suffix, the absolutive or another evidential, so it stands outside the mutually
+a subordinating suffix, the absolutive, or another evidential, so it stands outside the mutually
 exclusive paradigm.
 
 ## Implementation notes
@@ -54,7 +54,7 @@ namespace Kashaya.Evidentiality
 open Evidential Aspect
 
 /-- The modes of speech, the columns of Oswalt's Table 1, are the spontaneous remark, the response
-marked by *-m*, the narrative construction and the remote past. -/
+marked by *-m*, the narrative construction, and the remote past. -/
 inductive Mode
   | spontaneous
   | responsive
@@ -89,7 +89,7 @@ def quotative : Evidential :=
   { morphs := [.suff "do"], covers := {.hearsay, .quotative} }
 
 /-- Inferential II *-bi-*, which must be followed by another suffix: a subordinator, the
-absolutive in *-biw* 'it turned out', the quotative or inferential I. -/
+absolutive in *-biw* 'it turned out', the quotative, or inferential I. -/
 def inferentialII : Evidential :=
   { morphs := [.suff "bi"], covers := {.inference} }
 

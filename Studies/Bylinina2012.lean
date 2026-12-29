@@ -104,7 +104,8 @@ theorem predicted_eq_iff {D : Type*} [LinearOrder D] [DenselyOrdered D] [Nonempt
     (by cases c <;> first | exact ⟨_, x, .inl rfl⟩ | exact ⟨_, x, rfl⟩)]
   cases c <;> decide
 
-/-- The judgments on low degree modifiers in (27), (28) and (39) are those the standards predict. -/
+/-- The judgments on low degree modifiers in (27), (28), and (39) are those the standards predict.
+-/
 theorem judgments_check : Datum.Checks Examples.construction predicted Examples.all 13 := by
   decide +kernel
 

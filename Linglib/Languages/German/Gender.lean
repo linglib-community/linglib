@@ -7,10 +7,11 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # German gender
 
-German has three controller genders, the masculine, the feminine and the neuter. The determiners and
-the adjectives distinguish them in the singular and not in the plural. A noun's gender follows its
-meaning for many nouns denoting persons and animals, and its ending for many others. Of the endings
-Durrell tabulates, *-heit* ~ *-keit*, *-schaft* and *-ung* make a noun feminine and the diminutives
+German has three controller genders, the masculine, the feminine, and the neuter. The determiners
+and the adjectives distinguish them in the singular and not in the plural. A noun's gender follows
+its meaning for many nouns denoting persons and animals, and its ending for many others. Of the
+endings Durrell tabulates, *-heit* ~ *-keit*, *-schaft*, and *-ung* make a noun feminine and the
+diminutives
 *-chen* and *-lein* make it neuter, and for these five he gives no exception. The diminutives do so
 whatever the sex of the referent: *Mädchen* 'girl' and *Fräulein* 'young lady' are neuter, like
 *Bübchen* 'little boy'. Determiners and adjectives agree with that gender, relative pronouns almost
@@ -64,7 +65,7 @@ def Suffix.form : Suffix → String
   | .chen => "-chen"
   | .lein => "-lein"
 
-/-- The suffixes *-heit* ~ *-keit*, *-schaft* and *-ung* fix the feminine, and the diminutives
+/-- The suffixes *-heit* ~ *-keit*, *-schaft*, and *-ung* fix the feminine, and the diminutives
 *-chen* and *-lein* the neuter. -/
 def Suffix.gender : Suffix → Value
   | .heit | .keit | .schaft | .ung => .fem

@@ -793,7 +793,7 @@ class Module:
                           ["Lexemes." + l for l in self.lexeme_ids]),
             self.def_list("Every form the sources accept.", f"def all : List (Form {self.cellty}) :=",
                           self.accepted),
-            self.def_list("Every form a source marks, as marginal, questionable, unacceptable or "
+            self.def_list("Every form a source marks, as marginal, questionable, unacceptable, or "
                           "ungrammatical.", f"def marked : List (Form {self.cellty}) :=", self.marked)
 ]
         if self.rel_rows:

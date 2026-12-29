@@ -9,7 +9,7 @@ The interpretation of an applied argument follows from the configuration of a si
 head, minimally one that orients a participant to its complement. Three properties of the
 configuration decide it, whether the complement is non-verbal or verbal, whether it is dynamic or
 stative, and whether a verbal head embeds the applicative phrase. An applicative with a non-verbal
-complement is *low*, and its argument a recipient, a source or a possessor by the relation of the
+complement is *low*, and its argument a recipient, a source, or a possessor by the relation of the
 head, the one distinction the configuration does not supply. Over a verbal complement the argument
 is affected when the complement is a state and a verbal head embeds the phrase, an experiencer when
 none does, and over a dynamic complement a causee when embedded and a benefactive or instrumental
@@ -30,7 +30,7 @@ reading.
 * A high applicative is here any applicative with a verbal complement, so the affected and the high
   sites of `Cuervo2003.Site` are both high, embedded and non-embedded.
 * Benefactive stands for the leaf of the typology that holds benefactives, malefactives, ethical
-  datives and instrumentals, which the configuration does not tell apart.
+  datives, and instrumentals, which the configuration does not tell apart.
 
 ## TODO
 
@@ -62,7 +62,7 @@ inductive Role where
   | source
   | possessor
   | causee
-  /-- A benefactive, malefactive, ethical or instrumental argument. -/
+  /-- A benefactive, malefactive, ethical, or instrumental argument. -/
   | benefactive
   | affected
   | experiencer

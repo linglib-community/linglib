@@ -10,7 +10,7 @@ public import Mathlib.Order.LatticeIntervals
 A *trajectory* is a map `γ : T → P` from times, the location of a moving object at each time or its
 degree on a scale. The path of an event along a trajectory is the trajectory over the run time of
 the event, a map from the times of the run time, which are a bounded linear order, so it may enter,
-leave or cross a region. An event's path enters a region when the object is outside the region when
+leave, or cross a region. An event's path enters a region when the object is outside the region when
 the event starts, inside when it ends, and stays inside once in.
 
 The source of an event is where the object is when the event starts and its goal where the object is

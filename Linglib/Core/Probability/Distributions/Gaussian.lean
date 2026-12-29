@@ -9,7 +9,7 @@ public import Linglib.Core.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
-# Real Gaussian distributions: regularity, standardization and tails
+# Real Gaussian distributions: regularity, standardization, and tails
 
 A real Gaussian of nonzero variance has no atoms and charges every nonempty open set, and a centred
 one is invariant under negation. So its cdf is continuous and strictly monotone, the cdf `F` of a

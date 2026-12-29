@@ -6,7 +6,7 @@ public import Linglib.Semantics.Quantifier.NumberTree.Basic
 # Van Benthem's postulates on the tree of numbers
 
 Van Benthem states four postulates on a tree of numbers, which are variety, continuity, absence of
-deadlock and uniformity. The trees of *all*, *some*, *no* and *not all* are the only ones that
+deadlock, and uniformity. The trees of *all*, *some*, *no*, and *not all* are the only ones that
 satisfy them.
 
 ## Main definitions
@@ -27,7 +27,7 @@ satisfy them.
 
 `Variety` asks only that the quantifier hold somewhere and fail somewhere. Van Benthem's VAR is
 stronger in both of its versions, so results assuming `Variety` apply under VAR. His paper asks for
-a presence and an absence among the points `(0, 0)`, `(1, 0)` and `(0, 1)`, and the book's chapter
+a presence and an absence among the points `(0, 0)`, `(1, 0)`, and `(0, 1)`, and the book's chapter
 on quantifiers asks for both in every row below the top.
 
 Continuity, absence of deadlock and uniformity each treat presence and absence of the quantifier
@@ -130,7 +130,7 @@ theorem Uniform.innerNeg (h : q.Uniform) : q.innerNeg.Uniform :=
 
 /-! ### The square of opposition
 
-The four corners are the only quantifiers with variety that satisfy CONT, PLUS and UNIF. -/
+The four corners are the only quantifiers with variety that satisfy CONT, PLUS, and UNIF. -/
 
 theorem variety_all : NumberTree.all.Variety := ⟨⟨0, 0, rfl⟩, 1, 0, one_ne_zero⟩
 
@@ -190,8 +190,8 @@ private theorem eq_all_or_eq_no (hV : q.Variety) (hC : q.Cont) (hP : q.Plus) (hU
   · exact .inl (eq_all hC.rowConvex hU h00 h10 h01)
   · exact ((hP.noDeadlock h00).elim h10 h01).elim
 
-/-- The quantifiers with variety that satisfy CONT, PLUS and UNIF are exactly *all*, *some*,
-*no* and *not all*. -/
+/-- The quantifiers with variety that satisfy CONT, PLUS, and UNIF are exactly *all*, *some*,
+*no*, and *not all*. -/
 theorem variety_cont_plus_uniform_iff :
     q.Variety ∧ q.Cont ∧ q.Plus ∧ q.Uniform ↔
       q = NumberTree.all ∨ q = NumberTree.some ∨ q = NumberTree.no ∨ q = NumberTree.notAll := by

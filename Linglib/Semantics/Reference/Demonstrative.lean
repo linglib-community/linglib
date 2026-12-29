@@ -43,7 +43,7 @@ somewhere: its deictic centre is the whole discourse space, as Terenghi puts it.
 put the deictic condition inside the restriction, where it can select among the restrictor's
 satisfiers; here it is a presupposition on the indexed referent of the strong-article description,
 and the two coincide whenever the index supplies a referent that meets the condition. Distance,
-visibility and elevation enter through the relation.
+visibility, and elevation enter through the relation.
 
 ## TODO
 
@@ -99,7 +99,7 @@ noncomputable def _root_.DemonstrativePronoun.denote (dem : DemonstrativePronoun
   fun g w ↦ Part.assert (g d ∈ N.image dem.participantSets)
     fun _ ↦ anaphoric R d g w
 
-/-- A demonstrative denotes on every model, the restrictor, the index and the relation
+/-- A demonstrative denotes on every model, the restrictor, the index, and the relation
 locating referents at participant sets being the Reader arguments of its domain. -/
 noncomputable instance : Denotes DemonstrativePronoun
     (∀ (E W : Type), ((ℕ → E) → W → Set E) → ℕ → SetRel (Finset Role) E →

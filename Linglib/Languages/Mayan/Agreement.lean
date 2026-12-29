@@ -14,7 +14,7 @@ Mayan languages cross-reference the arguments of the verb with two sets of perso
 called Set A and Set B by Mayanists. Set A marks the transitive subject and, on a noun, the
 possessor; Set B marks the intransitive subject and the transitive object. Both sets occupy
 fixed positions in the verbal complex, the word built from an aspect marker, the person
-markers, the verb stem and a status suffix, and the position of Set B divides the family: in
+markers, the verb stem, and a status suffix, and the position of Set B divides the family: in
 the highland languages of Guatemala (K'ichean, Mamean, Q'anjob'alan) Set B follows the aspect
 marker and precedes the stem, while in the lowland languages (Cholan, Tseltalan, Yucatecan) it
 follows the stem. Coon, Mateo Pedro and Preminger call the two settings high and low
@@ -22,8 +22,8 @@ absolutive, after Tada's observation that the high-absolutive languages ban the 
 transitive subjects. Third person singular Set B has no segmental exponent in most of the
 family, a pattern Kaufman and Norman reconstruct for proto-Mayan. Many Mayan languages split
 their alignment by aspect or clause type, Set A extending to every subject in the
-non-perfective aspects or in clauses without an aspect marker; Aissen, England and Zavala
-survey the splits, which arose independently in Cholan, Q'anjob'alan and Yucatecan.
+non-perfective aspects or in clauses without an aspect marker; Aissen, England, and Zavala
+survey the splits, which arose independently in Cholan, Q'anjob'alan, and Yucatecan.
 
 ## Main declarations
 

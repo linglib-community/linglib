@@ -11,7 +11,7 @@ public import Linglib.Syntax.Agreement.Features
 /-!
 # φ-agreement between word tokens
 
-Six of a token's features are agreement features: person, clusivity, number, gender, case and
+Six of a token's features are agreement features: person, clusivity, number, gender, case, and
 definiteness. A word bears the agreement features among its features, and two words agree in
 φ-features when these do: compatibility and not identity of values, since controller and target
 each contribute partial information, and a clash of values is a failure of unification. The

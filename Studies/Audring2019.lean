@@ -20,9 +20,9 @@ A generalization over stored words can be encoded by a mother schema that domina
 sister links, coindices between the words themselves. Audring divides the labour between the two in
 a full-entry lexicon.
 
-A *sister link* states sameness. The adjectives *boyish*, *foolish* and *childish* share their affix
-and differ in their bases, so that no coindex between them states what the bases have in common,
-which is a function. The *mother* `[N -ish]A` states it with a variable. It is the greatest
+A *sister link* states sameness. The adjectives *boyish*, *foolish*, and *childish* share their
+affix and differ in their bases, so that no coindex between them states what the bases have in
+common, which is a function. The *mother* `[N -ish]A` states it with a variable. It is the greatest
 description that every sister instantiates, and the variable also carries productivity, since a
 stored word generates nothing but itself.
 

@@ -21,10 +21,10 @@ ordering source of expressible propositions.
 
 An order may have no expressible replacement. Two orders are *compliant* if they give every
 counterfactual with expressible antecedent and consequent the same truth value. Take four worlds
-$x$, $x'$, $y_1$ and $y_2$, with $y_1$ below $x$, $y_2$ below $x'$, and $x$ indistinguishable from
+$x$, $x'$, $y_1$, and $y_2$, with $y_1$ below $x$, $y_2$ below $x'$, and $x$ indistinguishable from
 $x'$. No expressible order is compliant with this one. *If any of the four, then $y_1$ or $y_2$* is
 true, which forces an expressible order to put $y_1$ or $y_2$ below both $x$ and $x'$. That makes
-true one of *if $x$, $x'$ or $y_i$, then $y_i$*, both of which are false.
+true one of *if $x$, $x'$, or $y_i$, then $y_i$*, both of which are false.
 
 ## Main definitions
 
@@ -226,7 +226,7 @@ theorem not_exists_compliant :
         · simp at this
         · rfl⟩
   rcases hv v trivial (q.le_refl v) with rfl | rfl
-  · -- *if `x`, `x'` or `y₁`, then `y₁`* is false in the given order: only `x'` is below `x'`
+  · -- *if `x`, `x'`, or `y₁`, then `y₁`* is false in the given order: only `x'` is below `x'`
     have hfalse : ¬ IsTrue order {x, x', y₁} {y₁} := fun h ↦ by
       obtain ⟨v, hv, hvx', hw⟩ := h x' (by simp)
       rcases hvx' with rfl | ⟨-, h'⟩ | ⟨rfl, -⟩

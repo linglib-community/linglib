@@ -11,13 +11,13 @@ public import Linglib.Syntax.Category.Pronoun.Basic
 # Personal pronouns
 
 A personal pronoun is a pronoun with the labels it agrees as, by default the person, clusivity,
-number and gender that its cells share. Italian dative *gli*, which fills the third person singular
+number, and gender that its cells share. Italian dative *gli*, which fills the third person singular
 masculine and the third person plural, agrees as a third person with no number.
 
 A polite pronoun departs from the default: Italian *Lei* fills the second person singular and
 agrees as a third person feminine singular, and German *Sie* fills the second person, singular
 and plural, and agrees as a third person plural. The labels a form agrees as are those it has
-formally, the ones a verb, a clitic or a reflexive takes from it when it stands alone. Not every
+formally, the ones a verb, a clitic, or a reflexive takes from it when it stands alone. Not every
 kind of agreement follows them. A predicative adjective has the gender of the addressee of *Lei*,
 and the person of a coordination is resolved from what its conjuncts are used for, so *Lei* with a
 third person conjunct takes a second person plural verb.
@@ -52,7 +52,7 @@ that function, its syncretisms the kernel, and paradigms are compared across lan
 /-- A personal pronoun is a `Pronoun` with the labels it agrees as. -/
 @[ext]
 structure PersonalPronoun extends Pronoun where
-  /-- The person, number and gender the form has formally, those a verb, a clitic or a
+  /-- The person, number, and gender the form has formally, those a verb, a clitic, or a
   reflexive takes from it, by default those its cells share. Italian *Lei*, used for the second
   person singular, is formally a third person feminine singular, and German *Sie*, used for the
   second person, a third person plural ([adamson-zompi-2025]). -/

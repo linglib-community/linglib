@@ -28,7 +28,7 @@ visible segment.
 
 ## Main definitions
 
-* `Phonology.Harmony.System`: a pattern, the targets and a write.
+* `Phonology.Harmony.System`: a pattern, the targets, and a write.
 * `Phonology.Harmony.System.searchCopy`: the search-and-copy rule of a system.
 * `Phonology.Harmony.System.Saturated`: every visible segment is a participating target with a
   value.

@@ -322,7 +322,7 @@ theorem not_cem_of_tie {v v' : W} (hv : v ∈ (ord i).minimals (access i ∩ p))
 /-! ### The V-logics with the counterfactual primitive
 
 Lewis axiomatizes VC with the counterfactual primitive by Modus Ponens, Deduction within
-Conditionals and Interchange of Logical Equivalents, the tautologies, the definitions of the other
+Conditionals, and Interchange of Logical Equivalents, the tautologies, the definitions of the other
 operators, and axioms (3)–(7). VW drops (7), and VCS adds conditional excluded middle as (8)
 (§6.1). A logic is its set of characteristic axioms among (6)–(8), and the axiomatization over a
 set of them is sound wherever its members are valid. Axioms (3)–(5) and the rules hold on every
@@ -330,7 +330,7 @@ total preorder. (3) and Deduction within Conditionals hold because the necessiti
 antecedent-worlds form a filter containing
 them, (4) because an antecedent whose negation would imply it holds at every accessible world, and
 (5) because restricting an antecedent to a proposition possible over it restricts its filter to
-that proposition. (6) holds under weak centering, (7) under centering and (8) under Stalnaker's
+that proposition. (6) holds under weak centering, (7) under centering, and (8) under Stalnaker's
 Assumption. -/
 
 section VLogic
@@ -360,12 +360,12 @@ abbrev VW : Set (Formula α) := weakCenteringSchema
 /-- The characteristic axioms of VC: schemata (6) and (7). -/
 abbrev VC : Set (Formula α) := VW ∪ centeringSchema
 
-/-- The characteristic axioms of VCS: schemata (6), (7) and (8). -/
+/-- The characteristic axioms of VCS: schemata (6), (7), and (8). -/
 abbrev VCS : Set (Formula α) := VC ∪ cemSchema
 
 /-- The theorems of Lewis's axiomatization with the counterfactual primitive over a set `Ax` of
-characteristic axioms: the tautologies, axioms (3)–(5) and the members of `Ax`, closed under Modus
-Ponens, Deduction within Conditionals and Interchange of Logical Equivalents. -/
+characteristic axioms: the tautologies, axioms (3)–(5), and the members of `Ax`, closed under Modus
+Ponens, Deduction within Conditionals, and Interchange of Logical Equivalents. -/
 inductive Provable (Ax : Set (Formula α)) : Formula α → Prop
   | taut {A : Formula α} : A.IsTautology → Provable Ax A
   | a3 (φ : Formula α) : Provable Ax (φ.corner φ)

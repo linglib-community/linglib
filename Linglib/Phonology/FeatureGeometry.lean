@@ -38,7 +38,7 @@ takes all the place features of the following stop and keeps its other features.
 
 The placement is `Option`-valued so that a geometry may leave features of the inventory unplaced. A
 tree is a forest order, which mathlib's rooted trees are. A set of features is exhaustively
-dominated by a node, in Halle, Vaux and Wolfe's sense, when it is the node's feature class;
+dominated by a node, in Halle, Vaux, and Wolfe's sense, when it is the node's feature class;
 single-feature spreading is `Function.update`.
 
 A class node has no value of its own. Whether a specification has a node is read from the features
@@ -49,7 +49,7 @@ the node to stand for it. `Phonology.Segment.spread` is `spread` on segments.
 
 `spread` copies values, each feature of a class separately. Spreading as a change of association
 lines, where two segments come to share one node, is `FeatureGeometry/Linking.lean`. The point on
-which Clements differs from Padgett and from Halle, Vaux and Wolfe, whether a rule moves a class
+which Clements differs from Padgett and from Halle, Vaux, and Wolfe, whether a rule moves a class
 node as a unit or targets its features one by one, is the difference between `linkNode` and
 `linkFeature` there; the studies do not yet state it.
 

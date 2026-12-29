@@ -2,7 +2,7 @@
   "meta": {
     "bibkey": "bybee-1985",
     "method": "typology",
-    "description": "The verbal categories of Bybee's fifty-language sample: the share of languages expressing each category on the verb, and for aspect, tense, mood and person the languages in which one marker stands closer to the stem than another. Also the token frequencies of the modern descendants of Old English Strong Verbs."
+    "description": "The verbal categories of Bybee's fifty-language sample: the share of languages expressing each category on the verb, and for aspect, tense, mood, and person the languages in which one marker stands closer to the stem than another. Also the token frequencies of the modern descendants of Old English Strong Verbs."
   },
   "types": [
     {
@@ -79,7 +79,7 @@
     },
     {
       "name": "Verb",
-      "doc": "The modern descendants of the Class I, II and VII Strong Verbs.",
+      "doc": "The modern descendants of the Class I, II, and VII Strong Verbs.",
       "levels": [
         {
           "name": "drive",

@@ -12,7 +12,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 *Grammatical mood* is the indicative or subjunctive morphology of the verb, as in French *il vient*
 and *qu'il vienne*. Portner calls it verbal mood. It is distinct from *sentence mood*, the
-declarative, interrogative or imperative character of a root clause, though the two are closely
+declarative, interrogative, or imperative character of a root clause, though the two are closely
 related. Both are distinct from *reality status*, the realis and irrealis marking of typological
 description, whose relation to verbal mood is not understood.
 

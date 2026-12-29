@@ -6,16 +6,16 @@ public import Linglib.Semantics.Evidentiality.Frame
 # Korean evidentiality
 
 Korean marks information source with optional inflectional suffixes in three subclasses,
-perceptual, quotative and reported, and inferential. The members of a subclass are paradigmatic
+perceptual, quotative, and reported, and inferential. The members of a subclass are paradigmatic
 alternatives, while the subclasses fill distinct slots of the predicate, in the order
 inferential, perceptual, reported, and can co-occur, so the terms form no single paradigm. The
 perceptual *-te* and *-ney* cover the same sources, the senses and inference from concrete
 evidence, and differ in when the evidence was perceived, before speech or at it, which they
 carry as the cell of the acquisition relative to speech. The conjecture *-keyss*, the
-suppositive *-ci*, the prediction *-ul-kes-i* and the presumption *-ulkel*, which some count as
+suppositive *-ci*, the prediction *-ul-kes-i*, and the presumption *-ulkel*, which some count as
 evidentials, are taken as modal, and the inventory records none of them.
 
-Aikhenvald took the retrospective *-te*, which validates past perception, observation or
+Aikhenvald took the retrospective *-te*, which validates past perception, observation, or
 experience, as not a primarily evidential form, and the constructions for talking about other
 people's feelings as evidentiality strategies.
 
@@ -48,7 +48,7 @@ def te : Evidential.Timed :=
     acquisitionToSpeech := ⟦past⟧ }
 
 /-- The sentence ender *-ney* in its evidential use: perception at the time of speech, through
-observation, experience or inference. Without the politeness particle *-yo* it can also be the
+observation, experience, or inference. Without the politeness particle *-yo* it can also be the
 familiar-level declarative, which marks no source. -/
 def ney : Evidential.Timed :=
   { morphs := [.suff "ney"], covers := {.visual, .sensory, .inference},

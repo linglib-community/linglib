@@ -15,7 +15,7 @@ extended projections.
 ## Main definitions
 
 * `Minimalist.Cat`: the categories.
-* `Minimalist.Cat.IsCategorizer`: the categorizers n, v and a.
+* `Minimalist.Cat.IsCategorizer`: the categorizers n, v, and a.
 
 ## References
 
@@ -101,7 +101,7 @@ inductive Cat where
   | InnerAsp
   /-- Evidential mood, inflectional ([cinque-1999]). -/
   | Evid
-  /-- Mood ([cinque-1999]): the speech-act, evaluative and irrealis moods, inflectional. -/
+  /-- Mood ([cinque-1999]): the speech-act, evaluative, and irrealis moods, inflectional. -/
   | Mood
   /-- The nominalizer ([keine-2020]): the Hindi nominalized clause, a clause type distinct from
   CP. -/
@@ -113,7 +113,7 @@ inductive Cat where
   | Lnk
   deriving Repr, DecidableEq, Inhabited
 
-/-- The categorizers, little n, v and a, one of which merges with every root ([marantz-2001]). -/
+/-- The categorizers, little n, v, and a, one of which merges with every root ([marantz-2001]). -/
 def Cat.IsCategorizer : Cat → Prop
   | .n | .v | .a => True
   | _ => False

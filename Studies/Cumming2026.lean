@@ -23,7 +23,7 @@ evidential fixes when the evidence was acquired relative to speech, and the tens
 when the event was relative to the evidence, the *evidential perspective*. When the event was
 relative to speech, the *utterance perspective*, follows from the two.
 
-A tense, alone or under an evidential, is a constraint on the times of the event, the evidence and
+A tense, alone or under an evidential, is a constraint on the times of the event, the evidence, and
 speech. The nonfuture forms of all three languages require downstream evidence, while the futures
 under an evidential and the *will* of a past or a present event exclude it.
 
@@ -43,7 +43,7 @@ under an evidential and the *will* of a past or a present event exclude it.
   causal, and he prefers it to Lee's temporal one. No row turns on the difference.
 * Cumming leaves open what kind of content the constraint is, beyond its not being truth
   conditional. Here it is a condition on felicity.
-* The scenarios of (11c), (12b) and (21a), and when the evidence of (30) and (33a) is acquired, are
+* The scenarios of (11c), (12b), and (21a), and when the evidence of (30) and (33a) is acquired, are
   reconstructed, as the comments of the rows say.
 * A row records whether its event is planned, which exempts it. The paper calls the class loose and
   leaves its definition open.
@@ -95,7 +95,7 @@ def willNow : Constraint := { eventToAcquisition := ⟦future⟧, eventToSpeech 
 /-! ### The utterance perspective
 
 By `Evidential.Frame.Constraint.mem_derived_iff` the derived cells are exact: a future under *-te*
-or *-l* is consistent with an event before, at or after speech (§3). -/
+or *-l* is consistent with an event before, at, or after speech (§3). -/
 
 /-- Under *-te* a past or a present tense is about a past event, and a future about any. -/
 theorem derived_te : (te.constraint ⟦past⟧).derived = ⟦past⟧ ∧

@@ -34,20 +34,20 @@ public import Linglib.Data.Languages
 
 A language's genders are its agreement classes, assigned to nouns by ordered rules that read
 meaning or form, never form alone. In Tamil the meaning of a noun determines its gender; in
-Russian, Swahili, Afar and Hausa it does not, and some nouns whose gender follows their meaning
+Russian, Swahili, Afar, and Hausa it does not, and some nouns whose gender follows their meaning
 have the form that would give them that gender. An unattested system in which the two kinds of
 rules never agree has a semantic core all the same. German diminutives put a formal rule before
 the semantic one. Hybrid nouns take semantic agreement more readily rightwards along the Agreement
 Hierarchy, and in coastal Bantu semantic agreement spreads leftwards along it stage by stage.
-Coordinations resolve by ordered rules reading the conjuncts' person, meaning or gender. In
-French, Icelandic, Slovene, Latin and Romanian the rules follow from the gender of nouns for people
+Coordinations resolve by ordered rules reading the conjuncts' person, meaning, or gender. In
+French, Icelandic, Slovene, Latin, and Romanian the rules follow from the gender of nouns for people
 of both sexes, Latin and Romanian having another gender for mixed inanimates. Serbo-Croat moves
 from syntactic to semantic resolution through a stage varying between the two, conditioned by
 meaning, not declension.
 
 ## Implementation notes
 
-* Assignment rules, agreement classes, the hierarchy and resolution rules are the substrate's.
+* Assignment rules, agreement classes, the hierarchy, and resolution rules are the substrate's.
   Rules read a language's language file nouns or genders where there is a language file; Lak and
   Ojibwa have study-local genders.
 * A hybrid records the availability of semantic agreement only where the book reports it;
@@ -60,12 +60,12 @@ meaning, not declension.
 * The judgments are read off the book's glosses: a coordination's target form and its
   conjuncts' genders from their category labels, its nouns by the language file nouns their glosses
   name, the agreements of stacked targets from their labels. Rows still name the hybrid, target
-  and agreement of chapter 8, the Swahili concords of chapter 3, and the conjuncts of Czech,
-  Archi, Luganda and Polish, whose rules read person or meaning that no language file yet gives.
+ , and agreement of chapter 8, the Swahili concords of chapter 3, and the conjuncts of Czech,
+  Archi, Luganda, and Polish, whose rules read person or meaning that no language file yet gives.
 * Russian's agreement classes are read off the targets of its language file, those of
   attributive agreement off the long adjective, a regular modifier, where §6.4.1 tabulates the
   determiner *ètot*, which it says marks the same distinctions.
-* Not modelled: chapters 4, 5, 7 and 10, Russian acronyms and indeclinables, and the optional
+* Not modelled: chapters 4, 5, 7, and 10, Russian acronyms and indeclinables, and the optional
   Polish resolution rules of (60) to (62).
 
 ## TODO
@@ -222,7 +222,7 @@ def diminutive : Option Evaluative × Animacy → Option _root_.Swahili.Gender
 def animate : Option Evaluative × Animacy → Option _root_.Swahili.Gender
   | (_, a) => if .animate ≤ a then some .genderA else none
 
-/-- The rules of §3.1.2 send augmentatives to 5/6, diminutives to 7/8 and remaining animates
+/-- The rules of §3.1.2 send augmentatives to 5/6, diminutives to 7/8, and remaining animates
 to 1/2, then each morphological class to its own gender, over the language file's five genders (the
 book's 11/10 and 15 are not among them). The book has no rule for morphological class 1/2, whose
 nouns are all animate. -/
@@ -375,7 +375,7 @@ end German
 
 /-! ### Controller and target genders (chapter 6)
 
-The map between two numbers' target genders is parallel, convergent or crossed, and
+The map between two numbers' target genders is parallel, convergent, or crossed, and
 [greenberg-1963]'s universal that the plural never distinguishes more genders than the singular
 is stated over target genders, since in agreement classes the two numbers are not told apart. -/
 
@@ -639,7 +639,7 @@ def vrac : Position → Option Availability := fun
   | .relativePronoun | .personalPronoun => some .mostlySemantic
 
 /-- Serbo-Croat plural *gazde* 'landlords': the attributive feminine and less often masculine,
-the predicate either, the relative pronoun mostly and the personal pronoun only masculine. -/
+the predicate either, the relative pronoun mostly, and the personal pronoun only masculine. -/
 def gazde : Position → Option Availability := fun
   | .attributive => some .mostlySyntactic
   | .predicate => some .both
@@ -783,7 +783,7 @@ end BantuStage
 
 /-! ### Reading the glosses
 
-The rows are read off Corbett's glosses: a word's category labels name the gender, class or
+The rows are read off Corbett's glosses: a word's category labels name the gender, class, or
 number its form marks, and the lexical gloss of its first morph names the noun it is. -/
 
 /-- What `table` reads off the first label of a gloss that it lists. -/
@@ -818,7 +818,7 @@ def glossed {N β : Type*} (gloss : N → String) (lex : List N) (f : N → Glos
 
 /-! ### The judgments of chapter 8
 
-A row with a `hybrid`, a `target` and an `agreement` feature is a use of a hybrid noun at a
+A row with a `hybrid`, a `target`, and an `agreement` feature is a use of a hybrid noun at a
 position of the hierarchy, acceptable exactly when the hybrid's availability there admits
 the agreement. A row with a `targets` feature shows two stacked or parallel targets of one
 controller, whose agreements its glosses mark; by the constraints of §8.1.2 the further shows

@@ -284,7 +284,7 @@ end
 
 /-- (3.6) The category of the mother that a word of a given category constructs, one at most:
 determiners and nouns construct noun phrases, verbs verb phrases, adpositions adpositional
-phrases, adjectives adjective phrases, complementizers the clause they introduce and auxiliaries
+phrases, adjectives adjective phrases, complementizers the clause they introduce, and auxiliaries
 the clause. -/
 def mother : Cat → Option Cat
   | .Det | .N => some .N
@@ -352,7 +352,7 @@ theorem leftToRight_pair_sub_mirror (x y : IC) :
     IC.post_mirror, IC.pre_mirror]
   ring
 
--- (3.16′): three orders of two single words and a four-word clause score 83.3%, 63.3% and 38.3%
+-- (3.16′): three orders of two single words and a four-word clause score 83.3%, 63.3%, and 38.3%
 theorem leftToRight_3_16 :
     leftToRight [⟨0, 0⟩, ⟨0, 0⟩, ⟨3, 0⟩] = 5 / 6 ∧ leftToRight [⟨0, 0⟩, ⟨3, 0⟩, ⟨0, 0⟩] = 19 / 30 ∧
       leftToRight [⟨0, 3⟩, ⟨0, 0⟩, ⟨0, 0⟩] = 23 / 60 := by

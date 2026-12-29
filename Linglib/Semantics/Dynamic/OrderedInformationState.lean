@@ -44,7 +44,7 @@ that crashes his validity₁ and the one here can differ.
 
 Rank the points of the states of `Dynamic/State/Basic.lean`, world–assignment pairs, rather than
 bare worlds, so that a default can bind discourse referents, combining Veltman's defaults with the
-coreference of Groenendijk, Stokhof and Veltman.
+coreference of Groenendijk, Stokhof, and Veltman.
 
 ## References
 

@@ -10,11 +10,11 @@ public import Mathlib.Order.SuccPred.Nat
 
 Spector compares four accounts of bare numerals. On the neo-Gricean account a numeral means *at
 least n* and *exactly n* is a scalar implicature. On the underspecification account context picks
-*at least*, *exactly* or *at most*. On Breheny's account a numeral means *exactly n*, and on the
+*at least*, *exactly*, or *at most*. On Breheny's account a numeral means *exactly n*, and on the
 ambiguity account it means *at least n* or *exactly n*. On distributive predicates Kadmon's rule (7)
 is the *at least* reading and Geurts's unique-collection entry (42) the *exactly* reading, and the
-exhaustivity operator (45) turns the first into the second. The requirement sentences (30), (39) and
-(40) are judged as their *at least* reading predicts. An *at most* reading would make the
+exhaustivity operator (45) turns the first into the second. The requirement sentences (30), (39),
+and (40) are judged as their *at least* reading predicts. An *at most* reading would make the
 Fields-medal sentence true and the *exactly* reading would make the voting-age sentence false. An
 *at most* reading arises only as the exact reading strengthened by background knowledge, so only
 where it entails the exact reading, in a downward-entailing environment. Exhaustifying under
@@ -62,7 +62,7 @@ namespace Spector2013
 
 open Exhaustification Numerals Quantifier Set
 
-/-! ### Lexical entries (Sections 2.1, 4 and 6.1) -/
+/-! ### Lexical entries (Sections 2.1, 4, and 6.1) -/
 
 section Entries
 
@@ -221,9 +221,9 @@ def fieldsMedalAges : Set ℕ := Iic 40
 /-- The heights at which one may be hired in the military, the context of (40). -/
 def militaryHeights : Set ℕ := Ici 6
 
-/-- The *at least* reading makes the requirement sentences (30a), (39) and (40) true and (30b)
+/-- The *at least* reading makes the requirement sentences (30a), (39), and (40) true and (30b)
 false, as they are judged; an *at most* reading would make (30b) true, and the *exactly* reading
-would make (30a), (39) and (40) false. -/
+would make (30a), (39), and (40) false. -/
 theorem requirement_rows :
     -- (30a) and (39), rows `spector2013_ex30a` and `spector2013_ex39`, judged true
     votingAges ⊆ Comparison.ge.interval 18 ∧

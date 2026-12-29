@@ -38,7 +38,7 @@ addresses of the tree, as `RoseTree/SubtreeAt.lean` shows.
 
 ## Implementation notes
 
-The relation is not registered as `≤`, as the prefix, suffix and infix relations on lists are
+The relation is not registered as `≤`, as the prefix, suffix, and infix relations on lists are
 not. A child is in general not covered by its parent in this order, since equal trees occur at
 several nodes: in `node a [s, node b [s]]` the tree `node b [s]` lies strictly between the child
 `s` and the root. Orders on the nodes of one tree are stated on its addresses.
@@ -150,7 +150,7 @@ theorem isSubtree_map_iff {f : α → β} {s : RoseTree β} :
 theorem IsSubtree.map (f : α → β) (h : IsSubtree s t) : IsSubtree (s.map f) (t.map f) :=
   isSubtree_map_iff.2 ⟨s, h, rfl⟩
 
-/-! ### Size, height and the order -/
+/-! ### Size, height, and the order -/
 
 theorem IsSubtree.numNodes_le (h : IsSubtree s t) : s.numNodes ≤ t.numNodes := by
   simpa using h.subtrees_isInfix.length_le

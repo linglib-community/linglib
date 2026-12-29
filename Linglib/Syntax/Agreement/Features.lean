@@ -20,9 +20,9 @@ public import Linglib.Syntax.Person.Defs
 # Agreement features
 
 The agreement features of an element are a partial function on six features, a feature bundle:
-person, clusivity, number, gender, case and definiteness. The features fall under the five
+person, clusivity, number, gender, case, and definiteness. The features fall under the five
 dimensions in which the form of one element may covary with another, person, number, gender,
-case and definiteness, clusivity being a feature of the person dimension, and the first three
+case, and definiteness, clusivity being a feature of the person dimension, and the first three
 dimensions are the φ-features. Bundles are ordered by extension, the order of partial values at
 each feature, so that the wholly unspecified bundle is least and a first person form with no
 clusivity is less specific than an inclusive or an exclusive one. Two bundles have a meet, the
@@ -33,7 +33,7 @@ bundles are compatible.
 
 ## Main definitions
 
-* `Dimension`: person, number, gender, case or definiteness.
+* `Dimension`: person, number, gender, case, or definiteness.
 * `Feature`: a feature of a bundle, with its dimension `Feature.dimension`.
 * `Features`: the agreement features of an element, a value or none for each feature.
 * `Features.toPart`: the family of partial values a bundle names, along which bundles are ordered.
@@ -66,14 +66,14 @@ the exclusive are values of person in the classification the dimensions follow. 
 of its own in the bundle so that a bundle is one partial function.
 
 A bundle stores an option at each feature, so that bundles are compared and printed, and its
-order, least bundle and meet are those of the partial values the options name, pulled back along
+order, least bundle, and meet are those of the partial values the options name, pulled back along
 `Features.toPart`.
 
 Bundles are borne by pronouns and nominals as well as by agreement targets, and are spelled out
 by morphology, so the file imports the values of each feature and no other theory of agreement.
 
 The features hold cross-linguistic values, so that bundles of different languages compare: the
-person, number and case values of the comparative inventories, and for gender and definiteness
+person, number, and case values of the comparative inventories, and for gender and definiteness
 the Universal Dependencies tags. A language-particular system, such as a set of noun classes, is
 not among them; `Syntax/Gender/Basic.lean` treats those over an arbitrary
 feature type. The bundle of a token's features is the matter of `Morphology/Word/Features.lean`.
@@ -95,7 +95,7 @@ inductive Dimension where
   | person | number | gender | case | definiteness
   deriving DecidableEq, Repr, Fintype
 
-/-- The φ-features are the three indisputable agreement features, person, number and gender
+/-- The φ-features are the three indisputable agreement features, person, number, and gender
 ([corbett-2006]). -/
 def Dimension.phi : Finset Dimension := {.person, .number, .gender}
 
@@ -112,7 +112,7 @@ def Feature.dimension : Feature → Dimension
   | .case => .case
   | .definiteness => .definiteness
 
-/-- The values of a feature: the comparative inventories of person, clusivity, number and case,
+/-- The values of a feature: the comparative inventories of person, clusivity, number, and case,
 and the Universal Dependencies tags of gender and definiteness. -/
 abbrev Feature.Value : Feature → Type
   | .person => Person
@@ -295,7 +295,7 @@ def IsPlural (b : Features) : Prop := b .number = some Number.plural
 
 instance (b : Features) : Decidable b.IsPlural := inferInstanceAs (Decidable (_ = _))
 
-/-- The six bundles of the first, second and third persons in the singular and the plural, the
+/-- The six bundles of the first, second, and third persons in the singular and the plural, the
 cells of a paradigm without clusivity or a dual. -/
 def personNumberCells : List Features :=
   [Number.singular, .plural].flatMap fun n ↦

@@ -24,7 +24,7 @@ side of Haspelmath's form–content pairing, never zero and never discontinuous.
   (`Morph.Position`) and an attachment, affix or clitic (`Morph.Attachment`);
   roots and free forms have neither.
 * `Morph`: an attachment kind with the bare segmental material; `Morph.pref`,
-  `Morph.suff`, `Morph.infixed`, `Morph.procl`, `Morph.encl`, `Morph.root` and
+  `Morph.suff`, `Morph.infixed`, `Morph.procl`, `Morph.encl`, `Morph.root`, and
   `Morph.free` build the morphs of each kind.
 * `Morph.Kind.position?`, `Morph.Kind.side?`, `Morph.Kind.attachment?`: the
   projections of a bound kind; an infix is bound inside its host, on no side.
@@ -169,7 +169,7 @@ def attachment? : Kind → Option Attachment
   | .bound _ a => some a
   | .root | .free => none
 
-/-- `k.side?` is the side of a kind bound on a side, and `none` for infixes, endoclitics, roots
+/-- `k.side?` is the side of a kind bound on a side, and `none` for infixes, endoclitics, roots,
 and free forms. -/
 def side? (k : Kind) : Option Side := k.position?.bind Position.side?
 
@@ -390,7 +390,7 @@ def surface (ms : List Morph) : String :=
 @[simp] theorem surface_singleton (m : Morph) : surface [m] = toString m := by simp [surface]
 
 /-- The boundaries between the morphs of a word in the notation `surface` writes are the affix
-boundary `-`, the clitic boundary `=` and the brackets of an infix. -/
+boundary `-`, the clitic boundary `=`, and the brackets of an infix. -/
 def IsBoundary (c : Char) : Prop := c = '-' ∨ c = '=' ∨ c = '<' ∨ c = '>'
 
 instance : DecidablePred IsBoundary := fun c ↦

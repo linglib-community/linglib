@@ -64,7 +64,7 @@ inductive Head where
   | dim
   deriving DecidableEq
 
-/-- A head is cyclic when it is a category-defining head, n, v or a; the adjoined diminutive head
+/-- A head is cyclic when it is a category-defining head, n, v, or a; the adjoined diminutive head
 is not. -/
 def Head.Cyclic : Head → Prop
   | .cat h => h.cat.IsCategorizer
@@ -138,7 +138,7 @@ theorem plain_over_gendered_not_timeBomb (i : Interpretability) (v : GenderValue
 /-! ### The gender agreement shows -/
 
 /-- The gender forms of an agreeing target in a language whose masculine is the default, as in
-Amharic, Somali and Spanish. -/
+Amharic, Somali, and Spanish. -/
 def masculineDefault : List (VocabularyItem GenderValue UD.Gender) :=
   [{⟨.fem, .pos⟩} ⟷ .Fem, ∅ ⟷ .Masc]
 

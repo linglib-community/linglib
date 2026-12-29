@@ -11,7 +11,7 @@ public import Mathlib.Tactic.DeriveFintype
 # The implicational map of indefinite series
 
 A series of indefinite pronouns, such as English *some-* or Russian *-nibud'*, is used in some of
-nine functions, among them the specific, the question and the free-choice function. Haspelmath
+nine functions, among them the specific, the question, and the free-choice function. Haspelmath
 arranges the functions on an *implicational map*, a graph on which the functions of every series
 form a connected region.
 
@@ -19,8 +19,8 @@ form a connected region.
 
 * `Indefinite.HaspelmathFunction`: the nine functions.
 * `Indefinite.implicationalMap`: the map as a `SimpleGraph`.
-* `Indefinite.SpecificityFunction`: the specific known, specific unknown and non-specific functions,
-  in the order in which the map chains them.
+* `Indefinite.SpecificityFunction`: the specific known, specific unknown, and non-specific
+  functions, in the order in which the map chains them.
 
 ## Main results
 

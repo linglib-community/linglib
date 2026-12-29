@@ -5,7 +5,7 @@ public import Linglib.Syntax.Category.Pronoun.Interrogative
 /-!
 # Ancash Quechua interrogative pronouns
 
-The Ancash Quechua interrogative pronouns *pi* 'who', *ima* 'what', *may* 'where', *imay* 'when'
+The Ancash Quechua interrogative pronouns *pi* 'who', *ima* 'what', *may* 'where', *imay* 'when',
 and *imanaw* 'how', each with the ontological category it asks about, as Haspelmath tabulates
 them. They are the bases of the indefinite series of `Quechua.Indefinites`.
 

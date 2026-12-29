@@ -113,7 +113,7 @@ end Tenses
 
 /-! ### The aspects (§6–§7) -/
 
-/-- An aspect head is imperfective, perfective or perfect. These are the rows of the closing
+/-- An aspect head is imperfective, perfective, or perfect. These are the rows of the closing
 tables. -/
 inductive AspectHead where
   | imperfective

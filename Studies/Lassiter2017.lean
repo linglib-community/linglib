@@ -293,7 +293,7 @@ def rankOrderEmbedding : EpistemicItem ↪o Fin 5 := .ofMapLEIff rank fun _ _ �
 
 @[simp] theorem coe_rankOrderEmbedding : ⇑rankOrderEmbedding = rank := rfl
 
-/-- *Must* and *certain* compare the probability weakly with their thresholds, *might*, *likely*
+/-- *Must* and *certain* compare the probability weakly with their thresholds, *might*, *likely*,
 and *possible* strictly (6.29). -/
 def comparison : EpistemicItem → Comparison
   | .must | .certain => .ge

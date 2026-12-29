@@ -38,7 +38,7 @@ necessity preserves meets and possibility joins, and both compose as relations d
 
 The operators are `SetRel.core` and `SetRel.preimage` conjugated by `Set.memOrderIso`, the
 isomorphism between sets and predicates. The adjunction is `SetRel.image_core_gc` carried across
-it, and the composition and identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and
+it, and the composition and identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp`, and
 `SetRel.core_id`; propositions stated as sets use mathlib's lemmas directly. The axioms of modal
 logic and the frame conditions they define are in `Logic/Modal/Definability.lean`, and the transfer
 of necessity along a simulation is in `Logic/Modal/Bisimulation.lean`.

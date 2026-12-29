@@ -36,7 +36,7 @@ Internal Merge keeps the number of members and adds to the leaves.
 
 ## Implementation notes
 
-Marcolli, Chomsky and Berwick define Merge by a coproduct that extracts accessible terms and
+Marcolli, Chomsky, and Berwick define Merge by a coproduct that extracts accessible terms and
 cancels the deeper copy, and here the two operations are relations between workspaces. Internal
 Merge keeps the lower occurrence of the raised term as a copy, so the terms of that copy are
 counted among the terms of the workspace. The object formed with the lower occurrence removed is

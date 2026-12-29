@@ -11,10 +11,10 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Icelandic nouns
 
-Icelandic has three genders, the masculine, the feminine and the neuter, and the gender of a noun is
-only indirectly related to the sex of its referents: most nouns for women are feminine, but *skáld*
-'poet' is neuter whoever the poet, as Thráinsson's overview of the nominal inflection notes. The
-gendered nouns are those of Adamson and Anagnostopoulou's Icelandic examples and of the
+Icelandic has three genders, the masculine, the feminine, and the neuter, and the gender of a noun
+is only indirectly related to the sex of its referents: most nouns for women are feminine, but
+*skáld* 'poet' is neuter whoever the poet, as Thráinsson's overview of the nominal inflection notes.
+The gendered nouns are those of Adamson and Anagnostopoulou's Icelandic examples and of the
 coordinations Corbett resolves, each with its grammatical gender and the gender it restricts
 its referents to where it does.
 
@@ -35,7 +35,7 @@ separate word are prefixed to its noun: *gera við* 'repair', *við-ger-ð*.
 ## Implementation notes
 
 Morphs are given in their surface forms, as segmented by Wood: the roots of *söfn-un*,
-*vönt-un*, *við-vör-un* and *um-önn-un* show the regular u-umlaut of *safna*, *vanta*, *vara*
+*vönt-un*, *við-vör-un*, and *um-önn-un* show the regular u-umlaut of *safna*, *vanta*, *vara*,
 and *annast*.
 
 ## References
@@ -138,7 +138,7 @@ structure Deverbal where
   nominalizer : String
   deriving DecidableEq, Repr
 
-/-- The morphs of a nominal in linear order: the preposition, the root, the verbalizer and the
+/-- The morphs of a nominal in linear order: the preposition, the root, the verbalizer, and the
 nominalizer. -/
 def Deverbal.morphs (w : Deverbal) : List Morph :=
   (w.preposition.map Morph.pref).toList ++ .root w.root ::

@@ -9,7 +9,7 @@ The three classes differ in what they require of the prior state and of the resu
 
 ## Main definitions
 
-* `Aspect.Phasal`: the three classes of phasal verb, cessation, inception and continuation.
+* `Aspect.Phasal`: the three classes of phasal verb, cessation, inception, and continuation.
 * `Aspect.Phasal.Prior`, `Aspect.Phasal.Result`: what a class requires of the prior state and of
   the result state.
 * `Aspect.Phasal.Transition`: the truth condition of a class on a prior and a result state.
@@ -30,7 +30,7 @@ The three classes differ in what they require of the prior state and of the resu
 namespace Aspect
 
 /-- The classes of phasal verb by the prior state presupposed and the result state asserted,
-which are cessation (*stop*, *quit*, *cease*), inception (*start*, *begin*) and continuation
+which are cessation (*stop*, *quit*, *cease*), inception (*start*, *begin*), and continuation
 (*continue*, *keep*). -/
 inductive Phasal
   | cessation

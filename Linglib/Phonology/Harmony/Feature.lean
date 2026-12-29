@@ -17,9 +17,9 @@ whose write sets that feature.
 ## Main definitions
 
 * `Phonology.Harmony.System.ofFeature`: the system of a feature with a given tier, triggers,
-  undergoers and targets.
+  undergoers, and targets.
 * `Phonology.Harmony.System.mk'`: the system of a feature given by its targets, its transparent
-  segments and its blockers, the roles of [rose-walker-2011].
+  segments, and its blockers, the roles of [rose-walker-2011].
 
 ## References
 
@@ -33,7 +33,7 @@ namespace Phonology.Harmony
 namespace System
 
 /-- The system over `Phonology.Segment` whose harmonic value is the value of `feature`, with a
-given tier, triggers, undergoers and targets. -/
+given tier, triggers, undergoers, and targets. -/
 def ofFeature (feature : Feature) (OnTier IsTrigger IsUndergoer IsTarget : Segment → Prop)
     [DecidablePred OnTier] [DecidablePred IsTrigger] [DecidablePred IsUndergoer]
     [DecidablePred IsTarget] (direction : Edge := .left) (default : Option Bool := none) :
@@ -50,7 +50,7 @@ def ofFeature (feature : Feature) (OnTier IsTrigger IsUndergoer IsTarget : Segme
   write_value _ _ _ h := Segment.setFeature_eq_self_iff.2 h
   default := default
 
-/-- The system of a feature given by its targets, its transparent segments and its blockers. The
+/-- The system of a feature given by its targets, its transparent segments, and its blockers. The
 blockers and the segments that are not transparent are on the tier, and every segment but a
 blocker is a trigger and an undergoer. -/
 def mk' (feature : Feature) (IsTarget IsTransparent : Segment → Prop) [DecidablePred IsTarget]

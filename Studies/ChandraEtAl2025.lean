@@ -6,7 +6,7 @@ public import Linglib.Core.Probability.UniformOn
 public import Examples.ReferenceGame.RSA
 
 /-!
-# Chandra, Chen, Tenenbaum and Ragan-Kelley (2025): A language for reasoning about reasoning
+# Chandra, Chen, Tenenbaum, and Ragan-Kelley (2025): A language for reasoning about reasoning
 
 memo is a programming language for models in which agents reason about agents. A model is a sequence
 of statements, each attributed to an agent: an agent *chooses* a value with probability proportional
@@ -14,7 +14,7 @@ to a weight, *observes* a choice of another agent, and *thinks* that other agent
 observe. A model returns an array.
 
 The paper's first model is a reference game. A speaker has one of three referents in mind, a green
-square, a green circle and a pink circle, and says one of *green*, *pink*, *square* and *round*. A
+square, a green circle, and a pink circle, and says one of *green*, *pink*, *square*, and *round*. A
 listener at depth zero thinks that the speaker chooses among the utterances that describe the
 referent. A listener at a greater depth thinks that the speaker chooses such an utterance with
 weight the exponential of `β` times the probability that the listener one depth below gives the
@@ -82,7 +82,7 @@ inductive Utterance where
 instance : MeasurableSpace Utterance := ⊤
 instance : DiscreteMeasurableSpace Utterance := ⟨fun _ ↦ trivial⟩
 
-/-- The referents are a green square, a green circle and a pink circle. -/
+/-- The referents are a green square, a green circle, and a pink circle. -/
 inductive Referent where
   | greenSquare | greenCircle | pinkCircle
   deriving DecidableEq, Fintype

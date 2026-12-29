@@ -59,7 +59,7 @@ variable [DecidableEq V]
 
 /-- The felicity operator ((33)–(37) and (39d)–(39f) of [abney-keshet-2025]): `e|ψ` needs `e`
 and `ψ` felicitous and `ψ` true, and a conjunction its first conjunct felicitous and, where that
-conjunct is true, its second; abstraction, summation and quantification need their bodies
+conjunct is true, its second; abstraction, summation, and quantification need their bodies
 felicitous for every value of the variables they bind, and the other constructions their
 parts. -/
 def Expr.Felicitous (M : Model P α) (g : V → Set α) : ∀ {k : Kind}, Expr V L P k → Prop

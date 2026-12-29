@@ -12,12 +12,12 @@ public import Studies.Clements1985
 # Sagey (1986): The representation of features and relations in non-linear phonology
 
 Sagey's feature geometry has a class node for each independently functioning articulator, the
-larynx, the soft palate, the lips, the tongue front and the tongue body. A laryngeal and a
+larynx, the soft palate, the lips, the tongue front, and the tongue body. A laryngeal and a
 supralaryngeal node hang from the root, a soft palate and a place node from the supralaryngeal node,
-and the labial, coronal and dorsal nodes from the place node. Each terminal feature hangs from one
+and the labial, coronal, and dorsal nodes from the place node. Each terminal feature hangs from one
 class node, the degree-of-closure features `[continuant]` and `[consonantal]` from the root.
 Spreading a class node gives the target the trigger's values for the features of its class, so place
-assimilation leaves the degree of closure, the nasality and the laryngeal features of its target.
+assimilation leaves the degree of closure, the nasality, and the laryngeal features of its target.
 
 A segment *bears* a class node if it specifies a feature at or below it, so a node is present or
 absent and has no minus value. A *complex segment* bears more than one articulator node. Place
@@ -27,7 +27,7 @@ it, as the glottal stop of Acoma is to the supralaryngeal node of the vowels aro
 segment that bears the node blocks.
 
 An association line joins positions of two tiers. Read as simultaneity, the lines between two tiers
-pair their positions one to one and in order, which excludes the contour segment, the geminate and
+pair their positions one to one and in order, which excludes the contour segment, the geminate, and
 the discontinuous link. Read as overlap of intervals, all three can be placed in time, and a
 representation that can be placed has no crossing lines, so the No-Crossing Constraint is not a
 separate condition. Lines of dominance, as in metrical structure, allow a node shared by two slots,
@@ -45,7 +45,7 @@ its lines cross.
 
 ## Implementation notes
 
-The features `[labial]`, `[coronal]` and `[dorsal]` of the substrate's segments hang from the
+The features `[labial]`, `[coronal]`, and `[dorsal]` of the substrate's segments hang from the
 articulator nodes and stand for a node with no terminal feature under it; the segments here have
 them only as `+`. `IsComplex` counts the articulator nodes a segment bears, where the substrate's
 `Phonology.Segment.IsComplex` counts the major articulator features it has `+`, and the two differ
@@ -58,7 +58,7 @@ aside as acoustic, and the features it lacks are unplaced. The segments are spec
 dissertation draws them, for the nodes and features under discussion and nothing else.
 
 Spreading a node delinks the target's own values under it. The geometry keeps the root, laryngeal,
-supralaryngeal and place nodes of `Studies/Clements1985.lean` and has no manner node.
+supralaryngeal, and place nodes of `Studies/Clements1985.lean` and has no manner node.
 
 ## TODO
 
@@ -86,7 +86,7 @@ open Phonology Phonology.FeatureGeometry Autosegmental
 /-! ### The articulator geometry -/
 
 /-- (4): the class nodes are the root, the laryngeal and supralaryngeal nodes, the soft palate
-and place nodes under the latter, and the articulators labial, coronal and dorsal under place. -/
+and place nodes under the latter, and the articulators labial, coronal, and dorsal under place. -/
 inductive Node where
   | root
   | laryngeal
@@ -258,7 +258,7 @@ theorem isComplex_round : IsComplex [+coronal, +round] ∧ IsComplex [+dorsal, +
 variable (src tgt : Segment)
 
 /-- Place assimilation gives the target the trigger's place features and leaves its degree of
-closure, its nasality and its laryngeal features. -/
+closure, its nasality, and its laryngeal features. -/
 theorem spread_place :
     Set.EqOn (Segment.spread node .place src tgt) src ↑(featureClass node .place) ∧
       Set.EqOn (Segment.spread node .place src tgt) tgt
@@ -417,7 +417,7 @@ theorem not_hasIntervalOrder_crossing : ¬ crossing.HasIntervalOrder :=
 
 /-! ### Lines as dominance
 
-The tiers are `Fin 3`: the slots, a node under them and a feature under the node. -/
+The tiers are `Fin 3`: the slots, a node under them, and a feature under the node. -/
 
 /-- Two slots sharing one node, which has one token below it. -/
 def sharedNode : AR fun _ : Fin 3 ↦ Unit :=

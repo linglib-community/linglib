@@ -17,7 +17,7 @@ when no affix stands below a head that is not one.
 
 The causative reading of an object-experiencer verb, and of a double object verb with a Causer for
 its subject, comes from a zero preposition CAUS, an affix, which is not selected by the predicate
-and so stands below the prepositions that introduce its selected arguments. *At*, *about*, *to* and
+and so stands below the prepositions that introduce its selected arguments. *At*, *about*, *to*, and
 *for* are not affixes, while the zero preposition G of the double object construction is one. A
 Causer therefore excludes a Target or Subject Matter, *The article in the Times angered Bill at the
 government*, and the prepositional dative, *The war years gave his first big success to Mailer*, and
@@ -35,7 +35,7 @@ each other annoyed the kids*.
   operation on trees: the tree substrate has no adjunction of a head to a head whose category it
   shares, as CAUS shares that of *at*. A word is written host first, so a step that moves a word
   into an empty position moves it through a trace.
-* That an affix must reach the predicate is stated in the book of CAUS, of G and of SUG, and is
+* That an affix must reach the predicate is stated in the book of CAUS, of G, and of SUG, and is
   required here of every affixal head. The three zero morphemes are one `Morph`, a suffix with no
   segmental material: they differ in meaning, which a morph does not record, and the account reads
   only that each is an affix.

@@ -79,7 +79,7 @@ open PhraseStructure PhraseStructure.Tree
 variable {W : Type*}
 
 /-- The material of a categorized Root is its categorizer and the words of the Root, the
-categorizer and the argument. -/
+categorizer, and the argument. -/
 structure Lexicon (W : Type*) where
   /-- The categorizer. -/
   x : Minimalist.Cat
@@ -89,7 +89,7 @@ structure Lexicon (W : Type*) where
   head : W
   /-- The word of the argument. -/
   arg : W
-  /-- The categorizer is n, v or a. -/
+  /-- The categorizer is n, v, or a. -/
   isCategorizer : x.IsCategorizer := by decide
 
 /-- The complex head of the categorizer with the Root adjoined to it. -/

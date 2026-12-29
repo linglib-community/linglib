@@ -30,7 +30,7 @@ set of variables that show the draws of an actual round.
 
 ## Implementation notes
 
-The measure is that of Icard, Kominsky and Knobe, extended to plural causes by Konuk, Quillien and
+The measure is that of Icard, Kominsky, and Knobe, extended to plural causes by Konuk, Quillien, and
 Mascarenhas. The three quantities are real numbers, mathlib's `Measure.real` of a conditional
 probability, since the sources state them by equations and inequalities between probabilities.
 

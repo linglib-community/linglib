@@ -6,8 +6,8 @@ public import Linglib.Semantics.Degree.PositiveStandard.Excess
 # Degree modifiers
 
 The positive form of a gradable predicate holds of what measures to a degree in its standard, an
-upper set `U` of the scale. A *degree modifier* such as *completely*, *slightly* or *very* restricts
-the positive form to some of the degrees in `U`.
+upper set `U` of the scale. A *degree modifier* such as *completely*, *slightly*, or *very*
+restricts the positive form to some of the degrees in `U`.
 
 *Completely full* holds of what measures to the greatest degree in the standard. *Completely open*
 and *completely closed* are both acceptable, though *open* takes the minimum standard and *closed*

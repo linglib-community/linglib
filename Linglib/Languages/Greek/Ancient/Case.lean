@@ -5,7 +5,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Ancient Greek case
 
-Ancient Greek has five cases: nominative, vocative, accusative, genitive and dative. Its dative
+Ancient Greek has five cases: nominative, vocative, accusative, genitive, and dative. Its dative
 does not correspond closely to the Latin dative. Greek has no ablative, and of the functions of
 the Latin ablative the genitive expresses source, while the dative expresses location and
 instrument beside the indirect object, so that the Greek dative is the more comprehensive case.

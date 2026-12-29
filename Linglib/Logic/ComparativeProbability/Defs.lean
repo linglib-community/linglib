@@ -9,7 +9,7 @@ public import Mathlib.Order.Defs.Unbundled
 Comparative probability reads a relation `r a b` on a Boolean algebra `α` as "`a` is at least as
 likely as `b`". In de Finetti's system, the standard base of the subject, such a relation is a
 *qualitative probability* if `⊥` is not at least as likely as `⊤`, every event is at least as likely
-as `⊥`, and the relation is total, transitive and qualitatively additive (`a ≿ b ↔ a \ b ≿ b \ a`).
+as `⊥`, and the relation is total, transitive, and qualitatively additive (`a ≿ b ↔ a \ b ≿ b \ a`).
 Monotonicity follows from these axioms.
 
 ## Main definitions

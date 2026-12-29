@@ -182,7 +182,7 @@ end LongDisjunction
 Alternatives are sentences (pp. 29, 112), so complexity can be read off them. A speaker's state is
 the set of worlds compatible with what the speaker believes, and `may` quantifies over it. -/
 
-/-- The sentences of the examples of Chapter 6, over atomic clauses `P`, have negation, *or*, *and*
+/-- The sentences of the examples of Chapter 6, over atomic clauses `P`, have negation, *or*, *and*,
 and the one operator *may*. -/
 abbrev Sentence (P : Type*) : Type _ := Propositional.Formula Unit Propositional.Junction P
 
@@ -305,7 +305,7 @@ abbrev altsMayOr (V : P → Set W) (p q : P) : List (Set (Set W) × Sentence P) 
   cells V (atom p) (atom q) (may (atom p)) (may (atom q)) (and (may (atom p)) (may (atom q)))
 
 /-- (13), p. 112: *many of the nurses were drunk*, with the alternatives (14), p. 113: `x` in the
-cell of believing `x`, `u` and not `x` in that of believing its negation, and `u` and maybe `x` in
+cell of believing `x`, `u`, and not `x` in that of believing its negation, and `u` and maybe `x` in
 that of no opinion. The three-way partition of p. 113 is the partition by what is possible, among
 `x` and its negation, since only the inconsistent state considers neither possible. The last two
 alternatives have the same size, as p. 122 says of (22). -/
@@ -444,7 +444,7 @@ theorem isSecondaryImplicature_mango (hA : A ⊆ F) (hM : (M \ F).Nonempty)
   · exact hfn.2 (h hfd)
   · exact (h hfd).elim hfn.1 hfn.2
 
--- §8.1: Competence fails for (7a), (7b) and (7d), so no strong implicature that Cleo had no mango
+-- §8.1: Competence fails for (7a), (7b), and (7d), so no strong implicature that Cleo had no mango
 theorem isSecondaryImplicature_mango_iff (hA : A ⊆ F) (hM : (M \ F).Nonempty)
     (hF : (F \ (M ∪ A)).Nonempty) {χ : Set W} (hχ : χ ∈ ({M, F, A, M ∪ A} : Set (Set W))) :
     IsSecondaryImplicature {M, F, A, M ∪ A} (M ∪ F) χ ↔ χ = A := by

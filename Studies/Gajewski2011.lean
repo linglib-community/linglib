@@ -24,9 +24,9 @@ public import Studies.Zwarts1998
 # Gajewski (2011): Licensing strong NPIs
 
 Weak negative polarity items such as *any* and *ever* occur under every downward entailing operator,
-and under *only*, conditionals and adversatives, which are downward entailing only modulo
-presupposition. Strong items such as *in weeks*, *either* and punctual *until* occur under *no* and
-not under *at most five*, *only*, a conditional or an adversative. Zwarts's condition on the strong
+and under *only*, conditionals, and adversatives, which are downward entailing only modulo
+presupposition. Strong items such as *in weeks*, *either*, and punctual *until* occur under *no* and
+not under *at most five*, *only*, a conditional, or an adversative. Zwarts's condition on the strong
 items is anti-additivity. Gajewski's is downward entailment alone, checked on a richer meaning. A
 weak item ignores the presupposition and the direct implicature of the operator over it, and a
 strong item counts both.
@@ -58,7 +58,7 @@ Zwarts's consistency.
   meaning already fails.
 * *Only* ranges over all the individuals of the model, and the conditional has the meaning of von
   Fintel's counterfactual over a modal horizon.
-* *Between*, *only*, *sorry*, the numerals, *Camels*, *weeks* and *Friday* have no entries here and
+* *Between*, *only*, *sorry*, the numerals, *Camels*, *weeks*, and *Friday* have no entries here and
   are spelled in the grammar.
 * The licenser and strength recorded with each example are checked against the parses. They feed a
   statement only for the three attested sentences with *few* that are outside the grammar.
@@ -71,7 +71,7 @@ Zwarts's consistency.
 * Strong items are reported bad in the restrictors of *every* and *no*, which the paper attributes
   to an existence presupposition. The library's *every* and *no* carry no presupposition in their
   restrictors and would license the strong items there.
-* The paper leaves *fewer than one*, *exactly zero* and *fewer than a third* unexplained.
+* The paper leaves *fewer than one*, *exactly zero*, and *fewer than a third* unexplained.
 
 ## References
 
@@ -169,7 +169,7 @@ def enriched {ι : Type*} (q : Quant) : Det ι :=
 
 end Quant
 
-/-- The individuals, worlds and attitudes that the operators are interpreted in. -/
+/-- The individuals, worlds, and attitudes that the operators are interpreted in. -/
 structure Frame where
   /-- The individuals. -/
   ι : Type
@@ -234,7 +234,7 @@ noncomputable abbrev enriched (o : Operator) (F : Frame) : (F.ι → Set F.W) �
 
 /-- An operator licenses a weak item if it is downward entailing with its presupposition granted,
 and a strong item if it is also downward entailing with its implicature and its presupposition
-counted, (59), (66), (93) and (94). -/
+counted, (59), (66), (93), and (94). -/
 def Licenses (o : Operator) : Examples.Strength → Prop
   | .weak => ∀ F, StrawsonAntitone (o.denote F)
   | .strong => (∀ F, StrawsonAntitone (o.denote F)) ∧ ∀ F, Antitone fun P ↦ posExt (o.enriched F P)
@@ -476,7 +476,7 @@ inductive Item where
   | any | ever | inWeeks | either | until_
   deriving DecidableEq
 
-/-- The weak items are *any* and *ever*, (3), and the strong ones *in weeks*, *either* and
+/-- The weak items are *any* and *ever*, (3), and the strong ones *in weeks*, *either*, and
 punctual *until*, (9). -/
 def Item.strength : Item → Examples.Strength
   | any | ever => .weak

@@ -20,7 +20,7 @@ converting to and from `Set P`.
 
 ## Implementation notes
 
-* `Writer.val`, `Writer.log` and the `SetLog` functions are conveniences over mathlib's
+* `Writer.val`, `Writer.log`, and the `SetLog` functions are conveniences over mathlib's
   `WriterT.run`, which returns a pair, and over the synonym below.
 * Sets are a monoid under union through the synonym `SetSemiring`, so `Writer.SetLog P` has
   mathlib's monad laws; an instance on `Set P` itself would also apply to relation types, which

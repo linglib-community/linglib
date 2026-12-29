@@ -33,9 +33,9 @@ so as many iterations as the alphabet has segments exhaust the search. A tier se
 a value is not deleted, but a blocker whose value differs from the default is.
 
 On the paper's toy vocabulary the learner takes three iterations, over the whole alphabet, the
-consonants and the sibilants, and returns sibilant harmony on the sibilant tier with default [s].
+consonants, and the sibilants, and returns sibilant harmony on the sibilant tier with default [s].
 The rules it converges to on natural language data are Latin liquid dissimilation, which derives
-every form but *lunaris*, Finnish backness harmony and Turkish vowel harmony.
+every form but *lunaris*, Finnish backness harmony, and Turkish vowel harmony.
 
 ## Implementation notes
 
@@ -629,8 +629,8 @@ def sibTier : Finset Seg := Finset.univ.filter (·.sib)
 /-- The surface sibilants the right-context rules leave untouched. -/
 def rightUntouched : List Seg := [.sh, .sh, .sh, .s, .s, .s]
 
-/-- The learner's trace (21), (30), (32), (33) takes three iterations, over the tiers Σ, [+cons] and
-[+sib]. -/
+/-- The learner's trace (21), (30), (32), (33) takes three iterations, over the tiers Σ, [+cons],
+and [+sib]. -/
 theorem iterations : problem.iterate .agree problem.alphabet.card problem.alphabet ∅ =
     [{ tier := Finset.univ, contextsL := {.u, .a, .o, .i, .t}, contextsR := {.i},
        left := ⟨8, 1, {.u, .a, .o, .i}, []⟩, right := ⟨2, 0, {.i}, rightUntouched⟩,
@@ -767,7 +767,7 @@ namespace Finnish
 open _root_.Finnish Phonology
 
 /-- `ofChar c` is the segment that the letter `c` of the paper's IPA transcription writes, which
-is the language file's spelling but for the vowels `ɑ`, `æ` and `ø`. -/
+is the language file's spelling but for the vowels `ɑ`, `æ`, and `ø`. -/
 def ofChar : Char → Option Segment
   | 'ɑ' => some a | 'æ' => some ä | 'ø' => some ö
   | c => _root_.Finnish.ofChar c
@@ -792,7 +792,7 @@ namespace Turkish
 open _root_.Turkish.Phonology Phonology
 
 /-- `ofChar c` is the segment that the letter `c` of the paper's IPA transcription writes, which
-is the language file's spelling but for the vowels `ɑ`, `ɯ`, `y` and `ø` and the glide `j`. -/
+is the language file's spelling but for the vowels `ɑ`, `ɯ`, `y`, and `ø`, and the glide `j`. -/
 def ofChar : Char → Option Segment
   | 'ɑ' => some a | 'ɯ' => some ı | 'y' => some ü | 'ø' => some ö | 'j' => some y
   | c => Turkish.Phonology.ofChar c

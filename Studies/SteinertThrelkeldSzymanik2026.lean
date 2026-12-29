@@ -21,7 +21,7 @@ Monotonicity is graded by the degree of Haberland and Steinert-Threlkeld. This i
 coefficient $I(f; f^{\uparrow}) / H(f)$ of a function $f$ between ordered sets given its *minimal
 monotone extension* $f^{\uparrow}(x) = \sup \{ f(x') \mid x' \le x \}$, the least monotone function
 above $f$. For a predicate the minimal monotone extension is membership in the upper closure, and
-the degree is the upward degree of monotonicity of Carcassi, Steinert-Threlkeld and Szymanik. Under
+the degree is the upward degree of monotonicity of Carcassi, Steinert-Threlkeld, and Szymanik. Under
 a probability that gives every point positive mass, a function into a finite total order that is not
 constant has degree `1` exactly when it is monotone. A function from a two-point chain to
 `Bool × Bool` whose two values are incomparable is not monotone, yet its minimal monotone extension

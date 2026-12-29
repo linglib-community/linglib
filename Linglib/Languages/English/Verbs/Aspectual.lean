@@ -5,7 +5,7 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English aspectual verbs
 
-The English aspectual verbs *stop*, *quit*, *start*, *begin*, *continue* and *keep* take a
+The English aspectual verbs *stop*, *quit*, *start*, *begin*, *continue*, and *keep* take a
 complement denoting the event whose phase they assert and presuppose the adjacent phase.
 
 ## References

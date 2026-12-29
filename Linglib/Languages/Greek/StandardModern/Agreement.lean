@@ -8,11 +8,11 @@ public import Linglib.Languages.Greek.StandardModern.Gender
 # Modern Greek agreement targets
 
 The Modern Greek adjective is an agreement target with an ending in each cell. A cell gives a
-person, a number, a gender and a case, since Greek adjectives distinguish no definiteness. The
+person, a number, a gender, and a case, since Greek adjectives distinguish no definiteness. The
 commonest type of adjective, that of *ómorfos* 'beautiful', has in the masculine the endings of the
-masculine nouns in *-os*, in the feminine those of the feminine nouns in *-i* and in the neuter
+masculine nouns in *-os*, in the feminine those of the feminine nouns in *-i*, and in the neuter
 those of the neuter nouns in *-o*. An adjective modifies a noun attributively or predicatively, and
-in either use it agrees in gender, number and case, so the one target occurs at both positions.
+in either use it agrees in gender, number, and case, so the one target occurs at both positions.
 
 ## Implementation notes
 
@@ -34,13 +34,13 @@ open Number (SgPl)
 /-! ### Cells -/
 
 /-- The values Modern Greek distinguishes in each dimension are the three persons, the singular
-and the plural, the three genders and the four cases, and it distinguishes no definiteness. -/
+and the plural, the three genders, and the four cases, and it distinguishes no definiteness. -/
 abbrev Value := Values SgPl Gender.Value Case
 
 /-! ### The adjective -/
 
 /-- The ending of an adjective in *-os*, *-i*, *-o* such as *ómorfos* 'beautiful', by gender,
-number and case. -/
+number, and case. -/
 def adjectiveEnding : Gender.Value → SgPl → Case → String
   | .masculine, .singular, .nom => "-os"
   | .masculine, .singular, .acc => "-o"
@@ -56,7 +56,7 @@ def adjectiveEnding : Gender.Value → SgPl → Case → String
   | .feminine, .plural, _ => "-es"
   | .neuter, .plural, _ => "-a"
 
-/-- The adjective, used attributively and predicatively, inflects for gender, number and
+/-- The adjective, used attributively and predicatively, inflects for gender, number, and
 case. -/
 def adjective : Target Value String where
   positions := {.attributive, .predicate}

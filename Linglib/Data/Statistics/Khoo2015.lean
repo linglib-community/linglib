@@ -19,7 +19,7 @@ conditions, 30 within the False one) agree with.
 ## Raw data
 
 * <https://semanticsarchive.net/Archive/Tc0NmIzY/>: the survey export datamd.xlsx and the vignettes;
-  footnote 13 is recomputed from its columns C1 false, C1 no, M false and M no
+  footnote 13 is recomputed from its columns C1 false, C1 no, M false, and M no
 
 ## References
 

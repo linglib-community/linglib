@@ -47,7 +47,7 @@ nodes neither of which dominates the other, as in Reinhart's c-command.
 
 * `C[P]` is Barker and Pullum's $C_P$, notation for `commandRelation P`. It is an `abbrev` for an
   upper polar, so the lemmas about `upperPolar` apply to it as they stand and are not restated here.
-* The relations are `SetRel`s, written `a ~[C[P]] b`, since they are intersected, inverted and
+* The relations are `SetRel`s, written `a ~[C[P]] b`, since they are intersected, inverted, and
   compared. Dominance and `Commands` are only ever applied, so the first stays `≤` and the second is
   a predicate.
 

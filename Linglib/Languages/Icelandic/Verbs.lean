@@ -12,7 +12,7 @@ The entry of an Icelandic verb gives its case frame, the case of its subject fol
 of its objects in their unmarked linear order. Icelandic marks its subjects and objects in every one
 of its four cases. Of the sixteen case pairs a dyadic verb might show, Thráinsson's overview (4.48)
 finds five reasonably common, nominative–accusative, nominative–dative, nominative–genitive,
-dative–nominative and accusative–accusative, four rare or special, and seven unattested. Of the
+dative–nominative, and accusative–accusative, four rare or special, and seven unattested. Of the
 sixty-four triples, Thráinsson's table (4.62) finds six, the subject always nominative, from the
 more than two hundred nominative–dative–accusative verbs down to the two
 nominative–accusative–accusative ones. Verbs in *-st*, whether or not an active counterpart exists
@@ -29,7 +29,7 @@ nominative–accusative–accusative ones. Verbs in *-st*, whether or not an act
   `Icelandic.Case` is the case of some subject and of some object.
 * `Icelandic.Verbs.subject_eq_nom_of_ditransitive`: a verb with two objects has a nominative
   subject.
-* `Icelandic.Verbs.frames_eq_marking`: *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the
+* `Icelandic.Verbs.frames_eq_marking`: *dansa* 'dance', *opna* 'open', and *gefa* 'give' have the
   commonest frames.
 
 ## Implementation notes
@@ -241,8 +241,8 @@ def verbs : List Verb :=
 /-! ### The cases on the verb
 
 Every one of the four cases marks subjects and objects. [thrainsson-2007]'s (4.30) to (4.32)
-set accusative, dative and genitive subjects beside the nominative ones, and its (4.61) the
-nominative objects of the dative-subject verbs beside the accusative, dative and genitive
+set accusative, dative, and genitive subjects beside the nominative ones, and its (4.61) the
+nominative objects of the dative-subject verbs beside the accusative, dative, and genitive
 objects of (4.56) to (4.58). The triadic verbs of its table (4.62) all have nominative
 subjects. -/
 
@@ -257,7 +257,7 @@ theorem subject_eq_nom_of_ditransitive :
     ∀ v ∈ verbs, v.objects.length = 2 → v.subject = some .nom := by
   decide
 
-/-- The verbs *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the commonest case frames, the
+/-- The verbs *dansa* 'dance', *opna* 'open', and *gefa* 'give' have the commonest case frames, the
 ones `Icelandic.marking` records. -/
 theorem frames_eq_marking :
     dansa.toCaseFrame = ⟨some (marking .S), []⟩ ∧

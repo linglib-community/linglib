@@ -42,8 +42,8 @@ models.
 
 ## TODO
 
-* `would` and `might`, for (2d), (6b), (8), (11), (15)'s modal, (42d) and (55), and the attitudes of
-  (53) and (54). Those rows have no derived status yet.
+* `would` and `might`, for (2d), (6b), (8), (11), (15)'s modal, (42d), and (55), and the attitudes
+  of (53) and (54). Those rows have no derived status yet.
 * Commitment sets that narrow, for Figures 3 and 4 and (21).
 * A specific indefinite that outscopes negation.
 * The projective inferences of (5), which §4.1.2 sets aside.
@@ -709,7 +709,7 @@ abbrev bathroom₃ : Ent → World₃ → Prop := atom .b {.wbus, .wbu, .wbs, .w
 abbrev upstairs₃ : Ent → World₃ → Prop := atom .b {.wbus, .wbu, .wus, .wu}
 
 /-- Sue's doxastic state entails that there is a bathroom upstairs in the worlds `wbus`, `wbs`,
-`wus` and `ws`, and she has no belief elsewhere. -/
+`wus`, and `ws`, and she has no belief elsewhere. -/
 def dox₃ : Ent → World₃ → Set World₃
   | .sue, .wbus | .sue, .wbs | .sue, .wus | .sue, .ws => {.wbus, .wbu}
   | _, _ => Set.univ

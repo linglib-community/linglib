@@ -25,7 +25,7 @@ differ in how negative they are.
 A context is a function `f` from predicates to truth values, and more generally a map between
 Boolean algebras, in which entailment is `≤` and disjunction is `⊔`. Zwarts's hierarchy consists of
 three conditions on `f`, each stronger than the one before. Van der Wouden calls the three minimal,
-regular and classical negation.
+regular, and classical negation.
 
 ## Main definitions
 
@@ -109,7 +109,7 @@ section HasStrength
 variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {s t : Strength} {f : α → β}
 
 /-- A map **has a strength** of negation if it meets the condition of that strength. The three
-conditions are [zwarts-1998]'s (91), (107) and (114). -/
+conditions are [zwarts-1998]'s (91), (107), and (114). -/
 def HasStrength (f : α → β) : Strength → Prop
   | monotoneDecreasing => Antitone f
   | antiAdditive => ∀ x y, f (x ⊔ y) = f x ⊓ f y

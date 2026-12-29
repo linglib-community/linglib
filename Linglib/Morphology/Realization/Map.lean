@@ -17,7 +17,7 @@ intermediate forms of `S`, each realized in the same context by `T`. The *pullba
 realizes each index in each context as `T` realizes their images under maps `i` of indices and `k`
 of contexts. A realization that equals a pullback of `T` has the forms of `T`, and one that is below
 a pullback has some of them, as a lexeme has some of the forms of its root. Suppletion,
-overabundance and syncretism pass from a pullback to `T`. The *reduction* of a realization merges
+overabundance, and syncretism pass from a pullback to `T`. The *reduction* of a realization merges
 the indices that have the same forms in every context, and every realization is the pullback of its
 reduction.
 
@@ -35,7 +35,7 @@ reduction.
 * `Morphology.Realization.IsSyncretic.map`, `Morphology.Realization.IsSuppletive.of_map`: syncretism
   passes to the image, and suppletion back from it.
 * `Morphology.Realization.IsSuppletive.of_comap`, `Morphology.Realization.IsOverabundant.of_comap`,
-  `Morphology.Realization.IsSyncretic.of_comap`: suppletion, overabundance and syncretism pass from
+  `Morphology.Realization.IsSyncretic.of_comap`: suppletion, overabundance, and syncretism pass from
   a pullback.
 * `Morphology.Realization.ker_le_ker_comap_realize`: a pullback gives indices with the same image
   the same forms.
@@ -78,7 +78,7 @@ namespace Realization
 
 variable (S : Realization R Ctx F) {T : Realization R Ctx F} {r r' : R} {c c' : Ctx} {f f' : F}
 
-/-! ### Transpose, image and composition -/
+/-! ### Transpose, image, and composition -/
 
 /-- The transpose of `S` realizes each context at each index as `S` realizes the index in the
 context, so that comparing one context across indices is comparing one index of the transpose

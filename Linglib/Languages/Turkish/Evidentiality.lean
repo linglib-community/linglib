@@ -5,7 +5,7 @@ public import Linglib.Semantics.Evidentiality.Basic
 /-!
 # Turkish evidentiality
 
-Turkish has one evidential, the non-firsthand *-mIş*, covering report, inference and non-visual
+Turkish has one evidential, the non-firsthand *-mIş*, covering report, inference, and non-visual
 perception, fused with tense and, as the copular *-(y)mIş*, with the copula. For Aikhenvald it
 contrasts with evidentiality-neutral forms such as the *-DI* past, which do not signal firsthand
 evidence but leave the source unspecified. Göksel and Kerslake instead gloss *-DI* as marking

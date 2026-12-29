@@ -162,7 +162,7 @@ theorem splitDoubled_doubles_subject :
 /-! ### Negative auxiliaries -/
 
 /-- Negative auxiliaries head constructions of different patterns (§1.7.2): by their marking,
-Komi's, Udihe's and Neyo's are aux-headed and Kokota's is split. -/
+Komi's, Udihe's, and Neyo's are aux-headed and Kokota's is split. -/
 theorem negative_auxiliary_patterns : ∀ p ∈ [InflectionPattern.auxHeaded, .split],
     ∃ r ∈ Examples.all, r.feature? "strategy" = some "negVerb" ∧
       ∃ m ∈ (InflectionalMarking.ofRow? r).toList, m.pattern = p := by

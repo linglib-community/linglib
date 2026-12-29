@@ -43,9 +43,9 @@ those and eight starred sentences.
   presupposes. The paper's presupposition is pragmatic, a condition on the contexts that admit the
   sentence; a context admits a trivalent proposition when it entails where the proposition is
   defined (`Semantics/Presupposition/LocalContext/Connective.lean`).
-* The class of a clause, durative or not, and the negation, modifier and complement of a row are
+* The class of a clause, durative or not, and the negation, modifier, and complement of a row are
   columns of the data file. Which expressions are durative is read off the relation of the
-  language file's connective where it has one, and listed for *to*, *how long* and *for*. Finnish
+  language file's connective where it has one, and listed for *to*, *how long*, and *for*. Finnish
   *ennen kuin* is the language's *before*, so its punctual use under negation is the logical form
   itself.
 * A starred sentence is one the grammar does not generate. The `?` of *Nancy didn't get married
@@ -236,7 +236,7 @@ def Adverbial.punctual : Adverbial → Option Polarity
   | _ => none
 
 /-- A time expression is durative when it measures the interval of a durative clause: a
-connective of the relations *until*, *while* and *as long as*, and *to*, *how long* and *for*. -/
+connective of the relations *until*, *while*, and *as long as*, and *to*, *how long*, and *for*. -/
 def Adverbial.Durative (a : Adverbial) : Prop :=
   (∃ c ∈ a.connective, c.relation = .until_ ∨ c.relation = .while_ ∨ c.relation = .asLongAs) ∨
     a = .to ∨ a = .howLong ∨ a = .forPhrase
@@ -284,14 +284,14 @@ end Examples
 
 open Examples
 
-/-- The two *until*s give the stars of the paper's sentences: but for (6b), (6c) and the clause
+/-- The two *until*s give the stars of the paper's sentences: but for (6b), (6c), and the clause
 of German *bis*, a sentence is starred exactly when it is not generated. -/
 theorem ungrammatical_iff_not_generated (x : Example) (hx : x.Read)
     (he : x ∉ [Example.ex_6b, .ex_6c, .fn8_clause]) :
     x.datum.judgment = .ungrammatical ↔ ¬ x.Generated := by
   revert hx he; cases x <;> decide
 
--- (6b), (6c) and the clause of German *bis* are acceptable, and only the one-*until* analysis
+-- (6b), (6c), and the clause of German *bis* are acceptable, and only the one-*until* analysis
 -- generates them.
 theorem acceptable_not_generated (x : Example) (he : x ∈ [Example.ex_6b, .ex_6c, .fn8_clause]) :
     x.datum.judgment = .acceptable ∧ ¬ x.Generated ∧ x.GeneratedOneUntil := by
@@ -300,8 +300,8 @@ theorem acceptable_not_generated (x : Example) (he : x ∈ [Example.ex_6b, .ex_6
 theorem read_count : (Example.all.filter Example.Read).length = 61 := by decide
 
 /-- The one-*until* analysis generates eight starred sentences: the negated nondurative clauses
-with *to*, *how long* and *while*, (8c), (9b) and (10c), with a qualified *until*-phrase, (12b),
-(13b) and (14b), and with German *bis*. -/
+with *to*, *how long*, and *while*, (8c), (9b), and (10c), with a qualified *until*-phrase, (12b),
+(13b), and (14b), and with German *bis*. -/
 theorem ungrammatical_and_generatedOneUntil_iff (x : Example) (hx : x.Read) :
     x.datum.judgment = .ungrammatical ∧ x.GeneratedOneUntil ↔
       x ∈ [Example.ex_8c, .ex_9b, .ex_10c, .ex_12b, .ex_13b_longer, .ex_13b_more, .ex_14b,

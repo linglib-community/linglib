@@ -12,7 +12,7 @@ suffix *-(y)I* is obligatory on a definite direct object and on a specific indef
 partitives and possessive-marked objects among them, and absent on a non-specific indefinite, which
 must then stand immediately before the verb. An indefinite object elsewhere in the clause takes the
 suffix. Which kind of specificity the suffix tracks is debated: Enç takes it to be partitivity,
-while von Heusinger, Kornfilt and Kizilkaya find the marking orthogonal to partitivity and tied to
+while von Heusinger, Kornfilt, and Kizilkaya find the marking orthogonal to partitivity and tied to
 scopal specificity. The pattern is the continuum of definiteness cut at the specific indefinites,
 with no animacy dimension.
 

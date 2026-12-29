@@ -9,8 +9,8 @@ public import Linglib.Morphology.Realization.Map
 # Hungarian pronouns
 
 The Hungarian interrogative pronouns are *ki* 'who', *mi* 'what', *milyen* 'what kind', *melyik*
-'which', *hány* 'how many' and *mennyi* 'how much', and the interrogative pro-adverbs are *hol*
-'where', *hova* 'to where', *honnan* 'from where', *mikor* 'when' and *hogy(an)* 'how'. Each is
+'which', *hány* 'how many', and *mennyi* 'how much', and the interrogative pro-adverbs are *hol*
+'where', *hova* 'to where', *honnan* 'from where', *mikor* 'when', and *hogy(an)* 'how'. Each is
 recorded with the ontological category it asks about, and the three pro-adverbs of place with the
 direction each distinguishes. They are the bases of the indefinite series.
 

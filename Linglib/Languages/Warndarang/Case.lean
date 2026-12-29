@@ -8,7 +8,7 @@ public import Linglib.Syntax.Case.Function
 
 Warndarang, a language of northern Australia, has six cases. Heath lists the suffixes that make
 up the case system: a zero nominative, the ablative *-wala*, the instrumental *-miri*, the
-allative *-ñiyi*, the purposive *-ni* and the locative *-yaŋa*. The nominative marks the subjects
+allative *-ñiyi*, the purposive *-ni*, and the locative *-yaŋa*. The nominative marks the subjects
 of intransitive and transitive clauses, direct objects and indirect objects. There is no genitive
 case: the possessor is a nominative noun phrase followed by a pronominal possessive
 postposition. Transitive verb complexes distinguish subject from object, and auxiliary verbs and
@@ -16,7 +16,7 @@ a benefactive prefix on the verb specify the role of the object further. Since t
 every argument alike, it is a marker of no comparative value, the nominative among them.
 
 Blake cites the inventory as one whose gaps on his inflectional case hierarchy, the genitive, the
-dative and a second core case, are covered by bound pronouns.
+dative, and a second core case, are covered by bound pronouns.
 
 ## Main definitions
 

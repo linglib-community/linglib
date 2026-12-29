@@ -45,9 +45,9 @@ remainders, two for each part.
   another part precedes or follows is adjacent to some part. The events of the movement
   diagrams are intervals of times, which satisfy this, and the walk is a strict movement
   relation with a telic predicate. With sets of times as events, a movement that covers a
-  segment, pauses and covers it again is a strict movement relation whose predicate is not
+  segment, pauses, and covers it again is a strict movement relation whose predicate is not
   telic. The tangentiality condition on sums of movements, the derived measure functions for
-  movement and the changes in other dimensions are not formalized.
+  movement, and the changes in other dimensions are not formalized.
 * In the finite model, the diagram's detour consists of the segments `h` and `i`; the
   paper's list of movements calls the second one `j`.
 

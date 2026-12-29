@@ -27,7 +27,7 @@ has an output under the distributivity operators (75) and none under (74).
 
 * A row is an assignment `Dref → Part E`, and ★ is `⊥`; lexical relations are predicates of `E`, so
   they are false of ★ (fn. 5).
-* The lexical entries keep the distributivity operators that (85), (86), (95) and (96) omit as
+* The lexical entries keep the distributivity operators that (85), (86), (95), and (96) omit as
   redundant, and `every` is (83), with the operators (74) that the paper substitutes for those of
   (75) on a non-empty restrictor (`determiner_every_iff`). The truth conditions hold without the
   constraint of fn. 12 that a new dref takes ★ only when necessary.
@@ -114,7 +114,7 @@ def iStar : Row E := ⊥
 theorem iStar_eq_row : (iStar : Row E) = row ⊥ ⊥ ⊥ ⊥ ⊥ := by
   funext v; cases v <;> rfl
 
-/-! ### Indefinites, pronouns and proper names (§2.2) -/
+/-! ### Indefinites, pronouns, and proper names (§2.2) -/
 
 /-- (26), (30): a noun or intransitive verb is a test that its argument satisfies it. -/
 def noun (P : E → Prop) : Pred E := fun v ↦ test (atom (fun x ↦ P (x 0)) ![v])
@@ -321,7 +321,7 @@ def come₁ (R : E → E → Prop) (Q Q' : Quant E) : Update (Set (Row E)) :=
 def come₂ (R : E → E → Prop) (Q Q' : Quant E) : Update (Set (Row E)) :=
   Q fun v ↦ Q' fun v' ↦ test (atom (fun x ↦ R (x 0) (x 1)) ![v', v])
 
-/-- A model of discourses (5) and (6): Harvey, the women and the conventions, who courts whom at
+/-- A model of discourses (5) and (6): Harvey, the women, and the conventions, who courts whom at
 which convention, who is very pretty, and which woman comes to the banquet with Harvey at which
 convention. -/
 structure Model (E : Type*) where
@@ -931,7 +931,7 @@ theorem courtAt₂_come₁_true_iff (hc : ∃ c, M.convention c) :
 
 /-! #### The readings of (5) and (6) -/
 
-/-- The individuals of a scenario with Harvey, two conventions and two women. -/
+/-- The individuals of a scenario with Harvey, two conventions, and two women. -/
 inductive Indiv where
   | harvey
   | c₁

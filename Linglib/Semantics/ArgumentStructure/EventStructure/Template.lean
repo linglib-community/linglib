@@ -9,14 +9,14 @@ public import Mathlib.Data.Fintype.Powerset
 
 An *event structure template* is a term that describes the internal structure of the eventuality a
 verb names. The causative *break* has the template `[[x ACT] CAUSE [BECOME [y ⟨BROKEN⟩]]]`. A
-template is built from a state `[x ⟨STATE⟩]`, an action `[x ACT⟨MANNER⟩]`, a change `[BECOME t]` and
-causation `[c CAUSE e]`. Templates are sorted: `BECOME` takes a state and gives an event, and
+template is built from a state `[x ⟨STATE⟩]`, an action `[x ACT⟨MANNER⟩]`, a change `[BECOME t]`,
+and causation `[c CAUSE e]`. Templates are sorted: `BECOME` takes a state and gives an event, and
 `CAUSE` takes an event and a template of either sort.
 
 ## Main definitions
 
 * `ArgumentStructure.EventStructure.Template`: the templates of a sort, with constructors `state`,
-  `act`, `effector`, `become` and `cause`.
+  `act`, `effector`, `become`, and `cause`.
 * `ArgumentStructure.EventStructure.Template.achievement`: the template `[BECOME [x ⟨STATE⟩]]`.
 * `ArgumentStructure.EventStructure.Template.accomplishment`: the template
   `[[x ACT⟨MANNER⟩] CAUSE [BECOME [y ⟨STATE⟩]]]`.

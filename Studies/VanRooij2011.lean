@@ -35,8 +35,8 @@ weak order, by their minimum on a co-ordinal scale and by a weighted sum on a co
 
 * A measure on individual–adjective pairs is an `Aggregation.Profile` with adjectives as its
   individuals, following the paper's analogy with interpersonal comparisons of utility. The
-  co-ordinal, co-interval and co-ratio scales are Sen's comparability classes `ordinalLevel`,
-  `cardinalFull` and `ratioFull`, separate scales per adjective are `ordinal`, and a common unit
+  co-ordinal, co-interval, and co-ratio scales are Sen's comparability classes `ordinalLevel`,
+  `cardinalFull`, and `ratioFull`, separate scales per adjective are `ordinal`, and a common unit
   with an origin per adjective is `cardinalUnit`.
 * Measures are real-valued, as in the paper; universal degrees are rational. They are Bale's
   `universalDegree`, the share of classes at or below an individual, where the paper's rank counts

@@ -7,7 +7,7 @@ public import Mathlib.Tactic.DeriveFintype
 # Universal Dependencies: syntactic relations
 
 Universal Dependencies v2 labels each arc of a dependency tree with one of 37 universal syntactic
-relations. De Marneffe, Manning, Nivre and Zeman organize them in a typology. A relation of its
+relations. De Marneffe, Manning, Nivre, and Zeman organize them in a typology. A relation of its
 main table pairs a functional category, the dependent's relation to its head, with a structural
 category, the dependent's form. The remaining relations, which are not dependency relations in
 the narrow sense, fall into five groups.
@@ -43,11 +43,11 @@ inductive DepRel where
   | advmod
   /-- An adjectival modifier of a nominal. -/
   | amod
-  /-- A nominal that defines, names or describes the referent of a preceding nominal. -/
+  /-- A nominal that defines, names, or describes the referent of a preceding nominal. -/
   | appos
-  /-- A function word expressing tense, mood, aspect, voice or evidentiality on a predicate. -/
+  /-- A function word expressing tense, mood, aspect, voice, or evidentiality on a predicate. -/
   | aux
-  /-- A case-marking element of a nominal, such as a preposition, postposition or clitic. -/
+  /-- A case-marking element of a nominal, such as a preposition, postposition, or clitic. -/
   | case
   /-- A coordinating conjunction, attached to the following conjunct. -/
   | cc
@@ -55,7 +55,7 @@ inductive DepRel where
   | ccomp
   /-- A classifier of nouns, linked to a numeric modifier or determiner. -/
   | clf
-  /-- Word-level compounding of any kind, such as a noun compound, serial verb or phrasal verb. -/
+  /-- Word-level compounding of any kind, such as a noun compound, serial verb, or phrasal verb. -/
   | compound
   /-- A conjunct, attached to the first conjunct. -/
   | conj
@@ -67,7 +67,7 @@ inductive DepRel where
   | dep
   /-- A determiner (article, demonstrative, etc.) in a nominal. -/
   | det
-  /-- An interjection, filler or non-adverbial discourse marker. -/
+  /-- An interjection, filler, or non-adverbial discourse marker. -/
   | discourse
   /-- A peripheral nominal, such as a topic or afterthought, that fills no regular role of the
   predicate. -/
@@ -147,11 +147,11 @@ inductive Kind where
   | coordination
   /-- The relations of multiword expressions. -/
   | multiwordExpression
-  /-- The relations of loose joining, lists and parataxis. -/
+  /-- The relations of loose joining, lists, and parataxis. -/
   | loose
-  /-- The relations of ellipsis, split words and disfluencies. -/
+  /-- The relations of ellipsis, split words, and disfluencies. -/
   | special
-  /-- Punctuation, the root and the unspecified dependency. -/
+  /-- Punctuation, the root, and the unspecified dependency. -/
   | other
   deriving DecidableEq, Repr
 

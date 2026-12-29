@@ -7,7 +7,7 @@ public import Mathlib.Order.Basic
 
 QBSML is the first-order extension of bilateral state-based modal logic. Its formulas are built
 from monadic predicates applied to a variable or an individual constant and from the non-emptiness
-atom `NE` by negation, conjunction, disjunction, the possibility modality and the two quantifiers.
+atom `NE` by negation, conjunction, disjunction, the possibility modality, and the two quantifiers.
 
 ## Main definitions
 
@@ -31,7 +31,7 @@ namespace Bilateral.FirstOrder
 variable {Var Const Pred : Type*}
 
 /-- The formulas of QBSML ([aloni-vanormondt-2023] Definition 4.1) over variables `Var`,
-individual constants `Const` and monadic predicates `Pred`. The terms `t := c | x` appear as
+individual constants `Const`, and monadic predicates `Pred`. The terms `t := c | x` appear as
 the two atom constructors, and `□` is the abbreviation `Formula.nec`. -/
 inductive Formula (Var : Type*) (Const : Type*) (Pred : Type*) where
   /-- A predicate applied to a variable. -/

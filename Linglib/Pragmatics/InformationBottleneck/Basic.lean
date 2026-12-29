@@ -95,7 +95,7 @@ theorem decoder_comp :
     decoder meanings source encoder ∘ₘ (encoder ∘ₘ source) = meanings ∘ₘ source := by
   rw [decoder, ← Measure.comp_assoc, posterior_comp_self]
 
-/-! ### Complexity, accuracy and distortion -/
+/-! ### Complexity, accuracy, and distortion -/
 
 variable [Fintype U] [Fintype W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
 

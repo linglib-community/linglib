@@ -11,7 +11,7 @@ public import Linglib.Syntax.Number.Basic
 
 Agreeing adjectives such as *bun* 'good' show two forms in the singular, *-Ø* and *-ă*, and
 two in the plural, *-i* and *-e*, but nouns fall into three sets by the forms they take
-across the two numbers: *bărbat* 'man' (*-Ø*, *-i*), *fată* 'girl' (*-ă*, *-e*) and *scaun*
+across the two numbers: *bărbat* 'man' (*-Ø*, *-i*), *fată* 'girl' (*-ă*, *-e*), and *scaun*
 'chair' (*-Ø*, *-e*), the last the disputed neuter or ambigeneric gender
 (Mallinson; Corbett).
 

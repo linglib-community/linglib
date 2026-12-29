@@ -8,11 +8,11 @@ public import Linglib.Syntax.Category.Pronoun.Interrogative
 # Latvian pronouns
 
 The interrogative pronouns *kas* 'who, what', *kurš* 'who, which' and *kāds* 'what, what
-kind', with the interrogative pro-adverbs *kur* 'where', *kad* 'when' and *kā* 'how', each by
+kind', with the interrogative pro-adverbs *kur* 'where', *kad* 'when', and *kā* 'how', each by
 the ontological category it asks about: *kas* asks about persons and things alike, and *kurš*
 and *kāds* are determiners. They are the bases of the indefinite series of
 `Latvian.Indefinites`. The emphatic pronoun *pats* 'self', feminine *pati*, inflects for case,
-number and gender on a stem *pat-* ~ *paš-*.
+number, and gender on a stem *pat-* ~ *paš-*.
 
 ## Implementation notes
 
@@ -54,7 +54,7 @@ def kurš : InterrogativePronoun := { morphs := [.free "kurš"], ontology := {.d
 /-! ### The emphatic pronoun -/
 
 /-- The emphatic pronoun *pats* 'self', feminine *pati*, as stem and ending in each case,
-number and gender ([kalnaca-lokmane-2021], Table 2.21); `none` in the vocative and outside the
+number, and gender ([kalnaca-lokmane-2021], Table 2.21); `none` in the vocative and outside the
 two numbers and the two genders. -/
 def pats : Case → Number → UD.Gender → Option (List Morph)
   | .nom, .singular, .Masc => some [.root "pat", .suff "s"]

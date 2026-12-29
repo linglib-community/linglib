@@ -15,7 +15,7 @@ public import Mathlib.Logic.Function.DependsOn
 
 A verbal clause has two core-argument positions, the *internal* argument, complement of the lexical
 core, and the *external* argument, specifier of Voice. A *valency* is a set of positions, those that
-a clause fills or that a root, a functional head or a derivation contributes.
+a clause fills or that a root, a functional head, or a derivation contributes.
 
 The *role* of an argument is read off its rank among the core arguments of its clause. The position
 filled alone bears S, as the argument of *arrive* and that of *laugh* do. In a transitive clause the
@@ -31,7 +31,7 @@ property of clause tokens is *local* to some positions if it depends only on the
 * `ArgumentStructure.ArgPosition`: the internal and external positions.
 * `ArgumentStructure.Valency`: a set of positions.
 * `ArgumentStructure.Valency.role`: the comparative role of a position in a clause.
-* `Clause.Arguments`, with the shapes `unaccusative`, `unergative`, `transitive` and `empty`.
+* `Clause.Arguments`, with the shapes `unaccusative`, `unergative`, `transitive`, and `empty`.
 * `Clause.Arguments.valency`: the filled positions.
 * `Clause.Arguments.Conditions`: the roles whose argument conditions a property of clauses.
 

@@ -133,13 +133,13 @@ theorem permits10a_of_permits {R : GornAddress → GornAddress → Prop} {pron :
 /-- A noun phrase. -/
 def np : Tree Cat Unit := .node .N [.terminal .N ()]
 
-/-- The abstract tree (37) is a cyclic node with daughters A, B and C, of which B branches into
+/-- The abstract tree (37) is a cyclic node with daughters A, B, and C, of which B branches into
 D and a cyclic node with daughters E and F. -/
 def tree37 : Tree Cat Unit :=
   .node .S [.terminal .N (), .node .V [.terminal .N (), .node .S [.terminal .N (),
     .terminal .N ()]], .terminal .N ()]
 
-/-- The nodes of (37) other than the root are A, B, C, D, the lower cyclic node, E and F. -/
+/-- The nodes of (37) other than the root are A, B, C, D, the lower cyclic node, E, and F. -/
 def nodes37 : List GornAddress :=
   [⟨[0]⟩, ⟨[1]⟩, ⟨[2]⟩, ⟨[1, 0]⟩, ⟨[1, 1]⟩, ⟨[1, 1, 0]⟩, ⟨[1, 1, 1]⟩]
 

@@ -36,7 +36,7 @@ fourth accessible; `measure` and `acc` are that model, with the worlds numbered 
 
 ## TODO
 
-* The embedding constructions of *how little* and *so little*, the matrix modals of section 5 and
+* The embedding constructions of *how little* and *so little*, the matrix modals of section 5, and
   the two instances of *little* in a comparative with a modal in each clause.
 * The monotonicity of the comparative and the licensing of negative polarity items in section 6.
 * Section 7: a lexical antonym such as *slow* carries a degree negation that does not move, on

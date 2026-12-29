@@ -14,7 +14,7 @@ public import Mathlib.Order.Filter.Finite
 /-!
 # Language identification in the limit
 
-A learner sees the strings of an unknown language one at a time, in any order, with repetitions
+A learner sees the strings of an unknown language one at a time, in any order, with repetitions,
 and pauses, and after each presentation conjectures a language. It identifies the language in the
 limit if on every such presentation its conjectures are eventually the language itself. A class of
 languages over a countable set of strings is identifiable exactly when it is countable and its

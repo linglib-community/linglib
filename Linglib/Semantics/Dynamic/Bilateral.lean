@@ -33,7 +33,7 @@ by the two operands in turn.
 
 ## Implementation notes
 
-A point subsists in a state when some point of the state extends it, which is Groenendijk, Stokhof
+A point subsists in a state when some point of the state extends it, which is Groenendijk, Stokhof,
 and Veltman's descent; Elliott, and Elliott and Sudo, gloss descent this way but define it by
 inclusion of domains. The negative update of an existential is Elliott's. Elliott and Sudo's
 compares worlds instead, and agrees with it at states whose points define no referent.
@@ -102,8 +102,8 @@ theorem unknownUpdate_neg (φ : BilateralUpdate W V E) (s) :
   simp only [unknownUpdate, neg, Set.mem_ofPred_eq,
     and_comm (a := p ∉ lowerClosure (φ.negative s))]
 
-/-- The **update at a truth value** is the positive update at true, the negative update at false and
-the unknown update at undefined. -/
+/-- The **update at a truth value** is the positive update at true, the negative update at false,
+and the unknown update at undefined. -/
 def update (φ : BilateralUpdate W V E) : Trivalent → ContextChange (Possibility W V (Part E))
   | .true => φ.positive
   | .false => φ.negative

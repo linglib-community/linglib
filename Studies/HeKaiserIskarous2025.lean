@@ -8,10 +8,10 @@ public import Linglib.Pragmatics.RSA.Graded
 public import Linglib.Core.Probability.Distributions.Logistic
 
 /-!
-# He, Kaiser and Iskarous (2025): Modeling sentence polarity asymmetries
+# He, Kaiser, and Iskarous (2025): Modeling sentence polarity asymmetries
 
-He, Kaiser and Iskarous model a speaker who says of a whole that it has a part, that it lacks it, or
-nothing. Under the Boolean meaning, at equal priors the positive sentence is the likelier exactly
+He, Kaiser, and Iskarous model a speaker who says of a whole that it has a part, that it lacks it,
+or nothing. Under the Boolean meaning, at equal priors the positive sentence is the likelier exactly
 when it is the cheaper, against their participants' preference for low-prior negatives. Under the
 fuzzy meaning the speaker prefers silence to a positive sentence of low prior. In the wonky-world
 model the listener revises toward the wonky world exactly when the described state's prior exceeds
@@ -39,7 +39,7 @@ falls.
 
 ## TODO
 
-* The best-fit predictions of Figures 4, 5 and 7 and the mean squared errors of §4.2 and §5.2.
+* The best-fit predictions of Figures 4, 5, and 7 and the mean squared errors of §4.2 and §5.2.
 * The funky listener's typicality difference between the polarities (§6.2).
 
 ## References
@@ -59,7 +59,7 @@ namespace HeKaiserIskarous2025
 open MeasureTheory ProbabilityTheory RSA
 open scoped ENNReal
 
-/-! ### States, utterances and meanings -/
+/-! ### States, utterances, and meanings -/
 
 /-- In one state the whole has the part, in the other it lacks it. -/
 inductive State where
@@ -120,7 +120,7 @@ theorem fuzzy_nonneg {n σ : ℝ} (hn0 : 0 ≤ n) (hn1 : n ≤ 1) (hσ0 : 0 ≤ 
     (u : Utterance) (st : State) : 0 ≤ fuzzy n σ u st := by
   cases u <;> cases st <;> simp [fuzzy] <;> linarith
 
-/-- The sigmoid of (13) has a height, a steepness, a midpoint and an offset. -/
+/-- The sigmoid of (13) has a height, a steepness, a midpoint, and an offset. -/
 structure Sigmoid where
   /-- The height. -/
   L : ℝ

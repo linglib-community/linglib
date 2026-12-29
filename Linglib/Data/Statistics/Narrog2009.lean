@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/Narrog2009.json` by `scripts/gen_st
 Do not edit by hand: edit the JSON and re-run the generator.
 
 The scopal behavior of the modal markers of Modern Japanese against aspect, negation, tense,
-nominalization and illocutionary modulation, from a corpus study.
+nominalization, and illocutionary modulation, from a corpus study.
 
 ## References
 

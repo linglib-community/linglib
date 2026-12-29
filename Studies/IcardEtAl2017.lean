@@ -8,9 +8,9 @@ public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Linglib.Core.Probability.StrongLaw
 
 /-!
-# Icard, Kominsky and Knobe (2017): Normality and actual causal strength
+# Icard, Kominsky, and Knobe (2017): Normality and actual causal strength
 
-Icard, Kominsky and Knobe measure *actual causal strength* by a cause's sufficiency weighted by its
+Icard, Kominsky, and Knobe measure *actual causal strength* by a cause's sufficiency weighted by its
 probability plus its necessity weighted by the probability of its absence, the probabilities being
 sampling propensities that rise with normality and the measure the limit of a sampling algorithm. On
 the collider $C \to E \leftarrow A$ it is $P(C)P(A) - P(C) + 1$ for conjoined causes and $P(C)$ for

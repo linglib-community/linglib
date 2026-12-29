@@ -80,7 +80,7 @@ variable {α : Type v} {X Y Z : Structure.{u} α}
 
 /-! ### Maps -/
 
-/-- A map of prosodic structures preserves dominance, precedence and labels. -/
+/-- A map of prosodic structures preserves dominance, precedence, and labels. -/
 structure Hom (X Y : Structure.{u} α) extends X.Node →o Y.Node where
   /-- Precedence is preserved. -/
   map_precedes ⦃a b : X.Node⦄ : X.Precedes a b → Y.Precedes (toFun a) (toFun b)

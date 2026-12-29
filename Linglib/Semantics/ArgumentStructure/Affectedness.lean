@@ -15,7 +15,7 @@ soup* that the soup changed by some amount, and *wipe the table* only that it co
 predicate may entail that the theme reaches a goal the predicate fixes (a quantized change), that
 the theme reaches some goal (a non-quantized change), that the theme is related to a scale without
 necessarily changing (potential for change), or nothing about change at all. Each degree is an
-existential generalization of the one above it, over the goal, over the result and over the scalar
+existential generalization of the one above it, over the goal, over the result, and over the scalar
 relation, so a predicate that has one degree has every weaker one. The degree of affectedness of a
 predicate is the strongest degree it has.
 

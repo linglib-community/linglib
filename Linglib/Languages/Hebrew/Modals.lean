@@ -7,9 +7,9 @@ public import Linglib.Semantics.Modality.Dataset
 # Hebrew modals
 
 The modal expressions of Modern Hebrew that a speaker offered in the Cross-linguistic Dataset of
-Force-Flavor Combinations: the necessity modals *khayav*, *tzarikh* and *batuakh*, the weak
-necessity modals *amoora*, *kedai* and *ratsuy*, and the possibility modals *yakhol*, *oolay*,
-*yitakhen* and *mesugal*. *khayav* and *yakhol* express every flavor but the bouletic, and the
+Force-Flavor Combinations: the necessity modals *khayav*, *tzarikh*, and *batuakh*, the weak
+necessity modals *amoora*, *kedai*, and *ratsuy*, and the possibility modals *yakhol*, *oolay*,
+*yitakhen*, and *mesugal*. *khayav* and *yakhol* express every flavor but the bouletic, and the
 others fewer.
 
 ## Implementation notes

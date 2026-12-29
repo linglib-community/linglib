@@ -24,7 +24,7 @@ worse by any other plan (`isStrictEquilibrium_plans`).
 
 The sexton of the Old North Church and Paul Revere have three plans each, among six signaling
 systems on three states and three signals. The combinations that ensure the right warning are
-`⟨R1, C1⟩`, `⟨R2, C2⟩` and `⟨R3, C3⟩` (`success_sexton_revere_eq_one_iff`), and the combinations
+`⟨R1, C1⟩`, `⟨R2, C2⟩`, and `⟨R3, C3⟩` (`success_sexton_revere_eq_one_iff`), and the combinations
 that ensure a wrong one are `⟨R1, C2⟩` and `⟨R2, C1⟩` (`success_sexton_revere_eq_zero_iff`).
 
 ## Implementation notes
@@ -39,7 +39,7 @@ that ensure a wrong one are `⟨R1, C2⟩` and `⟨R2, C1⟩` (`success_sexton_r
   `i - 1`, so that the diagonal of the figure is `i = j`.
 * The payoffs of the coordination problem between the sexton and Paul Revere are formalized as
   expected success at a prior under which each state can occur: success is one, zero, or strictly
-  between where the figure prints `1`, `0` or `.5`.
+  between where the figure prints `1`, `0`, or `.5`.
 
 ## TODO
 
@@ -152,13 +152,13 @@ instance : MeasurableSpace Lanterns := ⊤
 instance : DiscreteMeasurableSpace Redcoats := ⟨fun _ ↦ trivial⟩
 instance : DiscreteMeasurableSpace Lanterns := ⟨fun _ ↦ trivial⟩
 
-/-- The sexton's contingency plans `R1`, `R2` and `R3`. -/
+/-- The sexton's contingency plans `R1`, `R2`, and `R3`. -/
 def sexton : Fin 3 → Redcoats → Lanterns
   | 0, .home => .zero | 0, .land => .one | 0, .sea => .two
   | 1, .home => .one | 1, .land => .two | 1, .sea => .zero
   | 2, .home => .one | 2, .land => .zero | 2, .sea => .two
 
-/-- Paul Revere's contingency plans `C1`, `C2` and `C3`, each response named by the state it is
+/-- Paul Revere's contingency plans `C1`, `C2`, and `C3`, each response named by the state it is
 preferred in: going home, or warning that the redcoats are coming by land or by sea. -/
 def revere : Fin 3 → Lanterns → Redcoats
   | 0, .zero => .home | 0, .one => .land | 0, .two => .sea

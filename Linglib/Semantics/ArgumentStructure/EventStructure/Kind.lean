@@ -6,7 +6,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Kinds of lexical entailment
 
-A verbal root may describe a state, describe an action, entail a change and entail causation,
+A verbal root may describe a state, describe an action, entail a change, and entail causation,
 the four kinds of meaning that the primitives of an event structure template contribute. This
 file defines these kinds and the dependency among them: a root that entails a change describes
 the state that comes about, and a root that entails causation entails the change that is caused.

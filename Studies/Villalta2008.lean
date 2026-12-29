@@ -23,7 +23,7 @@ refers to the subject's beliefs. The conditional semantics depends on a proposit
 the belief worlds where it holds, so it makes any two propositions the subject takes to be
 equivalent wanted together; the revised relation between propositions, every world of the one
 bettered by a world of the other and not conversely, does not. Beliefs return as definedness
-conditions that tell *want*, *wish* and *be glad* apart. Finally the predicates get a degree
+conditions that tell *want*, *wish*, and *be glad* apart. Finally the predicates get a degree
 argument, the degrees being the classes of propositions the comparison cannot tell apart, and
 the comparison of alternatives is a superlative over those degrees.
 
@@ -48,7 +48,7 @@ superlative of the substrate.
   predicate compares it with contextual alternatives, and the Spanish predicate classes it is
   argued from.
 * The predicates other than desire predicates: emotive factives, modals, predicates of likelihood
-  and doubt, directives and causatives.
+  and doubt, directives, and causatives.
 * The focus sensitivity of these predicates and the contribution of the subjunctive morpheme.
 * The degree modification and comparative data.
 * The requirement that what is wanted be desirable, which sets *want* apart from *prefer*.

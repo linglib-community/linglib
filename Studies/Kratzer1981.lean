@@ -25,7 +25,7 @@ away, nor that they could become mayor without going, and the earlier analysis, 
 backgrounds, wrongly allows the last. An if-clause adds to the modal base, so that the kinds of
 conditional are settings of the backgrounds. They include material implication, strict implication,
 counterfactuals with their vagueness about what is the case, and deontic conditionals, on which the
-paradox of the traditional analysis disappears and strengthening the antecedent, transitivity and
+paradox of the traditional analysis disappears and strengthening the antecedent, transitivity, and
 contraposition fail.
 
 ## Main results
@@ -36,7 +36,7 @@ contraposition fail.
   is necessary.
 * `Kratzer1981.counterfactual_vague`: counterfactuals are vague about what is the case.
 * `Kratzer1981.deontic_conditionals`: the paradox of deontic conditionals disappears.
-* `Kratzer1981.inference_patterns_fail`: strengthening the antecedent, transitivity and
+* `Kratzer1981.inference_patterns_fail`: strengthening the antecedent, transitivity, and
   contraposition fail.
 
 ## Implementation notes

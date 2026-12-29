@@ -12,7 +12,7 @@ public import Linglib.Semantics.Mereology.Extensive
 # Krifka (1989): Nominal Reference, Temporal Constitution and Quantification in Event Semantics
 
 Krifka relates the reference of nominal predicates to the temporal constitution of verbal
-predicates. Objects, events and times form join semilattices, and a predicate is *cumulative* if it
+predicates. Objects, events, and times form join semilattices, and a predicate is *cumulative* if it
 is closed under join and *quantized* if no instance is a proper part of another, so that only a
 predicate of at most one thing is both. A measure phrase turns a predicate that is not quantized
 into one that is, which is why measure phrases do not iterate, since *five ounces of gold* is
@@ -268,7 +268,7 @@ end Nominal
 
 /-! ### Transfer of reference from objects to events (§4)
 
-The verbal predicate (12) of a verb, a nominal predicate `δ` and a thematic relation `θ` is the
+The verbal predicate (12) of a verb, a nominal predicate `δ`, and a thematic relation `θ` is the
 verb conjoined with the verb phrase `VP θ δ`. Quantization and atomicity pass to the conjunction
 from the verb phrase, for which the paper states them. -/
 

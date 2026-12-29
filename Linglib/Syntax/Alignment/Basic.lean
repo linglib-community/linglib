@@ -13,12 +13,12 @@ public import Linglib.Syntax.Obligatoriness
 /-!
 # Alignment
 
-A marking of the argument roles, by case, agreement or constituent order, is a function out of
-`ArgumentRole`, and its alignment is which of the three core roles S, A and P it identifies, the
+A marking of the argument roles, by case, agreement, or constituent order, is a function out of
+`ArgumentRole`, and its alignment is which of the three core roles S, A, and P it identifies, the
 kernel of the marking on the core roles, as Comrie and Dixon define it. A three-element set has five
 partitions, so a marking has one of five alignments: neutral, accusative, with S marked like A,
 ergative, with S marked like P, horizontal, with A marked like P, and tripartite. Ditransitive
-alignment reads P, T and R the same way. A marking may also depend on a condition besides the
+alignment reads P, T, and R the same way. A marking may also depend on a condition besides the
 role, with coding obligatory under some conditions and optional under others, and a graded
 marking fits an order on the conditions when A's overtness falls along it and P's rises.
 
@@ -45,7 +45,7 @@ namespace Alignment
 
 variable {κ : Type*} (m : ArgumentRole → κ)
 
-/-- The marking treats S, A and P alike. -/
+/-- The marking treats S, A, and P alike. -/
 def IsNeutral : Prop := m .S = m .A ∧ m .S = m .P
 
 /-- The marking treats S like A and unlike P. -/
@@ -57,7 +57,7 @@ def IsErgative : Prop := m .S = m .P ∧ m .S ≠ m .A
 /-- The marking treats A like P and unlike S. -/
 def IsHorizontal : Prop := m .A = m .P ∧ m .S ≠ m .A
 
-/-- The marking treats S, A and P all differently. -/
+/-- The marking treats S, A, and P all differently. -/
 def IsTripartite : Prop := m .S ≠ m .A ∧ m .S ≠ m .P ∧ m .A ≠ m .P
 
 section
@@ -87,8 +87,8 @@ theorem IsErgative.not_isAccusative (h : IsErgative m) : ¬ IsAccusative m := fu
 
 /-! ### Ditransitive alignment
 
-Ditransitive alignment compares how a marking codes P, T and R, and Haspelmath draws its triangle
-like the monotransitive one, with P in the place of S, T in that of A and R in that of P. The
+Ditransitive alignment compares how a marking codes P, T, and R, and Haspelmath draws its triangle
+like the monotransitive one, with P in the place of S, T in that of A, and R in that of P. The
 ditransitive alignment of a marking is the alignment of the marking read through that
 correspondence, so indirective alignment, T with P and R apart, is the counterpart of accusative
 alignment, and secundative alignment, R with P and T apart, the counterpart of ergative
@@ -122,15 +122,15 @@ instance [DecidableEq κ] : Decidable (IsSecundative m) := decidable_of_iff' _ i
 /-! ### The observational classification -/
 
 /-- Morphosyntactic alignment type, the classification of WALS chapters 98 to 100
-([comrie-2013]): how a language groups S, A and P. -/
+([comrie-2013]): how a language groups S, A, and P. -/
 inductive AlignmentType where
-  /-- S, A and P alike. -/
+  /-- S, A, and P alike. -/
   | neutral
   /-- S with A, P apart. -/
   | accusative
   /-- S with P, A apart. -/
   | ergative
-  /-- S, A and P all distinct. -/
+  /-- S, A, and P all distinct. -/
   | tripartite
   /-- Split-S, with S marked like A for some predicates and like P for others. -/
   | active

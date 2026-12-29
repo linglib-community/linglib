@@ -25,7 +25,7 @@ compositional if the last positions of the left factor are associated.
 
 ## Main definitions
 
-* `Autosegmental.ScanSymbol`: the letters `0`, `1`, `t` and `b` of the scanning code.
+* `Autosegmental.ScanSymbol`: the letters `0`, `1`, `t`, and `b` of the scanning code.
 * `Autosegmental.scanFrom m n L x y`: the scanning code of a relation `L` between the positions
   below `m` and the positions below `n`, read from positions `x` and `y`.
 * `Autosegmental.AR.scanningCode X i j`: the scanning code of the lines of `X` from tier `i` to tier

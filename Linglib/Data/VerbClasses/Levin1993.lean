@@ -17,7 +17,7 @@ by its section number in Part One or a further property of the page, with the ma
 before it, the members it applies to ('some verbs', 'most verbs', 'except kill'), and any further
 qualifier it prints. An attested family heading is the Part One subsection that lists the class: an
 unqualified 'Causative Alternation' is Part One's other causative alternations (1.1.2.3), as the
-book states in 1.1.2, and an attested 'Locative Alternation' is the spray/load, wipe or swarm
+book states in 1.1.2, and an attested 'Locative Alternation' is the spray/load, wipe, or swarm
 alternation whose Part One list carries the class; the unintentional-interpretation headings that
 print a reflexive and a body-part sub-line are two lines. The lists and tables were checked against
 the book's pages.

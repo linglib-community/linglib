@@ -8,7 +8,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 Universal Dependencies v2 assigns every word one of seventeen universal part-of-speech tags. The
 tags stay close to the eight traditional parts of speech of English: each traditional part of speech
-is one tag or splits into several, and the tags of particles, of words of no category, of symbols
+is one tag or splits into several, and the tags of particles, of words of no category, of symbols,
 and of punctuation have no traditional counterpart.
 
 ## Main definitions
@@ -40,7 +40,7 @@ inductive UPOS where
   | PROPN
   /-- A main verb. -/
   | VERB
-  /-- An auxiliary verb or other tense, aspect or mood particle. -/
+  /-- An auxiliary verb or other tense, aspect, or mood particle. -/
   | AUX
   /-- An adjective. -/
   | ADJ
@@ -104,7 +104,7 @@ theorem exists_traditional_eq (t : TraditionalPOS) : ∃ p : UPOS, p.traditional
   cases t <;> decide
 
 /-- The tags with no traditional counterpart are those of particles, of words of no category, of
-symbols and of punctuation. -/
+symbols, and of punctuation. -/
 theorem traditional_eq_none_iff {p : UPOS} :
     p.traditional = none ↔ p = PART ∨ p = X ∨ p = SYM ∨ p = PUNCT := by
   cases p <;> decide

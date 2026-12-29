@@ -12,7 +12,7 @@ A presuppositional exhaustivity operator asserts its prejacent alone and presupp
 exhaustivity operator asserts besides. `pex^{IE}` presupposes that the relevant innocently
 excludable alternatives are false (`excludesIE`): it is defined where they are, and there it has
 the truth value of the prejacent, so the presupposition projects from under negation.
-Del Pinal, Bassi and Sauerland's `pex^{IE+II}` adds the presupposition that the
+Del Pinal, Bassi, and Sauerland's `pex^{IE+II}` adds the presupposition that the
 relevant innocently includable alternatives other than the prejacent are homogeneous, true
 together or false together. When the prejacent lies between the meet and the join of
 those alternatives, as `◇(p ∨ q)` lies between `◇p ∧ ◇q` and `◇p ∨ ◇q`, homogeneity makes it true
@@ -22,7 +22,7 @@ where all of them are and false where none is.
 
 * `pexIE`: the operator that asserts the prejacent and presupposes that the relevant innocently
   excludable alternatives are false.
-* `pexII`: the operator of Del Pinal, Bassi and Sauerland, with the further presupposition of
+* `pexII`: the operator of Del Pinal, Bassi, and Sauerland, with the further presupposition of
   homogeneity.
 
 ## Main results
@@ -33,14 +33,14 @@ where all of them are and false where none is.
 
 ## Implementation notes
 
-Both operators are conditional events: the prejacent given the presupposition. Bassi, Del Pinal
+Both operators are conditional events: the prejacent given the presupposition. Bassi, Del Pinal,
 and Sauerland print a different entry for `pex`, true where the prejacent and the presupposition
 hold and false exactly where the prejacent is false, so that `pex` contributes nothing to the
 falsity conditions of its prejacent; they set the conditional event aside in a footnote. With
 every alternative relevant that entry is the predicate of the interval from the exhaustified
 prejacent to the prejacent, `Trivalent.ofIcc`, and is stated in that form where it is used. The
 conditional event is the entry Crnič gives for the `exh` that accompanies *only*, and the form in
-which Del Pinal, Bassi and Sauerland state `pex^{IE+II}`, as an assertion and a presupposition:
+which Del Pinal, Bassi, and Sauerland state `pex^{IE+II}`, as an assertion and a presupposition:
 their negative free choice under negation, `¬pex^{IE+II}[□(T ∧ B)]`, has the presupposition
 `□T ↔ □B` project from under negation although `□T` and `□B` are weaker than the prejacent.
 

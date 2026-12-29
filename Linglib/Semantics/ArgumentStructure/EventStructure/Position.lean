@@ -6,7 +6,7 @@ public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 # Positions in an event structure template
 
 A template describes several eventualities at once, as a causative describes a causing event, a
-change and a state. A *position* of a template is an occurrence of a subterm, and the denotation of
+change, and a state. A *position* of a template is an occurrence of a subterm, and the denotation of
 the template at a position holds of the eventuality found there in some realization of the whole
 template. The denotation of a template is its denotation at the root position.
 

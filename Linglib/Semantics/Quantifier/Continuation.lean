@@ -32,7 +32,7 @@ scope.
 
 ## Implementation notes
 
-`map`, `bind` and `curry` follow `Filter.map`, `Filter.bind` and `Filter.curry`.
+`map`, `bind`, and `curry` follow `Filter.map`, `Filter.bind`, and `Filter.curry`.
 
 ## References
 

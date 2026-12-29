@@ -51,7 +51,7 @@ namespace Entry
 
 variable (e : Entry)
 
-/-- The strengths an entry marks are an article's; a demonstrative, quantifier or possessive
+/-- The strengths an entry marks are an article's; a demonstrative, quantifier, or possessive
 marks none by its lexicon. -/
 def strengths : Finset Definite.Strength := e.uses.image Definite.Use.strength
 

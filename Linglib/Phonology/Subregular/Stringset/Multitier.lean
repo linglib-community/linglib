@@ -241,7 +241,7 @@ theorem reverse_mem_multitierReverseDefinite_iff :
 /-! ### Tier affixes
 
 Lambert's propositional logic has as literals the words whose projection to a tier `T` is exactly
-`xs`, begins with `xs`, or ends in `xs`: the languages `{xs}`, `xs.cylinder` and `{w | xs <:+ w}`
+`xs`, begins with `xs`, or ends in `xs`: the languages `{xs}`, `xs.cylinder`, and `{w | xs <:+ w}`
 read on `T`. Each lies in the multitier extension of the class its affix belongs to, with a window
 at least the length of the affix, strictly more for a whole word. -/
 

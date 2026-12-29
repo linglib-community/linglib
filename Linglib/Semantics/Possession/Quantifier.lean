@@ -8,7 +8,7 @@ public import Linglib.Semantics.Quantifier.QuantityInvariant
 # Possessive quantifiers
 
 A possessive determiner such as *most students'* denotes a generalized quantifier built from a
-possessor quantifier `Q₁` with restriction `C`, a quantifier `Q₂` over the possessed objects and a
+possessor quantifier `Q₁` with restriction `C`, a quantifier `Q₂` over the possessed objects, and a
 possession relation `R`. A possessor noun phrase gives a variant without a restriction.
 
 ## Main definitions

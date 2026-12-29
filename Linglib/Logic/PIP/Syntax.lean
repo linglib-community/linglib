@@ -13,7 +13,7 @@ import Mathlib.Data.Set.Lattice.Bounded
 # Syntax of PIP
 
 PIP is a plural intensional presuppositional predicate calculus. Its base is first-order predicate
-calculus with set abstraction, equality, the set-theoretic relations `⊆`, `∈`, `∩`, `∅` and the
+calculus with set abstraction, equality, the set-theoretic relations `⊆`, `∈`, `∩`, `∅`, and the
 cardinality predicates `SG` and `PL`. PIP adds bracketed *local* variables `[x]`, summation `Σxφ`,
 formula labels `X ≡ φ` with their uses `X`, and presuppositions `φ|ψ`.
 
@@ -68,7 +68,7 @@ inductive Kind
   | term
   | formula
 
-/-- The logical relations of PIP, by arity: equality, inclusion and membership between terms, and
+/-- The logical relations of PIP, by arity: equality, inclusion, and membership between terms, and
 the cardinality predicates `SG` and `PL`. -/
 inductive LogicalRel : ℕ → Type
   | eq : LogicalRel 2
@@ -78,9 +78,9 @@ inductive LogicalRel : ℕ → Type
   | pl : LogicalRel 1
 
 /-- PIP expressions. The terms are external variables, bracketed local variables `[x]`, set
-abstraction `⋃{x : φ}`, summation `Σxφ`, intersection and the empty plurality. The formulas are the
+abstraction `⋃{x : φ}`, summation `Σxφ`, intersection, and the empty plurality. The formulas are the
 constant `⊤`, predication `P_w(τ₁, …, τₙ)`, the logical relations, negation, conjunction,
-selective existential quantification, label definition `X ≡ φ` and label use `X`. An expression of
+selective existential quantification, label definition `X ≡ φ`, and label use `X`. An expression of
 either kind may carry a presupposition, `e|ψ`. The world `w` of a predication is a separate
 argument, where [abney-keshet-2025] (p. 11) makes the first argument of a predicate a world by an
 assumption on models. -/

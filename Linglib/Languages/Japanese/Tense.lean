@@ -17,7 +17,7 @@ share one.
 
 ## Main definitions
 
-* `Japanese.Tense.Conjugation`: the verbal, adjectival and nominal conjugations.
+* `Japanese.Tense.Conjugation`: the verbal, adjectival, and nominal conjugations.
 * `Japanese.Tense.ending`: the ending by which a conjugation marks a tense.
 
 ## Implementation notes

@@ -455,7 +455,7 @@ theorem speaker_literalListener_dirac_preimage_ae_eq {W' : Type*} [MeasurableSpa
   ae_iff_of_countable.2 fun _ hw ↦
     (speaker_literalListener_dirac_preimage hα C μ g sem hw).trans (Kernel.comap_apply ..).symm
 
-/-- If the state has independent parts, the denotations are products and the costs are additive,
+/-- If the state has independent parts, the denotations are products, and the costs are additive,
 then the speaker who knows the state chooses the two parts of the utterance independently. -/
 theorem speaker_literalListener_dirac_prod {W₁ W₂ U₁ U₂ : Type*}
     [MeasurableSpace W₁] [MeasurableSingletonClass W₁] [Fintype W₁]

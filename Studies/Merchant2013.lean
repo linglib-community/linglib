@@ -9,7 +9,7 @@ public import Linglib.Data.Examples.Readers
 # Merchant (2013): Voice and ellipsis
 
 An elided phrase may differ from its antecedent in voice under English VP-ellipsis and under no
-other ellipsis. Sluicing, fragment answers, gapping, stripping and pseudogapping reject the
+other ellipsis. Sluicing, fragment answers, gapping, stripping, and pseudogapping reject the
 mismatch, though their nonelliptical counterparts accept the voice switch. Merchant derives the
 uneven distribution from a syntactic identity condition and the size of the elided phrase. Voice is
 the value of a head, Voice, above the v heads that regulate argument structure. VP-ellipsis elides
@@ -33,7 +33,7 @@ elided phrase contains the v heads.
   and fragment answers on C (17), and pseudogapping on T, eliding a node that is or includes VoiceP
   (§3.2); gapping and stripping are put on C, the paper committing only to a site that contains
   VoiceP.
-* The paper's distinct v heads, v_trans, v_obj and the applicative v's of (47), share the
+* The paper's distinct v heads, v_trans, v_obj, and the applicative v's of (47), share the
   substrate's single v.
 * A row without ellipsis is a nonelliptical control. An example marked ? counts as accepted: the
   controls tolerate an awkward switch (26a), and pseudogapping without a mismatch is ? (45b), (46b)
@@ -41,7 +41,7 @@ elided phrase contains the v heads.
 * The claim that no language is the inverse of English (p. 94) is Sailor's generalization,
   `Minimalist.Ellipsis.domain_mono`.
 * Not rows: (4), Sag's footnote; (27), Danish VP-anaphora with *det*; (38d), printed with variant
-  notation; (39b), the string of (39a) with its intended parse; and the repetitions (19), (23a) and
+  notation; (39b), the string of (39a) with its intended parse; and the repetitions (19), (23a), and
   (47a).
 
 ## References
@@ -76,7 +76,7 @@ def analysis : Kind → Ellipsis clausalSpine
   | .pseudogapping => ⟨.T, by decide⟩
 
 /-- The v heads whose alternation the paper examines (§3.3): v_trans and its unaccusative and
-middle counterparts, the double-object v_obj, the applicative v's selecting *with*, *on* and *to*,
+middle counterparts, the double-object v_obj, the applicative v's selecting *with*, *on*, and *to*,
 and a v with no prepositional argument. -/
 inductive Alternant
   | transitive

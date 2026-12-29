@@ -17,8 +17,8 @@ public import Mathlib.Tactic.DeriveFintype
 # D'Ambrosio and Hedden (2024): Multidimensional Adjectives
 
 A context admits a set of aggregation rules, each sending a profile of dimensional values to an
-ordering of objects, and a sentence is determinately true, determinately false or neither as all,
-none or only some of them make it true. Where two admissible rules sort a pair oppositely against
+ordering of objects, and a sentence is determinately true, determinately false, or neither as all,
+none, or only some of them make it true. Where two admissible rules sort a pair oppositely against
 the standard, the delineation comparative leaves the pair incomparable while this one is
 determinately complete and indeterminate; over the positive weightings, a comparison is
 indeterminate exactly where the Pareto rule is incomplete. On three or more objects Arrow's

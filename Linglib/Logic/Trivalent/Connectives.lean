@@ -48,7 +48,7 @@ where its antecedent holds.
 * `Trivalent.equivWithTop_meetBelnap`, `Trivalent.equivWithTop_joinWeak`: with undefined highest,
   Belnap's conjunction is the minimum and Weak Kleene disjunction the maximum.
 * `Trivalent.meetWeak_kLE_meetMiddle`, `Trivalent.meetMiddle_kLE_inf`,
-  `Trivalent.inf_kLE_meetBelnap`: Weak Kleene, Middle Kleene, Strong Kleene and Belnap conjunction
+  `Trivalent.inf_kLE_meetBelnap`: Weak Kleene, Middle Kleene, Strong Kleene, and Belnap conjunction
   are increasingly informative, and so are the disjunctions.
 * `Trivalent.transplication_eq`: transplication is definable from Beaver's presupposition operator.
 * `Trivalent.condAssert_condAssert`: conditional assertion satisfies Import-Export.
@@ -570,7 +570,7 @@ it makes a logical matrix.
 -/
 
 /-- An **interpretation** of the binary connectives gives a three-valued truth table for
-conjunction, for disjunction and for the conditional. Negation is Kleene's in every
+conjunction, for disjunction, and for the conditional. Negation is Kleene's in every
 interpretation. -/
 structure Connectives where
   /-- The conjunction. -/

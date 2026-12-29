@@ -14,10 +14,10 @@ public import Linglib.Data.Examples.Gloss
 The Leipzig Glossing Rules render the grammatical categories of a morph by labels in capitals, drawn
 from a list of standard abbreviations, and separate the labels of one morph by periods, except that
 a person and a number that cooccur in this order are written together, as `3SG`. The labels that
-name a value of a token feature determine the features of the token. They are the persons `1`, `2`
-and `3`, the first refined by `INCL` and `EXCL`, the numbers `SG`, `DU` and `PL`, the genders `M`,
-`F` and `N`, the cases, definiteness, the infinitive, participle and converb, the tenses, the moods
-and negation. A label whose category is no feature value, as `FOC` or `PASS`, names nothing.
+name a value of a token feature determine the features of the token. They are the persons `1`, `2`,
+and `3`, the first refined by `INCL` and `EXCL`, the numbers `SG`, `DU`, and `PL`, the genders `M`,
+`F`, and `N`, the cases, definiteness, the infinitive, participle, and converb, the tenses, the
+moods, and negation. A label whose category is no feature value, as `FOC` or `PASS`, names nothing.
 
 ## Main definitions
 
@@ -27,7 +27,7 @@ and negation. A label whose category is no feature value, as `FOC` or `PASS`, na
 
 ## Implementation notes
 
-* The genders are also read in the spellings `MASC`, `FEM` and `NEUT`, which the rules' licence to
+* The genders are also read in the spellings `MASC`, `FEM`, and `NEUT`, which the rules' licence to
   deviate from the list (Rule 3) covers and which Corbett's books use.
 * Aspect and voice are not token features, and their labels are not read: the list's perfective
   `PFV` and perfect `PRF` would both be the annotation's `Perf`, and its causative and antipassive
@@ -73,7 +73,7 @@ theorem Feature.nodup_labels (f : Feature) : (f.labels.map Prod.fst).Nodup := by
 namespace Features
 
 /-- The features the category labels `ls` name. A person is read from the digit that begins a
-label, and a number from a label after its person digit, a person and a number being written
+label, and a number from a label after its person digit, a person, and a number being written
 together (Rule 5). -/
 def ofLabels (ls : List (List Char)) : Features
   | .person => ls.findSome? fun l ↦ l.head?.bind fun c ↦ (Feature.labels .person).lookup [c]

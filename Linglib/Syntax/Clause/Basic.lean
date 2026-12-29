@@ -40,8 +40,8 @@ namespace Clause
 
 /-! ### Sentence types
 
-The sentence types are Sadock and Zwicky's declarative, interrogative, imperative and exclamative,
-with the interrogative subtyped as polar, alternative or constituent, and the promissive that
+The sentence types are Sadock and Zwicky's declarative, interrogative, imperative, and exclamative,
+with the interrogative subtyped as polar, alternative, or constituent, and the promissive that
 Korean grammaticalizes beside the imperative. A sentence type is a form; the speech act it
 conventionally performs is its force, `SpeechAct.Force`. -/
 
@@ -60,7 +60,7 @@ inductive SentenceType where
   | promissive
   deriving DecidableEq, Repr, Fintype
 
-/-- A sentence type is interrogative when it is polar, alternative or constituent. -/
+/-- A sentence type is interrogative when it is polar, alternative, or constituent. -/
 def SentenceType.IsInterrogative (t : SentenceType) : Prop :=
   t = .polar ∨ t = .alternative ∨ t = .constituent
 

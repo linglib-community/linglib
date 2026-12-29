@@ -11,7 +11,7 @@ public import Linglib.Logic.Extensional
 # Kamp (1975): Two theories about adjectives
 
 Kamp's first theory treats an adjective as a function from properties to properties,
-constrained by meaning postulates that make it predicative, privative or affirmative, with
+constrained by meaning postulates that make it predicative, privative, or affirmative, with
 *alleged* satisfying none; extensionality is a separate dimension. His second theory, for vague
 adjectives, gives them partial extensions and, after van Fraassen, derives the comparative from
 quantification over the admissible completions: one object is at least as A as another when
@@ -174,7 +174,7 @@ theorem clever_incomparable :
 
 /-! #### One-dimensionality -/
 
-/-- An adjective is one-dimensional, as *heavy*, *tall* and *hot* are in § 5, when the
+/-- An adjective is one-dimensional, as *heavy*, *tall*, and *hot* are in § 5, when the
 completion sets of any two entities are comparable by inclusion. The condition is Kamp's (18),
 stated in § 6. -/
 def OneDimensional : Prop :=

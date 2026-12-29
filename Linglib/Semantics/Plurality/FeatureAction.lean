@@ -18,14 +18,10 @@ the lattice of groups of its atoms. A feature with a value *acts* on the lattice
 plus value joins every group of the feature's lattice with every group of the host's. The minus
 value subtracts every group of the feature's lattice from every group of the host's at once.
 
-*Lexical Complementarity* confines a denotation to the groups of no competing denotation that lies
-properly inside it.
-
 ## Main definitions
 
 * `Plurality.FeatureAction.act`: the action of a feature with a value.
 * `Plurality.FeatureAction.containing`: the groups that contain an atom of a given set.
-* `Plurality.FeatureAction.lexComp`: Lexical Complementarity.
 
 ## Main results
 
@@ -118,17 +114,5 @@ theorem Ioc_sups_containing_of_subset (hXY : X ⊆ Y) (hXZ : X ⊆ Z) :
 atom of `X`. -/
 theorem Ioc_sups_Ioc (h : X ⊆ Y) : Ioc ∅ X ⊻ Ioc ∅ Y = containing X Y := by
   rw [← containing_self Y, Ioc_sups_containing_of_subset h h]
-
-/-! ### Lexical Complementarity -/
-
-/-- Lexical Complementarity confines the denotation `G` to the groups held by no denotation of
-`D` properly inside `G`. -/
-def lexComp (D : Finset (Finset (Finset α))) (G : Finset (Finset α)) : Finset (Finset α) :=
-  G \ {F ∈ D | F ⊂ G}.sup id
-
-variable {D : Finset (Finset (Finset α))} {G : Finset (Finset α)}
-
-theorem mem_lexComp_iff : s ∈ lexComp D G ↔ s ∈ G ∧ ∀ F ∈ D, F ⊂ G → s ∉ F := by
-  simp [lexComp, mem_sup]
 
 end Plurality.FeatureAction

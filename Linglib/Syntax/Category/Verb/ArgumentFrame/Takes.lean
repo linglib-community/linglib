@@ -12,7 +12,7 @@ public import Linglib.Syntax.Category.Complementizer.Basic
 # Frames and complementizers
 
 Which complementizers a clausal position takes. A clausal position and a complementizer each have
-a selection, the complement types, sentence types and subject realizations of a clause, and a
+a selection, the complement types, sentence types, and subject realizations of a clause, and a
 position takes a complementizer when the two selections are compatible: some clause is admitted by
 both. A frame takes a complementizer when some complement does. A complement whose subject is
 unpronounced takes no complementizer requiring a pronounced one, as *for* requires an overt

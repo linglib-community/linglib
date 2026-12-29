@@ -8,7 +8,7 @@ import Mathlib.Basic.Nontrivial.Basic
 /-!
 # Uegaki and Sudo (2019): The hope-wh Puzzle
 
-Uegaki and Sudo explain why non-veridical preferential predicates such as *hope*, *wish*, *expect*
+Uegaki and Sudo explain why non-veridical preferential predicates such as *hope*, *wish*, *expect*,
 and *fear* reject interrogative complements, while veridical ones such as *be happy* and *like*
 accept them. A preferential predicate compares the degree to which its subject prefers an answer
 with a threshold set by a comparison class of focus alternatives, and it presupposes *Threshold

@@ -11,7 +11,7 @@ public import Linglib.Semantics.Conditionals.Counterfactual.Transition
 # Fine (2012): Counterfactuals without Possible Worlds
 
 The paper begins from a derivation: for rocks each of which would topple the next and leave the
-previous one standing, the rules Entailment, Substitution, Transitivity, Disjunction and
+previous one standing, the rules Entailment, Substitution, Transitivity, Disjunction, and
 Conjunction yield that if some rock fell then none would (`rocks`). A conditional between
 propositions, sets of worlds, satisfies Substitution of logical equivalents by its type, so the
 derivation is a theorem about every such conditional. Disjunction is used only for exclusive
@@ -54,7 +54,7 @@ namespace Fine2012
 /-! ### The rocks -/
 
 /-- For a conditional between propositions that satisfies Entailment, Transitivity, Disjunction
-for exclusive disjuncts and infinitary Conjunction, Positive Effect and Negative Effect make it
+for exclusive disjuncts and infinitary Conjunction, Positive Effect, and Negative Effect make it
 a counterfactual consequence of some rock's falling that no rock falls. -/
 theorem rocks {W : Type*} (imp : Set W → Set W → Prop) (R : ℕ → Set W)
     (ent : ∀ {A C : Set W}, A ⊆ C → imp A C)

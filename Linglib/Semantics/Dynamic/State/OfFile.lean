@@ -24,7 +24,7 @@ have the empty state, and only their cards tell them apart.
   of their information states.
 * `File.toState_inf`, `File.toState_sup`: meets and joins as operations on information states.
 * `File.toState_sdiff`, `File.toState_sdiff_sdiff`: Heim's negation and conditional are those of
-  Groenendijk, Stokhof and Veltman.
+  Groenendijk, Stokhof, and Veltman.
 
 ## References
 

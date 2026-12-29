@@ -7,9 +7,9 @@ public import Linglib.Languages.Dutch.Adjectives
 # Dutch agreement targets
 
 The Dutch adjective is an agreement target that either takes the ending *-e* or does not in each
-cell. A cell gives a person, a number, a gender and a definiteness, since Dutch adjectives
+cell. A cell gives a person, a number, a gender, and a definiteness, since Dutch adjectives
 distinguish no case. The attributive adjective takes the ending unless its noun phrase is indefinite
-and its head noun neuter and not plural, so it inflects for definiteness, gender and number. The
+and its head noun neuter and not plural, so it inflects for definiteness, gender, and number. The
 predicative adjective has no ending and inflects for nothing.
 
 ## References
@@ -47,7 +47,7 @@ theorem ending_eq_schwa_iff {d : Definiteness} {g : Gender.Value} {n : Number} :
     ending d g n = .schwa ↔ Adjectives.TakesEnding d g n := by
   simp [ending]
 
-/-- The attributive adjective inflects for definiteness, gender and number. -/
+/-- The attributive adjective inflects for definiteness, gender, and number. -/
 def attributiveAdjective : Target Value Ending where
   positions := {.attributive}
   form x := ending (x .definiteness) (x .gender) (x .number)

@@ -328,7 +328,7 @@ instance (e : Datum) : Decidable (HasDefinite e) := inferInstanceAs (Decidable (
 alternatives, the quantified counterparts judged in the same context. Where an acceptable
 counterpart shows a background question, the plural definite is acceptable exactly when the head
 that question asks to be F-marked is pronounced: it is odd in (3), (9), (11), (13), (15), (19),
-(20) and (38), where *ALL* or *ANY* bears the stress, and fine in (16) and (37), where *DID*
+(20), and (38), where *ALL* or *ANY* bears the stress, and fine in (16) and (37), where *DID*
 does. -/
 theorem judgments :
     ∀ e ∈ Examples.all, HasDefinite e → ∀ a ∈ e.contrasts, a.2 = .acceptable →

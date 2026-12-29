@@ -15,7 +15,7 @@ A voice alternation has an initial and a derived construction of one verb, two c
 the same participants. Comparing them, a participant is *nucleativized* when it becomes a core
 term and *denucleativized* when it ceases to be one, and a denucleativized participant is
 maintained in participant structure or suppressed from it. The oriented types of voice
-alternation, passivization, antipassivization, decausativization and the rest, are defined from
+alternation, passivization, antipassivization, decausativization, and the rest, are defined from
 these notions, after Creissels.
 
 ## Main definitions

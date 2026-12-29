@@ -22,7 +22,7 @@ where the goal fails is stronger. On assertability a hearer enriches *more than 
 for `q` the probability given the goal that more than `c` attend. With *more than 110* enriched
 by *not more than 120* and *more than 100* by *not more than c*, *more than 100* is the stronger
 argument if and only if `80 < ρ * (c - 40)`: at no rate for `c = 110`, and above 16/17, 8/11 and
-1/2 for `c = 125`, `150` and `200`.
+1/2 for `c = 125`, `150`, and `200`.
 
 On the granularity account the hearer negates every numeral above `n` at least as round on the
 scale evoked, which on the decimal scales gives `c = 120` and `c = 200`. Cummins's
@@ -37,7 +37,7 @@ constraint-based account selects 200 for *more than 100* and, in a context with 
 * The strength of *more than 110* toward the goal is `log 12`, the value the assertability model
   gives at rate zero; `log 11` is the strength of *more than 100* toward the goal *more than 110*.
 * Strengths are natural logarithms; the paper prints base-ten decimals, and a change of base
-  preserves the sign, order and ratios of strengths.
+  preserves the sign, order, and ratios of strengths.
 * The likelihood ratio is also stated as a real number, since the strength of *more than 110* is
   `⊥` at rate one.
 
@@ -389,7 +389,7 @@ theorem enrichment_singleton {w n : ℕ} (hw : 0 < w) (h : w ∣ n) :
         Finset.mem_singleton.1 hx ▸ Int.natCast_dvd_natCast.2 h,
       Finset.lcm_singleton, id, normalize_eq])
 
-/-- The aligned decimal scales of units, tens, hundreds and thousands. -/
+/-- The aligned decimal scales of units, tens, hundreds, and thousands. -/
 def decimal : Finset ℕ := {1000, 100, 10, 1}
 
 theorem enrichment_decimal :

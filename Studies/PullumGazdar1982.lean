@@ -45,7 +45,7 @@ grammatical Mohawk verbs incorporate a noun stem different from the stem of thei
 * The data rows record each example with its gloss line, and mark as spans of it the subject nouns
   and the verbs of the English sentences, the Dutch verb phrase and its words, and the Mohawk verb
   with an incorporated stem and its external noun. Each of these spans names an entry of the
-  English, Dutch or Mohawk language file, and [each marked word is a form of its entry](##printed).
+  English, Dutch, or Mohawk language file, and [each marked word is a form of its entry](##printed).
   The number of an English word and the category of a Dutch word are computed from the entry and the
   printed form.
 * The paper's lexicon lists some words of each category by example. Here the category of a verb
@@ -74,7 +74,7 @@ open Examples
 
 /-! ### The marked words and their entries -/
 
-/-- An entry of the English, Dutch or Mohawk language file. -/
+/-- An entry of the English, Dutch, or Mohawk language file. -/
 inductive Entry
   /-- An English noun. -/
   | noun (n : English.Nouns.Noun)
@@ -128,7 +128,7 @@ def unaccent : Char → Char
 
 /-- A word is *printed as* an entry if it is a form of the entry: the singular or the plural of an
 English noun, the third person singular or the plain present of an English verb, a Dutch name,
-the infinitive or the third person singular present of a Dutch verb, or a Mohawk word that
+the infinitive, or the third person singular present of a Dutch verb, or a Mohawk word that
 contains the stem, accents apart. -/
 def Entry.Printed : Entry → List Char → Prop
   | .noun n, w => ∃ m, (n.realize m).map String.toList = some w
@@ -243,13 +243,13 @@ theorem concord_unbounded (ps : List Bool) :
 /-! ### The nonidentity language -/
 
 /-- The terminal alphabet of the language (8) consists of the letters `a` and `b` and the markers
-`α`, `β` and `γ`. -/
+`α`, `β`, and `γ`. -/
 inductive Sym
   | a | b | alpha | beta | gamma
   deriving DecidableEq, Repr
 
-/-- The nonterminals of grammar (9). The paper writes `S'`, `S''`, `A'` and `B'` for `S₁`, `S₂`,
-`A₁` and `B₁`. -/
+/-- The nonterminals of grammar (9). The paper writes `S'`, `S''`, `A'`, and `B'` for `S₁`, `S₂`,
+`A₁`, and `B₁`. -/
 inductive XYNT
   | S | S₁ | S₂ | A | B | A₁ | B₁ | C | D
   deriving DecidableEq, Repr
@@ -645,7 +645,7 @@ theorem length_numbers_eq_length_lexemes :
 instance : DecidablePred Langendoen := fun _ ↦ inferInstanceAs (Decidable (_ = _))
 
 /-- Among the English sentences, Langendoen's characterization disagrees with the judgments on
-exactly (18b), (19a) and (19b). -/
+exactly (18b), (19a), and (19b). -/
 theorem langendoen_misjudges :
     (Examples.all.filter fun r ↦ r.language = Glottocode.english ∧
       ¬ (Langendoen r ↔ r.judgment = .acceptable)) = [ex18b, ex19a, ex19b] := by
@@ -653,7 +653,7 @@ theorem langendoen_misjudges :
 
 /-! ### Dutch verb raising -/
 
-/-- (29b): the categories of the lexicon. `B` is a name, `D` a transitive infinitive and `E` an
+/-- (29b): the categories of the lexicon. `B` is a name, `D` a transitive infinitive, and `E` an
 intransitive verb. `F` and `G` are the transitive and the intransitive infinitives that take a VP
 complement, and `H` and `I` the finite transitive and intransitive verbs that take a VP complement.
 -/
@@ -834,7 +834,7 @@ theorem isVerbPhrase_isContextFree : Language.IsContextFree ({w | IsVerbPhrase w
 /-! #### The Dutch examples -/
 
 /-- A decision procedure for `IsVerbPhrase`. It removes the leading names, checks the first verb,
-the middle verbs and the last verb, and compares the number of names with the number of transitive
+the middle verbs, and the last verb, and compares the number of names with the number of transitive
 verbs. -/
 def isVerbPhrase (w : List Cat) : Bool :=
   match w.dropWhile (· == .B) with
@@ -971,7 +971,7 @@ def Mismatched (r : Datum) : Prop :=
 
 instance : DecidablePred Mismatched := fun r ↦ by unfold Mismatched; split <;> infer_instance
 
-/-- The grammatical Mohawk sentences with mismatched stems are exactly (39), (40) and (43d). -/
+/-- The grammatical Mohawk sentences with mismatched stems are exactly (39), (40), and (43d). -/
 theorem stem_mismatches :
     (Examples.all.filter fun r ↦ Mismatched r ∧ r.judgment = .acceptable) =
       [ex39, ex40, ex43d] := by

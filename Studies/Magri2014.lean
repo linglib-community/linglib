@@ -42,7 +42,7 @@ disjunction (61).
   against the meanings of an item's Horn-mates, so the excludable alternatives of (18) are those of
   the appendix's (70) throughout, which agrees with the paper's simpler definition on every
   computation it performs.
-* Each item carries its own Horn-mates, which is how the non-transitivity of (52b), (54b) and (69b)
+* Each item carries its own Horn-mates, which is how the non-transitivity of (52b), (54b), and (69b)
   is encoded; the prejacent is not among its own alternatives.
 * The consistency hypotheses of the general computations, that the weak pole can hold without the
   strong and that the strong pole is satisfiable, are the conditions under which Fox's exclusion

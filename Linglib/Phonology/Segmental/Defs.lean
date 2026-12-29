@@ -12,7 +12,7 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Segments and features
 
-A *segment* gives each distinctive feature the value `+`, `−` or none, as a row of a feature chart
+A *segment* gives each distinctive feature the value `+`, `−`, or none, as a row of a feature chart
 does, and a *feature matrix* is a segment with few values. English /p/, for example, is [−voice] and
 [+labial]. Segments are ordered by inclusion of matrices, in that `d ≤ s` if `s` has every value of
 `d`.
@@ -26,7 +26,7 @@ syllables.
 ## Main definitions
 
 * `Phonology.Feature`: a distinctive feature.
-* `Phonology.Segment`: a value `+`, `−` or none for each feature.
+* `Phonology.Segment`: a value `+`, `−`, or none for each feature.
 * `Phonology.Segment.or d s`: the values of `d` where it has them and those of `s` elsewhere.
 * `Phonology.Segment.setFeature s f v`: `s` with the feature `f` set to `v`.
 * `Phonology.Segment.restrict C s`: `s` kept on the features in `C` and unspecified on the rest.
@@ -64,14 +64,14 @@ namespace Phonology
 inductive Feature where
   /-- [+syllabic] segments are syllable nuclei. -/
   | syllabic
-  /-- [+consonantal] segments are the liquids, nasals and obstruents. -/
+  /-- [+consonantal] segments are the liquids, nasals, and obstruents. -/
   | consonantal
-  /-- [−sonorant] segments, the stops, fricatives and affricates, build up air pressure in the
+  /-- [−sonorant] segments, the stops, fricatives, and affricates, build up air pressure in the
   vocal tract. -/
   | sonorant
-  /-- [+approximant] segments are the liquids, glides and vowels. -/
+  /-- [+approximant] segments are the liquids, glides, and vowels. -/
   | approximant
-  /-- [−continuant] segments, the stops, affricates and nasals, close the oral tract fully. -/
+  /-- [−continuant] segments, the stops, affricates, and nasals, close the oral tract fully. -/
   | continuant
   /-- [+delayed release] segments, the affricates and fricatives, have frication noise. -/
   | delayedRelease
@@ -143,7 +143,7 @@ end Feature
 
 /-! ### Segments -/
 
-/-- A segment: each feature `+`, `−` or unspecified. A structure and not the type of functions
+/-- A segment: each feature `+`, `−`, or unspecified. A structure and not the type of functions
 itself, so that the order and the instances of function types do not apply to segments: the
 order on segments is inclusion of feature matrices, and the segments are not enumerated as a
 finite type when a statement about the members of an inventory is decided. -/
@@ -223,7 +223,7 @@ variable (s : Segment)
 /-! ### Natural classes -/
 
 /-- A segment is syllabic when it is [+syllabic], the nucleus of its syllable, as a vowel, a
-syllabic liquid or a syllabic nasal is. -/
+syllabic liquid, or a syllabic nasal is. -/
 def IsSyllabic : Prop := s .syllabic = true
 instance : Decidable s.IsSyllabic := inferInstanceAs (Decidable (_ = _))
 
@@ -232,7 +232,7 @@ instance : Decidable s.IsSyllabic := inferInstanceAs (Decidable (_ = _))
 def IsVowel : Prop := s.IsSyllabic ∧ s .consonantal = false
 instance : Decidable s.IsVowel := inferInstanceAs (Decidable (_ ∧ _))
 
-/-- A consonantal segment is a [+consonantal] one: a liquid, a nasal or an obstruent, and not a
+/-- A consonantal segment is a [+consonantal] one: a liquid, a nasal, or an obstruent, and not a
 glide. -/
 def IsConsonantal : Prop := s .consonantal = true
 instance : Decidable s.IsConsonantal := inferInstanceAs (Decidable (_ = _))

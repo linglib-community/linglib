@@ -36,7 +36,7 @@ identity constraints.
 * The scale SON-CON reads refines the modal hierarchy but puts the gutturals with the glides,
   where their features put them with the obstruents.
 * English affix classes and their extended paradigms of three words, the guttural CODA-COND,
-  opaque spirantization and the serial alternatives are not formalized.
+  opaque spirantization, and the serial alternatives are not formalized.
 
 ## References
 
@@ -209,12 +209,12 @@ def ranking : List (ParadigmConstraint Segment) :=
    markedness vNas,
    ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]
 
-/-- The four rich inputs of (43) for *ŋãtur* 'arrange', `/ŋatur/`, `/ŋãtur/`, `/ŋatũr/` and
+/-- The four rich inputs of (43) for *ŋãtur* 'arrange', `/ŋatur/`, `/ŋãtur/`, `/ŋatũr/`, and
 `/ŋãtũr/`. -/
 def inputs : List (List Segment) :=
   [[ŋ, a, t, u, r], [ŋ, «ã», t, u, r], [ŋ, a, t, «ũ», r], [ŋ, «ã», t, «ũ», r]]
 
-/-- The output candidates of (43), *ŋatur*, *ŋatũr*, *ŋãtũr* and *ŋãtur*. -/
+/-- The output candidates of (43), *ŋatur*, *ŋatũr*, *ŋãtũr*, and *ŋãtur*. -/
 def word : Cand4 → List Segment
   | .a => [ŋ, a, t, u, r]
   | .b => [ŋ, a, t, «ũ», r]
@@ -256,7 +256,7 @@ theorem overapplication :
 def umIO : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 0), (3, 3), (4, 4), (5, 5), (6, 6)]
 
 /-- The paradigms of (51) share the canonical base *dɤhɤs*, and the infixed word's vowels are
-oral or nasal in the infix and in the root: *d-um-ɤhɤs*, *d-ũm-ɤhɤs*, *d-um-ɤ̃hɤ̃s* and
+oral or nasal in the infix and in the root: *d-um-ɤhɤs*, *d-ũm-ɤhɤs*, *d-um-ɤ̃hɤ̃s*, and
 *d-ũm-ɤ̃hɤ̃s*. -/
 def approach : Cand4 → Correspondence.Coindexation Role Segment
   | .a => paradigm base base input [d, u, m, «ɤ», h, «ɤ», s] (diagonalPairs 5) umIO 2

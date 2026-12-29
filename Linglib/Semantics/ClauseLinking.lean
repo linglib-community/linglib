@@ -8,12 +8,12 @@ public import Mathlib.Tactic.DeriveFintype
 
 Two linked clauses stand in one of sixteen semantic relations, the subtypes of Dixon's six types
 of clause linking. Temporal linking is succession ('and then'), relative time ('after', 'before',
-'while') or condition; consequence is cause, result or purpose; possible consequence ('lest')
+'while') or condition; consequence is cause, result, or purpose; possible consequence ('lest')
 stands alone; addition is unordered, of two aspects of one event, elaboration or contrast;
 alternatives are disjunction, rejection ('instead of') or suggestion ('rather than'); and manner
 is real ('like') or hypothetical ('as if'). In most kinds one clause is the focal clause, the
 central activity or state, and the other a supporting clause that sets out its temporal milieu,
-a condition or a presupposition for it.
+a condition, or a presupposition for it.
 
 ## Main definitions
 
@@ -47,7 +47,7 @@ inductive Linking where
   /-- Temporal succession: one event and then the other. -/
   | succession
   /-- Relative time: the time of one event located by the other, as with 'after', 'before',
-  'when', 'since', 'until' and 'while'. -/
+  'when', 'since', 'until', and 'while'. -/
   | relativeTime
   /-- The supporting clause is a condition on the focal clause. -/
   | conditional

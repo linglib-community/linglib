@@ -103,7 +103,7 @@ def Valid (a : Formula Op Atom) : Prop :=
 open Formula in
 /-- The Hilbert calculus `TW` of [von-kutschera-1997] has propositional axioms, the tense axioms
 `A1`–`A3`, the modal axioms `A4`–`A5`, the interaction axioms `A6`–`A8`, modus ponens,
-necessitation for `H`, `N` and `□`, and Gabbay's irreflexivity rule. -/
+necessitation for `H`, `N`, and `□`, and Gabbay's irreflexivity rule. -/
 inductive Provable : Formula Op Atom → Prop where
   /-- Propositional `K` combinator. -/
   | impK (a b : Formula Op Atom) : Provable (a.imp (b.imp a))

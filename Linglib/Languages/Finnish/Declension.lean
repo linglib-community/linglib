@@ -10,19 +10,19 @@ public import Linglib.Syntax.Number.Basic
 The endings of the Finnish cases are written in Karlsson's archiphonemic spelling, in which the
 suffix vowel `A` alternates by palatal harmony and the copy vowel `V` repeats the nearest vowel
 before it. Most cases have one ending, as the inessive has -ssA in *auto-ssa* 'in a car' and
-*pullo-i-ssa* 'in bottles'. The partitive, the genitive plural and the illative have several, and
+*pullo-i-ssa* 'in bottles'. The partitive, the genitive plural, and the illative have several, and
 the end of the stem selects among them.
 
 In the singular the partitive is -A after a short vowel, as in *maito-a* 'milk', and -tA after a
-consonant, a long vowel or a diphthong, as in *vet-tä* 'water' and *maa-ta* 'country'. The illative
+consonant, a long vowel, or a diphthong, as in *vet-tä* 'water' and *maa-ta* 'country'. The illative
 is -Vn after a short vowel, as in *auto-on* 'into a car'. It is -hVn after a stem of one syllable or
 a diphthong, as in *maa-han* 'into the country', and -seen after another long vowel, as in
 *Porvoo-seen* 'to Porvoo'.
 
 In the plural the endings follow the -i, and the stem before it selects them. After a consonant the
-partitive is -A, the genitive -en and the illative -Vn, as in *ves-i-ä*, *ves-i-en* and *ves-i-in*
+partitive is -A, the genitive -en, and the illative -Vn, as in *ves-i-ä*, *ves-i-en*, and *ves-i-in*
 from *vesi* 'water'. After a stem of one syllable or two vowels they are -tA, -den or -tten, and
--hVn, as in *ma-i-ta*, *ma-i-den* and *ma-i-hin* from *maa*.
+-hVn, as in *ma-i-ta*, *ma-i-den*, and *ma-i-hin* from *maa*.
 
 The same endings follow the infinitives.
 
@@ -47,8 +47,8 @@ in *kirjo-j-a* 'books'. Where that does not settle the choice, every ending is l
 
 * two vowels in hiatus take the partitive -A in *asia-a* 'thing' and -tA in *neliö-tä* 'square';
 * a final -e takes -A in *tamme-a* 'oak' and -ttA in *perhe-ttä* 'family';
-* in the plural a longer stem in one vowel takes -A, -en and -hVn in *talo-j-a*, *talo-j-en* and
-  *talo-i-hin* 'houses', and -tA, -den and -siin in *vene-i-tä*, *vene-i-den* and *vene-i-siin*
+* in the plural a longer stem in one vowel takes -A, -en, and -hVn in *talo-j-a*, *talo-j-en*, and
+  *talo-i-hin* 'houses', and -tA, -den, and -siin in *vene-i-tä*, *vene-i-den*, and *vene-i-siin*
   'boats', whose stem in the singular is *venee-*.
 
 Some loanwords take -hVn after a long vowel, which is not represented.

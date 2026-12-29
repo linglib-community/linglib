@@ -6,7 +6,7 @@ public import Mathlib.Tactic.DeriveFintype
 # Illocutionary force
 
 The *illocutionary force* of an utterance is the act it performs, the `F` in `F(p)`: an assertion,
-a question, a directive, a promise or an exclamation.
+a question, a directive, a promise, or an exclamation.
 
 ## Main definitions
 

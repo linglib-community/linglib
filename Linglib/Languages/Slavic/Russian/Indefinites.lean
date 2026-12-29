@@ -9,7 +9,7 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 Russian builds its indefinite series on the interrogative pronouns *kto* 'who' and *čto* 'what' of
 `Russian.Pronouns`: a marker maps each interrogative to an indefinite, and a series collects the
 indefinites one marker builds. A series marks the interrogative with a prefix, *koe-* or *ni-*, with
-a suffix, *-to*, *-nibud'* or *-libo*, or with a following phrase, *by to ni bylo* or *ugodno*. The
+a suffix, *-to*, *-nibud'*, or *-libo*, or with a following phrase, *by to ni bylo* or *ugodno*. The
 free-choice determiner *ljuboj* 'any' forms a series of its own. The members are those of
 Haspelmath's table, which omits the *by to ni bylo* and *ugodno* series; these are entered with
 their person and thing members.

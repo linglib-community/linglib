@@ -18,7 +18,7 @@ Schwarz's survey of further languages finds languages whose only overt definite 
 anaphoric, with weak definites as bare nominals (Akan *nó*, Mauritian Creole *la*), languages with
 two overt articles (Lakhota *kiŋ* and *k'uŋ*, Hausa *-n* and *ɗîn*), and Haitian Creole *la*, a
 single article covering both use families that fits neither pattern. The parallels extend to
-bridging. In German, Fering, Akan and the two creoles an article bridges to a part where it has the
+bridging. In German, Fering, Akan, and the two creoles an article bridges to a part where it has the
 situational uses and by a relation, as from a product to its producer, where it is anaphoric. The
 Lakhota classification is tentative in the survey itself, whose footnote 16 concedes Ingham's
 anaphoric *kiŋ*. With that use *kiŋ* marks both strengths.
@@ -52,7 +52,7 @@ theorem german_fering_two_articles :
 
 /-! ### Bridging (§3.2, §4.1, §4.3) -/
 
-/-- In German, Fering, Akan, Mauritian Creole and Haitian Creole an article has a use exactly when
+/-- In German, Fering, Akan, Mauritian Creole, and Haitian Creole an article has a use exactly when
 it marks the strength the use calls for, so part-whole bridging goes with the situational uses and
 relational bridging with the anaphoric use. The survey has no bridging example for Hausa and none
 it takes to be clear for the strong article of Lakhota. -/
@@ -80,7 +80,7 @@ theorem hausa_two_articles :
   decide
 
 /-- The tentative construal of Lakhota in §4.2.1 takes *kiŋ* as weak only, for globally and
-situationally unique referents ((30), (31)) and part-whole bridging (34), and *k'uŋ* as the
+situationally unique referents ((30), (31)), and part-whole bridging (34), and *k'uŋ* as the
 anaphoric strong article, 'the above-mentioned'. -/
 def lakhotaWeakStrongConstrual : Determiner.Inventory :=
   [ .article { form := "kiŋ", definiteness := {.definite}, exponent := .dedicatedMorpheme,

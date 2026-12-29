@@ -16,7 +16,7 @@ applies under the distinctness interpretation.
 
 Under either interpretation ordered rules can tell a blank from both values of a feature. Four
 rules under the sub-matrix interpretation, and three under the distinctness interpretation, send
-the matrices that are blank, plus and minus for one feature to three matrices that are pairwise
+the matrices that are blank, plus, and minus for one feature to three matrices that are pairwise
 distinct, although the blank matrix is a sub-matrix of the other two. A grammar is well-formed
 for a dictionary matrix when no rule meets a matrix that its description is incomparable with.
 The two interpretations then give the same derivation, and every grammar is well-formed for a
@@ -143,7 +143,7 @@ private theorem distinct_of_apply {s t : Segment} {v : Bool} (hs : s f = some v)
     (ht : t f = some (!v)) : Distinct s t :=
   ⟨f, v, hs, ht⟩
 
-/-- (19): under the sub-matrix interpretation the matrices blank, plus and minus for a feature
+/-- (19): under the sub-matrix interpretation the matrices blank, plus, and minus for a feature
 are derived as three pairwise distinct matrices. -/
 theorem subMatrixRules_pairwise_distinct (hfg : f ≠ g) :
     Distinct (deriveSubMatrix (subMatrixRules f g) ⊥)

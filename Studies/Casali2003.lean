@@ -14,7 +14,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Casali (2003): [ATR] value asymmetries and underlying vowel inventory structure
 
-An underlying inventory with a tongue-root contrast is a 5Ht, 4Ht(H) or 4Ht(M) system according to
+An underlying inventory with a tongue-root contrast is a 5Ht, 4Ht(H), or 4Ht(M) system according to
 which heights carry the contrast. Akan's nine vowels are 5Ht and Standard Yoruba's seven are 4Ht(M).
 The paper's survey of 110 Niger-Congo and Nilo-Saharan languages finds [+ATR] systematically
 dominant where high vowels contrast and [−ATR] where only mid vowels do, and its last section
@@ -50,7 +50,7 @@ low vowels above MAX([ATR]) gives indirect [−ATR] dominance before a low-vowel
 ## TODO
 
 * The survey rows of the dominance tables and their counts, the criteria for telling 4Ht(H) from
-  4Ht(M) systems and the genetic discussion are not formalized; with the rows, System-Dependent
+  4Ht(M) systems, and the genetic discussion are not formalized; with the rows, System-Dependent
   [ATR] Dominance would be a statement about each language's dominant value, with Kimatuumbi and
   Legbo the two languages the paper leaves unexplained.
 
@@ -383,7 +383,7 @@ structure LowSuffixCand extends Word where
   deriving DecidableEq, Repr
 
 /-- Tableau (23) ranks *[+ATR, +low] and the preservation of [+low] above HARMONY above
-MAX([ATR]), the last two those of a 5Ht system at the input, over [tola], [tɔla], [tolæ] and
+MAX([ATR]), the last two those of a 5Ht system at the input, over [tola], [tɔla], [tolæ], and
 [tole]. -/
 def reversal : Finset LowSuffixCand :=
   Constraint.eval

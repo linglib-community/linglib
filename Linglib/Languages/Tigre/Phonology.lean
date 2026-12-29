@@ -165,7 +165,7 @@ theorem tig_phonemes_map :
 /-- √mzn 'weigh' gives [tɨ-mazzɨn] 2-JUSS and [mazzɨn] IMP. -/
 def weigh : ConsonantalRoot Segment := ⟨[m, z, n]⟩
 
-/-- √fgr 'leave' gives [fagr-a] PRF-3MSG, [tɨ-fgʌr] 2-JUSS and [fɨgʌr] IMP. -/
+/-- √fgr 'leave' gives [fagr-a] PRF-3MSG, [tɨ-fgʌr] 2-JUSS, and [fɨgʌr] IMP. -/
 def leave : ConsonantalRoot Segment := ⟨[f, «ɡ», r]⟩
 
 /-- √ħtˁb 'wash' gives [ħatˁb-a] PRF-3MSG and [tɨ-ħɨtˁʌb] 2-JUSS. -/

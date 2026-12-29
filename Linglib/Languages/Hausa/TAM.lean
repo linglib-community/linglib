@@ -4,9 +4,9 @@ public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Mathlib.Data.Fintype.Basic
 
 /-!
-# Hausa tense, aspect and mood
+# Hausa tense, aspect, and mood
 
-Hausa marks tense, aspect and mood not on the verb but on a preverbal person-aspect complex (PAC),
+Hausa marks tense, aspect, and mood not on the verb but on a preverbal person-aspect complex (PAC),
 which a clause requires whether or not its subject is expressed, as in *Tàlātù zā tà dafà àbinci*
 'Talatu will cook food' against *Tàlātù tanā̀ dafà àbinci* 'Talatu is cooking food'. A PAC is a weak
 subject pronoun and a TAM marker, the marker following the pronoun except in the future and the
@@ -59,7 +59,7 @@ open Agreement
 /-- The impersonal 4p is plural with no person, and patterns with the plurals. -/
 def impersonal : Features := .set .number .plural ⊥
 
-/-- The nine cells of a PAC paradigm in [newman-2000]'s order: 1s, 2m, 2f, 3m, 3f, 1p, 2p, 3p
+/-- The nine cells of a PAC paradigm in [newman-2000]'s order: 1s, 2m, 2f, 3m, 3f, 1p, 2p, 3p,
 and the impersonal 4p. -/
 def pacCells : List Features :=
   [.personNumber .first .singular,
@@ -83,7 +83,7 @@ inductive TAM where
   /-- The Rel-continuous2, the short-vowel marker *-kè*. -/
   | relContinuous2
   | future
-  /-- The allative, imminent or future motion toward a place. -/
+  /-- The allative, imminent, or future motion toward a place. -/
   | allative
   /-- The potential, a future of lesser certainty. -/
   | potential

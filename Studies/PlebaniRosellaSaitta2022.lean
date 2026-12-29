@@ -5,9 +5,9 @@ public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Plebani, Rosella and Saitta (2022): Truthmakers, incompatibility, and modality
+# Plebani, Rosella, and Saitta (2022): Truthmakers, incompatibility, and modality
 
-Plebani, Rosella and Saitta build truthmaker semantics on a primitive, symmetric relation of exact
+Plebani, Rosella, and Saitta build truthmaker semantics on a primitive, symmetric relation of exact
 incompatibility between states in place of Fine's primitive set of possible states. Two states are
 *inexactly incompatible* if a part of one is exactly incompatible with a part of the other, and
 *compatible* otherwise. A state is *possible* if it is compatible with itself.
@@ -41,7 +41,7 @@ a letter are `upperPolar r` of its verifiers, the states that every verifier bea
 writes the relation, which it takes to be symmetric, with the falsifier first. Truth and falsity at
 a state are containment of a verifier and of a falsifier under the valuation by inexact
 incompatibility, which satisfy the paper's recursive clauses for inexact verification and
-falsification. The applications to first-degree entailment, analytic containment, the Routley star
+falsification. The applications to first-degree entailment, analytic containment, the Routley star,
 and Kripke frames are not formalized.
 
 ## References

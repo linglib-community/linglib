@@ -40,7 +40,7 @@ with *niyotte*. -/
 def directPassive : Voice := Voice.passive.marked [.suff "(r)are"]
 
 /-- The indirect passive of a frame, the transitive one by default: an affected participant is
-the new subject, the initial subject becomes a *ni*-phrase and the complements keep their
+the new subject, the initial subject becomes a *ni*-phrase, and the complements keep their
 positions after it. -/
 def indirectPassive (fr : ArgumentFrame := .np) : Voice :=
   (Voice.of fr

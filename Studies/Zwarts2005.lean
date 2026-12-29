@@ -16,7 +16,7 @@ finite sequence of locations, and two paths *concatenate* if the first ends wher
 starts. A set of paths is *cumulative* if it has two paths that concatenate and it is closed
 under concatenation. It is *bounded* if it is not cumulative.
 
-We define the denotations of goal, source and route phrases and of *towards* and *away from*. A
+We define the denotations of goal, source, and route phrases and of *towards* and *away from*. A
 goal phrase holds of the paths that enter a region, a source phrase of the paths that leave it,
 and a route phrase of the paths that cross it. We prove that these three denotations are bounded
 and that the denotation of *towards* is cumulative. The main result,
@@ -34,7 +34,7 @@ of *to* and *from* describe, as locatives, are the paths of the strict goal and 
 
 ## Implementation notes
 
-The strict denotations of goal, source and route phrases are `Order.Enters`, `Order.Leaves` and
+The strict denotations of goal, source, and route phrases are `Order.Enters`, `Order.Leaves`, and
 `Order.Crosses`, applied to a path and the region of the phrase. The positions of a path inside
 the region form a proper nonempty interval.
 

@@ -9,7 +9,7 @@ Mandarin forms a polar question from a declarative by rising intonation or by th
 particle *ma* 吗, which marks nothing but questions, and its other questions by a question word in
 situ or by a disjunction, *háishi* 'or' or the A-not-A form of the predicate. Two other
 sentence-final particles also serve in questions. *Ne* 呢 relates a declarative, an A-not-A
-question or a question-word question to the hearer's claim or expectation but cannot make a
+question, or a question-word question to the hearer's claim or expectation but cannot make a
 polar question, so that *ma* and *ne* are in complementary distribution over the interrogative
 types. *Ba* 吧 solicits the hearer's agreement, making a statement a question that seeks it and
 softening a command, and is not added to a clause already marked as a question. The attitude
@@ -24,13 +24,13 @@ adverb *nándào* 难道 'is it conceivable that' forms only matrix polar questi
 
 The A-not-A question fills the alternative cell, since Li and Thompson class it with the *háishi*
 question as disjunctive (§18.3), and the rising declarative the polar cell (§18.1). The cells are
-theirs: *ma* on p. 547 and in (121)-(124), (150), (152), (221) and (222), *ne* on p. 303 and in
-(217)-(219) and (224), *ba* in (126), (225)-(229), (232) and (233). *Ba* is one particle, its use
+theirs: *ma* on p. 547 and in (121)-(124), (150), (152), (221), and (222), *ne* on p. 303 and in
+(217)-(219) and (224), *ba* in (126), (225)-(229), (232), and (233). *Ba* is one particle, its use
 in commands following from its use with statements (pp. 307-308), and Fang and Hengeveld add its
 exclamative cell. Chao's *nǐ dàodǐ yào shénme ba?* (234) is the one question-word question with
 *ba* that Li and Thompson accept. Xu reads a question word under *ma* as an indefinite, so that
 the string is a polar question (p. 512), and the cells of *nándào* are his (3), (5), (7), (11),
-(15), (17) and (34). As a movable adverb *nándào* stands before or after the subject or topic
+(15), (17), and (34). As a movable adverb *nándào* stands before or after the subject or topic
 (Li and Thompson pp. 320, 322), so no position is recorded.
 
 ## References

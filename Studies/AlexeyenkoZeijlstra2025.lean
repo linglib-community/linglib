@@ -62,9 +62,9 @@ before a degree word, where `licit_rows` reads the attributivizer from the row.
   derives the definiteness feature of their attributive forms from the distribution of the strong
   and weak, or short and long, forms.
 * Chácobo and Eastern Oromo, whose rows and sample values are recorded, have no analysis here.
-* The paradigms of Latin, Kalaallisut, Icelandic and Serbo-Croatian, and the single uninflected form
-  of English, Mandarin, Atong, Basque and Japanese, are stated in `Language.forms` and not read from
-  Fragments.
+* The paradigms of Latin, Kalaallisut, Icelandic, and Serbo-Croatian, and the single uninflected
+  form of English, Mandarin, Atong, Basque, and Japanese, are stated in `Language.forms` and not
+  read from Fragments.
 * A row that lacks an attributivizer its language requires, as the bare adjective with a degree word
   before a Dutch common noun does, is not covered by `licit_rows`.
 
@@ -99,7 +99,7 @@ def form {V : Agreement.Dimension → Type*} {F : Type*} (t : Agreement.Target V
 /-! ### Strings -/
 
 /-- The items of an attributive adjective phrase and its noun: the adjective, a dependent of
-the adjective, a degree word, the attributivizer and the noun. -/
+the adjective, a degree word, the attributivizer, and the noun. -/
 inductive Item
   | adj
   | dep
@@ -142,7 +142,7 @@ def Affixed (s : List Item) : Prop := Adjacent .attr (host s) s ∧ Adjacent .at
 
 instance (s : List Item) : Decidable (Affixed s) := inferInstanceAs (Decidable (_ ∧ _))
 
-/-- A string of adjective, dependent, noun and an affixed attributivizer does not have the
+/-- A string of adjective, dependent, noun, and an affixed attributivizer does not have the
 dependent between the adjective and the noun. -/
 theorem Affixed.not_intervenes {s : List Item} (hs : s.Perm [.adj, .dep, .noun, .attr])
     (h : Affixed s) : ¬ Intervenes s := by
@@ -216,15 +216,15 @@ def apOrders : Language → Finset HeadDirection
   | kalaallisut | farsi | atong | basque | japanese => {.headFinal}
   | greek | russian | latin | italian | english | serboCroatian | tagalog => {.headInitial}
 
-/-- Gender, number and case. -/
+/-- Gender, number, and case. -/
 def φκ : Finset Agreement.Dimension := {.number, .gender, .case}
 
-/-- A language's adjectival forms. Those of Greek, Italian, Persian and Tagalog are the adjectives
+/-- A language's adjectival forms. Those of Greek, Italian, Persian, and Tagalog are the adjectives
 of their language files, Russian's the long and short adjectives of its language file, and German's
 and
 Dutch's the attributive and the bare predicative adjectives of theirs. Latin adjectives have one
 form,
-inflected for gender, number and case in both uses, and Kalaallisut's affixal number and case
+inflected for gender, number, and case in both uses, and Kalaallisut's affixal number and case
 agreement is likewise shared. Icelandic and Serbo-Croatian attributive forms add definiteness to
 what the predicative forms carry. The rest have one uninflected form. -/
 def forms : Language → Finset Form
@@ -253,7 +253,7 @@ def phi : Language → Finset Agreement.Dimension
   | mandarin | farsi | atong | basque | japanese => ∅
 
 /-- The attributivizer of a language is an affix on the adjective, overt as in German or null as
-in English, and not a clitic such as Mandarin *de*, the Tagalog linker or the Farsi ezafe. It
+in English, and not a clitic such as Mandarin *de*, the Tagalog linker, or the Farsi ezafe. It
 holds of no language whose adjectives take no attributivizer. -/
 def AffixalAttributivizer : Language → Prop
   | italian | english | basque | japanese | german | dutch | icelandic | serboCroatian => True

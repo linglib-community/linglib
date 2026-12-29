@@ -12,14 +12,14 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Statistics.MartinRoseNichols2025
 
 /-!
-# Martin, Rose and Nichols (2025): Burning facts: thick and thin causatives
+# Martin, Rose, and Nichols (2025): Burning facts: thick and thin causatives
 
-A *thick* causative such as *burn*, *break* or *bury* conveys a way of bringing a change about. A
-*thin* causative such as *kill*, *destroy* or *change* names the result state alone. A thick
+A *thick* causative such as *burn*, *break*, or *bury* conveys a way of bringing a change about. A
+*thin* causative such as *kill*, *destroy*, or *change* names the result state alone. A thick
 causative, used transitively in its physical sense, rejects a subject with abstract reference (*the
 lack of sunscreen burned her skin*) that periphrastic *cause* and the thin causatives accept.
 
-Martin, Rose and Nichols distinguish two relations of causation between eventualities. *Production*
+Martin, Rose, and Nichols distinguish two relations of causation between eventualities. *Production*
 is the transfer of a conserved physical quantity from cause to effect, and *dependence* is the
 counterfactual dependence of the effect on the cause. Production entails dependence, and only a
 physical relatum produces. The operator CAUSE has a reading for each relation, and the reading of
@@ -65,10 +65,10 @@ anticausative with a *from* phrase is not a competitor and keeps both readings.
 * Only the competition over production is modelled. Where production is not promoted, with a thin
   verb or in an abstract sense, a frame allows both readings; the weaker notions of directness in
   which the paper lets a thin causative still compete with *cause* are not represented.
-* The rows are the causative statements of sections 1 to 3, 4.3.1 and 6 and the constructed pair of
+* The rows are the causative statements of sections 1 to 3, 4.3.1, and 6 and the constructed pair of
   the appendix. A line printed with two verbs is one row for each. Example (78b) is printed without
   a mark and entered as marginal, the text calling it much less acceptable than (78a). The examples
-  the paper repeats from Rose, Sievers and Nichols without marks in section 4.3.1 are not entered
+  the paper repeats from Rose, Sievers, and Nichols without marks in section 4.3.1 are not entered
   again.
 * For a subject that is an event or a concrete individual, whether it produces the change is a fact
   of the scenario and not of the sentence, so the rows with such subjects are tested only in the
@@ -82,20 +82,20 @@ anticausative with a *from* phrase is not a competitor and keeps both readings.
 
 ## TODO
 
-* The resultative examples, the French examples and the aspectual contrasts between *cause* and the
+* The resultative examples, the French examples, and the aspectual contrasts between *cause* and the
   lexical causative have no rows.
 * Wolff's definition of direct causation, of which the paper takes the production constraint to be
   the positive form, is not stated; `scene_condition` shows only that a necessary condition for the
   transference cause fails production.
 * The paper counts six deadjectival verbs in the survey, all of them thin and all but *lower*
-  zero-derived, without listing them. The entries of *cool*, *dry*, *open*, *slow* and *lower* take
+  zero-derived, without listing them. The entries of *cool*, *dry*, *open*, *slow*, and *lower* take
   their scale from an adjective; the sixth is not identified, and the catalogue lists *shut*, a
   thick verb of the survey, among the verbs zero-related to an adjective.
 * The survey's thick verbs are not assigned roots: no theorem joins a verb of the survey to
   `ProductionModel.mannerCausative` or to the postulate of
   `ProductionModel.causative_le_of_entailsMannerOfCause`.
 * Strong resultatives are available to a root that does not describe states in the study of Yu,
-  Ausensi and Smith; the resultative column is not derived from that.
+  Ausensi, and Smith; the resultative column is not derived from that.
 
 ## References
 
@@ -478,7 +478,7 @@ def Examples.Lexeme.sample : Lexeme → Option SurveyVerb
   | .flood | .die | .crack | .boil | .crash | .heat | .ruin => none
 
 /-- A verb of the examples is thick if the survey codes it so, or if it is one of the verbs
-outside the sample that the paper calls thick: *flood*, *crack*, *boil*, *crash* and *heat up*. -/
+outside the sample that the paper calls thick: *flood*, *crack*, *boil*, *crash*, and *heat up*. -/
 def Examples.Lexeme.Thick (l : Lexeme) : Prop :=
   (∃ v ∈ l.sample, (survey v).thick) ∨ l ∈ [Lexeme.flood, .crack, .boil, .crash, .heat]
 
@@ -511,7 +511,7 @@ def Examples.Lexeme.entry : Lexeme → English.Verbs.Verb
 theorem Examples.Lexeme.entry_sample (l : Lexeme) : ∀ v ∈ l.sample, v.entry = l.entry := by
   cases l <;> simp [Lexeme.sample, Lexeme.entry, SurveyVerb.entry]
 
-/-- A subject with abstract reference is an absence, a fact, a gerund or a degree. -/
+/-- A subject with abstract reference is an absence, a fact, a gerund, or a degree. -/
 def Examples.Subject.Abstract (k : Subject) : Prop :=
   k ∈ [Subject.absence, .fact, .gerund, .degree]
 

@@ -13,8 +13,8 @@ Beller and Gerstenberg model causal language by counterfactual simulation. A can
 *whether-cause* if the outcome would have been different without it, a *how-cause* if the
 fine-grained outcome would have been different had it been changed, and a *sufficient-cause* if it
 is a whether-cause once the alternative causes are removed, so that a preempting ball counts as a
-cause. "Affected", "enabled" and "caused" are increasingly specific combinations of the aspects, and
-"made no difference" denies all three, the denial of how-causation holding to a degree $\nu$. A
+cause. "Affected", "enabled", and "caused" are increasingly specific combinations of the aspects,
+and "made no difference" denies all three, the denial of how-causation holding to a degree $\nu$. A
 speaker who saw the scenario prefers the most specific true expression, and the listener takes
 "enabled" to mean that "caused" is false.
 
@@ -278,7 +278,7 @@ theorem speaker_s3 :
 
 /-! ### Informativity and implicature -/
 
-/-- At Michottean launching, where "caused", "enabled" and "affected" are all true, the speaker
+/-- At Michottean launching, where "caused", "enabled", and "affected" are all true, the speaker
 prefers "caused" to "enabled" and "enabled" to "affected", at every positive rationality. -/
 theorem speaker_s1_lt (hν : 0 ≤ ν) (hα : 0 < α) :
     (speaker ν α .s1).real {.enabled} < (speaker ν α .s1).real {.caused} ∧

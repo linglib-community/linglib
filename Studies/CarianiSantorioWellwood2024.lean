@@ -5,15 +5,15 @@ public import Studies.CarianiSantorioWellwood2023
 public import Studies.Lassiter2017
 
 /-!
-# Cariani, Santorio and Wellwood (2024): Confidence Reports
+# Cariani, Santorio, and Wellwood (2024): Confidence Reports
 
-Cariani, Santorio and Wellwood give adjectival *confident* and nominal *confidence* one denotation,
+Cariani, Santorio, and Wellwood give adjectival *confident* and nominal *confidence* one denotation,
 a property of confidence states, each with a proposition as its theme and ranked by a total preorder
 on its holder's states. *σ is confident that p* says that some state of σ's with theme `p` lies at
 or above a contrast state, so σ can be confident of a conjunction and not of its conjunct, which no
 threshold on a probability allows. *Certain* puts the contrast state at the top, and *confident*
 entails it only there. The comparative compares degrees under a measure that preserves the strict
-ordering, so its transitivity, antisymmetry and connectedness hold on any background, while upward
+ordering, so its transitivity, antisymmetry, and connectedness hold on any background, while upward
 monotonicity needs a total one and nothing outranks a certainty only under a monotone measure.
 
 ## Main results

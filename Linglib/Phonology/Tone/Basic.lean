@@ -28,7 +28,7 @@ the maximal ones.
 ## Implementation notes
 
 The heights are named as a system of four level tones is transcribed, the three lower ones as
-high, mid and low. Which specification a tone of a given language has is an analysis of that
+high, mid, and low. Which specification a tone of a given language has is an analysis of that
 language: a system of three tones lacks one of the four heights, and each choice of the missing
 one is a different analysis. Laal's is the one that lacks `superHigh`.
 
@@ -50,7 +50,7 @@ register relative to the one before, are a different object and are not defined 
 
 namespace Tone
 
-/-- A tonal root node has a value `+` (`some true`), `−` (`some false`) or none for each of the
+/-- A tonal root node has a value `+` (`some true`), `−` (`some false`), or none for each of the
 register feature [upper] of [yip-1980] and the feature [raised], [pulleyblank-1986]'s name for
 her [high]. The root node is [snider-1999]'s. -/
 structure TRN where

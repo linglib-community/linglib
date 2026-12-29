@@ -9,19 +9,19 @@ public import Mathlib.Data.Fintype.Sum
 
 A *locative* is an expression that places an object in space with respect to another object, the
 *ground*: *in the house*, *into the house*, *from under the table*. Its meaning has two parts. The
-*configuration* is a way of being positioned with respect to the ground, such as being in it, on it
+*configuration* is a way of being positioned with respect to the ground, such as being in it, on it,
 or at it. The *mode* is the way the object moves with respect to the configuration during an event.
 In the *static* mode the object stays in the configuration. In a *directional* mode it follows a
 path, which may lead into the configuration, out of it, through it, and so on.
 
-The *direction* of a mode is a coarser classification into place, goal, source and route. For
+The *direction* of a mode is a coarser classification into place, goal, source, and route. For
 example, *into the house* has the interior configuration and a cofinal path, and its direction is
 goal.
 
 ## Main definitions
 
-* `Locative.Configuration`: the interior, the surface and the exterior of a ground.
-* `Locative.Direction`: place, goal, source and route.
+* `Locative.Configuration`: the interior, the surface, and the exterior of a ground.
+* `Locative.Direction`: place, goal, source, and route.
 * `Locative.Shape`: the eight shapes of a path relative to a region, a goal or a source path with
   its transition, or a route path.
 * `Locative.Mode`: the static mode and the directional modes, one for each shape.
@@ -40,7 +40,7 @@ The static mode is a value of `Locative.Mode`, so every locative has a mode. The
 optional shape, but then the direction of a locative needs a default value.
 
 The configuration of a locative is optional. A language with a single series of spatial cases has a
-locative, an allative and an ablative that specify no configuration.
+locative, an allative, and an ablative that specify no configuration.
 
 `Locative.Configuration` has three values, the ones that systems of spatial cases most often
 distinguish. Adpositions distinguish many more.
@@ -65,11 +65,11 @@ namespace Locative
 
 /-- The part of the ground an object is positioned in. -/
 inductive Configuration where
-  /-- The interior, as of *in*, *into* and *out of*. -/
+  /-- The interior, as of *in*, *into*, and *out of*. -/
   | interior
-  /-- The surface, as of *on*, *onto* and *off*. -/
+  /-- The surface, as of *on*, *onto*, and *off*. -/
   | surface
-  /-- The exterior, as of *at*, *to* and *from*. -/
+  /-- The exterior, as of *at*, *to*, and *from*. -/
   | exterior
   deriving DecidableEq, Repr, Fintype
 
@@ -131,7 +131,7 @@ inductive Shape where
   | goal (t : Transition)
   /-- A source-oriented path, the reverse of a goal-oriented one. -/
   | source (t : Transition)
-  /-- A transitive path runs outside, inside and outside, as *past* does. -/
+  /-- A transitive path runs outside, inside, and outside, as *past* does. -/
   | transitive
   /-- A prolative path runs inside throughout, as *along* does. -/
   | prolative
@@ -231,8 +231,8 @@ theorem direction_eq_place_iff {m : Mode} : m.direction = .place ↔ m = static 
 
 end Mode
 
-/-- The basic mode of a direction is the static mode for Place, and a cofinal, a coinitial and a
-transitive path for Goal, Source and Route. -/
+/-- The basic mode of a direction is the static mode for Place, and a cofinal, a coinitial, and a
+transitive path for Goal, Source, and Route. -/
 def Direction.mode : Direction → Mode
   | .place => .static
   | .goal => .directional .cofinal

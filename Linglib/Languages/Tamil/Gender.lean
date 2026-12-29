@@ -11,7 +11,7 @@ humans, the feminine for goddesses and female humans, and the neuter for the res
 masculine and the feminine together are the rational gender of the traditional grammars and
 the neuter the non-rational. Corbett gives the system as his first strict semantic assignment
 system, with the sun and the moon masculine as names of gods. The genders show on the finite
-verb: in the singular three forms, the masculine *-aan*, the feminine *-aaL* and the neuter
+verb: in the singular three forms, the masculine *-aan*, the feminine *-aaL*, and the neuter
 *-atu*, and in the plural two, the rational *-aanka* for masculines and feminines alike and the
 neuter *-atunka*, which many speakers replace by the singular *-atu*. Corbett's data are from
 Asher's grammar of colloquial Tamil; the nouns are those of his assignment table and of the
@@ -128,7 +128,7 @@ def allNouns : List Noun :=
 
 /-! ### Verb agreement -/
 
-/-- The third person singular agreement of the verb, *-aan* masculine, *-aaL* feminine and
+/-- The third person singular agreement of the verb, *-aan* masculine, *-aaL* feminine, and
 *-atu* neuter. -/
 inductive SgConcord where
   | aan

@@ -222,7 +222,7 @@ instance : Inhabited (Proposition (Set W)) := ⟨⊤⟩
 /-! ### Basic API for `info` on the lattice operations
 
 `info` is a monotone map from `(Proposition (Set W), ≤)` to `(Set W, ⊆)` commuting with
-`⊔`, `⊓`, `⊥` and `⊤`, and indeed with arbitrary joins and meets: it is a complete
+`⊔`, `⊓`, `⊥`, and `⊤`, and indeed with arbitrary joins and meets: it is a complete
 lattice homomorphism (`infoHom`). Meets need no inquisitiveness assumption, since
 singleton states witness the informative content. -/
 

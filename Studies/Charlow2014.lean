@@ -15,9 +15,9 @@ import all Init.Control.State  -- `StateT.orElse` is not exposed
 
 A dynamic program is a computation in `StateT (Stack E) Set`, from an input stack of discourse
 referents to a set of values paired with output stacks. A scope-taker is a continuation over such
-programs, with Lift `monadLift`, Lower `lower` and Reset `reset`. A scope island is a constituent
+programs, with Lift `monadLift`, Lower `lower`, and Reset `reset`. A scope island is a constituent
 that must be evaluated, and Reset discharges quantifiers but keeps nondeterminism and discourse
-referents, so indefinites, disjunctions, the referents of proper names and the maximal referents
+referents, so indefinites, disjunctions, the referents of proper names, and the maximal referents
 of dynamic quantifiers take scope out of islands and bind pronouns outside them, while *every*
 and *no* do not.
 
@@ -481,7 +481,7 @@ and re-lifting is `reset`, and `reset_map_monadLift` is Fact 4.1: Reset
 is invisible to a lifted program, so whatever survives evaluation keeps taking
 scope. A tower whose value is itself a program is finished by lifting the value
 and lowering in one fell swoop, `lower (m >>= monadLift)`. `Examples.ex4_1a` is derived by
-`reset_indef_left` and `exceptional_cond`, `Examples.ex4_1b` and `Examples.ex4_1c` by
+`reset_indef_left` and `exceptional_cond`, `Examples.ex4_1b`, and `Examples.ex4_1c` by
 `reset_every` and `island_cond_every`, and `Examples.ex4_4` by `brc_derivation`. -/
 
 theorem reset_indef_left (ling left : E → Prop) :

@@ -4303,7 +4303,7 @@ def all : List (Form Cell) := [room_nom_sg, room_gen_sg, room_dat_sg, room_acc_s
   mind_loc_du, mind_nom_pl, mind_voc_pl, mind_acc_pl, mind_ins_pl, mind_dat_pl, mind_abl_pl,
   mind_gen_pl, mind_loc_pl]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every analysis of the data. -/

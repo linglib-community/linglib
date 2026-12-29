@@ -29,7 +29,7 @@ the knowledgeable speaker to the power `p`, and so less often whenever `p` is be
 
 * Priors over meanings and intended utterances are uniform and the rationality is `1`. The ellipsis
   results hold at every cost of the utterances; for prosody costs are `0`.
-* The paper's channel inserts, deletes and replaces words independently. Here an intended utterance
+* The paper's channel inserts, deletes, and replaces words independently. Here an intended utterance
   slips to at most one other, so each row of the channel is a Bernoulli measure: the deletion of a
   full sentence's predicate for ellipsis, the replacement of one name by the other for prosody. A
   fragment has no predicate and reaches the listener intact, and a subject is never deleted, so the

@@ -58,7 +58,7 @@ def selected : Finnish.Case → Option Telicity
   | .acc => some .atelic
   | _ => none
 
-/-- A clause by the class of its object's quantifier, the case of its object noun and the
+/-- A clause by the class of its object's quantifier, the case of its object noun, and the
 telicity its time adverbial selects. -/
 structure Clause where
   quantifier : ObjectQuantifier

@@ -10,10 +10,10 @@ public import Linglib.Data.Examples.TieuEtAl2020
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Tieu, Bill, Romoli and Crain (2020): Testing theories of plural meanings
+# Tieu, Bill, Romoli, and Crain (2020): Testing theories of plural meanings
 
 A bare plural in a positive sentence conveys *more than one*, the multiplicity inference, and
-under negation, in the antecedent of a conditional and in a question it conveys no more than the
+under negation, in the antecedent of a conditional, and in a question it conveys no more than the
 singular does. With the number of giraffes Emily fed as the world, *Emily fed giraffes* has a weak
 reading `weak`, the inclusive reading `Number.inclusive`, and a strong reading `strong`, the
 exclusive reading `Number.exclusive` of the English plural. Three accounts say which is heard.
@@ -22,7 +22,7 @@ The ambiguity account of Farkas and de Swart gives the sentence both readings an
 those consistent with the context, the one that entails the other. The implicature account of
 Spector and of Zweig gives it the weak reading and exhaustifies it against the alternative
 `singular`, the exclusive reading of the English singular. The homogeneity account of Križ gives it
-the trivalent value `homogeneous`, true where both readings are true, false where both are false
+the trivalent value `homogeneous`, true where both readings are true, false where both are false,
 and undefined elsewhere.
 
 The readings are ordered `strong ⊆ weak` and `singular ⊆ weak`, and the accounts agree wherever
@@ -51,7 +51,7 @@ the supervaluation of the two readings, and the pragmatic use of an undefined se
 Of the experiments, only the modal responses of the ternary judgment task enter: adults gave the
 positive plural in a singular context the intermediate reward and the negative plural the minimal
 one, `reward_of_singular_context`. The acceptance rates of the truth-value judgment tasks, the
-comparison of children with adults and the correlation within children of the multiplicity
+comparison of children with adults, and the correlation within children of the multiplicity
 inference with the *not all* inference are not formalized.
 
 ## References

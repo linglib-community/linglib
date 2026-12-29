@@ -35,7 +35,7 @@ Condition B.
 * The silent pronouns of a representation share one index, so a sentence has one logophoric center
   at a time; each example has a single silent pronoun.
 * The book leaves Condition B open and suggests that it holds over co-arguments. A pronoun's
-  pronominal domain here holds the noun phrases of its smallest clause, verb phrase or noun phrase
+  pronominal domain here holds the noun phrases of its smallest clause, verb phrase, or noun phrase
   with a subject, which for a possessor is its own noun phrase, and leaves out the silent pronoun,
   which sits outside the complement of the logophoric operator; the trees do not draw that
   projection. With its binding domain instead, a pronoun would be [bound by the silent
@@ -115,7 +115,7 @@ theorem index_congr {i : Item} (hi : i ≠ logophor) (v w : ℕ) : i.index v = i
   cases i <;> simp_all [index]
 
 /-- The binding class under which an item is checked. An anaphor falls under Condition A, a
-pronoun under Condition B and a name under Condition C. -/
+pronoun under Condition B, and a name under Condition C. -/
 def class? : Item → Option BindingClass
   | anaphor _ => some .reflexive
   | name _ => some .rExpression
@@ -166,7 +166,7 @@ def spellout (t : Rep) (b : GornAddress) : Set GornAddress :=
 instance (t : Rep) (b : GornAddress) : DecidablePred (· ∈ spellout t b) :=
   fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
-/-- The clauses, the verb phrases and the noun phrases with a subject, which bound the
+/-- The clauses, the verb phrases, and the noun phrases with a subject, which bound the
 co-arguments of every position, a possessor's own noun phrase included. -/
 def predicates (t : Rep) : Set GornAddress := labeled t {.S, .V, .Det}
 

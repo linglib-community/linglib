@@ -11,7 +11,7 @@ public import Linglib.Semantics.Tense.Pronoun
 Tenses and temporal deictic adverbs are temporal pronouns: each denotes a time, an interval of a
 linear order, and presupposes that it stands to a temporal perspective `π`, itself an interval, in
 one of the Allen relations of a cell. A comparison cell `C` of `Semantics/Tense/Defs.lean` gives the
-cell `IntervalAlgebra.ofPosition C` of the intervals that precede, overlap or follow `π` as `C`
+cell `IntervalAlgebra.ofPosition C` of the intervals that precede, overlap, or follow `π` as `C`
 allows; a present that presupposes containment in `π` instead has the cell `IntervalAlgebra.le`. An
 adverb restricts the tense of its clause, whose reference lies within the adverb's, so the
 presuppositions of a clause hold together for some perspective exactly when the adverb's cell meets

@@ -26,7 +26,7 @@ equivalence holds in a bilinear bilattice exactly when it holds in `FOUR`.
 
 ## Implementation notes
 
-* Formulas are evaluated in any bilattice with negation; restriction, requirement and equivalence
+* Formulas are evaluated in any bilattice with negation; restriction, requirement, and equivalence
   read them in `FOUR`. The tableaux are not formalized.
 * Theorem 10.5 is proved as Fitting proves it: for a product `L ⊙ L` of a linear lattice, with
   `ofFour` embedding `FOUR` and `θ_⊤` reading it back, and then for any bilinear bilattice through
@@ -40,7 +40,7 @@ equivalence holds in a bilinear bilattice exactly when it holds in `FOUR`.
   an interlaced bilattice, the failure of the knowledge bounds to be exact, and the closure of the
   exact and consistent values under the truth operations and negation are substrate
   (`Bilattice.guard_compl`, `Bilattice.top_kInf_bot`, `Bilattice.not_isExact_ofKnow_top`,
-  `Bilattice.IsConsistent.inf` and their kin).
+  `Bilattice.IsConsistent.inf`, and their kin).
 * Fitting closes the consistent values under `⊕` for members with a common upper bound. The bound is
   read as consistent, and the members' consistency then follows from it.
 
@@ -143,7 +143,7 @@ theorem not_landL_lorL_distrib :
     ¬ ∀ x y z : FOUR, landL x (lorL y z) = lorL (landL x y) (landL x z) :=
   fun h ↦ absurd (h FOUR.I FOUR.U FOUR.I) (by decide)
 
-/-! ### Formulas, restriction and requirement -/
+/-! ### Formulas, restriction, and requirement -/
 
 /-- Formulas over the bilattice connectives, namely the truth connectives and negation, consensus
 `⊓ₖ`, gullibility `⊔ₖ`, and the guard `P : Q`. -/

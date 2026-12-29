@@ -21,13 +21,13 @@ parts. A verb whose only object is in the dative, as *danken* 'thank' and *gratu
 'congratulate' are, records the dative in its case frame. A verb of motion records the direction of
 its theme's path, from which, with its frame, the auxiliary of its perfect follows.
 
-The verbs include a few causative and attitude verbs, *bauen* 'build', the simple, change-of-state
+The verbs include a few causative and attitude verbs, *bauen* 'build', the simple, change-of-state,
 and prefixed verbs of Benz's resultatives and nominalizations, the sixteen occasion verbs whose
 presuppositions Solstad and Bott test for projection, and the predicates of Schwarzer's experiments,
 four that take a *dass*-clause and four that do not, *helfen* 'help', whose dative passive Zaenen,
-Maling and Thráinsson set beside the Icelandic one, and the intransitive verbs of Durrell's rule for
-the perfect auxiliary (§12.3.2). The present tense of *kaufen* 'buy' is the paradigm Dalrymple and
-Kaplan use for indeterminate agreement.
+Maling, and Thráinsson set beside the Icelandic one, and the intransitive verbs of Durrell's rule
+for the perfect auxiliary (§12.3.2). The present tense of *kaufen* 'buy' is the paradigm Dalrymple
+and Kaplan use for indeterminate agreement.
 
 ## Main definitions
 

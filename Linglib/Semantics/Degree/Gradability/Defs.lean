@@ -17,7 +17,7 @@ standards by one definition.
 
 ## Main definitions
 
-* `Gradability`: the dimension, the pole and the lexical standard of a gradable predicate.
+* `Gradability`: the dimension, the pole, and the lexical standard of a gradable predicate.
 * `Gradability.boundedness`: the endpoints of the scale the predicate measures on.
 * `Gradability.standard`: the positive standard of the predicate.
 

@@ -24,10 +24,10 @@ as in *Itt senki sem beszél magyarul* 'No one speaks Hungarian here'.
 ## Implementation notes
 
 Forms are orthographic, with the prefix written together with the interrogative, where Haspelmath
-hyphenates it (*vala-ki*). The negative prefix is *sen-* in *senki*, *sem-* before *mi*, *milyen*
+hyphenates it (*vala-ki*). The negative prefix is *sen-* in *senki*, *sem-* before *mi*, *milyen*,
 and *mikor*, and *se-* elsewhere. Haspelmath's table (A.26) has no *vala*-member for the amounts,
 the bare *mely(ik)* for its determiner, no *sem*-member for the determiner and no directional rows:
-*valahány*, *valamennyi*, *valamelyik* and *semelyik* are from Rounds (§7.10, §7.11) and Kenesei et
+*valahány*, *valamennyi*, *valamelyik*, and *semelyik* are from Rounds (§7.10, §7.11) and Kenesei et
 al. (§2.1.6.6), the *hova*- and *honnan*-members from Kenesei et al. (§2.1.6.6.1).
 
 ## References
@@ -50,7 +50,7 @@ def vala : InterrogativePronoun → IndefinitePronoun :=
   IndefinitePronoun.ofInterrogative ([.pref "vala"] ++ ·)
 
 /-- The negative series attaches its prefix to the interrogative in the form `pre`, one of
-*sem-*, *se-* and *sen-*. -/
+*sem-*, *se-*, and *sen-*. -/
 def sem (pre : String) : InterrogativePronoun → IndefinitePronoun :=
   IndefinitePronoun.ofInterrogative ([.pref pre] ++ ·)
 
@@ -103,7 +103,7 @@ def bárSeries : IndefinitePronoun.Series :=
     bár mennyi, bár melyik}⟩
 
 /-- The *né*-series has the members *némi* 'something, a little', *néhol* 'in some places',
-*néhány* 'some, a few' and *némelyik* 'some'. -/
+*néhány* 'some, a few', and *némelyik* 'some'. -/
 def néSeries : IndefinitePronoun.Series :=
   ⟨"né-", {né mi, né hol, né hány, né melyik}⟩
 

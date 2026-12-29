@@ -15,10 +15,10 @@ Japanese has no articles, and most of its quantifiers are built from an indeterm
 existential (*dare-ka* 'someone') and *mo* for the universal (*dare-mo* 'everyone', *dono* N *mo*
 'every N'). The particles have the forms of the coordinators *ka* 'or' and *mo* 'and', the second
 also that of the additive particle. The
-remaining quantifiers are words of their own, *subete* 'all', *hotondo* 'most' and *ryōhō*
+remaining quantifiers are words of their own, *subete* 'all', *hotondo* 'most', and *ryōhō*
 'both'. Numeral quantifiers such as *nan-nin-ka* 'several people'
 float away from their noun phrase, and *dare-mo* under clausemate negation is the negative
-indefinite of `Languages/Japanese/PolarityItems.lean`. The demonstrative determiners *kono*, *sono*
+indefinite of `Languages/Japanese/PolarityItems.lean`. The demonstrative determiners *kono*, *sono*,
 and *ano* are Tsujimura's ko-so-a series before a noun.
 
 ## Main definitions

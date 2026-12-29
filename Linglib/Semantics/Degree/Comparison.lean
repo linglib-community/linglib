@@ -8,8 +8,8 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Degree comparison
 
-A *comparison* is one of the five relations `=`, `≥`, `>`, `≤` and `<` between a measured value and
-a threshold, which numerals, measure phrases and comparatives share. It selects an interval of the
+A *comparison* is one of the five relations `=`, `≥`, `>`, `≤`, and `<` between a measured value and
+a threshold, which numerals, measure phrases, and comparatives share. It selects an interval of the
 scale, and the entities that a measure `μ` sends into the interval form the set
 `μ ⁻¹' c.interval n`.
 
@@ -86,8 +86,8 @@ def Rel : Comparison → α → α → Prop
   | .eq => (· = ·) | .ge => (· ≥ ·) | .gt => (· > ·)
   | .le => (· ≤ ·) | .lt => (· < ·)
 
-/-- The **interval** of a comparison at the threshold `n` is `{n}`, `[n, ∞)`, `(n, ∞)`, `(-∞, n]` or
-`(-∞, n)`. -/
+/-- The **interval** of a comparison at the threshold `n` is `{n}`, `[n, ∞)`, `(n, ∞)`, `(-∞, n]`,
+or `(-∞, n)`. -/
 def interval (c : Comparison) (n : α) : Set α := {a | c.Rel a n}
 
 variable (c : Comparison) (a n : α)
@@ -128,7 +128,7 @@ separates the inclusive and exclusive orderings of [kennedy-2015] (4). -/
 
 A comparison acts on a set of degrees through the intervals it selects at the members of the set. A
 modified numeral is this modifier applied to the two-sided meaning of the bare numeral. *At least*
-is the upward closure, *at most* the downward closure and *exactly* the identity. -/
+is the upward closure, *at most* the downward closure, and *exactly* the identity. -/
 
 /-- The modifier given by a comparison sends a set of degrees to the union of the intervals that the
 comparison selects at its members. -/

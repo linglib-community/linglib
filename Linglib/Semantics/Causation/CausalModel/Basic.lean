@@ -22,7 +22,6 @@ is how a finite model computes it.
 
 * `CausalModel U V α`: exogenous contexts `U`, a graph, and structural equations
 * `CausalModel.IsAcyclic`: the graph is well founded
-* `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.step`: one round of the equations
 * `CausalModel.solve`: the solution in a context
 * `[c ← x, d ← y]`: the partial assignment settling `c` and `d`, an observation or an intervention,
@@ -32,6 +31,8 @@ is how a finite model computes it.
 
 * `CausalModel.isFixedPt_solve`, `CausalModel.eq_solve_of_isFixedPt`: the solution is the unique
   fixed point of `step`
+* `CausalModel.solve_rel`: the solutions of two models are related when their equations preserve
+  the relation
 * `CausalModel.solve_eq_iterate`, `CausalModel.solve_eq_iterate_card`: iterating `step` past a
   ranking of the graph reaches it, so in a finite model `decide` evaluates the solution
   (`CausalModel.decidableEqSolve`)
@@ -83,14 +84,10 @@ namespace CausalModel
 
 variable {U V : Type*} {α : V → Type*} (M : CausalModel U V α)
 
-/-- A model is acyclic, or recursive, when its graph is well founded. -/
+/-- A model is acyclic, or recursive, when its graph is well founded, so that no variable has an
+infinite chain of ancestors. For finitely many variables this says that the graph has no directed
+cycle, and in general it is stronger. -/
 abbrev IsAcyclic : Prop := WellFounded M.graph.Adj
-
-/-- The context reaches a model only at its roots when the equation of every variable with a
-parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
-inner variables are truth functions of their parents. -/
-class ContextAtRoots : Prop where
-  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
 theorem IsAcyclic.of_depth (depth : V → ℕ) (h : ∀ {w v}, M.graph.Adj w v → depth w < depth v) :
     M.IsAcyclic :=
@@ -143,6 +140,15 @@ theorem isFixedPt_iff_eq_solve {u : U} {x : ∀ v, α v} :
 
 theorem solve_apply (u : U) (v : V) : M.solve u v = M.eqn v u (M.solve u) :=
   WellFounded.fixedPoint_apply (dependsOn_step u) v
+
+/-- If the equations of two models on the same variables preserve a relation between their values,
+their solutions are related. -/
+theorem solve_rel {U' : Type*} {β : V → Type*} [∀ v, Nonempty (β v)] {N : CausalModel U' V β}
+    [N.IsAcyclic] {u : U} {u' : U'} (R : ∀ v, α v → β v → Prop)
+    (h : ∀ v x y, (∀ w, M.graph.Adj w v → R w (x w) (y w)) → R v (M.eqn v u x) (N.eqn v u' y))
+    (v : V) : R v (M.solve u v) (N.solve u' v) := by
+  induction v using hM.induction with
+  | _ v ih => rw [solve_apply, solve_apply (M := N)]; exact h v _ _ ih
 
 /-- Iterating the equations from any assignment past a ranking of the graph reaches the
 solution. -/

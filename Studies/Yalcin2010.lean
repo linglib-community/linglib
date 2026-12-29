@@ -18,21 +18,21 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Yalcin (2010): Probability operators
 
-Yalcin compares three semantics for *probably*, *likely* and the comparative *at least as likely
-as* on a list of inference patterns: V1–V12, I1–I3 and Conjunctivitis E1. Each semantics measures
+Yalcin compares three semantics for *probably*, *likely*, and the comparative *at least as likely
+as* on a list of inference patterns: V1–V12, I1–I3, and Conjunctivitis E1. Each semantics measures
 a proposition and compares the measures. Kratzer's relative likelihood account lifts the preorder
 `v ≤[O] u` that an ordering source `O` induces on worlds, `v` at least as high as `u`, by Lewis's
 clause: `A` is at least as likely as `B` when every world of `B` is matched by an at least as high
 world of `A`. Hamblin's possibility space account measures a proposition by a possibility measure,
-a function `Poss` into `[0, 1]` with `Poss ∅ = 0`, `Poss W = 1` and
+a function `Poss` into `[0, 1]` with `Poss ∅ = 0`, `Poss W = 1`, and
 `Poss (U ∪ V) = max (Poss U) (Poss V)`. The probability space account measures it by a finitely
 additive probability `Pr` that gives a set `E` of accessible worlds probability `1`.
 
-Kratzer's account validates V6–V10 for her necessity, possibility and restricted necessity. It
+Kratzer's account validates V6–V10 for her necessity, possibility, and restricted necessity. It
 validates the union property I1, hence I2 and complement transfer V12. Two tied worlds refute
 positive form transfer V11 and four worlds in two incomparable pairs refute E1, which holds
 whenever the ordering source is a chain. Every possibility measure with linearly ordered
-values validates I1–I3, V12 and E1, and V6 and V7 for the quantifiers over worlds; three worlds
+values validates I1–I3, V12, and E1, and V6 and V7 for the quantifiers over worlds; three worlds
 refute V11. The probability space account validates V6–V10, with *must* and *might* quantifying
 over `E` and *if* restricting `E` to the antecedent, and a fair coin and fair dice refute I1–I3
 and E1. When *probably* compares `Pr A` with a contextual threshold `n`, V1 holds on every space

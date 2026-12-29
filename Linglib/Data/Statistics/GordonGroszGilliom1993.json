@@ -34,7 +34,7 @@
         {"name": "proNameVsProPro", "label": "pro-name vs. pro-pro", "doc": "the comparison of the pro-name and pro-pro conditions"},
         {"name": "entity1", "label": "pronominalizing Entity1", "doc": "a pronoun or a repeated name for the first-named entity"},
         {"name": "entity2", "label": "pronominalizing Entity2", "doc": "a pronoun or a repeated name for the second-named entity"},
-        {"name": "numberOfPronouns", "label": "number of pronouns", "doc": "the three conditions pro-pro, pro-name and name-name"},
+        {"name": "numberOfPronouns", "label": "number of pronouns", "doc": "the three conditions pro-pro, pro-name, and name-name"},
         {"name": "subject", "label": "subject", "doc": "a pronoun or a repeated name for the subject of the critical sentence"},
         {"name": "fronted", "label": "fronted entity", "doc": "a pronoun or a repeated name for the entity of the fronted phrase"},
         {"name": "pronominalization", "label": "pronominalization", "doc": "a pronoun or a repeated name for the subject of the critical sentence"},

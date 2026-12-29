@@ -11,7 +11,7 @@ public import Linglib.Core.Order.SupClosed
 # Reciprocal predicates
 
 A reading of *the Xs R each other* is a relation between the antecedent set `X` and the scope
-relation `R`. Dalrymple, Kanazawa, Kim, Mchombo and Peters obtain six readings from two parameters.
+relation `R`. Dalrymple, Kanazawa, Kim, Mchombo, and Peters obtain six readings from two parameters.
 The first is how `R` must cover a set of two or more members: `FUL` relates any two distinct
 members, `LIN` joins them by a chain of members, and `TOT` relates each member to another. The
 second is whether the relation is `R` itself or `R` with its direction ignored,

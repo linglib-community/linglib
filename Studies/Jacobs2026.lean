@@ -12,16 +12,16 @@ public import Studies.Belth2026
 /-!
 # Jacobs (2026): Latin liquid dissimilation and the relevance of phonological structure
 
-The Latin suffix -alis surfaces as -aris after a stem [l] unless [r], a dorsal or the glide [w]
+The Latin suffix -alis surfaces as -aris after a stem [l] unless [r], a dorsal, or the glide [w]
 intervenes, blockers McMullin takes to be no natural class. Jacobs puts [lateral] under a LINGUAL
 node beside CORONAL and DORSAL, specifies it only on liquids and leaves CORONAL unspecified, so that
-the segments bearing LINGUAL are the liquids, dorsals and glides. Dissimilation on that tier derives
-the forms the paper accounts for and misses the rest, where the tiers of Steriade, McMullin, Cser
-and Belth each miss a form. A [j] from a vowel in hiatus also blocks dissimilation.
+the segments bearing LINGUAL are the liquids, dorsals, and glides. Dissimilation on that tier
+derives the forms the paper accounts for and misses the rest, where the tiers of Steriade, McMullin,
+Cser, and Belth each miss a form. A [j] from a vowel in hiatus also blocks dissimilation.
 
 ## Main results
 
-* `Jacobs2026.onLingualTier_iff`: the segments bearing LINGUAL are the liquids, dorsals and glides.
+* `Jacobs2026.onLingualTier_iff`: the segments bearing LINGUAL are the liquids, dorsals, and glides.
 * `Jacobs2026.dissimilate_predicts_iff`: which forms dissimilation on that tier derives.
 * `Jacobs2026.rivals_mispredict`: the tiers of the rival accounts each miss a form.
 * `Jacobs2026.optimal_image_output`: the constraints select the output of the rule.
@@ -138,7 +138,7 @@ def OnLateralTier (s : Segment) : Prop :=
 instance : DecidablePred OnLateralTier := fun s ↦ by unfold OnLateralTier; infer_instance
 
 /-- Against McMullin's tier, which "cannot be described as a natural class" ([mcmullin-2016],
-p. 120): of the Latin phonemes, the liquids, the dorsals and the two glides, and only they, bear
+p. 120): of the Latin phonemes, the liquids, the dorsals, and the two glides, and only they, bear
 LINGUAL. -/
 theorem onLingualTier_iff : ∀ x ∈ Latin.inventory, OnLingualTier x ↔
     x ∈ ({Latin.l, Latin.r, Latin.k, Latin.g, Latin.w, Latin.j} : Finset Segment) := by
@@ -197,7 +197,7 @@ theorem dissimilate_predicts_iff : ∀ a ∈ analyses,
 
 /-! ### The rivals -/
 
-/-- (13) of [mcmullin-2016]: the liquids, labials and velars, [h] aside. Its ban on tier-adjacent
+/-- (13) of [mcmullin-2016]: the liquids, labials, and velars, [h] aside. Its ban on tier-adjacent
 [l]…[l] over whole words also rules out McMullin's own *stell-ar-is* (p. 118). -/
 def mcMullinTier : Finset Segment :=
   {Latin.l, Latin.r, Latin.p, Latin.b, Latin.f, Latin.m, Latin.w, Latin.k, Latin.g}

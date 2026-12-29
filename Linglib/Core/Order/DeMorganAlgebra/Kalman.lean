@@ -29,7 +29,7 @@ carrying the involution to the swap.
 ## Main definitions
 
 * `Kalman L`: the pairs of `L × Lᵒᵈ` with disjoint coordinates, with its `DistribLattice`,
-  `BoundedOrder`, `InvolutiveCompl` and `IsKleeneLattice` instances.
+  `BoundedOrder`, `InvolutiveCompl`, and `IsKleeneLattice` instances.
 * `Kalman.map`: the construction on bounded lattice homomorphisms.
 * `Kalman.ofCenter`: the lattice homomorphism `x ↦ (x ⊔ c, xᶜ ⊔ c)` from a Kleene lattice with
   center `c` to Kalman's construction over `Set.Ici c`.

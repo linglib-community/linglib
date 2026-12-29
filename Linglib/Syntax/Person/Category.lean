@@ -13,9 +13,9 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Referential person categories
 
-A referent contains some of the speech-act participants and, beside them, no others, one other
+A referent contains some of the speech-act participants and, beside them, no others, one other,
 or several. Cysouw's eight *referential categories* are the combinations that occur: three
-singular ones, the speaker, the addressee and a single other, and five groups, the speaker with
+singular ones, the speaker, the addressee, and a single other, and five groups, the speaker with
 the addressee, either or both of them with others, and several others. Cysouw sets aside two
 further groups, several speakers and an audience with no one else, which he finds grammaticalized in
 no language.

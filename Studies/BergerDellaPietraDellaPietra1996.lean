@@ -3,7 +3,7 @@ module
 public import Linglib.Phonology.HarmonicGrammar.MaxEnt.Likelihood
 
 /-!
-# Berger, Della Pietra and Della Pietra (1996): A Maximum Entropy Approach to Natural Language Processing
+# Berger, Della Pietra, and Della Pietra (1996): A Maximum Entropy Approach to Natural Language Processing
 
 The paper models a process that produces an output $y$ in a context $x$, from a sample with
 empirical distribution $\tilde p$. Among the conditional models under which each feature $f(x, y)$
@@ -120,7 +120,7 @@ theorem isGreatest_uniform :
 noncomputable abbrev expModel (u v : ℝ) : Measure Phrase :=
   Measure.count.tilted fun φ ↦ u * dansOrEn φ + v * dansOrÀ φ
 
--- the model giving *en*, *à* and each of the other two phrases the probabilities `e`, `a`, `c`
+-- the model giving *en*, *à*, and each of the other two phrases the probabilities `e`, `a`, `c`
 -- gives *dans* the `d` with `d * c = e * a`
 theorem expModel_real_singleton {d e a c : ℝ} (he : 0 < e) (ha : 0 < a) (hc : 0 < c)
     (hR : e * a = d * c) (hN : d + e + a + 2 * c = 1) (φ : Phrase) :

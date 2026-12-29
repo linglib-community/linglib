@@ -12,7 +12,7 @@ Including an alternative is excluding its complement, so the includable alternat
 the complements of the excludable alternatives of `exhᴵᴱ ALT φ` among the complemented
 alternatives, and exhaustification with innocent inclusion is innocent exclusion applied to the
 result of innocent exclusion. The cell of the prejacent asserts it, denies the excludable
-alternatives and asserts all the others. It is the set of least worlds of the second round, so
+alternatives, and asserts all the others. It is the set of least worlds of the second round, so
 when it is consistent the exhaustification is the cell, and when it is not, as for simple
 disjunction, the second round keeps more.
 

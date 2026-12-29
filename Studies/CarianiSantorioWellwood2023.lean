@@ -8,12 +8,12 @@ public import Linglib.Semantics.Degree.MaxComparative
 public import Linglib.Languages.English.Adjectives
 
 /-!
-# Cariani, Santorio and Wellwood (2023): Positive gradable adjective ascriptions without positive morphemes
+# Cariani, Santorio, and Wellwood (2023): Positive gradable adjective ascriptions without positive morphemes
 
-Cariani, Santorio and Wellwood give a gradable adjective a background ordering of states, the states
-of having some heat for *hot*, and in each context a threshold property, an upward-closed set of
-those states. The positive form says that the subject holds a state with the threshold property, so
-no covert *pos* is needed. The comparative compares an admissible measure of the subject's states
+Cariani, Santorio, and Wellwood give a gradable adjective a background ordering of states, the
+states of having some heat for *hot*, and in each context a threshold property, an upward-closed set
+of those states. The positive form says that the subject holds a state with the threshold property,
+so no covert *pos* is needed. The comparative compares an admissible measure of the subject's states
 with the greatest degree of the standard's, after Wellwood, and does not entail the positive.
 *Barcelona is hot* and *Miami is hotter than Barcelona* entail *Miami is hot* under every admissible
 measure exactly on a total background. Scale-mates share a background and differ in threshold, *hot*

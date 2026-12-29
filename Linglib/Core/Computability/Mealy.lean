@@ -24,7 +24,7 @@ residuals is in `Mealy/MyhillNerode.lean`.
 
 ## Main definitions
 
-* `Mealy σ α β`: transducer with states `σ`, input alphabet `α` and output alphabet `β`
+* `Mealy σ α β`: transducer with states `σ`, input alphabet `α`, and output alphabet `β`
 * `Mealy.run T`: the function computed by the machine `T`
 * `Mealy.runRight T`: the function computed by `T` when it scans from right to left
 * `Mealy.comp T₂ T₁`: the cascade of two machines, which computes the composite
@@ -69,7 +69,7 @@ the class.
 variable {σ α β : Type*}
 
 /-- A Mealy machine is a set of states (`σ`), a starting state (`start`), a
-transition function (`step`) and an output function (`output`); it is letter-to-letter,
+transition function (`step`), and an output function (`output`); it is letter-to-letter,
 emitting exactly one output symbol per input symbol. -/
 @[ext]
 structure Mealy (σ α β : Type*) where

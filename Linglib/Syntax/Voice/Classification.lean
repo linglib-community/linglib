@@ -62,7 +62,7 @@ def newParticipant : Option TermRole :=
       v.initial.codingFrame.Introduced v.derived.codingFrame i).bind
     fun i ↦ (v.derived.codingFrame i).role
 
-/-- The transitivity-related role of the pivot is S, A or P for a core term and X for an
+/-- The transitivity-related role of the pivot is S, A, or P for a core term and X for an
 oblique. -/
 def pivotRole : Option TermRole := v.pivot.bind fun t ↦ (v.derived.status t).role
 

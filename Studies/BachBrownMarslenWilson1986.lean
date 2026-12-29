@@ -11,13 +11,13 @@ public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Bach, Brown and Marslen-Wilson (1986): Crossed and nested dependencies
+# Bach, Brown, and Marslen-Wilson (1986): Crossed and nested dependencies
 
 In Dutch and German a clause can end in a cluster of verbs that follows all their noun phrases.
 Dutch orders the cluster from the matrix verb down and German from the most deeply embedded verb up,
 so the dependencies between noun phrases and verbs cross in Dutch and nest in German, and the German
 order is the only one whose dependency tree is planar, the only one a push-down store can match
-(Evers). For Dutch, no context-free grammar assigns the clusters their trees. Yet Bach, Brown and
+(Evers). For Dutch, no context-free grammar assigns the clusters their trees. Yet Bach, Brown, and
 Marslen-Wilson found the Dutch sentences the easier to understand from two embedded clauses on.
 
 The paper's explanation is what a listener can do with a clause when its verb arrives. A clause can

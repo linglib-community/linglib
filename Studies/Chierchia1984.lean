@@ -56,7 +56,7 @@ obligatory control from the control of verbs like *decide*.
   the English control verbs record no entailment profiles to read a role from.
 * The source defines a role for arguments that have no thematic role, and uses it to relate
   expletive subjects to referential opacity. This is not formalized.
-* The examples with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough* are
+* The examples with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend*, and *tough* are
   not modelled: the English inventory has no entry for them. Nor are the examples with *teach* and
   an infinitive, or *paint* and a resultative adjective, whose entries record no such frame.
 * `closedPassive` is the short passive. The long passive, with the agent in an adpositional phrase,

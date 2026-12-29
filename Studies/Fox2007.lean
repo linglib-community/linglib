@@ -18,7 +18,7 @@ innocently excludable alternatives, those in every maximal set of alternatives t
 together consistently with the prejacent. `exhIter C n` applies it `n` times, each layer
 exhaustifying the previous layer's prejacent against the previous layer's alternatives.
 
-The alternatives of a disjunction under an operator `O` are the disjunction, each disjunct and the
+The alternatives of a disjunction under an operator `O` are the disjunction, each disjunct, and the
 conjunction, all under `O`. When `O` distributes over the disjunction but not over the
 conjunction, as possibility modals and existential quantifiers do, the second layer asserts each
 disjunct under `O`. A negated universal over a conjunction is the same case at the complements.
@@ -308,7 +308,7 @@ section Operator
 variable {α : Type*} [Lattice α]
 
 /-- The Sauerland alternatives of a disjunction under an operator `O` are the disjunction, each
-disjunct and the conjunction, each under `O`. -/
+disjunct, and the conjunction, each under `O`. -/
 def sauerlandAlt (O : α → Set W) (a b : α) : Set (Set W) := {O (a ⊔ b), O a, O b, O (a ⊓ b)}
 
 variable {O : α → Set W} {a b : α}
@@ -564,7 +564,7 @@ theorem free_choice_permission_with_necessity
 
 /-- Free choice under a negated necessity modal. Against the alternatives under `¬□` and `¬◇`,
 the doubly exhaustified `¬□(p ∧ q)` asserts that neither conjunct is required, that their
-disjunction is required and that their conjunction is allowed. It is free choice permission for
+disjunction is required, and that their conjunction is allowed. It is free choice permission for
 the negated conjuncts. -/
 theorem free_choice_not_required
     (hp : ((R.core p)ᶜ \ ((R.core q)ᶜ ∪ (R.preimage (p ∩ q))ᶜ)).Nonempty)
@@ -623,7 +623,7 @@ theorem existential_free_choice_with_universal
 
 /-- Conjunctive free choice. Against the alternatives under `¬∀` and `¬∃`, the doubly
 exhaustified `¬∀x (P x ∧ Q x)` asserts that something lacks each conjunct, that everything has
-one of them and that something has both. -/
+one of them, and that something has both. -/
 theorem conjunctive_free_choice
     (hp : ((⋂ x, P x)ᶜ \ ((⋂ x, Q x)ᶜ ∪ (⋃ x, P x ∩ Q x)ᶜ)).Nonempty)
     (hq : ((⋂ x, Q x)ᶜ \ ((⋂ x, P x)ᶜ ∪ (⋃ x, P x ∩ Q x)ᶜ)).Nonempty)

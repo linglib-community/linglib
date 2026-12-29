@@ -190,7 +190,7 @@ theorem selects_iff_ne_top : ∀ s a, Suffix.Selects s a ↔ s.timing * cell a �
 
 /-! ### Clause chains -/
 
-/-- A marked clause: its suffix, its aspect and its predicate of events. -/
+/-- A marked clause: its suffix, its aspect, and its predicate of events. -/
 structure Marked (W E : Type*) where
   /-- The suffix. -/
   suffix : Suffix
@@ -309,7 +309,7 @@ def Ev.time : Ev → NonemptyInterval ℕ
   | .dance => ⟨(0, 3), by decide⟩
   | .enter => ⟨(4, 5), by decide⟩
 
-/-- A marked clause of a row consists of its suffix, its aspect and its event. -/
+/-- A marked clause of a row consists of its suffix, its aspect, and its event. -/
 structure Clause where
   /-- The suffix. -/
   suffix : Suffix

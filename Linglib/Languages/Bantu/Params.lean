@@ -7,7 +7,7 @@ public import Mathlib.Tactic.DeriveFintype
 
 The noun classes of the Bantu languages have a comparative numbering, and a language pairs its
 singular and plural classes into genders (Carstens). A gender may bear a semantic core, [human],
-[animal] or [inanimate], or the [non-human] of a two-way system. A gender that bears a core is
+[animal], or [inanimate], or the [non-human] of a two-way system. A gender that bears a core is
 *interpretable*, and one that is purely formal is *uninterpretable*.
 
 ## References
@@ -33,7 +33,7 @@ def NounClass.ofNumeral? (s : String) : Option NounClass :=
     ("15", cl15), ("16", cl16), ("17", cl17), ("18", cl18)].lookup s
 
 /-- A semantic core is the salient class of entities a gender is associated with. Xhosa has
-[human], [animal] and [inanimate], Shona [human] and [non-human]. -/
+[human], [animal], and [inanimate], Shona [human] and [non-human]. -/
 inductive SemanticCore where
   | human
   | animal

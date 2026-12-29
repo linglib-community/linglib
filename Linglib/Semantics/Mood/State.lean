@@ -15,8 +15,8 @@ public import Mathlib.Tactic.DeriveFintype
 
 A *mood state* is an ordered information state, a context set together with a preorder on worlds,
 and an *inquiry*, a partition of the worlds that records the open question. A more constrained state
-lies below a less constrained one, and the top is the state with no information, no expectations and
-no question.
+lies below a less constrained one, and the top is the state with no information, no expectations,
+and no question.
 
 Three updates each change one coordinate. Asserting removes worlds from the context set, promoting
 refines the ordering, and inquiring refines the inquiry. Each meets the state with a fixed content.
@@ -102,7 +102,7 @@ def ofOrderedInformationState (σ : OrderedInformationState W) : State W :=
 
 Mood states are ordered componentwise, a more constrained state lying below a less constrained
 one. They form a complete lattice, the product of the lattice of ordered information states and
-the lattice of partitions, whose top is the state with no information, no expectations and no
+the lattice of partitions, whose top is the state with no information, no expectations, and no
 question. -/
 
 instance : LE (State W) :=

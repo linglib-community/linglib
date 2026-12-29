@@ -8,20 +8,20 @@ public import Linglib.Syntax.Case.Function
 Karlsson's table of cases lists fifteen, with their endings in the singular: the nominative, which
 has none, the genitive -n, the accusative -t, which only the personal pronouns and *kuka* 'who'
 take, as in *häne-t* 'him, her', the partitive -A, the six local cases, and the essive -nA, the
-translative -ksi, the comitative -ine, the abessive -ttA and the instructive -n. The local cases are
-structured along two dimensions, location, inside or outside, and direction, static, away from or
-towards. The internal cases are the inessive -ssA 'in', the elative -stA 'out of' and the illative
--Vn 'into', and the external cases the adessive -llA 'on', the ablative -ltA 'off' and the allative
--lle 'onto'.
+translative -ksi, the comitative -ine, the abessive -ttA, and the instructive -n. The local cases
+are structured along two dimensions, location, inside or outside, and direction, static, away from,
+or towards. The internal cases are the inessive -ssA 'in', the elative -stA 'out of', and the
+illative -Vn 'into', and the external cases the adessive -llA 'on', the ablative -ltA 'off', and the
+allative -lle 'onto'.
 
 Finnish has no surface series, which Hungarian has, and no dative, and the external cases do the
-work of both: the adessive, ablative and allative also mean on, off and towards a surface, and the
+work of both: the adessive, ablative, and allative also mean on, off, and towards a surface, and the
 allative marks the recipient, as in *minu-lle* 'to me'. The adessive also expresses the instrument.
-The instructive, a case of manner, means, instrument, location or time found mostly in fixed plural
+The instructive, a case of manner, means, instrument, location, or time found mostly in fixed plural
 expressions, is labelled the instrumental, and its singular ending is the genitive's, as in *jala-n*
 'on foot' beside *auto-n* 'of a car'.
 
-The nominative, the genitive and the partitive each mark both subjects and objects, and the
+The nominative, the genitive, and the partitive each mark both subjects and objects, and the
 accusative objects alone. The subject of a transitive verb is nominative, or genitive with verbs of
 necessity; that of an intransitive verb can also be partitive. Which case an object takes depends on
 polarity, on result and quantity, and on the kind of nominal. An object in a case other than the
@@ -39,9 +39,9 @@ nominative is set off from the subject, whichever case it is.
 * `Finnish.Case.label_matches_functions`: each case marks the functions its comparative value is
   named for.
 * `Finnish.Case.dat_matches_functions_iff`: the allative is the comparative dative of Finnish.
-* `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source and
-  goal in each configuration.
-* `Finnish.isMarker_object_iff`: the genitive, the partitive and the accusative are each an
+* `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source,
+  and goal in each configuration.
+* `Finnish.isMarker_object_iff`: the genitive, the partitive, and the accusative are each an
   accusative marker where they mark the object, and a nominative object has no marker of its own.
 
 ## Implementation notes
@@ -114,7 +114,7 @@ def label : Case → _root_.Case
   | abess => .abess
   | instr => .inst
 
-/-- The functions a case marks. The nominative, the genitive and the partitive mark subjects and
+/-- The functions a case marks. The nominative, the genitive, and the partitive mark subjects and
 objects ([karlsson-2017] p. 120), the genitive the subject of verbs of necessity (pp. 209–210) and
 the partitive a subject of indefinite quantity, as in *Tori-lle tul-i kansa-a* 'People came to the
 market place' (p. 189). The external cases also express the surface relations (pp. 243, 247, 250),
@@ -139,9 +139,9 @@ theorem dat_matches_functions_iff (c : Case) :
     _root_.Case.dat.Matches c.functions ↔ c = .all := by
   cases c <;> decide
 
-/-- The local cases are the internal and the external cases, each static, away from or towards
+/-- The local cases are the internal and the external cases, each static, away from, or towards
 ([karlsson-2017] p. 228), and the external cases also express the surface relations, so that one
-case marks each of location, source and goal in each configuration, and none marks a route. -/
+case marks each of location, source, and goal in each configuration, and none marks a route. -/
 theorem existsUnique_spatial_mem_functions_iff :
     ∀ (l : Locative.Configuration) (d : Locative.Direction),
       (∃! c : Case, .spatial (some l) d ∈ c.functions) ↔ d ≠ .route := by

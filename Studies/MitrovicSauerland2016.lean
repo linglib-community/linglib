@@ -36,7 +36,7 @@ have the additive and quantificational uses of Japanese *mo*.
   (23)–(29) with fn. 9, and (33).
 * The J coordinators with language file entries are English *and*, Japanese *to*, the verbal
   conjunction of Table 1, and Hungarian *és*; the μ coordinators are Japanese *mo*, Hungarian *is*
-  and Latin *-que*. A coordinator has an additive or a quantificational
+ , and Latin *-que*. A coordinator has an additive or a quantificational
   use when an additive particle or the particle of an indeterminate quantifier of its language
   has its morph.
 
@@ -165,7 +165,7 @@ theorem mem_attested_iff {h : Finset Head} :
   rw [attested_eq]; revert h; decide
 
 /-- The examples that pronounce all three heads are Southeastern Macedonian (26), Serbo-Croatian
-(27), whose J is adversative, Hungarian (28) and Avar (29). -/
+(27), whose J is adversative, Hungarian (28), and Avar (29). -/
 theorem languages_pronounced_eq_univ :
     (Examples.all.filter (pronounced · = Finset.univ)).map (·.language) =
       [.macedonian, .serbianCroatianBosnian, .hungarian, .avar] := by

@@ -14,7 +14,7 @@ public import Linglib.Syntax.Person.Configuration
 A number label covers the configurations of a person's region by their size. The singular covers
 those of one member and the dual those of two, whatever the person. The minimal covers the smallest
 of the region, which in the inclusive is the speaker with the addressee, and the augmented the rest.
-A person, a clusivity and a number together thus cover some of the referential categories.
+A person, a clusivity, and a number together thus cover some of the referential categories.
 
 What a label covers does not depend on the number of others once there are four, so the categories
 it covers are computed on the referents with at most four others.
@@ -25,7 +25,7 @@ it covers are computed on the referents with at most four others.
   label `n` covers.
 * `Person.Configuration.truncate x`: `x` with its others counted up to four.
 * `Person.Category.ofPersonNumber p cl n`: the categories that the person `p`, the optional
-  clusivity `cl` and the number `n` cover.
+  clusivity `cl`, and the number `n` cover.
 
 ## Main results
 

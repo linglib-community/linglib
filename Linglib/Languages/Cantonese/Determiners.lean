@@ -42,7 +42,7 @@ finds it restricted to particular anaphoric environments. -/
 def go : DemonstrativePronoun :=
   { morphs := [.free "go2"], ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
-/-- The Cantonese determiners are the syncretic [Clf-N] definite, the [jat-Clf-N] indefinite and
+/-- The Cantonese determiners are the syncretic [Clf-N] definite, the [jat-Clf-N] indefinite, and
 the demonstratives. -/
 def inventory : Determiner.Inventory :=
   [.article clfN, .article jatClfN, .demonstrative nei, .demonstrative go]

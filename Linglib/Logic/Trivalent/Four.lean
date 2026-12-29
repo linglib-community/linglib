@@ -22,7 +22,7 @@ extensions are a pair of disjoint sets of worlds.
 
 ## Main definitions
 
-* `Bilattice.FOUR`: `Bool ⊙ Bool`, with the values `U` (neither), `T`, `F` and `I` (both).
+* `Bilattice.FOUR`: `Bool ⊙ Bool`, with the values `U` (neither), `T`, `F`, and `I` (both).
 * `Trivalent.toFour`: Kleene's values inside `FOUR`, with `Trivalent.toFourBoundedLatticeHom` for
   the truth order and `Trivalent.toFourKnowEmbedding` for the knowledge order.
 * `Trivalent.kalmanIso`: Kleene's values as Kalman's construction over `Bool`.
@@ -105,8 +105,8 @@ open Bilattice Product
 
 /-! ### Kleene's values among the four -/
 
-/-- The **embedding** of Kleene's three values into Belnap's four sends false, undefined and true
-to F, U and T. -/
+/-- The **embedding** of Kleene's three values into Belnap's four sends false, undefined, and true
+to F, U, and T. -/
 def toFour : Trivalent → FOUR
   | .false => FOUR.F
   | .undefined => FOUR.U

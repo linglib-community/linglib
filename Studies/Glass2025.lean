@@ -28,7 +28,7 @@ report exactly when it meets the requirement of that profile
 * The attestation facts, no strong contrafactive and yǐwéi a weak one, are the empirical premise
   of the reframed question (`Profile.Attested`), which Roberts and Özyıldız derive causally.
 * The profile of *know* comes from its language file entry's factivity class. Those of *think*,
-  rènwéi and yǐwéi are the paper's: an entry records a class for a factive only, so an entry
+  rènwéi, and yǐwéi are the paper's: an entry records a class for a factive only, so an entry
   without one does not say that its verb is non-factive.
 
 ## References
@@ -151,7 +151,7 @@ theorem Profile.condition_iff (hc : c.Nonempty) (pr : Profile) :
   cases pr <;> by_cases h₁ : EntailsP c p <;> by_cases h₂ : EntailsNot c p <;>
     simp_all [Profile.condition, Profile.Admits, state, compatibleNot_iff]
 
-/-- Every profile but the strong contrafactive is attested, by *know*, *think* and yǐwéi; this is
+/-- Every profile but the strong contrafactive is attested, by *know*, *think*, and yǐwéi; this is
 the empirical premise of the reframed question. -/
 def Profile.Attested : Profile → Prop
   | .strongContrafactive => False
@@ -201,7 +201,7 @@ theorem gapExt_report_think (att : (W → Prop) → W → Prop) :
   classical
   exact Trivalent.gapExt_ofProp _
 
--- The entries of *think*, rènwéi and yǐwéi record no factivity class.
+-- The entries of *think*, rènwéi, and yǐwéi record no factivity class.
 theorem ofFactivity_eq_none :
     Profile.ofFactivity think.factivity = none ∧
       Profile.ofFactivity Mandarin.renwei.factivity = none ∧
@@ -217,7 +217,7 @@ structure Row where
   deriving DecidableEq
 
 /-- The rows' verb *know* takes its profile from the factivity class its language file entry
-records. *Think*, rènwéi and yǐwéi take theirs from the paper, since their entries record no
+records. *Think*, rènwéi, and yǐwéi take theirs from the paper, since their entries record no
 class and so do not say that they are non-factive. -/
 def verbProfiles : List (String × Profile) :=
   [("know", (Profile.ofFactivity know.factivity).get rfl), ("think", .nonfactive),
@@ -231,7 +231,7 @@ def Row.ofDatum (ex : Datum) : Option Row := do
     | .notP => .notP
   pure ⟨profile, state, ex.judgment⟩
 
-/-- The nine reports of (1), (2), (4), (5) and (7). -/
+/-- The nine reports of (1), (2), (4), (5), and (7). -/
 def rows : List Row := Examples.all.filterMap Row.ofDatum
 
 theorem rows_admits : ∀ r ∈ rows, r.judgment = .acceptable ↔ r.profile.Admits r.state := by

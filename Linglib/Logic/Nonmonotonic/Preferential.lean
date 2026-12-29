@@ -6,9 +6,9 @@ public import Linglib.Logic.Nonmonotonic.Threshold
 /-!
 # Preferential consequence relations
 
-A nonmonotonic consequence relation `φ |~ ψ` reads "if `φ`, normally `ψ`". Kraus, Lehmann and
+A nonmonotonic consequence relation `φ |~ ψ` reads "if `φ`, normally `ψ`". Kraus, Lehmann, and
 Magidor call it *preferential* when it satisfies reflexivity, left logical equivalence, right
-weakening, cut, cautious monotonicity and Or. This is their system P, the cumulative relations
+weakening, cut, cautious monotonicity, and Or. This is their system P, the cumulative relations
 in which a common consequence of two premises follows from their disjunction.
 
 ## Main definitions
@@ -24,7 +24,7 @@ in which a common consequence of two premises follows from their disjunction.
 ## Implementation notes
 
 * `IsPreferential` takes And in place of cut: And is derivable in the system of Kraus, Lehmann
-  and Magidor, and cut from the fields of `IsPreferential`.
+ , and Magidor, and cut from the fields of `IsPreferential`.
 * Propositions are sets of worlds, so left logical equivalence holds by extensionality and is
   not a field.
 

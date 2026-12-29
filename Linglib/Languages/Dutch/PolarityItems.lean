@@ -5,7 +5,7 @@ public import Linglib.Semantics.Polarity.Item
 /-!
 # Dutch polarity items
 
-Dutch has negative, positive and bipolar polarity items. *Pas* 'only then' is a positive polarity
+Dutch has negative, positive, and bipolar polarity items. *Pas* 'only then' is a positive polarity
 item with the meaning of the punctual *until* and does not combine with negation, as Giannakidou
 shows. Karttunen discusses the parallel German *erst*. *Ooit* 'ever' is *bipolar*, as van der Wouden
 shows, since it is a weak negative polarity item and a weak positive polarity item at once. *Hoeven*

@@ -102,7 +102,7 @@ theorem disjoint_box_diamond (R : W → Set W) {P Q : Proposition (Set W)}
 A bilateral inquisitive proposition is a pair of inquisitive propositions, the states verifying and
 the states falsifying a sentence, overlapping only in `∅`: disjoint in `Proposition (Set W)`, whose
 bottom is `{∅}`. These are the elements of `Kalman (Proposition (Set W))`; `Kalman.pro` and
-`Kalman.con` are Booth's `⟦φ⟧⁺` and `⟦φ⟧⁻`, and negation, conjunction and disjunction are `ᶜ`, `⊓`
+`Kalman.con` are Booth's `⟦φ⟧⁺` and `⟦φ⟧⁻`, and negation, conjunction, and disjunction are `ᶜ`, `⊓`,
 and `⊔`. -/
 
 /-- The worlds at which `φ` is true, `info ⟦φ⟧⁺`. -/

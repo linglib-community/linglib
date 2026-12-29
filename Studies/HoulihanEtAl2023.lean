@@ -12,7 +12,7 @@ public import Linglib.Pragmatics.Agent.InversePlanning
 # Houlihan et al. (2023): Emotion prediction as computation over a generative theory of mind
 
 A *player* of the game Split or Steal has a weight in the unit interval for each of three features
-of an outcome, the money won against a reference point, the advantageous inequity and the
+of an outcome, the money won against a reference point, the advantageous inequity, and the
 disadvantageous inequity. The player also has a second weight for the reputation each feature earns,
 and a belief that the opponent cooperates. The *base utility* of an outcome is the signed sum of the
 weighted values of its features. In the public game the utility of an action adds, for each feature,
@@ -201,7 +201,7 @@ def Player.knowing (q : Player) (a₂ : Action) : Player :=
   { q with belief := if a₂ = .cooperate then 1 else 0 }
 
 /-- The fixed parameters of a game are the value function `ν`, the rationality `lam` of the softmax
-(the paper's λ) and the pot. -/
+(the paper's λ), and the pot. -/
 structure Setting where
   /-- The value function. -/
   ν : ℝ → ℝ

@@ -13,8 +13,9 @@ public import Linglib.Semantics.Degree.Boundedness.Defs
 # The boundedness of an order
 
 The boundedness of an order is which of a least and a greatest element it has. An interval of a
-dense order is open, lower closed, upper closed or closed as it contains neither, one or both of its
-endpoints. Every boundedness is that of a linear order, the integers with the endpoints adjoined.
+dense order is open, lower closed, upper closed, or closed as it contains neither, one, or both of
+its endpoints. Every boundedness is that of a linear order, the integers with the endpoints
+adjoined.
 
 ## Main definitions
 

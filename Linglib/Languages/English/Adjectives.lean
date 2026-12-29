@@ -311,7 +311,7 @@ abbrev quiet := volume.neg
 
 The confidence adjectives are the gradable attitude adjectives of
 [cariani-santorio-wellwood-2024]. They measure on an upper-bounded confidence
-scale, with *certain* at its maximum and *doubtful*, *unsure* and *uncertain*
+scale, with *certain* at its maximum and *doubtful*, *unsure*, and *uncertain*
 on its negative pole. -/
 
 def smart : Adjective :=
@@ -420,19 +420,19 @@ dented*), compatible with *completely* and *partially*. Contra
 
 /-- *cracked* is a deverbal adjective from *crack*, one of Levin's break verbs (§45.1), on a closed
 scale and contradictory to *uncracked*. The scale has more than two points, as *more cracked*,
-*completely cracked*, *partially cracked* and *badly cracked* show ([tham-2025] §2.3–2.4). -/
+*completely cracked*, *partially cracked*, and *badly cracked* show ([tham-2025] §2.3–2.4). -/
 def cracked : Adjective :=
   { form := "cracked",
     gradability := some { dimension := .cracking, lexicalStandard := some .minEndpoint } }
 
 /-- *dented* is a deverbal adjective from *dent* on a closed scale. It accepts *more dented*,
-*completely dented* and *badly dented* ([tham-2025] (11a), (20b)). -/
+*completely dented*, and *badly dented* ([tham-2025] (11a), (20b)). -/
 def dented : Adjective :=
   { form := "dented",
     gradability := some { dimension := .denting, lexicalStandard := some .minEndpoint } }
 
 /-- *scratched* is a deverbal adjective from *scratch* on a closed scale. It accepts *more
-scratched*, *completely scratched* and *badly scratched* ([tham-2025] (11b), (20c)). -/
+scratched*, *completely scratched*, and *badly scratched* ([tham-2025] (11b), (20c)). -/
 def scratched : Adjective :=
   { form := "scratched",
     gradability := some { dimension := .scratching, lexicalStandard := some .minEndpoint } }
@@ -637,7 +637,7 @@ def pairOf (form : String) : Option AntonymPair :=
   pairs.find? fun p ↦ p.posForm == form || p.negForm == form
 
 /-- The grades are spelled by the rules of `English.Inflection`, with the consonant doubled in
-*sadder*, the *y* replaced in *happiest* and *drier* and the *e* dropped in *surer*. -/
+*sadder*, the *y* replaced in *happiest* and *drier*, and the *e* dropped in *surer*. -/
 example :
     Inflection.spell sad.comparison.comparative = "sadder" ∧
       Inflection.spell happy.comparison.superlative = "happiest" ∧

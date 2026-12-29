@@ -22,7 +22,7 @@ person and number presentations.
 ## Main definitions
 
 * `Gender.Features`: the bivalent [±feminine, ±neuter] features as finsets over the chain feminine <
-  neuter, whose well-formed cells are `Features.neuter`, `Features.feminine` and
+  neuter, whose well-formed cells are `Features.neuter`, `Features.feminine`, and
   `Features.masculine`.
 * `Gender.Features.ofUD`: the features of a Universal Dependencies gender tag.
 

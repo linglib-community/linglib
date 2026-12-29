@@ -23,7 +23,7 @@ and is contradictory only with *some*, which is upward monotone in its restricto
 
 ## Implementation notes
 
-* Restrictor, scope and exception set are sets, and the five-student and two-student models are
+* Restrictor, scope, and exception set are sets, and the five-student and two-student models are
   `Fin 5` and `Fin 2` with the restrictor `Set.univ`.
 * The guarantee is conditional on a false quantification, "if there is any at all". A true
   quantification with *every* or *no* also has an exception set, the empty one.
@@ -84,7 +84,7 @@ theorem not_isExceptionSet_of_disjoint (h : ¬ Q A B) (hS : Q (A \ S) B) (hT : Q
 
 /-! ### The co-occurrence restrictions (§1.6) -/
 
-/-- The five students of (25) are Tom, John, Harry, Bill and Mary in order; only the last two
+/-- The five students of (25) are Tom, John, Harry, Bill, and Mary in order; only the last two
 attended (`Examples.ex_25a`). -/
 abbrev attended : Set (Fin 5) := {x | 3 ≤ x}
 

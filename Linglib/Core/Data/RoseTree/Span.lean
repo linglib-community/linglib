@@ -16,7 +16,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.List
 The frontier of a subtree is a slice of the frontier of the tree. `RoseTree.leafIndex t p` is
 where the slice for the subtree at the address `p` begins, the number of leaves of `t` to its
 left, and the slice has as many entries as the subtree has leaves. These are the lemmas
-`List.take_sum_flatten`, `List.drop_sum_flatten` and `List.drop_take_succ_flatten_eq_getElem`
+`List.take_sum_flatten`, `List.drop_sum_flatten`, and `List.drop_take_succ_flatten_eq_getElem`
 of mathlib one level up: a list of lists is a tree of height two, and the index of its `i`th
 member in the flattened list is the sum of the lengths before it.
 

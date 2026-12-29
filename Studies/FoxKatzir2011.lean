@@ -38,7 +38,7 @@ through exhaustive relevance, forbids pruning one of two compatible disjuncts as
 Sentences are propositions `Set W`, alternative sets are `Set (Set W)`, and the operators are
 intersections of complements, the paper's propositional rendering of *only*. The structural
 definition is the paper's simplified one, successive replacement of a sub-constituent by an element
-of the substitution source (`Tree.substitutionAlternatives`), without the deletion, contraction and
+of the substitution source (`Tree.substitutionAlternatives`), without the deletion, contraction, and
 same-category condition of [katzir-2007]'s `structuralAlternatives`. It is stated without focus
 marking, so `formalAlternatives` contains the paper's set; its one new clause, salient constituents,
 is what brings a symmetric alternative into the set (`mem_formalAlternatives_of_salient`). Universal

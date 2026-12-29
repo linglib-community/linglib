@@ -34,8 +34,8 @@ the state satisfies the condition, and has no output otherwise.
 ## Implementation notes
 
 An update is a mathlib relation on states. Sequencing is composition of relations, truth at a state
-is membership in the domain, and the strongest postcondition, the weakest precondition and its dual
-are the image, the preimage and the core (`SetRel.image`, `SetRel.preimage`, `SetRel.core`).
+is membership in the domain, and the strongest postcondition, the weakest precondition, and its dual
+are the image, the preimage, and the core (`SetRel.image`, `SetRel.preimage`, `SetRel.core`).
 
 The monoid instance is scoped, since an update abbreviates a set of pairs. Sequencing distributes
 over arbitrary unions by mathlib's `SetRel.comp_sUnion` and `SetRel.sUnion_comp`, and the image is

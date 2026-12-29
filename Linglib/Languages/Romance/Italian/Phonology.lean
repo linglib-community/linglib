@@ -16,19 +16,19 @@ entry.
 A masculine article takes one form before a vowel, another before an inherently long consonant or
 *s* followed by a consonant, and a third before any other consonant or a cluster of rising sonority,
 as Krämer sorts them. Maiden and Robustelli add to the second group the palatal glide and clusters
-rare at the beginning of a word, such as *ps*, *pt* and *ft*, taken here to be the clusters whose
+rare at the beginning of a word, such as *ps*, *pt*, and *ft*, taken here to be the clusters whose
 sonority does not rise.
 
 ## Main definitions
 
-* `Italian.Phonology.a`, `Italian.Phonology.p` and the like: the phonemes.
+* `Italian.Phonology.a`, `Italian.Phonology.p`, and the like: the phonemes.
 * `Italian.Phonology.inventory`, `Italian.Phonology.inherentlyLong`.
 * `Italian.Phonology.Onset`, `Italian.Phonology.Onset.of`: the beginnings of words.
 
 ## Main results
 
 * `Italian.Phonology.subset_ita`: the phonemes are segments of PHOIBLE's Italian inventory.
-* `Italian.Phonology.isConsonantal_iff`, `Italian.Phonology.ofSegment_eq_liquid_iff` and the like:
+* `Italian.Phonology.isConsonantal_iff`, `Italian.Phonology.ofSegment_eq_liquid_iff`, and the like:
   the phonemes fall in the classes `Onset.of` reads.
 
 ## Implementation notes

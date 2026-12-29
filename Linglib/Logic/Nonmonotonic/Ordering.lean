@@ -25,7 +25,7 @@ over every ranking, and it is rational over every total one.
 ## Implementation notes
 
 The consequence relation is that of a ranking `f : W → β` into a preordered type, so that
-ordering sources, ranking functions and epistemic states each determine their own order on the
+ordering sources, ranking functions, and epistemic states each determine their own order on the
 same worlds; a preorder on the worlds is the ranking `id` under that order.
 
 ## References

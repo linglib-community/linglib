@@ -41,7 +41,7 @@ so `domain` is `PFun.Dom` and `res` is `PFun.res`. `PFun.restrict` asks for a se
 `restrict` takes any set, since a state is restricted at all of its points at once and their domains
 may differ.
 
-Groenendijk, Stokhof and Veltman factor the assignment through *pegs*, a referent system followed
+Groenendijk, Stokhof, and Veltman factor the assignment through *pegs*, a referent system followed
 by a function on its range. The composition is the assignment used here.
 
 ## References

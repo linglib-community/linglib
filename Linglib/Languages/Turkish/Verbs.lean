@@ -9,7 +9,7 @@ public import Linglib.Languages.Turkish.Morphotactics
 The entry of a Turkish verb gives the segments of its root and the voice suffixes that build its
 stem, from which its surface form under a string of inflectional suffixes is derived.
 
-The preferential attitudes *kork-* 'fear', *um-* 'hope' and *endişelen-* 'worry' take a nominalized
+The preferential attitudes *kork-* 'fear', *um-* 'hope', and *endişelen-* 'worry' take a nominalized
 clause, in the ablative under *kork-* and *endişelen-* and in the accusative under *um-*, and
 *kork-* and *endişelen-* take it as a question as well. *dolan-* 'walk around' is intransitive. The
 causatives *öldür-* 'kill' and *yaptır-* 'have done' are built on *öl-* 'die' and *yap-* 'do' by the

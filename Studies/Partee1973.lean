@@ -6,7 +6,7 @@ public import Linglib.Semantics.Tense.Pronoun
 /-!
 # Partee (1973): Some Structural Analogies between Tenses and Pronouns in English
 
-Partee argues that tenses have the uses of pronouns, deictic, anaphoric and bound, and so refer
+Partee argues that tenses have the uses of pronouns, deictic, anaphoric, and bound, and so refer
 to times as pronouns refer to individuals, where the tense operators of Prior quantify over
 them. Uttered halfway down the turnpike, *I didn't turn off the stove* is about a definite
 interval that the context makes salient, and says that the speaker did not turn off the stove

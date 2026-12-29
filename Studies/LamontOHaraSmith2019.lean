@@ -10,7 +10,7 @@ public import Linglib.Phonology.Subregular.Function.WeakDeterminism
 public import Linglib.Phonology.Tone.Plateauing
 
 /-!
-# Lamont, O'Hara and Smith (2019): Weakly deterministic transformations are subregular
+# Lamont, O'Hara, and Smith (2019): Weakly deterministic transformations are subregular
 
 Unbounded tonal plateauing makes every toneless unit between two high tones high, so a target
 depends on material unboundedly far away on both sides, and Heinz and Lai conjectured that such

@@ -13,13 +13,13 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Moraic forms
 
-The *mora* is the unit of syllable weight. A moraic form has a tier of syllables, a tier of morae
+The *mora* is the unit of syllable weight. A moraic form has a tier of syllables, a tier of morae,
 and a tier of segments. A syllable is linked to its morae and, directly, to segments that bear no
 mora, such as the consonants of its onset; a mora is linked to the segments that bear it. The weight
 of a syllable is its number of morae, so an onset adds no weight, a long vowel is one segment on two
 morae, and a geminate is one segment on a mora of one syllable and in the onset of the next. A
 moraic form is thus an autosegmental representation on three tiers, and forms concatenate, lose
-lines and gain lines as representations do.
+lines, and gain lines as representations do.
 
 A syllable dominates its morae and what they are linked to. Morae precede one another as their tier
 orders them, and a mora precedes a syllable when it precedes every mora of that syllable.
@@ -31,7 +31,7 @@ orders them, and a mora precedes a syllable when it precedes every mora of that 
 * `Prosody.MoraicForm.weight X s`: the number of morae of syllable `s`.
 * `Prosody.MoraicForm.weights`: the weights of the syllables of a form, as a monoid homomorphism.
 * `Prosody.MoraicForm.stranded X`: the morae linked to no segment.
-* `Prosody.MoraicForm.syllable`: the syllable with a given onset, nucleus and coda, in a language
+* `Prosody.MoraicForm.syllable`: the syllable with a given onset, nucleus, and coda, in a language
   whose codas bear morae up to a given limit.
 * `Prosody.MoraicForm.toStructure X`: the prosodic structure of a moraic form.
 
@@ -98,7 +98,7 @@ abbrev MoraicTier.Label (α : Type u) : MoraicTier → Type u
   | .syllable | .mora => PUnit
   | .segment => α
 
-/-- A moraic form: syllables, morae and segments, joined by association lines. -/
+/-- A moraic form: syllables, morae, and segments, joined by association lines. -/
 abbrev MoraicForm (α : Type u) : Type u := AR (MoraicTier.Label α)
 
 namespace MoraicForm
@@ -184,7 +184,7 @@ theorem stranded_detach : stranded (X.detach .segment (· = i)) =
 
 /-! ### Syllables -/
 
-/-- The syllable with the given onset, nucleus and coda, whose nucleus has `n` morae. The
+/-- The syllable with the given onset, nucleus, and coda, whose nucleus has `n` morae. The
 consonants of the coda bear a mora each while the syllable has fewer than `limit` morae, and the
 others are linked to its last mora. With `limit ≤ 1`, a coda adds nothing to a nucleus that has a
 mora. The segments of the rhyme that find no mora are linked to the syllable. -/

@@ -47,7 +47,7 @@ truth order, and so does the definition of a weak interlaced bilattice, whose kn
 only a meet-semilattice, reported by Kondo from Font and Moussavi. Both conditions follow from the
 two assumed here, so the class can be stated for any relation on `Know B`.
 
-An element is neutral if it is distributive, dually distributive and separating. The
+An element is neutral if it is distributive, dually distributive, and separating. The
 characterization of interlaced orders lists the first two conditions. The third, that `x ⊔ ⊥ₖ` and
 `x ⊓ ⊥ₖ` together determine `x`, follows from the antisymmetry of the knowledge order.
 

@@ -13,11 +13,11 @@ low degree of selection with respect to their hosts, no arbitrary gaps, no morph
 semantic idiosyncrasies, are not affected by syntactic rules, and can attach to material already
 containing clitics. Affixes show the opposite on each count (criteria A–F).
 
-The English contracted auxiliaries *'s*, *'ve* and *'d* are clitic-like on every criterion, and the
-affixes *-ed*, *-s* and *-est* are affix-like on every criterion. The contracted negator *-n't*,
+The English contracted auxiliaries *'s*, *'ve*, and *'d* are clitic-like on every criterion, and the
+affixes *-ed*, *-s*, and *-est* are affix-like on every criterion. The contracted negator *-n't*,
 commonly taken to be a clitic, is affix-like on every criterion and so an inflectional affix. The
 paradigm has the gaps *mayn't* and *amn't* (criterion B) and the irregular forms *won't*, *can't*,
-*shan't*, *don't* and *mustn't* (criterion C). Its meaning is idiosyncratic too, since negation
+*shan't*, *don't*, and *mustn't* (criterion C). Its meaning is idiosyncratic too, since negation
 scopes over the modal in *can't* and under it in *mustn't* (criterion D).
 
 ## Main results
@@ -195,7 +195,7 @@ theorem may_gap : negative may = none := by decide
 theorem am_gap : negative am = none := by decide
 
 /-- The contracted negatives whose form is not the auxiliary with *-n't* suffixed: *won't*,
-*can't*, *shan't*, *don't* and *mustn't*. -/
+*can't*, *shan't*, *don't*, and *mustn't*. -/
 def irregularNegatives : List Auxiliary.Form := [wont, cant, shant, dont, mustnt]
 
 theorem irregular_are_negatives : ∀ a ∈ irregularNegatives, a ∈ negatives := by decide

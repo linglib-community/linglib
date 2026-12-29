@@ -15,19 +15,19 @@ public import Linglib.Core.Data.List.Forall2
 
 An *argument frame* of a predicate lists the positions it selects: its subject, if it selects one,
 and its complements in order. The frame of a verb of putting is a nominal subject, a nominal
-complement and a spatial adpositional complement. The subject is the complement external to the verb
-phrase and the others are internal to it, whatever participant fills it, so the sole argument of an
-unaccusative verb is the subject of its frame.
+complement, and a spatial adpositional complement. The subject is the complement external to the
+verb phrase and the others are internal to it, whatever participant fills it, so the sole argument
+of an unaccusative verb is the subject of its frame.
 
-A *position* is nominal, adpositional, clausal, predicative, implicit, incorporated or expletive,
+A *position* is nominal, adpositional, clausal, predicative, implicit, incorporated, or expletive,
 and says what may fill it. An adpositional position, for example, admits some types of case and may
 select an adposition. One position is at most another, `p ≤ q`, if the two are of one kind and `p`
 admits at most what `q` does, and a frame is at most another if the two have the same slots and it
 is at most the other at each. The more specific frame is the smaller, so the frame whose infinitival
 complement has an unpronounced subject lies below the frame with an infinitival complement.
 
-The core slots of a frame are those realized as nominals, and the comparative roles S, A, P, R and T
-of its core slots are computed from their number and order.
+The core slots of a frame are those realized as nominals, and the comparative roles S, A, P, R, and
+T of its core slots are computed from their number and order.
 
 ## Main definitions
 
@@ -56,7 +56,7 @@ of its core slots are computed from their number and order.
 * The type of case of an adpositional position is that of the value its use marks, not of every
   value the adposition marks, since a grammaticised preposition has no meaning independent of its
   construction.
-* The roles S, A, P, R and T are computed from the frame, never stored.
+* The roles S, A, P, R, and T are computed from the frame, never stored.
 * `ArgumentFrame` is not under `Verb` because complement-taking is cross-categorial: Noonan's
   complement-taking predicates include adjectives and nouns.
 * A frame records positions and nothing of the dependencies between them: control is recorded on a
@@ -185,7 +185,7 @@ abbrev IsAdpositional (p : Position) : Prop := p.kind = .adpositional
 /-- The position is clausal. -/
 abbrev IsClausal (p : Position) : Prop := p.kind = .clausal
 
-/-- The position is expressed when it is nominal, adpositional, clausal or predicative. -/
+/-- The position is expressed when it is nominal, adpositional, clausal, or predicative. -/
 abbrev IsExpressed (p : Position) : Prop :=
   p.IsNominal ∨ p.IsAdpositional ∨ p.IsClausal ∨ p.kind = .predicative
 
@@ -206,7 +206,7 @@ theorem eq_of_kind_eq (hk : p.kind = q.kind) (hs : p.selection = q.selection)
   cases p <;> cases q <;> simp_all [kind, selection, relation, adposition?, interp]
 
 /-- A position is at most another, `p ≤ q`, when the two are of one kind and `p` admits at most
-what `q` does: its clause's selection, its types of case and its interpretations are at most
+what `q` does: its clause's selection, its types of case, and its interpretations are at most
 those of `q`, and it selects the adposition `q` selects, if `q` selects one. -/
 instance : PartialOrder Position where
   le p q := p.kind = q.kind ∧ p.selection ≤ q.selection ∧ p.relation ⊆ q.relation ∧

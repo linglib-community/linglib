@@ -7,7 +7,7 @@ public import Linglib.Syntax.Category.Verb.Basic
 
 The Japanese clause-embedding and departure predicates the studies of Qing and Uegaki and of
 Ozaki consume: the preferential attitudes *tanoshimi* 'look forward to', *osore* 'fear', *kitai*
-'expect', *nozomu* 'hope' and *shinpai* 'worry', and the departure verbs *hanareru* 'leave' and
+'expect', *nozomu* 'hope', and *shinpai* 'worry', and the departure verbs *hanareru* 'leave' and
 *deru* 'exit', which take their source in the accusative or the ablative and are unaccusative, their
 Voice being non-thematic. The causative suffix *-(s)ase* is a position of the verb template,
 `Japanese.Verb.Exponent.sase`.

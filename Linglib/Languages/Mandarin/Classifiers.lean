@@ -8,10 +8,10 @@ public import Mathlib.Data.Finset.Insert
 
 A Mandarin noun is counted, and pointed out with a demonstrative, through a classifier: *sān ge rén*
 'three people', *zhèi zhǎn dēng* 'this lamp', *nèi liù běn shū* 'those six books'. The quantifiers
-*zhěng* 'whole', *jǐ* 'how many, a few', *mǒu yī* 'a certain' and *měi* 'every' take one too. The
+*zhěng* 'whole', *jǐ* 'how many, a few', *mǒu yī* 'a certain', and *měi* 'every' take one too. The
 language has several dozen classifiers, and the noun chooses. Each noun has its own classifier,
 which is learned with it. There is some regularity in the meanings of the nouns a classifier counts,
-as *tiáo* counts snakes, ropes, roads, rivers, tails and fish, but *tiáo* also counts most
+as *tiáo* counts snakes, ropes, roads, rivers, tails, and fish, but *tiáo* also counts most
 four-legged mammals and the news and the law, while the elongated brush-pen and arrow take *zhī* 枝.
 Some nouns take two classifiers according to their meaning: *shū* 'book' is counted with *běn* as a
 thing and with *bù* as a work. *Gè* is the general classifier, applicable to every individual noun

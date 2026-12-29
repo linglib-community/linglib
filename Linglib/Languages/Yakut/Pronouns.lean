@@ -6,7 +6,7 @@ public import Linglib.Syntax.Category.Pronoun.Interrogative
 # Yakut interrogative pronouns
 
 The Yakut interrogative pronouns *kim* 'who', *tuox* 'what', *xanna* 'where', *xahan* 'when',
-*xajdax* 'how' and the determiner *xannyk* 'which', each with the ontological category it asks
+*xajdax* 'how', and the determiner *xannyk* 'which', each with the ontological category it asks
 about, as Haspelmath tabulates them. They are the bases of the indefinite series of
 `Yakut.Indefinites`.
 

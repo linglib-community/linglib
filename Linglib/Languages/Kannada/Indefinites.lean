@@ -9,7 +9,7 @@ Kannada builds its indefinite pronouns by suffixing a particle to an interrogati
 series on *yaaru* 'who': *yaar-oo* 'someone', with *-oo* 'or', for a referent the speaker
 presupposes but cannot identify; *yaar-aadaruu* 'anyone', with *-aadaruu* 'even if it be', for
 irrealis non-specific reference and in questions and conditionals; and *yaar-uu*, with *-uu* 'also,
-even', under negation, in comparatives and for free choice. No series is used for a referent the
+even', under negation, in comparatives, and for free choice. No series is used for a referent the
 speaker has in mind. The members are those of Haspelmath's table, as he segments them; both the
 masculine and the feminine determiner of the *-oo* series are entered, and the determiner of the
 *-uu* series is cited with its noun as *X*, as he cites it.

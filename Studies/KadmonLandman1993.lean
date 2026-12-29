@@ -43,7 +43,7 @@ GEN.
   of*, and the generic operator.
 * The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That *almost*
   modifies a domain-precise universal or a dimensionally universal noun phrase is not yet derived
-  for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
+  for *every owl*, *no owl*, *some owl*, generic *an owl*, and *any owl*.
 * Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
   dimensional universality.
 

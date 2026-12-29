@@ -7,7 +7,7 @@ public import Linglib.Syntax.Number.Basic
 # Teop nouns
 
 A noun of Teop (Oceanic, Bougainville) belongs to one of three classes, named by the article it
-takes in the singular, *e*, *a* or *o*. The article also marks number. An adjective or numeral
+takes in the singular, *e*, *a*, or *o*. The article also marks number. An adjective or numeral
 agreeing with the noun takes an article that distinguishes only two classes, and Mosel and Spriggs
 call these genders I and II, with the e- and a-classes as the subgenders I-E and I-A of gender I. A
 body-part term takes the a-class article when possessed and the o-class article otherwise.
@@ -21,7 +21,7 @@ body-part term takes the a-class article when possessed and the o-class article 
 ## Implementation notes
 
 * Number is a value of the singular-plural system.
-* The plural article of the e-class is recorded as *o*. Personal names, kinship terms and *teiee*
+* The plural article of the e-class is recorded as *o*. Personal names, kinship terms, and *teiee*
   'who' can also take the plural article *ere*.
 * A body-part term is recorded with the class it takes without a possessor.
 

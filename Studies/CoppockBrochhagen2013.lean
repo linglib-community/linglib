@@ -357,7 +357,7 @@ def ann : Set World := {w | w.fst}
 /-- *Bill snores.* -/
 def bill : Set World := {w | w.snd}
 
-/-- The question who snores, with answers *Ann*, *Bill* and *Ann and Bill* (Figure 3). -/
+/-- The question who snores, with answers *Ann*, *Bill*, and *Ann and Bill* (Figure 3). -/
 def whoSnores : Set (Set World) := {ann, bill, ann ∩ bill}
 
 theorem not_ann_subset_bill : ¬ ann ⊆ bill :=

@@ -87,7 +87,7 @@ theorem box_toSetRel_toDual (C : PointAlgebra) (P : T → Prop) (t : T) :
   ⟨fun h v hv ↦ h (OrderDual.toDual v) ((mem_toSetRel_toDual C).2 hv),
     fun h v hv ↦ h (OrderDual.ofDual v) ((mem_toSetRel_toDual C).1 hv)⟩
 
--- The next five lemmas include the B-series definitions of `P`, `F`, `G` and `H` in [prior-1967]
+-- The next five lemmas include the B-series definitions of `P`, `F`, `G`, and `H` in [prior-1967]
 -- (p. 38).
 @[simp] theorem diamond_toSetRel_lt : ◇[toSetRel {.lt}] P t ↔ ∃ t' < t, P t' := by
   simp [Diamond]
@@ -150,7 +150,7 @@ theorem diamond_gt_den_iff :
   exact TenseLogic.F_dense_iff
 
 /-- The quantificational tense of the top element is `M` of [prior-1967], true when `P`
-holds, will hold or held (p. 38). -/
+holds, will hold, or held (p. 38). -/
 theorem diamond_toSetRel_top :
     ◇[toSetRel ⊤] P t ↔ ◇[toSetRel {.lt}] P t ∨ P t ∨ ◇[toSetRel {.gt}] P t := by
   simp only [Diamond, mem_toSetRel_top, mem_toSetRel_lt, mem_toSetRel_gt, or_and_right,

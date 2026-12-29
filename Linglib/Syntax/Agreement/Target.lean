@@ -29,7 +29,7 @@ computed with, as the support of a `Finsupp` is certified by `Finsupp.mem_suppor
 carries no information: a target [is its positions and its form](##Agreement.Target.ext).
 
 When each dimension has finitely many values, `mem_inflection` is decidable and is found by
-`decide`, so a target is given by its positions, its form and its inflection alone. A target
+`decide`, so a target is given by its positions, its form, and its inflection alone. A target
 whose form has a parameter is built with `Agreement.Target.ofDependsOn`.
 
 ## References
@@ -45,7 +45,7 @@ open Function
 namespace Agreement
 
 /-- The values a language distinguishes in each dimension: the three persons, and the types of its
-numbers, genders, cases and definiteness values, `Unit` where it distinguishes none. -/
+numbers, genders, cases, and definiteness values, `Unit` where it distinguishes none. -/
 abbrev Values (number : Type) (gender case definiteness : Type := Unit) : Dimension → Type
   | .person => Person
   | .number => number

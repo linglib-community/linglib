@@ -63,7 +63,7 @@ prejacent has others, with weaker presuppositions.
 * Relevance over the context is closure under the Boolean operations over the subtype of the
   context, with each *only*-alternative restricted to it by preimage.
 * The ranking of Informativity over Weakening is not a separate object. The resolution of *Gal is
-  only a grad student* is characterized by Economy, Informativity and relevance, and each domain
+  only a grad student* is characterized by Economy, Informativity, and relevance, and each domain
   satisfying the first two violates Weakening.
 
 ## TODO
@@ -501,7 +501,7 @@ open Guest
 /-- The focus alternatives to *Gal*, every plurality of guests ([rooth-1992]). -/
 def party : Set (Finset Guest) := {X | X.Nonempty}
 
-/-- (50a): the domain of *only*, the singular alternatives for Gal, Tal and Sal. -/
+/-- (50a): the domain of *only*, the singular alternatives for Gal, Tal, and Sal. -/
 def partyOnly : Set (Finset Guest) := {{gal}, {tal}, {sal}}
 
 theorem partyOnly_subset : partyOnly ⊆ party := by
@@ -589,7 +589,7 @@ end Party
 
 section Ladder
 
-/-- The ranks of (36): grad student, postdoc, professor and non-academic. -/
+/-- The ranks of (36): grad student, postdoc, professor, and non-academic. -/
 inductive Rank
   | grad | postdoc | professor | nonAcademic
   deriving DecidableEq, Fintype

@@ -10,7 +10,7 @@ public import Mathlib.Order.RelClasses
 # Basic properties of qualitative probabilities
 
 On a Boolean algebra, a qualitatively additive relation cancels a common context disjoint from both
-sides, the form in which Kraft, Pratt and Seidenberg and Scott print additivity. Comparisons with
+sides, the form in which Kraft, Pratt, and Seidenberg and Scott print additivity. Comparisons with
 disjoint sides merge and removing a null event changes no comparison. A qualitative probability
 pulls back along any map that preserves differences and does not send `⊤` to a null event, so along
 preimages of sets.

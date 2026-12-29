@@ -5,7 +5,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Modern Greek case
 
-Standard Modern Greek has four cases: nominative, accusative, genitive and vocative. The dative
+Standard Modern Greek has four cases: nominative, accusative, genitive, and vocative. The dative
 of Ancient Greek (`Greek.Ancient.Case`) is gone, and the indirect object of a ditransitive is a
 genitive, beside a prepositional phrase in *se* with the accusative, which is the more usual with a
 full noun phrase. Blake counts the system,

@@ -5,7 +5,7 @@ public import Linglib.Syntax.Case.Function
 /-!
 # German case
 
-German has four cases, the nominative, the accusative, the genitive and the dative. The noun itself
+German has four cases, the nominative, the accusative, the genitive, and the dative. The noun itself
 shows little of them: a regular noun adds *-(e)s* in the genitive singular of the masculine and the
 neuter and *-n* in the dative plural, and nothing else. Case is marked chiefly on the determiners
 and the adjectives of the noun phrase, together with its gender and number, as Durrell describes.
@@ -70,13 +70,13 @@ end Case
 
 /-- The case of each argument role. The nominative marks the subject ([durrell-2011] §2.1.2) and the
 accusative the direct object (§2.2.1), and *geben* 'give' has a nominative subject, an accusative
-direct object and a dative indirect object (§18.1.1). -/
+direct object, and a dative indirect object (§18.1.1). -/
 def marking : ArgumentRole → Case
   | .S | .A => .nom
   | .P | .T => .acc
   | .R => .dat
 
-/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+/-- The nominative, the accusative, and the dative are markers of the values they are named for. -/
 theorem isMarker_label_marking (r : ArgumentRole) :
     (marking r).label.IsMarker marking (marking r) := by
   cases r <;> decide

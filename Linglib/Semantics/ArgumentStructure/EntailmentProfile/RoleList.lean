@@ -6,7 +6,7 @@ public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 # Argument-structure templates
 
 A *role list* gives the entailment profile of a subject and of an optional object, in realization
-order, and the named templates are those of verb classes such as manner contact, perception, motion
+order, and the named templates are those of verb classes such as manner contact, perception, motion,
 and the psych verbs. A verb entry takes its participants' profiles from these templates or records
 its own.
 
@@ -46,12 +46,12 @@ def RoleList.args (r : RoleList) : List EntailmentProfile :=
 
 The consensus profiles of verb classes, which studies and language files reference. -/
 
-/-- The activity template's subject, with volition, sentience, movement and independent existence.
+/-- The activity template's subject, with volition, sentience, movement, and independent existence.
 Transitive activities like *hit* add causation at the class level via root-contributed objects. -/
 def activitySubjectProfile : EntailmentProfile :=
   {.volition, .sentience, .movement, .independentExistence}
 
-/-- The achievement template's subject, which moves, exists independently and undergoes a change of
+/-- The achievement template's subject, which moves, exists independently, and undergoes a change of
 state. The movement entailment fits directed-motion achievements (*arrive*) but overgeneralizes to
 non-motion achievements (*recognize*, *notice*), whose subjects are sentient rather than moving;
 those pattern with the psych-state templates. -/
@@ -59,7 +59,7 @@ def achievementSubjectProfile : EntailmentProfile :=
   {.movement, .independentExistence, .changeOfState}
 
 /-- The accomplishment template's subject is a full proto-agent, the whole agent cluster: volition,
-sentience, causation, movement and independent existence. Dowty confirms it at the class level: the
+sentience, causation, movement, and independent existence. Dowty confirms it at the class level: the
 primary transitive verbs of [dowty-1991] (35) (*build*, *write*, *murder*, *eat*, *wash*) have
 subjects with "volition, sentience, causation, and movement" and no Proto-Patient entailments
 (p. 577); independent existence is the parenthesized (27e). -/
@@ -84,13 +84,13 @@ def experiencerProfile : EntailmentProfile :=
 def stimulusProfile : EntailmentProfile :=
   {.causation, .independentExistence}
 
-/-- The object of the surface-contact classes is contacted but not changed, causally affected and
+/-- The object of the surface-contact classes is contacted but not changed, causally affected, and
 stationary without a change of state. [dowty-1991] attributes no change of state to the objects of
 the hit class ((64 III)), and [beavers-2011] (60c) gives impact verbs only potential for change. -/
 def contactObject : EntailmentProfile :=
   {.causallyAffected, .stationary}
 
-/-- A created object changes state, is an incremental theme, is causally affected and does not
+/-- A created object changes state, is an incremental theme, is causally affected, and does not
 exist before the event ([dowty-1991] (30e)(i)). -/
 def creationObject : EntailmentProfile :=
   {.changeOfState, .incrementalTheme, .causallyAffected, .dependentExistence}

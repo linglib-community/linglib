@@ -19,7 +19,7 @@ An *incremental* speaker chooses an utterance word by word. After *the big* the 
 next word, or the end of the utterance, against a listener who has heard *the big*. The probability
 of an utterance is the product of the choices along it.
 
-In the model of Cohn-Gordon, Goodman and Potts the meaning of an incomplete string is the mean of
+In the model of Cohn-Gordon, Goodman, and Potts the meaning of an incomplete string is the mean of
 the meanings of the complete utterances that continue it. In the models of Waldon and Degen and of
 Schlotterbeck and Wang words have graded values, and the value of a string is the product of the
 values of its words.

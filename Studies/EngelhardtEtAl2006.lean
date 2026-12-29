@@ -12,7 +12,7 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Engelhardt et al. (2006): Do Speakers and Listeners Observe the Gricean Maxim of Quantity?
 
-Engelhardt, Bailey and Ferreira test the maxim of Quantity on the definite descriptions of
+Engelhardt, Bailey, and Ferreira test the maxim of Quantity on the definite descriptions of
 instructions. A description *under-describes* an object if *the* with it does not pick the object
 out, and *over-describes* it if it has a modifier its bare noun does not need. Speakers
 over-describe but do not under-describe, and listeners rate only the under-descriptions
@@ -68,7 +68,7 @@ structure Object where
 /-- A display of five objects, the target first. -/
 abbrev Display := Fin 5 → Object
 
-/-- The one-referent display, an apple on a towel, a frog, an empty towel and an empty box. -/
+/-- The one-referent display, an apple on a towel, a frog, an empty towel, and an empty box. -/
 def oneReferent : Display :=
   ![⟨.apple, some (.surface, 1)⟩, ⟨.towel, none⟩, ⟨.frog, none⟩, ⟨.towel, none⟩, ⟨.box, none⟩]
 
@@ -228,7 +228,7 @@ theorem observesQuantity_instructions2b :
 
 /-! ### The findings -/
 
-/-- A test finds its effect when it prints p-values below .05 by subjects, by items and for
+/-- A test finds its effect when it prints p-values below .05 by subjects, by items, and for
 min F'. -/
 def Test.Found (t : Test) : Prop :=
   (∃ p ∈ t.p1, p.Significant (1 / 20)) ∧ (∃ p ∈ t.p2, p.Significant (1 / 20)) ∧

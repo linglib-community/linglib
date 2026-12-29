@@ -8,7 +8,7 @@ public import Linglib.Pragmatics.SignalingGame.PerfectBayesian
 
 When the expert's prior is the inquirer's conditioned on what the expert has learned, a support
 problem is one of a family, `S.cond t` for each proposition `t` he may have learned. The family
-is a signaling game: the states are the expert's information states, the signals the answers and
+is a signaling game: the states are the expert's information states, the signals the answers, and
 the actions the inquirer's, each player's utility at a state being his expected utility in the
 support problem of that state, `SupportProblem.game`.
 

@@ -37,7 +37,7 @@ graph whose spread tone may fall on one syllable twice occurs in attested words 
 
 ## TODO
 
-The Karanga grammar admits exactly the words H, HL, HLH, HHLH and HHHL⁺H, and the Hirosaki
+The Karanga grammar admits exactly the words H, HL, HLH, HHLH, and HHHL⁺H, and the Hirosaki
 grammar exactly L\*(HL\*|F). Both are checked by enumeration up to seven units and not proved for
 every length. Nor is the mirror image relating the Mende and Hausa grammars.
 
@@ -55,8 +55,8 @@ namespace Jardine2017
 
 open Examples Tone
 
-/-- The labels of the paper's representations are a tone or a boundary above, a tone-bearing unit or
-a boundary below. -/
+/-- The labels of the paper's representations are a tone or a boundary above, a tone-bearing unit,
+or a boundary below. -/
 abbrev Label : Tier → Type := TwoTier (Option TRN) (Option Unit)
 
 /-! ### Representations of words -/
@@ -120,7 +120,7 @@ def mende : List (Graph Label 6) :=
 def hausa : List (Graph Label 6) :=
   [noninitialSpread H L, noninitialSpread L H, noninitialContour]
 
-/-- (24), (25), (28): the constraints on the melody, on association and on the position of the low
+/-- (24), (25), (28): the constraints on the melody, on association, and on the position of the low
 tone. -/
 def karanga : List (Graph Label 6) :=
   [{ n := 2, label := ![melodyEdge, L], arcs := [(0, 1)], lines := [] },

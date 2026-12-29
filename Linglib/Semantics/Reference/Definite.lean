@@ -6,7 +6,7 @@ public import Linglib.Semantics.Reference.Character
 /-!
 # Definite denotations
 
-A pronoun, a definite description, a demonstrative and a bound variable denote, at a context and a
+A pronoun, a definite description, a demonstrative, and a bound variable denote, at a context and a
 world, at most one individual. An expression whose presupposition fails denotes nothing, as *the
 king of France* does in the actual world. The kinds of definite differ only in how the individual is
 chosen.

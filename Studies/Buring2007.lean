@@ -179,7 +179,7 @@ structure Compared where
   row : Datum
 
 /-- The examples that pronounce an adjective in each clause. *short* is the antonym of *tall* of
-a person and of *long* of a ladder, a hose or a boat. -/
+a person and of *long* of a ladder, a hose, or a boat. -/
 def comparisons : List Compared :=
   [⟨⟨⟨height, .negative⟩, ⟨height, .positive⟩⟩, ex_1a⟩,
    ⟨⟨⟨height, .positive⟩, ⟨height, .negative⟩⟩, ex_1b⟩,

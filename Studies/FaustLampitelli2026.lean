@@ -42,7 +42,7 @@ order of the operations matters.
   vowel from the span of its |A|. Here |I| and |U| are the heads of the mid vowels, and `headed`
   makes the fused element the head of a fused vowel.
 * Read as the feature matrices of [kaye-lowenstamm-vergnaud-1985], the vowel melodies have the
-  language file's values of [round], [front], [high], [ATR] and [low]: headed |A| is [+low] and
+  language file's values of [round], [front], [high], [ATR], and [low]: headed |A| is [+low] and
   plain
   |A| is [−low]. The language file's [back] is not determined by the elements.
 * Among the consonants only the gutturals and the glides have a melody. The palatals and the
@@ -229,7 +229,7 @@ def headed (e : Element) (v : Vowel) : Vowel :=
 theorem headed_aBare : headed .A .aBare = .a := by decide
 
 -- read as the feature matrices of [kaye-lowenstamm-vergnaud-1985], the melodies of the vowels have
--- the language file's values of [round], [front], [high], [ATR] and [low]
+-- the language file's values of [round], [front], [high], [ATR], and [low]
 theorem eqOn_interpret_vowelET : ∀ v : Vowel,
     Set.EqOn (KayeLowenstammVergnaud1985.interpret (vowelET v)) v.segment
       ↑KayeLowenstammVergnaud1985.features := by

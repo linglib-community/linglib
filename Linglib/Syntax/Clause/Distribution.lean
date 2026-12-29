@@ -13,8 +13,8 @@ public import Mathlib.Basic.Rel
 # Distributions over sentence types and embedding contexts
 
 A distribution records, for each sentence type in each embedding context, whether some element or
-process is obligatory, optional or excluded there, as Bhatt and Dayal chart the polar question
-particle of Hindi-Urdu across root, subordinated and quoted clauses.
+process is obligatory, optional, or excluded there, as Bhatt and Dayal chart the polar question
+particle of Hindi-Urdu across root, subordinated, and quoted clauses.
 
 ## Main definitions
 

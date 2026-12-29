@@ -15,7 +15,7 @@ optional but each has a fixed position in a sequence of auxiliaries, the perfect
 progressive, and each determines the form of the verb after it. So *has been taking* is a form and
 *is having taken* is not, and as perfect *have* has no past participle there is no perfect of a
 perfect. The tense forms are therefore the present and the preterite of the simple, progressive,
-perfect and perfect progressive constructions. The grammar treats *will* as a modal auxiliary, a
+perfect, and perfect progressive constructions. The grammar treats *will* as a modal auxiliary, a
 marker of mood, so *will take* is not among the tense forms.
 
 ## Main declarations
@@ -171,7 +171,7 @@ theorem mem_tenseForms {f : Tense.Form} :
   obtain ⟨t, ns⟩ := f
   cases t <;> simp [tenseForms, ← List.mem_sublists]
 
-/-- The tense forms are those of the simple, progressive, perfect and perfect progressive
+/-- The tense forms are those of the simple, progressive, perfect, and perfect progressive
 constructions. -/
 example : tenseForms.Perm
     [.simplePresent, .simplePast, .presentProgressive, .pastProgressive, .presentPerfect,
@@ -234,7 +234,7 @@ theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : _root_.Agreement.Cell Va
         | exact Option.isSome_map.trans (isSome_finite c .be ht)
 
 /-- The forms of *build*: the finite verb agrees with the subject, the perfect progressive is a
-form, and the progressive of the perfect, the perfect of the perfect and the *will* future are
+form, and the progressive of the perfect, the perfect of the perfect, and the *will* future are
 not. -/
 example :
     build.tenseForm (cell .third .singular) .simplePast = some ["built"] ∧

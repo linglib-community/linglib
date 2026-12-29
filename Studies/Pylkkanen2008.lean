@@ -22,7 +22,7 @@ Pylkkänen's inventory of argument-introducing heads underlies two typologies. A
 verb phrase by Event Identification, and a low applicative relates it to the verb's theme by a
 transfer of possession and takes the verb as its argument. Causative heads share one meaning, Cause,
 which relates a causing event to a caused one and introduces no individual. They vary in whether
-Cause is bundled with Voice and in whether it selects a root, a verb or a phase. In a structure
+Cause is bundled with Voice and in whether it selects a root, a verb, or a phase. In a structure
 relating a low applied argument to an external argument, the low applicative phrase composes to
 events of which one individual is both agent and theme, a contradiction if no agent of running is
 its theme. Over an unergative verb only a high applicative is therefore true of some event, the
@@ -292,7 +292,7 @@ def meanings (t : PlanarSyntacticObject LexicalItem.Token) :
 
 /-- (3): the Chaga benefactive means the event of eating the food of which he is the agent and
 his wife the beneficiary, by Functional Application of *eat* to *food*, Event Identification of
-the high applicative, Functional Application to *wife*, Event Identification of Voice and
+the high applicative, Functional Application to *wife*, Event Identification of Voice, and
 Functional Application to *he*. -/
 theorem meanings_chaga : meanings M chaga = [⟨.vt, fun e ↦
     M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.theme M.food e ∧ M.eating e⟩] :=
@@ -496,7 +496,7 @@ inductive Layer where
   | phase
   deriving DecidableEq, Repr, Fintype
 
-/-- The spine of the verbal architecture (12) consists of the lexical head, v and Voice. -/
+/-- The spine of the verbal architecture (12) consists of the lexical head, v, and Voice. -/
 def verbalSpine : Spine Cat := ⟨[.V, .v, .Voice]⟩
 
 /-- The spine of a layer: the root projects the lexical head, the verb adds v, and the phase adds

@@ -2,7 +2,7 @@
   "meta": {
     "bibkey": "bill-etal-2025",
     "method": "experiment",
-    "description": "An act-out comprehension study of the three conjunctive expressions of Georgian and of Hungarian, J, MU and J-MU, with children and adults. Each trial showed three objects and a sentence saying that two of them are on the table; the two measures were accuracy, whether the end state matched the exhaustified sentence, and sentence-played-n, how often the sentence was replayed. Tables 1, 2, 4 and 5 print the likelihood-ratio tests of the fixed effects, Table 3 the Tukey follow-up contrasts among the Georgian sentence types, and footnote 12 the kinds of error the Georgian children made.",
+    "description": "An act-out comprehension study of the three conjunctive expressions of Georgian and of Hungarian, J, MU, and J-MU, with children and adults. Each trial showed three objects and a sentence saying that two of them are on the table; the two measures were accuracy, whether the end state matched the exhaustified sentence, and sentence-played-n, how often the sentence was replayed. Tables 1, 2, 4, and 5 print the likelihood-ratio tests of the fixed effects, Table 3 the Tukey follow-up contrasts among the Georgian sentence types, and footnote 12 the kinds of error the Georgian children made.",
     "rawData": [
       {
         "url": "https://doi.org/10.5281/zenodo.15225998",
@@ -90,7 +90,7 @@
   ],
   "constants": [
     {"name": "objectsPerTrial", "type": "nat", "value": 3, "doc": "The objects shown in a trial, of which the sentence mentions two.", "locator": "§2.2, 5:5", "verified": "page-image"},
-    {"name": "startingPictures", "type": "nat", "value": 3, "doc": "The starting pictures: none, one or both mentioned objects already on the table.", "locator": "§2.3, Fig. 3, 5:6", "verified": "text-layer"},
+    {"name": "startingPictures", "type": "nat", "value": 3, "doc": "The starting pictures: none, one, or both mentioned objects already on the table.", "locator": "§2.3, Fig. 3, 5:6", "verified": "text-layer"},
     {"name": "versionsPerPicture", "type": "nat", "value": 2, "doc": "The versions of each starting picture for each sentence type.", "locator": "§2.3, 5:7", "verified": "page-image"},
     {"name": "items", "type": "nat", "value": 18, "doc": "The experimental items, six per sentence type.", "locator": "§2.3, 5:7", "verified": "page-image"},
     {"name": "removedItems", "type": "nat", "value": 1, "doc": "Item 2, removed from both datasets because two objects of its picture looked like cakes.", "locator": "§3.1, 5:8; §3.2, 5:12", "verified": "text-layer"},

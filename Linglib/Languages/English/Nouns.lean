@@ -11,7 +11,7 @@ The English noun as a lexical entry is a `ClassifiedNoun` over no classifiers, w
 counts directly or not at all, with the gender it restricts its referents to and its plural where it
 has them; a regular
 plural is the noun with the suffix `English.Inflection.s`. Names are the root `ProperName`. English
-nouns have no grammatical gender; *man*, *woman* and the names restrict their referents' gender,
+nouns have no grammatical gender; *man*, *woman*, and the names restrict their referents' gender,
 which their pronouns agree with. Bare plurals and bare mass nouns are arguments and a bare singular
 count noun is not, which Chierchia derives from the Nominal Mapping Parameter
 (`Studies/Chierchia1998.lean`).

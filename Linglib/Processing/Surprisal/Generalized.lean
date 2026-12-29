@@ -40,7 +40,7 @@ expected value of an anticipatory score, the surprisal of each alternative.
 
 ## Implementation notes
 
-The definition is that of Giulianelli, Opedal and Cotterell, whose scoring function takes the
+The definition is that of Giulianelli, Opedal, and Cotterell, whose scoring function takes the
 context as a third argument. Every statement here concerns one context, so the model is a measure
 and the score a function of the alternative and the target. A context-dependent model is
 `expectedScore (L c) (g · · c)`.

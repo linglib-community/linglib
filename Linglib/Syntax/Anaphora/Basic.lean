@@ -13,9 +13,9 @@ public import Mathlib.Tactic.DeriveFintype
 
 Hankamer and Sag divide anaphoric processes into two kinds. A *surface* anaphor is derived by
 deletion under identity with a linguistic antecedent, so its site keeps the syntactic structure of
-the elided phrase. VP-ellipsis, sluicing, NP-ellipsis and argument ellipsis are surface anaphora. A
+the elided phrase. VP-ellipsis, sluicing, NP-ellipsis, and argument ellipsis are surface anaphora. A
 *deep* anaphor is a pro-form with no internal structure, interpreted as a pronoun is. Null
-complement anaphora, *pro*, empty nouns and *do it* are deep.
+complement anaphora, *pro*, empty nouns, and *do it* are deep.
 
 The classification is of anaphoric processes and not of nominals, and is independent of the binding
 classes.
@@ -30,7 +30,7 @@ classes.
 
 The classification is defined by internal structure alone. The other properties that Hankamer and
 Sag associated with depth, such as pragmatic control and the missing-antecedent phenomenon, are
-tests for that structure. Merchant keeps extraction, agreement and inverse scope as diagnostics of
+tests for that structure. Merchant keeps extraction, agreement, and inverse scope as diagnostics of
 ellipsis and sets pragmatic control aside, since an ellipsis can be pragmatically controlled under
 limited conditions. Landau adds a test that decides depth where extraction and agreement cannot.
 

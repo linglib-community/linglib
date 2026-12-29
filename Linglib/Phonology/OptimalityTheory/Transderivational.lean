@@ -24,7 +24,7 @@ and *summed* evaluation is evaluation by its summation over the two.
 * `OptimalityTheory.Transderivational.paradigm`: a subparadigm, its OO relation induced by the two
   IO relations.
 * `OptimalityTheory.Transderivational.ParadigmConstraint`: a constraint read at the base and at the
-  derived word, with `markedness`, `ioFaith` and `ooIdentity`.
+  derived word, with `markedness`, `ioFaith`, and `ooIdentity`.
 
 ## Implementation notes
 

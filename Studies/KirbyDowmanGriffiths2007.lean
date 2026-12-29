@@ -8,7 +8,7 @@ public import Linglib.Core.Probability.Kernel.OfWeights
 public import Studies.GriffithsKalish2007
 
 /-!
-# Kirby, Dowman and Griffiths (2007): Innateness and culture in the evolution of language
+# Kirby, Dowman, and Griffiths (2007): Innateness and culture in the evolution of language
 
 A learner who adopts language $h$ with probability proportional to $[P(d \mid h)\,P(h)]^r$ keeps the
 prior stationary at $r = 1$. If every datum is impossible or equally likely under each language, it
@@ -396,7 +396,7 @@ theorem prior_real_singleton [NeZero k] {α : ℝ} (hα : 0 < α) (h : Fin n →
   simp only [countVec]
   field_simp
 
--- At no noise, at the noise `(k - 1) / k` and at noise one, every datum has the same
+-- At no noise, at the noise `(k - 1) / k`, and at noise one, every datum has the same
 -- probability under each language that can produce it.
 private theorem produce_eq_of_ne_zero (P : Measure (Fin n)) {ε : ℝ} (hk : 2 ≤ k)
     (hε : ε = 0 ∨ ε = (k - 1) / k ∨ ε = 1) {d : Fin m → Fin n × Fin k} {h : Fin n → Fin k}

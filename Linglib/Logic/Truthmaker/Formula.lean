@@ -26,7 +26,7 @@ where each letter is false exactly when it is not true, that computation is the 
 ## Main results
 
 * `Truthmaker.Formula.valueAt_denote`: the value of a formula at a state is computed from the
-  values of its letters by complement, meet and join in the four truth values.
+  values of its letters by complement, meet, and join in the four truth values.
 * `Truthmaker.Formula.mem_upperClosure_con_denote_iff`: a state at which each letter is false
   exactly when it is not true makes each formula false exactly when it does not make it true.
 * `Truthmaker.Formula.mem_upperClosure_pro_denote_iff`: such a state makes a formula true exactly
@@ -48,7 +48,7 @@ open Propositional (Junction Interpretation)
 namespace Truthmaker
 
 /-- The formulas of propositional truthmaker semantics, built from sentence letters by negation,
-conjunction and disjunction. -/
+conjunction, and disjunction. -/
 abbrev Formula (A : Type*) := Propositional.Formula Empty Junction A
 
 /-- The interpretation of the connectives in bilateral propositions: negation swaps verifiers and

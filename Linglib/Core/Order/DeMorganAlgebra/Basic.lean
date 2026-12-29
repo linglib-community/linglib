@@ -41,7 +41,7 @@ A De Morgan algebra is written `[DistribLattice α] [BoundedOrder α] [Involutiv
 no class of its own. Kleene's law is in `Core/Order/DeMorganAlgebra/Kleene.lean`.
 
 The lemmas are protected in the `InvolutiveCompl` namespace because the root names (`compl_compl`,
-`compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Each has the name, statement and
+`compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Each has the name, statement, and
 `simp` attribute of the lemma mathlib states for Boolean algebras, so that upstream the Boolean ones
 would be generalized to `InvolutiveCompl` by changing their hypothesis, and `complOrderIso` would
 generalize mathlib's `OrderIso.compl`. There is no `OrderDual` instance: its complement would have

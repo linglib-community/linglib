@@ -16,9 +16,9 @@ public import Linglib.Syntax.Category.Pronoun.Reflexive
 /-!
 # The binding class of a pronoun
 
-The binding theory sorts nominal tokens into reflexive and reciprocal anaphors, pronominals and
+The binding theory sorts nominal tokens into reflexive and reciprocal anaphors, pronominals, and
 R-expressions, and reads the class off a token's features. A reflexive is a reflexive anaphor, a
-reciprocal a reciprocal anaphor and a personal pronoun a pronominal. A wh-phrase or a quantifier
+reciprocal a reciprocal anaphor, and a personal pronoun a pronominal. A wh-phrase or a quantifier
 expression is neither an anaphor nor a pronominal, so the token of an interrogative or an indefinite
 is classed as an R-expression where its word class is nominal, as *who* and *someone* are and
 *where* is not.

@@ -7,7 +7,7 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Preferential models
 
-A preferential model in the sense of Kraus, Lehmann and Magidor is a set of states, each
+A preferential model in the sense of Kraus, Lehmann, and Magidor is a set of states, each
 labelled with a world, and a strict partial order of preference on the states. A state is
 minimal for a proposition `φ` when its world is in `φ` and no state whose world is in `φ` is
 preferred to it, and `φ |~ ψ` holds in the model when the world of every state minimal for `φ`

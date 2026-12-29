@@ -6,11 +6,11 @@ public import Linglib.Semantics.Aspect.Viewpoint.SubintervalProperty
 /-!
 # Iatridou et al. (2001): Observations about the form and meaning of the perfect
 
-Iatridou, Anagnostopoulou and Izvorski give the perfect a perfect time span, whose right boundary
+Iatridou, Anagnostopoulou, and Izvorski give the perfect a perfect time span, whose right boundary
 tense sets and whose left boundary the argument of a perfect-level adverbial sets, in or
 throughout which there is a bounded or unbounded eventuality. The adverbial is read inclusive or
 durative, quantifying over the subintervals of the span, and the aspect of the participle makes
-the eventuality bounded, the perfective, or unbounded, the imperfective, the progressive and the
+the eventuality bounded, the perfective, or unbounded, the imperfective, the progressive, and the
 Bulgarian neutral. The universal perfect is the durative reading of an unbounded eventuality and
 holds at both boundaries by assertion; the inclusive reading is silent about the boundaries,
 which is why an unmodified perfect, whose covert adverbial is inclusive, is never universal and
@@ -32,7 +32,7 @@ has no universal perfect, except where an activity fills the span exactly.
   is `inclusive_silent_at_rb`.
 * The adverbial classes of (16), the two levels of adverbials and the position of *for*,
   (23)–(24), are lexical and syntactic premises. Perfect-level *since t₀* admits the spans
-  starting at `t₀` under either reading; *ever since*, *at least since*, *always* and
+  starting at `t₀` under either reading; *ever since*, *at least since*, *always*, and
   perfect-level *for* are durative; *lately* and the covert adverbial are inclusive; and a
   sentence-initial *for* is perfect-level because it has merged above the eventuality. The study
   states the consequences of the readings, not the classification.
@@ -49,7 +49,7 @@ has no universal perfect, except where an activity fills the span exactly.
   *when*-clause, which footnote 5 says the interval features do not predict.
 * The Greek and Bulgarian participle facts belong in their languages' language files once these
   record the aspect of the perfect participle.
-* The individual-level facts (8) and (25)–(26), the reduced relatives of the addendum and the
+* The individual-level facts (8) and (25)–(26), the reduced relatives of the addendum, and the
   account of sentence-initial *for* by Merge height are syntactic and left in prose.
 
 ## References
@@ -169,7 +169,7 @@ theorem span_lb_before_event {lb : T} {e₀ : E} (h₁ : lb < (τ e₀).fst) (h�
 /-! ### Point 4: the aspect of the participle -/
 
 /-- A perfective participle on a predicate whose eventualities take time has no universal perfect,
-in Greek (30) and (34), Bulgarian (35) and English (41). -/
+in Greek (30) and (34), Bulgarian (35), and English (41). -/
 theorem no_universal_of_perfective (h : ∀ e, P e → (τ e).fst < (τ e).snd) :
     ¬ perfect (durative (perfective τ P)) (.pure t) :=
   fun hp ↦ let ⟨_, _, hd⟩ := perfect_pure_iff.1 hp; not_durative_perfective h hd

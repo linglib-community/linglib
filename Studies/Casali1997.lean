@@ -34,7 +34,7 @@ proper superset of those the other elision violates.
   that meet. The first elision deletes the last position of that morph and the second the first
   position of the next.
 * The prominent positions are classes of positions of the segmented form. A segment is lexical
-  when its morph is a root, so affixes, clitics and free function words are not lexical. A word
+  when its morph is a root, so affixes, clitics, and free function words are not lexical. A word
   is a host with its affixes and clitics.
 * At a juncture between two words the form is segmented into its words by
   `Segmentation.wordsAt`, in which a lexical word is a root throughout. The morphs inside a word

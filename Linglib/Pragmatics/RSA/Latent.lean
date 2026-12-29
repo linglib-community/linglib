@@ -8,11 +8,11 @@ public import Linglib.Pragmatics.RSA.Listener
 # Latent variables
 
 A *latent variable* is something that the speaker knows and the listener does not, such as a
-lexicon, a threshold, a comparison class or a question under discussion. It is a coordinate of the
+lexicon, a threshold, a comparison class, or a question under discussion. It is a coordinate of the
 listener's state, and the listener's beliefs about the world and about the latent are the two
 marginals of the posterior.
 
-In the lexical-uncertainty model of Bergen, Levy and Goodman the latent is a lexicon with a prior
+In the lexical-uncertainty model of Bergen, Levy, and Goodman the latent is a lexicon with a prior
 independent of the state. In other models the listener hears only the form of the speaker's choice,
 and the latent is the choice.
 

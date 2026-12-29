@@ -25,7 +25,7 @@ accessible world and undefined at another.
 Haug's quantifiers skip undefined instances, and their necessity is false where the proposition is
 false at some accessible world, undefined where it is undefined at every accessible world, and true
 otherwise. Over the worlds of an information state these are the epistemic *must* and *might* of
-Égré, Rossi and Sprenger.
+Égré, Rossi, and Sprenger.
 
 ## Main definitions
 

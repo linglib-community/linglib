@@ -10,7 +10,7 @@ public import Mathlib.Data.Set.Pairwise.Basic
 # Moulton (2015): CPs: copies and compositionality
 
 A *that*-clause denotes a predicate of individuals with propositional content, such as ideas,
-rumours and beliefs. The clause holds of an individual at a world if the proposition true at the
+rumours, and beliefs. The clause holds of an individual at a world if the proposition true at the
 worlds compatible with the content of the individual there is the clause's own. Clauses with
 different propositions hold of disjoint sets of individuals, so a second clause cannot modify a noun
 that already has one.
@@ -43,7 +43,7 @@ worlds, and the worlds compatible with what `a` believes in `w` are those `w` ac
 `dox a`, so that Hintikka's truth condition is `□[dox a] p w`.
 
 The trees are interpreted at a world, where the paper's rules are intensional, by Functional
-Application, Predicate Modification and predicate abstraction, with the head that introduces the
+Application, Predicate Modification, and predicate abstraction, with the head that introduces the
 holder joined to the verb phrase by the Event Identification of [kratzer-1996]. The tree `moved` is
 the paper's (89) below its aspect head, with the lower copy of the clause as a trace.
 
@@ -145,7 +145,7 @@ inductive Item : Ty Base → Type
   /-- Existential closure. -/
   | closure : Item (.et ⇒ .t)
 
-/-- Functional Application, Predicate Modification and Event Identification. -/
+/-- Functional Application, Predicate Modification, and Event Identification. -/
 abbrev grammar : Language (Ty Base) :=
   (application.sum predicateModification).sum (eventIdentification .e .v)
 
@@ -156,7 +156,7 @@ abbrev indexTy : ℕ → Ty Base := fun n ↦ if n = 2 then .v else .e
 variable {E V W : Type} (cont : E → W → W → Prop) (holder : V → W → E) (verb : E → V → W → Prop)
   (noun : E → W → Prop) (a : E) (p : W → Prop) (w : W)
 
-/-- The domains of the base sorts over individuals `E`, eventualities `V` and worlds `W`. -/
+/-- The domains of the base sorts over individuals `E`, eventualities `V`, and worlds `W`. -/
 abbrev Dom (E V W : Type) : Base → Type := Domains.Dom { entity := E, world := W, eventuality := V }
 
 /-- The denotations of the words at the world `w`: the complementizer (19b) relates a proposition

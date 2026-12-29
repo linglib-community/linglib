@@ -7,9 +7,9 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Pragmatics.RSA.Parse
 
 /-!
-# Cremers, Wilcox and Spector (2023): Exhaustivity in the Rational Speech Act framework
+# Cremers, Wilcox, and Spector (2023): Exhaustivity in the Rational Speech Act framework
 
-Cremers, Wilcox and Spector compare Rational Speech Act models on the *symmetry problem*. A speaker
+Cremers, Wilcox, and Spector compare Rational Speech Act models on the *symmetry problem*. A speaker
 says *A* where *A and B* was available. An interpretation is *exhaustive* if the listener's belief
 in the world of both falls below its prior, and *anti-exhaustive* if it rises above it (6b). The
 models differ in which of the two they allow.
@@ -44,7 +44,7 @@ open scoped ENNReal
 
 namespace CremersWilcoxSpector2023
 
-/-! ### Worlds, messages and interpretations -/
+/-! ### Worlds, messages, and interpretations -/
 
 /-- In one world only A is true, in the other both A and B are. -/
 inductive World where
@@ -55,7 +55,7 @@ inductive World where
 instance : MeasurableSpace World := ⊤
 instance : DiscreteMeasurableSpace World := ⟨fun _ ↦ trivial⟩
 
-/-- The three messages are *A*, *A and B* and *A and not B*. -/
+/-- The three messages are *A*, *A and B*, and *A and not B*. -/
 inductive Message where
   | a
   | aAndB

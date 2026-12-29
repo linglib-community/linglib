@@ -25,8 +25,8 @@ negators *bukan* and *tidak* show.
 
 ## Main results
 
-* `Arka2013.rows_annotations`: the printed E, R and S of each example fit the relation its auxiliary
-  adds.
+* `Arka2013.rows_annotations`: the printed E, R, and S of each example fit the relation its
+  auxiliary adds.
 * `Arka2013.klein_puzzle_dissolved`: the puzzle of the English present perfect does not arise for
   *sudah*.
 * `Arka2013.particle_iff_projectsI`: a TAM particle is accepted exactly where the clause projects I.
@@ -40,12 +40,12 @@ negators *bukan* and *tidak* show.
   a sentence are those whose exponent is among its words, and its temporal adjunct is found by its
   gloss.
 * The relation each auxiliary adds is the paper's and is entered here; the language file gives
-  *sudah*, *telah* and *akan* no viewpoint.
+  *sudah*, *telah*, and *akan* no viewpoint.
 * The paper's fifth auxiliary, the volitive *mau* 'want', is not an aspect marker and is left out.
   In (15) the particle tested is the modal *bisa* 'able'.
 * Which clause of a sentence is at issue, what selects it, and which sentences have a nominalisation
   are entered here, each sentence cited by its row; the judgments are the rows'. A row's
-  alternatives are the sentences the paper prints with the particle, the copula or *tidak* added.
+  alternatives are the sentences the paper prints with the particle, the copula, or *tidak* added.
 * The phrase structures of the two analyses of the equational structure are not modelled.
 
 ## References
@@ -64,8 +64,8 @@ open Tense Indonesian Indonesian.Aspect Indonesian.Complementation Arka2013.Exam
 
 /-! ### Temporal frames -/
 
-/-- An E/R/S annotation as the paper prints it, `E-R<S`, `S<E-R` or `E<S,R`, is read as the temporal
-group each primitive falls in, later groups later in time. -/
+/-- An E/R/S annotation as the paper prints it, `E-R<S`, `S<E-R`, or `E<S,R`, is read as the
+temporal group each primitive falls in, later groups later in time. -/
 structure Annotation where
   e : ℕ
   r : ℕ
@@ -90,7 +90,7 @@ def Annotation.parse? (str : String) : Option Annotation :=
 def Annotation.frame (a : Annotation) : ReichenbachFrame ℤ := .root a.s a.r a.e
 
 /-- The relation an auxiliary adds between the event and the reference time, named by the
-paper's glosses PERF, PROG and FUT. -/
+paper's glosses PERF, PROG, and FUT. -/
 inductive Relation where
   | perfect
   | progressive
@@ -98,7 +98,7 @@ inductive Relation where
   deriving DecidableEq, Repr
 
 /-- The TAM auxiliaries, which occupy I (16), each with the relation the paper gives it: *sudah*
-and *telah* 'PERF', *sedang* 'PROG' and *akan* 'FUT'. -/
+and *telah* 'PERF', *sedang* 'PROG', and *akan* 'FUT'. -/
 def auxiliaries : List (Aspect.Marker × Relation) :=
   [(sudah, .perfect), (telah, .perfect), (sedang, .progressive), (akan, .future)]
 
@@ -107,7 +107,7 @@ def auxiliariesOf (e : Datum) : List (Aspect.Marker × Relation) :=
   auxiliaries.filter fun x ↦ x.1.morphs.all fun m ↦ m.form ∈ e.surfaceTokens
 
 /-- Where a temporal adjunct puts the reference time relative to the moment of speech, by its
-gloss: *kemarin* 'yesterday', *sekarang* 'now', *besok* 'tomorrow' and *nanti* 'later'. -/
+gloss: *kemarin* 'yesterday', *sekarang* 'now', *besok* 'tomorrow', and *nanti* 'later'. -/
 def adjunctReference (gloss : String) : Option Ordering :=
   [("yesterday", Ordering.lt), ("now", .eq), ("tomorrow", .gt), ("later", .gt)].lookup gloss
 
@@ -218,7 +218,7 @@ def withoutParticle : List (Datum × Site) :=
 
 /-- A TAM particle is accepted in a clause exactly when the clause projects I: in a root clause
 and after *bahwa* and *agar*, and not in the controlled complements of *ingin*, *menyuruh*,
-*mendorong* and *belajar*, after *sambil*, or on a nominalisation in *=nya* ((10) to (15),
+*mendorong*, and *belajar*, after *sambil*, or on a nominalisation in *=nya* ((10) to (15),
 (34) to (36), (40)). -/
 theorem particle_iff_projectsI :
     (∀ x ∈ withParticle, x.1.judgment.band = .ofProp x.2.ProjectsI ∧
@@ -229,7 +229,7 @@ theorem particle_iff_projectsI :
 
 /-! ### Nominalisation in *=nya* -/
 
-/-- The sentences in which a verb of saying or feeling, a modal or an evidential root is
+/-- The sentences in which a verb of saying or feeling, a modal, or an evidential root is
 nominalised by *=nya*. -/
 def nominalisations : List Datum :=
   [ex_34a, ex_34b, ex_35a, ex_36a, ex_37b, ex_38b, ex_39b, ex_40a, ex_42b, ex_43a, ex_43b,
@@ -250,8 +250,8 @@ instance (nominalised : Prop) [Decidable nominalised] (adjunct : Option Ordering
     (o : Ordering) : Decidable (Admits nominalised adjunct o) := by
   cases adjunct <;> unfold Admits <;> infer_instance
 
-/-- The bare verb of (3) is read as past, present or future. The nominalisations of (34a),
-(35a) and (36a) are read as past and not as future, and that of (34b), with *nanti* 'later',
+/-- The bare verb of (3) is read as past, present, or future. The nominalisations of (34a),
+(35a), and (36a) are read as past and not as future, and that of (34b), with *nanti* 'later',
 as future. -/
 theorem readings_iff_admits :
     ∀ e ∈ [ex_3, ex_34a, ex_34b, ex_35a, ex_36a], e.readings ≠ [] ∧
@@ -303,7 +303,7 @@ def copularAlternatives : List (Datum × Option Predicate) :=
   [(ex_44a, some .verb), (ex_52a, none), (ex_52b, none)]
 
 /-- The copula *adalah* is accepted exactly before a nominal predicate: a noun, a
-nominalisation in *=nya* or a clause in a nominal slot, and not a verb, nor beside the adjunct
+nominalisation in *=nya*, or a clause in a nominal slot, and not a verb, nor beside the adjunct
 *katanya* ((44) to (46), (52)). -/
 theorem adalah_iff :
     (∀ x ∈ copular, x.1.judgment.band = .ofProp (∃ p ∈ x.2, p.IsNominal)) ∧

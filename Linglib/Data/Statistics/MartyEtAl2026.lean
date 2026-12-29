@@ -8,7 +8,7 @@ public import Linglib.Data.Statistics.Schema
 Auto-generated from `Linglib/Data/Statistics/MartyEtAl2026.json` by `scripts/gen_statistics.py`.
 Do not edit by hand: edit the JSON and re-run the generator.
 
-Two picture-verification experiments on presupposition projection from the scope of 'each', 'none'
+Two picture-verification experiments on presupposition projection from the scope of 'each', 'none',
 and 'exactly one' (the last with a positive and a negated scope), over a domain of four children
 named and pictured. Experiment 1 tests the existence presupposition of 'the present in front of him'
 (74 participants after exclusions), Experiment 2 the gender presupposition of 'her' (71). Each

@@ -49,7 +49,7 @@ denotation.
 ## TODO
 
 `branch` states branching with a pair of choice functions. Barwise's formulation for upward-monotone
-quantifiers instead asks for sets `X ⊆ A` and `Y ⊆ B` with `Q₁ A X`, `Q₂ B Y` and `X × Y ⊆ R`; the
+quantifiers instead asks for sets `X ⊆ A` and `Y ⊆ B` with `Q₁ A X`, `Q₂ B Y`, and `X × Y ⊆ R`; the
 two should be compared against the sources.
 
 ## References

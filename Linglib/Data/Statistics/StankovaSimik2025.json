@@ -2,7 +2,7 @@
  "meta": {
   "bibkey": "stankova-simik-2025",
   "method": "experiment",
-  "description": "Naturalness ratings of Czech negative polar questions on a seven-point scale from 75 native speakers: a main experiment crossing verb position, indefinite and context, and subexperiments on the particles *náhodou* and *copak*. The paper reports the fixed effects of cumulative link mixed models with random intercepts for items and participants.",
+  "description": "Naturalness ratings of Czech negative polar questions on a seven-point scale from 75 native speakers: a main experiment crossing verb position, indefinite, and context, and subexperiments on the particles *náhodou* and *copak*. The paper reports the fixed effects of cumulative link mixed models with random intercepts for items and participants.",
   "rawData": []
  },
  "types": [
@@ -39,7 +39,7 @@
     {
      "name": "indefinite",
      "label": "indefinite",
-     "doc": "the main effect of the indefinite, concord item or polarity item"
+     "doc": "the main effect of the indefinite, concord item, or polarity item"
     },
     {
      "name": "context",

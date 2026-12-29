@@ -32,7 +32,7 @@ namespace Data.VerbClasses
 
 /-- The members of a class a property applies to, as the book qualifies the property: all of them
 but those it excepts, as in "except *kill*", when it does not qualify it otherwise, or "most",
-"many", "some" or "a few" verbs. -/
+"many", "some", or "a few" verbs. -/
 inductive Scope where
   | all (exceptions : List String := [])
   | most
@@ -133,7 +133,7 @@ structure IndexEntry (C : Type*) where
   deriving DecidableEq, Repr
 
 /-- A verb class as the book describes it has the section number and title the book prints, the
-page on which the class begins, the members and those of them the book marks as doubtful, and the
+page on which the class begins, the members, and those of them the book marks as doubtful, and the
 property table in the book's order. -/
 structure VerbClass where
   number : String

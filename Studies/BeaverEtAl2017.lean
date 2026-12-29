@@ -5,12 +5,12 @@ public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Semantics.Questions.Inquisitive.Answerhood
 
 /-!
-# Beaver, Roberts, Simons and Tonhauser (2017): Questions Under Discussion: Where Information Structure Meets Projective Content
+# Beaver, Roberts, Simons, and Tonhauser (2017): Questions Under Discussion: Where Information Structure Meets Projective Content
 
-Beaver, Roberts, Simons and Tonhauser call a content at-issue when it has obligatory local effect
+Beaver, Roberts, Simons, and Tonhauser call a content at-issue when it has obligatory local effect
 and entails that some possible answer to the question under discussion is false, and hypothesize
 that content under an entailment-cancelling operator projects if and only if it is not at-issue.
-The definition simplifies that of Simons, Tonhauser, Beaver and Roberts, on which a content is
+The definition simplifies that of Simons, Tonhauser, Beaver, and Roberts, on which a content is
 at-issue when the question whether it holds is relevant. The earlier notion is the weaker, since
 it also counts a content whose negation excludes an answer. A content that every answer
 contextually entails excludes none, so neither what the common ground entails nor what the current
@@ -21,7 +21,7 @@ for the question whether it holds.
 
 * Entailment is relative to a context set, as in the earlier paper's relevance and in the
   argument the paper gives from the common ground.
-* Obligatory local effect is the property of Tonhauser, Beaver, Roberts and Simons, stated for
+* Obligatory local effect is the property of Tonhauser, Beaver, Roberts, and Simons, stated for
   the contexts in which a belief report with the trigger in its complement is acceptable.
 * Whether a content projects is not defined, and the Projection Principle is not a hypothesis
   of any theorem. The earlier paper's revised definition, by what the speaker intends to

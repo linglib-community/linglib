@@ -31,8 +31,8 @@ signs, preferring doubled plurals where speakers without plural morphology do no
 ## Implementation notes
 
 * The paper defers its analysis of the syllable hierarchy to earlier work, so the hierarchy is the
-  order on sonority rises and no tableau is built. The acoustic, articulatory and neural measures of
-  Figures 1 and 3 are not modelled.
+  order on sonority rises and no tableau is built. The acoustic, articulatory, and neural measures
+  of Figures 1 and 3 are not modelled.
 * The ban is the paper's generalization over the first two consonants of a root. In
   [mccarthy-1981]'s analysis it follows from the OCP on the root tier, which makes *smm* a biliteral
   root, and rightward spreading (`McCarthy1981.consonantism_biliteral`).
@@ -80,12 +80,13 @@ theorem onsetRise_congr (h₁ : ∀ f ∈ Sonority.features, c₁ f = d₁ f)
 
 open English.Phonology
 
--- The onsets of *lbif*, *bdif*, *bnif* and *blif* ([berent-steriade-lennertz-vaknin-2007]), p. 7.
+-- The onsets of *lbif*, *bdif*, *bnif*, and *blif* ([berent-steriade-lennertz-vaknin-2007]), p. 7.
 theorem sonority_cline :
     onsetRise l b < 0 ∧ onsetRise b d = 0 ∧ 0 < onsetRise b n ∧ onsetRise b n < onsetRise b l := by
   decide
 
--- The labial onsets of *ptik*, *pnik* and *plik* in the suppression experiment of Figure 1D, p. 10.
+-- The labial onsets of *ptik*, *pnik*, and *plik* in the suppression experiment of Figure 1D, p.
+-- 10.
 theorem labial_cline : onsetRise p t = 0 ∧ 0 < onsetRise p n ∧ onsetRise p n < onsetRise p l := by
   decide
 

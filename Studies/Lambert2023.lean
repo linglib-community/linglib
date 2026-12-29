@@ -67,7 +67,7 @@ inductive Sym
 /-! ## A precedence constraint -/
 
 /-- The words with no subsequence `a … b … a`: sequential but not necessarily adjacent
-occurrences of `a`, `b` and `a` are banned. -/
+occurrences of `a`, `b`, and `a` are banned. -/
 def abaFree : Language Sym := (shuffleIdeal [.a, .b, .a])ᶜ
 
 @[simp] theorem mem_abaFree {w : List Sym} : w ∈ abaFree ↔ ¬ [.a, .b, .a] <+ w := Iff.rfl
@@ -206,7 +206,7 @@ theorem fig3DFA_acceptsFrom_injective : Function.Injective fig3DFA.acceptsFrom :
 theorem fig3_step_eq_self_iff {x : Sym} : (∀ q, fig3DFA.step q x = q) ↔ x = .d := by
   cases x <;> decide
 
-/-- §4.1: the salient symbols of Figure 3 are `a`, `b` and `c`, since the automaton is canonical
+/-- §4.1: the salient symbols of Figure 3 are `a`, `b`, and `c`, since the automaton is canonical
 and `d` is the one symbol on which every state loops. -/
 theorem fig3_isSalient_iff {x : Sym} : fig3.IsSalient x ↔ x ≠ .d :=
   ((syntacticClass_accepts_eq_one_iff (w := [x]) fig3DFA_eval_surjective
@@ -263,7 +263,7 @@ theorem fig3_isTierStrictlyLocal : fig3.IsTierStrictlyLocal 2 :=
       fig3_preprojectiveSuffixSubstitutionClosed⟩
 
 /-- The salient symbols of Figure 3 are its least tier: its stringset is generated at width 2 on
-the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`, `b` and `c` on
+the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`, `b`, and `c` on
 its tier. -/
 theorem fig3_least_tier :
     (∃ G : TierStrictlyLocalGrammar Sym, G.language 2 = fig3 ∧ ∀ x, G.tier x ↔ x ≠ .d) ∧

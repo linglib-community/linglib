@@ -7,10 +7,10 @@ public import Linglib.Languages.German.Adjectives
 # German agreement targets
 
 The German adjective is an agreement target with an ending in each cell. A cell gives a person, a
-number, a gender and a case, since German adjectives distinguish no definiteness of their own. The
+number, a gender, and a case, since German adjectives distinguish no definiteness of their own. The
 attributive adjective takes the strong or the weak endings according to the determiner before it,
-and with either set it inflects for gender, number and case. The predicative adjective has no ending
-and inflects for nothing.
+and with either set it inflects for gender, number, and case. The predicative adjective has no
+ending and inflects for nothing.
 
 ## Implementation notes
 
@@ -33,7 +33,7 @@ open Number (SgPl)
 /-! ### Cells -/
 
 /-- The values German distinguishes in each dimension are the three persons, the singular and the
-plural, the three genders and the four cases, and it distinguishes no definiteness. -/
+plural, the three genders, and the four cases, and it distinguishes no definiteness. -/
 abbrev Value := Values SgPl Gender.Value Case
 
 /-- The gender and number of a cell, gender being distinguished in the singular alone. -/
@@ -44,14 +44,14 @@ def genderNumber (x : Cell Value) : GenderNumber :=
 
 /-! ### The adjective -/
 
-/-- The adjective with the strong endings, used attributively, inflects for gender, number and
+/-- The adjective with the strong endings, used attributively, inflects for gender, number, and
 case. -/
 def strongAdjective : Target Value String where
   positions := {.attributive}
   form x := Adjectives.strong (genderNumber x) (x .case)
   inflection := {.gender, .number, .case}
 
-/-- The adjective with the weak endings, used attributively, inflects for gender, number and
+/-- The adjective with the weak endings, used attributively, inflects for gender, number, and
 case. -/
 def weakAdjective : Target Value String where
   positions := {.attributive}

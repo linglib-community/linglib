@@ -9,7 +9,7 @@ public import Linglib.Syntax.Category.Pronoun.Personal
 The first person plural of colloquial Tamil distinguishes the inclusive *naam* from the exclusive
 *naan-ŋgæ*, the clusivity contrast of the Dravidian languages. The second person sets the familiar
 *nii* against *nii-ŋgæ*, which is both the plural and the polite singular. The third person singular
-has the masculine *avan*, the feminine *avaɭ* and the polite *avar*, and the plural is *avan-ŋgæ*.
+has the masculine *avan*, the feminine *avaɭ*, and the polite *avar*, and the plural is *avan-ŋgæ*.
 The suffix *-ŋgæ* is the plural of nouns and pronouns alike, *maram-ŋgæ* 'trees', underlyingly
 *-ŋgæɭ* with a final *-ɭ* that surfaces before a vowel, and on the finite verb it is the allocutive
 marker of politeness to the addressee, used, as McFadden puts it, with those one would address as
@@ -35,7 +35,7 @@ namespace Tamil
 
 /-- The honorific grades of Tamil pronouns and allocutive marking, lowest first. -/
 inductive Grade where
-  /-- The familiar grade, *nii*, *avan* and *avaɭ*. -/
+  /-- The familiar grade, *nii*, *avan*, and *avaɭ*. -/
   | familiar
   /-- The polite grade, *nii-ŋgæ* and *avar*. -/
   | polite

@@ -13,7 +13,7 @@ public import Linglib.Semantics.Events.Trajectory
 *Affectedness* is, on Beavers's analysis, specificity about scalar change. A predicate relates its
 theme to a scale, and how strongly it affects the theme is how much it says about where the theme
 ends up on that scale. Change is an increase from a contextually given source to a later goal,
-following Hay, Kennedy and Levin, so *the soup cooled 5 degrees* effects a quantized change, *the
+following Hay, Kennedy, and Levin, so *the soup cooled 5 degrees* effects a quantized change, *the
 soup cooled* a non-quantized one, and both entail that the soup changed. The telic reading that
 Kennedy and Levin derive for a degree achievement on a scale closed above is a quantized change to
 the maximum, and the atelic reading a non-quantized change.
@@ -35,11 +35,11 @@ further* are not.
   (48) with the increase of (43).
 * The goal of the measure-phrase reading is `b + n`, fixed only relative to the contextual source,
   whereas Beavers's exemplars of quantized change such as *break* have a lexical goal.
-* Hay, Kennedy and Levin judge *broaden the investigation significantly* telic, since its difference
-  value has a positive lower bound. Any set of positive difference values gives a non-quantized
-  change, and the diagnostics of (63) count only quantized change as telic. The two papers define
-  telicity differently, as a bounded difference value and as a predicate that describes no proper
-  part of its events.
+* Hay, Kennedy, and Levin judge *broaden the investigation significantly* telic, since its
+  difference value has a positive lower bound. Any set of positive difference values gives a
+  non-quantized change, and the diagnostics of (63) count only quantized change as telic. The two
+  papers define telicity differently, as a bounded difference value and as a predicate that
+  describes no proper part of its events.
 * Telicity is stated of one theme on one scale, with the parts of an event ordered by their run
   times. The atelicity of a change to some goal assumes that an event has a part at each of its
   times.

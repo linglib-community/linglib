@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/Eckardt2006.json` by `scripts/gen_s
 Do not edit by hand: edit the JSON and re-run the generator.
 
 The contexts in which the Old French negation particles are found in a positive sense without *ne*,
-summarized from dictionaries, text collections and the secondary literature on Old French. A blank
+summarized from dictionaries, text collections, and the secondary literature on Old French. A blank
 cell records that the sources consulted have no such use, not that it was impossible.
 
 ## References

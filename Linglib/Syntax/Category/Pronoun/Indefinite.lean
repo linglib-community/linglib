@@ -52,7 +52,7 @@ instance : DecidableEq IndefinitePronoun :=
 
 namespace IndefinitePronoun
 
-/-- The indefinite a series marker builds on a proform. It has the base's features, categories and
+/-- The indefinite a series marker builds on a proform. It has the base's features, categories, and
 word classes and the marked exponent. The marker acts on the romanized morphs, so the native
 script of the marked form is left unrecorded. -/
 @[simps ontology cats]
@@ -86,7 +86,7 @@ theorem _root_.ProForm.isQuexistential_of_mem {S : Finset ProForm} {p : ProForm}
 /-- An indefinite series is the indefinite pronouns formed alike across the ontological
 categories, as the English *some*-series *somebody*, *something*, *somewhere*. -/
 structure Series where
-  /-- The name the series is cited by, its marker where it has one, as *some-*, *-nibud'* or
+  /-- The name the series is cited by, its marker where it has one, as *some-*, *-nibud'*, or
   *ugodno*. -/
   name : String
   /-- The members, each with its ontological categories. -/

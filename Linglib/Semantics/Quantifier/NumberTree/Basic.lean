@@ -236,7 +236,7 @@ def StronglyConnected (q : NumberTree) : Prop := ∀ a b c, q a c ∨ q b c
 def Irreflexive (q : NumberTree) : Prop := ∀ n, ¬ q 0 n
 
 /-- A quantifier is **Euclidean** if `Q X Y` and `Q X Z` give `Q Y Z`. Among the cells of the Venn
-diagram of `X`, `Y` and `Z`, `p` counts `X ∩ Y ∩ Z`, `x` the rest of `X ∩ Y`, `y` the rest of
+diagram of `X`, `Y`, and `Z`, `p` counts `X ∩ Y ∩ Z`, `x` the rest of `X ∩ Y`, `y` the rest of
 `X ∩ Z`, `s` the rest of `X`, `t` the rest of `Y ∩ Z`, and `u` the rest of `Y`. -/
 def Euclidean (q : NumberTree) : Prop :=
   ∀ p x y s t u, q (y + s) (p + x) → q (x + s) (p + y) → q (x + u) (p + t)

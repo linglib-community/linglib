@@ -35,8 +35,8 @@ suffix, so no domain fits them.
 * The structures are shapes without words, which play no part in either reading. That of (14) is
   placed under the categorizer, with the adjunct adjoined to the categorizer's phrase as in (5), so
   that the proforms differ in height: *one* stands for the categorizer's phrase, *the same*,
-  *likewise* and Frisian *ien* for the functional head's.
-* An idiom's domain is the root's phrase, vP or VoiceP, as in the classification the paper adopts.
+  *likewise*, and Frisian *ien* for the functional head's.
+* An idiom's domain is the root's phrase, vP, or VoiceP, as in the classification the paper adopts.
   An idiomatic reading survives a form that alters no head of its domain: the passive alters Voice,
   and the nominalized infinitive, the Dutch counterpart of the English gerund, and the suffixal
   nominalization alter v.
@@ -75,7 +75,7 @@ def Analysis.configuration (L : Lexicon Unit) : Analysis → Configuration Unit
   | .complement => withAdjunct L.x () (.complement L)
   | .severed => withAdjunct L.x () (fP.node (.head L.x) [.terminal (.head L.x) ()] [])
 
--- the positions are those of the root, the argument and the adjunct
+-- the positions are those of the root, the argument, and the adjunct
 theorem isMarked_configuration (a : Analysis) (L : Lexicon Unit) :
     (a.configuration L).IsMarked ∧
       (a.configuration L).tree[Dependent.adjunct.pos (a.configuration L)]?.map Tree.cat =
@@ -120,7 +120,7 @@ def categories : List (String × Lexicon Unit) := [("verb", verb), ("noun", noun
 /-- The uses as named in the rows. -/
 def uses : List (String × Use) := [("stranded", .stranded), ("included", .included)]
 
-/-- The category of the pronominalized phrase and the use of its argument in a row of (11), (13)
+/-- The category of the pronominalized phrase and the use of its argument in a row of (11), (13),
 and (17). -/
 def use? (e : Datum) : Option (Lexicon Unit × Use) := do
   pure (← e.parse? "category" categories, ← (Examples.argumentUse e).map fun
@@ -136,7 +136,7 @@ theorem not_checks_complement (X : Cat) (n : ℕ) :
   rw [Judgment.Band.ofProp, ite_eq_right (not_strands_complement verb X)] at h11
   exact absurd h11 (by decide)
 
-/-- **Severed, the argument is stranded or included.** Under (14) *the same*, *likewise* and
+/-- **Severed, the argument is stranded or included.** Under (14) *the same*, *likewise*, and
 *ien*, proforms for the phrase of the functional head, strand the argument in (11) and (17a) and
 include it in (13) and (17b). -/
 theorem checks_severed :
@@ -161,12 +161,12 @@ theorem selector_eq (a : Analysis) (L L' : Lexicon Unit) :
 
 /-! ### Idiomatization -/
 
-/-- The domain of an idiom, the root's phrase, vP or VoiceP. -/
+/-- The domain of an idiom, the root's phrase, vP, or VoiceP. -/
 inductive Domain
   | root | v | voice
   deriving DecidableEq, Repr
 
-/-- The verbal spine on which the domains lie consists of the root, v and Voice. -/
+/-- The verbal spine on which the domains lie consists of the root, v, and Voice. -/
 def verbalSpine : Spine Domain := ⟨[.root, .v, .voice]⟩
 
 /-- Domains are ordered by the height of their head on the verbal spine. -/
@@ -197,7 +197,7 @@ def forms : List (String × Form) :=
     ("nominalization", .nominalization)]
 
 /-- The form of a row of an idiom, one of *iemand de bons geven* 'dump someone', *iemand de das
-omdoen* 'be the end of someone', *de strijdbijl begraven* 'bury the hatchet' and *het ijs
+omdoen* 'be the end of someone', *de strijdbijl begraven* 'bury the hatchet', and *het ijs
 breken* 'break the ice'. -/
 def form? (idiom : String) (e : Datum) : Option Form :=
   if e.feature? "idiom" = some idiom then (Examples.form e).map fun

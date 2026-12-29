@@ -57,7 +57,7 @@ The restriction of a node is on its first daughter, on whichever side it is pron
 mention a weak and a strong daughter and no linear order. A node whose restricted daughter is
 pronounced second composes by `flip op`.
 
-There is no type of trees. A tree is a term built from `focused`, `unfeatured` and `node`, and a
+There is no type of trees. A tree is a term built from `focused`, `unfeatured`, and `node`, and a
 statement about every tree is a statement closed under these three, as `IsComap` is. Membership in
 the targets of such a term under pairing is decidable when its terminals have decidable equality.
 

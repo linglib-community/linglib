@@ -37,7 +37,7 @@ freely insertable and deletable, that is, if its syntactic class is not the iden
 algebraic form of Lambert's self-loops on every state of the canonical automaton.
 
 The projection is padded with `k - 1` boundaries on each side, as in Lambert's anchored models.
-Under Heinz, Rawal and Tanner's single boundary, a word whose projection has fewer than `k - 2`
+Under Heinz, Rawal, and Tanner's single boundary, a word whose projection has fewer than `k - 2`
 symbols has no `k`-factors and so lies in every language of width `k`.
 
 ## References

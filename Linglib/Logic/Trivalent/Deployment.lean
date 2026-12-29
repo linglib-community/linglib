@@ -222,7 +222,7 @@ variable (x y : Trivalent)
       supervaluationOn_repairSet_id]
     cases y <;> rfl
 
-/-- The Middle Kleene conjunction, disjunction and conditional are the Peters-Kleene deployments of
+/-- The Middle Kleene conjunction, disjunction, and conditional are the Peters-Kleene deployments of
 the classical ones (Proposition 3 of [george-2014]). -/
 theorem Connectives.middleKleene_eq_deploy :
     Connectives.middleKleene =

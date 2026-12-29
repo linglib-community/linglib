@@ -7,7 +7,8 @@ public import Linglib.Phonology.Segmental.Basic
 # Segments from PHOIBLE feature matrices
 
 PHOIBLE is a database of phoneme inventories that gives each phoneme a matrix of features. Its
-features extend those of Hayes with length, tone, stress, clicks and further laryngeal features. The
+features extend those of Hayes with length, tone, stress, clicks, and further laryngeal features.
+The
 *segment* of a matrix reads off the features in `Phonology.Feature`, so that a language file can
 take the values of its phonemes from the PHOIBLE chart.
 
@@ -27,7 +28,7 @@ chart, and the features that the grammar treats as contrastive.
 * `Data.PHOIBLE.FeatureMatrix.toSegment`: the segment of a feature matrix.
 * `Data.PHOIBLE.FeatureMatrix.tenseAsATR`: the tongue-root reading of a feature matrix.
 * `Data.PHOIBLE.Inventory.segments`: the segments of an inventory's phonemes.
-* `Phonology.Segment.ofChart`: the segment of a chart entry, a departure and a contrastive feature
+* `Phonology.Segment.ofChart`: the segment of a chart entry, a departure, and a contrastive feature
   set.
 
 ## Main results

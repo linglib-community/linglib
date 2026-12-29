@@ -34,7 +34,7 @@ Vocabulary Items ranked by their specificity.
 ## TODO
 
 * The realization of a rule set under selection by a specificity key, `RuleSet.realizeMinimal`.
-* The realizations of the other rule types, `SubsetRule`, `SupersetRule`, `SpanRule` and the
+* The realizations of the other rule types, `SubsetRule`, `SupersetRule`, `SpanRule`, and the
   rules of a paradigm function, as cases of this one.
 
 ## References

@@ -35,7 +35,7 @@ individuals, `*` reduces to distribution over members.
   closed under sum.
 * `Finset.mem_supClosure_image_singleton`: on finite sets of individuals, taken as
   singletons, `*` holds of exactly the nonempty subsets, Sternefeld's identification of `*P` with
-  `D P` (15), and the full closure `Mereology.fullSupClosure`, Bylinina and Nouwen's `×`, of
+  `D P` (15), and the full closure `Mereology.fullSupClosure`, Bylinina, and Nouwen's `×`, of
   all subsets (`mem_fullSupClosure_image_singleton`).
 * `Finset.mem_supClosure_image_prodMap_singleton`: on finite sets of individuals the closure `**`
   of a relation is coverage in both directions.
@@ -48,7 +48,7 @@ individuals, `*` reduces to distribution over members.
 Link's model is a complete atomic Boolean algebra `E` with a null element, and his predicates
 are interpreted in `E \ {0}`, the null element being "a dummy object to which no predicate
 applies". Here the carrier likewise has a null individual `⊥`, and only `SemilatticeSup E`,
-`OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that `E` be
+`OrderBot E`, and `IsAtom` are used; Link's distributive inference also asks that `E` be
 distributive, `IsDistribSemilatticeSup E`. The plural closure `*P` is mathlib's `supClosure` of
 the extension of `P`, which excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is.
 The closure `**R` of a relation is `supClosure` of its extension in the product semilattice.

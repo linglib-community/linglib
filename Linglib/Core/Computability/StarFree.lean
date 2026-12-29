@@ -17,7 +17,7 @@ public import Linglib.Core.Computability.Variety.Basic
 
 A language is *star-free* when it is regular and its syntactic monoid is aperiodic. The name comes
 from Schützenberger's theorem, not proved here: these are the languages of the star-free regular
-expressions, built from finite sets by union, concatenation and complement without Kleene star.
+expressions, built from finite sets by union, concatenation, and complement without Kleene star.
 
 The star-free languages are the languages of the pseudovariety of aperiodic monoids, so they form
 a Boolean algebra closed under inverse images of homomorphisms of free monoids.

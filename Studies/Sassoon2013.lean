@@ -42,7 +42,7 @@ comparative.
 ## Implementation notes
 
 The rows carry the paper's tables: the percentages of dimensional uses in positive and negated
-contexts, the polarity means in hundredths, the normalized totality index and the inference-test
+contexts, the polarity means in hundredths, the normalized totality index, and the inference-test
 standard type. The correlations the paper reports between polarity and normalized conjunctivity and
 between totality and conjunctivity are not formalized.
 
@@ -94,8 +94,8 @@ theorem DimensionBindingType.dets_negate {ι : Type*} (b : DimensionBindingType)
 
 /-- The binding type a standard predicts is conjunctive for the maximum standard of a total
 adjective, disjunctive for the minimum standard of a partial one, and mixed for a contextual
-standard (Hypothesis set 3, (23)). Necessity, excess and extreme standards, which the paper does not
-treat, are context-dependent like contextual ones. -/
+standard (Hypothesis set 3, (23)). Necessity, excess, and extreme standards, which the paper does
+not treat, are context-dependent like contextual ones. -/
 def predictedBinding : PositiveStandard → DimensionBindingType
   | .maxEndpoint => .conjunctive
   | .minEndpoint => .disjunctive

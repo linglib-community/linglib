@@ -24,7 +24,7 @@ action, presupposed by *make*, separates it from *let*.
 * `NadathurLauer2020.TemporalLocationConstraint`: the constraint (28) on backgrounds
 * `NadathurLauer2020.VolitionalActionConstraint`: the constraint on volitional action (43)
 
-* the judgments on the circuit (26), fire (31), bus (33), lighthouse (35) and dancing (40)–(44)
+* the judgments on the circuit (26), fire (31), bus (33), lighthouse (35), and dancing (40)–(44)
   scenarios
 * `NadathurLauer2020.Dancing.FreeDecision`: the children might change the outcome by exercising
   their will, the notion of the coercive implication (39)
@@ -78,7 +78,7 @@ variable {M}
 /-- *Make* entails that the effect occurs (footnote 20). -/
 theorem Make.solve_eq {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V} {y : α e}
     (h : Make M s u c x e y) (hu : u ∈ M.contexts s) : M.solve u e = y :=
-  h.1.entails (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
+  h.1.entails _ (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
 
 /-- Where only the roots of the dynamics read the context, *cause* holds exactly when the cause is
 necessary and the effect occurs: the occurrence of the cause follows, as the occurrence of the
@@ -204,7 +204,7 @@ structure Context where
   deriving DecidableEq, Fintype, Inhabited, Repr
 
 /-- In the fire dynamics (Figure 2) the grass is inflammable in a drought, and the field burns
-when the grass is inflammable, the power is on and the line is down. -/
+when the grass is inflammable, the power is on, and the line is down. -/
 def fireModel : CausalModel Context V fun _ ↦ Bool where
   graph := ⟨fun w v ↦ (w, v) ∈ edges⟩
   eqn

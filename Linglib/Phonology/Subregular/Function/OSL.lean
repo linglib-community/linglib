@@ -13,7 +13,7 @@ public import Linglib.Phonology.Subregular.Function.ISL
 A function on words is *`k`-output strictly local* (`k`-OSL) if its residuals factor through the
 last `k - 1` symbols of the output already determined by the input read so far. Progressive
 spreading is the motivating case, since its trigger is adjacent in the output however far back it
-lies in the input. The condition is the one by which Chandlee, Eyraud and Heinz define the class.
+lies in the input. The condition is the one by which Chandlee, Eyraud, and Heinz define the class.
 
 An *OSL rule* emits, for each input symbol, a block computed from that symbol and the last `k - 1`
 symbols emitted, and writes nothing before the first symbol or at the end of the word.
@@ -39,7 +39,7 @@ The definition is the tail condition alone. It does not ask that `f` be subseque
 over a finite output alphabet since the windows are then finitely many.
 
 The rule of `isLeftOutputStrictlyLocal_iff_exists_rule` computes the prefix function, not some other
-function that `f` extends by a final output. This is the onwardness of Chandlee, Eyraud and Heinz's
+function that `f` extends by a final output. This is the onwardness of Chandlee, Eyraud, and Heinz's
 transducers, and it is what makes the window of the rule the window of the definition.
 
 `0`-OSL and `1`-OSL coincide.

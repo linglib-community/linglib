@@ -25,7 +25,7 @@ not the strong one, as in *von dem*. A use of a definite calls for one of the tw
 
 ## Implementation notes
 
-The scale is the one that Comrie, Aissen and Haspelmath share, and its definites are the cut
+The scale is the one that Comrie, Aissen, and Haspelmath share, and its definites are the cut
 `Set.Ici .definite`. Farkas and Brasoveanu take specificity to be stability of reference across
 alternatives. The strengths are Schwarz's, and uniqueness is ordered below familiarity since the
 strong article narrows the weak one. The uses follow Hawkins and Schwarz.
@@ -50,7 +50,7 @@ strong article narrows the weak one. The uses follow Hawkins and Schwarz.
 non-specific indefinite, the definiteness scale of [haspelmath-2021] and that of [aissen-2003]
 without its pronoun and proper-name rungs; definite against indefinite is its cut at the
 definites. A specific indefinite has stable reference across the alternatives a language's marking
-tracks, scopal, epistemic or partitive; [farkas-brasoveanu-2020] leave open where each kind sits
+tracks, scopal, epistemic, or partitive; [farkas-brasoveanu-2020] leave open where each kind sits
 on the scale, so a consumer states which it means. -/
 inductive Definiteness where
   | nonSpecific

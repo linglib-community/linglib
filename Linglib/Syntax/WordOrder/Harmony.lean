@@ -18,7 +18,7 @@ import Mathlib.Tactic.Tauto
 
 A head whose dependent is itself the head of a phrase comes in four orders, by the directions of the
 upper and the lower head. An order is *harmonic* if the two directions agree. A valuation
-`v top bottom` of the four orders, such as a processing score, a count of languages or a
+`v top bottom` of the four orders, such as a processing score, a count of languages, or a
 probability, prefers harmony if it values each harmonic order above each disharmonic one, and shows
 a *final-over-final effect* if it values the final-over-initial order below the initial-over-final
 one.

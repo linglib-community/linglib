@@ -3,12 +3,12 @@ module
 public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
 
 /-!
-# Deletion, insertion and coalescence
+# Deletion, insertion, and coalescence
 
 A candidate deletes a segment of the input when no segment of the output bears its index, and
 inserts a segment when the output has one that bears no index, and merges two segments when one
 segment of the output bears both their indices. From the input /p₁a₂u₃/ the output [p₁u₃] deletes
-the second segment, the output [p₁a₂ʔu₃] inserts a glottal stop and the output [p₁o₂₃] merges the
+the second segment, the output [p₁a₂ʔu₃] inserts a glottal stop, and the output [p₁o₂₃] merges the
 two vowels. We define the candidates that delete a set of positions or one position, insert one
 segment, or merge two adjacent segments, and leave every other segment unchanged.
 

@@ -10,16 +10,16 @@ public import Linglib.Syntax.Category.Pronoun.Demonstrative
 /-!
 # Japanese pronouns
 
-The personal pronouns of Japanese are the first-person forms *watashi*, *boku* and *ore*, which
+The personal pronouns of Japanese are the first-person forms *watashi*, *boku*, and *ore*, which
 differ in formality, the second-person
-*kimi* and *anata*, and the third-person *kare*, *kanojo* and *karera*. A pronoun for several
-referents is the singular with *-tachi*, *watashitachi*, *kimitachi* and *anatatachi*, or with
+*kimi* and *anata*, and the third-person *kare*, *kanojo*, and *karera*. A pronoun for several
+referents is the singular with *-tachi*, *watashitachi*, *kimitachi*, and *anatatachi*, or with
 *-ra*, *karera*. With them are the reciprocal
 *otagai* and the reflexive *jibun*. The honorific grades rank *kimi* below *anata*, as they rank the
 plain verb below the addressee-honorific suffix *-mas-* (`Japanese.Verb.Exponent.mas`), which Alok
 and Bhalla show to be sensitive to the complementizer when embedded. The indeterminate pronouns of
 Kratzer and Shimoyama, *dare* 'who', *nani* 'what', *dono* 'which', *doko* 'where', *itsu* 'when',
-*naze* 'why' and *dō* 'how', are the interrogatives, and the quantifiers and indefinite series of
+*naze* 'why', and *dō* 'how', are the interrogatives, and the quantifiers and indefinite series of
 `Languages/Japanese/Determiners.lean` and `Languages/Japanese/Indefinites.lean` are built on them,
 as is *nan-* 'how many' before a classifier. The demonstrative pronouns are Tsujimura's ko-so-a
 series, near the speaker, near the listener, and far from both, and stand beside the interrogatives
@@ -28,14 +28,14 @@ in her table: *kore* 'this one' beside *dore* 'which one', *koko* 'here' beside 
 
 ## Implementation notes
 
-The forms in *-tachi* and *-ra* are recorded as plurals: Kaiser, Ichikawa, Kobayashi and Yamamoto
+The forms in *-tachi* and *-ra* are recorded as plurals: Kaiser, Ichikawa, Kobayashi, and Yamamoto
 give *-tachi* as optional on a noun and mandatory on a personal pronoun, which without it is
-singular, with *watashi-tachi* and *anata-tachi* among their examples, and Iwasaki gives
+singular, with *watashi-tachi*, and *anata-tachi* among their examples, and Iwasaki gives
 *kimi-tachi*. Tsujimura notes that *-tachi* is not a plural marker like the English ending: it is
 confined to humans, and a noun with it names a group that includes the noun's referent,
 *Yamada-sensei-tachi* being Professor Yamada and those with him; Iwasaki glosses *boku-tachi*
 likewise as the speaker and his friends. The first-person forms are described by the list Tsujimura
-takes from Ide, whose levels of formality are formal, plain and deprecatory; no entry records a
+takes from Ide, whose levels of formality are formal, plain, and deprecatory; no entry records a
 level.
 
 ## References

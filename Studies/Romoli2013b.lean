@@ -15,7 +15,7 @@ neg-raising predicate against the negated excluded middle gives the predicate ov
 complement, the truth set that Gajewski's presupposition gives, while the same sentences are plainly
 false, not undefined, where the subject has no opinion. Since the excluded middle is entailed
 wherever the predicate is not under a downward entailing operator, it does not project from
-questions, conditionals or modals as a presupposition would, and in the restrictor of a universal
+questions, conditionals, or modals as a presupposition would, and in the restrictor of a universal
 exhaustification yields an inference of its own. Each acceptable strict NPI stands in an environment
 that is still downward entailing once enriched, and negated *be certain*, under which the item is
 starred, does not provide one.
@@ -36,7 +36,7 @@ starred, does not provide one.
   greatest true one, `IsGreatest`. In an upward entailing environment the excluded middle is the
   weaker alternative, which `Exhaustification.exh` shows in any model.
 * Romoli adopts the proposal of Gajewski and of Chierchia that downward entailment, for the
-  licensing of a strict NPI, is evaluated on the conjunction of assertion, implicatures and
+  licensing of a strict NPI, is evaluated on the conjunction of assertion, implicatures, and
   presuppositions. The condition is stated on that conjunction as a function of the complement, as a
   necessary condition, which is how Gajewski states it.
 

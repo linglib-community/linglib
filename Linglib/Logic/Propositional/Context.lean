@@ -5,7 +5,7 @@ public import Linglib.Logic.Propositional.Basic
 /-!
 # One-hole contexts of a formula
 
-A *frame* is a negation, an operator or a binary connective with one argument missing, and a
+A *frame* is a negation, an operator, or a binary connective with one argument missing, and a
 *context* is a list of frames, from a hole out to the root: a formula with a hole in it. Plugging
 a formula into a context fills the hole. Under an interpretation a context has a value, a function
 of the value of what fills the hole, and the value of a plugged context is that function at the
@@ -39,7 +39,7 @@ namespace Propositional.Formula
 
 variable {O B A β : Type*}
 
-/-- A negation, an operator or a binary connective with one argument missing: the first argument
+/-- A negation, an operator, or a binary connective with one argument missing: the first argument
 of a connective whose second is `ψ` (`left`), or the second of one whose first is `φ`
 (`right`). -/
 inductive Frame (O B A : Type*) where

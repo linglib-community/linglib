@@ -7,21 +7,21 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # The triangle of opposition
 
-The vertices of the *triangle of opposition* are Jespersen's tripartition *all*, *some* and *none*,
+The vertices of the *triangle of opposition* are Jespersen's tripartition *all*, *some*, and *none*,
 whose middle term is *some but not all*, the conjunction `I ⊓ O` of the two particular corners of
-the square of opposition. Modally they are the necessary, the contingent and the impossible. The
+the square of opposition. Modally they are the necessary, the contingent, and the impossible. The
 elements of a square at its vertices, those other than `⊥`, are the cells of the partition of
 logical space that its two universal corners induce, which Demey and Smessaert call the anchor
 formulas of the square.
 
 Each corner is the set of vertices at which it holds: `A = {all}`, `E = {none}`,
-`I = {someNotAll, all}` and `O = {none, someNotAll}`. These sets satisfy the relations of the square
-in `Finset Triangle`, and the square they form is the generic one: every square with the relations
-in a Boolean algebra is its image under a bounded lattice homomorphism.
+`I = {someNotAll, all}`, and `O = {none, someNotAll}`. These sets satisfy the relations of the
+square in `Finset Triangle`, and the square they form is the generic one: every square with the
+relations in a Boolean algebra is its image under a bounded lattice homomorphism.
 
 ## Main definitions
 
-* `Aristotelian.Triangle`: the vertices *none*, *some but not all* and *all*.
+* `Aristotelian.Triangle`: the vertices *none*, *some but not all*, and *all*.
 * `Aristotelian.Triangle.corners`: the square whose corners are the sets of vertices at which they
   hold.
 

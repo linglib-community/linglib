@@ -26,7 +26,7 @@ complements.
 ## Implementation notes
 
 Complement reversal follows each point of `A \ B` along the dominating injection until it
-leaves `A`, the chain construction of Harrison-Trainor, Holliday and Icard's matching argument.
+leaves `A`, the chain construction of Harrison-Trainor, Holliday, and Icard's matching argument.
 
 ## References
 
@@ -43,7 +43,7 @@ open ComparativePossibility
 variable {α : Type*} {r : α → α → Prop} {A A' B B' C : Set α} {b : α}
 
 /-- The m-lifting `MatchingLift r A B` holds when some map injective on `B` sends each world of `B`
-to a world of `A` that dominates it (Holliday and Icard, p. 524), Harrison-Trainor, Holliday and
+to a world of `A` that dominates it (Holliday and Icard, p. 524), Harrison-Trainor, Holliday, and
 Icard's injection extension (their Definition 3.1, p. 65). -/
 def MatchingLift (r : α → α → Prop) (A B : Set α) : Prop :=
   ∃ f : α → α, (∀ b ∈ B, f b ∈ A ∧ r (f b) b) ∧ Set.InjOn f B

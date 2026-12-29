@@ -222,7 +222,7 @@ theorem ns3_respects :
 example : english.optimal (marks ∘ Parse.tree) Finset.univ = {.free} :=
   english_free english_respects
 
--- The three dialects: the internal, the free and the affixal clitic.
+-- The three dialects: the internal, the free, and the affixal clitic.
 example : ns1.optimal (marks ∘ Parse.tree) Finset.univ = {.internal} :=
   serboCroatian.1 ns1_respects
 

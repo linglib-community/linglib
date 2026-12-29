@@ -15,9 +15,9 @@ public import Linglib.Syntax.Clause.Distribution
 A *clause marker* is a form that goes with a clause as a whole and helps to mark its sentence type
 or its use, such as a question particle such as Mandarin *ma*, a modal particle such as German
 *denn*, or a complementizer. Its lexical record gives its morphs, what it is placed by, and its
-distribution, which says for each kind of clause whether the marker is obligatory, optional or
+distribution, which says for each kind of clause whether the marker is obligatory, optional, or
 excluded there. A marker is placed either in its clause, at the beginning, in second position, at
-the end or elsewhere, or beside the focus of the clause, as Turkish *mI* is. A particle is a marker
+the end, or elsewhere, or beside the focus of the clause, as Turkish *mI* is. A particle is a marker
 none of whose morphs is an affix, and a *complementizer* is a marker with the properties of the
 clause it introduces.
 
@@ -25,7 +25,7 @@ clause it introduces.
 
 * `Clause.Placement`: the positions of a marker in its clause.
 * `Clause.Marker.Anchor`: placement in the clause or beside the focus.
-* `Clause.Marker`: the morphs, anchor and distribution of a clause marker.
+* `Clause.Marker`: the morphs, anchor, and distribution of a clause marker.
 * `Clause.Marker.form`, `Clause.Marker.placements`: the written form, and the positions of a marker
   placed in its clause.
 * `Clause.Marker.IsParticle`: no morph of the marker is an affix.

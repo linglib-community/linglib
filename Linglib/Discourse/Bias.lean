@@ -9,7 +9,7 @@ public import Linglib.Semantics.Polarity.Basic
 A context holds bodies of information: the evidence available in it, what a participant
 believes, the common ground. A body of information is a filter of propositions, the ones it
 supports, and its *bias* on a proposition `p` is `1` when it supports `p`, `-1` when it supports
-`¬p` and `0` when it supports neither. A consistent body never supports both, and its bias on
+`¬p`, and `0` when it supports neither. A consistent body never supports both, and its bias on
 `¬p` is the negative of its bias on `p`, so the action of the polarities on signs is the one
 induced by their action on propositions. An information state is biased on `p` exactly when it
 is included in `p` or in its complement.

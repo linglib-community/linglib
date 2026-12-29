@@ -33,7 +33,7 @@ a universal quantifier its disjuncts split over individuals, obviating the ignor
 
 * The amount of an individual at a world is a function `μ`. A world of the obviation model is the
   amount of each of its two objects, so `w_{PaQb}` is the world where `a` has three and `b` four.
-* The free-choice, distribution and negation facts hold for any `NE`-free disjuncts and are the
+* The free-choice, distribution, and negation facts hold for any `NE`-free disjuncts and are the
   theorems of `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`; with a state-based accessibility
   relation, `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of exactly
   `n` and more.

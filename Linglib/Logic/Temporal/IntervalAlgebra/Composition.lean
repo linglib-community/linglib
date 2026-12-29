@@ -46,7 +46,7 @@ of the point algebra preserves products.
 The sum of the semiring is the join. The product is read off the intervals among six points,
 placing a second interval only beside first intervals that stand to it in the second element,
 which keeps it small enough for `decide +kernel`. Each law of the semiring is proved on the
-relations of the rationals, where reading is faithful and exact, as Ligozat and Renz observe that
+relations of the rationals, where reading is faithful and exact, as Ligozat, and Renz observe that
 a partition scheme whose weak composition is composition gives a relation algebra.
 
 ## References

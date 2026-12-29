@@ -25,7 +25,7 @@ these relations, so that `◇[become] p` holds of the events that give rise to a
   the thematic relation and the predicates of a root as arguments.
 * `become` runs from the event to the state, the direction of `cause`, so that the two compose.
 * `causeState` is a field of its own and not `cause` followed by `become`, because a caused state
-  need not arise from a change (Yu, Ausensi and Smith). It defaults to the empty relation.
+  need not arise from a change (Yu, Ausensi, and Smith). It defaults to the empty relation.
 
 ## References
 
@@ -37,7 +37,7 @@ these relations, so that `◇[become] p` holds of the events that give rise to a
 
 namespace ArgumentStructure.EventStructure
 
-/-- A model of the event-structure primitives consists of the relations `become`, `cause` and
+/-- A model of the event-structure primitives consists of the relations `become`, `cause`, and
 `causeState` on states and events. -/
 @[ext]
 structure Model (State Event : Type*) where

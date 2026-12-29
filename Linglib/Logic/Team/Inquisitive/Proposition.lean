@@ -7,8 +7,8 @@ public import Linglib.Logic.Team.Inquisitive.Resolutions
 # The proposition a formula of inquisitive logic expresses
 
 Over finitely many worlds the support set of a formula is an inquisitive proposition: the states
-that resolve it. Conjunction, implication and inquisitive disjunction are the meet, the Heyting
-implication and the join of propositions, and a formula is truth-conditional exactly when its
+that resolve it. Conjunction, implication, and inquisitive disjunction are the meet, the Heyting
+implication, and the join of propositions, and a formula is truth-conditional exactly when its
 proposition is not inquisitive.
 
 ## Main definitions

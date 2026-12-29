@@ -218,7 +218,7 @@ def hurt : ConsonantalRoot Segment := ⟨[b, d, l]⟩
 DEP.PRF-3MSG and [mɨ-bɨrak] GER. -/
 def bless : ConsonantalRoot Segment := ⟨[b, «ɾ», k]⟩
 
-/-- √ʕrf, unglossed in [faust-lampitelli-2026], gives [ʕarifu] PRF-3MSG, [ʕɨrʌf] IMP and
+/-- √ʕrf, unglossed in [faust-lampitelli-2026], gives [ʕarifu] PRF-3MSG, [ʕɨrʌf] IMP, and
 [ʕarʌf-] DEP.PRF. -/
 def arf : ConsonantalRoot Segment := ⟨[«ʕ», «ɾ», f]⟩
 

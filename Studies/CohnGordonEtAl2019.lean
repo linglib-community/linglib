@@ -5,7 +5,7 @@ public import Linglib.Pragmatics.RSA.Incremental
 public import Linglib.Pragmatics.RSA.Uniform
 
 /-!
-# Cohn-Gordon, Goodman and Potts (2019): An Incremental Iterated Response Model of Pragmatics
+# Cohn-Gordon, Goodman, and Potts (2019): An Incremental Iterated Response Model of Pragmatics
 
 A prefix followed by a word, or by the end of the utterance, means the share of its complete
 continuations true of a referent, and the chain rule over the choices of a word-level speaker gives
@@ -551,7 +551,7 @@ inductive Word
 instance : MeasurableSpace Word := ⊤
 instance : DiscreteMeasurableSpace Word := ⟨fun _ ↦ trivial⟩
 
-/-- The referents of Figure 1a are the red dress R1, the blue dress R2 and the red hat R3. -/
+/-- The referents of Figure 1a are the red dress R1, the blue dress R2, and the red hat R3. -/
 inductive Referent
   | redDress | blueDress | redHat
   deriving DecidableEq, Fintype, Repr
@@ -559,7 +559,7 @@ inductive Referent
 instance : MeasurableSpace Referent := ⊤
 instance : DiscreteMeasurableSpace Referent := ⟨fun _ ↦ trivial⟩
 
-/-- Figure 1a: *dress*, *red dress* and *red object*, with word-conjunctive semantics. -/
+/-- Figure 1a: *dress*, *red dress*, and *red object*, with word-conjunctive semantics. -/
 def figureOne : ReferenceGame Word Referent :=
   .ofLexicon
     (fun
@@ -806,7 +806,7 @@ inductive Referent
 instance : MeasurableSpace Referent := ⊤
 instance : DiscreteMeasurableSpace Referent := ⟨fun _ ↦ trivial⟩
 
-/-- The English game: *dress*, *red dress*, *hat* and *blue hat*. -/
+/-- The English game: *dress*, *red dress*, *hat*, and *blue hat*. -/
 def game : ReferenceGame Word Referent :=
   .ofLexicon
     (fun
@@ -880,7 +880,7 @@ inductive Word
 instance : MeasurableSpace Word := ⊤
 instance : DiscreteMeasurableSpace Word := ⟨fun _ ↦ trivial⟩
 
-/-- The Spanish game over the same referents: *vestido*, *vestido rojo*, *sombrero* and
+/-- The Spanish game over the same referents: *vestido*, *vestido rojo*, *sombrero*, and
 *sombrero azul*. -/
 def game : ReferenceGame Word English.Referent :=
   .ofLexicon
@@ -949,7 +949,7 @@ end Spanish
 
 /-! ### The anticipatory implicature in Sedivy's display (§3.2)
 
-Listeners who hear *tall* in a display of a tall and a short cup, a tall pitcher and a key look
+Listeners who hear *tall* in a display of a tall and a short cup, a tall pitcher, and a key look
 to the tall cup before the noun [sedivy-2007]. -/
 
 namespace Sedivy
@@ -970,7 +970,7 @@ inductive Referent
 instance : MeasurableSpace Referent := ⊤
 instance : DiscreteMeasurableSpace Referent := ⟨fun _ ↦ trivial⟩
 
-/-- Sedivy's display: *tall cup*, *short cup*, *tall pitcher*, *cup*, *pitcher* and *key*. -/
+/-- Sedivy's display: *tall cup*, *short cup*, *tall pitcher*, *cup*, *pitcher*, and *key*. -/
 def game : ReferenceGame Word Referent :=
   .ofLexicon
     (fun

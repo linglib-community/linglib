@@ -24,7 +24,7 @@ predicate, and the inflectional categories the clause carries. The subject of a 
 clause, where it has one of its own, is overt or unexpressed.
 
 A predicate selects complement clauses, and a complementizer types them, in these three respects.
-A *selection* is the set of complement types, the set of sentence types and the set of subject
+A *selection* is the set of complement types, the set of sentence types, and the set of subject
 realizations admitted, and the clauses it admits are the product of the three: the selection of
 *if* is the polar and the alternative interrogative in the indicative, with every subject. One
 selection is at most another, `k ≤ l`, when it admits at most the other's values in each respect,
@@ -36,7 +36,7 @@ clause is admitted by both.
 
 * `Clause.ComplementType`: the six complement types.
 * `Clause.EmbeddedSubject`: the realization of a complement clause's own subject.
-* `Clause.Selection`: the complement types, sentence types and subject realizations admitted.
+* `Clause.Selection`: the complement types, sentence types, and subject realizations admitted.
 * `Clause.Selection.admits`: the clauses a selection admits, as a map preserving `⊓` and `⊤`
   `Clause.Selection.admitsHom`.
 * `Clause.Selection.Compatible`: some clause is admitted by two selections.
@@ -98,7 +98,7 @@ inductive ComplementType where
 
 namespace ComplementType
 
-/-- The finite complement types are the indicative, the subjunctive and the paratactic, whose verb
+/-- The finite complement types are the indicative, the subjunctive, and the paratactic, whose verb
 can agree with its subject as an infinitive's cannot. -/
 def IsFinite : ComplementType → Prop
   | indicative | subjunctive | paratactic => True
@@ -128,7 +128,7 @@ instance : Repr (Finset EmbeddedSubject) :=
   ⟨fun s _ ↦ repr ((EmbeddedSubject.null :: Case.enumList.map .overt).filter (· ∈ s))⟩
 
 /-- What a predicate selects of a complement clause, and what a complementizer types: the
-complement types, the sentence types and the subject realizations admitted, each all of them
+complement types, the sentence types, and the subject realizations admitted, each all of them
 unless restricted. -/
 @[ext]
 structure Selection where
@@ -194,7 +194,7 @@ instance : DecidableLE Selection := fun k l ↦
 
 /-! ### The clauses a selection admits -/
 
-/-- The complement clauses a selection admits, each a complement type, a sentence type and a
+/-- The complement clauses a selection admits, each a complement type, a sentence type, and a
 subject realization. -/
 def admits (k : Selection) : Finset (ComplementType × SentenceType × EmbeddedSubject) :=
   k.coding ×ˢ k.types ×ˢ k.subject

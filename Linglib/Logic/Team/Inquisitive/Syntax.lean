@@ -5,13 +5,13 @@ public import Mathlib.Data.List.Basic
 /-!
 # Syntax of inquisitive logic
 
-The propositional system InqB has `⊥`, `∧`, `→` and the inquisitive disjunction `\\/` over atoms.
+The propositional system InqB has `⊥`, `∧`, `→`, and the inquisitive disjunction `\\/` over atoms.
 Inquisitive modal logic adds the modalities `□` and `⊞`. A formula is *classical* if it has no
 inquisitive disjunction, and every formula has a *classical variant*.
 
 ## Main definitions
 
-* `Inquisitive.Formula`: formulas with `\\/`, `□` and `⊞`.
+* `Inquisitive.Formula`: formulas with `\\/`, `□`, and `⊞`.
 * `Inquisitive.Formula.IsModalFree`: the formulas of InqB.
 * `Inquisitive.Formula.IsClassical`: the formulas without `\\/` and `⊞`.
 * `Inquisitive.Formula.cl`: the classical variant, with every `\\/` replaced by `∨`.
@@ -37,7 +37,7 @@ variable {Atom : Type*}
 
 /-! ### Syntax (Definition 3.2.1; §8.2, §8.3) -/
 
-/-- A formula is built from atoms and `⊥` by `∧`, `→`, inquisitive disjunction `\\/` and the two
+/-- A formula is built from atoms and `⊥` by `∧`, `→`, inquisitive disjunction `\\/`, and the two
 modalities. -/
 inductive Formula (Atom : Type*) where
   | atom (p : Atom)

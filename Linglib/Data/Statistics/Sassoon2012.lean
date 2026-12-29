@@ -10,7 +10,7 @@ Do not edit by hand: edit the JSON and re-run the generator.
 
 An acceptability survey of 30 English gradable adjectives, 14 relative and 16 absolute, with 25
 native speakers. Each adjective occurs in six contexts, with the modifiers *slightly*, *completely*,
-*extremely* and *rarely* and in small clauses under *saw* and *consider*. Participants rated
+*extremely*, and *rarely* and in small clauses under *saw* and *consider*. Participants rated
 passages from 1 (makes no sense) to 7 (makes complete sense), in two lists of 60 target items and 40
 fillers. The groups of adjectives were fixed before the survey, by intuitions on the endpoints of
 the scale and by inference tests for the standard. The last column of Table 2, headed max(comp,

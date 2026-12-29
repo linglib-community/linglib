@@ -16,7 +16,7 @@ public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.UniformOn
 
 /-!
-# Jing, Blasi and Bickel (2022): Dependency-length minimization and its limits: A possible role for a probabilistic version of the final-over-final condition
+# Jing, Blasi, and Bickel (2022): Dependency-length minimization and its limits: A possible role for a probabilistic version of the final-over-final condition
 
 A *two-dependency catena* is a dependency together with a dependency of its dependent
 (*hierarchical*) or two dependencies of one head (*parallel*). It is *harmonic* in a linearization
@@ -46,7 +46,7 @@ two head-final dependencies than at one.
 
 * A sentence is a linearization `σ` of a tree, an order on its words: catenae and their
   head–dependent pairs are read off the tree, directions and lengths off `σ`. Only dependencies
-  between verbs, nouns, adjectives and adverbs are measured, at distances counting every word; on
+  between verbs, nouns, adjectives, and adverbs are measured, at distances counting every word; on
   catenae covering every arc the length is the total dependency length.
 * `dlm` is the exact probability under any baseline law, of which 100 baseline samples give an
   estimate; `fig2a` is one sample.
@@ -55,7 +55,7 @@ two head-final dependencies than at one.
   linearizations of one tree. The comparison of hierarchical catenae at full head-finality survives
   pooling over sentences, since it equates probabilities and not only conditional ones. For parallel
   catenae a pool can contain different trees on the two sides.
-* The model drops both restrictions of Biberauer, Holmberg and Roberts, that the two heads lie in
+* The model drops both restrictions of Biberauer, Holmberg, and Roberts, that the two heads lie in
   one extended projection and share their value of ±V.
 * The three baselines linearize a sentence in one way and differ in the law of the directions:
   independent fair choices for free word order, independent choices with the proportion of each
@@ -65,7 +65,7 @@ two head-final dependencies than at one.
 * The reduction to harmony takes the penalty as a square, since one final-over-initial catena counts
   twice in the identity between the two penalties.
 * The symmetry argument is the one Roberts makes against harmony as the source of the condition, in
-  his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by Sheehan
+  his chapter of the book of Sheehan, Biberauer, Roberts, and Holmberg, whose chapter by Sheehan
   weighs the parsing accounts of the condition.
 
 ## TODO
@@ -160,7 +160,7 @@ theorem isCatena_iff_of_card_eq_three [PredOrder α] (τ : Arrangement α n) {s 
       · exact (h' a (by simp) hab).elim
       · exact (h' c (by obtain rfl | rfl := h <;> simp) hcd).elim
 
-/-! ### Harmony, head-finality, length and the DLM score -/
+/-! ### Harmony, head-finality, length, and the DLM score -/
 
 section Measures
 
@@ -262,7 +262,7 @@ end Measures
 
 /-! ### Figures 1 and 2a, §§2.1–2.4 -/
 
-/-- §2.1: verbs, nouns, adjectives and adverbs, the categories whose dependencies are
+/-- §2.1: verbs, nouns, adjectives, and adverbs, the categories whose dependencies are
 measured. -/
 def IsLexical (w : Word) : Prop :=
   w.cat = .VERB ∨ w.cat = .NOUN ∨ w.cat = .ADJ ∨ w.cat = .ADV
@@ -908,7 +908,7 @@ variable {h m d₁ d₂ : α}
 def overPair (h m d₁ d₂ : α) : Finset ((α × α) × (α × α)) :=
   {((h, m), (m, d₁)), ((h, m), (m, d₂))}
 
-/-- The directions in `σ` of `h` over `m`, `m` over `d₁` and `m` over `d₂`. -/
+/-- The directions in `σ` of `h` over `m`, `m` over `d₁`, and `m` over `d₂`. -/
 def triple (h m d₁ d₂ : α) (σ : Arrangement α n) :
     HeadDirection × HeadDirection × HeadDirection :=
   (σ.headDirection h m, σ.headDirection m d₁, σ.headDirection m d₂)

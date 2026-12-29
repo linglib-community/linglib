@@ -692,7 +692,7 @@ def all : List (Form Cell) := [toWet, how, toBeRich, toLove, toSift, toSpread, t
   supervision, toEat, breath, wrestle, prepareSugarcane, shake, five, gills, jug, loft, mosquito,
   light]
 
-/-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
+/-- Every form a source marks, as marginal, questionable, unacceptable, or ungrammatical. -/
 def marked : List (Form Cell) := []
 
 /-- Every analysis of the data. -/

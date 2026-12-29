@@ -16,7 +16,7 @@ clitic *-n* (habitual), or nothing (subjunctive). Suffix alternants are conditio
 the preceding segment and tense–lax vowel harmony (§1.19–1.20).
 
 In Kidda's examples the subject's final vowel elides before the verb in the perfective and not where
-*wa*, *né* or *-n* intervenes, the morphological ground for the focus-marking asymmetry between
+*wa*, *né*, or *-n* intervenes, the morphological ground for the focus-marking asymmetry between
 perfective and progressive clauses that Hartmann and Zimmermann describe.
 
 ## References
@@ -96,7 +96,7 @@ theorem imperfectives_share_suffix :
       e.suffixAlternants = ["é", "ẹ́"] := by decide
 
 /-- Where an example shows it, the subject's final vowel elides exactly when no marker
-intervenes: it elides in the perfective (23) and not before *wa*, *né* or *-n* (24a–c), p. 37. -/
+intervenes: it elides in the perfective (23) and not before *wa*, *né*, or *-n* (24a–c), p. 37. -/
 theorem subjectVE_iff_no_marker :
     ∀ e ∈ tamEntries, ∀ b ∈ e.subjectVE, b = true ↔ e.marker = .none := by decide
 

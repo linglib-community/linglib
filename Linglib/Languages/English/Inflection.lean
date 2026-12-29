@@ -6,9 +6,9 @@ public import Mathlib.Data.List.DropRight
 /-!
 # English inflectional suffixes and their spelling
 
-The regular inflectional suffixes of English are *-s*, *-ed*, *-ing*, *-er* and *-est*. A suffix
+The regular inflectional suffixes of English are *-s*, *-ed*, *-ing*, *-er*, and *-est*. A suffix
 is written on its base with four spelling alternations, which the Cambridge Grammar states once
-for nouns, verbs and adjectives. Three change the end of the base: a final consonant letter
+for nouns, verbs, and adjectives. Three change the end of the base: a final consonant letter
 doubles before a suffix that begins with a vowel (*hopping*), a final *e* drops before one
 (*hoping*), and a final *y* after a consonant becomes *i*, or *ie* before *-s* (*pitied*,
 *tries*). The fourth is in the suffix: *-s* is *-es* after a sibilant and after *o* (*foxes*,
@@ -34,7 +34,7 @@ doubles before a suffix that begins with a vowel (*hopping*), a final *e* drops 
   its spelling shows that it has one; for a longer base the argument `doubling` says so,
   *regretted* against *visited*.
 * An entry lists what the rules do not give: *ch* for /k/ (*epochs*), a final *e* that is the
-  vowel of a longer base (*acme*), *ie* for /ɪ/ (*sortieing*), a doubled *s* (*gasses*) and
+  vowel of a longer base (*acme*), *ie* for /ɪ/ (*sortieing*), a doubled *s* (*gasses*), and
   nouns in *o* with *-s* (*dynamos*).
 
 ## References
@@ -69,7 +69,7 @@ def est : Morph := .suff "est"
 
 A base is read from its end, so the rules take its reversal `r`. -/
 
-/-- The letters *a*, *e*, *i*, *o* and *u*. -/
+/-- The letters *a*, *e*, *i*, *o*, and *u*. -/
 def IsVowelLetter (c : Char) : Prop := c ∈ ['a', 'e', 'i', 'o', 'u']
 
 instance : DecidablePred IsVowelLetter := fun c ↦ inferInstanceAs (Decidable (c ∈ _))
@@ -84,7 +84,7 @@ instance : DecidablePred EndsInVowel := fun r ↦
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 /-- `alternant r suffix` is the suffix as written after the base whose reversal is `r`. The
-suffix *-s* is *-es* after *s*, *x*, *z*, *sh* and *ch*, and after *o* that follows a
+suffix *-s* is *-es* after *s*, *x*, *z*, *sh*, and *ch*, and after *o* that follows a
 consonant. -/
 def alternant : List Char → List Char → List Char
   | 's' :: _, ['s'] | 'x' :: _, ['s'] | 'z' :: _, ['s'] | 'h' :: 's' :: _, ['s']
@@ -95,8 +95,8 @@ def alternant : List Char → List Char → List Char
 /-- `baseBefore r suffix doubling` is the reversal of the base as written before `suffix`, where
 `r` is the reversal of the base. A final *y* after a consonant is *i*, or *ie* before *-s*, and
 stays before *i*, where a final *ie* is *y*. A final *e* drops before a vowel when the base has
-another vowel, but *ee*, *oe* and *ye* keep it before *i*. A final consonant letter other than
-*h*, *w*, *x* and *y* doubles before a vowel after a single vowel letter, in a base of one
+another vowel, but *ee*, *oe*, and *ye* keep it before *i*. A final consonant letter other than
+*h*, *w*, *x*, and *y* doubles before a vowel after a single vowel letter, in a base of one
 syllable or, if `doubling` holds, a longer one; an *s* does not double before *-es*. -/
 def baseBefore (r suffix : List Char) (doubling : Bool := false) : List Char :=
   match r, suffix with
@@ -157,7 +157,7 @@ example : suffixed "hop" ing = "hopping" ∧ suffixed "hope" ing = "hoping" ∧
   decide
 
 /-- A consonant doubles after a single vowel letter in a stressed last syllable, and so not in
-*bleated*, *neater* and *offered*; *h*, *w*, *x* and *y* do not double, and a *z* does before
+*bleated*, *neater*, and *offered*; *h*, *w*, *x*, and *y* do not double, and a *z* does before
 *-es*. -/
 example : suffixed "bat" ed = "batted" ∧ suffixed "fat" er = "fatter" ∧
     suffixed "prefer" ed true = "preferred" ∧ suffixed "unfit" est true = "unfittest" ∧
@@ -169,7 +169,7 @@ example : suffixed "bat" ed = "batted" ∧ suffixed "fat" er = "fatter" ∧
     suffixed "gas" s = "gases" ∧ suffixed "sip" s = "sips" := by
   decide
 
-/-- A mute *e* drops before a vowel and stays before *-s*; the *e* of *ee*, *oe* and *ye* stays
+/-- A mute *e* drops before a vowel and stays before *-s*; the *e* of *ee*, *oe*, and *ye* stays
 before *-ing*, and *ie* is *y* there. -/
 example : suffixed "like" ing = "liking" ∧ suffixed "like" s = "likes" ∧
     suffixed "edge" ed = "edged" ∧ suffixed "simple" er = "simpler" ∧
@@ -179,7 +179,7 @@ example : suffixed "like" ing = "liking" ∧ suffixed "like" s = "likes" ∧
     suffixed "lie" ing = "lying" ∧ suffixed "lie" ed = "lied" ∧ suffixed "be" ing = "being" := by
   decide
 
-/-- A *y* that is a vowel symbol by itself is replaced, and one in *ay*, *oy* or *uy* is not. -/
+/-- A *y* that is a vowel symbol by itself is replaced, and one in *ay*, *oy*, or *uy* is not. -/
 example : suffixed "try" ing = "trying" ∧ suffixed "try" s = "tries" ∧
     suffixed "try" ed = "tried" ∧ suffixed "silly" er = "sillier" ∧
     suffixed "city" s = "cities" ∧ suffixed "soliloquy" s = "soliloquies" ∧

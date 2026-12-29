@@ -23,7 +23,7 @@ the state sees some world (`Bilateral.wideScopeFC_iff`).
 * `Bilateral.support_enrich_neg_poss_disj`: dual prohibition for enriched formulas.
 * `Bilateral.support_enrich_disj_poss`: wide-scope free choice for enriched formulas.
 * `Bilateral.modalDisjunction`, `Bilateral.narrowScopeFC`, `Bilateral.wideScopeFC`,
-  `Bilateral.dualProhibition`, `Bilateral.doubleNegationFC`: Facts 3, 4, 5, 11 and 12 of
+  `Bilateral.dualProhibition`, `Bilateral.doubleNegationFC`: Facts 3, 4, 5, 11, and 12 of
   [aloni-2022].
 * `Bilateral.boxFC`: free choice under necessity, Fact 7 of [aloni-vanormondt-2023].
 

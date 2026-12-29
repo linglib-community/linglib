@@ -518,7 +518,7 @@ instance (l : Language) (num : Number) (down governed kindLevel : Prop) [Decidab
     Decidable (l.AdmitsBare num down governed kindLevel) := by
   unfold Language.AdmitsBare; infer_instance
 
-/-- The number of a bare nominal, a mass noun or a noun without number being general. -/
+/-- The number of a bare nominal, a mass noun, or a noun without number being general. -/
 def Examples.Bare.number : Examples.Bare → Number
   | .singular => .singular
   | .plural => .plural

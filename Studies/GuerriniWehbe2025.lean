@@ -15,7 +15,7 @@ public import Linglib.Languages.English.Pronouns
 # Guerrini and Wehbe (2025): Homogeneity as presuppositional exhaustification
 
 Guerrini and Wehbe derive homogeneity by presuppositional exhaustification. A plural definite
-contributes Bar-Lev's existential pluralization, and the operator `pex` of Del Pinal, Bassi and
+contributes Bar-Lev's existential pluralization, and the operator `pex` of Del Pinal, Bassi, and
 Sauerland asserts it while presupposing that its subdomain alternatives are all true or all false.
 Accommodating the presupposition yields the universal reading, and pruning alternatives weakens it
 to a non-maximal one. Under negation the negated existential already entails the presupposition, so
@@ -51,7 +51,7 @@ assertion uninformative.
   and local accommodation below negation is the positive case for the negated predicate.
 * A row of §3 holds a plural definite and, as its alternatives, the quantified counterparts the
   paper judges in the same context. Each sentence is linked to the language file entries it shows:
-  the article, possessive, quantifier or polarity item of its noun phrase and its negative
+  the article, possessive, quantifier, or polarity item of its noun phrase and its negative
   auxiliary, each [attested among its words](##rows_attested). Whether it is quantified and whether
   it is negative are read off the entries. What its context establishes is stated here from the
   paper's description of the context, as is that *lose* is the antonym of *win*, which the language
@@ -63,7 +63,7 @@ assertion uninformative.
 * Projection from non-monotonic quantifiers, the cancellation contrast under negation, and the
   neg-raising rows, which are informative where a homogeneity presupposition would make them
   trivial.
-* The habitual, generic, bare plural, predicate and conditional rows have no model here.
+* The habitual, generic, bare plural, predicate, and conditional rows have no model here.
 
 ## References
 
@@ -479,7 +479,7 @@ private theorem judgments_aux :
 
 /-- A sentence of §3 is acceptable exactly when it is informative once its presupposition is
 accommodated, false somewhere in what its context establishes: the plural definites of (10),
-(12b), (13c), (13d) and (23) are not, where the quantified (12a), (13a) and (13b) are. -/
+(12b), (13c), (13d), and (23) are not, where the quantified (12a), (13a), and (13b) are. -/
 theorem judgments :
     ∀ r ∈ rows, ∀ s ∈ r.judged, (s.2.1 = .acceptable ↔
       ({w | r.known.Holds w} ∩ Trivalent.negExt (sentence s.2.2)).Nonempty) := by

@@ -12,9 +12,9 @@ public import Linglib.Syntax.Reciprocal
 # Reciprocal pronouns
 
 A reciprocal pronoun is a pronoun that expresses reciprocity in an argument position, as English
-*each other*, Hungarian *egymás* and Japanese *otagai* do. It realizes one of the nominal
+*each other*, Hungarian *egymás*, and Japanese *otagai* do. It realizes one of the nominal
 strategies of the typology of reciprocal constructions: a noun phrase of two parts, a free
-reciprocal pronoun or a bound one. A reciprocal marked on the predicate, by an affix, an auxiliary
+reciprocal pronoun or a bound one. A reciprocal marked on the predicate, by an affix, an auxiliary,
 or a clitic, is not a pronoun and is a marker only.
 
 ## Main definitions

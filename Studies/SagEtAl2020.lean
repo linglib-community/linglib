@@ -20,12 +20,12 @@ construct is `[INV +]`.
 A specified category *can head* a construct sort if the grammar admits a construct of that sort
 whose head daughter satisfies the specification. It can exactly when it unifies with the
 specification of the construction, that is, when for each feature the two have a common subsort. A
-subject-predicate clause, a polar interrogative and an inverted exclamative inherit the
+subject-predicate clause, a polar interrogative, and an inverted exclamative inherit the
 specification of their headed construction and narrow the verb form.
 
 The mother of an aux-initial construct has the category of its head daughter and so is inverted. It
 is therefore not the head daughter of a construct whose head is uninverted, among them the
-topicalized clauses, wh-exclamatives and wh-relatives. A nonsubject wh-interrogative that it heads
+topicalized clauses, wh-exclamatives, and wh-relatives. A nonsubject wh-interrogative that it heads
 is an independent clause.
 
 ## Main results
@@ -42,7 +42,7 @@ is an independent clause.
 
 The valence conditions of the constructions are not stated: that the head daughter of an aux-initial
 or a head-complement construct is a word whose valents are its sisters, and that the mother of an
-aux-initial construct is saturated. The signature has no `VAL`, no `GRAM` and no distinction of
+aux-initial construct is saturated. The signature has no `VAL`, no `GRAM`, and no distinction of
 words from phrases, so the verb form that an auxiliary selects and the complement of *do* are not
 constrained, and a listeme is its specification of the head features.
 
@@ -61,10 +61,10 @@ is that of the declarative clause of [sag-2010].
 
 ## TODO
 
-* The lexical constructions of the paper, negation, contraction, ellipsis and rebuttal. Rebuttal and
-  ellipsis make an `[AUX +]` verb available to the subject-predicate clause, which is what licenses
-  stressed *do*.
-* The conditional, blessing and negative imperative aux-initial clauses.
+* The lexical constructions of the paper, negation, contraction, ellipsis, and rebuttal. Rebuttal
+  and ellipsis make an `[AUX +]` verb available to the subject-predicate clause, which is what
+  licenses stressed *do*.
+* The conditional, blessing, and negative imperative aux-initial clauses.
 
 ## References
 
@@ -240,7 +240,7 @@ def head : Examples.Clause → Specification
   | .polarInt | .auxInitialExcl => .of (inv := .plus) (vf := .core)
 
 /-- The semantic type of the mother of a clause, that of the clause type of [sag-2010] it
-belongs to: a declarative clause is austinean, an interrogative clause denotes a question and an
+belongs to: a declarative clause is austinean, an interrogative clause denotes a question, and an
 exclamative clause a fact. -/
 def sem : Examples.Clause → Srt
   | .subjPred => .austinean
@@ -461,7 +461,7 @@ theorem sortAt_mtr_inv (hI : I.Models grammar) (hu : I.S u ≤ .auxInitialCxt) :
 
 /-- The mother of an aux-initial construct is inverted, so it is not the head daughter of a
 construct whose head is uninverted: a subject-head construct, a predicational head-complement
-construct, a topicalized clause, a wh-exclamative or a wh-relative. -/
+construct, a topicalized clause, a wh-exclamative, or a wh-relative. -/
 theorem mtr_ne_hdDtr (hI : I.Models grammar) (hu : I.S u ≤ .auxInitialCxt)
     (hu' : I.S u' ≤ .subjHeadCxt ∨ I.S u' ≤ .predHdCompCxt ∨ I.S u' ≤ .topCl ∨
       I.S u' ≤ .whExclCl ∨ I.S u' ≤ .whRelCl) {s : U} (hs : I.A .MTR u = some s) :
@@ -489,8 +489,8 @@ theorem sortAt_hdDtr_ic (hI : I.Models grammar) (hu : I.S u ≤ .auxInitialCxt)
       (sortAt_mtr_inv hI hu)))
 
 /-- The entities of a worked wh-interrogative with an aux-initial head: the two constructs, the
-mother, filler daughter and semantic object of the interrogative, the filler's category and
-index, the mother and head daughter of the aux-initial construct with the verbal category that
+mother, filler daughter, and semantic object of the interrogative, the filler's category and
+index, the mother, and head daughter of the aux-initial construct with the verbal category that
 they share with the interrogative's mother, the one-gap list, its gap and the empty list, and
 the values of the head features. -/
 inductive WhEnt where

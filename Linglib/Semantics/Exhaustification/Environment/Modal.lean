@@ -38,7 +38,7 @@ over necessity and of necessity over possibility on frames with the correspondin
   closed under composition of relations.
 * `Exhaustification.mem_IE_image_core_iff`, `Exhaustification.mem_IE_image_preimage_core_iff`,
   `Exhaustification.mem_IE_image_core_preimage_iff`: a necessity alternative, a possibly-necessary
-  one and a necessarily-possible one are innocently excludable iff the prejacent does not entail
+  one, and a necessarily-possible one are innocently excludable iff the prejacent does not entail
   the alternative.
 
 ## Implementation notes

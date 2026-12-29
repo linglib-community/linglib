@@ -42,9 +42,9 @@ tall* is odd (134a), but *Firemen are always tall* is not (139b).
 ## Implementation notes
 
 * Propositions are sets of worlds. A world of §3.3 and §4 is the extension of the one predicate at
-  issue over individuals and an index (times, or objects and times), with lifespans, nouns and
+  issue over individuals and an index (times, or objects and times), with lifespans, nouns, and
   restrictors held fixed, so every extension is a logically possible world. The worlds the paper
-  exhibits, (98), the table of (54) and the world of §4.3, are constructed.
+  exhibits, (98), the table of (54), and the world of §4.3, are constructed.
 * Lifespans are sets of times `span d`, and (70) is `Tense.Permanent` of
   `Semantics/Tense/Lifespan.lean`. Following Musan, (76) gives every predicate but a few such as
   *famous* the presupposition that its argument is alive, which (77) adds to the restrictor of a

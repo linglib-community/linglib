@@ -9,7 +9,7 @@ public import Linglib.Core.Data.Part
 
 A variable assignment gives values to variables. In first-order logic and in Dynamic Predicate
 Logic an assignment is total, a Tarskian valuation of every variable; in Heim and Kratzer's
-composition rules, in DRT and in partial dynamic logics it is partial, defined on the variables the
+composition rules, in DRT, and in partial dynamic logics it is partial, defined on the variables the
 discourse has introduced.
 
 ## Notation

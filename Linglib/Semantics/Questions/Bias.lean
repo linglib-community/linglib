@@ -20,7 +20,7 @@ belief, and the form can be used in the situations that it admits.
 ## Main definitions
 
 * `Question.BiasValue.plus`, `Question.BiasValue.minus`, `Question.BiasValue.neutral`: the values
-  [+s], [−s] and [neutral].
+  [+s], [−s], and [neutral].
 * `Question.BiasProfile`: an evidential and an epistemic bias value.
 * `Question.BiasProfile.felicity`: the situations a profile admits.
 

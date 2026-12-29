@@ -10,7 +10,7 @@ An intervention, a partial assignment of values to variables, replaces the equat
 variables it settles by constants, which gives the submodel `CausalModel.intervene`, Pearl's
 `M_x`. The solution of a submodel is the world the intervention brings about, and read as a
 counterfactual, the value a variable would have had, had the intervened variables been held at
-their values. Galles and Pearl show that these counterfactuals satisfy composition, effectiveness
+their values. Galles and Pearl show that these counterfactuals satisfy composition, effectiveness,
 and reversibility; all three hold here. A submodel is itself an acyclic model, so each law is
 stated once, for an arbitrary model.
 
@@ -25,6 +25,8 @@ stated once, for an arbitrary model.
   intervention of their join
 * `CausalModel.solve_intervene_of_eq_some`: effectiveness
 * `CausalModel.solve_intervene_eq_iff`: consistency, which in a submodel is composition
+* `CausalModel.solve_intervene_rel`: a relation that the equations of two models preserve is
+  preserved by interventions at related values
 * `CausalModel.solve_intervene_of_not_reflTransGen`: an intervention leaves every variable that
   no intervened variable is an ancestor of as it was
 * `CausalModel.solve_eq_of_solve_intervene_of_solve_intervene`: reversibility
@@ -153,6 +155,22 @@ theorem solve_intervene_of_eq_some {x : α v} (h : s v = Part.some x) :
 theorem solve_intervene_of_eq_bot (h : s v = ⊥) :
     (M.intervene s).solve u v = M.eqn v u ((M.intervene s).solve u) := by
   rw [solve_apply, intervene_eqn_of_eq_bot h]
+
+/-- If the equations of two models preserve a relation, so do interventions that settle the same
+variables at related values. -/
+theorem solve_intervene_rel {U' : Type*} {β : V → Type*} [∀ v, Nonempty (β v)]
+    {N : CausalModel U' V β} [N.IsAcyclic] {u' : U'} {t : ∀ v, Part (β v)}
+    [∀ v, Decidable (t v).Dom] (R : ∀ v, α v → β v → Prop) (hdom : ∀ v, (s v).Dom ↔ (t v).Dom)
+    (hst : ∀ v a b, s v = Part.some a → t v = Part.some b → R v a b)
+    (h : ∀ v x y, (∀ w, M.graph.Adj w v → R w (x w) (y w)) → R v (M.eqn v u x) (N.eqn v u' y))
+    (v : V) : R v ((M.intervene s).solve u v) ((N.intervene t).solve u' v) :=
+  solve_rel R (fun v x y hxy ↦ by
+    by_cases hv : (s v).Dom
+    · rw [intervene_eqn_of_dom hv, intervene_eqn_of_dom ((hdom v).1 hv)]
+      exact hst v _ _ (Part.some_get hv).symm (Part.some_get _).symm
+    · rw [intervene_eqn_of_eq_bot (Part.eq_none_iff'.2 hv),
+        intervene_eqn_of_eq_bot (Part.eq_none_iff'.2 (mt (hdom v).2 hv))]
+      exact h v x y hxy) v
 
 @[simp] theorem solve_intervene_singleton_self [DecidableEq V] (c : V) (a : α c) :
     M[c ← a].solve u c = a :=

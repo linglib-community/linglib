@@ -9,9 +9,9 @@ public import Linglib.Processing.Surprisal.Generalized
 public import Mathlib.Probability.StrongLaw
 
 /-!
-# Giulianelli, Opedal and Cotterell (2024): Generalized Measures of Anticipation and Responsivity
+# Giulianelli, Opedal, and Cotterell (2024): Generalized Measures of Anticipation and Responsivity
 
-Giulianelli, Opedal and Cotterell define generalized surprisal as a warping of the expected score
+Giulianelli, Opedal, and Cotterell define generalized surprisal as a warping of the expected score
 of the continuations a language model samples (`InformationTheory.genSurprisal`), and estimate it by
 warping the mean score of finitely many sampled continuations (`mcEstimate`). The estimator is
 consistent when the warping is continuous (`ae_tendsto_mcEstimate`): by the strong law of large

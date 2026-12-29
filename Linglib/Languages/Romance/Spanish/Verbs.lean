@@ -52,11 +52,11 @@ open ArgumentStructure
 /-! ### Change-of-state verbs -/
 
 /-- [koontz-garboden-2009]'s EFFECTOR, the subject of a verb whose causer need only cause the
-change, whether an agent, an instrument, a natural force or an event. -/
+change, whether an agent, an instrument, a natural force, or an event. -/
 def effectorSubject : EntailmentProfile := {.causation, .independentExistence}
 
 /-- *abrir* 'open', with a marked intransitive *abrirse*. Its causer may be an agent, an
-instrument or a natural force ([koontz-garboden-2009]). -/
+instrument, or a natural force ([koontz-garboden-2009]). -/
 def abrir : Verb :=
   { morphs := [.root "abrir"],
     valency := .of
@@ -65,7 +65,7 @@ def abrir : Verb :=
       [some effectorSubject, none] (forms := [none, some [.root "abrir", .encl "se"]]) }
 
 /-- *romper* 'break', with a marked intransitive *romperse*. Its causer may be an agent, an
-instrument, a natural force or an event ([koontz-garboden-2009]). -/
+instrument, a natural force, or an event ([koontz-garboden-2009]). -/
 def romper : Verb :=
   { morphs := [.root "romper"],
     valency := .of
@@ -207,8 +207,8 @@ theorem mejorar_alternates_not_marks :
 /-! ### Verbs of the dative survey
 
 The verbs whose dative arguments [cuervo-2003] surveys, by the frames they show there:
-transitive activities, unaccusatives of movement, happening and existence, a dative-experiencer
-psych verb and two unergatives, one of which also takes an object. -/
+transitive activities, unaccusatives of movement, happening, and existence, a dative-experiencer
+psych verb, and two unergatives, one of which also takes an object. -/
 
 /-- *mandar* 'send' is a transitive verb, directional towards a recipient. -/
 def mandar : Verb where

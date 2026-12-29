@@ -24,7 +24,7 @@ simplifications. On *every student read War and Peace or Anna Karenina* there is
 besides the two universal ones, on which some student read each book.
 
 On McKay and van Inwagen's model of *if Spain had fought with the Axis or the Allies, she would have
-fought with the Axis*, the collective reading is true, the distributive reading is false and its
+fought with the Axis*, the collective reading is true, the distributive reading is false, and its
 homogeneity presupposition fails. With the prejacent as its only alternative the same antecedent has
 itself as its only truthmaker and the distributive reading is true, so the reading depends on the
 alternatives and not only on the proposition.

@@ -11,10 +11,10 @@ public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
 /-!
 # AGREE as a tier-based strictly 2-local language
 
-*AGREE* requires the symbols adjacent on a tier to be equal, as consonant harmony, vowel harmony and
-tone spreading do. It is the dual of the OCP, which requires them to differ. Both are grammars of
-forbidden pairs on a tier, so their languages are tier-based strictly 2-local. An asymmetric pattern
-forbids the pairs of its own relation.
+*AGREE* requires the symbols adjacent on a tier to be equal, as consonant harmony, vowel harmony,
+and tone spreading do. It is the dual of the OCP, which requires them to differ. Both are grammars
+of forbidden pairs on a tier, so their languages are tier-based strictly 2-local. An asymmetric
+pattern forbids the pairs of its own relation.
 
 A forbidden-pair language is also strictly piecewise if and only if its permitted pairs are
 transitive on the tier, and the tier projection is then dispensable. Equality is transitive, so

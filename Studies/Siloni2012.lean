@@ -23,7 +23,7 @@ reciprocals, which needs a sub-event reading and a subject with a single role.
 
 The nine properties each depend on one of four affordances of the locus, plural events (29), stored
 outputs, the roles of two predicates, and obligatory accusative reduction. Three diagnostics tell
-against an object-clitic analysis of *se* (section 3), Czech depictive case, comparative ellipsis
+against an object-clitic analysis of *se* (section 3), Czech depictive case, comparative ellipsis,
 and Kayne's causative causee. In the discontinuous construction the subject bears the complex role
 and the comitative an empty one (footnote 43). The postulate for it does not by itself make *Dan
 kissed with Dina* entail *Dina kissed with Dan* (73).
@@ -91,7 +91,7 @@ def Construction.ofFormation : Formation → Construction
 
 /-- The four affordances of a locus of application, each carrying one of the paper's
 mechanisms: plural events, which arise only upon syntactic merging (generalization (29)); stored
-outputs, which may take frozen entries as input, drift, head idioms and feed lexical
+outputs, which may take frozen entries as input, drift, head idioms, and feed lexical
 nominalization while listing caps productivity (sections 5.3 and 6); the θ-roles of two distinct
 predicates, as in ECM configurations (section 5.2); and the obligatory reduction of accusative
 case whichever argument is suppressed ([reinhart-siloni-2005], section 5.1). -/
@@ -140,7 +140,7 @@ section Events
 variable {D E : Type*} {V : Set E} {ag th : E → D} {d₁ d₂ : D} {e : E}
 
 /-- Two base-verb events realizing the two directions between `d₁` and `d₂`, the kernel shared
-by (41b), (46b) and (47). -/
+by (41b), (46b), and (47). -/
 def CrossedPair (V : Set E) (ag th : E → D) (d₁ d₂ : D) (e₁ e₂ : E) : Prop :=
   e₁ ∈ V ∧ e₂ ∈ V ∧ ag e₁ = d₁ ∧ th e₁ = d₂ ∧ ag e₂ = d₂ ∧ th e₂ = d₁
 
@@ -744,7 +744,7 @@ theorem exists_discontinuous_not_comm :
 
 end Dyadic
 
-/-! ### The language sample (sections 2.4, 5 and 7) -/
+/-! ### The language sample (sections 2.4, 5, and 7) -/
 
 /-- The paper's language sample; the abstract announces ten languages and eleven are named with
 data. -/
@@ -754,7 +754,7 @@ inductive Language
   deriving DecidableEq, Fintype
 
 /-- The locus at which a language forms its reciprocal verbs (section 2.4), the lexicon in Hebrew,
-Russian, Hungarian and English and the syntax in the Romance languages, Czech, Serbo-Croatian and
+Russian, Hungarian, and English and the syntax in the Romance languages, Czech, Serbo-Croatian, and
 Bulgarian. English's reciprocal verbs (intransitive *kiss*, *meet*, *collide*) are lexicon-formed
 though the language's primary strategy is periphrastic, and footnote 32 notes that *kiss* and
 *hug* nonetheless resist the discontinuous construction. -/

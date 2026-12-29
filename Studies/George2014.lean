@@ -18,14 +18,14 @@ George compares two accounts of presupposition projection, Peters' trivalent con
 updates of contexts, and extends the first to quantifiers.
 
 Heim's connectives and Beaver's disjunction are built from five operations on updates, the null
-update, sequencing, difference, union and intersection. These are the *toolbox*, a first-order
+update, sequencing, difference, union, and intersection. These are the *toolbox*, a first-order
 language interpreted on updates and also on the three truth values, where sequencing is Peters'
 conjunction and the other operations are Weak Kleene. A connective built with the toolbox, that is,
 a term of the language, is therefore computed on updates world by world, from the truth values of
 its arguments. The conjunction that is defined only when its conjuncts have the same presuppositions
 is not of this kind. Terms are moreover *sequential*. Where a term is undefined, one of its
 undefined arguments has to be given a value before the term has one. It follows that the toolbox
-contains exactly three conjunctions, which are Peters', its mirror image and that of Weak Kleene.
+contains exactly three conjunctions, which are Peters', its mirror image, and that of Weak Kleene.
 
 Peters' connectives are the *deployments* of the classical ones, and a quantifier is deployed in the
 same way. *Everybody has stopped smoking* then entails that everybody has smoked, but presupposes it
@@ -91,7 +91,7 @@ inductive ToolboxFunc : ℕ → Type
   | inter : ToolboxFunc 2
 
 /-- Definition 7: The language of the operations from which Heim's and Beaver's connectives are
-built, the null update, sequencing, difference, union and intersection. -/
+built, the null update, sequencing, difference, union, and intersection. -/
 def toolbox : Language := ⟨ToolboxFunc, fun _ ↦ Empty⟩
   deriving IsAlgebraic
 
@@ -398,7 +398,7 @@ theorem universalPresupposition_iff_even_or_odd (hR : R.Finite) (hQ : Set.Depend
       rw [iff_false_left h₀, Nat.not_even_iff_odd]; rfl
   · rintro (rfl | rfl) B <;> simp [NumberTree.toDet_apply]
 
-/-! ### *Every*, *some*, *no* and *exactly n* -/
+/-! ### *Every*, *some*, *no*, and *exactly n* -/
 
 theorem universalEntailment_every (R : Set α) :
     UniversalEntailment R (deployQuantifier (every R)) :=

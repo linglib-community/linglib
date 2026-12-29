@@ -15,7 +15,7 @@ Schwarz's tentative construal of the pair (§4.2.1), which Ingham, for whom the 
 a topic marker, and O'Gorman, who appeals to accessibility, also dispute. Covarying (donkey) uses
 are unreported for either article. The singular specific (realis) indefinite article is *waŋ*,
 opposed to non-specific *waŋži* (Rood and Taylor, Table 3; Latrouite and Van Valin, Table 1; Ingham
-§15.1.4). The non-specific, negative and plural series are not entered here.
+§15.1.4). The non-specific, negative, and plural series are not entered here.
 
 ## References
 

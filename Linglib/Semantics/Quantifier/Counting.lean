@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Linarith
 # Counting quantifiers
 
 A *counting quantifier* holds of a restrictor `A` and a scope `B` according to the sizes `|A \ B|`
-and `|A ∩ B|` alone. *Most*, *few*, *half*, *at least n*, *exactly n* and *all but n* are of this
+and `|A ∩ B|` alone. *Most*, *few*, *half*, *at least n*, *exactly n*, and *all but n* are of this
 kind, and each is defined here by its tree of numbers.
 
 ## Main definitions

@@ -10,7 +10,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
-# Aloni, Baltag, van Benthem, Bezhanishvili and Knudstorp (2026): teams, truthmakers, translations
+# Aloni, Baltag, van Benthem, Bezhanishvili, and Knudstorp (2026): teams, truthmakers, translations
 
 Bilateral state-based logic (BSL) evaluates a formula at a team, a finite set of classical
 valuations, by support and antisupport. Modal information logic (MIL) is a classical modal logic of
@@ -71,7 +71,7 @@ universe u
 /-! ### Modal information logic -/
 
 /-- The formulas of modal information logic with finite suprema over the letters `A`: the Boolean
-connectives, the binary modality $\langle\mathrm{sup}\rangle$ and the modality
+connectives, the binary modality $\langle\mathrm{sup}\rangle$, and the modality
 $\langle\mathrm{sup}^*\rangle$ for joins of nonempty finite sets. -/
 inductive MIL (A : Type*) where
   | atom (a : A)

@@ -41,8 +41,8 @@ coordinated N′s, so that it can be coordinated with an adjective that follows 
 
 ## Implementation notes
 
-* Coordinated predicates bear the supercategory Pred of Sag, Gazdar, Wasow and Weisler, which is all
-  coordination compares, so they need only `Satisfies`. The coordinator is left implicit.
+* Coordinated predicates bear the supercategory Pred of Sag, Gazdar, Wasow, and Weisler, which is
+  all coordination compares, so they need only `Satisfies`. The coordinator is left implicit.
 * A clause displaced to the left is related to the selected position by a null operator of category
   NP, which bears S-features, as (72a) requires; any other phrase displaced to the left, and every
   phrase displaced to the right ((94), (95)), leaves its copy there.
@@ -289,10 +289,10 @@ theorem mem_cats_of_admits_all
 
 /-! ### Adverbs -/
 
-/-- The head that makes an adverb of an adjective (97) is silent in *once*, *soon* and *now* and
+/-- The head that makes an adverb of an adjective (97) is silent in *once*, *soon*, and *now* and
 the suffix *-ly* elsewhere. Both are semantically empty (98). -/
 inductive AdvHead where
-  /-- The silent head of *once*, *soon* and *now*. -/
+  /-- The silent head of *once*, *soon*, and *now*. -/
   | silent
   /-- The suffix *-ly*. -/
   | ly

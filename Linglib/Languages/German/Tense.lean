@@ -18,7 +18,7 @@ of change of state, and with *haben* otherwise. The auxiliaries *sein* and *habe
 own perfect with themselves.
 
 The past and the perfect overlap in meaning, and the choice between them is largely one of medium.
-Narration is in the past in written German and in the perfect in speech. In South Germany, Austria
+Narration is in the past in written German and in the perfect in speech. In South Germany, Austria,
 and Switzerland the past is practically never used in everyday speech. Colloquial speech, in the
 South and now more widely, forms the pluperfect with the perfect of the auxiliary, the double
 perfect *hat gesehen gehabt*, and sometimes with its pluperfect, *hatte gesehen gehabt*. These
@@ -50,7 +50,7 @@ pluperfect is a role of its own, `TenseVerb.doublePerfect`, which nothing govern
 perfect doubles once and no more.
 
 The perfect auxiliary follows from the meaning of the verb on a frame, as Durrell's rule has it, not
-from the verb alone: an accusative object, a path of motion, the continuation of a state and a
+from the verb alone: an accusative object, a path of motion, the continuation of a state, and a
 change the subject undergoes are what the rule reads. So *rennen* 'run' takes *sein* as a verb of
 motion although it is not unaccusative, *tanzen* 'dance' takes *sein* only with a directional phrase
 (`German.perfect_withPath_intransitive`), and impersonal *frieren*, *es hat gefroren* 'there was a
@@ -84,7 +84,7 @@ namespace German
 open _root_.Verb (PerfectAuxiliary)
 
 /-- The principal parts of a verb are its stem, the infinitive, the third person singular present
-and past and the past participle, with the auxiliary of its perfect. -/
+and past, and the past participle, with the auxiliary of its perfect. -/
 structure PrincipalParts extends Conjugation.Stem where
   /-- The auxiliary of the perfect. -/
   perfectAuxiliary : PerfectAuxiliary
@@ -202,7 +202,7 @@ theorem PrincipalParts.length_of_mem_tenseForm {v : PrincipalParts} {f : Tense.F
   obtain ⟨x, hx, rfl⟩ := Option.mem_map.1 h
   simp [periphrasis.length_of_mem_realize hx]
 
-/-- Standard German has the present, the past, the perfect, the pluperfect, the future and the
+/-- Standard German has the present, the past, the perfect, the pluperfect, the future, and the
 future perfect. -/
 def tenseForms : List Tense.Form :=
   [.simplePresent, .simplePast, .presentPerfect, .pastPerfect, .future, .futurePerfect]
@@ -268,7 +268,7 @@ example :
 
 open Verbs in
 /-- *rennen* has a present participle, but no auxiliary governs it, so there is no progressive;
-nor is there a past of the future, a future of the future or a perfect of a complex
+nor is there a past of the future, a future of the future, or a perfect of a complex
 pluperfect. -/
 example :
     periphrasis.nonfinite (.lexical rennen.principalParts) .presentParticiple = some "rennend" ∧

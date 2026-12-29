@@ -393,7 +393,7 @@ theorem rows_beck :
   decide
 
 /-- Under a negative operator *irgendein* is acceptable exactly when its `[∃]` is checked against
-that operator, (12), (18) and (21). -/
+that operator, (12), (18), and (21). -/
 theorem rows_irgendein :
     ∀ x : Examples.Example, x.context.isSome → ∀ i ∈ x.intervener,
       (x.datum.judgment = .acceptable ↔ Checked .ex (operator i).toList) := by

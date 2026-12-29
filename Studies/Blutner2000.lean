@@ -61,7 +61,7 @@ open OptimalityTheory (ViolationProfile)
 
 /-! ### Total blocking and the division of pragmatic labour
 
-The schematic tableaux (7), (9), (10) and (12): an unmarked and a marked form, such as *kill* and
+The schematic tableaux (7), (9), (10), and (12): an unmarked and a marked form, such as *kill* and
 *cause to die*, and a stereotypical and a marked situation. -/
 
 /-- The unmarked and the marked form. -/
@@ -182,7 +182,7 @@ inductive ProjectionSite where
   | global
   deriving DecidableEq, Fintype, Repr
 
-/-- The antecedent `p`, the consequent `q` and the presupposition `r`. -/
+/-- The antecedent `p`, the consequent `q`, and the presupposition `r`. -/
 inductive Atom where
   | p
   | q

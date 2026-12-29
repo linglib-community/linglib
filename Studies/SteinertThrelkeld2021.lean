@@ -14,7 +14,7 @@ public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 
 Steinert-Threlkeld grades two universals of determiner meanings over models, the pairs of a
 restrictor and a scope. A submodel has the same restrictor and a smaller scope, and the upward and
-downward degrees of monotonicity are those of Carcassi, Steinert-Threlkeld and Szymanik for that
+downward degrees of monotonicity are those of Carcassi, Steinert-Threlkeld, and Szymanik for that
 order. The degree of right conservativity is the uncertainty coefficient (Theil) of the truth value
 given the truth value at the scope cut down to the restrictor. The left degrees exchange the two
 arguments. They are the right degrees of the converse determiner under the probability carried along

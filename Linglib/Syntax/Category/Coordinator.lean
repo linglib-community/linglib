@@ -13,7 +13,7 @@ public import Mathlib.Data.Fin.VecNotation
 # Coordinators
 
 A *coordinator* is a word or clitic that links the coordinands of a coordinate construction, such as
-*and*, *or*, *but* and *nor*. Its lexical record has a morph, which says whether the coordinator is
+*and*, *or*, *but*, and *nor*. Its lexical record has a morph, which says whether the coordinator is
 a free word or a bound clitic or affix, a semantic type, which fixes what it denotes, and the
 relation of its form to a comitative marker of the language.
 
@@ -50,7 +50,7 @@ relation of its form to a comitative marker of the language.
 
 namespace Coordinator
 
-/-- A coordinator's semantic type is conjunction, disjunction, adversative or negative
+/-- A coordinator's semantic type is conjunction, disjunction, adversative, or negative
 coordination. -/
 inductive Role where
   /-- Conjunction, English *and*. -/
@@ -115,7 +115,7 @@ namespace Pattern
 variable (p : Pattern)
 
 /-- The syndesis of a pattern is its number of coordinators, none in asyndetic, one in
-monosyndetic and two in bisyndetic coordination. -/
+monosyndetic, and two in bisyndetic coordination. -/
 def syndesis : ℕ := (p 0).card + (p 1).card
 
 end Pattern

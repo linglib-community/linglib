@@ -78,7 +78,7 @@ section Differs
 
 variable [DecidableEq E] [DecidableEq R] [DecidableEq O]
 
-/-- The words of the clause that a meaning changes are its subject, its verb and its object. -/
+/-- The words of the clause that a meaning changes are its subject, its verb, and its object. -/
 def differs : E × R × O → Bool × Bool × Bool :=
   Prod.map (· != s) (Prod.map (· != v) (· != o))
 

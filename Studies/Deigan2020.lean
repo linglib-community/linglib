@@ -12,7 +12,7 @@ lower set topology. Fine defines the inexact verifiers from the exact ones, as t
 contain an exact verifier: we define `inexact X`, the closures of the verifiers and of the
 falsifiers of a bilateral proposition `X`. Deigan defines the exact verifiers of a sentence letter
 from its inexact ones, as their exemplifiers in the sense of `Situation.Exemplifies`: we define
-`exemplifiers X`. Negation, conjunction and disjunction are then Fine's.
+`exemplifiers X`. Negation, conjunction, and disjunction are then Fine's.
 
 In a well-founded space of states, `inexact (exemplifiers (inexact X)) = inexact X`. If the
 verifiers and the falsifiers of `X` are antichains of states that have proper parts, then

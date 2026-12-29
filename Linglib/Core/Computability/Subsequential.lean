@@ -45,7 +45,7 @@ output.
 
 ## Implementation notes
 
-The name follows Schützenberger, Choffrut and Mohri: *sequential* without state-final output,
+The name follows Schützenberger, Choffrut, and Mohri: *sequential* without state-final output,
 *subsequential* with. Sakarovitch calls this class *sequential* and the case of empty final outputs
 *pure sequential*, and Filiot and Reynier also say *sequential*.
 

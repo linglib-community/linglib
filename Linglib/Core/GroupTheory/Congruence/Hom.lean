@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
 
 [UPSTREAM] candidate: `Mathlib.GroupTheory.Congruence.Hom`, extending its `section Mul`. The monoid
-`Con.lift`, `Con.kerLift` and `Con.map` are then these with `map_one'` added, as `Con.mk'` already
+`Con.lift`, `Con.kerLift`, and `Con.map` are then these with `map_one'` added, as `Con.mk'` already
 is `Con.mkMulHom`.
 -/
 module
@@ -14,7 +14,7 @@ public import Mathlib.GroupTheory.Congruence.Hom
 /-!
 # Homomorphisms on a congruence quotient of a magma
 
-Mathlib states the homomorphisms out of a congruence quotient, `Con.lift`, `Con.kerLift` and
+Mathlib states the homomorphisms out of a congruence quotient, `Con.lift`, `Con.kerLift`, and
 `Con.map`, for `MulOneClass` and `MonoidHom`, although their construction never uses the unit. This
 file states them for a bare multiplication and `MulHom`.
 

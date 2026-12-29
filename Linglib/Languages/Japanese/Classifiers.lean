@@ -114,7 +114,7 @@ def shoku : Classifier := { toMorph := .suff "shoku", script := some "食" }
 /-- *-teki* 滴, drops. -/
 def teki : Classifier := { toMorph := .suff "teki", script := some "滴" }
 
-/-- *-sao* 棹, chests, flags and stick-shaped sweets. -/
+/-- *-sao* 棹, chests, flags, and stick-shaped sweets. -/
 def sao : Classifier := { toMorph := .suff "sao", script := some "棹" }
 
 /-- *-wa* 羽, birds. -/
