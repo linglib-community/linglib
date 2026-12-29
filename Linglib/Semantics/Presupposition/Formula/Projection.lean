@@ -106,12 +106,12 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
       refine ⟨fun h hc o ho hl ↦ h o ho ?_, fun h o ho hl ↦ ?_⟩
       · rw [localContext_eq_inter]; exact ⟨hc, hl⟩
       · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
+    have h := subset_dom_middleKleene_iff (C := {w}) (p := F.middleKleene I)
+      (q := G.middleKleene I) c
+    simp only [Set.singleton_subset_iff, Trivalent.mem_dom] at h
     rw [hG]
-    change c.table .middleKleene (F.middleKleene I w) (G.middleKleene I w) ≠ .undefined ↔ _
-    by_cases hF : F.middleKleene I w = .undefined
-    · cases c <;> simp [hF]
-    · rw [middleKleene_eq_ofProp hF]
-      cases c <;> by_cases ht : w ∈ F.truth I <;> simp [Connective.localContext, ht]
+    refine h.trans (and_congr_right fun hF ↦ ?_)
+    cases c <;> simp [Connective.localContext, Set.subset_def, middleKleene_eq_ofProp hF]
 
 /-- Under the Weak Kleene connectives every presupposition projects. This is the projection rule of
 [langendoen-savin-1971], which [karttunen-1973] calls the cumulative hypothesis. -/
