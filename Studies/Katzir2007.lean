@@ -7,35 +7,37 @@ public import Linglib.Semantics.Alternatives.Symmetric
 /-!
 # Katzir (2007): Structurally-Defined Alternatives
 
-This file formalizes the worked examples of Katzir's paper, which replaces the Horn scales of
-neo-Gricean pragmatics by alternatives defined on parse trees: the alternatives of a sentence
-are the trees obtainable from it by deletion, contraction, and substitution of constituents by
-same-category items of the substitution source, the lexicon together with the sentence's own
-subtrees (its definitions (19) to (21) and (41), the substrate `Alternatives`).
-The conversational principle (21) then forbids asserting a sentence when a structural
-alternative is strictly stronger and weakly assertable (`Blocked`).
+Katzir replaces the Horn scales of neo-Gricean pragmatics by alternatives defined on parse trees.
+The *structural alternatives* of a sentence are the trees obtainable from it by deletion,
+contraction, and substitution of constituents by same-category items of the substitution source, the
+lexicon together with the sentence's own subtrees (19)–(21), (41). The conversational principle (21)
+then forbids asserting a sentence if a structural alternative is strictly stronger and weakly
+assertable.
 
-The examples are the paper's Section 4 and 5 sentences over a small lexicon. For (25),
-*all of the cake* is an alternative of the same complexity as *some of the cake*
-(`all_mem_alternatives`), so a speaker obeying (21) implicates that it is not weakly assertable
-(`primary_implicature_some`), while the symmetric *some but not all* is no alternative, since no
-operation introduces the conjunction it needs (`someButNotAll_not_mem_alternatives`). For the
-disjunction (26), the conjunction and each disjunct are alternatives (`and_mem_alternatives`,
-`leftDisjunct_mem_alternatives`, `rightDisjunct_mem_alternatives`), which yields the primary
-inferences (28) without Sauerland's L and R connectives
-(`primary_inferences_or`). Deleting a modifier gives a strictly simpler alternative, (29)
-(`justMan_mem_alternatives`), and the subtree clause of the substitution source (41) makes
-*a little bit more than warm* substitutable for *warm* in (40), so that the more complex
-sentence is an alternative of the simpler (`moreThanWarmYesterday_mem_alternatives`).
+*All of the cake* is an alternative of the same complexity as *some of the cake* (25), so a speaker
+obeying (21) implicates that it is not weakly assertable. The symmetric *some but not all* is no
+alternative, since no operation introduces the conjunction it needs. For a disjunction (26), the
+conjunction and each disjunct are alternatives, which yields the primary inferences (28) without
+Sauerland's L and R connectives. Deleting a modifier gives a strictly simpler alternative (29). The
+subtree clause of the substitution source makes *a little bit more than warm* substitutable for
+*warm* in (40), so that the more complex sentence is an alternative of the simpler.
+
+## Main results
+
+* `Katzir2007.all_mem_alternatives`: *all* is an alternative of *some*.
+* `Katzir2007.someButNotAll_not_mem_alternatives`: *some but not all* is not.
+* `Katzir2007.primary_implicature_some`: the primary implicature of *some*.
+* `Katzir2007.primary_inferences_or`: the primary inferences of a disjunction.
+* `Katzir2007.moreThanWarmYesterday_mem_alternatives`: a more complex sentence can be an alternative
+  of a simpler one.
 
 ## Implementation notes
 
-The paper's principle (21) compares the propositions two sentences denote by strict inclusion,
-and takes the denotations of its examples as known: it gives them no lexical entries and no
-composition. So the meaning of a tree is a parameter here, and each implicature is stated under
-the inclusions the paper relies on. A noun phrase is labelled by its noun, and a connective forms
-a clause with its second conjunct. The symmetric alternative places the conjunction of
-quantifiers at the determiner.
+The paper's principle (21) compares the propositions two sentences denote by strict inclusion, and
+takes the denotations of its examples as known: it gives them no lexical entries and no composition.
+So the meaning of a tree is a parameter here, and each implicature is stated under the inclusions
+the paper relies on. A noun phrase is labelled by its noun, and a connective forms a clause with its
+second conjunct. The symmetric alternative places the conjunction of quantifiers at the determiner.
 
 ## References
 

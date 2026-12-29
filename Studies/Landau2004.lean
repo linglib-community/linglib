@@ -10,26 +10,26 @@ public import Mathlib.Data.Option.NAry
 /-!
 # Landau (2004): The Scale of Finiteness and the Calculus of Control
 
-Landau's calculus of control. Each clausal head, I and C, may carry slots for `[T]` and `[Agr]`,
-and a head that has both is assigned a feature `[R]`: `[+R]` when both are positive and `[−R]`
-otherwise. A head lacking a slot, as the I of raising and ECM complements and of small clauses
-does, is assigned nothing. `[R]` on a head is uninterpretable and must be erased by a matching
-`[R]`. The subject carries an interpretable one, `[+R]` on a lexical noun phrase or *pro* and
-`[−R]` on PRO.
+In Landau's calculus of control each clausal head, I and C, may carry slots for `[T]` and `[Agr]`,
+and a head that has both is assigned a feature `[R]`, which is `[+R]` if both are positive and
+`[−R]` otherwise. A head lacking a slot, as the I of raising and ECM complements and of small
+clauses does, is assigned nothing. The `[R]` on a head is uninterpretable and must be erased by a
+matching `[R]`. The subject carries an interpretable one, `[+R]` on a lexical noun phrase or *pro*
+and `[−R]` on PRO.
 
-A clause licenses a subject when the `[R]` of its heads can be erased with that subject in place.
-The `[R]` of I is erased by a matching subject, or by a matching `[R]` on C, the two checking
-each other. The `[R]` of C is erased by I or from the matrix clause, except where I has none: the
-subject then agrees with C, as after English *for*, and must match it.
+A clause *licenses* a subject if the `[R]` of its heads can be erased with that subject in place.
+The `[R]` of I is erased by a matching subject, or by a matching `[R]` on C, the two checking each
+other. The `[R]` of C is erased by I or from the matrix clause, except where I has none. The subject
+then agrees with C, as after English *for*, and must match it.
 
-Every clause licenses some subject, and it licenses both PRO and a referential subject exactly
-when I and C carry the same `[R]` or neither carries one. The free subjunctives of the Balkan
-languages and the subjunctives of Hebrew are `[+R]` on both heads, and a null subject there is PRO
-or *pro* as the language has *pro* to put there, which Hebrew has not in the third person. A clause
-whose I is `[−R]` and whose C does not match licenses PRO alone, which is obligatory control.
+Every clause licenses some subject, and it licenses both PRO and a referential subject exactly when
+I and C carry the same `[R]` or neither carries one. The free subjunctives of the Balkan languages
+and the subjunctives of Hebrew are `[+R]` on both heads, and a null subject there is PRO or *pro* as
+the language has *pro* to put there, which Hebrew has not in the third person. A clause whose I is
+`[−R]` and whose C does not match licenses PRO alone, which is obligatory control.
 
-The tense a complement's verb selects fixes `[T]` on both heads: anaphoric tense is `[−T]` on I
-and C, dependent tense `[+T]` on both, and independent tense `[+T]` on I with nothing on C.
+The tense a complement's verb selects fixes `[T]` on both heads. *Anaphoric* tense is `[−T]` on I
+and C, *dependent* tense `[+T]` on both, and *independent* tense `[+T]` on I with nothing on C.
 Agreement on I is overt, abstract or absent, and C agrees only positively and only under `[+T]`.
 Within these limits a complement shows obligatory control exactly when I has agreement and either
 the tense is anaphoric or the agreement is abstract, and it licenses both subjects exactly when
@@ -39,11 +39,11 @@ neither head has agreement or both agree overtly.
 
 Licensing is the convergence of `[R]`-checking on the two heads of the complement. The control
 relation itself, agreement between the matrix head and PRO or the embedded C, is not modelled, nor
-is partial control. A complement with no `[R]` on either head licenses both subjects here; the
-paper excludes PRO from raising and ECM complements by an interaction of agreement relations
-outside the calculus. The `[R]` of C beside an `[R]` on I that does not match it counts as erased
-from the matrix clause whatever its value, as `[+R]` on C over `[−R]` on I is in partial control.
-A small clause, whose I has `[Agr]` and no `[T]`, is not the clause of any of the three tenses.
+is partial control. A complement with no `[R]` on either head licenses both subjects here; the paper
+excludes PRO from raising and ECM complements by an interaction of agreement relations outside the
+calculus. The `[R]` of C beside an `[R]` on I that does not match it counts as erased from the
+matrix clause whatever its value, as `[+R]` on C over `[−R]` on I is in partial control. A small
+clause, whose I has `[Agr]` and no `[T]`, is not the clause of any of the three tenses.
 
 The calculus is superseded in its author's later work, which replaces the `[±T]` split by attitude
 and nonattitude contexts.

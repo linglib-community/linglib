@@ -11,48 +11,49 @@ public import Linglib.Phonology.OptimalityTheory.Typology
 /-!
 # McCarthy and Prince (1995): Faithfulness and Reduplicative Identity
 
-In the basic model of [mccarthy-prince-1995] a reduplicated form has an input stem, a base and a
-reduplicant. Faithfulness constraints relate the input to the base, identity constraints relate
-the base to the reduplicant, and a phonological constraint reads the surface string. Each
-language here is a constraint system whose inputs are an unreduplicated word and a reduplicated
-one. An output is a base and a reduplicant with the correspondence between them, its marks are
-computed from the correspondence between the three strings and from the surface string, and
-each result says, of the rankings that pick the attested unreduplicated word, which pick which
-reduplicated form.
+In the basic model of McCarthy and Prince a reduplicated form has an input stem, a base and a
+reduplicant. Faithfulness constraints relate the input to the base, identity constraints relate the
+base to the reduplicant, and a phonological constraint reads the surface string.
 
 Javanese deletes intervocalic *h*, as in *ara–e* from /arah–e/. A ranking that does so loses *h*
-from both copies of the suffixed reduplication of *bəḍah*, though only one is intervocalic,
-exactly when MAX-BR dominates MAX-IO (`Javanese.overapplication_iff`), and never keeps both
-(`Javanese.underapplication_notMem_language`). Balangao keeps the codas of *tagtag*. A ranking that
-does so copies its first two syllables without the final coda exactly when NO-CODA dominates
-MAX-BR and CONTIG-BR dominates NO-CODA (`Balangao.language_eq_codalessReduplicant_iff`); the second
-condition excludes a reduplicant that skips the medial coda too.
+from both copies of the suffixed reduplication of *bəḍah*, though only one is intervocalic, exactly
+when MAX-BR dominates MAX-IO, and never keeps both. Balangao keeps the codas of *tagtag*. A ranking
+that does so copies its first two syllables without the final coda exactly when NO-CODA dominates
+MAX-BR and CONTIG-BR dominates NO-CODA. The second condition excludes a reduplicant that skips the
+medial coda too.
 
-Akan palatalizes a velar before a front vowel, as in *tɕɛ*, but not when a coronal begins the
-next syllable, as in *kɛsɪ*. A ranking that palatalizes leaves the reduplicant of *kɪ–ka*
-unpalatalized exactly when it blocks palatalization in *kɛsɪ* and has IDENT-BR dominate PAL
-(`Akan.underapplication_iff`), and under such a ranking the outputs are the forms the paper
-judges acceptable (`Akan.judgments`).
+Akan palatalizes a velar before a front vowel, as in *tɕɛ*, but not when a coronal begins the next
+syllable, as in *kɛsɪ*. A ranking that palatalizes leaves the reduplicant of *kɪ–ka* unpalatalized
+exactly when it blocks palatalization in *kɛsɪ* and has IDENT-BR dominate PAL.
 
-The paper takes autosegmental association to be a special case of correspondence, with LINEARITY
-the analogue of the prohibition on crossing lines. The lines between two tiers are a
-correspondence between their positions, and a representation obeys the No-Crossing Constraint
-exactly when each of these correspondences satisfies LINEARITY.
+Autosegmental association is a special case of correspondence, with LINEARITY the analogue of the
+prohibition on crossing lines. The lines between two tiers are a correspondence between their
+positions, and a representation obeys the No-Crossing Constraint exactly when each of these
+correspondences satisfies LINEARITY.
+
+## Main results
+
+* `McCarthyPrince1995.Javanese.overapplication_iff`: when *h* is lost from both copies.
+* `McCarthyPrince1995.Javanese.underapplication_notMem_language`: no ranking keeps both.
+* `McCarthyPrince1995.Balangao.language_eq_codalessReduplicant_iff`: when the reduplicant lacks its
+  final coda.
+* `McCarthyPrince1995.Akan.underapplication_iff`: when the reduplicant is not palatalized.
+* `McCarthyPrince1995.Akan.judgments`: the outputs are the acceptable forms.
 
 ## Implementation notes
 
-Javanese is analysed with suffixing reduplication. Its prefixing alternative, where DEP-BR does
-the work of MAX-BR, is not formalized. A coda is counted as a consonant that no vowel follows,
-which suffices for the CV(C) syllables of the Balangao forms.
+Javanese is analysed with suffixing reduplication. Its prefixing alternative, where DEP-BR does the
+work of MAX-BR, is not formalized. A coda is counted as a consonant that no vowel follows, which
+suffices for the CV(C) syllables of the Balangao forms.
 
-The paper measures OCP(+cor) by featural duplication in dissimilar constituents: a syllable
-whose onset and vowel share [+coronal, −anterior] may not be followed by a coronal that does
-not share those features with its own vowel. Here a syllable is a consonant and a vowel, and the
-constraint is violated once by a syllable of palatal onset and front vowel before a syllable of
-coronal onset that is not itself of that kind. The overapplying candidate of the summary tableau
-then has one mark where the paper prints three; no ranking result depends on the count. The top
-constraint of the paper's Akan ranking, IDENT-IO(+cor), which no candidate here violates, is
-left out. The Akan segments are those of the Akan language file.
+The paper measures OCP(+cor) by featural duplication in dissimilar constituents: a syllable whose
+onset and vowel share [+coronal, −anterior] may not be followed by a coronal that does not share
+those features with its own vowel. Here a syllable is a consonant and a vowel, and the constraint is
+violated once by a syllable of palatal onset and front vowel before a syllable of coronal onset that
+is not itself of that kind. The overapplying candidate of the summary tableau then has one mark
+where the paper prints three; no ranking result depends on the count. The top constraint of the
+paper's Akan ranking, IDENT-IO(+cor), which no candidate here violates, is left out. The Akan
+segments are those of the Akan language file.
 
 ## References
 

@@ -18,9 +18,9 @@ public import Mathlib.Probability.UniformOn
 /-!
 # Jing, Blasi and Bickel (2022): Dependency-length minimization and its limits: A possible role for a probabilistic version of the final-over-final condition
 
-A two-dependency catena is a dependency together with a dependency of its dependent
-(hierarchical) or two dependencies of one head (parallel). It is harmonic in a linearization when
-its two dependencies point the same way. The DLM score of a sentence is the probability that a
+A *two-dependency catena* is a dependency together with a dependency of its dependent
+(*hierarchical*) or two dependencies of one head (*parallel*). It is *harmonic* in a linearization
+if its two dependencies point the same way. The *DLM score* of a sentence is the probability that a
 baseline relinearization of its tree has longer catenae.
 
 Mirroring a linearization keeps the harmonic catenae and the score, and exchanges the head-final
@@ -28,54 +28,45 @@ pairs with the head-initial ones. Under a law invariant under mirroring, such as
 dependency length alone, the score has the same distribution at $k$ head-final pairs as at $k$
 head-initial pairs. A score falling with head-finality needs a cause that sees direction.
 
-A probabilistic final-over-final condition is a penalty on every catena that is final over
-initial. Under a proper penalty a hierarchical catena is less often harmonic when its lower
-dependency is head-final, and two dependents of a head that is itself a dependent pile up before
-the head more often than after it. The first of these holds at each hierarchical catena of a
-sentence whose dependencies have independent directions, provided that none of them is head-final
-more often than head-initial. The proviso is needed: where a head-final order of the upper
-dependency is frequent enough, the asymmetry is reversed.
+A *probabilistic final-over-final condition* is a penalty on every catena that is final over
+initial. Under a proper penalty a hierarchical catena is less often harmonic if its lower dependency
+is head-final, provided that no dependency is head-final more often than head-initial. Two
+dependents of a head that is itself a dependent pile up before the head more often than after it.
 
 A penalty on final over initial is a penalty on disharmony with other proportions of the two
-directions. Independent directions under the first penalty have the law of independent directions
-with other proportions under the second. Each dependency becomes less often head-final for every
-dependent of its dependent, and more often if its head is itself a dependent. The condition thus
-contributes no interaction between heads beyond harmony. The penalty depends on directions alone,
-so it relates the score to head-finality only through the frequencies of the patterns of
-directions. At each pattern the score has the distribution it has at the reversed pattern. In
-particular a sentence whose dependencies are all head-final scores like one whose dependencies are
-all head-initial.
+directions, so the condition contributes no interaction between heads beyond harmony. It relates the
+score to head-finality only through the frequencies of the patterns of directions. In particular a
+sentence whose dependencies are all head-final scores like one whose dependencies are all
+head-initial.
 
-In free word order a verb with two adverbs under a higher verb is less often in its shorter order
-at two head-final dependencies than at one. For a noun with two adjectives, one of them modified
-by an adverb, the dependencies of the noun are more often at their shortest when both adjectives
-precede it than when both follow it.
+In free word order a verb with two adverbs under a higher verb is less often in its shorter order at
+two head-final dependencies than at one.
 
 ## Implementation notes
 
 * A sentence is a linearization `σ` of a tree, an order on its words: catenae and their
   head–dependent pairs are read off the tree, directions and lengths off `σ`. Only dependencies
-  between verbs, nouns, adjectives and adverbs are measured, at distances counting every word;
-  on catenae covering every arc the length is the total dependency length.
+  between verbs, nouns, adjectives and adverbs are measured, at distances counting every word; on
+  catenae covering every arc the length is the total dependency length.
 * `dlm` is the exact probability under any baseline law, of which 100 baseline samples give an
   estimate; `fig2a` is one sample.
 * The probabilistic condition is modelled by a density: each final-over-initial catena multiplies
-  the weight of a linearization by `ε`, starting from a mirror-invariant law. The results are
-  about linearizations of one tree. The comparison of hierarchical catenae at full head-finality
-  survives pooling over sentences, since it equates probabilities and not only conditional ones.
-  For parallel catenae a pool can contain different trees on the two sides.
+  the weight of a linearization by `ε`, starting from a mirror-invariant law. The results are about
+  linearizations of one tree. The comparison of hierarchical catenae at full head-finality survives
+  pooling over sentences, since it equates probabilities and not only conditional ones. For parallel
+  catenae a pool can contain different trees on the two sides.
 * The model drops both restrictions of Biberauer, Holmberg and Roberts, that the two heads lie in
   one extended projection and share their value of ±V.
 * The three baselines linearize a sentence in one way and differ in the law of the directions:
   independent fair choices for free word order, independent choices with the proportion of each
-  relation in the language for the baseline used in the paper, and the observed directions for
-  fixed head positions. Dependents on one side of a head are ordered at random, taken here to mean
+  relation in the language for the baseline used in the paper, and the observed directions for fixed
+  head positions. Dependents on one side of a head are ordered at random, taken here to mean
   uniformly. The results on the trees of Table 3 are for free word order.
-* The reduction to harmony takes the penalty as a square, since one final-over-initial catena
-  counts twice in the identity between the two penalties.
-* The symmetry argument is the one Roberts makes against harmony as the source of the condition,
-  in his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by
-  Sheehan weighs the parsing accounts of the condition.
+* The reduction to harmony takes the penalty as a square, since one final-over-initial catena counts
+  twice in the identity between the two penalties.
+* The symmetry argument is the one Roberts makes against harmony as the source of the condition, in
+  his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by Sheehan
+  weighs the parsing accounts of the condition.
 
 ## TODO
 

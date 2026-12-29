@@ -20,51 +20,54 @@ public import Linglib.Syntax.Category.Noun.Word
 # Larson (1988): On the Double Object Construction
 
 A phrase is `[XP Spec [X′ X YP]]`, a head with one complement and one specifier, and a verb with
-several arguments projects a stack of such phrases, `stack`: the lowest argument is the
-complement of the verb and the next its specifier, and each further argument is the specifier of
-a phrase whose head is empty and whose complement is the phrase below. At D-Structure the verb is
-the lowest head, `dLayers`, and at S-Structure it has raised to the highest, leaving a trace in
-each head below, `sLayers`. Whatever the heads, one argument c-commands another exactly when it
-is the higher (`cCommands_argPos_iff`), so when the roles of the arguments descend the hierarchy
-agent > theme > goal > oblique, one argument c-commands another exactly when its role is the
-higher (`cCommands_argPos_iff_role_lt`). In *John sent a letter to Mary* the theme therefore
-c-commands the goal and not conversely, where a flat verb phrase has its two objects c-command
-each other and a left-branching one has the second c-command the first.
+several arguments projects a stack of such phrases, the *VP shells*. The lowest argument is the
+complement of the verb and the next its specifier, and each further argument is the specifier of a
+phrase whose head is empty and whose complement is the phrase below. At D-Structure the verb is the
+lowest head, and at S-Structure it has raised to the highest, leaving a trace in each head below.
+One argument c-commands another exactly when it is the higher, and the roles of the arguments
+descend the hierarchy agent > theme > goal > oblique. In *John sent a letter to Mary* the theme
+therefore c-commands the goal and not conversely.
 
-PASSIVE assigns the role of a specifier to an adjunct of its sister, `Shell.demote`, and moves a
-noun phrase into the specifier. In the lower verb phrase it is Dative Shift: the theme is adjoined
-to V′ and the goal moves to the specifier, which gives the double object construction
-`doubleObject`, where the goal c-commands the theme and not conversely
-(`cCommands_doubleObject`). In the clause it is Passive, `passive`, where the subject c-commands
-the *by*-phrase and not conversely. The dative passive *Mary was sent a letter* moves the goal of
-the oblique structure to the subject in one step, `indirectPassive`. Of two objects in either
-frame, the one that licenses an anaphor, binds a pronoun, moves as a *wh*-phrase, or licenses
-*the other* or a polarity item in the other is the one that c-commands the other
-(`acceptable_iff_cCommands`).
+PASSIVE assigns the role of a specifier to an adjunct of its sister and moves a noun phrase into the
+specifier. In the lower verb phrase this is *Dative Shift*. The theme is adjoined to V′ and the goal
+moves to the specifier, which gives the double object construction, where the goal c-commands the
+theme and not conversely. In the clause it is the passive, where the subject c-commands the
+*by*-phrase. Of two objects in either frame, the one that licenses an anaphor, binds a pronoun,
+moves as a *wh*-phrase, or licenses *the other* or a polarity item in the other is the one that
+c-commands the other.
 
-Dative Shift deletes *to*, and the deletion is recoverable when the roles the verb assigns to its
-indirect object include the role *to* assigns. A verb shifts exactly when they do
-(`acceptable_iff_recoverable`).
+Dative Shift deletes *to*, and the deletion is recoverable if the roles the verb assigns to its
+indirect object include the role *to* assigns. A verb shifts exactly when they do.
+
+## Main results
+
+* `Larson1988.cCommands_argPos_iff_role_lt`: one argument c-commands another if and only if its role
+  is the higher.
+* `Larson1988.cCommands_doubleObject`: c-command in the double object construction.
+* `Larson1988.acceptable_iff_cCommands`: the judgments on asymmetries between two objects follow
+  c-command.
+* `Larson1988.acceptable_iff_recoverable`: a verb shifts if and only if the deletion of *to* is
+  recoverable.
 
 ## Implementation notes
 
-* C-command is that of the first branching node, which the paper assumes. The categories V, V′
-  and VP are one category `V`, and I, I′ and IP one category `Aux`; an empty position is a node
-  without daughters.
+* C-command is that of the first branching node, which the paper assumes. The categories V, V′ and
+  VP are one category `V`, and I, I′ and IP one category `Aux`; an empty position is a node without
+  daughters.
 * The asymmetry among the arguments rests on `PhraseStructure.commands_of_covBy_of_lt` and
   `PhraseStructure.not_commands_of_covBy_of_lt`, which hold of a path in any dominance order.
 * The absorption of *to* is not an operation on trees: the D-Structure of the double object
   construction, `shiftedD`, has the goal as a bare noun phrase.
-* The passive (24) adjoins the *by*-phrase to the verb phrase, the complement of the inflection,
-  so it is not `Shell.demote` applied to a layer.
+* The passive (24) adjoins the *by*-phrase to the verb phrase, the complement of the inflection, so
+  it is not `Shell.demote` applied to a layer.
 * The paper says of *send* and *promise* only that they specify a goal, and gives the pair
   beneficiary and goal for *give*, which heads no row with a verb column.
 * The third line of (5d), with the preposition pied-piped, is not among the rows.
 
 ## TODO
 
-* Case: the two Objective Cases, V′ Reanalysis and with it heavy NP shift, and the exclusion of
-  *A letter was sent Mary*.
+* Case: the two Objective Cases, V′ Reanalysis and with it heavy NP shift, and the exclusion of *A
+  letter was sent Mary*.
 * The verbs that have the double object frame alone, *spare* and *envy*, the psych verbs, and the
   applicative constructions, where an affix on the verb makes the deletion recoverable.
 

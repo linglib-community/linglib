@@ -14,102 +14,83 @@ public import Linglib.Data.Statistics.MartinRoseNichols2025
 /-!
 # Martin, Rose and Nichols (2025): Burning facts: thick and thin causatives
 
-A thick causative such as *burn*, *break* or *bury* conveys a way of bringing a change about; a
-thin causative such as *kill*, *destroy* or *change* names the result state alone. This file
-formalizes the account of why a thick causative, used transitively in its physical sense, rejects
-a subject with abstract reference (*the lack of sunscreen burned her skin*) that periphrastic
-*cause* and the thin causatives accept.
+A *thick* causative such as *burn*, *break* or *bury* conveys a way of bringing a change about. A
+*thin* causative such as *kill*, *destroy* or *change* names the result state alone. A thick
+causative, used transitively in its physical sense, rejects a subject with abstract reference (*the
+lack of sunscreen burned her skin*) that periphrastic *cause* and the thin causatives accept.
 
-A model `ProductionModel State Event` is an event structure with two relations of causation
-between its eventualities, after Rose, Sievers and Nichols: production, the transfer of a conserved
-physical quantity from cause to effect, and dependence, the counterfactual dependence of the effect
-on the cause. Production entails dependence, and only a physical relatum produces. The operator
-CAUSE has a `Reading` for each relation, and the readings are ordered by specificity, `production <
-dependence`, so that `ProductionModel.interpretation` is monotone and every event-structure
-decomposition is at least as true under dependence as under production
-(`ProductionModel.denote_mono`). A thin causative is true of an eventuality that causes a
-change into a state of its root, `ProductionModel.causative`, and the causative of a manner
-root adds the manner of the causing eventuality, `ProductionModel.mannerCausative`.
+Martin, Rose and Nichols distinguish two relations of causation between eventualities. *Production*
+is the transfer of a conserved physical quantity from cause to effect, and *dependence* is the
+counterfactual dependence of the effect on the cause. Production entails dependence, and only a
+physical relatum produces. The operator CAUSE has a reading for each relation, and the reading of
+production is the more specific.
 
-A verb is thick when its causative entails a manner of the causing eventuality. There are two ways.
-A manner root contributes the manner directly, under either reading. A state root does so when every
-productive cause of its state is of the manner, the postulate of Beavers and Koontz-Garboden for a
-manner of the cause, taken under production: then the causative entails the manner under production
-(`ProductionModel.causative_le_of_entailsMannerOfCause`), and need not under dependence
-(`scene_not_causative_dependence_le`). The second is the paper's account of *bury*, whose state
-reveals the process that produced it.
+A verb is thick if its causative entails a manner of the causing eventuality. A manner root
+contributes the manner directly, under either reading. A state root does so if every productive
+cause of its state is of the manner, and then the causative entails the manner under production and
+need not under dependence. This is the case of *bury*, whose state reveals the process that produced
+it.
 
-The transitive forms, lexical and periphrastic, are ordered by markedness, and
-`specialization : Form ≃o Reading` pairs the lexical causative with production and *cause* with
-dependence. Where the manner information of a thick verb in its physical sense makes production
-a salient alternative (`Promoted`), harmony is strictly monotone in both orders, and weak
-bidirectional optimality keeps exactly the graph of that isomorphism
-(`superoptimalSet_eq_graphOn_specialization`). A statement is `Felicitous` when in some model its
-cause brings about a change under a reading its frame allows, a cause that is not physical if
-the subject has abstract reference; this fails exactly for the lexical causative under promotion
-with an abstract subject (`felicitous_iff`). The anticausative with a *from* phrase is not a
-competitor and keeps both readings.
+The lexical and the periphrastic transitive are ordered by markedness. Where the manner information
+of a thick verb makes production a salient alternative, weak bidirectional optimality pairs the
+lexical causative with production and *cause* with dependence. A statement is felicitous if in some
+model its cause brings about a change under a reading its form allows. This fails exactly for the
+lexical causative of a thick verb, in its physical sense, with an abstract subject. The
+anticausative with a *from* phrase is not a competitor and keeps both readings.
 
-The judged causative statements of the paper are read against this. Among those with an absence, a
-fact, a gerund or a degree as subject, the felicitous ones are the accepted ones, apart from six
-corpus attestations of *burn*, *lift*, *lock* and *melt* whose subject the paper reads as naming a
-productive cause (`predicted_iff_acceptable`, `reinterpreted_acceptable`). Every statement that is
-not accepted is a lexical causative under promotion (`promoted_of_not_acceptable`). The flat tire of
-the paper's last section is a physical relatum on which the axle's cracking depends without being
-produced by it (`scene_condition`), in the one `scene` that also holds the absence and the producer
-of the sunscreen contrast.
+## Main results
 
-A corpus survey of thirty-seven frequent causative verbs records whether each alternates, is
-thick, occurs with an adjectival strong resultative, and occurs with an omission or quality
-subject in its concrete sense. The thick verbs are the result verbs found with strong
-resultatives, which Embick analyses as manner roots, together with *bury* (`survey_thick_iff`),
-and the verbs found with an omission or quality subject are the thin verbs other than *close* and
-*lower*, together with *burn*, *lift*, *lock* and *melt* (`survey_omission_iff`).
+* `MartinRoseNichols2025.ProductionModel.denote_mono`: a decomposition true under production is true
+  under dependence.
+* `MartinRoseNichols2025.ProductionModel.causative_le_of_entailsMannerOfCause`: a state root can
+  entail a manner under production.
+* `MartinRoseNichols2025.superoptimalSet_eq_graphOn_specialization`: the pairing of forms with
+  readings.
+* `MartinRoseNichols2025.felicitous_iff`: which causative statements are felicitous.
+* `MartinRoseNichols2025.survey_thick_iff`: the thick verbs of the corpus survey.
 
 ## Implementation notes
 
 * The paper states the competition between the lexical causative and *cause* informally, as a
-  division of pragmatic labour. It is formalized as weak bidirectional optimality over the two
-  forms and the two readings, under any harmony strictly monotone in markedness and specificity,
-  so no ranking of constraints is chosen.
+  division of pragmatic labour. It is formalized as weak bidirectional optimality over the two forms
+  and the two readings, under any harmony strictly monotone in markedness and specificity, so no
+  ranking of constraints is chosen.
 * The paper's representations relate the causing eventuality to the result state directly. Here the
   causing eventuality causes a change that gives rise to the state, as the event-structure templates
-  have it, and `ProductionModel.causative_eq_denote` and
-  `ProductionModel.mannerCausative_eq_denote` give the two causatives as template
-  denotations. The eventualities of a model are the causal relata, facts and absences among them.
-* `Felicitous` tests the causal relation alone, the thin causative of any state; the manner of
-  a manner root is a further condition on the cause that the rows do not test.
-* Only the competition over production is modelled. Where production is not promoted, with a
-  thin verb or in an abstract sense, a frame allows both readings; the weaker notions of
-  directness in which the paper lets a thin causative still compete with *cause* are not
-  represented.
-* The rows are the causative statements of sections 1 to 3, 4.3.1 and 6 and the constructed pair
-  of the appendix. A line printed with two verbs is one row for each. Example (78b) is printed
-  without a mark and entered as marginal, the text calling it much less acceptable than (78a).
-  The examples the paper repeats from Rose, Sievers and Nichols without marks in section 4.3.1
-  are not entered again.
-* For a subject that is an event or a concrete individual, whether it produces the change is a
-  fact of the scenario and not of the sentence, so the rows with such subjects are tested only
-  in the direction of `promoted_of_not_acceptable`.
-* The proportions the paper reports for the survey are left to the generated table. The
-  annotators judged *cool* non-alternating, against the language file, which gives it an
-  intransitive
-  with the patient as subject.
-* The verb types the survey takes from Levin's catalogue are sections of it
-  (`LevinType.number`), and each is a class the catalogue lists the verb of the language file's
-  entry in (`survey_levin`), except that the catalogue lists *cut* and *stretch* in other classes.
+  have it, and `ProductionModel.causative_eq_denote` and `ProductionModel.mannerCausative_eq_denote`
+  give the two causatives as template denotations. The eventualities of a model are the causal
+  relata, facts and absences among them.
+* `Felicitous` tests the causal relation alone, the thin causative of any state; the manner of a
+  manner root is a further condition on the cause that the rows do not test.
+* Only the competition over production is modelled. Where production is not promoted, with a thin
+  verb or in an abstract sense, a frame allows both readings; the weaker notions of directness in
+  which the paper lets a thin causative still compete with *cause* are not represented.
+* The rows are the causative statements of sections 1 to 3, 4.3.1 and 6 and the constructed pair of
+  the appendix. A line printed with two verbs is one row for each. Example (78b) is printed without
+  a mark and entered as marginal, the text calling it much less acceptable than (78a). The examples
+  the paper repeats from Rose, Sievers and Nichols without marks in section 4.3.1 are not entered
+  again.
+* For a subject that is an event or a concrete individual, whether it produces the change is a fact
+  of the scenario and not of the sentence, so the rows with such subjects are tested only in the
+  direction of `promoted_of_not_acceptable`.
+* The proportions the paper reports for the survey are left to the generated table. The annotators
+  judged *cool* non-alternating, against the language file, which gives it an intransitive with the
+  patient as subject.
+* The verb types the survey takes from Levin's catalogue are sections of it (`LevinType.number`),
+  and each is a class the catalogue lists the verb of the language file's entry in (`survey_levin`),
+  except that the catalogue lists *cut* and *stretch* in other classes.
 
 ## TODO
 
-* The resultative examples, the French examples and the aspectual contrasts between *cause* and
-  the lexical causative have no rows.
-* Wolff's definition of direct causation, of which the paper takes the production constraint to
-  be the positive form, is not stated; `scene_condition` shows only that a necessary condition
-  for the transference cause fails production.
+* The resultative examples, the French examples and the aspectual contrasts between *cause* and the
+  lexical causative have no rows.
+* Wolff's definition of direct causation, of which the paper takes the production constraint to be
+  the positive form, is not stated; `scene_condition` shows only that a necessary condition for the
+  transference cause fails production.
 * The paper counts six deadjectival verbs in the survey, all of them thin and all but *lower*
-  zero-derived, without listing them. The entries of *cool*, *dry*, *open*, *slow* and *lower*
-  take their scale from an adjective; the sixth is not identified, and the catalogue lists *shut*, a thick verb of
-  the survey, among the verbs zero-related to an adjective.
+  zero-derived, without listing them. The entries of *cool*, *dry*, *open*, *slow* and *lower* take
+  their scale from an adjective; the sixth is not identified, and the catalogue lists *shut*, a
+  thick verb of the survey, among the verbs zero-related to an adjective.
 * The survey's thick verbs are not assigned roots: no theorem joins a verb of the survey to
   `ProductionModel.mannerCausative` or to the postulate of
   `ProductionModel.causative_le_of_entailsMannerOfCause`.

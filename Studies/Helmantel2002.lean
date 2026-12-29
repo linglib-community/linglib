@@ -11,28 +11,36 @@ public import Mathlib.LinearAlgebra.Ray
 public import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
-# Helmantel 2002: interactions in the Dutch adpositional domain
+# Helmantel (2002): Interactions in the Dutch adpositional domain
 
 Helmantel sorts the Dutch adpositions by whether their denotation specifies a path, and locates
 directionality in a functional projection above the adposition. The postpositional order is the
 prepositional one with the object raised to the specifier of that projection, and its distribution
-is read off that specifier: [the object must be readable as a path there](##licensed_postPP_iff),
-which excludes bare mass nouns, R-words and small objects together with the point locatives; [only
-a specifier leaves the phrase](##escapes_tree_iff); and [a phrase whose specifier is occupied cannot
-extrapose](##extraposable_tree_iff). Place vectors make the prepositions regions of an inner product
-space, where [closure under lengthening](##closedUnderLengthening_carrier_iff) coincides with the
-absence of a vector length restriction, while [that restriction](##restriction_does_not_separate)
-does not separate a rejected preposition from an accepted postposition.
+is read off that specifier. The object must be readable as a path there, which excludes bare mass
+nouns, R-words and small objects together with the point locatives. Only a specifier leaves the
+phrase, and a phrase whose specifier is occupied cannot extrapose. Place vectors make the
+prepositions regions of an inner product space, where closure under lengthening coincides with the
+absence of a vector length restriction, while that restriction does not separate a rejected
+preposition from an accepted postposition.
+
+## Main results
+
+* `Helmantel2002.licensed_postPP_iff`: when an object can precede the adposition.
+* `Helmantel2002.escapes_tree_iff`: only a specifier leaves the phrase.
+* `Helmantel2002.extraposable_tree_iff`: a phrase whose specifier is occupied cannot extrapose.
+* `Helmantel2002.closedUnderLengthening_carrier_iff`: closure under lengthening is the absence of a
+  vector length restriction.
+* `Helmantel2002.restriction_does_not_separate`: the restriction does not separate a rejected
+  preposition from an accepted postposition.
 
 ## Implementation notes
 
 * The classes are the lists of Appendix I.1 restricted to the language file's entries, which follow
-  a
-  later grammar. The appendix also calls *na* 'after' narrow locative, which the language file
-  records
-  as temporal, and *af* 'off' point locative, on a seldom used prepositional use the language file
-  lacks; the productive postposition *af* is treated through the phrase in its specifier, (35)-(36)
-  of chapter 6. The appendix's postposition *onder* is regional and the language file omits it.
+  a later grammar. The appendix also calls *na* 'after' narrow locative, which the language file
+  records as temporal, and *af* 'off' point locative, on a seldom used prepositional use the
+  language file lacks; the productive postposition *af* is treated through the phrase in its
+  specifier, (35)-(36) of chapter 6. The appendix's postposition *onder* is regional and the
+  language file omits it.
 * The directionality phrase is category `Path`, which the thesis identifies with PathP. A tree's
   linear order is its daughters' order, so the postpositional order is [the frontier of the raised
   object](##yield_postPP) and needs no linearization parameter.
@@ -41,8 +49,8 @@ does not separate a rejected preposition from an accepted postposition.
   without saying where, so `postPP` does not cover it. The specific R-words that stay to the right
   of *van*, *tot* and *naar*, (18) of chapter 6, are not modelled either.
 * The thesis does not say why point locatives lack the postpositional order, and sets them aside
-  when it discusses that order (chapter 3, footnote 14). The reason derived here combines two of
-  its statements: a point locative's location has dimension 0 (p. 11), and the specifier imposes
+  when it discusses that order (chapter 3, footnote 14). The reason derived here combines two of its
+  statements: a point locative's location has dimension 0 (p. 11), and the specifier imposes
   dimension 1. The structure of (37c) of chapter 6, an R-word in that specifier, is the tree of
   (48a).
 * `Escapes` follows specifiers only, the consequence the thesis draws from the Head Constraint and
@@ -52,12 +60,12 @@ does not separate a rejected preposition from an accepted postposition.
   reason, lowering. The extraposed adjunct *het hele jaar door*, (15a) of chapter 5, needs comma
   intonation, which the thesis sets outside the account, so it has no row.
 * `IsLengthening` is this file's, since the thesis states only the closure condition (footnote 5 of
-  chapter 4): `SameRay` with a norm comparison. Every vector lengthens the zero vector, which has
-  no direction, as (8b) needs, since a definition by scalar multiples would leave `{0}` closed.
-* `Modifiable` reads the modifier as `‖v‖`, as (14) does; (16) reads the projection on the axis,
-  and the witness `d • a` has both values `d`.
-* `pathLengths` measures the part of the path inside the object, which is what (22) draws and what
-  a modifier measures in (27), and is positive since (21b) says `|v_Δl| ≠ 0`.
+  chapter 4): `SameRay` with a norm comparison. Every vector lengthens the zero vector, which has no
+  direction, as (8b) needs, since a definition by scalar multiples would leave `{0}` closed.
+* `Modifiable` reads the modifier as `‖v‖`, as (14) does; (16) reads the projection on the axis, and
+  the witness `d • a` has both values `d`.
+* `pathLengths` measures the part of the path inside the object, which is what (22) draws and what a
+  modifier measures in (27), and is positive since (21b) says `|v_Δl| ≠ 0`.
 
 ## References
 

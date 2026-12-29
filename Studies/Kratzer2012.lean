@@ -11,59 +11,56 @@ public import Linglib.Logic.ComparativeProbability.Kratzer
 /-!
 # Kratzer (2012): Modals and Conditionals
 
-This file formalizes the distinction the book's second chapter draws, in its typology of
-conversational backgrounds, between realistic backgrounds representing evidence of things and
-informational backgrounds representing the propositional content of a source of information.
-A rumor that Roger was elected chief can feed either. As evidence of things it determines the
-worlds that contain a counterpart of the rumor, produced the same way; whether Roger's
-counterpart was elected there depends on how reliable the source is, so *given the rumor,
-Roger must have been elected chief* is false when the rumor rests on shaky evidence and true
-only when the source is reliable. As a source of information it determines the worlds
-compatible with what it says, so the German reportative *sollen* in *dem Gerücht nach soll
-Roger zum Häuptling gewählt worden sein* is true whatever the rumor's provenance, even a lie.
-The informational background is therefore not realistic, since the actual world need not be
-among the worlds the rumor describes.
+The second chapter distinguishes *realistic* conversational backgrounds, representing evidence of
+things, from *informational* backgrounds, representing the propositional content of a source of
+information. A rumor that Roger was elected chief can feed either. As evidence of things it
+determines the worlds that contain a counterpart of the rumor, produced the same way. Whether
+Roger's counterpart was elected there depends on how reliable the source is, so *given the rumor,
+Roger must have been elected chief* is false when the rumor rests on shaky evidence and true only
+when the source is reliable. As a source of information it determines the worlds compatible with
+what it says, so the German reportative *sollen* in *dem Gerücht nach soll Roger zum Häuptling
+gewählt worden sein* is true whatever the rumor's provenance, even a lie. The informational
+background is therefore not realistic, since the actual world need not be among the worlds the rumor
+describes.
 
-The chapter's definition of necessity does not suppose that there are closest worlds. Over
-the natural numbers, with an ordering source whose premises are "at least `n`" for each `n`, a
-larger number is always a better world and none is best; the necessities are then the propositions
-true from some number on, where truth at the best worlds would make every proposition necessary.
+The chapter's definition of necessity does not suppose that there are closest worlds. Over the
+natural numbers, with an ordering source whose premises are "at least `n`" for each `n`, a larger
+number is always a better world and none is best. The necessities are then the propositions true
+from some number on, where truth at the best worlds would make every proposition necessary.
 
 The chapter's revised comparative possibility (§2.4) compares two propositions only on the worlds
-where they differ. Along a ranking of worlds without ties, the probability measures that preserve
-it are exactly those in which each world outweighs all worse worlds together, and Kratzer's toy
-measure, giving the world `wᵢ` the probability `2ⁱ/15`, is one of them. Once two worlds are
+where they differ. Along a ranking of worlds without ties, the probability measures that preserve it
+are exactly those in which each world outweighs all worse worlds together. Once two worlds are
 unranked and a third is not above them the comparison is no longer transitive, so no measure
-preserves it; the chapter observes this of its own measure for a ranking with a tie. Under the
-Limit Assumption a ranking without ties has a single best world, so necessity and possibility
-collapse (§2.5). With a tie they come apart. The necessary propositions are then those necessary
-however the tie is resolved, a supervaluation that Stalnaker proposed for counterfactuals, and the
-merely possible ones are those holding at exactly one of the tied best worlds.
+preserves it. Under the Limit Assumption a ranking without ties has a single best world, so
+necessity and possibility collapse (§2.5). With a tie they come apart. The necessary propositions
+are then those necessary however the tie is resolved, a supervaluation that Stalnaker proposed for
+counterfactuals, and the merely possible ones are those holding at exactly one of the tied best
+worlds.
 
 ## Implementation notes
 
-The worlds record whether Roger was elected and whether the rumor exists. There is one rumor in
-each world where it exists, and both backgrounds are taken from it: the evidence-of-things
-background from the worlds that contain a counterpart of it, the informational one from the worlds
-compatible with its content. At a world without the rumor both are empty. Any two of the rumors
-are counterparts, so nothing is kept constant about how the rumor came about, as when the evidence
-is shaky. The case of a reliable source is stated for any counterpart relation that relates
-reliable sources only to reliable ones.
+The worlds record whether Roger was elected and whether the rumor exists. There is one rumor in each
+world where it exists, and both backgrounds are taken from it: the evidence-of-things background
+from the worlds that contain a counterpart of it, the informational one from the worlds compatible
+with its content. At a world without the rumor both are empty. Any two of the rumors are
+counterparts, so nothing is kept constant about how the rumor came about, as when the evidence is
+shaky. The case of a reliable source is stated for any counterpart relation that relates reliable
+sources only to reliable ones.
 
-The toy examples' worlds are `Fin 4`, the index of `wᵢ` being `i`, and all of them are
-accessible, so comparative possibility is `Kratzer` of the induced ordering with no modal
-base to restrict it. The chapter states the rankings `O₁` and `O₂` of §2.5 directly; here they are
-induced by nested ordering sources, and `O₁` is the ranking of §2.4. The general results of
-§2.4–§2.5 are Kratzer's question and caveats answered for these operators rather than theorems the
-chapter proves.
+The toy examples' worlds are `Fin 4`, the index of `wᵢ` being `i`, and all of them are accessible,
+so comparative possibility is `Kratzer` of the induced ordering with no modal base to restrict it.
+The chapter states the rankings `O₁` and `O₂` of §2.5 directly; here they are induced by nested
+ordering sources, and `O₁` is the ranking of §2.4. The general results of §2.4–§2.5 are Kratzer's
+question and caveats answered for these operators rather than theorems the chapter proves.
 
 ## References
 
 * [kratzer-2012]
 * [kratzer-1981] — the original typology of conversational backgrounds
 * [stalnaker-1981] — the supervaluation over resolutions of an ordering, for counterfactuals
-* [rullmann-matthewson-davis-2008] — the St'át'imcets reportative the chapter contrasts with
-  German *sollen*
+* [rullmann-matthewson-davis-2008] — the St'át'imcets reportative the chapter contrasts with German
+  *sollen*
 -/
 
 @[expose] public section

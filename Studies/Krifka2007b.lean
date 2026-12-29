@@ -7,40 +7,47 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Krifka (2007): Negated Antonyms: Creating and Filling the Gap
 
-Krifka accounts for antonym quadruplets such as *happy*, *not happy*, *unhappy*, *not unhappy*,
-and in particular for the double negative, which reports a mild state of happiness rather than
-the whole middle ground that Horn's contrary analysis leaves it. The border between *happy* and
-*unhappy* is sharp but not agreed on, as on Williamson's epistemic view of vagueness, and the pair
-is literally contradictory. Speakers use a simple form only where every admissible border makes it
-true, so the pair [is used as contraries exactly when the border is open](##isContrary_safe_iff).
-The gap this creates [divides at the speaker's border](##compl_stereotype_union) into a lower and an
-upper region, [ordered along the scale](##Region.lt_of_mem_degrees) between the two safe ones, and
-bidirectional optimality theory, read on [the literal meanings of the four
-regions](##mem_quadrupletPairs_iff), gives the lower one to *not happy* and the upper one to
-*not unhappy* [exactly when each negated form is the more complex of its
-pair](##superoptimal_quadruplet_iff).
+Krifka accounts for antonym quadruplets such as *happy*, *not happy*, *unhappy*, *not unhappy*, and
+in particular for the double negative, which reports a mild state of happiness rather than the whole
+middle ground that Horn's contrary analysis leaves it. The border between *happy* and *unhappy* is
+sharp but not agreed on, as on Williamson's epistemic view of vagueness, and the pair is literally
+contradictory. Speakers use a simple form only where every admissible border makes it true, so the
+pair is used as contraries exactly when the border is open. The gap this creates divides at the
+speaker's border into a lower and an upper region, ordered along the scale between the two safe
+ones, and bidirectional optimality theory, read on the literal meanings of the four regions, gives
+the lower one to *not happy* and the upper one to *not unhappy* exactly when each negated form is
+the more complex of its pair.
+
+## Main results
+
+* `Krifka2007b.isContrary_safe_iff`: the pair is used as contraries if and only if the border is
+  open.
+* `Krifka2007b.compl_stereotype_union`: the gap divides into a lower and an upper region.
+* `Krifka2007b.Region.lt_of_mem_degrees`: the four regions are ordered along the scale.
+* `Krifka2007b.superoptimal_quadruplet_iff`: when the four forms are paired with the four regions as
+  Krifka proposes.
 
 ## Implementation notes
 
 * A border is the set of degrees above it, the extension of *happy*, and literal meanings are the
-  substrate's `AntonymForm.denotation` on it and its complement. The admissible borders are a
-  family `Θ` of such sets. Only the ordering of the regions uses the paper's linear scale, on
-  which the borders are upper sets.
-* Safe use is a restriction on use, not a truth value: at the speaker's own border `U` every
-  form stays true or false of every degree, which is where the account parts from
-  supervaluation. The family `Θ` is fixed, although the paper lets the limits of safe use be
-  vague and negotiated in turn.
-* The paper first derives the M principle by avoidance of synonymy, the complex form taking what
-  the safe use of the simple one leaves of their shared literal meaning. The two border regions
-  are defined that way, for any stereotypical uses of the simple forms, of which safe use is the
+  substrate's `AntonymForm.denotation` on it and its complement. The admissible borders are a family
+  `Θ` of such sets. Only the ordering of the regions uses the paper's linear scale, on which the
+  borders are upper sets.
+* Safe use is a restriction on use, not a truth value: at the speaker's own border `U` every form
+  stays true or false of every degree, which is where the account parts from supervaluation. The
+  family `Θ` is fixed, although the paper lets the limits of safe use be vague and negotiated in
+  turn.
+* The paper first derives the M principle by avoidance of synonymy, the complex form taking what the
+  safe use of the simple one leaves of their shared literal meaning. The two border regions are
+  defined that way, for any stereotypical uses of the simple forms, of which safe use is the
   paper's. It then derives the principle in bidirectional optimality theory, stated as the
-  fixed-point condition `BidirectionalOT.mem_superoptimalSet` and worked on McCawley's
-  *kill* and *cause to die*, which is Blutner's schematic tableau. For the quadruplet it says only
-  that each half is the configuration that triggers the M implicature; the game here is that
-  evaluation on the four forms and four regions, two copies of the tableau that share no form and
-  no region, with the product of form cost and region markedness as harmony.
-* The other uses of double negatives the paper sets aside (denial, irony, amplification) and
-  the local strengthening of *neither happy nor unhappy* are not formalized.
+  fixed-point condition `BidirectionalOT.mem_superoptimalSet` and worked on McCawley's *kill* and
+  *cause to die*, which is Blutner's schematic tableau. For the quadruplet it says only that each
+  half is the configuration that triggers the M implicature; the game here is that evaluation on the
+  four forms and four regions, two copies of the tableau that share no form and no region, with the
+  product of form cost and region markedness as harmony.
+* The other uses of double negatives the paper sets aside (denial, irony, amplification) and the
+  local strengthening of *neither happy nor unhappy* are not formalized.
 
 ## References
 

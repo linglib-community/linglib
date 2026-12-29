@@ -11,40 +11,46 @@ public import Studies.KatzirSingh2015
 /-!
 # Knick and Sharf (2026): On focus and the perfect aspect
 
-Knick and Sharf's perfect time span ends at the speech time and starts in a domain $t_r$. With
-the imperfective beneath the perfect, the universal perfect entails the simple present; with the
+Knick and Sharf's perfect time span ends at the speech time and starts in a domain $t_r$. With the
+imperfective beneath the perfect, the universal perfect entails the simple present; with the
 perfective, the experiential perfect does not. Focus on the participle falls on the domain, whose
-alternatives [form a chain under entailment](##isChain_range_universalPerfect), and covert *even*
-[selects the one reaching furthest back](##evenEnrich_universalPerfect_eq_iff), leaving [the speech
-time outside it](##not_mem_of_evenEnrich). The universal perfect [survives its competition with
-the simple present exactly then](##survives_universalPerfect_iff), as under *ever since* and not
-under broad focus, where the domain contains the speech time. How a perfect specifies its left
-boundary thus [predicts its reading and whether it admits *but she's not
-anymore*](##form_predicts).
+alternatives form a chain under entailment, and covert *even* selects the one reaching furthest
+back, leaving the speech time outside it. The universal perfect survives its competition with the
+simple present exactly then, as under *ever since* and not under broad focus, where the domain
+contains the speech time. How a perfect specifies its left boundary thus predicts its reading and
+whether it admits *but she's not anymore*.
+
+## Main results
+
+* `KnickSharf2026.isChain_range_universalPerfect`: the alternatives of the domain form a chain under
+  entailment.
+* `KnickSharf2026.evenEnrich_universalPerfect_eq_iff`: covert *even* selects the domain reaching
+  furthest back.
+* `KnickSharf2026.survives_universalPerfect_iff`: when the universal perfect survives competition
+  with the simple present.
+* `KnickSharf2026.form_predicts`: how a perfect specifies its left boundary predicts its reading.
 
 ## Implementation notes
 
 * A sentence is the set of worlds in which it holds at the speech time, the present tense being
-  evaluation there, so that entailment is inclusion; the worlds are the context set, and the
-  paper's contextual entailment is inclusion too.
-* A left boundary is a time point, where the paper's is an initial subinterval of the perfect
-  time span within $t_r$, and a domain is a set of times; the paper's interval domains are
-  `Set.Icc`.
+  evaluation there, so that entailment is inclusion; the worlds are the context set, and the paper's
+  contextual entailment is inclusion too.
+* A left boundary is a time point, where the paper's is an initial subinterval of the perfect time
+  span within $t_r$, and a domain is a set of times; the paper's interval domains are `Set.Icc`.
 * The imperfective properly includes the reference interval in the run time of an actual
-  eventuality, `Aspect.viewpoint` along the relation of `Aspect.ViewpointType.imperfective`, not
-  the modal `Aspect.imperfective`.
-  Iatridou, Anagnostopoulou and Izvorski's includes it, so an eventuality running exactly from
-  $t_0$ to the speech time [verifies their universal perfect and not this
-  one](##exists_iatridou_not_universalPerfect).
+  eventuality, `Aspect.viewpoint` along the relation of `Aspect.ViewpointType.imperfective`, not the
+  modal `Aspect.imperfective`. Iatridou, Anagnostopoulou and Izvorski's includes it, so an
+  eventuality running exactly from $t_0$ to the speech time [verifies their universal perfect and
+  not this one](##exists_iatridou_not_universalPerfect).
 * *Ever since* is their durative adverbial, the spans starting at $t_0$ with the aspect holding
   throughout: over the imperfective it is [the universal perfect over
   $\{t_0\}$](##everSince_universal), and over the perfective it [fails of eventualities that take
   time](##not_survives_everSince_experiential).
-* A parse is available when it survives the competition in some model whose eventualities take
-  time, as those of *be happy*, *cry* and *be sick* do. The focused perfect has the one parse its
-  logical form gives it, the imperfective beneath the perfect.
-* Entailment in every model quantifies over predicates of intervals, the event domain in which
-  every interval is a possible run time.
+* A parse is available when it survives the competition in some model whose eventualities take time,
+  as those of *be happy*, *cry* and *be sick* do. The focused perfect has the one parse its logical
+  form gives it, the imperfective beneath the perfect.
+* Entailment in every model quantifies over predicates of intervals, the event domain in which every
+  interval is a possible run time.
 * The paper compares alternatives with disjoint, overlapping and nested domains; the three cases
   come to [one criterion](##universalPerfect_Icc_subset_iff), the latest time of the domain up to
   the speech time, so that the width of a domain plays no part of its own.

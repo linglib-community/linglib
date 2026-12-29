@@ -8,50 +8,51 @@ public import Studies.HayKennedyLevin1999
 /-!
 # Kennedy and Levin (2008): Measure of Change
 
-This file formalizes Kennedy and Levin's account of variable telicity in degree achievements.
-Following Kennedy and McNally, a comparative such as *wider than the carpet* is the positive form
-of a difference function, which measures on the part of its adjective's scale from the comparative
-standard up. A degree achievement is built on a measure of change, the difference function at the
-degree its argument has when the event begins, applied when it ends. The scale of a measure of
-change always has a least degree and inherits any greatest degree of the adjective's scale, so
-Interpretive Economy admits a minimum standard for every degree achievement, giving the atelic
-comparative reading, and a maximum standard, giving the telic reading, exactly when the adjective's
-scale is closed above. The telic reading is the positive form of the adjective at the end of the
-event, entails the atelic one and is preferred. *Widen* thus has no telic reading and never means
-*become wide*.
+A *degree achievement*, such as *widen* or *cool*, can be telic or atelic. Following Kennedy and
+McNally, a comparative such as *wider than the carpet* is the positive form of a *difference
+function*, which measures on the part of its adjective's scale from the comparative standard up. A
+degree achievement is built on a *measure of change*, the difference function at the degree its
+argument has when the event begins, applied when it ends. The scale of a measure of change always
+has a least degree and inherits any greatest degree of the adjective's scale, so Interpretive
+Economy admits a minimum standard for every degree achievement, giving the atelic comparative
+reading, and a maximum standard, giving the telic reading, exactly when the adjective's scale is
+closed above. The telic reading is the positive form of the adjective at the end of the event,
+entails the atelic one and is preferred. *Widen* thus has no telic reading and never means *become
+wide*.
 
 On every set of positive difference values the measure of change agrees with Hay, Kennedy and
-Levin's difference value, so the two accounts differ only in the values a modifier names: a measure
-phrase requires at least its degree of change here and exactly that degree there.
+Levin's difference value, so the two accounts differ only in the values a modifier names. For
+Kennedy and Levin a measure phrase requires at least its degree of change, and for the earlier
+account exactly that degree.
 
 ## Implementation notes
 
 * The difference function of `m` at `d` is `Set.projIci d ∘ m`, onto the ray `Set.Ici d` whose `⊥`
   and `⊤` are the derived zero and the inherited maximum, and `measureOfChange m x i` is the
   difference function of `m x` at the degree `x` has at the time `i`. The paper applies `m` to the
-  initial and final intervals of the event. The verbal positive form (26) at the minimum and
-  maximum standards is the preimage of `Set.Ioi ⊥` and of `Set.Ici ⊤`, as for adjectives.
-* The amount of change is the distance above the derived zero, the positive part of the
-  difference (`coe_measureOfChange_sub`), as the paper glosses the difference function (23). A
-  verbal degree modifier compares it with a degree, and on positive values it then has the reading
-  of Hay, Kennedy and Levin's modifier with the same comparison (`describes_interval_iff`); their
-  measure phrase compares by `Comparison.eq` and the one here by `Comparison.ge`.
+  initial and final intervals of the event. The verbal positive form (26) at the minimum and maximum
+  standards is the preimage of `Set.Ioi ⊥` and of `Set.Ici ⊤`, as for adjectives.
+* The amount of change is the distance above the derived zero, the positive part of the difference
+  (`coe_measureOfChange_sub`), as the paper glosses the difference function (23). A verbal degree
+  modifier compares it with a degree, and on positive values it then has the reading of Hay, Kennedy
+  and Levin's modifier with the same comparison (`describes_interval_iff`); their measure phrase
+  compares by `Comparison.eq` and the one here by `Comparison.ge`.
 * The minimum standard is read strictly, `⊥ < ·`, after the prose and Kennedy's positive form,
   though the verbal positive form is printed with `⪰`. An argument that begins with the greatest
   degree meets the maximum standard without changing, so the theorems relating the two readings
   assume it does not.
-* An ordered additive group with a greatest element is trivial, so the comparison with Hay,
-  Kennedy and Levin's additive difference values is stated against a maximal degree `top`, as
-  their study does, not `⊤`.
+* An ordered additive group with a greatest element is trivial, so the comparison with Hay, Kennedy
+  and Levin's additive difference values is stated against a maximal degree `top`, as their study
+  does, not `⊤`.
 * As printed, the denotation of *slightly* in (34b) has both relations reversed; the file follows
   the prose, a degree above the minimum and at most a small one.
 
 ## TODO
 
-* Derive the telicity of the two readings from their truth conditions rather than from the
-  standard. Nothing changes over a point interval, so the run times of the atelic reading are not
-  closed under subintervals, and the atelic half needs `Temporal.HasSubintervalProperty` at the
-  granularity of a minimal duration.
+* Derive the telicity of the two readings from their truth conditions rather than from the standard.
+  Nothing changes over a point interval, so the run times of the atelic reading are not closed under
+  subintervals, and the atelic half needs `Temporal.HasSubintervalProperty` at the granularity of a
+  minimal duration.
 
 ## References
 
@@ -59,8 +60,8 @@ phrase requires at least its degree of change here and exactly that degree there
   (2008)][kennedy-levin-2008]
 * [C. Kennedy and L. McNally, *Scale Structure, Degree Modification, and the Semantics of Gradable
   Predicates* (2005)][kennedy-mcnally-2005]
-* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree
-  Achievements”* (1999)][hay-kennedy-levin-1999]
+* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree Achievements”*
+  (1999)][hay-kennedy-levin-1999]
 * [C. Kennedy, *Vagueness and Grammar: The Semantics of Relative and Absolute Gradable Adjectives*
   (2007)][kennedy-2007]
 -/

@@ -10,36 +10,47 @@ public import Studies.GriffithsKalish2007
 /-!
 # Kirby, Dowman and Griffiths (2007): Innateness and culture in the evolution of language
 
-A learner who adopts language $h$ with probability proportional to $[P(d \mid h)\,P(h)]^r$ [keeps
-the prior stationary at $r = 1$](##invariant_exponentiatedPosterior_one). If every datum is
-impossible or equally likely under each language, it is the posterior for the prior proportional
-to $P(h)^r$, which it therefore [keeps stationary](##invariant_exponentiatedPosterior), [raising
-the prior odds to the power $r$](##exponentiatedPrior_real_div), while MAP learners [keep the
-uniform distribution on the prior's modes](##invariant_mapLearner). In the paper's model without
-noise those are [the fully regular languages](##invariant_mapLearner_produce_zero), however weak
-the bias; noise meets the condition [only at two degenerate levels](##constantOrZero_produce_iff).
-When the prior gives every language positive mass and any two languages are joined by a chain of
-languages that share a datum, the distribution proportional to $P(h)^r$ is the only stationary
-one and the chain converges to it from any start. The model without noise meets this when two
-meanings have positive probability.
+A learner who adopts language $h$ with probability proportional to $[P(d \mid h)\,P(h)]^r$ keeps the
+prior stationary at $r = 1$. If every datum is impossible or equally likely under each language, it
+is the posterior for the prior proportional to $P(h)^r$, which it therefore keeps stationary,
+raising the prior odds to the power $r$, while MAP learners keep the uniform distribution on the
+prior's modes. In the paper's model without noise those are the fully regular languages, however
+weak the bias, and noise meets the condition only at two degenerate levels. When the prior gives
+every language positive mass and any two languages are joined by a chain of languages that share a
+datum, the distribution proportional to $P(h)^r$ is the only stationary one and the chain converges
+to it from any start. The model without noise meets this when two meanings have positive
+probability.
+
+## Main results
+
+* `KirbyDowmanGriffiths2007.invariant_exponentiatedPosterior_one`: at $r = 1$ the learner keeps the
+  prior stationary.
+* `KirbyDowmanGriffiths2007.invariant_exponentiatedPosterior`: in general the learner keeps the
+  prior proportional to $P(h)^r$ stationary.
+* `KirbyDowmanGriffiths2007.exponentiatedPrior_real_div`: the prior odds are raised to the power
+  $r$.
+* `KirbyDowmanGriffiths2007.invariant_mapLearner`: MAP learners keep the uniform distribution on the
+  prior's modes.
+* `KirbyDowmanGriffiths2007.constantOrZero_produce_iff`: noise meets the condition only at two
+  degenerate levels.
 
 ## Implementation notes
 
 * `exponentiatedPosterior` is the paper's "exponentiated posterior distribution". The paper names
   neither the normalized `P(h)^r` nor anything else here; `exponentiatedPrior` is our name, by
   analogy.
-* `exponentiatedPosterior` gives the zero measure at a datum that no language of positive prior
-  mass produces (`exponentiatedPosterior_apply_eq_zero`), so it is not a Markov kernel; the
-  theorems use it only on the data the prior predicts. `mapLearner` ties every language there
-  instead (`GriffithsKalish2007.mapLearner_apply`).
+* `exponentiatedPosterior` gives the zero measure at a datum that no language of positive prior mass
+  produces (`exponentiatedPosterior_apply_eq_zero`), so it is not a Markov kernel; the theorems use
+  it only on the data the prior predicts. `mapLearner` ties every language there instead
+  (`GriffithsKalish2007.mapLearner_apply`).
 * The condition that `P(d|h)` be "either constant or zero across all hypotheses" is
   `ConstantOrZero`, stated without the constant: two languages that both give a datum positive
   probability give it the same.
 * The exponent is positive: at `r = 0` the extended-real `0 ^ 0 = 1` would give positive weight to
   languages that cannot produce the datum.
-* The paper assumes the chain on languages is ergodic. Invariance does not need it. Uniqueness
-  and convergence are proved from a condition on the model that implies it: every language has
-  positive prior mass, and languages that share a datum connect all of them.
+* The paper assumes the chain on languages is ergodic. Invariance does not need it. Uniqueness and
+  convergence are proved from a condition on the model that implies it: every language has positive
+  prior mass, and languages that share a datum connect all of them.
 * The distribution of meanings `P` is a parameter, uniform in the paper's Fig. 3 and Zipfian in its
   Fig. 4. Both figures are simulations and are not formalized; Fig. 3's `α` and `ε` are not
   reported.
@@ -47,8 +58,8 @@ meanings have positive probability.
 ## TODO
 
 * On every datum some language of positive prior mass can produce, the limit of the exponentiated
-  posterior as `r → ∞` is the MAP learner of [griffiths-kalish-2007], uniform on ties. The
-  available limits of normalized powers (`Real.tendsto_softmax_atTop`,
+  posterior as `r → ∞` is the MAP learner of [griffiths-kalish-2007], uniform on ties. The available
+  limits of normalized powers (`Real.tendsto_softmax_atTop`,
   `RSA.tendsto_speaker_dirac_real_singleton_atTop`) assume a unique maximizer, which the fully
   regular languages are not.
 

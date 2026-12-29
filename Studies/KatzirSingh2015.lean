@@ -7,38 +7,42 @@ public import Studies.Spector2014
 /-!
 # Katzir and Singh (2015): Economy of Structure and Information
 
-Katzir and Singh derive the oddness of *Some Italians come from a warm country* and *John has
-one wife* from the requirement that an assertion be a good answer to a good question. Which
-questions are good, those the participants are commonly known to want settled, the theory takes as
-given, so `Felicitous` is relative to a family of them. A `GoodAnswer` is true, relevant, and
-minimal among the true relevant alternatives in the product of complexity and strength. An answer
-that means what a simpler one means
-[is therefore never good](##KatzirSingh2015.not_goodAnswer_of_meaning_eq), which
-[is Hurford's constraint](##KatzirSingh2015.not_felicitous_disj); *some*
-[is needlessly weak](##KatzirSingh2015.not_goodAnswer_some) where *all* is true, whatever is
-known; and the indefinite article [gives way to the definite](##KatzirSingh2015.not_goodAnswer_a).
-The ban on trivial alternatives does not read the question:
-[it rejects *all*](##KatzirSingh2015.not_noTrivialAlternatives_scalar) under the explicit question
-that makes it a good answer, and
-[it accepts](##KatzirSingh2015.noTrivialAlternatives_typewriter) an assertion whose only defect is
-its question.
+Katzir and Singh derive the oddness of *Some Italians come from a warm country* and *John has one
+wife* from the requirement that an assertion be a good answer to a good question. Which questions
+are good, those the participants are commonly known to want settled, the theory takes as given. A
+*good answer* is true, relevant, and minimal among the true relevant alternatives in the product of
+complexity and strength. An answer that means what a simpler one means is therefore never good,
+which is Hurford's constraint. *Some* is needlessly weak where *all* is true, whatever is known, and
+the indefinite article gives way to the definite. The ban on trivial alternatives does not read the
+question. It rejects *all* under the explicit question that makes it a good answer, and it accepts
+an assertion whose only defect is its question.
+
+## Main results
+
+* `KatzirSingh2015.not_goodAnswer_of_meaning_eq`: an answer that means what a simpler one means is
+  never good.
+* `KatzirSingh2015.not_goodAnswer_some`: *some* is not a good answer where *all* is true.
+* `KatzirSingh2015.not_goodAnswer_a`: the indefinite article gives way to the definite.
+* `KatzirSingh2015.not_noTrivialAlternatives_scalar`: where *some* and *all* are equivalent the ban
+  on trivial alternatives rejects both.
+* `KatzirSingh2015.noTrivialAlternatives_typewriter`: it accepts an assertion whose only defect is
+  its question.
 
 ## Implementation notes
 
 A question is a partition, and an assertion is relevant to it in a context when the question
-determines it there, `Setoid.DeterminesOn`. Strength is entailment of the meanings and does not
-read the context. Complexity takes values in any preorder, so the structural order on
-trees can be supplied. The definite article carries its presupposition in its truth conditions.
-The focus semantic value an assertion's question must lie in is an argument of `Felicitous`.
+determines it there, `Setoid.DeterminesOn`. Strength is entailment of the meanings and does not read
+the context. Complexity takes values in any preorder, so the structural order on trees can be
+supplied. The definite article carries its presupposition in its truth conditions. The focus
+semantic value an assertion's question must lie in is an argument of `Felicitous`.
 
 ## TODO
 
-* The embedded cases, where oddness persists in environments that satisfy both conditions, are
-  not represented.
-* A disjunction *φ or (not φ and ψ)* means what the simpler *φ or ψ* means, so it is
-  [never a good answer](##KatzirSingh2015.not_goodAnswer_disj_compl_inter); [katzir-singh-2014]
-  reports such sentences as appropriate and compares complexity locally instead, which is not
-  formalized.
+* The embedded cases, where oddness persists in environments that satisfy both conditions, are not
+  represented.
+* A disjunction *φ or (not φ and ψ)* means what the simpler *φ or ψ* means, so it is [never a good
+  answer](##KatzirSingh2015.not_goodAnswer_disj_compl_inter); [katzir-singh-2014] reports such
+  sentences as appropriate and compares complexity locally instead, which is not formalized.
 * The judgments are not yet rows of `Data/Examples`.
 
 ## References

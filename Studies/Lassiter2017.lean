@@ -15,72 +15,63 @@ public import Linglib.Core.MeasureTheory.Measure.Dirac
 /-!
 # Lassiter (2017): Graded Modality
 
-This file formalizes chapters 4 to 8 of Lassiter.
+Lassiter treats modal expressions as gradable, with scales and standards like those of adjectives.
 
-Chapters 4 to 6 place the epistemic adjectives and auxiliaries on one scale. *Likely* and
-*probable* measure a proposition by its probability, on a scale bounded below by the likelihood
-of a contradiction and above by that of a tautology (`likelihood_univ`, `ofOrder_probability`),
-and they are relative adjectives on it. *Certain* takes the scale's maximum as its standard and
-*possible* its minimum, so the three are the positive forms of likelihood at Kennedy's three
-standards on one closed scale (`likely_eq_preimage`, `certain_eq_preimage`,
-`possible_eq_preimage`). A relative adjective on a closed scale is what Kennedy's
-Interpretive Economy excludes, `Boundedness.Admits`, and what the book's own typology
-(4.58) allows: *likely* is the counter-example of p. 82
-(`coherent_and_not_admits_contextual_probability`). The distribution of *completely* and
-*slightly*, which Kennedy reads off the scale, the book reads off the positive form (§4.2.9);
-Kennedy's licensing is the book's quantified over the standards Interpretive Economy admits
-(`requires_iff_exists_admits`), so the two disagree exactly on adjectives like *likely*, which
-license neither (`not_licensesPos_contextual`).
+The epistemic adjectives and auxiliaries sit on one scale (chapters 4–6). *Likely* and *probable*
+measure a proposition by its probability, on a scale bounded below by the likelihood of a
+contradiction and above by that of a tautology, and they are relative adjectives on it. *Certain*
+takes the scale's maximum as its standard and *possible* its minimum. Kennedy's Interpretive Economy
+excludes a relative adjective on a closed scale, and Lassiter's typology (4.58) allows it. The
+auxiliaries are thresholds on the same scale (6.29). The ordering of the five thresholds on p. 152
+makes every item entail every weaker one. It conflicts with a *must* at probability one and with a
+*might* at probability zero.
 
-The auxiliaries are thresholds on the same scale (6.29), Lassiter 2015's `probMust` and
-`probMight`, and at threshold one they are the adjectives *certain* and *possible*
-(`mem_possible_iff_not_mem_certain_compl`). The ordering of the five thresholds of p. 152 makes
-every item entail every weaker one (`antitone_pos`), and the strong theory, a *must* at
-probability one, conflicts with that ordering (`not_strictMono_of_strong`), as does a *might* at
-probability zero (`not_strictMono_of_might_zero`); with a positive threshold *might* is strictly
-stronger than *possible* (`exists_mem_possible_not_mem_might`).
+*Good* and *ought* are scalar too (chapters 7–8). Goodness is expected value, the average of the
+world values over a proposition weighted by probability. *Ought* is constrained by three principles.
+*Sloman's Principle* makes an obligatory proposition strictly better than each of its alternatives,
+the *Smith Principle* restricts agglomeration to exhaustive pairs, and *Weakening* closes obligation
+under disjunction. Sloman's Principle alone excludes conflicting oughts, and the Smith Principle
+carries the argument from `ought (M ∨ S)` and `ought ¬M` to `ought S`. On Cariani's four-world
+counter-model to Weakening, Sloman's Principle and Weakening together make `ought A` and `ought B`
+incompatible.
 
-Chapters 7 and 8 give the scalar semantics of *good* and *ought*. Goodness is expected value, the
-probability-weighted average of world values over a proposition, which is an intermediate measure
-of propositions. *Ought* is constrained rather than defined: Sloman's Principle relates it to
-goodness (an obligatory proposition is strictly better than each of its alternatives, after
-Sloman), the Smith Principle restricts agglomeration to exhaustive pairs, and Weakening closes
-obligation under disjunction. Sloman's Principle alone excludes conflicting oughts, `ought φ`
-together with `ought ¬φ`, and the Smith Principle carries the Smith argument from `ought (M ∨ S)`
-and `ought ¬M` to `ought S`, on a sample model that meets the Sloman requirements of all three. On
-Cariani's four-world counter-model to Weakening, where `A` and `B` each beat their negations in
-expected value but `A ∨ B` ties with its negation, Sloman's Principle and Weakening together make
-`ought A` and `ought B` incompatible.
+Read as the positive form of a measure of obligation, *ought* takes its logic from that measure. If
+the measure is intermediate, obligation is closed under the disjunction of disjoint propositions.
+The positive form of expected value is not closed under disjunction in general, and it can hold of a
+proposition and its negation.
 
-Read as the positive form of a measure of obligation, *ought* takes its logic from that measure.
-If the measure is intermediate, obligation is closed under the disjunction of disjoint
-propositions, and it satisfies the Smith Principle when no proposition is obligatory together with
-its negation, which Sloman's Principle ensures over polar alternatives. The positive form of
-expected value carries the Smith argument on the sample model in this way. It is not closed under
-disjunction in general, since on Cariani's model a threshold from 0 up to 25 lies below the
-expected values of `A` and of `B` and not below that of `A ∨ B`, and it can hold of a proposition
-and its negation, as a threshold below −25 does there.
+## Main results
+
+* `Lassiter2017.likely_eq_preimage`, `Lassiter2017.certain_eq_preimage`,
+  `Lassiter2017.possible_eq_preimage`: the epistemic adjectives are positive forms of likelihood.
+* `Lassiter2017.coherent_and_not_admits_contextual_probability`: *likely* is a relative adjective on
+  a closed scale.
+* `Lassiter2017.antitone_pos`: every item entails every weaker one.
+* `Lassiter2017.not_strictMono_of_strong`: the ordering of thresholds conflicts with a *must* at
+  probability one.
+* `Lassiter2017.exists_mem_possible_not_mem_might`: with a positive threshold *might* is strictly
+  stronger than *possible*.
 
 ## Implementation notes
 
-Probabilities are probability measures read on their real values, as in Lassiter 2015, and
-the probability scale is the closed real unit interval. The p. 82 claim that the likelihood
-scale, if connected, is isomorphic to a finitely additive probability holds of these measures by
-construction; its measurement-theoretic direction, from the axioms listed on p. 97 to a measure,
-is not formalized, and the tower's own representation theorem uses Scott's cancellation
-condition rather than those axioms. The book states the threshold ordering twice: strictly on
-p. 152, θ_possible < θ_might < θ_likely < θ_must < θ_certain, which `StrictMono` records, and on
-p. 156 with θ_possible = θ_might. That the Disjunctive Inference fails on the probability scale,
-and that *more likely than* does not entail *might*, are Lassiter 2015's
-`Lassiter2015.prob_refutes_rightUnion` and `Lassiter2015.weak_refutes_moreLikely_might`.
+Probabilities are probability measures read on their real values, as in Lassiter 2015, and the
+probability scale is the closed real unit interval. The p. 82 claim that the likelihood scale, if
+connected, is isomorphic to a finitely additive probability holds of these measures by construction;
+its measurement-theoretic direction, from the axioms listed on p. 97 to a measure, is not
+formalized, and the tower's own representation theorem uses Scott's cancellation condition rather
+than those axioms. The book states the threshold ordering twice: strictly on p. 152, θ_possible <
+θ_might < θ_likely < θ_must < θ_certain, which `StrictMono` records, and on p. 156 with θ_possible =
+θ_might. That the Disjunctive Inference fails on the probability scale, and that *more likely than*
+does not entail *might*, are Lassiter 2015's `Lassiter2015.prob_refutes_rightUnion` and
+`Lassiter2015.weak_refutes_moreLikely_might`.
 
 For chapters 7 and 8, the goodness scale and the alternative sets of the constraint set are
-parameters; the consequences take the needed alternative memberships as hypotheses, the polar
-sets `{φ, ¬φ}` being the book's weakest choice. The counter-model instantiates the scale by
-expected value over an equiprobable domain of four worlds indexed by the truth values of `A` and
-`B`. Intermediacy is `MeasurementTheory.IsIntermediate`, which constrains the join of disjoint
-propositions, the case of the book's formula for the expected value of a disjunction; the
-derivation of Weakening from intermediacy is stated for disjoint propositions accordingly.
+parameters; the consequences take the needed alternative memberships as hypotheses, the polar sets
+`{φ, ¬φ}` being the book's weakest choice. The counter-model instantiates the scale by expected
+value over an equiprobable domain of four worlds indexed by the truth values of `A` and `B`.
+Intermediacy is `MeasurementTheory.IsIntermediate`, which constrains the join of disjoint
+propositions, the case of the book's formula for the expected value of a disjunction; the derivation
+of Weakening from intermediacy is stated for disjoint propositions accordingly.
 
 ## TODO
 

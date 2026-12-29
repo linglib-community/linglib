@@ -3,27 +3,25 @@ module
 public import Studies.Haspelmath2003
 
 /-!
-# Malchukov & Narrog (2009): case polysemy
+# Malchukov & Narrog (2009): Case polysemy
 
-Malchukov and Narrog survey the semantic maps proposed for case functions and join them in a
-general map of the major roles, on which the cases of West Greenlandic and of Imbabura Quechua
-each cover a contiguous area. Its upper part, around the agent, and its lower part, around the
-objects, are joined by two routes only, through the material and through the beneficiary. Of
-[haspelmath-2003]'s map of dative functions they take the chain of goal, recipient and
-beneficiary, which English *to* and the Russian dative divide differently, and they note that
-the map may want a line from beneficiary to purpose. With that line the functions stated for the
-Latin dative are a contiguous area; on the map as [haspelmath-2003] draws it every contiguous
-area containing them has direction.
+Malchukov and Narrog survey the semantic maps proposed for case functions and join them in a general
+map of the major roles, on which the cases of West Greenlandic and of Imbabura Quechua each cover a
+contiguous area. Its upper part, around the agent, and its lower part, around the objects, are
+joined by two routes only, through the material and through the beneficiary. Of Haspelmath's map of
+dative functions they take the chain of goal, recipient and beneficiary, which English *to* and the
+Russian dative divide differently, and they note that the map may want a line from beneficiary to
+purpose. With that line the functions stated for the Latin dative are a contiguous area. On the map
+as Haspelmath draws it every contiguous area containing them includes direction.
 
 ## Implementation notes
 
-The chapter takes a map to state what is probable, since a gram may come to violate it when
-another gram replaces it in some of its functions; the theorems here state contiguity on the maps
-as drawn. The Latin dative's use for purpose is infrequent and confined to gerund and gerundive
-clauses, and the dative of an abstract noun that the tradition calls a dative of purpose is for
-[pinkster-2015] a use of the dative of the beneficiary. The general map
-has no S, which the chapter does not take for a single role, and leaves out the experiencer and
-the spatial functions but goal and source.
+The chapter takes a map to state what is probable, since a gram may come to violate it when another
+gram replaces it in some of its functions; the theorems here state contiguity on the maps as drawn.
+The Latin dative's use for purpose is infrequent and confined to gerund and gerundive clauses, and
+the dative of an abstract noun that the tradition calls a dative of purpose is for [pinkster-2015] a
+use of the dative of the beneficiary. The general map has no S, which the chapter does not take for
+a single role, and leaves out the experiencer and the spatial functions but goal and source.
 
 ## TODO
 

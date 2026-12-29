@@ -9,27 +9,22 @@ public import Mathlib.Probability.ConditionalProbability
 # Maslova (2000): A dynamic approach to the verification of distributional universals
 
 A type-shift process moves each language among the types of a typology, a language of type $T_k$
-being of type $T_i$ after a small interval with probability $p(T_k \to T_i)$. Its distributional
-universal is its stationary law, the one law that independently changing languages keep once they
+being of type $T_i$ after a small interval with probability $p(T_k \to T_i)$. Its *distributional
+universal* is its stationary law, the one law that independently changing languages keep once they
 reach it, and a law is stationary exactly when the languages leaving each type balance those
 entering it. A typology has a universal that gives every type a positive probability exactly when
 its types are strongly connected.
 
-A type is accessible from another when shifts of positive probability lead from the second to
-the first. The time interval is small, so that a
-language keeps its type over it with positive probability.
-A typology has a universal exactly when some type is accessible from every type, and for such a
-process the universal is the law that the type of a language approaches whatever its initial
-type. A
-process that shifts every language at each step has a universal and its languages never forget
-their initial type; a process with a path from one type to another and none back has a universal
-that its languages approach from either type.
+A type is *accessible* from another if shifts of positive probability lead from the second to the
+first. The time interval is small, so that a language keeps its type over it with positive
+probability. A typology has a universal exactly when some type is accessible from every type, and
+for such a process the universal is the law that the type of a language approaches whatever its
+initial type.
 
 Where the shifts of a coarser typology depend on its own types alone, summing the universal of a
-finer typology over each coarse type gives the coarser typology's own universal; for
-interdependent typologies that sum is the definition of the coarser universal. Of two types whose
-flows to each other balance, the more probable is the one the process leaves for the other with
-the lower probability; the flows of a typology of two types always balance, and those of a larger
+finer typology over each coarse type gives the coarser typology's own universal. Of two types whose
+flows to each other balance, the more probable is the one the process leaves for the other with the
+lower probability. The flows of a typology of two types always balance, and those of a larger
 typology need not.
 
 Splitting and dying that ignore type keep the expected frequency of a type among the surviving
@@ -37,22 +32,22 @@ languages at its ancestral frequency.
 
 ## Implementation notes
 
-* A typology is a finite type with measurable singletons and its type-shift process a Markov
-  kernel; `typeShift P` is the process with transition probabilities `P`. Strong connection is
+* A typology is a finite type with measurable singletons and its type-shift process a Markov kernel;
+  `typeShift P` is the process with transition probabilities `P`. Strong connection is
   irreducibility with respect to the counting measure.
-* A distributional universal is defined by stationarity and uniqueness alone. That a language
-  keeps its type over the small time interval with positive probability is the hypothesis
+* A distributional universal is defined by stationarity and uniqueness alone. That a language keeps
+  its type over the small time interval with positive probability is the hypothesis
   `∀ k, κ k {k} ≠ 0` of the theorems that need it, under which the definition is equivalent to
   independence of the initial type; the processes `absorbing` and `cycle` keep each type with
   probability at least nine tenths, and `alternating` keeps none.
 * That the shifts of a coarser typology depend on the coarse type alone is the condition
   `κ (g s) = (κS s).map g` on the coarsening `g` of a finer typology.
-* The birth-and-death process enters only through the law of the numbers of descendants of the
-  $N_0$ ancestral languages, which need only be exchangeable; independent lineages make it so
+* The birth-and-death process enters only through the law of the numbers of descendants of the $N_0$
+  ancestral languages, which need only be exchangeable; independent lineages make it so
   (`integral_frequency_cond_pi`). Where no descendant survives, the frequency is `0 / 0 = 0`, and
   the expectation is taken given survival.
-* The expected frequency $f_0$ follows from the independence of splitting and dying from type.
-  For many ancestral languages it is the ratio of the expected numbers, which is (A10);
+* The expected frequency $f_0$ follows from the independence of splitting and dying from type. For
+  many ancestral languages it is the ratio of the expected numbers, which is (A10);
   `integral_frequency_cond` holds exactly, for any exchangeable law.
 
 ## TODO

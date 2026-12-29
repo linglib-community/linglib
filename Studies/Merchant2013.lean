@@ -9,26 +9,30 @@ public import Linglib.Data.Examples.Readers
 # Merchant (2013): Voice and ellipsis
 
 An elided phrase may differ from its antecedent in voice under English VP-ellipsis and under no
-other ellipsis: sluicing, fragment answers, gapping, stripping and pseudogapping reject the
+other ellipsis. Sluicing, fragment answers, gapping, stripping and pseudogapping reject the
 mismatch, though their nonelliptical counterparts accept the voice switch. Merchant derives the
-uneven distribution from a syntactic identity condition and the size of the elided phrase. Voice
-is the value of a head, Voice, above the v heads that regulate argument structure; VP-ellipsis
-elides its complement vP, so Voice escapes the identity condition, while every other ellipsis
-elides a phrase containing VoiceP. The paper's judgments [admit exactly these
-analyses](##rows_predicted_iff), and on every one of them [no alternation in argument structure
-survives any ellipsis](##deletes_v).
+uneven distribution from a syntactic identity condition and the size of the elided phrase. Voice is
+the value of a head, Voice, above the v heads that regulate argument structure. VP-ellipsis elides
+its complement vP, so Voice escapes the identity condition, while every other ellipsis elides a
+phrase containing VoiceP. An alternation in argument structure survives no ellipsis, since every
+elided phrase contains the v heads.
+
+## Main results
+
+* `Merchant2013.rows_predicted_iff`: the judgments follow from the size of the elided phrase.
+* `Merchant2013.deletes_v`: every ellipsis elides the v heads.
 
 ## Implementation notes
 
-* An example records the voice of its antecedent and of its elided clause, as the paper's
-  headings state them, or the v heads of the two when they alternate in argument structure; the
-  example is licit when the two clauses meet the substrate's identity condition,
+* An example records the voice of its antecedent and of its elided clause, as the paper's headings
+  state them, or the v heads of the two when they alternate in argument structure; the example is
+  licit when the two clauses meet the substrate's identity condition,
   `Minimalist.Ellipsis.Identical`, so an ellipsis tolerates a difference when it spares the head.
 * An analysis gives each kind of ellipsis the head bearing [E] on the clausal spine of
-  `Minimalist.Ellipsis`. In `analysis`, Merchant's own, VP-ellipsis puts [E] on Voice (21),
-  sluicing and fragment answers on C (17), and pseudogapping on T, eliding a node that is or
-  includes VoiceP (§3.2); gapping and stripping are put on C, the paper committing only to a site
-  that contains VoiceP.
+  `Minimalist.Ellipsis`. In `analysis`, Merchant's own, VP-ellipsis puts [E] on Voice (21), sluicing
+  and fragment answers on C (17), and pseudogapping on T, eliding a node that is or includes VoiceP
+  (§3.2); gapping and stripping are put on C, the paper committing only to a site that contains
+  VoiceP.
 * The paper's distinct v heads, v_trans, v_obj and the applicative v's of (47), share the
   substrate's single v.
 * A row without ellipsis is a nonelliptical control. An example marked ? counts as accepted: the
@@ -37,8 +41,8 @@ survives any ellipsis](##deletes_v).
 * The claim that no language is the inverse of English (p. 94) is Sailor's generalization,
   `Minimalist.Ellipsis.domain_mono`.
 * Not rows: (4), Sag's footnote; (27), Danish VP-anaphora with *det*; (38d), printed with variant
-  notation; (39b), the string of (39a) with its intended parse; and the repetitions (19), (23a)
-  and (47a).
+  notation; (39b), the string of (39a) with its intended parse; and the repetitions (19), (23a) and
+  (47a).
 
 ## References
 

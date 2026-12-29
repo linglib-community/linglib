@@ -14,32 +14,36 @@ public import Studies.Belth2026
 
 The Latin suffix -alis surfaces as -aris after a stem [l] unless [r], a dorsal or the glide [w]
 intervenes, blockers McMullin takes to be no natural class. Jacobs puts [lateral] under a LINGUAL
-node beside CORONAL and DORSAL, specifies it only on liquids and leaves CORONAL unspecified, so
-that [the segments bearing LINGUAL are the liquids, dorsals and glides](##onLingualTier_iff).
-Dissimilation on that tier [derives the forms the paper accounts for and misses the
-rest](##dissimilate_predicts_iff), where the tiers of Steriade, McMullin, Cser and Belth [each miss
-a form](##rivals_mispredict). Jacobs's constraints [select the rule's
-output](##optimal_image_output), and a [j] from a vowel in hiatus [blocks
-dissimilation](##dissimilate_glide).
+node beside CORONAL and DORSAL, specifies it only on liquids and leaves CORONAL unspecified, so that
+the segments bearing LINGUAL are the liquids, dorsals and glides. Dissimilation on that tier derives
+the forms the paper accounts for and misses the rest, where the tiers of Steriade, McMullin, Cser
+and Belth each miss a form. A [j] from a vowel in hiatus also blocks dissimilation.
+
+## Main results
+
+* `Jacobs2026.onLingualTier_iff`: the segments bearing LINGUAL are the liquids, dorsals and glides.
+* `Jacobs2026.dissimilate_predicts_iff`: which forms dissimilation on that tier derives.
+* `Jacobs2026.rivals_mispredict`: the tiers of the rival accounts each miss a form.
+* `Jacobs2026.optimal_image_output`: the constraints select the output of the rule.
+* `Jacobs2026.dissimilate_glide`: a [j] from a vowel in hiatus blocks dissimilation.
 
 ## Implementation notes
 
 * Segments are the language file's, with PHOIBLE's values. `underlying` reads Jacobs's
-  representations
-  off them: [lateral] only on liquids, after Steriade, CORONAL never, and LABIAL and DORSAL where
-  present. The tree is Jacobs's statement of the LINGUAL node, which he attributes to Clements and
-  Hume; the attribution is his. The tier is that of C-place, so a segment on it is [−syllabic]: a
-  vowel in hiatus is off the tier, the glide on it.
+  representations off them: [lateral] only on liquids, after Steriade, CORONAL never, and LABIAL and
+  DORSAL where present. The tree is Jacobs's statement of the LINGUAL node, which he attributes to
+  Clements and Hume; the attribution is his. The tier is that of C-place, so a segment on it is
+  [−syllabic]: a vowel in hiatus is off the tier, the glide on it.
 * The rule is a `SearchCopy` whose target is the suffix liquid `L`, unspecified for [lateral].
   Jacobs's input has the suffix -alis, which the tableau of his constraints takes. Only the suffix
   liquid alternates, as his ban on adjacent laterals is restricted to the suffix and Latin has
   stem-internal [l]…[l].
 * A row is compared on the paper's underlying stem, such as *latj* for *Latialis* and *glajb* for
   *glebalis*, with the suffix liquid read off the attested form.
-* Steriade's tier is derived like Jacobs's, as the segments specified for [lateral]. McMullin's
-  tier and Cser's blockers are listed as their sources list them, and Belth's rule is his
-  study's, over its own transcription. Roberts's correspondence account is known here only from
-  Jacobs's report and is not formalized.
+* Steriade's tier is derived like Jacobs's, as the segments specified for [lateral]. McMullin's tier
+  and Cser's blockers are listed as their sources list them, and Belth's rule is his study's, over
+  its own transcription. Roberts's correspondence account is known here only from Jacobs's report
+  and is not formalized.
 * McMullin's grammar bans tier-adjacent [l]…[l] over whole words, which also rules out his own
   *stellaris*, whose geminate puts [l l] on the tier. The rule here changes only the suffix liquid.
 * `dissimilate_glide` applies to every stem whose last LINGUAL segment is [l], so it also predicts
@@ -48,9 +52,8 @@ dissimilation](##dissimilate_glide).
 ## TODO
 
 * Cser's further condition, at least three moræ between the stem and the suffix liquid, needs vowel
-  length, which the language file's segments do not carry. *limitaris* is the rival case either
-  way: its
-  [m] blocks for Cser, and it has more than three moræ.
+  length, which the language file's segments do not carry. *limitaris* is the rival case either way:
+  its [m] blocks for Cser, and it has more than three moræ.
 
 ## References
 

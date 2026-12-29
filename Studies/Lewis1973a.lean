@@ -16,12 +16,20 @@ Lewis analyses causation through counterfactuals over comparative similarity: an
 causally on a distinct event when whether the one occurs depends counterfactually on whether the
 other does, and causation is the ancestral of causal dependence among actual events. On a
 deterministic causal model, every similarity that favours worlds keeping to the actual course of
-events longer and violating fewer laws, however it weighs the two, makes [the counterfactual of
-setting a variable the intervention](##mem_variablyStrictImp_iff_solve_intervene), which [does not
-backtrack](##mem_variablyStrictImp_similarity_of_not_reflTransGen). Among actual events [causal
-dependence is then the but-for test](##mem_dependsCausally_iff_of_actual), and the analysis
-separates [a cause from its epiphenomena](##Epiphenomena.epiphenomena) and [a preempting cause from
-the cause it preempts](##Preemption.preemption).
+events longer and violating fewer laws, however it weighs the two, makes the counterfactual of
+setting a variable the intervention, which does not backtrack. Among actual events causal dependence
+is then the but-for test, and the analysis separates a cause from its epiphenomena and a preempting
+cause from the cause it preempts.
+
+## Main results
+
+* `Lewis1973a.mem_variablyStrictImp_iff_solve_intervene`: the counterfactual of setting a variable
+  is the intervention.
+* `Lewis1973a.mem_variablyStrictImp_similarity_of_not_reflTransGen`: it does not backtrack.
+* `Lewis1973a.mem_dependsCausally_iff_of_actual`: among actual events causal dependence is the
+  but-for test.
+* `Lewis1973a.Epiphenomena.epiphenomena`: the analysis separates a cause from its epiphenomena.
+* `Lewis1973a.Preemption.preemption`: it separates a preempting cause from the cause it preempts.
 
 ## Implementation notes
 
@@ -29,12 +37,12 @@ A world is an assignment to the variables of the model, the actual world of a co
 solution, and the counterfactual is evaluated at the context. Time is rank in the causal order, the
 model having no other temporal structure, so the direction of counterfactual dependence is read off
 the causal graph rather than an independent direction of time, and in an acyclic model [no event
-causes one of its causes](##Cause.asymm). The equations of variables without parents
-record the circumstances the context fixes, and a world departing from them violates them.
-`similarity` weighs late divergence before violations, one resolution of the weighting the paper
-leaves open. An event is a Boolean variable, occurring where it is true. That `c₂` would have
-caused `e` had `c₁` been absent is read in the context without `c₁`, which is the counterfactual
-world since `c₁` has no parents. Nomic dependence and the regularity analysis are not formalized.
+causes one of its causes](##Cause.asymm). The equations of variables without parents record the
+circumstances the context fixes, and a world departing from them violates them. `similarity` weighs
+late divergence before violations, one resolution of the weighting the paper leaves open. An event
+is a Boolean variable, occurring where it is true. That `c₂` would have caused `e` had `c₁` been
+absent is read in the context without `c₁`, which is the counterfactual world since `c₁` has no
+parents. Nomic dependence and the regularity analysis are not formalized.
 
 ## TODO
 

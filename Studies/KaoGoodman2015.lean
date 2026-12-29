@@ -7,29 +7,35 @@ public import Linglib.Pragmatics.RSA.QUD
 # Kao and Goodman (2015): Let's Talk (Ironically) About the Weather
 
 Kao and Goodman model irony with the question-under-discussion model that Kao and colleagues gave
-for hyperbole, over meanings that pair a weather state with the speaker's valence and arousal
-toward it. A weather context is a prior $\pi$ over states and the affect prior a kernel $\kappa$
-from states to affect, so the literal listener who hears a state named believes $\kappa$ there
-whatever the context, and [the speaker is the same in every
-context](##KaoGoodman2015.S1_compProd_congr). The context enters at the pragmatic listener, who
-[keeps the prior odds among the states the utterance does not
-name](##KaoGoodman2015.nonliteral_odds): one "terrible" is hyperbole where bad weather is expected
-and irony where amazing weather is. The affect space decides which affect she infers. With valence
-the only affect in question, the utterance at whose state positive valence is least likely [never
-raises its probability](##KaoGoodman2015.valence_le_prior). A speaker who addresses her arousal
-[prefers the utterance at whose state her arousal is likelier](##KaoGoodman2015.S1_arousal_lt_iff),
-and through the high arousal of terrible weather [a positive reading is
-reached](##KaoGoodman2015.irony).
+for hyperbole, over meanings that pair a weather state with the speaker's valence and arousal toward
+it. A weather context is a prior $\pi$ over states and the affect prior a kernel $\kappa$ from
+states to affect, so the literal listener who hears a state named believes $\kappa$ there whatever
+the context, and the speaker is the same in every context. The context enters at the pragmatic
+listener, who keeps the prior odds among the states the utterance does not name: one "terrible" is
+hyperbole where bad weather is expected and irony where amazing weather is. The affect space decides
+which affect the listener infers. With valence the only affect in question, the utterance at whose
+state positive valence is least likely never raises its probability. A speaker who addresses arousal
+prefers the utterance at whose state arousal is likelier, and through the high arousal of terrible
+weather a positive reading is reached.
+
+## Main results
+
+* `KaoGoodman2015.S1_compProd_congr`: the speaker is the same in every context.
+* `KaoGoodman2015.nonliteral_odds`: the listener keeps the prior odds among the states not named.
+* `KaoGoodman2015.valence_le_prior`: the utterance at whose state positive valence is least likely
+  never raises its probability.
+* `KaoGoodman2015.S1_arousal_lt_iff`: the speaker who addresses arousal.
+* `KaoGoodman2015.irony`: a positive reading is reached.
 
 ## Implementation notes
 
-* Priors are arguments. The definitions take one measure on meanings, and the results about
-  contexts take it as $\pi \otimes \kappa$, the state prior of a weather context composed with
-  the affect prior of Experiment 1. The question prior is a measure on questions.
+* Priors are arguments. The definitions take one measure on meanings, and the results about contexts
+  take it as $\pi \otimes \kappa$, the state prior of a weather context composed with the affect
+  prior of Experiment 1. The question prior is a measure on questions.
 * Experiment 1's priors give every state and every affect positive probability, and then every
   meaning of positive prior is possible after every utterance. The results on possible meanings,
-  `irony` and `valence_flip_needs_arousal`, describe priors with zeros, the limit in which an
-  affect is excluded at a state.
+  `irony` and `valence_flip_needs_arousal`, describe priors with zeros, the limit in which an affect
+  is excluded at a state.
 * The model's fits to Experiment 2 are not stated.
 
 ## References

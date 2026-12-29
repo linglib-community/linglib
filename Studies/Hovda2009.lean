@@ -7,22 +7,21 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 /-!
 # Hovda (2009): What is Classical Mereology?
 
-A classical mereology is a complete Boolean algebra without its least element. The paper gives
-five sets of axioms for it and compares the notions of sum they use. A type-1 fusion of a set is
-something that overlaps exactly what the members of the set overlap. A type-2 fusion has the
+A classical mereology is a complete Boolean algebra without its least element. The paper gives five
+sets of axioms for it and compares the notions of sum they use. A *type-1 fusion* of a set is
+something that overlaps exactly what the members of the set overlap. A *type-2 fusion* has the
 members as parts, and each of its parts overlaps a member. The third notion is the least upper
 bound.
 
 On a partial order classical mereology is given by Strong Supplementation with type-1 fusions, by
 Weak Supplementation with type-2 fusions, and by unique type-2 fusions. It is also given by least
 upper bounds, either with Weak Supplementation and Filtration, that a part of the least upper bound
-of a set overlaps a member, or with strong complements. These equivalences are theorems of the
-library about any partial order. This file adds that the order axioms are partly redundant. A
+of a set overlaps a member, or with strong complements. The order axioms are partly redundant. A
 transitive relation with Weak Supplementation and type-2 fusions, with Weak Supplementation,
 Filtration and least upper bounds, or with unique type-2 fusions, is reflexive and antisymmetric.
 
 Finite models separate type-1 from type-2 fusions. Weak Supplementation does not suffice with type-1
-fusions: in a model with two atoms and two wholes made of both, the wholes have no product and the
+fusions. In a model with two atoms and two wholes made of both, the wholes have no product and the
 atoms no least upper bound. Unique type-1 fusions do not suffice either.
 
 Least upper bounds and Weak Supplementation do not suffice with Distributivity, the condition that a
@@ -32,14 +31,14 @@ are finite or all of `A`, ordered by inclusion, where `A` is the least upper bou
 other than `{a}`, and `{a}` overlaps none of them. The infinitary form of Distributivity, for the
 sum of any set, is equivalent to Filtration given the other axioms.
 
-A strong complement of `x` is disjoint from `x`, has as part everything disjoint from `x`, and is
+A *strong complement* of `x` is disjoint from `x`, has as part everything disjoint from `x`, and is
 such that everything disjoint from it is part of `x`. A join-semilattice with a least element in
 which everything has one is a Boolean algebra.
 
 ## Implementation notes
 
-The paper states its axioms as first-order schemes and allows sets in place of formulas. The
-axioms here quantify over sets.
+The paper states its axioms as first-order schemes and allows sets in place of formulas. The axioms
+here quantify over sets.
 
 A finite model is a family of finite sets ordered by inclusion. The set for a point of the paper's
 diagram includes the sets of the points below it, with a further element where it would otherwise
@@ -47,9 +46,9 @@ include a set that the diagram does not place below it. The models M. 2 and M. 3
 
 The fifth set of axioms has an axiom that there is no least element if there are two individuals.
 The equivalence is stated with it, and holds without it. The neutral axiom sets, which overlap
-relativized to parts other than the least element makes common to mereologies and Boolean
-algebras, are not formalized. Overlap in that sense is the negation of `Disjoint`, with which the
-theorem on Boolean algebras is stated.
+relativized to parts other than the least element makes common to mereologies and Boolean algebras,
+are not formalized. Overlap in that sense is the negation of `Disjoint`, with which the theorem on
+Boolean algebras is stated.
 
 ## References
 

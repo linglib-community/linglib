@@ -10,25 +10,31 @@ public import Mathlib.Basic.Rel
 # Larson (1998): Events and Modification in Nominals
 
 On Larson's analysis a noun is a relation of individuals to events and an adjective a set of
-individuals and events. An adjective modifies a noun at the individual or at the event, and
-[both readings are intersective](##Larson1998.isIntersective_ofEvent).
+individuals and events. An adjective modifies a noun at the individual or at the event, and both
+readings are intersective.
 
-With the event closed, a noun holds of the domain of its relation, and a noun modified at the
-event holds of [the preimage of the adjective](##Larson1998.dom_ofEvent). Nouns with the same
-domain [can differ in that preimage](##Larson1998.exists_dom_eq_dom_ofEvent_ne), so this reading
-is [not a function of the noun's extension](##Larson1998.exists_not_factorsThrough_dom_ofEvent).
-An adjective that holds of no event, or of no individual, has one reading, and [a coordination
-has the readings its conjuncts share](##Larson1998.isFalseOn_inter_of_notMem_inter). Under a
-universal quantifier over events, [a modified nominal does not entail the bare
-one](##Larson1998.exists_modifiedNominal_every_not_predicateNominal).
+With the event closed, a noun holds of the domain of its relation, and a noun modified at the event
+holds of the preimage of the adjective. Nouns with the same domain can differ in that preimage, so
+this reading is not a function of the noun's extension. An adjective that holds of no event, or of
+no individual, has one reading, and a coordination has the readings its conjuncts share. Under a
+universal quantifier over events, a modified nominal does not entail the bare one.
+
+## Main results
+
+* `Larson1998.isIntersective_ofEvent`: the reading at the event is intersective.
+* `Larson1998.dom_ofEvent`: the modified noun holds of the preimage of the adjective.
+* `Larson1998.exists_not_factorsThrough_dom_ofEvent`: the reading is not a function of the noun's
+  extension.
+* `Larson1998.isFalseOn_inter_of_notMem_inter`: a coordination has the readings its conjuncts share.
+* `Larson1998.exists_modifiedNominal_every_not_predicateNominal`: under a universal a modified
+  nominal does not entail the bare one.
 
 ## Implementation notes
 
 * The comparison class of an adjective is left out.
 * A reading excluded on pragmatic grounds is an empty relation.
 * Where the event quantifier is suppressed, the event is closed existentially. The generic
-  quantifier is a determiner denotation on events, with *some* and *every* the instances
-  considered.
+  quantifier is a determiner denotation on events, with *some* and *every* the instances considered.
 
 ## TODO
 

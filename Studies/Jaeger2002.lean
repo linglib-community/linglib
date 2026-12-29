@@ -12,20 +12,27 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Jäger (2002): Some notes on the formal properties of bidirectional optimality theory
 
-Jäger replaces Blutner's mutual recursion of the Q- and the I-principle, z-optimality, by a single
-fixed point, x-optimality. That the two are unique and coincide belongs to `BidirectionalOT`;
-[without transitivity they come apart](##exists_isWeakSolution_inter_ne_superoptimalSet). For binary
-markedness constraints he builds the x-optimal pairs in stages from
-[bidirectional conditional intersection](##mem_foldl_biInter_iff), so any class of relations closed
-like the rational ones [contains them](##ClosureConditions.superoptimalSet_mem). His worked example
-[pairs cheap with cheap and expensive with expensive](##superoptimalSet_beSmall).
+Jäger replaces Blutner's mutual recursion of the Q- and the I-principle, *z-optimality*, by a single
+fixed point, *x-optimality*. The two coincide for transitive orders, and without transitivity they
+come apart. For binary markedness constraints the x-optimal pairs are built in stages from
+*bidirectional conditional intersection*, so any class of relations closed like the rational ones
+contains them. The worked example pairs cheap with cheap and expensive with expensive.
+
+## Main results
+
+* `Jaeger2002.exists_isWeakSolution_inter_ne_superoptimalSet`: without transitivity the two notions
+  come apart.
+* `Jaeger2002.mem_foldl_biInter_iff`: the stages of bidirectional conditional intersection.
+* `Jaeger2002.ClosureConditions.superoptimalSet_mem`: a class closed like the rational relations
+  contains the x-optimal pairs.
+* `Jaeger2002.superoptimalSet_beSmall`: the x-optimal pairs of the worked example.
 
 ## Implementation notes
 
 * A binary markedness constraint is the language it keeps; strings on both sides share one type.
 * Lemma 2 is mathlib's `Function.Lex.wellFoundedLT`, an instance on `ViolationProfile`.
-* The number of stages in Lemma 5 is formalized as `2 ^ p`, the number of violation patterns of
-  `p` binary constraints.
+* The number of stages in Lemma 5 is formalized as `2 ^ p`, the number of violation patterns of `p`
+  binary constraints.
 
 ## TODO
 

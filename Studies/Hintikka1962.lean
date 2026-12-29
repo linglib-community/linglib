@@ -10,14 +10,19 @@ public import Mathlib.Logic.Relation
 /-!
 # Hintikka (1962): Knowledge and Belief
 
-This file formalizes Hintikka's reading of consistency for sentences about knowledge and belief
-as defensibility, embeddability in a member of a model system: a family of partial descriptions
-of states of affairs linked by epistemic and doxastic alternativeness. Defensibility is
-[truth at a world of a model](##defensible_iff_exists_sat) whose knowledge is reflexive and
-transitive and whose belief is serial and transitive. Moore's sentence "p but I do not believe
-that p" is defensible but [its believed form is not](##indefensible_B_moore), and grading
-sentences by the indefensibility of their believed and known forms
-[predicts the judged sentences](##rows_judgment) but five.
+Hintikka reads the consistency of sentences about knowledge and belief as *defensibility*. A set of
+sentences is defensible if it is embeddable in a member of a *model system*, a family of partial
+descriptions of states of affairs linked by epistemic and doxastic alternativeness. Defensibility is
+truth at a world of a model whose knowledge is reflexive and transitive and whose belief is serial
+and transitive. Moore's sentence "p but I do not believe that p" is defensible but its believed form
+is not, and grading sentences by the indefensibility of their believed and known forms predicts the
+judged sentences but five.
+
+## Main results
+
+* `Hintikka1962.defensible_iff_exists_sat`: defensibility is truth at a world of a model.
+* `Hintikka1962.indefensible_B_moore`: the believed form of Moore's sentence is indefensible.
+* `Hintikka1962.rows_judgment`: the grades that indefensibility predicts for the judged sentences.
 
 ## Implementation notes
 
@@ -25,10 +30,9 @@ sentences by the indefensibility of their believed and known forms
   (C.K*) and (C.dox). The two he shows interchangeable with transitivity, (C.KK*) and (C.BB*), are
   the classes `ModelSystem.IsKKStar` and `ModelSystem.IsBBStar`: defensibility asks for both, and
   the arguments he says avoid one of them are stated for every model system.
-* A model system relates arbitrary sets of formulas; only the relations between its members
-  matter.
-* Doxastic and epistemic indefensibility are defined for one sentence, the conjunction of the
-  book's finite set of statements.
+* A model system relates arbitrary sets of formulas; only the relations between its members matter.
+* Doxastic and epistemic indefensibility are defined for one sentence, the conjunction of the book's
+  finite set of statements.
 * The judged sentences are formulas in one atom `𝐩` whose agents are the discourse roles, `none`
   being a third person.
 

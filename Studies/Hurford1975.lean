@@ -11,27 +11,30 @@ public import Mathlib.Data.Set.Basic
 /-!
 # Hurford (1975): The Linguistic Theory of Numerals
 
-This file formalizes the deep structures of Hurford's numeral grammar and their interpretation.
-A NUMBER is *one* or a PHRASE, optionally followed by another NUMBER, and denotes the sum of its
-parts. A PHRASE is a NUMBER followed by an M and denotes their product. An M is *ten*, or a
-NUMBER followed by an M, which denotes the second raised to the power of the first, so that
-*hundred* is `[two ten]` and [the Ms denote the powers of ten](##M.range_value). A digit is a
-tally of marks.
+In Hurford's numeral grammar a NUMBER is *one* or a PHRASE, optionally followed by another NUMBER,
+and denotes the sum of its parts. A PHRASE is a NUMBER followed by an M and denotes their product.
+An M is *ten*, or a NUMBER followed by an M, which denotes the second raised to the power of the
+first, so that *hundred* is `[two ten]` and the Ms denote the powers of ten. A digit is a tally of
+marks.
 
-The three rules of interpretation are one operation, CALCULATE, at three depths. At depth `d` it
-starts from the second value `y` and applies itself at depth `d - 1` to the running value and `y`,
-as many times as the first value `x` at depth 1 and `x - 1` times above; at depth 0 it adds a
-mark. For positive values [it is the hyperoperation](##calculate_eq_hyperoperation) of level `d`
-at every depth, and so addition at a NUMBER, multiplication at a PHRASE and exponentiation at
-an M.
+The three rules of interpretation are one operation, CALCULATE, at three depths. At depth 0 it adds
+a mark, and at each greater depth it iterates itself at the depth below. For positive values it is
+the hyperoperation of level `d` at every depth, and so it is addition at a NUMBER, multiplication at
+a PHRASE and exponentiation at an M.
+
+## Main results
+
+* `Hurford1975.M.range_value`: the Ms denote the powers of ten.
+* `Hurford1975.calculate_eq_hyperoperation`: CALCULATE at depth `d` is the hyperoperation of level
+  `d`.
 
 ## Implementation notes
 
-The first constituent of a NUMBER, a mark or a PHRASE, is a `Summand`, a category the grammar
-does not name. The only lexical M is *ten*, as in the grammar of English. CALCULATE takes a sign as its first argument,
-which is `+` throughout the interpretation of these structures and is left out here. Above depth
-1 the procedure counts its first value down to one, and at zero, which no constituent has for a
-value, `calculate` returns the second value.
+The first constituent of a NUMBER, a mark or a PHRASE, is a `Summand`, a category the grammar does
+not name. The only lexical M is *ten*, as in the grammar of English. CALCULATE takes a sign as its
+first argument, which is `+` throughout the interpretation of these structures and is left out here.
+Above depth 1 the procedure counts its first value down to one, and at zero, which no constituent
+has for a value, `calculate` returns the second value.
 
 ## References
 

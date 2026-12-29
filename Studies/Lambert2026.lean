@@ -12,39 +12,36 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Lambert (2026): Multitier phonotactics with logic and algebra
 
-A stress pattern is a set of words over the two syllable types `σ` (unstressed) and `σ'`
-(stressed). Its complexity is the weakest class of stringsets that contains it, and the classes
-here are those of propositional formulas over affixes: definite (suffixes), reverse definite
-(prefixes), generalized definite (both), and their multitier extensions, where each affix may be
-read on its own tier.
+A stress pattern is a set of words over the two syllable types `σ` (unstressed) and `σ'` (stressed).
+Its complexity is the weakest class of stringsets that contains it. The classes are those of
+propositional formulas over affixes, *definite* (suffixes), *reverse definite* (prefixes) and
+*generalized definite* (both), and their *multitier* extensions, where each affix may be read on its
+own tier.
 
-The bounded stress patterns are placed as follows. Stress-final is
-[1-definite](##Lambert2026.stressFinal_isDefinite). Stress-penult is
-[2-definite](##Lambert2026.stressPenult_isDefinite) and
-[not 1-definite](##Lambert2026.stressPenult_not_isDefinite_one). Stress-initial is
-[reverse 1-definite](##Lambert2026.stressInitial_isReverseDefinite) and
-[not definite](##Lambert2026.stressInitial_not_isDefinite). Culminativity, which allows at most
-one stressed syllable, is [tier-based co/finite](##Lambert2026.culminativity_mem_tierBased) on the
-tier of stressed syllables and is
-[not generalized definite](##Lambert2026.culminativity_not_isGeneralizedDefinite). With
+Stress-final is 1-definite. Stress-penult is 2-definite and not 1-definite. Stress-initial is
+reverse 1-definite and not definite. *Culminativity*, which allows at most one stressed syllable, is
+tier-based co/finite on the tier of stressed syllables and is not generalized definite. With
 culminativity added, stress-final and stress-penult are multitier definite and stress-initial is
-multitier reverse definite, while stress-final and stress-penult are
-[no longer generalized
-definite](##Lambert2026.culminativeStressPenult_not_isGeneralizedDefinite), and stress-penult is
-[not multitier reverse
-definite](##Lambert2026.culminativeStressPenult_notMem_multitierReverseDefinite).
+multitier reverse definite, while stress-final and stress-penult are no longer generalized definite.
 
-Every refutation but the last goes through the syntactic semigroup. A language is
-[`k`-definite exactly when](##Language.isDefinite_iff_syntacticSemigroup) the products `x` of `k`
-elements of its syntactic semigroup satisfy `s * x = x`, and in a definite language
-[the idempotents satisfy this equation](##Language.IsDefinite.mul_eq_of_isIdempotentElem); the
-reverse and the generalized definite languages have the equations `x * s = x` and
-`x * s * x = x`. A pattern is refuted by an
-element that violates the equation, together with a context separating the two sides. Stress-penult
-fails `s * x = x` at `s = x = [σ]`, in the context of a preceding `σ'`. Stress-initial fails
-`s * e = e` at the idempotent `e = [σ]` and `s = [σ']`. Culminativity fails `e * s * e = e` at the
-same pair, and stress-penult with culminativity fails it at `e = [σ σ]`. The last refutation
-compares prefixes of the tier projections directly.
+Most refutations go through the syntactic semigroup. A language is $k$-definite exactly when the
+products $x$ of $k$ elements of its syntactic semigroup satisfy $s x = x$, and in a definite
+language the idempotents satisfy this equation. The reverse and the generalized definite languages
+have the equations $x s = x$ and $x s x = x$. A pattern is refuted by an element that violates the
+equation. Stress-initial, for instance, fails $s e = e$ at the idempotent $e = [σ]$ and $s = [σ']$.
+
+## Main results
+
+* `Lambert2026.stressPenult_isDefinite`, `Lambert2026.stressPenult_not_isDefinite_one`:
+  stress-penult is 2-definite and not 1-definite.
+* `Lambert2026.stressInitial_isReverseDefinite`, `Lambert2026.stressInitial_not_isDefinite`:
+  stress-initial is reverse definite and not definite.
+* `Lambert2026.culminativity_mem_tierBased`, `Lambert2026.culminativity_not_isGeneralizedDefinite`:
+  the class of culminativity.
+* `Lambert2026.culminativeStressPenult_not_isGeneralizedDefinite`: stress-penult with culminativity
+  is not generalized definite.
+* `Lambert2026.culminativeStressPenult_notMem_multitierReverseDefinite`: nor is it multitier reverse
+  definite.
 
 ## Implementation notes
 

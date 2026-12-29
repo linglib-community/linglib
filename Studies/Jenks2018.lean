@@ -21,15 +21,20 @@ public import Mathlib.Order.UpperLower.Basic
 
 Mandarin has no definite article and still distinguishes Schwarz's two definites. A unique definite
 is a bare noun read by Chierchia's covert ι, and an anaphoric definite is a demonstrative
-description, an ι^x whose [domain restriction](##restricted) is an index, a name or a modifier. The
-index fixes the referent, so [a demonstrative description of a role is strict](##role_eq_of_dom)
-where the bare noun covaries with the situation. Three principles derive [the distribution of the
-forms](##licit_iff_not_rejected): the Blocking Principle leaves ι to the bare noun exactly when no
-determiner lexicalizes it, as in Mandarin and not in Cantonese; ι^x is never a covert shift; and
-Index! requires an indexed form wherever prior mention licenses an index, unless the description
-is a continuing topic. A presupposition is marked where the bare noun cannot express it, so [a
-marked uniqueness brings a marked familiarity](##isUpperSet_marked) and no language marks
-uniqueness alone.
+description, an ι^x whose domain restriction is an index, a name or a modifier. The index fixes the
+referent, so a demonstrative description of a role is strict where the bare noun covaries with the
+situation. Three principles derive the distribution of the forms. The *Blocking Principle* leaves ι
+to the bare noun exactly when no determiner lexicalizes it, as in Mandarin and not in Cantonese. The
+operator ι^x is never a covert shift. *Index!* requires an indexed form wherever prior mention
+licenses an index, unless the description is a continuing topic. A presupposition is marked where
+the bare noun cannot express it, so a marked uniqueness brings a marked familiarity and no language
+marks uniqueness alone.
+
+## Main results
+
+* `Jenks2018.role_eq_of_dom`: a demonstrative description of a role is strict.
+* `Jenks2018.licit_iff_not_rejected`: the principles admit the forms that are not rejected.
+* `Jenks2018.isUpperSet_marked`: no language marks uniqueness alone.
 
 ## Implementation notes
 

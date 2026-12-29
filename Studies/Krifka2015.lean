@@ -8,57 +8,42 @@ public import Linglib.Discourse.Table.Basic
 /-!
 # Krifka (2015): Bias in Commitment Space Semantics
 
-A *commitment state* is a filter on the set of worlds: the propositions the participants are
-committed to, closed under consequence. A state with more commitments is a smaller filter, so the
-states carry the dual order. For a proposition `q`, the state `stateOf q` consists of the
-consequences of `q`. A commitment space is a set of states with a least element, and the acts of
-this file are operations on commitment spaces.
+A *commitment state* is a filter on the set of worlds, the propositions the participants are
+committed to, closed under consequence. A *commitment space* is a set of states with a least
+element, its *root*, where a state with more commitments is greater. A *commitment space
+development* records a conversation as the commitment spaces it has passed through, each with the
+participant whose move led to it. An act extends the record with the space it leads to, and a
+*rejection* extends it with the space before the last move.
 
-A *commitment space development* is the record of a conversation: the commitment spaces it has
-passed through, each with the participant whose move led to it. An act extends the record with
-the space the act leads to. A *rejection* extends it with the space before the last move.
+An assertion of `φ` by a speaker is two acts, the update by the speaker's commitment to `φ` and then
+the update by `φ`. A *bipolar* question proposes the addressee's commitment to `φ` or to its
+negation, and a *monopolar* question the commitment to `φ` alone. A question with high negation
+proposes that the addressee not be committed to `φ`. The responses *yes* and *no* are the updates by
+the addressee's commitment to `φ` and to its negation.
 
-An assertion of `φ` by `s` is two acts by `s`: the update by `s`'s commitment to `φ`, and then
-the update by `φ`. A bipolar question put to `a` proposes `a`'s commitment to `φ` or to `φᶜ`, a
-monopolar question proposes `a`'s commitment to `φ` alone, and a question with high negation
-proposes that `a` not be committed to `φ`. The responses *yes* and *no* are the updates by `a`'s
-commitment to `φ` and to `φᶜ`.
+After a bipolar question *no* leads to the space that the update alone leads to. After a monopolar
+question *no* without a prior rejection leads only to the inconsistent state, if the commitment
+relation is serial. After an assertion it leads to states that contain `φ` and the commitment to its
+negation. The question with high negation is weaker than the monopolar question on the negated
+proposition.
 
-The responses with *no* behave differently when no rejection comes first. After a bipolar
-question, *no* leads to the space that the update alone leads to. After a monopolar question,
-*no* leads only to the inconsistent state, if `a`'s commitment relation is serial. After an
-assertion, *no* leads to states that contain `φ` and `a`'s commitment to `φᶜ`. The question with
-high negation is weaker than the monopolar question on `φᶜ`.
+An act *projects the commitment* of a participant on `φ` if every state it leads to, other than the
+root, contains the participant's commitment to `φ` or to its negation. An assertion projects the
+commitment of the speaker, and a bipolar question that of the addressee.
 
-An act *projects the commitment* of `k` on `φ` when every state it leads to, other than the root
-it started from, contains `k`'s commitment to `φ` or to `φᶜ`. An assertion by `l` and a bipolar
-question put to `l` both project the commitment of `l`. In the space of all states they project
-the commitment of no one else, provided no participant's commitment to `φ` or to `φᶜ` entails
-another's.
-
-A Table determines a commitment space on the same states. Its root is the common ground of the
-Table, and its other members are the filters that refine the common ground and contain an answer
-of every item. Placing an item on the Table is then the question whose proposals are the states
-of its answers. So a polar question of the Table on `p` and a bipolar question put to `a` are the
-same operation, with the proposals `p` and `pᶜ` in the first case and `a`'s commitments to `φ`
-and to `φᶜ` in the second. For an empty Table, moving a proposition to the common ground is the
-update by that proposition.
-
-The discourse commitments of a Table determine a state as well. The *state of a commitment list*
-contains the proposition that `k` is committed to `φ` for each commitment on the list, so a
-commitment on the Table is the update of that state by the proposition. Moving a proposition to
-the common ground removes it from the commitment lists and so removes commitments from the
-state, where an update of a commitment space only adds.
+A Table in the sense of Farkas and Bruce determines a commitment space, whose root is the common
+ground and whose other members refine the common ground and answer every item. A polar question of
+the Table and a bipolar question are then the same operation with different proposals.
 
 ## Implementation notes
 
-In the source a commitment state is a set of propositions. Here it is the filter the set
-generates. The comparison of the questions with low and high negation holds for filters and fails
-for sets of propositions, where a state can contain `a ⊢[O] φᶜ` without containing the weaker
-proposition `(a ⊢[O] φ)ᶜ`.
+In the source a commitment state is a set of propositions. Here it is the filter the set generates.
+The comparison of the questions with low and high negation holds for filters and fails for sets of
+propositions, where a state can contain `a ⊢[O] φᶜ` without containing the weaker proposition
+`(a ⊢[O] φ)ᶜ`.
 
-A development stores its first space and its moves, the most recent first. Rejecting a
-development with fewer than two moves returns to the first space.
+A development stores its first space and its moves, the most recent first. Rejecting a development
+with fewer than two moves returns to the first space.
 
 The update by `φ` in an assertion is defined on every space. The results do not assume that the
 space admits it.

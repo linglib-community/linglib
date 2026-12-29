@@ -7,38 +7,44 @@ public import Linglib.Data.Hiatus.Mkochi2021
 # Mkochi (2021): V2 elision in root-suffix hiatus contexts in Malawian CiTonga
 
 Mkochi reports that Malawian CiTonga, a Bantu language of Malawi, resolves hiatus within the verb
-stem by eliding the second vowel. It does so between a verb root that ends in a non-high vowel and
-a suffix, where Casali derives the elision from the prominence of the root, and also between two
+stem by eliding the second vowel. It does so between a verb root that ends in a non-high vowel and a
+suffix, where Casali derives the elision from the prominence of the root, and also between two
 suffixes and between two enclitics, where neither vowel is in a root. Mkochi argues that Casali's
-account does not extend to these junctures, and attributes the pattern instead to the prosodic
-stem, within which hiatus is resolved by eliding the second vowel; the paper leaves the formal
-statement of that proposal open.
+account does not extend to these junctures, and attributes the pattern instead to the prosodic stem,
+within which hiatus is resolved by eliding the second vowel.
 
-Against Casali's constraints the reports
-[divide by the kind of juncture](##exists_mem_optimal_iff_rootSuffix): some ranking elides the
-second vowel between a root and a suffix, and none does between two suffixes or two enclitics
-whose first vowel begins no morph. Between two suffixes or enclitics the ranking in fact plays no
-part, since [every ranking selects the same elisions](##optimal_of_bound_after), read off the
-shapes of the two morphs. The first vowel elides where the first morph has more than its vowel,
-as between two final-vowel suffixes and between two enclitics, so that the second vowel can elide
-[only after a morph of one vowel](##exists_mem_optimal_second_iff_length_eq_one).
-That is the shape of the applicative before a final vowel once its liquid has deleted, where both
-morphs are a single vowel: the two elisions then violate the same constraints, and no ranking
-chooses between them. Read instead on its underlying form *el*, with the liquid deleted by both
-candidates, the applicative [loses its own vowel under every ranking](##optimal_marksWithLiquid),
-the opposite of the reported elision of the final vowel.
+Under Casali's constraints the reports divide by the kind of juncture. Some ranking elides the
+second vowel between a root and a suffix, and none does between two suffixes or two enclitics whose
+first vowel begins no morph. Between two suffixes or enclitics every ranking selects the same
+elisions. The first vowel elides where the first morph has more than its vowel, as between two
+final-vowel suffixes and between two enclitics, so that the second vowel can elide only after a
+morph of one vowel. That is the shape of the applicative before a final vowel once its liquid has
+deleted, where both morphs are a single vowel. The two elisions then violate the same constraints,
+and no ranking chooses between them. Read instead on its underlying form *el*, with the liquid
+deleted by both candidates, the applicative loses its own vowel under every ranking, the opposite of
+the reported elision of the final vowel.
+
+## Main results
+
+* `Mkochi2021.exists_mem_optimal_iff_rootSuffix`: some ranking elides the second vowel only between
+  a root and a suffix.
+* `Mkochi2021.optimal_of_bound_after`: between suffixes or enclitics every ranking selects the same
+  elisions.
+* `Mkochi2021.exists_mem_optimal_second_iff_length_eq_one`: the second vowel can elide only after a
+  morph of one vowel.
+* `Mkochi2021.optimal_marksWithLiquid`: the applicative with its liquid loses its own vowel.
 
 ## Implementation notes
 
 * A juncture is a form segmented into morphs as they stand where the vowels meet. Before a final
   vowel the hiatus arises once the liquid of the applicative *el* has deleted, and the applicative
-  is read as the vowel that remains, as the paper's intermediate forms segment it.
-  `marksWithLiquid` reads the same juncture on the underlying form, where the applicative is a
-  vowel and a liquid and each candidate deletes the liquid with one of the two vowels.
-* The rows record the junctures by the kinds of Casali's survey, at which the first vowel begins
-  no morph, so the applicative before a final vowel is of none of them.
-* A root that ends in a high vowel resolves the hiatus by turning that vowel into a glide, a
-  repair the substrate does not define.
+  is read as the vowel that remains, as the paper's intermediate forms segment it. `marksWithLiquid`
+  reads the same juncture on the underlying form, where the applicative is a vowel and a liquid and
+  each candidate deletes the liquid with one of the two vowels.
+* The rows record the junctures by the kinds of Casali's survey, at which the first vowel begins no
+  morph, so the applicative before a final vowel is of none of them.
+* A root that ends in a high vowel resolves the hiatus by turning that vowel into a glide, a repair
+  the substrate does not define.
 
 ## TODO
 

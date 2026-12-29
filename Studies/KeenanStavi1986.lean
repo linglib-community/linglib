@@ -10,40 +10,42 @@ public import Mathlib.Data.Fintype.Fin
 /-!
 # Keenan and Stavi (1986): A Semantic Characterization of Natural Language Determiners
 
-This file formalizes Keenan and Stavi's Conservativity Theorem: the possible determiner
-denotations, the Boolean closure of the denotations of a few simple determiners, are exactly the
-conservative functions, those with `f R T ↔ f R (R ∩ T)`. The generators are the Appendix's two
-individual-anchored determiners `Sₐ` and `Eₐ`, *John's one or more* and *John's zero or more*
-when `a` is all John possesses, here derived as restrictions of *some* and *every* by the
-singleton property of `a` (`someOf`, `allOf`). Two pairs of a restrictor and a scope agree on the
-generators exactly when they have the same restrictor and the same scope inside it, [which makes
-the conservative functions the closure of the generators](##generateCompleteBoolean_generators_iff)
-under complements and arbitrary joins. The conservative algebra is the power set of the nested
-pairs (`conservativeOrderIso`), its atoms `atom p q` the singletons (`isAtom_iff`); sorting the
-individuals into three cells counts them, and with `n` individuals there are `2 ^ 3 ^ n`
-conservative functions among the `2 ^ 2 ^ 2n` functions from properties to sets of properties
-(`card_consDet`, `card_gq`, PROP 4), 512 among 65,536 for two individuals.
+The possible determiner denotations are the Boolean closure of the denotations of a few simple
+determiners. Keenan and Stavi's *Conservativity Theorem* says that they are exactly the
+*conservative* functions, those with `f R T ↔ f R (R ∩ T)`. The generators are two determiners
+anchored to an individual, *John's one or more* and *John's zero or more*, where the individual is
+all John possesses. Two pairs of a restrictor and a scope agree on the generators exactly when they
+have the same restrictor and the same scope inside it. With $n$ individuals there are $2^{3^n}$
+conservative functions among the $2^{2^{2n}}$ functions from properties to sets of properties (PROP
+4), 512 among 65,536 for two individuals.
 
-Section 3.3 characterizes the determiners of existential-*there* sentences as the existential
-functions, `f R T ↔ f (R ∩ T) univ`, which is `Intersective`: *at least n* is one, *every* and
-*the n* are not. Section 3.4 isolates the cardinal functions, deciding by the number of individuals
-in restrictor and scope, properly included in the existential functions given two individuals
-(PROP 14). Section 3.5 defines the logical determiners as the permutation-invariant conservative
-functions (114), which depend only on the sizes of the restrictor and of its meet with the scope.
-All of these are classes `Det.invariants f`, so each is the power set of the codomain of its `f`:
-the existential functions are the type ⟨1⟩ quantifiers through `f ↦ f(1)` (PROP 15,
-`existentialOrderIso`), numbering `2 ^ 2 ^ n`; the cardinal functions are the sets of cardinalities
-up to `n` (`cardinalOrderIso`), numbering `2 ^ (n + 1)`; the logical functions are the sets of
-nested pairs of cardinalities (`logicalOrderIso`), numbering `2 ^ ((n + 1)(n + 2)/2)` (PROP 19), 64
-among the 512 conservative functions on two individuals. Footnote 10's characterization closes the
-circle: on a finite universe the cardinal functions are exactly the existential logical ones
-(`cardinalSubalgebra_eq_inf`).
+The determiners of existential-*there* sentences are the *existential* functions (§3.3), those with
+`f R T ↔ f (R ∩ T) univ`. *At least n* is one, and *every* and *the n* are not. The *cardinal*
+functions (§3.4) decide by the number of individuals in restrictor and scope. The *logical*
+determiners (§3.5) are the permutation-invariant conservative functions (114), which depend only on
+the sizes of the restrictor and of its meet with the scope.
+
+Each class is the power set of a set of cells. The existential functions are the type ⟨1⟩
+quantifiers (PROP 15), the cardinal functions the sets of cardinalities up to $n$, and the logical
+functions the sets of nested pairs of cardinalities, $2^{(n + 1)(n + 2)/2}$ in number (PROP 19). On
+a finite universe the cardinal functions are exactly the existential logical ones (footnote 10).
+
+## Main results
+
+* `KeenanStavi1986.generateCompleteBoolean_generators_iff`: the Conservativity Theorem.
+* `KeenanStavi1986.card_consDet`, `KeenanStavi1986.card_gq`: the numbers of conservative and of all
+  functions.
+* `KeenanStavi1986.existentialOrderIso`: the existential functions are the type ⟨1⟩ quantifiers.
+* `KeenanStavi1986.logicalOrderIso`: the logical functions are the sets of nested pairs of
+  cardinalities.
+* `KeenanStavi1986.cardinalSubalgebra_eq_inf`: the cardinal functions are the existential logical
+  ones.
 
 ## Implementation notes
 
 `BooleanSubalgebra.closure` is finitary, so `closure_generators` carries `[Finite α]`; the paper
-closes under arbitrary meets and joins, which is `generateCompleteBoolean_generators_iff`, and on
-an infinite universe the finitary closure is strictly smaller than the conservative algebra.
+closes under arbitrary meets and joins, which is `generateCompleteBoolean_generators_iff`, and on an
+infinite universe the finitary closure is strictly smaller than the conservative algebra.
 `Quantifier.Det.Cardinal` counts with `Set.ncard`, which is by definition the `Nat.card` of the
 subtype that the counts below are written with. Canonical witnesses of each size are initial
 segments of a fixed enumeration (`segment`), which nest, unlike arbitrarily chosen subsets.

@@ -10,24 +10,30 @@ public import Linglib.Semantics.Tense.Pronoun
 # Matthewson (2006): Temporal semantics in a superficially tenseless language
 
 A St'át'imcets sentence with no temporal marking is past or present and never future. Matthewson
-gives it a silent tense, a pronoun over reference times no part of which follows the utterance
-time. The tense [denotes wherever the English past does](##PAST_le_TENSE), and [a temporal
-adverbial can restrict it exactly when the adverbial's time may precede or overlap the utterance
-time](##exists_TENSE_dom_iff), as [the attested adverbials do](##locatable_rows). The tense is
-one morpheme and not a silent past beside a silent present: with one conjoined subject's event in
-the past and the other's at the utterance time, [one nonfuture reference time contains both, and
-no reference time that precedes the utterance time or lies within it
-does](##tense_and_not_past_or_present_of_split). The future needs *kelh*, which places an event
-after the reference time; at the utterance time [the event is to come](##precedes_of_mem_kelh),
-and at a past reference time [it need not be](##exists_kelh_not_precedes), the reading of English
-*would*.
+gives it a silent tense, a pronoun over reference times no part of which follows the utterance time.
+The tense denotes wherever the English past does, and a temporal adverbial can restrict it exactly
+when the adverbial's time may precede or overlap the utterance time, as the attested adverbials do.
+The tense is one morpheme and not a silent past beside a silent present. With one conjoined
+subject's event in the past and the other's at the utterance time, one nonfuture reference time
+contains both, and no reference time that precedes the utterance time or lies within it does. The
+future needs *kelh*, which places an event after the reference time. At the utterance time the event
+is to come, and at a past reference time it need not be, which is the reading of English *would*.
+
+## Main results
+
+* `Matthewson2006.PAST_le_TENSE`: the tense denotes wherever the English past does.
+* `Matthewson2006.exists_TENSE_dom_iff`: when a temporal adverbial can restrict the tense.
+* `Matthewson2006.tense_and_not_past_or_present_of_split`: the tense is not a silent past beside a
+  silent present.
+* `Matthewson2006.precedes_of_mem_kelh`, `Matthewson2006.exists_kelh_not_precedes`: *kelh* at the
+  utterance time and at a past reference time.
 
 ## Implementation notes
 
-* Times are intervals and an assignment gives the reference time of each index, the index `0`
-  being the utterance time, as for the tenses of [kratzer-1998].
-* A sentence is true where its tense denotes a reference time of which the aspect phrase holds,
-  the truth condition of `Definite.toTrivalent`.
+* Times are intervals and an assignment gives the reference time of each index, the index `0` being
+  the utterance time, as for the tenses of [kratzer-1998].
+* A sentence is true where its tense denotes a reference time of which the aspect phrase holds, the
+  truth condition of `Definite.toTrivalent`.
 * The English past has an entry in [matthewson-2006] and the present has none. The argument from
   conjoined subjects is stated for every tense whose reference time precedes the utterance time or
   lies within it, which covers a past, a present whose reference time is the utterance time or a
@@ -36,11 +42,11 @@ and at a past reference time [it need not be](##exists_kelh_not_precedes), the r
 * Both conjuncts of (16)–(18) are perfective. The one in progress has the subinterval property, so
   that a part of it lies within the reference time (`Aspect.unbounded_le_perfective_iff`); the
   theorem takes that part as the event at the utterance time.
-* A temporal adverbial restricts the tense as `Tense.Perspective.Restricted` has it: the
-  adverbial's time contains the reference time and stands to the utterance time in one of the
-  adverbial's positions.
-* *Kelh* is the temporal operator of (36), `Aspect.prospective`; its modality and the enclitic
-  *tu7* are not represented.
+* A temporal adverbial restricts the tense as `Tense.Perspective.Restricted` has it: the adverbial's
+  time contains the reference time and stands to the utterance time in one of the adverbial's
+  positions.
+* *Kelh* is the temporal operator of (36), `Aspect.prospective`; its modality and the enclitic *tu7*
+  are not represented.
 
 ## References
 

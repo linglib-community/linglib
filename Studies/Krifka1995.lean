@@ -5,53 +5,56 @@ public import Linglib.Semantics.Exhaustification.Basic
 /-!
 # Krifka (1995): The Semantics and Pragmatics of Polarity Items
 
-A polarity item introduces alternatives, and its distribution follows from how the proposition
-it yields is ordered with respect to the alternative propositions, together with the kind of
-assertion made.
+A polarity item introduces alternatives, and its distribution follows from how the proposition it
+yields is ordered with respect to the alternative propositions, together with the kind of assertion
+made.
 
-A *BFA structure* is a triple of a background `B`, a foreground `F` and a set `A` of alternatives
-to the foreground. Its proposition is `B F`, and each alternative `F'` gives the alternative
-proposition `B F'`. An operator applied to a BFA structure applies to its background and leaves
-the foreground and the alternatives as they are (`BFA.map`), so a monotone operator keeps the
-order between the proposition and its alternatives and an antitone one reverses it.
+A *BFA structure* is a triple of a background, a foreground and a set of alternatives to the
+foreground. The background applied to the foreground is its proposition, and applied to the
+alternatives it gives the alternative propositions. A monotone operator keeps the order between the
+proposition and its alternatives, and an antitone one reverses it.
 
-For a common ground `c`, the *scalar assertion* of a BFA structure keeps the worlds of
-`c ∩ B F` at which no alternative `F'` with `c ∩ B F' ⊂ c ∩ B F` holds (`BFA.scalAssert`).
-Where every alternative proposition is comparable with the proposition in `c`, this is the
-exhaustification of `c ∩ B F` against the alternatives (`BFA.scalAssert_eq_exh`). It is `c ∩ B F`
-when the proposition entails its alternatives (`BFA.scalAssert_eq_of_forall_subset`), as under
-negation, and it is empty when the alternatives are strictly stronger and cover the proposition
-(`BFA.scalAssert_eq_empty`). The second is the case of a weak polarity item in a positive
-sentence, whose alternatives together make up its foreground.
+A *scalar assertion* in a common ground keeps the worlds at which the proposition holds and no
+strictly stronger alternative does. It adds nothing to the proposition if the proposition entails
+its alternatives, as under negation. It is empty if the alternatives are strictly stronger and cover
+the proposition. This is the case of a weak polarity item in a positive sentence, whose alternatives
+together make up its foreground.
 
-The *emphatic assertion* of a BFA structure is defined when its proposition is less likely than
-each alternative proposition and less likely than their conjunction (`BFA.EmphAssertable`). For
-a likelihood on which a less likely comparable proposition is strictly stronger, the proposition
-is then strictly stronger than each alternative and than their conjunction
-(`BFA.EmphAssertable.ssubset`, `BFA.EmphAssertable.ssubset_iInter`). So an emphatic assertion is
-undefined where an alternative entails the proposition (`BFA.EmphAssertable.not_subset`), and
-under negation it is undefined where the alternatives cover the proposition
-(`BFA.not_emphAssertable_map_compl`): a strong polarity item has alternatives that do not make
-up its foreground.
+An *emphatic assertion* is defined if the proposition is less likely than each alternative
+proposition and less likely than their conjunction. It is undefined where an alternative entails the
+proposition, and under negation it is undefined where the alternatives cover the proposition. A
+strong polarity item therefore has alternatives that do not make up its foreground.
+
+## Main results
+
+* `Krifka1995.BFA.scalAssert_eq_exh`: scalar assertion is exhaustification where the alternatives
+  are comparable.
+* `Krifka1995.BFA.scalAssert_eq_of_forall_subset`: it is vacuous where the proposition entails its
+  alternatives.
+* `Krifka1995.BFA.scalAssert_eq_empty`: it is empty for a weak polarity item in a positive sentence.
+* `Krifka1995.BFA.EmphAssertable.not_subset`: an emphatic assertion is undefined where an
+  alternative entails the proposition.
+* `Krifka1995.BFA.not_emphAssertable_map_compl`: under negation it is undefined where the
+  alternatives cover the proposition.
 
 ## Implementation notes
 
-* The foreground and its alternatives have an arbitrary type `D`, and the background is a
-  function from `D` to propositions. The source requires that the foreground not be among the
-  alternatives and remarks that nothing of theoretical importance hinges on it; the requirement
-  is not a field here.
+* The foreground and its alternatives have an arbitrary type `D`, and the background is a function
+  from `D` to propositions. The source requires that the foreground not be among the alternatives
+  and remarks that nothing of theoretical importance hinges on it; the requirement is not a field
+  here.
 * `BFA.map` is the rule for applying an operator to a BFA structure. The rule for applying a BFA
   structure to an argument is not stated, since the background here already yields a proposition.
 * The likelihood `p <_c q` is a relation `lt` on propositions, and the common ground enters by
   intersection.
-* `BFA.scalAssert_eq_empty` has as a hypothesis that the alternatives are strictly stronger than
-  the proposition in the common ground, which the definition of scalar assertion asks of each
+* `BFA.scalAssert_eq_empty` has as a hypothesis that the alternatives are strictly stronger than the
+  proposition in the common ground, which the definition of scalar assertion asks of each
   alternative it removes.
 
 ## TODO
 
-* The examples and their judgments, and the items of the later sections (expressions of minimal
-  or maximal quantity, positive polarity items, questions), are not treated.
+* The examples and their judgments, and the items of the later sections (expressions of minimal or
+  maximal quantity, positive polarity items, questions), are not treated.
 
 ## References
 

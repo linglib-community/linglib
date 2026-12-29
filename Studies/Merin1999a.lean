@@ -7,16 +7,16 @@ public import Linglib.Semantics.Focus.Particles
 /-!
 # Merin (1999): Information, Relevance, and Social Decisionmaking
 
-The relevance of a proposition `E` to a proposition `H` at issue is the weight of evidence that
-`E` provides for `H`, `log (μ[E | H] / μ[E | Hᶜ])`. This file states the paper's conditions on
-*or*, *but*, *even* and *also* with it.
+The *relevance* of a proposition `E` to a proposition `H` at issue is the weight of evidence that
+`E` provides for `H`, `log (μ[E | H] / μ[E | Hᶜ])`. Merin states conditions on *or*, *but*, *even*
+and *also* with it.
 
 For `A` and `B` independent given `H` and given `Hᶜ`, each of positive finite relevance, the
-conjunction is more relevant than either and than the disjunction, so *A or B, if not indeed A
-and B* is licensed; *A or B, if not indeed A* need not be. For such `A` and `B`, `A` lowers the
-probability of `B` if and only if their relevance has opposite nonzero signs. No one issue makes
-a sentence felicitous both as *A but B* and as *A, even B*. A presupposed proposition has
-probability one and relevance zero, so the antecedent of *also* is not the focus's own instance.
+conjunction is more relevant than either and than the disjunction, so *A or B, if not indeed A and
+B* is licensed, and *A or B, if not indeed A* need not be. For such `A` and `B`, `A` lowers the
+probability of `B` if and only if their relevance has opposite nonzero signs. No one issue makes a
+sentence felicitous both as *A but B* and as *A, even B*. A presupposed proposition has probability
+one and relevance zero, so the antecedent of *also* is not the focus's own instance.
 
 ## Implementation notes
 
@@ -25,8 +25,8 @@ probability one and relevance zero, so the antecedent of *also* is not the focus
 * A proposition of probability zero has relevance `0`, as the paper stipulates.
 * The earlier context in the definition of topic-anaphoric salience is a second measure with the
   same issue; that it is the last one before the antecedent became presupposed is not modelled.
-* The second clause of the prediction for *A (or B), if not indeed A and B* is formalized with
-  the conjunction as `Y`.
+* The second clause of the prediction for *A (or B), if not indeed A and B* is formalized with the
+  conjunction as `Y`.
 
 ## TODO
 

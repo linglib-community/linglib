@@ -13,16 +13,23 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Ladusaw (1979): Polarity Sensitivity as Inherent Scope Relations
 
-*Some* and *any* mean the same and differ in the scope they tolerate, so that [*John didn't talk to
+*Some* and *any* mean the same and differ in the scope they tolerate, so that *John didn't talk to
 some students* has only the wide reading of its object and *John didn't talk to any students* only
-the narrow one](##some_any_complementary). The Inherent Scope Convention makes this compositional.
-A meaning inherits a mark from a polarity item; a trigger removes the mark of a negative polarity
-item [for good](##not_isN_scope), and no meaning so marked reaches the root; a clause boundary
-removes the mark of a positive polarity item, and no meaning so marked becomes the scope of a
-negation. A trigger is a downward-entailing expression, whereas [only some triggers block positive
-polarity items](##exists_trigger_not_negation), the overt negations. The convention [gives the
-paper's judgments](##rows_predicted), but for *few* in its restrictor, which the paper itself
-concedes.
+the narrow one. The *Inherent Scope Convention* makes this compositional. A meaning inherits a mark
+from a polarity item. A *trigger* removes the mark of a negative polarity item for good, and no
+meaning so marked reaches the root. A clause boundary removes the mark of a positive polarity item,
+and no meaning so marked becomes the scope of a negation. A trigger is a downward-entailing
+expression, whereas only some triggers block positive polarity items, the overt negations. The
+convention gives the paper's judgments, except for *few* in its restrictor, as Ladusaw concedes.
+
+## Main results
+
+* `Ladusaw1979.some_any_complementary`: the readings that *some* and *any* allow are complementary.
+* `Ladusaw1979.Interp.not_isN_scope`: no meaning marked for a positive polarity item is the scope of
+  a negation.
+* `Ladusaw1979.exists_trigger_not_negation`: some triggers do not block positive polarity items.
+* `Ladusaw1979.rows_predicted`: the convention gives the paper's judgments, denials and *few* in its
+  restrictor aside.
 
 ## Implementation notes
 
@@ -31,22 +38,22 @@ concedes.
   expressions over its polarity item, whether a trigger follows the item, and whether a clause
   boundary intervenes. Its readings are the one with the item in scope and, for an NP, the one that
   stores the item above the expressions.
-* An expression is tested as the function it denotes on its scope, the library's function for
-  the construction where it has one. *Never* reads as *no* over times, *rarely*, *seldom*
-  and *hardly* as *few*, which the paper takes them to parallel, and *fail* as negation over an
-  infinitive, its assertion. *Upward* stands for the expressions the paper's entailment tests find
-  upward entailing, whose meanings it does not give.
-* *Only* denotes its assertion, as in the paper, with the implicature left out. The library's
-  focus *only* is von Fintel's, downward entailing modulo that presupposition.
+* An expression is tested as the function it denotes on its scope, the library's function for the
+  construction where it has one. *Never* reads as *no* over times, *rarely*, *seldom* and *hardly*
+  as *few*, which the paper takes them to parallel, and *fail* as negation over an infinitive, its
+  assertion. *Upward* stands for the expressions the paper's entailment tests find upward entailing,
+  whose meanings it does not give.
+* *Only* denotes its assertion, as in the paper, with the implicature left out. The library's focus
+  *only* is von Fintel's, downward entailing modulo that presupposition.
 * Ladusaw reads a conditional antecedent as the antecedent of a material conditional, which is
-  downward entailing; the library's conditional antecedent is von Fintel's counterfactual,
-  downward entailing only modulo its presupposition.
-* The fragment's polarity items are of two kinds, those that give an N-meaning and those that give
-  a W-meaning, and an item is here only its kind.
+  downward entailing; the library's conditional antecedent is von Fintel's counterfactual, downward
+  entailing only modulo its presupposition.
+* The fragment's polarity items are of two kinds, those that give an N-meaning and those that give a
+  W-meaning, and an item is here only its kind.
 * The denial negation of chapter VII and the pragmatics of questions of chapter VIII are not
   formalized, nor are the attitude verbs *surprised* and *amazed*, for which the paper appeals to
-  intuitions of likelihood rather than entailment. The rows that are denials are marked, and
-  [the convention filters their plain reading](##rows_denial_filtered).
+  intuitions of likelihood rather than entailment. The rows that are denials are marked, and [the
+  convention filters their plain reading](##rows_denial_filtered).
 
 ## References
 

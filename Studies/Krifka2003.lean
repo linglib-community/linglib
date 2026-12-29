@@ -9,58 +9,56 @@ public import Studies.Krifka1989
 /-!
 # Krifka (2003): Bare NPs: Kind-referring, Indefinites, Both, or Neither?
 
-A count noun relates a number `n` to the individuals that consist of `n` instances, so its
-extension at a world is a family `ℕ → Set α`. Krifka takes the family to be an extensive
-measure, as *gallon* is. For a region `P` and a measure `μ` the family is
-`fun n ↦ P ∩ μ ⁻¹' {n}`, the measure construction of [krifka-1989]: its members are pairwise
-disjoint (`pairwise_disjoint_inter_preimage`), and the sum of two individuals of `n` and of `m`
-instances that do not overlap has `n + m` (`sup_mem_inter_preimage`).
+A count noun relates a number to the individuals that consist of that many instances, so its
+extension at a world is a family of predicates indexed by the natural numbers. Krifka takes the
+family to be an extensive measure, as *gallon* is. Its members are pairwise disjoint, and the sum of
+two individuals of $n$ and of $m$ instances that do not overlap has $n + m$.
 
-We define the count noun of a set `D` of atoms on finite sets of atoms by
-`ofAtoms D n = supClosure (singleton '' D) ∩ Finset.card ⁻¹' {n}`, the sums of members of `D`
-that have `n` atoms. A number word fills the number argument, and the predicate `ofAtoms D n` is
-quantized (`qua_ofAtoms`). The semantic plural binds the argument existentially, with no
-condition that the number exceed one, so it is `⋃ n, ofAtoms D n`, which is Link's closure of
-`D` under sum (`iUnion_ofAtoms`) and holds of a single member of `D`.
+A number word fills the number argument, and the result is quantized. The semantic plural binds the
+argument existentially, with no condition that the number exceed one, so it is the closure of the
+atoms under sum, as for Link, and holds of a single atom.
 
-The definite article and the kind-forming operator ∩ take the largest member of an extension.
-The predicate `ofAtoms D n` has one exactly when `D` has `n` members (`down_ofAtoms_dom`), and
-the semantic plural exactly when `D` is nonempty and finite (`down_iUnion_ofAtoms_dom`), where
-it is the sum of all of `D` (`isGreatest_iUnion_ofAtoms`).
+The definite article and the kind-forming operator ∩ take the largest member of an extension. The
+noun with the number $n$ has one exactly when there are $n$ atoms, and the semantic plural exactly
+when the atoms are finitely many and at least one.
 
-Composition is type driven. Sisters combine by functional application, and two predicates of
-individuals, which application does not combine, by existential closure `∃ x, P x ∧ V x`. A
-count noun has type `⟨n,⟨e,t⟩⟩`, so it has no meaning with a verbal predicate
-(`meanings_dogBarks`), while its plural is a predicate and has one (`meanings_dogsBark`). A
-phrase moved over negation leaves a trace, and `meanings τ` are the meanings of a tree whose
-traces have type `τ`. With a trace of its own type a moved phrase is interpreted where its trace
-is, so a bare plural is closed existentially below negation (`meanings_overNegation_bare`). A
-determiner phrase with a trace of individuals takes scope over negation
-(`meanings_overNegation_a`).
+Composition is type driven. Two predicates of individuals, which application does not combine,
+combine by existential closure. A count noun has a number argument, so it has no meaning with a
+verbal predicate, while its plural is a predicate and has one. A moved phrase with a trace of its
+own type is interpreted where its trace is, so a bare plural is closed existentially below negation.
+A determiner phrase with a trace of individuals takes scope over negation.
+
+## Main results
+
+* `Krifka2003.qua_ofAtoms`: a count noun with a number is quantized.
+* `Krifka2003.iUnion_ofAtoms`: the semantic plural is the closure of the atoms under sum.
+* `Krifka2003.down_ofAtoms_dom`, `Krifka2003.down_iUnion_ofAtoms_dom`: when the kind-forming
+  operator is defined.
+* `Krifka2003.meanings_dogBarks`, `Krifka2003.meanings_dogsBark`: a bare singular has no meaning
+  with a verb and a bare plural has one.
+* `Krifka2003.meanings_overNegation_bare`: a bare plural takes scope below negation.
 
 ## Implementation notes
 
-* Individuals are finite sets of atoms, with `Finset.card` as the measure. Link's nonempty sets
-  of atoms, `Mereology.Individual`, have a sum of any nonempty `D`, but their cardinality
-  `Set.ncard` is `0` on infinite sets and so is no extensive measure, and
-  `Set.encard` is not strictly monotone on them. With finite sets the
-  semantic plural has a largest member only for a finite `D`.
-* Existential closure is a mode of combination of two sisters, not a shift of one of them, so
-  it is the same rule whether the nominal predicate is shifted to a quantifier or the verbal
-  predicate to a function of nominal predicates.
-* The paper's type-neutral trace is the trace of the type of the moved phrase, here `τ = ⟨e,t⟩`
-  for a bare plural. With a trace of individuals the moved bare plural and the abstract are
-  again two predicates, and existential closure applies above negation
-  (`meanings_overNegation_bare_e`).
+* Individuals are finite sets of atoms, with `Finset.card` as the measure. Link's nonempty sets of
+  atoms, `Mereology.Individual`, have a sum of any nonempty `D`, but their cardinality `Set.ncard`
+  is `0` on infinite sets and so is no extensive measure, and `Set.encard` is not strictly monotone
+  on them. With finite sets the semantic plural has a largest member only for a finite `D`.
+* Existential closure is a mode of combination of two sisters, not a shift of one of them, so it is
+  the same rule whether the nominal predicate is shifted to a quantifier or the verbal predicate to
+  a function of nominal predicates.
+* The paper's type-neutral trace is the trace of the type of the moved phrase, here `τ = ⟨e,t⟩` for
+  a bare plural. With a trace of individuals the moved bare plural and the abstract are again two
+  predicates, and existential closure applies above negation (`meanings_overNegation_bare_e`).
 * A number word is a number, the specifier of a count noun, or a determiner, and the indefinite
   article is the determiner of the number one.
-* The paper's type `n` of numbers is the sort of degrees, in a model whose degrees are the
-  natural numbers.
+* The paper's type `n` of numbers is the sort of degrees, in a model whose degrees are the natural
+  numbers.
 
 ## TODO
 
-* The definite article with a count noun, which fills the number argument with one, as a
-  lexical item: it is partial, and the fragment here is total.
+* The definite article with a count noun, which fills the number argument with one, as a lexical
+  item: it is partial, and the fragment here is total.
 * Kind predication, where ∩ applies to the intension of a bare plural at an argument slot for
   individual concepts, and the property anaphora of reflexives and controlled subjects.
 * The choice-function reading of *some*, the topic condition on kind reference, and singular

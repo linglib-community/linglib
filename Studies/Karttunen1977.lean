@@ -10,28 +10,28 @@ public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 /-!
 # Karttunen (1977): Syntax and Semantics of Questions
 
-This file formalizes the semantics of [karttunen-1977]: an indirect question denotes the set
-of its true answers, the propositions among its alternatives that hold at the world of
-evaluation, which is `Question.karttunen` of the question's Hamblin set. The yes/no rule
-(26) gives *whether p* the alternatives `p` and its negation, so that at each world the
-question denotes the singleton of the true one (`karttunen_pair`); the WH-quantification
-rule (33) gives *which girl sleeps* one alternative per girl, the common noun read at the world
-of evaluation, so that the question denotes there the propositions that a sleeping girl sleeps,
-(34) (`wh`), and the empty set when no girl sleeps (`wh_eq_empty_iff`), the existential
-implicature the paper leaves to
-[karttunen-peters-1976] in its footnote 13. Since every member of the denotation is true, a
-verb like *tell* is veridical with an indirect question where it is not with a *that*-clause,
-(19) (`told_true`).
+On Karttunen's semantics an indirect question denotes the set of its true answers, the propositions
+among its alternatives that hold at the world of evaluation. The yes/no rule (26) gives *whether p*
+the alternatives `p` and its negation, so that at each world the question denotes the singleton of
+the true one. The WH-quantification rule (33) gives *which girl sleeps* one alternative per girl,
+the common noun read at the world of evaluation. The question then denotes the propositions that a
+sleeping girl sleeps (34), and the empty set if no girl sleeps. Since every member of the denotation
+is true, a verb like *tell* is veridical with an indirect question where it is not with a
+*that*-clause (19).
 
-Footnote 11's meaning postulate relates the question-embedding *know* to the
-proposition-embedding one: an agent knows a question when she knows each of its true answers,
-and knows that it has none when it has none (`Knows`). The postulate quantifies over question
-intensions, and `wh` is not the true answers of one Hamblin set, since its alternatives change
-with the girls. On a Hamblin set the first conjunct is the substrate's `Question.KnowsAnswer`,
-knowledge of the intersection of the true answers, and the second is what keeps knowledge of an
-empty question from being trivial (`knows_wh_iff_of_no_witness`).
-Knowing *whether p* is knowing `p` where it holds and its negation elsewhere
-(`knows_pair_iff`).
+A meaning postulate (footnote 11) relates the question-embedding *know* to the proposition-embedding
+one. An agent knows a question if the agent knows each of its true answers, and knows that it has
+none if it has none. The second clause keeps knowledge of an empty question from being trivial.
+Knowing *whether p* is knowing `p` where it holds and its negation elsewhere.
+
+## Main results
+
+* `Karttunen1977.wh_eq_empty_iff`: *which girl sleeps* denotes the empty set if and only if no girl
+  sleeps.
+* `Karttunen1977.told_true`: *tell* is veridical with an indirect question.
+* `Karttunen1977.knows_wh_iff_of_no_witness`: what knowledge of an empty question is.
+* `Karttunen1977.knows_pair_iff`: knowing *whether p* is knowing the true one of `p` and its
+  negation.
 
 ## Implementation notes
 
@@ -40,9 +40,9 @@ alternatives `Inquisitive.Proposition.alt` are its maximal members, so
 `Inquisitive.Proposition.polar` and `Inquisitive.Proposition.which` reproduce the paper's
 alternative sets only up to maximality: the polar identification holds for a non-trivial proposition
 (`karttunen_alt_polar`) and the wh one when the domain is fixed across worlds and the answers form
-an antichain (`karttunen_alt_which`). The paper's syntax, the proto-questions and the rules
-building questions from them, is not represented, nor are the multiple-wh and scope ambiguities of
-its later sections.
+an antichain (`karttunen_alt_which`). The paper's syntax, the proto-questions and the rules building
+questions from them, is not represented, nor are the multiple-wh and scope ambiguities of its later
+sections.
 
 ## References
 

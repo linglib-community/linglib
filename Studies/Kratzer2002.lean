@@ -10,9 +10,9 @@ public import Mathlib.Logic.Relation
 # Kratzer (2002): Facts: particulars or information units?
 
 Situations are parts of worlds and carry the lower set topology, and a proposition is a set of
-situations. A fact that exemplifies a proposition `p` is a situation that contains nothing that does
-not contribute to the truth of `p`: every part of it is in `p`, or it is a minimal member of `p`.
-This is `Situation.Exemplifies`.
+situations. A fact that *exemplifies* a proposition `p` is a situation that contains nothing that
+does not contribute to the truth of `p`. Either every part of it is in `p`, or it is a minimal
+member of `p`.
 
 Knowing `p` requires a belief about a fact that exemplifies `p`. In a world where `q` is nowhere
 true, the facts that exemplify `q ∪ r` are those that exemplify `r`, so a belief in the disjunction
@@ -22,30 +22,28 @@ the proposition that there are two by each pair of them, and the proposition tha
 by every situation that contains only teapots. No set of stars exemplifies the proposition that
 there are infinitely many.
 
-A proposition `p` lumps `q` in a world `w` if `p` is true in `w` and `q` is true in every part of
+A proposition `p` *lumps* `q` in a world `w` if `p` is true in `w` and `q` is true in every part of
 `w` in which `p` is, that is, if `p` is included in `q` near `w`. If `w` exemplifies `p`, then `p`
-lumps `q` in `w` iff `q` is true in every part of `w`, or `w` is a minimal member of `p` and `q` is
-true in `w`.
+lumps `q` in `w` if and only if `q` is true in every part of `w`, or `w` is a minimal member of `p`
+and `q` is true in `w`.
 
-The facts that counterfactuals are evaluated against are propositions. We define `IsNatural sim p`,
-a persistent proposition that does not distinguish maximally similar situations, and
-`naturalExtension sim s`, the least natural proposition true in `s`. If `f` is part of `w`, the
-natural extension of `f` lumps that of `g` in `w` iff `f` is in the natural extension of `g`, so a
-set of natural extensions none of which includes another is closed under lumping. The natural
-extension of a fact in a natural proposition `r` is incompatible with the negation of `r`. In the
-model of [kratzer-1989], the natural extensions of the two parts of the actual world are the
-proposition that Paula is buying apples and the proposition that the Atlantic is not drying up, and
-the premise semantics on them, without closure under lumping, makes it true that the Atlantic would
-not be drying up if Paula weren't buying apples.
+The facts that counterfactuals are evaluated against are propositions. A *natural* proposition is a
+persistent one that does not distinguish maximally similar situations, and the *natural extension*
+of a situation is the least natural proposition true in it. A set of natural extensions none of
+which includes another is closed under lumping. The natural extension of a fact in a natural
+proposition `r` is incompatible with the negation of `r`. In the model of Kratzer, the natural
+extensions of the two parts of the actual world are the proposition that Paula is buying apples and
+the proposition that the Atlantic is not drying up, and the premise semantics on them, without
+closure under lumping, makes it true that the Atlantic would not be drying up if Paula weren't
+buying apples.
 
 ## Implementation notes
 
 The text formalized is chapter 6 of [kratzer-2012], the revised version of the paper, and the
 examples are numbered as there. Maximal similarity of situations is a relation `sim` on which
-nothing is assumed, and the natural extension of a situation is the set of situations reached
-from it by steps of parthood and similarity. The definition of knowledge has two further
-conditions, that the belief is de re of the fact and that it is reliable, which are not
-formalized.
+nothing is assumed, and the natural extension of a situation is the set of situations reached from
+it by steps of parthood and similarity. The definition of knowledge has two further conditions, that
+the belief is de re of the fact and that it is reliable, which are not formalized.
 
 ## TODO
 

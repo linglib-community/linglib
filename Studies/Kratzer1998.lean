@@ -14,25 +14,33 @@ public import Linglib.Data.Languages
 /-!
 # Kratzer (1998): More Structural Analogies between Pronouns and Tenses
 
-[kratzer-1998] treats tenses as pronouns. An indexical tense presupposes how its time stands to the
-utterance time, so out of the blue [only a tense admitting coincidence is
-defined](##tense_outOfTheBlue_iff); a zero tense presupposes nothing, and [with a binder index
-abstracts over its time](##zeroTense_abstract), which [an indexical tense does
-not](##tense_not_abstracted). A form may spell out a tense with one of Klein's aspects, [only the
-perfect anterior](##AspectHead.isAnterior_iff), so a form [describes a past event out of the blue
-iff it spells out such a tense with the perfect](##Variety.describesPastOutOfTheBlue_iff), as [the
-English simple past and the German *Perfekt* do, not the *Präteritum*](##rows_outOfTheBlue).
+Kratzer treats tenses as pronouns. An *indexical* tense presupposes how its time stands to the
+utterance time, so out of the blue only a tense admitting coincidence is defined. A *zero* tense
+presupposes nothing, and with a binder index abstracts over its time, which an indexical tense does
+not. A form may spell out a tense with one of Klein's aspects, only the perfect anterior, so a form
+describes a past event out of the blue if and only if it spells out such a tense with the perfect.
+The English simple past and the German *Perfekt* do, and the *Präteritum* does not.
+
+## Main results
+
+* `Kratzer1998.tense_outOfTheBlue_iff`: out of the blue only a tense admitting coincidence is
+  defined.
+* `Kratzer1998.zeroTense_abstract`, `Kratzer1998.tense_not_abstracted`: a zero tense abstracts over
+  its time and an indexical one does not.
+* `Kratzer1998.Variety.describesPastOutOfTheBlue_iff`: when a form describes a past event out of the
+  blue.
+* `Kratzer1998.rows_outOfTheBlue`: the judgments on English and German forms.
 
 ## Implementation notes
 
 An out-of-the-blue context is the temporal assignment sending every variable to the utterance time,
 so a tense is defined there iff its cell admits coincidence, by the presupposition of
 `Tense.pronoun`. The aspect operators take a reference interval; a tense supplies a point, embedded
-as `NonemptyInterval.pure`. An aspect denotes the viewpoint operator along its cell, so
-the imperfective and the perfective are the library's non-strict imperfective and perfective, and
-the perfect is the perfect viewpoint. The zero-pronoun
-typology of §2–§3 and the locality argument from switch reference are prose. The French table is not
-entered, since the library has no French tense forms.
+as `NonemptyInterval.pure`. An aspect denotes the viewpoint operator along its cell, so the
+imperfective and the perfective are the library's non-strict imperfective and perfective, and the
+perfect is the perfect viewpoint. The zero-pronoun typology of §2–§3 and the locality argument from
+switch reference are prose. The French table is not entered, since the library has no French tense
+forms.
 
 ## TODO
 

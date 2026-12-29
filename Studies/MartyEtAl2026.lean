@@ -7,24 +7,30 @@ public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
 
 /-!
-# Marty, Elliott, Kalomoiros and Romoli (2026): quantifying presupposition projection
+# Marty, Elliott, Kalomoiros and Romoli (2026): Quantifying presupposition projection
 
-Marty, Elliott, Kalomoiros and Romoli test how the existence presupposition of *the present in
-front of him* and the gender presupposition of *her* project from the scope of *each*, *none* and
-*exactly one*, against pictures of four children (`Data/Statistics/MartyEtAl2026`). Each of their
-interpretive options is a trivalent quantifier, from a quantifier and a three-valued scope to a
-three-valued sentence; the options [reproduce Table 2](##MartyEtAl2026.Reading.accepts_iff) but
-for one cell, and Strong Kleene [agrees with universal
-projection](##MartyEtAl2026.deployQuantifier_eq_true_iff_universalProjection) on these quantifiers.
-Only intermediate projection [separates the target pictures of the negated *exactly one* as
-observed](##MartyEtAl2026.accepts_nmNeg_iff), and the model that adds it to universal projection
-and local accommodation [fits best](##MartyEtAl2026.modelFits_best).
+Marty, Elliott, Kalomoiros and Romoli test how the existence presupposition of *the present in front
+of him* and the gender presupposition of *her* project from the scope of *each*, *none* and *exactly
+one*, against pictures of four children. Each of their interpretive options is a trivalent
+quantifier, from a quantifier and a three-valued scope to a three-valued sentence. Strong Kleene
+agrees with universal projection on these quantifiers. Only intermediate projection separates the
+target pictures of the negated *exactly one* as observed, and the model that adds it to universal
+projection and local accommodation fits best.
+
+## Main results
+
+* `MartyEtAl2026.Reading.accepts_iff`: which pictures each reading accepts.
+* `MartyEtAl2026.deployQuantifier_eq_true_iff_universalProjection`: Strong Kleene agrees with
+  universal projection.
+* `MartyEtAl2026.accepts_nmNeg_iff`: only intermediate projection separates the pictures of the
+  negated *exactly one*.
+* `MartyEtAl2026.modelFits_best`: the model with intermediate projection fits best.
 
 ## Implementation notes
 
 * A sentence is accepted at a picture under an option where its value is true, presupposition and
-  assertion conjoined as in §2. Local accommodation is ambiguous between the scope and the
-  trigger, so its value is the join of the two.
+  assertion conjoined as in §2. Local accommodation is ambiguous between the scope and the trigger,
+  so its value is the join of the two.
 * Intermediate projection is George's 2008 deployment with concern for disappointment, the theory
   note 5 credits with it alone.
 
