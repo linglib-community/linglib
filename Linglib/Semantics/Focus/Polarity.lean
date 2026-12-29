@@ -11,14 +11,23 @@ public import Linglib.Semantics.Questions.Inquisitive.Polar
 /-!
 # Polarity focus
 
-The polarity head of a clause, [laka-1990]'s Σ, composes with the clause by its action on
-propositions. Unfeatured [it adds nothing](##Focus.sigma_unfeatured), and F-marked it evokes the
-clause under each polarity:
-[the alternatives of the clause and their negations](##Focus.alternatives_sigma_focused). Over a
-clause with no other focus these are [the proposition and its
-negation](##Focus.polarityFocus_alternatives), which
-[generate the polar question](##Focus.generate_polarityFocus) the sentence answers
-([wilder-2013], [goodhue-2022a]).
+In *she DID leave* the focus is on the polarity of the clause, and the alternatives are the
+proposition that she left and its negation. The *polarity head* of a clause, Laka's Σ, composes with
+the clause by its action on propositions. Without a focus feature it adds nothing, and with one it
+evokes the clause under each polarity.
+
+## Main definitions
+
+* `Focus.sigma`: the polarity head applied to a clause.
+* `Focus.polarityFocus`: a clause with focus on its polarity.
+
+## Main results
+
+* `Focus.alternatives_sigma_focused`: a focused polarity head adds the negations of the alternatives
+  of the clause.
+* `Focus.polarityFocus_alternatives`: the alternatives of a clause with no other focus are the
+  proposition and its negation.
+* `Focus.generate_polarityFocus`: they generate the polar question that the sentence answers.
 
 ## References
 

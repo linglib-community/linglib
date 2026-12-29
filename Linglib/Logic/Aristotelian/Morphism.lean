@@ -6,52 +6,57 @@ public import Linglib.Logic.Aristotelian.Basic
 /-!
 # Isomorphisms of Aristotelian diagrams
 
-An *Aristotelian diagram* is a fragment of a Boolean algebra, here an indexed family
-`φ : ι → α`. A bijection of corners is an *Aristotelian isomorphism* when it preserves and
-reflects the Aristotelian relations, and a *Boolean isomorphism* when it extends to an order
-isomorphism of the Boolean closures, an extension that is then
-[unique](##BooleanIso.toEquiv_injective). Every Boolean isomorphism is an Aristotelian one, and
-the bitstring semantics, sending each element of the closure to the set of minterms below it,
-[carries a diagram to a Boolean isomorphic diagram of bitstrings](##BooleanIso.toSetOfMinterms).
+An *Aristotelian diagram*, such as the square of opposition, is an indexed family `φ : ι → α` in a
+Boolean algebra. A bijection of corners is an *Aristotelian isomorphism* if it preserves and
+reflects the Aristotelian relations, and a *Boolean isomorphism* if it extends to an order
+isomorphism of the Boolean closures. Every Boolean isomorphism is Aristotelian, and the converse
+fails.
 
-The Aristotelian relations are binary, so they see the minterms of a diagram only through pairs
-of literals. A polarity assignment is *consistent* with the relations when no two of its
-literals are contradictory or contrary, and consistency depends only on the relations. Every
-nonzero minterm is at a consistent assignment, so [the consistent assignments bound the nonzero
-minterms of every diagram Aristotelian isomorphic to a given
-one](##AristotelianIso.consistent_of_minterm_ne_bot). A consistent assignment whose literals each
-lie above one of two of them [has a nonzero minterm in every such
-diagram](##AristotelianIso.minterm_ne_bot_of_consistent). Only the remaining consistent
-assignments can vanish in one diagram of a family and not in another, and a bijection under which
-none does is a [Boolean isomorphism](##BooleanIso.ofMintermEqBot). The upper bound is attained by
-the canonical diagram, which reads the corners on the consistent assignments themselves: it is
-[Aristotelian isomorphic to the original](##AristotelianIso.toCanonical) and [has a nonzero
-minterm at each of them](##minterm_canonical_ne_bot_iff), so the largest number of cells in an
-Aristotelian family is its number of consistent assignments.
+The Aristotelian relations are binary, so they see the minterms of a diagram only through pairs of
+literals. A polarity assignment is *consistent* if no two of its literals are contradictory or
+contrary. Every nonzero minterm is at a consistent assignment, so the number of consistent
+assignments bounds the number of cells of the diagrams that are Aristotelian isomorphic to a given
+one. The *canonical* diagram attains the bound.
+
+## Main definitions
+
+* `Aristotelian.AristotelianIso`: Aristotelian isomorphisms.
+* `Aristotelian.BooleanIso`: Boolean isomorphisms.
+* `Aristotelian.Consistent`: consistent polarity assignments.
+* `Aristotelian.canonical`: the canonical diagram.
+
+## Main results
+
+* `Aristotelian.BooleanIso.toAristotelianIso`: a Boolean isomorphism is an Aristotelian one.
+* `Aristotelian.BooleanIso.ofMintermEqBot`: a bijection under which the same minterms vanish is a
+  Boolean isomorphism.
+* `Aristotelian.BooleanIso.toSetOfMinterms`: a diagram is Boolean isomorphic to a diagram of
+  bitstrings.
+* `Aristotelian.AristotelianIso.card_parts_minterms_le`,
+  `Aristotelian.card_parts_minterms_canonical`: the bound on the number of cells, and its
+  attainment.
 
 ## Implementation notes
 
-The family `φ : ι → α` stands in for the papers' set `F ⊆ α`, and a corner bijection is a
-bijection of index types. `AristotelianIso` asks for `Disjoint`, `Codisjoint` and `≤` to be
-preserved and reflected, which is to say disjointness of any two literals. On injective families
-this is the papers' definition by the four relations (`AristotelianIso.mk'`). Asking for `<` in
-place of `≤` would let an isomorphism send two copies of one corner to two unconnected corners,
-and consistency would not be preserved. Two literals are contradictory or contrary exactly when
-they are disjoint (`disjoint_iff_isCompl_or_isContrary`), which is how `Consistent` states
-Demey's condition. Demey argues informally that his consistent conjunctions form the largest
-partition an Aristotelian family can induce; `card_parts_minterms_canonical` proves it.
+The family `φ : ι → α` stands in for the papers' set `F ⊆ α`, and a corner bijection is a bijection
+of index types. `AristotelianIso` asks for `Disjoint`, `Codisjoint` and `≤` to be preserved and
+reflected, which is to say disjointness of any two literals. On injective families this is the
+papers' definition by the four relations (`AristotelianIso.mk'`). Asking for `<` in place of `≤`
+would let an isomorphism send two copies of one corner to two unconnected corners, and consistency
+would not be preserved. Two literals are contradictory or contrary exactly when they are disjoint
+(`disjoint_iff_isCompl_or_isContrary`), which is how `Consistent` states Demey's condition. Demey
+argues informally that his consistent conjunctions form the largest partition an Aristotelian family
+can induce; `card_parts_minterms_canonical` proves it.
 
-The bitstring semantics is Boolean-algebra theory and lives in `Core/Order`. Demey and
-Smessaert's partition induced by a fragment (2018, Definition 5; 2024, Definition 3) is
-`Finpartition.minterms`, with anchor formulas `minterm`; their Lemma 3 is `disjoint_minterm`
-and `sup_minterm`, Lemma 4 `Finpartition.minterms_sumElim`, Lemma 6
-`BooleanSubalgebra.minterm_le_or_le_compl`, Lemma 7
-`BooleanSubalgebra.le_iff_forall_mem_minterms`, Lemma 9
-`BooleanSubalgebra.isAtom_iff_mem_minterms`, and the bitstring semantics of Theorem 1
-`BooleanSubalgebra.toSetOfMinterms`, with `BooleanSubalgebra.card_closure`. They number the
-minterms and write a set of them as a string of bits; `toSetOfMinterms` keeps the set. Their
-Theorem 2 is `BooleanIso.toSetOfMinterms` coerced to an Aristotelian isomorphism, the route of
-their proof.
+The bitstring semantics is Boolean-algebra theory and lives in `Core/Order`. Demey and Smessaert's
+partition induced by a fragment (2018, Definition 5; 2024, Definition 3) is `Finpartition.minterms`,
+with anchor formulas `minterm`; their Lemma 3 is `disjoint_minterm` and `sup_minterm`, Lemma 4
+`Finpartition.minterms_sumElim`, Lemma 6 `BooleanSubalgebra.minterm_le_or_le_compl`, Lemma 7
+`BooleanSubalgebra.le_iff_forall_mem_minterms`, Lemma 9 `BooleanSubalgebra.isAtom_iff_mem_minterms`,
+and the bitstring semantics of Theorem 1 `BooleanSubalgebra.toSetOfMinterms`, with
+`BooleanSubalgebra.card_closure`. They number the minterms and write a set of them as a string of
+bits; `toSetOfMinterms` keeps the set. Their Theorem 2 is `BooleanIso.toSetOfMinterms` coerced to an
+Aristotelian isomorphism, the route of their proof.
 
 ## References
 

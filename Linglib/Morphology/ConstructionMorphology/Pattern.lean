@@ -15,26 +15,36 @@ public import Mathlib.Order.Setoid.Basic
 /-!
 # Patterns and subsumption
 
-A pattern over a type of positions gives each position its content and says which positions are
-coindexed. A slot below a maximal element is a variable, and coindexed variables are filled alike,
-as the second root consonant of the Damascus Arabic template $C_1aC_2C_2aaC_3$ is. Patterns are
-ordered by subsumption: `s ≤ t` when `t` has at least the content and at least the coindexation
-of `s`. This is the subsumption of [shieber-1986] and [carpenter-1992] for feature structures of
-depth one, with coindexation as reentrancy.
+A *pattern* over a type of positions gives each position its content and says which positions are
+*coindexed*. Coindexed variables are filled alike, as the second root consonant of the Damascus
+Arabic template $C_1aC_2C_2aaC_3$ is. Patterns are ordered by *subsumption*, for which `s ≤ t` if
+`t` has at least the content and at least the coindexation of `s`. A word is a pattern whose slots
+are all maximal.
 
-A word is a pattern whose slots are all maximal, and a pattern written as a row of constants and
-named variables subsumes exactly [its substitution instances](##ofTerms_le_ofItem_iff), among
-rows as [among words](##ofTerms_le_ofTerms_iff). The meet
-of two patterns is their least general generalization in the sense of [plotkin-1970]: it coindexes
-two positions exactly when both do. A schema that relates two words is a pattern over the disjoint
-union of their positions, and once it coindexes a position of each, the pairs it subsumes are
-[not a product of conditions on the words separately](##setOf_le_ofItem_sumElim_ne_prod).
+The meet of two patterns is their least general generalization. It coindexes two positions if and
+only if both patterns do.
+
+## Main definitions
+
+* `ConstructionMorphology.Pattern`: patterns over a type of positions.
+* `ConstructionMorphology.Pattern.ofItem`: a word as a pattern.
+* `ConstructionMorphology.Pattern.ofTerms`: the pattern of a row of constants and named variables.
+
+## Main results
+
+* `ConstructionMorphology.Pattern.ofTerms_le_ofItem_iff`: such a row subsumes its substitution
+  instances.
+* `ConstructionMorphology.Pattern.setOf_le_ofItem_sumElim_ne_prod`: a schema that relates two words
+  by coindexation is not a product of conditions on the words separately.
 
 ## Implementation notes
 
+Subsumption is that of Shieber and of Carpenter for feature structures of depth one, with
+coindexation as reentrancy, and the least general generalization is Plotkin's.
+
 Positions that carry the same maximal content are always coindexed. Without this condition a
-constant written twice could be coindexed or not, giving two patterns with the same instances.
-The index type of a schema's notation is not part of a pattern: `Pattern.ofSubscript` and
+constant written twice could be coindexed or not, giving two patterns with the same instances. The
+index type of a schema's notation is not part of a pattern, and `Pattern.ofSubscript` and
 `Pattern.ofTerms` keep only which positions share an index.
 
 ## References

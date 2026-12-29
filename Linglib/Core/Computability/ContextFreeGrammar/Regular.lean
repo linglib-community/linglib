@@ -14,14 +14,26 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Context-free and regular languages
 
-This file relates the context-free languages to the regular languages. A grammar is *right-linear*
-if every right-hand side is a string of terminals followed by at most one nonterminal. Over a
-finite alphabet, [a language is regular if and only if a right-linear grammar generates
-it](##Language.isRegular_iff_exists_isRightLinear), so [every regular language is
-context-free](##Language.IsRegular.isContextFree). The intersection of a context-free language
-with a regular language [is context-free](##Language.IsContextFree.inf_isRegular): for a grammar
-`G` and a finite automaton `M`, the grammar `G.inter M` [generates the intersection of their
-languages](##ContextFreeGrammar.language_inter).
+A context-free grammar is *right-linear* if every right-hand side is a string of terminals followed
+by at most one nonterminal. Over a finite alphabet the right-linear grammars generate the regular
+languages, so every regular language is context-free.
+
+The intersection of a context-free language with a regular language is context-free. This is used to
+show that a language is not context-free, by intersecting it with a regular language to obtain one
+that is known not to be, as in Shieber's argument about Swiss German.
+
+## Main definitions
+
+* `ContextFreeGrammar.inter`: the grammar of the intersection with the language of a finite
+  automaton.
+
+## Main results
+
+* `Language.isRegular_iff_exists_isRightLinear`: a language is regular if and only if a right-linear
+  grammar generates it.
+* `Language.IsRegular.isContextFree`: every regular language is context-free.
+* `Language.IsContextFree.inf_isRegular`: the intersection of a context-free with a regular language
+  is context-free.
 
 ## Implementation notes
 
@@ -29,17 +41,16 @@ languages](##ContextFreeGrammar.language_inter).
   alphabet, because a grammar has finitely many rules and so uses finitely many letters. Over an
   infinite alphabet the language of all words is regular, by an automaton with one state, but not
   context-free.
-* That a right-linear grammar generates a regular language is proved from the Myhill–Nerode
-  theorem, without an automaton. The left quotient of the language by a word is a union of
-  languages derived from suffixes of right-hand sides, and a grammar has finitely many such
-  suffixes.
+* That a right-linear grammar generates a regular language is proved from the Myhill–Nerode theorem,
+  without an automaton. The left quotient of the language by a word is a union of languages derived
+  from suffixes of right-hand sides, and a grammar has finitely many such suffixes.
 * `G.inter M` is the union, over the accepting states `q` of `M`, of the *triple construction*
   `G.triple M q`. Its nonterminals are triples `(p, A, p')` of a nonterminal `A` of `G`, an entry
   state `p` and an exit state `p'`. A sentential form over triples *threads* from `p` to `q`
   (`DFA.Threads`) if reading it takes `M` from `p` to `q`, where a triple can be read only in its
   entry state and takes `M` to its exit state. The rules of `G.triple M q` are the rules over
-  triples that become rules of `G` when the states are erased and whose right-hand side threads
-  from the entry state to the exit state of the left-hand side.
+  triples that become rules of `G` when the states are erased and whose right-hand side threads from
+  the entry state to the exit state of the left-hand side.
 
 ## References
 

@@ -11,83 +11,62 @@ public import Linglib.Phonology.Autosegmental.TwoTier
 /-!
 # Linear encodings of autosegmental representations
 
-A linear encoding writes each autosegmental representation as a single string. Kornai calls it
-invertible when distinct representations receive distinct strings, and compositional when the
-string of a concatenation is the concatenation of the strings, `E (X * Y) = E X * E Y`. On a
-single tier the word itself is such an encoding. Wiebe showed that no linear encoding is both
-once one tier carries two labels and another tier carries a third. A label alone on one tier and
-a label alone on another tier commute under concatenation, since they share no tier, so a
-compositional encoding sends them to commuting strings. In a free monoid, two strings that
-commute with one nonempty string commute with each other, so the encoding sends the two orders of
-two labels on one tier to the same string.
+A *linear encoding* writes each autosegmental representation as a single string. Kornai calls it
+*invertible* if distinct representations receive distinct strings, and *compositional* if the string
+of a concatenation is the concatenation of the strings. On a single tier the word itself is such an
+encoding. Wiebe showed that no linear encoding is both once one tier carries two labels and another
+tier carries a third.
 
-Kornai's scanning code gives up a little of each property instead. It reads two tiers as the
-tapes of a coder that starts at their first positions. At each pair of positions it records `1`
-if they are associated and `0` if not. It then advances the other tape if one tape is at its end,
-and otherwise the lower tape if a line leaves the upper position further on, the upper tape if a
-line leaves the lower position further on, and both tapes otherwise, recording `b` or `t` when
-it advances one tape alone. Between tiers whose lines
-do not cross, the code determines the lengths of the two words and the lines between them. The
-code of a product is the concatenation of the codes when the last positions of the left factor
-are associated; without that association the scan of the product can fall out of step at the
-boundary, and the code is not compositional even between tiers whose lines do not cross.
-
-Kornai's triple code adds the labels of the tiers. Each `0` or `1` of the scanning code becomes a
-triple: the label of the upper tape, the bit, and the label of the lower tape, with a blank in
-place of the label of a tape the coder did not advance to reach that pair. The letters `t` and `b`
-become the blanks. The scanning code and the two words are read back from the triple code by
-homomorphisms of free monoids, so the triple code inherits both properties of the scanning code.
-On the representations whose lines do not cross and whose last positions are associated, which
-form a subsemigroup, it is a multiplicative map into a free monoid, and on two tiers it is
-injective there. The representations Wiebe's argument uses, a single label on one tier, lie
-outside this subsemigroup.
+Kornai's *scanning code* reads two tiers as the tapes of a coder that starts at their first
+positions. At each pair of positions it records `1` if they are associated and `0` if not, and it
+records `t` or `b` when it advances one tape alone. The *triple code* adds the labels of the two
+tiers. Between tiers whose lines do not cross the scanning code determines the lines, and it is
+compositional if the last positions of the left factor are associated.
 
 ## Main definitions
 
-* `ScanSymbol`: the letters `0`, `1`, `t` and `b` of the scanning code.
-* `scanFrom m n L x y`: the scanning code of a relation `L` between the positions below `m` and
-  the positions below `n`, read from positions `x` and `y`.
-* `AR.scanningCode X i j`: the scanning code of the lines of `X` from tier `i` to tier `j`.
-* `ScanTriple`: the letters of the triple code.
-* `ScanTriple.ofScan c u v`: the triples of the scanning code `c` labelled from the words `u`
-  and `v`.
-* `AR.tripleCode X i j`: the triple code of tiers `i` and `j` of `X`.
-* `AR.linkedAtEnd i j`: the subsemigroup of representations whose lines do not cross and whose
-  last positions on tiers `i` and `j` are associated.
-* `AR.tripleCodeHom i j`: the triple code as a multiplicative map on that subsemigroup.
+* `Autosegmental.ScanSymbol`: the letters `0`, `1`, `t` and `b` of the scanning code.
+* `Autosegmental.scanFrom m n L x y`: the scanning code of a relation `L` between the positions
+  below `m` and the positions below `n`, read from positions `x` and `y`.
+* `Autosegmental.AR.scanningCode X i j`: the scanning code of the lines of `X` from tier `i` to tier
+  `j`.
+* `Autosegmental.ScanTriple`: the letters of the triple code.
+* `Autosegmental.ScanTriple.ofScan c u v`: the triples of the scanning code `c` labelled from the
+  words `u` and `v`.
+* `Autosegmental.AR.tripleCode X i j`: the triple code of tiers `i` and `j` of `X`.
+* `Autosegmental.AR.linkedAtEnd i j`: the subsemigroup of representations whose lines do not cross
+  and whose last positions on tiers `i` and `j` are associated.
+* `Autosegmental.AR.tripleCodeHom i j`: the triple code as a multiplicative map on that
+  subsemigroup.
 
 ## Main results
 
-* `AR.wordHom_injective`: on a single tier, the word is an injective monoid homomorphism.
-* `AR.not_injective_mulHom_freeMonoid`: no multiplicative map from representations to strings
-  is injective.
-* `AR.scanningCode_eq_iff`: between tiers whose lines do not cross, two representations have the
-  same scanning code exactly when they have words of the same lengths and the same lines.
-* `AR.scanningCode_mul`: the scanning code of a product whose left factor ends in an association
-  is the concatenation of the codes of the factors.
-* `AR.not_forall_scanningCode_mul`: without that condition the scanning code is not compositional.
-* `AR.filterMap_top_tripleCode`, `AR.filterMap_bottom_tripleCode`,
-  `AR.flatMap_toScan_tripleCode`: the two words and the scanning code are read back from the
-  triple code.
-* `AR.tripleCode_mul`: the triple code is compositional where the scanning code is.
-* `AR.tripleCodeHom_injective`: on two tiers, the triple code is injective on representations
-  whose lines do not cross and whose last positions are associated.
+* `Autosegmental.AR.not_injective_mulHom_freeMonoid`: no multiplicative map from representations to
+  strings is injective.
+* `Autosegmental.AR.scanningCode_eq_iff`: between tiers whose lines do not cross, the scanning code
+  determines the lengths of the words and the lines.
+* `Autosegmental.AR.scanningCode_mul`, `Autosegmental.AR.tripleCode_mul`: the codes of a product
+  whose left factor ends in an association are the concatenations of the codes of the factors.
+* `Autosegmental.AR.not_forall_scanningCode_mul`: without that condition the scanning code is not
+  compositional.
+* `Autosegmental.AR.tripleCodeHom_injective`: on two tiers, the triple code is injective on
+  representations whose lines do not cross and whose last positions are associated.
 
 ## Implementation notes
 
 An encoding is a multiplicative map `AR τ →ₙ* FreeMonoid α`, with no condition on the empty
 representation, as Wiebe defines compositionality.
 
-The coder is defined on a relation between two initial segments of `ℕ`, so that the code of a
-factor of a product is the code of the product's relation inside the factor's positions. Kornai's
-coder starts at the first positions of both tapes, so the code says nothing about a
-representation with an empty tier. Lines can continue from both scanned positions only when two
-lines cross, a case Kornai's coder leaves open; the definition then advances the lower tape.
+The coder is defined on a relation between two initial segments of `ℕ`, so that the code of a factor
+of a product is the code of the product's relation inside the factor's positions. Kornai's coder
+starts at the first positions of both tapes, so the code says nothing about a representation with an
+empty tier. Lines can continue from both scanned positions only when two lines cross, a case
+Kornai's coder leaves open; the definition then advances the lower tape.
 
-The triple code is defined from the scanning code, as Kornai obtains it, by a transducer that
-reads the scanning code and the two words. Its compositionality then follows from the scanning
-code's and from the fact that the transducer reads a concatenation piece by piece once it reads
-the first piece exactly. A triple is a structure with named fields rather than a product
+The triple code is defined from the scanning code, as Kornai obtains it, by a transducer that reads
+the scanning code and the two words. Its compositionality then follows from the scanning code's and
+from the fact that the transducer reads a concatenation piece by piece once it reads the first piece
+exactly. A triple is a structure with named fields rather than a product
 `Option α × Bool × Option β`.
 
 ## References

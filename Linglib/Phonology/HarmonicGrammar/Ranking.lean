@@ -15,79 +15,50 @@ public import Mathlib.Algebra.Ring.GeomSum
 /-!
 # Rankings as weightings
 
-A weighting `w` of the constraints, with weights in an ordered additive monoid, penalizes a
-candidate by the sum of its violations weighted by `w`. Read along a ranking `σ` of `n`
-constraints, the penalty is a linear map on violation profiles, and the penalty of a candidate is
-the penalty of its profile. The relations between Optimality Theory and Harmonic Grammar are
-properties of this linear map.
+In Harmonic Grammar a *weighting* penalizes a candidate by the sum of its violations, each
+multiplied by the weight of its constraint. In Optimality Theory a *ranking* compares candidates on
+the highest constraint on which they differ. A ranking is itself a weighting, with weights in the
+lexicographically ordered monoid of violation profiles, where each weight is infinitely greater than
+the weights below it.
 
-A ranking is itself a weighting, with weights in the lexicographically ordered monoid of profiles:
-the constraint of rank `p` weighs the profile with a single violation at `p`. The penalty of a
-profile is then the profile itself, so the candidates of least penalty are the optimal candidates
-and the language of the ranking is a weighted language. No multiple of the weight of a constraint
-reaches the weight of a constraint ranked above it: each weight is infinitely greater than the
-weights below it.
+With real or natural weights the two agree only on bounded violations. If no constraint is violated
+more than `m` times, the *exponential weighting* in base `m + 1` selects the optimal candidates of
+the ranking.
 
-A weighting selects the optimal candidates of every tableau under a ranking iff its penalty is
-strictly monotone on profiles; where it is not, a tableau of two candidates tells them apart. On
-profiles with at most `m q` violations of the constraint of rank `q`, the penalty is strictly
-monotone iff the weight of each constraint `p` that can be violated exceeds
-`∑ q > p, m q • w (σ q)`, the penalty of every violation the constraints below it can incur. The
-exponential weighting in base `m + 1`, which gives the constraint of rank `p` the weight
-`(m + 1) ^ (n - 1 - p)`, meets this for the bound `m` on every constraint by the geometric sum,
-and so has the same language as the ranking on such tableaux. The marks of a system with finitely
-many inputs are bounded, so the language of each of its rankings is the weighted language of a
-positive weighting in `ℕ`.
-
-With weights in a linearly ordered group, the condition holds at every bound iff the weights are
-positive and each lies in a lower Archimedean class than the weights of the constraints ranked
-below it, so that no multiple of a lower weight reaches it. A ranking is thus a weighting whose
-weights lie in distinct Archimedean classes, ordered by rank. In an Archimedean monoid, such as the
-reals, the penalty of two or more constraints is never strictly monotone, and a weighting agrees
-with a ranking only on tableaux with bounded marks.
-
-Nor does every weighting come from a ranking. Under a weighting, two constraints can gang up on a
-third of greater weight: Japanese loanwords keep a voiced geminate, and keep a pair of voiced
-obstruents, but devoice a voiced geminate in a word with another voiced obstruent. A ranking that
-lets faithfulness beat each markedness constraint alone also lets it beat both together. So even
-in a system whose marks are at most one, where the language of every ranking is the language of
-its exponential weighting in base two, some positive weighting gives a language that no ranking
-gives: the languages of the rankings are a proper part of the languages of the positive
-weightings.
+Not every weighting comes from a ranking, since two constraints can *gang up* on a third of greater
+weight. Japanese loanwords keep a voiced geminate, and keep a pair of voiced obstruents, but devoice
+a voiced geminate in a word with another voiced obstruent. A ranking that lets faithfulness beat
+each markedness constraint alone also lets it beat both together.
 
 ## Main definitions
 
-* `Ranking.Enumeration.penalty σ w`: the penalty of a violation profile under `w`, a linear map.
-* `Ranking.Enumeration.lexWeighting σ`: the ranking as a weighting in the monoid of profiles.
-* `Ranking.Enumeration.expWeighting σ B`: the constraint of rank `p` weighs `B ^ (n - 1 - p)`.
+* `OptimalityTheory.Ranking.Enumeration.penalty σ w`: the penalty of a violation profile under `w`,
+  a linear map.
+* `OptimalityTheory.Ranking.Enumeration.lexWeighting σ`: the ranking as a weighting in the monoid of
+  profiles.
+* `OptimalityTheory.Ranking.Enumeration.expWeighting σ B`: the constraint of rank `p` weighs
+  `B ^ (n - 1 - p)`.
 
 ## Main results
 
-* `Ranking.Enumeration.penalty_profile`: the penalty of a candidate is the penalty of its
-  profile.
-* `Ranking.Enumeration.forall_le_argmin_eq_optimal_iff`: a weighting selects the optimal
-  candidates of every tableau with marks at most `m` iff each weight exceeds the penalty of every
-  violation the constraints below it can incur.
-* `Ranking.Enumeration.forall_sum_nsmul_lt_iff`: in a linearly ordered group, that holds for all
-  bounds iff the weights are positive, in Archimedean classes increasing down the ranking.
-* `Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly ordered group
-  selects the optimal candidates of every tableau under a ranking iff its weights are so ordered.
-* `ConstraintSystem.weightedLanguage_lexWeighting`: the language of a ranking is the weighted
-  language of its lexicographic weighting.
-* `ConstraintSystem.weightedLanguage_expWeighting`: in a base above every mark, the weighted
-  language of the exponential weighting is the language of the ranking.
-* `ConstraintSystem.exists_weightedLanguage_eq_language`: with finitely many inputs, the language
-  of each ranking is the weighted language of a positive weighting in `ℕ`.
-* `Ranking.Enumeration.exists_argmin_ne_optimal`: no weighting in an Archimedean monoid selects the
-  optimal candidates of every tableau under a ranking of two or more constraints.
-* `ConstraintSystem.exists_weightedLanguage_ne_language`: a gang effect gives a weighted language
-  that is the language of no ranking.
+* `OptimalityTheory.Ranking.Enumeration.forall_le_argmin_eq_optimal_iff`: a weighting selects the
+  optimal candidates of every tableau with bounded marks if and only if each weight exceeds the
+  greatest penalty that the constraints below it can incur.
+* `OptimalityTheory.Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly
+  ordered group selects the optimal candidates of every tableau if and only if its weights are
+  positive and in Archimedean classes ordered by rank.
+* `OptimalityTheory.Ranking.Enumeration.exists_argmin_ne_optimal`: no weighting in an Archimedean
+  monoid does so for two or more constraints.
+* `OptimalityTheory.ConstraintSystem.exists_weightedLanguage_eq_language`: with finitely many
+  inputs, the language of each ranking is the weighted language of a positive weighting in `ℕ`.
+* `OptimalityTheory.ConstraintSystem.exists_weightedLanguage_ne_language`: a gang effect gives a
+  weighted language that is the language of no ranking.
 
 ## Implementation notes
 
 Archimedean classes are those of a linearly ordered group, so the characterization by classes
-assumes one. The lexicographic weighting takes values in the monoid `Lex (Fin n → ℕ)`, which lies
-in the group `Lex (Fin n → ℤ)`; the failure in an Archimedean monoid needs no group.
+assumes one. The lexicographic weighting takes values in the monoid `Lex (Fin n → ℕ)`, which lies in
+the group `Lex (Fin n → ℤ)`; the failure in an Archimedean monoid needs no group.
 
 ## TODO
 

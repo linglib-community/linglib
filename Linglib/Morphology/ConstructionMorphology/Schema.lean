@@ -13,46 +13,44 @@ public import Mathlib.Order.Lattice
 /-!
 # Constructional schemas
 
-This file defines the schemas of Construction Morphology and Relational Morphology, which are
-lexical entries with variables. A schema assigns each slot a value in a partial order with a
-bottom `⊥`. A slot above `⊥` is a constant and a slot at `⊥` is a variable, open if the schema
-marks it and closed otherwise. An item instantiates a schema if it lies above the schema's
-description at every slot.
+A *schema* of Construction Morphology is a lexical entry with variables, as the schema `[V -er]` for
+English agent nouns has a variable for the verb. Each slot of a schema has a value in a partial
+order with a bottom `⊥`. A slot above `⊥` is a constant, and a slot at `⊥` is a variable. An item
+*instantiates* a schema if it lies above the schema's description at every slot.
 
-Unification is the partial join of descriptions and Structural Intersection is their meet. The
-instances of a successful unification are
-[the common instances of its arguments](##instantiates_iff_of_isLUB), and the intersection
-of two items [instantiates exactly the schemas that both instantiate](##instantiates_inf_iff). Among
-descriptions over the same slots it is their least general generalization in Plotkin's sense,
-which Jackendoff and Audring compare to Albright and Hayes's minimal generalization. It does not
-recover coindexation: the intersection of $aa$ and $bb$ is two unrelated variables, where
-Plotkin's generalization is one variable twice. Coindexation is stated by
-`ConstructionMorphology.Pattern`, whose meet is that generalization.
+A variable is *open* or *closed*. An open variable takes any filler, and a closed one takes only the
+fillers attested among the stored items. A schema is *productive* if it has no closed variable.
 
-Over a lexicon of stored items, a schema relates the stored items that instantiate it and
-generates the instances whose closed variables take fillers attested among those stored items, so
-it [relates exactly the stored items it generates](##relates_iff_mem_and_generates). A schema is
-productive if it has no closed variable, which holds exactly when
-[it generates its own description over the empty lexicon](##isProductive_iff_generates_empty).
+Unification is the partial join of descriptions, and Structural Intersection is their meet.
 
 ## Main definitions
 
-* `Schema`: A schema is a slot-indexed description with a set of variables marked open.
-* `Schema.Instantiates`: An item lies above a schema's description at every slot.
-* `Schema.Relates`: A schema relates a stored item that instantiates it.
-* `Schema.Generates`: A schema generates an instance whose closed variables take attested fillers.
-* `Schema.IsProductive`: A schema has no closed variable.
-* `Instantiation`: Two items agree except at some slots, where the second is strictly above.
-* `Contrast`: Two items agree except at some slots, where they are incompatible.
+* `ConstructionMorphology.Schema`: a description with a set of open variables.
+* `ConstructionMorphology.Schema.Instantiates`: an item lies above a schema's description at every
+  slot.
+* `ConstructionMorphology.Schema.Relates`: a schema relates a stored item that instantiates it.
+* `ConstructionMorphology.Schema.Generates`: a schema generates an instance whose closed variables
+  take attested fillers.
+* `ConstructionMorphology.Schema.IsProductive`: a schema has no closed variable.
+
+## Main results
+
+* `ConstructionMorphology.Schema.instantiates_inf_iff`: the intersection of two items instantiates
+  the schemas that both instantiate.
+* `ConstructionMorphology.Schema.relates_iff_mem_and_generates`: a schema relates the stored items
+  that it generates.
 
 ## Implementation notes
 
-Openness is marked on variables rather than on a schema as a whole, following Jackendoff and
-Audring. Only a variable can be marked open, so a schema is determined by its description and its
-open variables. The items a schema generates form
-[a product of slotwise filler sets](##generates_iff_mem_pi), so a schema with two closed variables
-generates unstored combinations of attested fillers. The toponym and idiom schemas that motivate
-closed variables have one each.
+Openness is marked on variables and not on a schema as a whole, following Jackendoff and Audring.
+Only a variable can be marked open, so a schema is determined by its description and its open
+variables. A schema with two closed variables generates unstored combinations of attested fillers.
+The toponym and idiom schemas that motivate closed variables have one each.
+
+The meet of two descriptions is their least general generalization in Plotkin's sense, which
+Jackendoff and Audring compare to Albright and Hayes's minimal generalization. It does not recover
+coindexation, since the intersection of $aa$ and $bb$ is two unrelated variables. Coindexation is
+stated by `ConstructionMorphology.Pattern`.
 
 ## References
 

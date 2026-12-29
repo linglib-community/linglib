@@ -15,28 +15,40 @@ public import Mathlib.Order.Filter.Extr
 /-!
 # Training a discriminative lexicon
 
-The linear discriminative lexicon relates form and meaning by learned matrices rather than by
-stored, decomposed entries. Words' forms and meanings are row vectors, stacked into a form matrix
-`C` and a semantic matrix `S`; production predicts `Ĉ = SG` and comprehension `Ŝ = CF`. Training
-solves `SG = C` in the least-squares sense, `G` minimising the frequency-weighted loss
-`∑ᵢ qᵢ ‖(SG − C)ᵢ‖²`, and comprehension is the same regression with the matrices exchanged. Uniform
-weights give endstate learning and token counts give frequency-informed learning, which is
-[endstate learning on the repeated tokens](##isEndstateTrained_submatrix_fst_iff) and equally
-[on the `√Q`-premultiplied matrices](##isEndstateTrained_diagonal_sqrt_mul_iff). Endstate learning
-is [orthogonal projection](##isEndstateTrained_iff_predicted_eq_starProjection) onto the space of
-predictions, whence the [normal equations](##isTrained_iff) `SᵀQ(SG − C) = 0`,
-[existence](##exists_isTrained), and [unique predictions](##IsTrained.mul_eq); the matrix itself is
-unique [exactly when the experienced meanings span the meaning space](##existsUnique_isTrained_iff).
-A trained matrix [sends the centre of mass](##IsTrained.centerMass_vecMul_eq_of_decodable) of a
-linearly decodable set of meanings to that of its forms.
+In the linear *discriminative lexicon* the forms and meanings of words are vectors, stacked into a
+form matrix `C` and a semantic matrix `S`, and learned matrices relate the two. Production predicts
+the forms as `SG`, and comprehension predicts the meanings as `CF`.
+
+*Training* chooses the matrix `G` that minimizes the frequency-weighted squared error
+`∑ᵢ qᵢ ‖(SG − C)ᵢ‖²`. Uniform weights give *endstate* learning, and token counts give
+*frequency-informed* learning. Comprehension is the same regression with the matrices exchanged.
+
+## Main definitions
+
+* `DiscriminativeLexicon.weightedLoss`: the frequency-weighted squared error.
+* `DiscriminativeLexicon.IsTrained`, `DiscriminativeLexicon.IsEndstateTrained`: a matrix that
+  minimizes it.
+
+## Main results
+
+* `DiscriminativeLexicon.isTrained_iff`: the normal equations.
+* `DiscriminativeLexicon.exists_isTrained`, `DiscriminativeLexicon.IsTrained.mul_eq`: a trained
+  matrix exists, and its predictions are unique.
+* `DiscriminativeLexicon.existsUnique_isTrained_iff`: the matrix is unique if and only if the
+  experienced meanings span the meaning space.
+* `DiscriminativeLexicon.isEndstateTrained_submatrix_fst_iff`: frequency-informed learning is
+  endstate learning on the repeated tokens.
+* `DiscriminativeLexicon.IsTrained.centerMass_vecMul_eq_of_decodable`: a trained matrix sends the
+  centre of mass of a linearly decodable set of meanings to that of its forms.
 
 ## Implementation notes
 
-The mappings are the papers' matrices rather than bundled linear maps, and `S`, `C` and `q` are
-separate arguments, so statements read as the papers' equations; `Matrix.vecMulLinear` gives the
-linear map where linear algebra needs one. The papers' weight matrix `Q` is `Matrix.diagonal` of
-`q`. *Linearly decodable* is our term, not the papers': a set of usage events is linearly decodable
-when membership in it is a linear functional of the meanings.
+The mappings are matrices and not bundled linear maps, and `S`, `C` and `q` are separate arguments,
+so that statements read as the papers' equations. The papers' weight matrix `Q` is
+`Matrix.diagonal q`.
+
+A set of usage events is *linearly decodable* if membership in it is a linear functional of the
+meanings. The term is not in the papers.
 
 ## TODO
 
@@ -44,20 +56,14 @@ The deep mappings that replace or augment the linear ones, DDL and ResLDL, are n
 
 ## References
 
-* [R. H. Baayen, Y.-Y. Chuang, E. Shafaei-Bajestan and J. P. Blevins, *The discriminative
-  lexicon* (2019)][baayen-2019]
-* [Y.-Y. Chuang, M. J. Bell, Y.-H. Tseng and R. H. Baayen, *Word-specific tonal realizations
-  in Mandarin* (2026)][chuang-bell-tseng-baayen-2026]
-* [S. Gahl and R. H. Baayen, *Time and thyme again* (2024)][gahl-baayen-2024]
-* [M. Heitmeier, *Mappings in the Discriminative Lexicon Model* (2024)][heitmeier-2024]
-* [M. Heitmeier, Y.-Y. Chuang, S. D. Axen and R. H. Baayen, *Frequency effects in linear
-  discriminative learning* (2024)][heitmeier-chuang-axen-baayen-2024]
-* [M. Heitmeier, Y.-Y. Chuang and R. H. Baayen, *The Discriminative Lexicon*
-  (2026)][heitmeier-chuang-baayen-2026]
-* [M. Heitmeier, V. Schmidt, H. P. A. Lensch and R. H. Baayen, *Is deeper always better?*
-  (2025)][heitmeier-schmidt-lensch-baayen-2025]
-* [Y. Lu, Y.-Y. Chuang and R. H. Baayen, *The realization of tones in spontaneous spoken
-  Taiwan Mandarin* (2026)][lu-chuang-baayen-2026]
+* [baayen-2019]
+* [chuang-bell-tseng-baayen-2026]
+* [gahl-baayen-2024]
+* [heitmeier-2024]
+* [heitmeier-chuang-axen-baayen-2024]
+* [heitmeier-chuang-baayen-2026]
+* [heitmeier-schmidt-lensch-baayen-2025]
+* [lu-chuang-baayen-2026]
 -/
 
 @[expose] public section

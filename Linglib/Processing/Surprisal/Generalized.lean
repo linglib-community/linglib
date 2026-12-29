@@ -10,50 +10,43 @@ public import Linglib.Core.InformationTheory.Entropy.Surprisal
 /-!
 # Generalized surprisal
 
-This file defines the generalized surprisal of [giulianelli-opedal-cotterell-2024]. A
-comprehender's language model in a context is a probability measure `μ` on alternative
-continuations, and a scoring function `g` scores an alternative against the target. The expected
-score of a target `w` is `∫ a, g a w ∂μ`, and a generalized surprisal model is a pair of a warping
-function `f : ℝ → ℝ` and a scoring function: the generalized surprisal of the target is the warped
-expected score. The score fixes what counts as an accurate prediction, and the warping the
-functional relationship between prediction accuracy and the measured cost, the question
-[smith-levy-2013] ask of surprisal.
+A comprehender's language model gives, in a context, a probability measure on alternative
+continuations. A *generalized surprisal* model scores each alternative against the target, takes the
+expected score, and applies a *warping* function to it. The score fixes what counts as an accurate
+prediction, and the warping relates the accuracy to the measured cost.
 
-The expected score of the indicator of an event of alternatives, `𝟙[a ∈ S w]`, is the event's
-probability. Over strings the event is the set of continuations that begin with the target; over
-next units it is the target itself, and then surprisal [levy-2008], through its real part, is
-the model with the negative logarithm, and the next-unit probability the model with the identity.
-Information value [giulianelli-wallbridge-fernandez-2023], summarised by its mean, is the expected
-score of a distance, and the complementary score `1 - g` has expected value one minus that of
-`g`. A score is anticipatory when it ignores the target and responsive otherwise, the distinction
-[pimentel-etal-2023] draw informally for reading times; an anticipatory score has the same
-expected value at every target, and entropy is the expected value of the anticipatory score of
-each alternative by its own surprisal.
+If an alternative scores one when it is the target and zero otherwise, the expected score is the
+probability of the target, and warping by the negative logarithm gives surprisal. If the score is a
+distance, the expected score is the mean information value.
+
+A score is *anticipatory* if it ignores the target and *responsive* otherwise. Entropy is the
+expected value of an anticipatory score, the surprisal of each alternative.
 
 ## Main definitions
 
-* `expectedScore μ g w`: the expected score `∫ a, g a w ∂μ` of the target `w`.
-* `genSurprisal μ f g w`: the generalized surprisal `f (expectedScore μ g w)`.
-* `IsAnticipatory g`: the score `g` is constant in the target.
-* `indicatorScore`: the score that is one when the alternative is the target.
+* `InformationTheory.expectedScore`: the expected score of a target.
+* `InformationTheory.genSurprisal`: the generalized surprisal of a target.
+* `InformationTheory.IsAnticipatory`: a score is constant in the target.
+* `InformationTheory.indicatorScore`: the score that is one if the alternative is the target.
 
 ## Main results
 
-* `expectedScore_indicator`: the expected indicator of an event is the event's probability.
-* `expectedScore_one_sub`: the complementary score has expected value one minus that of the
-  score.
-* `genSurprisal_negLog_indicatorScore`: the indicator model with the negative logarithm is the
-  target's surprisal.
-* `IsAnticipatory.expectedScore_eq`: an anticipatory score does not depend on the target.
-* `not_isAnticipatory_indicatorScore`: the indicator score is responsive.
-* `expectedScore_surprisal`: entropy is the expected score of an anticipatory model.
+* `InformationTheory.genSurprisal_negLog_indicatorScore`: the indicator model with the negative
+  logarithm is surprisal.
+* `InformationTheory.IsAnticipatory.expectedScore_eq`: an anticipatory score has the same expected
+  value at every target.
+* `InformationTheory.expectedScore_surprisal`: entropy is the expected score of an anticipatory
+  model.
 
 ## Implementation notes
 
-The source's language model is a family of distributions indexed by the context, and its scoring
-function takes the context as a third argument. Every statement here concerns one context, so the
-model is a measure and the score a function of the alternative and the target; a context-dependent
-model is `expectedScore (L c) (g · · c)`.
+The definition is that of Giulianelli, Opedal and Cotterell, whose scoring function takes the
+context as a third argument. Every statement here concerns one context, so the model is a measure
+and the score a function of the alternative and the target. A context-dependent model is
+`expectedScore (L c) (g · · c)`.
+
+The distinction between anticipatory and responsive scores is drawn informally by Pimentel and
+colleagues.
 
 ## References
 
