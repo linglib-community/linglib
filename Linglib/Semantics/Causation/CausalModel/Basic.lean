@@ -31,6 +31,8 @@ is how a finite model computes it.
 
 * `CausalModel.isFixedPt_solve`, `CausalModel.eq_solve_of_isFixedPt`: the solution is the unique
   fixed point of `step`
+* `CausalModel.solve_rel`: the solutions of two models are related when their equations preserve
+  the relation
 * `CausalModel.solve_eq_iterate`, `CausalModel.solve_eq_iterate_card`: iterating `step` past a
   ranking of the graph reaches it, so in a finite model `decide` evaluates the solution
   (`CausalModel.decidableEqSolve`)
@@ -138,6 +140,15 @@ theorem isFixedPt_iff_eq_solve {u : U} {x : ∀ v, α v} :
 
 theorem solve_apply (u : U) (v : V) : M.solve u v = M.eqn v u (M.solve u) :=
   WellFounded.fixedPoint_apply (dependsOn_step u) v
+
+/-- If the equations of two models on the same variables preserve a relation between their values,
+their solutions are related. -/
+theorem solve_rel {U' : Type*} {β : V → Type*} [∀ v, Nonempty (β v)] {N : CausalModel U' V β}
+    [N.IsAcyclic] {u : U} {u' : U'} (R : ∀ v, α v → β v → Prop)
+    (h : ∀ v x y, (∀ w, M.graph.Adj w v → R w (x w) (y w)) → R v (M.eqn v u x) (N.eqn v u' y))
+    (v : V) : R v (M.solve u v) (N.solve u' v) := by
+  induction v using hM.induction with
+  | _ v ih => rw [solve_apply, solve_apply (M := N)]; exact h v _ _ ih
 
 /-- Iterating the equations from any assignment past a ranking of the graph reaches the
 solution. -/
