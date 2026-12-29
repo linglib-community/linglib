@@ -1,15 +1,10 @@
 module
 
-public import Linglib.Core.Basic.Sign
 public import Linglib.Logic.ComparativeProbability.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Pi
-public import Mathlib.Algebra.Order.Group.Indicator
-public import Mathlib.Basic.Sign.Basic
-public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Scott's cancellation condition
@@ -27,17 +22,10 @@ Generalized cancellation lets the concluding pair be repeated: when the families
 with `xᵢ ≿ yᵢ` for every `i`, are balanced once `k + 1` copies of `X` join the first and of `Y`
 the second, then `Y ≿ X`. It implies cancellation, and the two agree for a total relation.
 
-A comparison `A ≿ B` of disjoint sets is a sign vector `v : W → SignType` with positive support
-`A` and negative support `B`. The sign-vector form of cancellation says that when valid
-comparisons sum to zero as integer vectors, each holds reversed. Cancellation implies it.
-
 ## Main definitions
 
 * `ComparativeProbability.Cancellation`: Scott's cancellation condition.
 * `ComparativeProbability.GeneralizedCancellation`: generalized finite cancellation.
-* `ComparativeProbability.comparisonSum`: the sum of a multiset of comparisons as an integer
-  vector.
-* `ComparativeProbability.SignCancellation`: cancellation in sign-vector form.
 
 ## Main results
 
@@ -48,8 +36,6 @@ comparisons sum to zero as integer vectors, each holds reversed. Cancellation im
   axioms.
 * `ComparativeProbability.generalizedCancellation_iff_cancellation`: for a total relation
   generalized cancellation is cancellation.
-* `ComparativeProbability.Cancellation.signCancellation`: cancellation gives its sign-vector
-  form.
 
 ## Implementation notes
 
@@ -171,78 +157,5 @@ theorem GeneralizedCancellation.of_fintype {r : Set W → Set W → Prop}
   refine h _ k (fun i ↦ x (e.symm i)) (fun i ↦ y (e.symm i)) X Y ?_ fun i ↦ hprem _
   rw [hsum x, hsum y]
   exact hbal
-
-/-! ### Sign vectors as comparisons -/
-
-private theorem signCast_eq_ite (s : SignType) :
-    (s : ℤ) = (if s = 1 then 1 else 0) - (if s = -1 then 1 else 0) := by
-  cases s <;> rfl
-
-/-- `comparisonSum M` sums a multiset of sign vectors as an integer vector. -/
-def comparisonSum (M : Multiset (W → SignType)) (i : W) : ℤ := (M.map fun v ↦ (v i : ℤ)).sum
-
-@[simp] theorem comparisonSum_zero (i : W) : comparisonSum (0 : Multiset (W → SignType)) i = 0 :=
-  rfl
-
-@[simp] theorem comparisonSum_cons (v : W → SignType) (M : Multiset (W → SignType)) (i : W) :
-    comparisonSum (v ::ₘ M) i = v i + comparisonSum M i := by
-  simp [comparisonSum]
-
-@[simp] theorem comparisonSum_add (M N : Multiset (W → SignType)) (i : W) :
-    comparisonSum (M + N) i = comparisonSum M i + comparisonSum N i := by
-  simp [comparisonSum]
-
-theorem comparisonSum_coe (L : List (W → SignType)) (i : W) :
-    comparisonSum (L : Multiset (W → SignType)) i = (L.map fun v ↦ (v i : ℤ)).sum := by
-  simp [comparisonSum]
-
-/-! ### Scott's condition -/
-
-/-- Cancellation in **sign-vector form** says that when a multiset of valid comparisons of
-disjoint sets sums to zero as integer vectors, every comparison in it also holds reversed. -/
-def SignCancellation (ge : Set W → Set W → Prop) : Prop :=
-  ∀ M : Multiset (W → SignType), (∀ v ∈ M, ge (posSupport v) (negSupport v)) →
-    comparisonSum M = 0 → ∀ v ∈ M, ge (negSupport v) (posSupport v)
-
-section Bridge
-
-private theorem comparisonSum_coe_eq (L : List (W → SignType)) (s : W) :
-    comparisonSum (L : Multiset (W → SignType)) s =
-      ((L.map fun w ↦ (posSupport w).indicator (1 : W → ℕ) s).sum : ℤ) -
-        (L.map fun w ↦ (negSupport w).indicator (1 : W → ℕ) s).sum := by
-  classical
-  induction L with
-  | nil => simp
-  | cons w L ih =>
-    simp only [← Multiset.cons_coe, comparisonSum_cons, ih, List.map_cons, List.sum_cons,
-      Set.indicator_apply, mem_posSupport, mem_negSupport, Pi.one_apply, signCast_eq_ite (w s)]
-    push_cast
-    split_ifs <;> ring
-
-/-- Cancellation gives its sign-vector form, listing the comparisons of a multiset with the
-chosen one first. -/
-theorem Cancellation.signCancellation {r : Set W → Set W → Prop} (h : Cancellation r) :
-    SignCancellation r := by
-  classical
-  intro M hge hsum v hv
-  have hM : M = ((v :: (M.erase v).toList : List (W → SignType)) : Multiset (W → SignType)) := by
-    rw [← Multiset.cons_coe, Multiset.coe_toList, Multiset.cons_erase hv]
-  set L := (M.erase v).toList
-  refine h L.length (Fin.cons (posSupport v) fun i ↦ posSupport L[i.1])
-    (Fin.cons (negSupport v) fun i ↦ negSupport L[i.1]) (funext fun s ↦ ?_) fun i ↦ ?_
-  · have := congrFun hsum s
-    rw [hM, comparisonSum_coe_eq, Pi.zero_apply] at this
-    simp only [List.map_cons, List.sum_cons] at this
-    have hp : ∑ i : Fin L.length, (posSupport L[i.1]).indicator (1 : W → ℕ) s =
-        (L.map fun w ↦ (posSupport w).indicator 1 s).sum :=
-      Fin.sum_univ_fun_getElem L fun w ↦ (posSupport w).indicator 1 s
-    have hn : ∑ i : Fin L.length, (negSupport L[i.1]).indicator (1 : W → ℕ) s =
-        (L.map fun w ↦ (negSupport w).indicator 1 s).sum :=
-      Fin.sum_univ_fun_getElem L fun w ↦ (negSupport w).indicator 1 s
-    simp only [Finset.sum_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hp, hn]
-    omega
-  · simpa using hge _ (Multiset.mem_of_mem_erase (Multiset.mem_toList.mp (List.getElem_mem _)))
-
-end Bridge
 
 end ComparativeProbability
