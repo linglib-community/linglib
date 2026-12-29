@@ -5,22 +5,22 @@
       {
         "Value": "oral [VGV]",
         "Lean": "oral",
-        "Description": "a stem ending in a vowel, a glide and an oral vowel"
+        "Description": "a stem ending in a vowel, a glide, and an oral vowel"
       },
       {
         "Value": "pre-N [VGṼN]",
         "Lean": "preN",
-        "Description": "a stem ending in a vowel, a glide, a vowel and a nasal consonant of the same morpheme"
+        "Description": "a stem ending in a vowel, a glide, a vowel, and a nasal consonant of the same morpheme"
       },
       {
         "Value": "contrastive nasal [ṼG̃Ṽ=NV]",
         "Lean": "nasalNV",
-        "Description": "a stem ending in a vowel, a glide and a contrastive nasal vowel, with a postposition beginning in a nasal consonant"
+        "Description": "a stem ending in a vowel, a glide, and a contrastive nasal vowel, with a postposition beginning in a nasal consonant"
       },
       {
         "Value": "contrastive nasal [ṼG̃Ṽ=CV]",
         "Lean": "nasalCV",
-        "Description": "a stem ending in a vowel, a glide and a contrastive nasal vowel, with a postposition beginning in an oral stop"
+        "Description": "a stem ending in a vowel, a glide, and a contrastive nasal vowel, with a postposition beginning in an oral stop"
       }
     ]
   },

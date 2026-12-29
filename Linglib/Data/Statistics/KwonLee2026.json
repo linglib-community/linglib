@@ -2,7 +2,7 @@
   "meta": {
     "bibkey": "kwon-lee-2026",
     "method": "experiment",
-    "description": "Three experiments on the Korean null pronoun, the colloquial overt pronoun kyay and a demonstrative with a noun, each the subject of a target sentence after a context sentence. Experiment 1 rates naturalness with a sole antecedent; Experiment 2 rates naturalness and asks a comprehension question where the gender of a noun picks the subject or the object of the context sentence as antecedent; Experiment 3 rates naturalness and asks for the antecedent where both are of the same gender. Means and percentages are given as printed, and each contrast with the estimate, standard error, z and p-value of the mixed model or Holm-adjusted comparison the paper reports for it. The subject-antecedent shares of earlier studies are those the paper's introduction reports.",
+    "description": "Three experiments on the Korean null pronoun, the colloquial overt pronoun kyay, and a demonstrative with a noun, each the subject of a target sentence after a context sentence. Experiment 1 rates naturalness with a sole antecedent; Experiment 2 rates naturalness and asks a comprehension question where the gender of a noun picks the subject or the object of the context sentence as antecedent; Experiment 3 rates naturalness and asks for the antecedent where both are of the same gender. Means and percentages are given as printed, and each contrast with the estimate, standard error, z, and p-value of the mixed model or Holm-adjusted comparison the paper reports for it. The subject-antecedent shares of earlier studies are those the paper's introduction reports.",
     "rawData": [
       {"url": "https://osf.io/8mv2w/files/osfstorage?view_only=53a39b26ad5840469cb969a942c521c3", "doc": "data and code for all analyses"}
     ]
@@ -110,10 +110,10 @@
         {"setting": "Experiment 2, naturalness, object-biased", "form": "null pronoun", "value": "3.94", "se": null},
         {"setting": "Experiment 2, naturalness, object-biased", "form": "overt pronoun", "value": "4.42", "se": null},
         {"setting": "Experiment 2, naturalness, object-biased", "form": "full NP", "value": "4.56", "se": null},
-        {"setting": "Experiment 3, subject choice", "form": "null pronoun", "value": "70.6", "se": null, "note": "Figure 3, which prints the object choices as 29.4, 57.2 and 64.7"},
+        {"setting": "Experiment 3, subject choice", "form": "null pronoun", "value": "70.6", "se": null, "note": "Figure 3, which prints the object choices as 29.4, 57.2, and 64.7"},
         {"setting": "Experiment 3, subject choice", "form": "overt pronoun", "value": "42.8", "se": null},
         {"setting": "Experiment 3, subject choice", "form": "full NP", "value": "35.3", "se": null},
-        {"setting": "Experiment 3, naturalness", "form": "null pronoun", "value": "5.3", "se": "0.08", "note": "Table 5; the text gives the standard errors as 0.075, 0.069 and 0.071"},
+        {"setting": "Experiment 3, naturalness", "form": "null pronoun", "value": "5.3", "se": "0.08", "note": "Table 5; the text gives the standard errors as 0.075, 0.069, and 0.071"},
         {"setting": "Experiment 3, naturalness", "form": "overt pronoun", "value": "5.3", "se": "0.07"},
         {"setting": "Experiment 3, naturalness", "form": "full NP", "value": "5.4", "se": "0.07"}
       ]

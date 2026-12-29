@@ -9,7 +9,7 @@ Auto-generated from `Linglib/Data/Statistics/KrizChemla2015.json` by `scripts/ge
 Do not edit by hand: edit the JSON and re-run the generator.
 
 Truth-value judgments of sentences with a plural definite, unembedded and in the scope of negation,
-all, or every, no, and exactly two, against displays of nine symbols, or of four cells of nine
+all or every, no, and exactly two, against displays of nine symbols, or of four cells of nine
 symbols each (Experiments A0 to A3, B1 to B3), or against pictures of four boys with nine presents
 each (C2 to C4). Method A asks one group whether a sentence is completely true and another whether
 it is completely false; method B offers completely true, completely false, and neither. A gap is

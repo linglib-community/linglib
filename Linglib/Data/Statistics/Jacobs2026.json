@@ -2,7 +2,7 @@
  "meta": {
   "bibkey": "jacobs-2026",
   "method": "corpus",
-  "description": "Counts of Latialis/Latiaris and linealis/linearis in the Library of Latin Texts, from the combined searches *latiali/*latiale, *latiari/*latiare, *lineale/*lineali and *lineari/*lineare, per period.",
+  "description": "Counts of Latialis/Latiaris and linealis/linearis in the Library of Latin Texts, from the combined searches *latiali/*latiale, *latiari/*latiare, *lineale/*lineali, and *lineari/*lineare, per period.",
   "rawData": []
  },
  "types": [
@@ -28,7 +28,7 @@
   {
    "name": "table23",
    "structure": "HiatusCounts",
-   "doc": "the occurrences of Latialis, Latiaris, linealis and linearis per period.",
+   "doc": "the occurrences of Latialis, Latiaris, linealis, and linearis per period.",
    "locator": "(23), p. 138",
    "verified": "page-image",
    "key": [

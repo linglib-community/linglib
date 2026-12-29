@@ -2,13 +2,13 @@
  "meta": {
   "bibkey": "kriz-chemla-2015",
   "method": "experiment",
-  "description": "Truth-value judgments of sentences with a plural definite, unembedded and in the scope of negation, all or every, no, and exactly two, against displays of nine symbols, or of four cells of nine symbols each (Experiments A0 to A3, B1 to B3), or against pictures of four boys with nine presents each (C2 to C4). Method A asks one group whether a sentence is completely true and another whether it is completely false; method B offers completely true, completely false and neither. A gap is diagnosed by three logistic mixed-effects comparisons of the target sentences (the) with the controls (all the).",
+  "description": "Truth-value judgments of sentences with a plural definite, unembedded and in the scope of negation, all or every, no, and exactly two, against displays of nine symbols, or of four cells of nine symbols each (Experiments A0 to A3, B1 to B3), or against pictures of four boys with nine presents each (C2 to C4). Method A asks one group whether a sentence is completely true and another whether it is completely false; method B offers completely true, completely false, and neither. A gap is diagnosed by three logistic mixed-effects comparisons of the target sentences (the) with the controls (all the).",
   "rawData": []
  },
  "types": [
   {
    "name": "Experiment",
-   "doc": "The experiment; method A asks one group whether a sentence is completely true and another whether it is completely false, method B offers completely true, completely false and neither.",
+   "doc": "The experiment; method A asks one group whether a sentence is completely true and another whether it is completely false, method B offers completely true, completely false, and neither.",
    "levels": [
     {
      "name": "a0",
@@ -1138,7 +1138,7 @@
   {
    "name": "diagnostics",
    "structure": "Diagnostic",
-   "doc": "the three statistical diagnostics of a gap for each environment and gap condition of an experiment, the coefficient, the χ² statistic and the p-value as printed, as a decimal or as a power of ten.",
+   "doc": "the three statistical diagnostics of a gap for each environment and gap condition of an experiment, the coefficient, the χ² statistic, and the p-value as printed, as a decimal or as a power of ten.",
    "locator": "§2.1.6, Tables 3–11",
    "verified": "page-image",
    "columns": [
@@ -1916,7 +1916,7 @@
   {
    "name": "situations",
    "structure": "Situation",
-   "doc": "the situations of the theoretical comparison for 'Exactly 2 teachers like their students', how many of their students Bill, Mary and Sue like, the condition each corresponds to and whether a gap was found there. The truth values of the parses and the construals' predictions it also prints are derived in the study.",
+   "doc": "the situations of the theoretical comparison for 'Exactly 2 teachers like their students', how many of their students Bill, Mary, and Sue like, the condition each corresponds to, and whether a gap was found there. The truth values of the parses and the construals' predictions it also prints are derived in the study.",
    "locator": "Table 12",
    "verified": "page-image",
    "columns": [
