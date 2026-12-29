@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Causation.CausalModel.Observation
-public import Mathlib.Order.Closure
 
 /-!
 # Developing an observation through a causal model
@@ -33,9 +32,6 @@ an intervention settles, in every context under that intervention
   variable against its strict development
 * `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.development`: the Kleene development as a map on situations
-* `CausalModel.IsConsistent`: an observation that does not contradict its own development
-* `CausalModel.developmentClosure`: the Kleene development as a closure operator on the
-  consistent observations
 
 ## Main results
 
@@ -47,12 +43,6 @@ an intervention settles, in every context under that intervention
 * `CausalModel.le_development`, `CausalModel.development_development`: an observation is part of
   its development, and developing twice settles nothing more
 * `CausalModel.Forced.entails`: the Kleene development is sound for entailment over contexts
-* `CausalModel.isConsistent_of_nonempty_contexts`: an observation that holds in some context is
-  consistent
-* `CausalModel.development_mono`: the Kleene development is monotone into a consistent
-  observation
-* `CausalModel.IsConsistent.development`: the development of a consistent observation is
-  consistent
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
 * `CausalModel.CausallyEntails.mono`, `CausalModel.isConsistentSupersituation_iff`: the
@@ -74,10 +64,8 @@ context. A model whose root variables read the context therefore leaves them uns
 observation settles them, as the strict development of Schulz leaves undetermined background
 variables. Both developments are families of predicates `∀ v, α v → Prop`, which spares choosing
 the value a variable is settled to. The Kleene development is also given as a map on situations,
-which is extensive and idempotent but monotone only into a consistent observation, one that
-settles no variable against the value its own development forces, since an observation may
-otherwise contradict what a smaller one forces. It is therefore a `ClosureOperator` on the
-subtype of consistent observations and not on all situations.
+which is extensive and idempotent but not monotone, since an observation may contradict what a
+smaller one forces.
 
 The strict development is not monotone either, and Nadathur's consistent supersituations are the
 extensions along which it is. Her condition is asked of the inner variables, the background
@@ -445,60 +433,6 @@ theorem development_development (s : ∀ v, Part (α v)) :
     M.development (M.development s) = M.development s :=
   development_eq_iff.2 fun _ _ ↦ development_eq_some_iff.trans forced_development.symm
 
-variable (M) in
-/-- An observation is consistent when it settles no variable against the value that its own
-development forces from the variable's parents. -/
-def IsConsistent (s : ∀ v, Part (α v)) : Prop :=
-  ∀ v y, s v = Part.some y → ∀ x, M.ForcedBy (M.Forced s) v x → x = y
-
-omit [∀ v, Nonempty (α v)] [Nonempty U] in
-theorem isConsistent_bot : M.IsConsistent ⊥ := fun _ _ h ↦ absurd h.symm (Part.some_ne_none _)
-
-omit [Nonempty U] in
-/-- An observation that holds in some context is consistent. -/
-theorem isConsistent_of_nonempty_contexts (h : (M.contexts s).Nonempty) : M.IsConsistent s :=
-  let ⟨u, hu⟩ := h
-  fun v y hy x hx ↦ by
-    rw [← mem_contexts_iff.1 hu v y hy, solve_apply]
-    exact (hx u _ fun w _ _ hz ↦ hz.solve_eq hu).symm
-
-/-- The development of a consistent observation is consistent. -/
-theorem IsConsistent.development (hs : M.IsConsistent s) : M.IsConsistent (M.development s) :=
-  fun v _ hy x hx ↦
-    have hx' : M.ForcedBy (M.Forced s) v x := hx.mono fun _ _ _ ↦ forced_development.1
-    (forced_iff.1 (development_eq_some_iff.1 hy)).elim (hs v _ · x hx')
-      fun h ↦ (forced_iff.2 (.inr ⟨h.1, hx'⟩)).unique (development_eq_some_iff.1 hy)
-
-omit [∀ v, Nonempty (α v)] [Nonempty U] in
-/-- The Kleene development is monotone into a consistent observation. -/
-theorem Forced.mono (hst : s ≤ t) (ht : M.IsConsistent t) (h : M.Forced s v x) :
-    M.Forced t v x := by
-  induction v using hM.induction with
-  | _ v ih =>
-    rcases forced_iff.1 h with hs | ⟨-, hf⟩
-    · exact forced_iff.2 (.inl (Part.eq_some_of_pi_le hst hs))
-    · have hf' : M.ForcedBy (M.Forced t) v x := hf.mono fun w hw _ ↦ ih w hw
-      rcases Part.eq_none_or_eq_some (t v) with h0 | ⟨y, hy⟩
-      · exact forced_iff.2 (.inr ⟨h0, hf'⟩)
-      · obtain rfl := ht v y hy x hf'
-        exact forced_iff.2 (.inl hy)
-
-theorem development_mono (hst : s ≤ t) (ht : M.IsConsistent t) :
-    M.development s ≤ M.development t :=
-  le_development_iff.2 fun _ _ hx ↦ (development_eq_some_iff.1 hx).mono hst ht
-
-variable (M) in
-/-- The Kleene development as a closure operator on the consistent observations, whose closed
-elements are the observations that settle everything they force. -/
-noncomputable def developmentClosure : ClosureOperator {s : ∀ v, Part (α v) // M.IsConsistent s} :=
-  .mk' (fun s ↦ ⟨M.development s, s.2.development⟩) (fun _ t h ↦ development_mono h t.2)
-    (fun s ↦ le_development s.1) fun s ↦ (development_development s.1).le
-
-@[simp]
-theorem coe_developmentClosure (s : {s : ∀ v, Part (α v) // M.IsConsistent s}) :
-    (M.developmentClosure s : ∀ v, Part (α v)) = M.development s :=
-  rfl
-
 end Development
 
 section Decidable
@@ -557,8 +491,6 @@ instance : Decidable (t ≤ M.development s) :=
 
 instance : Decidable (M.development s = t) :=
   decidable_of_iff _ development_eq_iff.symm
-
-instance : Decidable (M.IsConsistent s) := by unfold IsConsistent; infer_instance
 
 end Decidable
 
