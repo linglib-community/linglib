@@ -207,7 +207,7 @@ theorem suf_eq_dirac_of_make (ν : Measure U) [IsProbabilityMeasure ν] {u₀ : 
 end Model
 
 -- §2.4: the displayed conditional probability
-theorem suf_apply {U V : Type*} {α : V → Type*} [DecidableEq V] [Finite V] [MeasurableSpace U]
+theorem suf_apply {U V : Type*} {α : V → Type*} [DecidableEq V] [MeasurableSpace U]
     [∀ v, MeasurableSpace (α v)] {M : CausalModel U V α} [M.IsAcyclic] [∀ v, Nonempty (α v)]
     (hM : ∀ v, Measurable (Function.uncurry (M.eqn v))) (ν : Measure U) (obs : ∀ v, Part (α v))
     (c : V) (x : α c) (e : V) {t : Set (α e)} (ht : MeasurableSet t) :

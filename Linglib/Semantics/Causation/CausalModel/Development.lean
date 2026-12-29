@@ -26,6 +26,7 @@ an intervention settles, in every context under that intervention
 
 ## Main definitions
 
+* `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.ForcedBy`: the value of an equation in Kleene's strong three-valued reading
 * `CausalModel.Forced`: the Kleene development of an observation
 * `CausalModel.CausallyEntails`: the strict development of an observation
@@ -100,6 +101,12 @@ about `v`'s parents.
 namespace CausalModel
 
 variable {U V : Type*} {α : V → Type*} (M : CausalModel U V α)
+
+/-- The context reaches a model only at its roots when the equation of every variable with a
+parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
+inner variables are truth functions of their parents. -/
+class ContextAtRoots : Prop where
+  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
 /-- `M.ForcedBy P v x` says that what `P` settles about the parents of `v` forces `v` to `x`: the
 equation of `v` gives `x` in every context and on every assignment agreeing with it. This is the

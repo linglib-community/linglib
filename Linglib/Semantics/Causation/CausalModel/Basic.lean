@@ -22,7 +22,6 @@ is how a finite model computes it.
 
 * `CausalModel U V α`: exogenous contexts `U`, a graph, and structural equations
 * `CausalModel.IsAcyclic`: the graph is well founded
-* `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.step`: one round of the equations
 * `CausalModel.solve`: the solution in a context
 * `[c ← x, d ← y]`: the partial assignment settling `c` and `d`, an observation or an intervention,
@@ -83,14 +82,10 @@ namespace CausalModel
 
 variable {U V : Type*} {α : V → Type*} (M : CausalModel U V α)
 
-/-- A model is acyclic, or recursive, when its graph is well founded. -/
+/-- A model is acyclic, or recursive, when its graph is well founded, so that no variable has an
+infinite chain of ancestors. For finitely many variables this says that the graph has no directed
+cycle, and in general it is stronger. -/
 abbrev IsAcyclic : Prop := WellFounded M.graph.Adj
-
-/-- The context reaches a model only at its roots when the equation of every variable with a
-parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
-inner variables are truth functions of their parents. -/
-class ContextAtRoots : Prop where
-  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
 theorem IsAcyclic.of_depth (depth : V → ℕ) (h : ∀ {w v}, M.graph.Adj w v → depth w < depth v) :
     M.IsAcyclic :=
