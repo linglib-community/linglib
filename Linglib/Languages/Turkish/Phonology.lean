@@ -24,13 +24,16 @@ Before -(I)yor a stem-final `a` or `e` is first raised.
 ## Implementation notes
 
 A vowel keeps the chart's values for the features that distinguish the eight vowels, together with
-[voice]. Among consonants [back] is contrastive only on the palatal lateral of loans such as *gol*,
-so every other consonant keeps each chart value but [back], as in the analysis of
-[clements-sezer-1982]. The inventory is PHOIBLE 2217, whose `a` is central where the grammar's is
-back. `K` is `k` without a value for [continuant] and not a meet, since the meet of `k` and `ğ`
-would lack [voice] and so be a target of voicing. The raised vowel harmonizes for rounding as well
-as backness, as in *okşuyor*, so raising replaces the stem vowel by `I`. The letters *f*, *ğ*, and
-*j* write segments outside the inventory and have no value under `ofChar`.
+[voice]. The consonants `k`, `g`, and `l` contrast with the palatals `k'`, `g'`, and `l'`, as in
+*kar* 'snow' and *kâr* 'profit'. As in the analysis of [clements-sezer-1982], a plain consonant is
+transparent to fronting, so it keeps every chart value but [back], and a palatal, which gives its
+frontness to a following suffix vowel, is [−back]. The loss of that frontness by a syllable-final
+palatal stop, and the palatal *r* and *t* of a few stems, are not represented.
+
+The inventory is PHOIBLE 2217, whose `a` is central where the grammar's is back. `K` is `k` without
+a value for [continuant] and not a meet, since the meet of `k` and `ğ` would lack [voice] and so be
+a target of voicing. The raised vowel harmonizes for rounding as well as backness, as in *okşuyor*,
+so raising replaces the stem vowel by `I`.
 
 ## References
 
@@ -52,8 +55,8 @@ mark it as a vowel, the features that distinguish the eight vowels, and [voice].
 def vowel (m : FeatureMatrix) (departure : Segment := ⊥) : Segment :=
   .ofChart m departure (Sonority.features ∪ {.voice, .high, .back, .round})
 
-/-- A consonant is its chart entry's segment on every feature but [back], which is contrastive
-among consonants on the palatal lateral alone. -/
+/-- A plain consonant is its chart entry's segment on every feature but [back], for which only the
+palatal consonants have a value. -/
 def consonant (m : FeatureMatrix) : Segment := .ofChart m ⊥ {.back}ᶜ
 
 /-- The low back vowel `a`, a back vowel where the chart's is central: the grammar describes [a]
@@ -114,8 +117,18 @@ def z : Segment := consonant .«z̪»
 /-- The voiceless postalveolar fricative `ş`, /ʃ/. -/
 def ş : Segment := consonant .«ʃ»
 
+/-- The voiced postalveolar fricative `j` of loans such as *jet*, /ʒ/. -/
+def j : Segment := consonant .«ʒ»
+
+/-- The voiceless labiodental fricative `f`. -/
+def f : Segment := consonant .«f»
+
 /-- The voiced labiodental fricative `v`. -/
 def v : Segment := consonant .«v»
+
+/-- The soft g `ğ`, /ɣ/, which is silent or a glide in standard speech and counts as a consonant
+before a suffix (§1.1.1.1). -/
+def ğ : Segment := consonant .«ɣ»
 
 /-- The glottal fricative `h`. -/
 def h : Segment := consonant .«h»
@@ -126,8 +139,8 @@ def m : Segment := consonant .«m»
 /-- The dental nasal `n`. -/
 def n : Segment := consonant .«n̪»
 
-/-- The lateral `l`. -/
-def l : Segment := consonant .«l»
+/-- The lateral `l`, /ɫ/. -/
+def l : Segment := consonant .«l̪ˠ»
 
 /-- The tap `r`, /ɾ/. -/
 def r : Segment := consonant .«ɾ»
@@ -135,24 +148,34 @@ def r : Segment := consonant .«ɾ»
 /-- The palatal glide `y`, /j/. -/
 def y : Segment := consonant .«j»
 
-/-- The palatal `l'` of loans such as *gol* and *hal*, which shares the chart entry of `l` and
-is [−back] (§3.4 (iv)). -/
-def l' : Segment := .ofChart .«l» [−back]
+/-- The voiceless palatal stop `k'` of loans such as *kâr* and *katip*, /c/ (§1.1.1.1). -/
+def k' : Segment := .ofChart .«c»
+
+/-- The voiced palatal stop `g'` of loans such as *gavur*, /ɟ/ (§1.1.1.1). -/
+def g' : Segment := .ofChart .«ɟ»
+
+/-- The palatal lateral `l'` of loans such as *gol* and *hal*, /lʲ/ (§3.4 (iv)). -/
+def l' : Segment := .ofChart .«lʲ»
 
 /-- The vowels, pairwise distinct. -/
 def vowels : Finset Segment := ⟨↑[a, e, ı, i, o, ö, u, ü], by decide⟩
 
 /-- The consonants, pairwise distinct. -/
 def consonants : Finset Segment :=
-  ⟨↑[p, b, t, d, k, g, c, ç, s, z, ş, v, h, m, n, l, l', r, y], by decide⟩
+  ⟨↑[p, b, t, d, k, k', g, g', c, ç, f, v, s, z, ş, j, ğ, h, m, n, l, l', r, y], by decide⟩
 
-/-- Every phoneme but `a` and the two laterals is a segment of PHOIBLE's Turkish inventory,
-and the chart entry of `a` is in that inventory. -/
+/-- The palatal consonants, pairwise distinct. -/
+def palatals : Finset Segment := ⟨↑[k', g', l'], by decide⟩
+
+/-- Every phoneme but `a` is a segment of PHOIBLE's Turkish inventory, and the chart entry of `a`
+is in that inventory. -/
 theorem subset_tur :
     vowels.erase a ⊆ Inventories.Turkish.tur.featureMatrices.image vowel ∧
-      consonants \ {l, l'} ⊆ Inventories.Turkish.tur.featureMatrices.image consonant ∧
+      consonants \ palatals ⊆ Inventories.Turkish.tur.featureMatrices.image consonant ∧
+      palatals ⊆ Inventories.Turkish.tur.featureMatrices.image (.ofChart ·) ∧
       FeatureMatrix.«a» ∈ Inventories.Turkish.tur.featureMatrices :=
   ⟨Inventory.subset_image_featureMatrices_iff.2 (by decide),
+    Inventory.subset_image_featureMatrices_iff.2 (by decide),
     Inventory.subset_image_featureMatrices_iff.2 (by decide),
     Inventory.mem_featureMatrices.2 (by decide)⟩
 
@@ -176,9 +199,10 @@ def C : Segment := ç ⊓ c
 is `k` without a value for [continuant]. -/
 def K : Segment := Segment.restrict {.continuant}ᶜ k
 
-/-- A consonant lacks a value for [back] unless it is the palatal lateral, which is what
+/-- The palatal consonants are [−back] and the others have no value for [back], which is what
 fronting's tier test reads. -/
-theorem back_eq_bot_iff : ∀ x ∈ consonants, x .back = none ↔ x ≠ l' := by decide
+theorem back_consonant : ∀ x ∈ consonants, x .back = if x ∈ palatals then some false else none := by
+  decide
 
 /-- Every phoneme has a value for [voice], so that only `D` and `C` are targets of voicing. -/
 theorem voice_ne_bot : ∀ x ∈ vowels ∪ consonants, ¬ x .voice = none := by
@@ -212,7 +236,7 @@ theorem setFeature_voice_C :
 /-! ### Alternations -/
 
 /-- Under fronting harmony a suffix vowel unspecified for [back] takes the value of the
-preceding segment specified for it, a vowel or a palatal `l'`. All other consonants are off
+preceding segment specified for it, a vowel or a palatal consonant. All other consonants are off
 the tier (§3.1, §3.2). -/
 def fronting : System Segment :=
   System.mk' (feature := .back)
@@ -265,14 +289,15 @@ def surface (w : List Segment) : List Segment := harmonize (raising.apply w)
 
 /-! ### Spelling -/
 
-/-- `ofChar c` is the phoneme that the letter `c` writes. The palatal `l'` is spelled like
-`l` and so is the value of no letter. -/
+/-- `ofChar c` is the phoneme that the letter `c` writes. The palatals are spelled like the plain
+`k`, `g`, and `l` and so are the values of no letter. -/
 def ofChar : Char → Option Segment
   | 'a' => some a | 'e' => some e | 'ı' => some ı | 'i' => some i
   | 'o' => some o | 'ö' => some ö | 'u' => some u | 'ü' => some ü
   | 'p' => some p | 'b' => some b | 't' => some t | 'd' => some d | 'k' => some k
   | 'g' => some g | 'c' => some c | 'ç' => some ç | 's' => some s | 'z' => some z | 'ş' => some ş
-  | 'v' => some v | 'h' => some h | 'm' => some m | 'n' => some n | 'l' => some l
+  | 'f' => some f | 'v' => some v | 'ğ' => some ğ | 'j' => some j
+  | 'h' => some h | 'm' => some m | 'n' => some n | 'l' => some l
   | 'r' => some r | 'y' => some y
   | _ => none
 

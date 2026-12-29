@@ -1,0 +1,646 @@
+{
+  "features": [
+    {
+      "key": "root",
+      "lean": "root",
+      "type": "Root",
+      "doc": "The Karajá roots, by their underlying forms.",
+      "levels": [
+        {
+          "name": "deer",
+          "label": "brɔrɛ",
+          "doc": "/brɔrɛ/ 'deer'"
+        },
+        {
+          "name": "filhote",
+          "label": "bɛdɔ",
+          "doc": "/bɛdɔ/ 'filhote'"
+        },
+        {
+          "name": "monkey",
+          "label": "krɔbɪ",
+          "doc": "/krɔbɪ/ 'monkey'"
+        },
+        {
+          "name": "turtle",
+          "label": "kɔɗʊ",
+          "doc": "/kɔɗʊ/ 'turtle'"
+        },
+        {
+          "name": "caja",
+          "label": "kɔlʊkɔ",
+          "doc": "/kɔlʊkɔ/ 'cajá'"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the chapter."
+  },
+  "examples": [
+    {
+      "id": "burnessmcmullinnevins2024_1a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1a)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ip-ler",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ip-ler", "rope-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1b)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ev-ler",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ev-ler", "house-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1c",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1c)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "pul-lar",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pul-lar", "stamp-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1d",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1d)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "son-lar",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["son-lar", "end-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1e",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1e)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ip-ler-in",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ip-ler-in", "rope-PL-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1f",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1f)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ev-ler-in",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ev-ler-in", "house-PL-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1g",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1g)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "pul-lar-ɯn",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pul-lar-ɯn", "stamp-PL-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_1h",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(1h)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "son-lar-ɯn",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["son-lar-ɯn", "end-PL-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_3e",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(3e)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "takvim-ler",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["takvim-ler", "calendar-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_3f",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(3f)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "mezat-lar",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["mezat-lar", "auction-PL"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_4a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(4a)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ytʃ-gen-ler",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ytʃ-gen-ler", "three-NMLZ-PL"]
+      ],
+      "translation": "triangles",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_4b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(4b)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "tʃok-gen-ler",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["tʃok-gen-ler", "many-NMLZ-PL"]
+      ],
+      "translation": "polygons",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_7a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(7a)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "ip-in",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ip-in", "rope-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_7b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(7b)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "sap-ɯn",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sap-ɯn", "stalk-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_7c",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(7c)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "jyz-yn",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["jyz-yn", "face-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_7d",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(7d)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "son-un",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["son-un", "end-GEN"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_8a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(8a)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "usulʲ-y",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["usulʲ-y", "system-ACC.SG"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_8a_star",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(8a)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "usulʲ-u",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["usulʲ-u", "system-ACC.SG"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_8b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(8b)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "sualʲ-i",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sualʲ-i", "question-ACC.SG"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_8b_star",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(8b)"},
+      "reportedIn": null,
+      "language": "nucl1301",
+      "primaryText": "sualʲ-ɯ",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sualʲ-ɯ", "question-ACC.SG"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_10a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(10a)"},
+      "reportedIn": null,
+      "language": "finn1318",
+      "primaryText": "pøytæ-næ",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pøytæ-næ", "table-ESS"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_10b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(10b)"},
+      "reportedIn": null,
+      "language": "finn1318",
+      "primaryText": "pouta-na",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pouta-na", "fine.weather-ESS"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_10c",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(10c)"},
+      "reportedIn": null,
+      "language": "finn1318",
+      "primaryText": "koti-na",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["koti-na", "home-ESS"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_10d",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(10d)"},
+      "reportedIn": null,
+      "language": "finn1318",
+      "primaryText": "pappi-na",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pappi-na", "priest-ESS"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19a",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19a)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "brore-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["brore-ni", "deer-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "brɔrɛ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19b",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19b)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "bedo-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["bedo-ni", "filhote-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "bɛdɔ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19c",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19c)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "krɔbi-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["krɔbi-ni", "monkey-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "krɔbɪ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19c_star",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19c)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "krobi-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["krobi-ni", "monkey-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "krɔbɪ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19d",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19d)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "kɔɗu-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["kɔɗu-ni", "turtle-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "kɔɗʊ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_19d_star",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(19d)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "koɗu-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["koɗu-ni", "turtle-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "kɔɗʊ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "burnessmcmullinnevins2024_23",
+      "source": {"bibkey": "burness-mcmullin-nevins-2024", "paperLabel": "(23)"},
+      "reportedIn": null,
+      "language": "kara1500",
+      "primaryText": "kɔluko-ni",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["kɔluko-ni", "cajá-similar.to"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "kɔlʊkɔ"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

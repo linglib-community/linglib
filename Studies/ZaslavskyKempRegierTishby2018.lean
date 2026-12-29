@@ -54,14 +54,12 @@ open MeasureTheory ProbabilityTheory InformationTheory InformationBottleneck Fin
 open scoped ENNReal
 
 variable {U M W : Type*} [MeasurableSpace U] [MeasurableSpace M] [MeasurableSpace W]
-  [Fintype M] [MeasurableSingletonClass M] [Nonempty M]
   (meanings : Kernel M U) [IsMarkovKernel meanings] (source : Measure M)
   [IsProbabilityMeasure source] (encoder : Kernel M W) [IsMarkovKernel encoder]
-  [Fintype U] [Fintype W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
 
 /-! ### The efficiency loss -/
 
-variable (encoder' : Kernel M W) [IsMarkovKernel encoder']
+variable (encoder' : Kernel M W)
 
 /-- The deviation `ΔF_β` of the lexicon from a reference encoder at `β`. -/
 noncomputable def deviation (β : ℝ) : ℝ :=
@@ -71,8 +69,7 @@ noncomputable def deviation (β : ℝ) : ℝ :=
 noncomputable def efficiencyLoss (β : ℝ) : ℝ :=
   deviation meanings source encoder encoder' β / β
 
-omit [IsMarkovKernel meanings] [Fintype U] [Fintype W] [MeasurableSingletonClass U]
-  [MeasurableSingletonClass W] in
+omit [IsMarkovKernel meanings] [IsProbabilityMeasure source] in
 theorem efficiencyLoss_nonneg {β : ℝ} (hβ : 0 < β)
     (hmin : ∀ (q : Kernel M W) [IsMarkovKernel q],
       objective meanings source encoder' β ≤ objective meanings source q β) :
@@ -80,6 +77,9 @@ theorem efficiencyLoss_nonneg {β : ℝ} (hβ : 0 < β)
   div_nonneg (sub_nonneg.2 (hmin encoder)) hβ.le
 
 /-! ### The least informative source -/
+
+variable [Fintype M] [MeasurableSingletonClass M] [Nonempty M] [Fintype W]
+  [MeasurableSingletonClass W]
 
 section LeastInformative
 

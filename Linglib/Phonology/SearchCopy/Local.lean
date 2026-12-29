@@ -14,7 +14,9 @@ public import Linglib.Phonology.Subregular.Function.OSL
 The run of a search-and-copy rule is a strictly 2-local function on the rule's tier. Where no
 write changes a target's visibility, each target copies from the previous visible output, and
 the run is tier-based output strictly local. Where the targets are invisible, each copies from
-the previous visible input, and the run is tier-based input strictly local.
+the previous visible input, and the run is tier-based input strictly local. The run is so too
+where the targets lack a value and pass on the one they receive, since the value a target finds is
+then the value of the last visible segment that is no target.
 
 ## Main definitions
 
@@ -31,6 +33,8 @@ the previous visible input, and the run is tier-based input strictly local.
   run is the output strictly local rule with no projection.
 * `Phonology.SearchCopy.toISLRule_applyOnTier`: where the targets are invisible, the input
   strictly local rule run on the tier is the left-to-right run.
+* `Phonology.SearchCopy.toISLRule_applyOnTier_not_isTarget`: the same with the targets left off the
+  tier, where the targets lack a value and pass on the one they receive.
 
 ## References
 
@@ -140,6 +144,55 @@ theorem toISLRule_applyOnTier (h : ∀ s, r.IsTarget s → ¬ r.tier s) :
     simp only [Nat.reduceSub, one_ne_zero, ↓reduceIte, hv]
     rw [scan_eq_runFrom, scan_eq_runFrom, Mealy.runFrom_append]
     simp
+
+private theorem copied_eval_toMealy (hr : r.relation = .agree)
+    (hs : ∀ c t t', r.IsSource c t ↔ r.IsSource c t')
+    (hv : ∀ s, r.IsTarget s → r.tier s → r.value s = none)
+    (hw : ∀ v s, r.IsTarget s → r.tier s →
+      r.value (r.write v s) = some v ∧ r.IsSource (r.write v s) s) (w : List α) (t : α) :
+    r.copied t (r.toMealy.eval w) =
+      r.copied t (w.filter fun s ↦ decide (r.tier s ∧ ¬ r.IsTarget s)).getLast? := by
+  have hu : ∀ (q : Option α) (t t' : α), r.copied t q = r.copied t' q := fun q t t' ↦ by
+    cases q <;> simp [copied, hs _ t t']
+  induction w using List.reverseRecOn generalizing t with
+  | nil => rfl
+  | append_singleton w x ih =>
+    rw [Mealy.eval, Mealy.evalFrom_append, ← Mealy.eval, List.filter_append]
+    by_cases hx : r.tier x
+    · by_cases hT : r.IsTarget x
+      · have hf : (w.filter (fun s ↦ decide (r.tier s ∧ ¬ r.IsTarget s)) ++
+            [x].filter fun s ↦ decide (r.tier s ∧ ¬ r.IsTarget s)) =
+              w.filter fun s ↦ decide (r.tier s ∧ ¬ r.IsTarget s) := by simp [hT]
+        rw [hf, ← ih, hu _ t x]
+        simp only [Mealy.evalFrom_cons, Mealy.evalFrom_nil, toMealy_step, hx, ↓reduceIte]
+        rw [r.emit_of_isTarget hT, hu _ t x]
+        rcases hc : r.copied x (r.toMealy.eval w) with _ | v
+        · have hd : r.default = none := (Option.or_eq_none_iff.1 hc).2
+          simp [copied, hv x hT hx, hd]
+        · simp [copied, hw v x hT hx, hr, Relation.act]
+      · simp [hx, hT, r.emit_of_not_isTarget hT]
+    · simpa [hx] using ih t
+
+/-- Where every visible target lacks a value and becomes a source of the value written into it, and
+the sources are the same for all targets, copying from the previous output is copying from the
+previous input that is no target: the ISL rule run with its window over the visible segments that
+are not targets ([andersson-dolatian-hao-2020]) is the Mealy run. -/
+theorem toISLRule_applyOnTier_not_isTarget (hr : r.relation = .agree)
+    (hs : ∀ c t t', r.IsSource c t ↔ r.IsSource c t')
+    (hv : ∀ s, r.IsTarget s → r.tier s → r.value s = none)
+    (hw : ∀ v s, r.IsTarget s → r.tier s →
+      r.value (r.write v s) = some v ∧ r.IsSource (r.write v s) s) :
+    r.toISLRule.applyOnTier (fun s ↦ r.tier s ∧ ¬ r.IsTarget s) = r.scan := by
+  funext w
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w x ih =>
+    rw [Subregular.ISLRule.applyOnTier_append_singleton, ih, toISLRule_windowOutput,
+      List.getLast?_rtake, scan_eq_runFrom, scan_eq_runFrom, Mealy.runFrom_append]
+    have h := r.copied_eval_toMealy hr hs hv hw w x
+    simp only [Nat.reduceSub, one_ne_zero, ↓reduceIte]
+    simp only [emit, ← h]
+    rfl
 
 end SearchCopy
 

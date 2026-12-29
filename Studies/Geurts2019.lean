@@ -1,7 +1,7 @@
 module
 
+public import Linglib.Discourse.CommonGround
 public import Linglib.Discourse.Commitment.Proposition
-public import Linglib.Logic.Modal.Basic
 public import Mathlib.Logic.Relator
 
 /-!
@@ -58,19 +58,24 @@ theorem shared_eq : shared O a b p = ((a, b) ⊢[O] p) ∩ ((b, a) ⊢[O] p) :=
 /-- `p` is common ground between `a` and `b`, who are mutually committed to act on it, when it
 holds wherever a chain of their commitments to each other leads (p. 17). -/
 def commonGround : Set W :=
-  SetRel.core {x | Relation.TransGen (· ~[O (a, b) ∪ O (b, a)] ·) x.1 x.2} p
+  (CommonGround.rel fun k : ({(a, b), (b, a)} : Set (A × A)) ↦ O k).core p
+
+theorem commonGround_eq_core : commonGround O a b p =
+    SetRel.core {x | Relation.TransGen (· ~[O (a, b) ∪ O (b, a)] ·) x.1 x.2} p :=
+  congrArg (SetRel.core · p) (CommonGround.rel_subtype_pair (a, b) (b, a))
 
 -- the cascade of p. 17
 theorem commonGround_eq_iInter : commonGround O a b p = ⋂ n, (shared O a b)^[n + 1] p := by
   have h : Function.Semiconj (fun q : W → Prop ↦ {w | q w}) (□[O (a, b) ∪ O (b, a)])
       (shared O a b) := fun _ ↦ rfl
+  rw [commonGround_eq_core]
   ext w
   rw [Set.mem_iInter]
   exact (box_transGen_iff _).trans <| forall_congr' fun n ↦
     Set.ext_iff.1 ((h.iterate_right (n + 1)).eq (· ∈ p)) w
 
 theorem commonGround_subset_shared : commonGround O a b p ⊆ shared O a b p :=
-  fun _ h _ hv ↦ h (.single hv)
+  commonGround_eq_core O a b p ▸ fun _ h _ hv ↦ h (.single hv)
 
 /-- Acceptance: a commitment of `a` to `b` is one that both are committed to (p. 19). -/
 def Acceptance : Prop :=
@@ -99,7 +104,7 @@ theorem Acceptance.rel_of_transGen (h : Acceptance O a b) {w v u : W}
 `a`'s being committed (p. 19). -/
 theorem Acceptance.committed_subset_commonGround (h : Acceptance O a b) :
     ((a, b) ⊢[O] p) ⊆ commonGround O a b ((a, b) ⊢[O] p) :=
-  fun _ hw _ hv _ hu ↦ hw (h.rel_of_transGen hv hu)
+  commonGround_eq_core O a b _ ▸ fun _ hw _ hv _ hu ↦ hw (h.rel_of_transGen hv hu)
 
 theorem Acceptance.rel_union_of_transGen (h : Acceptance O a b) (h' : Acceptance O b a)
     {w v : W} (hv : Relation.TransGen (fun x y ↦ x ~[O (a, b) ∪ O (b, a)] y) w v) :
@@ -113,7 +118,7 @@ theorem Acceptance.rel_union_of_transGen (h : Acceptance O a b) (h' : Acceptance
 /-- Under Acceptance a shared commitment is a mutual one (p. 19). -/
 theorem Acceptance.commonGround_eq_shared (h : Acceptance O a b) (h' : Acceptance O b a) :
     commonGround O a b p = shared O a b p :=
-  (commonGround_subset_shared O a b p).antisymm
+  (commonGround_subset_shared O a b p).antisymm <| commonGround_eq_core O a b p ▸
     fun _ hw _ hv ↦ hw (h.rel_union_of_transGen h' hv)
 
 /-- An offer commits `a` to `p` on condition that `b` commits to it, and by Acceptance `a` is

@@ -36,12 +36,12 @@ variable {S T Ω : Type*} [MeasurableSpace S] [MeasurableSpace T] [MeasurableSpa
 noncomputable def uncertaintyCoeff (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : ℝ :=
   I[X : Y ; μ] / H[X ; μ]
 
+theorem uncertaintyCoeff_nonneg (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) :
+    0 ≤ uncertaintyCoeff X Y μ :=
+  div_nonneg (mutualInfo_nonneg X Y μ) (entropy_nonneg X μ)
+
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (μ : Measure Ω) [IsProbabilityMeasure μ]
-
-theorem uncertaintyCoeff_nonneg (hX : Measurable X) (hY : Measurable Y) :
-    0 ≤ uncertaintyCoeff X Y μ :=
-  div_nonneg (mutualInfo_nonneg μ hX hY) (entropy_nonneg X μ)
 
 theorem uncertaintyCoeff_le_one (hX : Measurable X) (hY : Measurable Y) :
     uncertaintyCoeff X Y μ ≤ 1 :=

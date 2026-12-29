@@ -36,6 +36,7 @@ Dependencies: pure stdlib (csv module).
 import csv
 import re
 import sys
+import unicodedata
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
@@ -154,8 +155,10 @@ def check_row(row: dict):
         sys.exit(f"FATAL: {s} row {glyph!r} is a tone, which `Source` says it has none of")
 
 def lang_module_name(lang_name: str, iso: str) -> str:
-    """Lean module name from PHOIBLE LanguageName + ISO. Title-case, ASCII only."""
-    name = lang_name.strip().strip('"')
+    """Lean module name from PHOIBLE LanguageName + ISO. Title-case, ASCII only, a letter with a
+    diacritic giving its base letter."""
+    name = unicodedata.normalize("NFD", lang_name.strip().strip('"'))
+    name = "".join(c for c in name if not unicodedata.combining(c))
     # Strip parentheses, special chars; collapse spaces.
     name = re.sub(r'\(.*?\)', '', name)
     name = re.sub(r'[^A-Za-z0-9]+', ' ', name).strip()

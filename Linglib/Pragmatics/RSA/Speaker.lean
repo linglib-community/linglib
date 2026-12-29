@@ -30,6 +30,8 @@ is never produced.
 * `RSA.speaker_eq_softmax`: the speaker is the softmax of the utility.
 * `RSA.utility_eq_neg_klDiv`: for probability measures, the utility in terms of the Kullback–Leibler
   divergence of the listener from the belief.
+* `RSA.utility_le_utility_self`: the listener who shares the speaker's belief gives the greatest
+  utility.
 * `RSA.speaker_apply_singleton_eq_zero_iff`: the utterances that are never produced.
 * `RSA.tendsto_speaker_dirac_real_singleton_atTop`: the fully rational speaker maximizes the
   utility.
@@ -128,6 +130,27 @@ theorem utility_eq_neg_klDiv (C : U → ℝ) (L : U → Measure W)
     utility C L β u =
       -((ENNReal.ofReal (Hm[β]) + klDiv β (L u) : ℝ≥0∞) : EReal) - (C u : EReal) := by
   rw [utility_eq_neg_lintegral_surprisal, lintegral_surprisal_eq_ofReal_add_klDiv]
+
+/-- The utility to a speaker with a belief is the expectation, under the belief, of the utility to a
+speaker who knows the state. -/
+theorem utility_eq_sum_utility_dirac (C : U → ℝ) (L : U → Measure W) (β : Measure W)
+    [IsProbabilityMeasure β] (u : U) :
+    utility C L β u = ∑ w, (β.real {w} : EReal) * utility C L (Measure.dirac w) u := by
+  have h (w : W) : (β.real {w} : EReal) * utility C L (Measure.dirac w) u =
+      β.real {w} * ENNReal.log (L u {w}) + ((β.real {w} * -C u : ℝ) : EReal) := by
+    rw [utility_dirac, sub_eq_add_neg, EReal.left_distrib_of_nonneg_of_ne_top
+      (EReal.coe_nonneg.2 measureReal_nonneg) (EReal.coe_ne_top _), EReal.coe_mul, EReal.coe_neg]
+  simp_rw [h, Finset.sum_add_distrib]
+  rw [← EReal.coe_finsetSum, ← Finset.sum_mul, sum_measureReal_singleton, Finset.coe_univ,
+    probReal_univ, one_mul, utility_eq_sum, EReal.coe_neg, sub_eq_add_neg]
+
+/-- No listener gives a speaker a greater utility than the listener who shares the belief. -/
+theorem utility_le_utility_self (C : U → ℝ) (L : U → Measure W) (β : Measure W)
+    [IsProbabilityMeasure β] (u : U) [IsZeroOrProbabilityMeasure (L u)] :
+    utility C L β u ≤ utility C (fun _ ↦ β) β u := by
+  rw [utility_eq_neg_klDiv, utility_eq_neg_klDiv, klDiv_self, add_zero]
+  exact EReal.sub_le_sub (EReal.neg_le_neg_iff.2
+    (EReal.coe_ennreal_le_coe_ennreal_iff.2 le_self_add)) le_rfl
 
 theorem utility_ne_bot [IsFiniteMeasure β] (h : ∀ w, β {w} ≠ 0 → L u {w} ≠ 0) :
     utility C L β u ≠ ⊥ := by
@@ -309,12 +332,6 @@ theorem speaker_dirac_eq_ofWeights (α : ℝ) (C : U → ℝ) (L : U → Measure
 omit [Fintype U] [Fintype W] in
 theorem utility_dirac_eq_bot_iff : utility C L (Measure.dirac w) u = ⊥ ↔ L u {w} = 0 := by
   rw [← EReal.exp_eq_zero_iff, exp_utility_dirac, mul_eq_zero, or_iff_left (by positivity)]
-
-omit [Fintype U] [Fintype W] in
-theorem toReal_utility_dirac [IsFiniteKernel L] (h : L u {w} ≠ 0) :
-    (utility C L (Measure.dirac w) u).toReal = Real.log ((L u).real {w}) - C u := by
-  rw [utility_dirac, ENNReal.log_pos_real h (measure_ne_top _ _), ← EReal.coe_sub, EReal.toReal_coe,
-    measureReal_def]
 
 theorem speaker_dirac_eq_softmax (α : ℝ) (C : U → ℝ) (L : U → Measure W) :
     speaker α C L Measure.dirac = Kernel.softmax fun w u ↦

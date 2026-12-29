@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
+import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 
 /-!
 # Kullback–Leibler divergence on a finite type
@@ -32,6 +33,14 @@ open MeasureTheory Real
 open scoped ENNReal
 
 namespace InformationTheory
+
+/-- Relabelling the points does not change the divergence. -/
+theorem klDiv_map_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T] (e : S ≃ᵐ T)
+    (μ ν : Measure S) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    klDiv (μ.map e) (ν.map e) = klDiv μ ν := by
+  refine (klDiv_map_le _ _ e.measurable).antisymm ?_
+  simpa [Measure.map_map e.symm.measurable e.measurable] using
+    klDiv_map_le (μ.map e) (ν.map e) e.symm.measurable
 
 variable {S : Type*} [MeasurableSpace S] [MeasurableSingletonClass S] {μ : Measure S}
 

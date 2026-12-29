@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Discourse.Commitment.Space.Basic
+public import Linglib.Discourse.Commitment.Space
+public import Linglib.Discourse.CommonGround
 public import Linglib.Discourse.Commitment.Frame
 public import Studies.Yamada2012
 
@@ -108,6 +109,36 @@ def MutuallyCommitted : Prop :=
 
 theorem mutuallyCommitted_iff : MutuallyCommitted c π w ↔ ∀ a b, c.Committed a b π w :=
   (box_iUnion _).trans Prod.forall
+
+variable {c π w} in
+theorem mutuallyBelieved_of_common (h : □[CommonGround.rel c.belief] (· ∈ π) w) :
+    MutuallyBelieved c π w :=
+  (box_iUnion _).2 fun a ↦ (CommonGround.box_rel_iff.1 h a).1
+
+-- Without Sincerity, what is commonly believed need not be committed to, and the converse.
+theorem exists_common_belief_not_committed : ∃ (c : Frame Bool Unit) (π : Set Bool) (w : Bool),
+    □[CommonGround.rel c.belief] (· ∈ π) w ∧ ¬ MutuallyCommitted c π w := by
+  refine ⟨⟨fun _ ↦ {x | x.2 = true}, fun _ ↦ .univ, fun _ ↦
+      { trans := fun _ _ _ _ h ↦ h, eucl := fun _ ⟨_, _, h⟩ ↦ h, serial := fun _ ↦ ⟨true, rfl⟩ },
+    fun _ ↦ { trans := fun _ _ _ _ _ ↦ trivial, eucl := Set.subset_univ _ }⟩,
+    {true}, false, fun v hv ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨_, _, hv⟩ := Relation.TransGen.tail'_iff.1 hv
+    obtain ⟨_, hv⟩ := Set.mem_iUnion.1 hv
+    exact hv
+  · exact Bool.false_ne_true ((mutuallyCommitted_iff _ _ _).1 h () () false trivial)
+
+theorem exists_common_commitment_not_believed :
+    ∃ (c : Frame Bool Unit) (π : Set Bool) (w : Bool),
+      □[CommonGround.rel c.commitment] (· ∈ π) w ∧ ¬ MutuallyBelieved c π w := by
+  refine ⟨⟨fun _ ↦ .univ, fun _ ↦ {x | x.2 = true}, fun _ ↦
+      { trans := fun _ _ _ _ _ ↦ trivial, eucl := Set.subset_univ _,
+        serial := fun w ↦ ⟨w, trivial⟩ },
+    fun _ ↦ { trans := fun _ _ _ _ h ↦ h, eucl := fun _ ⟨_, _, h⟩ ↦ h }⟩,
+    {true}, false, fun v hv ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨_, _, hv⟩ := Relation.TransGen.tail'_iff.1 hv
+    obtain ⟨_, hv⟩ := Set.mem_iUnion.1 hv
+    exact hv
+  · exact Bool.false_ne_true ((mutuallyBelieved_iff _ _ _).1 h () false trivial)
 
 /-- The sincere update `c⌈π⌉^sin_{a,b}` is `c⌈π⌉_{a,b}` with `a`'s belief narrowed to the new
 `O_{a,b}`-edges (Definition 6). It is partial, and `h` keeps the narrowed belief serial (footnote

@@ -1,835 +1,489 @@
-[
-  {
-    "id": "hansson2010_ex3a-i",
-    "source": {
-      "bibkey": "sapir-hoijer-1967",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "ʃilĩ́ːʔ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "my horse",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "ʃi-lĩ́ːʔ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
+{
+  "features": [
+    {
+      "key": "directionality",
+      "lean": "directionality",
+      "type": "Directionality",
+      "doc": "The direction in which a form's sibilants assimilate.",
+      "levels": [
+        {
+          "name": "anticipatory",
+          "label": "anticipatory",
+          "doc": "to a following sibilant"
+        },
+        {
+          "name": "perseveratory",
+          "label": "perseveratory",
+          "doc": "to a preceding sibilant"
+        }
       ]
-    ],
-    "comment": "No sibilant in the stem: the prefix surfaces in its underlying postalveolar shape.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(3a)"
-    },
-    "verified": "page-image"
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The Navajo examples of the book."
   },
-  {
-    "id": "hansson2010_ex3a-ii",
-    "source": {
-      "bibkey": "sapir-hoijer-1967",
-      "paperLabel": ""
+  "examples": [
+    {
+      "id": "hansson2010_ex3a-i",
+      "source": {"bibkey": "sapir-hoijer-1967", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(3a)"},
+      "language": "nava1243",
+      "primaryText": "ʃilĩ́ːʔ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "my horse",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃi-lĩ́ːʔ"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "No sibilant in the stem: the prefix surfaces in its underlying postalveolar shape.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "ʃitaːʔ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "my father",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex3a-ii",
+      "source": {"bibkey": "sapir-hoijer-1967", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(3a)"},
+      "language": "nava1243",
+      "primaryText": "ʃitaːʔ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "my father",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃi-taːʔ"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "ʃi-taːʔ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "No sibilant in the stem: the prefix surfaces in its underlying postalveolar shape.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(3a)"
+      "comment": "No sibilant in the stem: the prefix surfaces in its underlying postalveolar shape.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex3b",
-    "source": {
-      "bibkey": "sapir-hoijer-1967",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex3b",
+      "source": {"bibkey": "sapir-hoijer-1967", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(3b)"},
+      "language": "nava1243",
+      "primaryText": "ʃítʃĩ́ːh",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "my nose",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃí-tʃĩ́ːh"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "A postalveolar stem sibilant: the prefix keeps its postalveolar.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "ʃítʃĩ́ːh",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "my nose",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex3c-i",
+      "source": {"bibkey": "sapir-hoijer-1967", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(3c)"},
+      "language": "nava1243",
+      "primaryText": "sitsʼaːʔ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "my basket",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃi-tsʼaːʔ"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "ʃí-tʃĩ́ːh"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "A postalveolar stem sibilant: the prefix keeps its postalveolar.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(3b)"
+      "comment": "An alveolar stem sibilant: the prefix sibilant assimilates to it.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex3c-i",
-    "source": {
-      "bibkey": "sapir-hoijer-1967",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex3c-ii",
+      "source": {"bibkey": "sapir-hoijer-1967", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(3c)"},
+      "language": "nava1243",
+      "primaryText": "sizid",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "my scar",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃi-zid"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "An alveolar stem sibilant: the prefix sibilant assimilates to it.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "sitsʼaːʔ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "my basket",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex4a",
+      "source": {"bibkey": "hansson-2010", "paperLabel": "(4a)"},
+      "language": "nava1243",
+      "primaryText": "dʒidibáːh",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he (4th person) starts off to war",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dʒi-di-báːh"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "ʃi-tsʼaːʔ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "An alveolar stem sibilant: the prefix sibilant assimilates to it.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(3c)"
+      "comment": "No sibilant follows: the fourth-person prefix surfaces as postalveolar /dʒi-/.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex3c-ii",
-    "source": {
-      "bibkey": "sapir-hoijer-1967",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex4b",
+      "source": {"bibkey": "hansson-2010", "paperLabel": "(4b)"},
+      "language": "nava1243",
+      "primaryText": "dziztĩ́",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he (4th person) is lying",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dʒi-s-tĩ́"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "The perfective /s-/, voiced to [z] here, makes the preceding prefix alveolar.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "sizid",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "my scar",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex4c",
+      "source": {"bibkey": "hansson-2010", "paperLabel": "(4c)"},
+      "language": "nava1243",
+      "primaryText": "dʒiʒɣiʃ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he (4th person) is stooped over",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dʒi-s-ɣiːʃ"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "ʃi-zid"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "An alveolar stem sibilant: the prefix sibilant assimilates to it.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(3c)"
+      "comment": "The stem sibilant determines both prefix sibilants; the intervening [ɣ] is transparent.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex4a",
-    "source": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(4a)"
+    {
+      "id": "hansson2010_ex6a-i",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(6a)"},
+      "language": "nava1243",
+      "primaryText": "jismas",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I'm rolling along",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "2.4.1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "j-iʃ-mas"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "The root sibilant makes the first-person subject prefix alveolar.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "dʒidibáːh",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "he (4th person) starts off to war",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex6a-ii",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(6a)"},
+      "language": "nava1243",
+      "primaryText": "ʃidʒéːʔ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "they lie (slender stiff objects)",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "2.4.1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "si-dʒéːʔ"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dʒi-di-báːh"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "No sibilant follows: the fourth-person prefix surfaces as postalveolar /dʒi-/.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex4b",
-    "source": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(4b)"
+      "comment": "The root sibilant makes the prefix sibilant postalveolar.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "dziztĩ́",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "he (4th person) is lying",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex6b-i",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(6b)"},
+      "language": "nava1243",
+      "primaryText": "sisná",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he carried me",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "2.4.1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "ʃ-is-ná"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dʒi-s-tĩ́"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The perfective /s-/, voiced to [z] here, makes the preceding prefix alveolar.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex4c",
-    "source": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(4c)"
+      "comment": "A prefix sibilant triggers assimilation in the prefix sibilant before it.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "dʒiʒɣiʃ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "he (4th person) is stooped over",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "1.1"
+    {
+      "id": "hansson2010_ex6b-ii",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(6b)"},
+      "language": "nava1243",
+      "primaryText": "dʒiʃtaːl",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I kick him [below the belt]",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "2.4.1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dz-iʃ-l-taːl"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dʒi-s-ɣiːʃ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The stem sibilant determines both prefix sibilants; the intervening [ɣ] is transparent.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex6a-i",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
+      "comment": "A prefix sibilant triggers assimilation in the prefix sibilant before it.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "jismas",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I'm rolling along",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "2.4.1.1"
+    {
+      "id": "hansson2010_ex6c",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(6c)"},
+      "language": "nava1243",
+      "primaryText": "dzistsʼin",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I hit him [below the belt]",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "2.4.1.1"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dz-iʃ-l-tsʼin"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "j-iʃ-mas"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The root sibilant makes the first-person subject prefix alveolar.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(6a)"
+      "comment": "The root sibilant determines both prefix sibilants.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex6a-ii",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex11a-i",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(11a)"},
+      "language": "nava1243",
+      "primaryText": "dzizdá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he sat down",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dʒ-i-z-dá"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "The perfective prefix triggers harmony in the earlier fourth-person prefix.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "ʃidʒéːʔ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "they lie (slender stiff objects)",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "2.4.1.1"
+    {
+      "id": "hansson2010_ex11a-ii",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(11a)"},
+      "language": "nava1243",
+      "primaryText": "dʒiʃhaːl",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I tumble into the water (imperfective)",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dz-iʃ-ɬ-haːl"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "si-dʒéːʔ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The root sibilant makes the prefix sibilant postalveolar.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(6a)"
+      "comment": "The first-person subject prefix triggers harmony in the earlier adverbial prefix.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex6b-i",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex11b",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(11b)"},
+      "language": "nava1243",
+      "primaryText": "dzistsʼin",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I hit him below [the belt]",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "dz-iʃ-ɬ-tsʼin"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "The stem sibilant affects all preceding prefix sibilants.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "sisná",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "he carried me",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "2.4.1.1"
+    {
+      "id": "hansson2010_ex12",
+      "source": {"bibkey": "faltz-1998", "paperLabel": "p. 74"},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(12)"},
+      "language": "nava1243",
+      "primaryText": "sis-",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "first-person singular subject, s-perfective",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [
+        {"form": "ʃiʃ-", "judgment": "ungrammatical"}
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "s-iʃ-"],
+        ["directionality", "perseveratory"]
       ],
-      [
-        "underlying",
-        "ʃ-is-ná"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "A prefix sibilant triggers assimilation in the prefix sibilant before it.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(6b)"
+      "comment": "The conjugation marker /s(i)-/ makes the following first-person /(i)ʃ-/ alveolar: perseveratory assimilation rather than the expected anticipatory harmony.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex6b-ii",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex13",
+      "source": {"bibkey": "faltz-1998", "paperLabel": "p. 383"},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(13)"},
+      "language": "nava1243",
+      "primaryText": "ʃiʃ-",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "first-person singular subject, s-imperfective",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "s-iʃ-"],
+        ["directionality", "anticipatory"]
+      ],
+      "comment": "In the imperfective paradigm the same prefix sequence harmonizes anticipatorily.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "dʒiʃtaːl",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I kick him [below the belt]",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "2.4.1.1"
+    {
+      "id": "hansson2010_ex14-i",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(14)"},
+      "language": "nava1243",
+      "primaryText": "sisxé",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I'm killing it (imperfective)",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "s-iʃ-ɬ-jé"],
+        ["directionality", "perseveratory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dz-iʃ-l-taːl"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "A prefix sibilant triggers assimilation in the prefix sibilant before it.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(6b)"
+      "comment": "The s-destruct prefix makes the following first-person prefix alveolar.",
+      "verified": "page-image"
     },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex6c",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
+    {
+      "id": "hansson2010_ex14-ii",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(14)"},
+      "language": "nava1243",
+      "primaryText": "sisdlí",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I froze to death (perfective)",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "s-iʃ-dlí"],
+        ["directionality", "perseveratory"]
+      ],
+      "comment": "The s-destruct prefix makes the following first-person prefix alveolar.",
+      "verified": "page-image"
     },
-    "language": "nava1243",
-    "primaryText": "dzistsʼin",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I hit him [below the belt]",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "2.4.1.1"
+    {
+      "id": "hansson2010_ex15",
+      "source": {"bibkey": "mcdonough-1991", "paperLabel": ""},
+      "reportedIn": {"bibkey": "hansson-2010", "paperLabel": "(15)"},
+      "language": "nava1243",
+      "primaryText": "ʃiʃʒeːʔ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3.1.2"],
+        ["phenomenon", "sibilantHarmony"],
+        ["underlying", "s-iʃ-l-ʒeːʔ"],
+        ["directionality", "anticipatory"]
       ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dz-iʃ-l-tsʼin"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The root sibilant determines both prefix sibilants.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(6c)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex11a-i",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "dzizdá",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "he sat down",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dʒ-i-z-dá"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The perfective prefix triggers harmony in the earlier fourth-person prefix.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(11a)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex11a-ii",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "dʒiʃhaːl",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I tumble into the water (imperfective)",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dz-iʃ-ɬ-haːl"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The first-person subject prefix triggers harmony in the earlier adverbial prefix.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(11a)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex11b",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "dzistsʼin",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I hit him below [the belt]",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "dz-iʃ-ɬ-tsʼin"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "The stem sibilant affects all preceding prefix sibilants.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(11b)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex12",
-    "source": {
-      "bibkey": "faltz-1998",
-      "paperLabel": "p. 74"
-    },
-    "language": "nava1243",
-    "primaryText": "sis-",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "first-person singular subject, s-perfective",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "ʃiʃ-",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "s-iʃ-"
-      ],
-      [
-        "directionality",
-        "perseveratory"
-      ]
-    ],
-    "comment": "The conjugation marker /s(i)-/ makes the following first-person /(i)ʃ-/ alveolar: perseveratory assimilation rather than the expected anticipatory harmony.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(12)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex13",
-    "source": {
-      "bibkey": "faltz-1998",
-      "paperLabel": "p. 383"
-    },
-    "language": "nava1243",
-    "primaryText": "ʃiʃ-",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "first-person singular subject, s-imperfective",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "s-iʃ-"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "In the imperfective paradigm the same prefix sequence harmonizes anticipatorily.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(13)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex14-i",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "sisxé",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I'm killing it (imperfective)",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "s-iʃ-ɬ-jé"
-      ],
-      [
-        "directionality",
-        "perseveratory"
-      ]
-    ],
-    "comment": "The s-destruct prefix makes the following first-person prefix alveolar.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(14)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex14-ii",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "sisdlí",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I froze to death (perfective)",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "s-iʃ-dlí"
-      ],
-      [
-        "directionality",
-        "perseveratory"
-      ]
-    ],
-    "comment": "The s-destruct prefix makes the following first-person prefix alveolar.",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(14)"
-    },
-    "verified": "page-image"
-  },
-  {
-    "id": "hansson2010_ex15",
-    "source": {
-      "bibkey": "mcdonough-1991",
-      "paperLabel": ""
-    },
-    "language": "nava1243",
-    "primaryText": "ʃiʃʒeːʔ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3.1.2"
-      ],
-      [
-        "phenomenon",
-        "sibilantHarmony"
-      ],
-      [
-        "underlying",
-        "s-iʃ-l-ʒeːʔ"
-      ],
-      [
-        "directionality",
-        "anticipatory"
-      ]
-    ],
-    "comment": "Anticipatory harmony from the root overrides the perseveratory prefix assimilation of (12) and (14).",
-    "reportedIn": {
-      "bibkey": "hansson-2010",
-      "paperLabel": "(15)"
-    },
-    "verified": "page-image"
-  }
-]
+      "comment": "Anticipatory harmony from the root overrides the perseveratory prefix assimilation of (12) and (14).",
+      "verified": "page-image"
+    }
+  ]
+}

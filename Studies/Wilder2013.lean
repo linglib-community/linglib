@@ -5,7 +5,7 @@ public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Semantics.Focus.Control
 public import Linglib.Semantics.Focus.Marking
 public import Linglib.Semantics.Focus.Polarity
-public import Linglib.Discourse.QUD.Basic
+public import Linglib.Discourse.Strategy
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Syntax.Clause.Basic
@@ -263,25 +263,33 @@ theorem doctorStrategy_children (good patients diagnose polite : Set W) :
   ext q
   simp [doctorStrategy, RoseTree.leaf, ctValue, generate_polarityFocus]
 
--- p. 162: the strategy is complete when being a good doctor is determined by the three
--- subquestions, a Boolean combination of their propositions.
-theorem doctorStrategy_isComplete {good patients diagnose polite : Set W}
-    (h : good ∈ BooleanSubalgebra.closure {patients, diagnose, polite}) :
-    (doctorStrategy good patients diagnose polite).IsComplete := by
-  refine .node (fun _ ↦ ?_) (by simp)
+-- p. 162: the strategy is complete when the context makes being a good doctor a Boolean
+-- combination `g` of the propositions of the three subquestions.
+theorem doctorStrategy_isComplete {C good g patients diagnose polite : Set W}
+    (h : g ∈ BooleanSubalgebra.closure {patients, diagnose, polite}) (hC : C ∩ good = C ∩ g) :
+    (doctorStrategy good patients diagnose polite).IsComplete C := by
+  refine Question.Strategy.isComplete_node_iff.2 ⟨fun _ s hs ↦ ?_, by simp⟩
   simp only [RoseTree.leaf, RoseTree.value_node, List.map_cons, List.map_nil, Multiset.inf_coe,
-    List.foldr, inf_top_eq]
-  refine Inquisitive.Proposition.mem_determined.1 (BooleanSubalgebra.closure_le.2 (fun q hq ↦ ?_) h)
-  rw [SetLike.mem_coe, Inquisitive.Proposition.mem_determined]
-  rcases hq with rfl | rfl | rfl
-  exacts [inf_le_left, inf_le_right.trans inf_le_left, inf_le_right.trans inf_le_right]
+    List.foldr, inf_top_eq] at hs
+  have hg := Inquisitive.Proposition.mem_determined.1
+    (BooleanSubalgebra.closure_le.2 (fun q hq ↦ ?_) h) hs
+  · rw [SetLike.mem_coe, Inquisitive.Proposition.mem_polar] at hg
+    rw [SetLike.mem_coe, Inquisitive.Proposition.mem_relativeTo, Inquisitive.Proposition.mem_polar]
+    refine hg.imp (fun hg w hw ↦ (hC.ge ⟨hw.1, hg hw.2⟩).2) fun hg w hw hw' ↦
+      hg hw.2 (hC.le ⟨hw.1, hw'⟩).2
+  · rw [SetLike.mem_coe, Inquisitive.Proposition.mem_determined]
+    rcases hq with rfl | rfl | rfl
+    exacts [inf_le_left, inf_le_right.trans inf_le_left, inf_le_right.trans inf_le_right]
 
-example (patients diagnose polite : Set W) :
-    (doctorStrategy (patients ∩ diagnose ∩ polite) patients diagnose polite).IsComplete :=
-  doctorStrategy_isComplete <| BooleanSubalgebra.inf_mem
-    (BooleanSubalgebra.inf_mem (BooleanSubalgebra.subset_closure (by simp))
+example (good patients diagnose polite : Set W) :
+    (doctorStrategy good patients diagnose polite).IsComplete
+      {w | w ∈ good ↔ w ∈ patients ∩ diagnose ∩ polite} :=
+  doctorStrategy_isComplete
+    (BooleanSubalgebra.inf_mem
+      (BooleanSubalgebra.inf_mem (BooleanSubalgebra.subset_closure (by simp))
+        (BooleanSubalgebra.subset_closure (by simp)))
       (BooleanSubalgebra.subset_closure (by simp)))
-    (BooleanSubalgebra.subset_closure (by simp))
+    (Set.ext fun _ ↦ and_congr_right id)
 
 -- (24), p. 148: the implicature that he does not diagnose well answers the superquestion 'No'.
 theorem not_good_of_not_diagnose {good patients diagnose polite : Set W}

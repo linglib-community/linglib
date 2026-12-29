@@ -66,6 +66,10 @@ theorem map_compProd_comap (μ : Measure α) [SFinite μ] (η : Kernel β γ) [I
     Measure.compProd_apply (hf.prodMap measurable_id hs)]
   rfl
 
+theorem comp_map_eq_comap_comp (μ : Measure α) (η : Kernel β γ) {f : α → β} (hf : Measurable f) :
+    η ∘ₘ μ.map f = η.comap f hf ∘ₘ μ := by
+  rw [← Kernel.comp_deterministic_eq_comap, ← comp_assoc, deterministic_comp_eq_map]
+
 section Marginals
 
 variable (η : Kernel β γ) [IsMarkovKernel η]

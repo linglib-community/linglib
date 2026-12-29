@@ -696,6 +696,9 @@ def karaim : Glottocode := "kara1464"
 /-- Karachay-Balkar, `kara1465` (ISO 639-3 `krc`). -/
 def karachayBalkar : Glottocode := "kara1465"
 
+/-- Karajá, `kara1500` (ISO 639-3 `kpj`). -/
+def karajá : Glottocode := "kara1500"
+
 /-- Karelian, `kare1335` (ISO 639-3 `krl`). -/
 def karelian : Glottocode := "kare1335"
 

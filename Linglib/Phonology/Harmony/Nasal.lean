@@ -20,8 +20,8 @@ halts the search.
 
 ## Main definitions
 
-* `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal triggers
- , and the nasal targets.
+* `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal
+  triggers and the nasal targets.
 * `Phonology.Harmony.nasalHarmony`: the harmony system with given triggers, targets, and edge.
 * `Phonology.Harmony.nasalSpread`: its search-and-copy rule.
 
@@ -70,11 +70,6 @@ def IsNasalSource (s : Segment) : Prop := s .nasal = true ∧ (IsTrigger s ∨ I
 instance : DecidablePred (IsNasalSource IsTrigger IsTarget) := fun _ ↦
   inferInstanceAs (Decidable (_ ∧ _))
 
-/-- A target passes nasality on exactly when it is nasal, whatever the triggers. -/
-theorem isNasalSource_iff_of_isTarget {IsTrigger IsTarget : Segment → Prop} {s : Segment}
-    (h : IsTarget s) : IsNasalSource IsTrigger IsTarget s ↔ s .nasal = true :=
-  and_iff_left (.inr h)
-
 /-- The nasal harmony with triggers `IsTrigger` and targets `IsTarget`, read from the edge `d`,
 as a harmony system on [nasal]: every segment is on the tier, the nasal triggers and nasal
 targets pass their value on, and the targets take it. -/
@@ -106,7 +101,7 @@ theorem nasalHarmony_harmonic_iff (w : List Segment) :
     (nasalHarmony IsTrigger IsTarget d).pattern.Harmonic w ↔
       (nasalSpread IsTrigger IsTarget d).apply w = w :=
   (nasalHarmony IsTrigger IsTarget d).harmonic_iff_apply_eq_self rfl (fun _ _ ↦ Iff.rfl)
-    (fun _ h ↦ Option.isSome_iff_exists.2 ⟨true, h.1⟩) w
+    (fun _ _ h ↦ Option.isSome_iff_exists.2 ⟨true, h.1⟩) w
 
 /-- A nasal harmony fixes a word exactly when, read in its direction, no target that is not
 nasal follows a nasal trigger or target. -/

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Basic
+public import Linglib.Semantics.Questions.Inquisitive.Answerhood
 public import Mathlib.Data.List.Perm.Basic
 public import Mathlib.Data.List.TakeWhile
 public import Mathlib.Data.Set.Sups
@@ -17,7 +18,7 @@ propositions that follow from what the participants jointly accept.
 
 What an item is depends on the account. It may be a set of propositions, an inquisitive
 proposition, or a sentence with its denotation. The type `I` of items is a parameter, and the
-operations that read an item take a function `ans : I → Set (Set W)` giving its complete answers.
+operations that read an item take a function `ans : I → Set (Set W)` giving its answers.
 
 Each item narrows the futures of the conversation to those in which one of its answers is
 accepted. The *projected set* collects these futures. From a common ground `f`, an item with
@@ -71,6 +72,7 @@ common ground contains an answer of an item is not decidable, so settling is non
 @[expose] public section
 
 open Filter
+open Inquisitive (DecidedBy)
 
 namespace Commitment
 
@@ -274,10 +276,10 @@ end
 
 open scoped Classical in
 /-- **Settling** `p` in `K` adds `p` to the common ground, removes `p` from every commitment list,
-and removes items from the top of the stack while the new common ground contains one of their
-answers ([farkas-bruce-2010] (17)). -/
+and removes items from the top of the stack while the new common ground decides them
+([farkas-bruce-2010] (17)). -/
 @[simps] noncomputable def settle : Table A W I where
-  stack := K.stack.dropWhile fun i ↦ decide (∃ q ∈ ans i, q ∈ K.commonGround ⊓ 𝓟 p)
+  stack := K.stack.dropWhile fun i ↦ decide (DecidedBy (ans i) (K.commonGround ⊓ 𝓟 p))
   commitments := {(a, q) | a ~[K.commitments] q ∧ q ≠ p}
   commonGround := K.commonGround ⊓ 𝓟 p
 
@@ -292,16 +294,16 @@ theorem contents_commitments_settle :
   simp [State.contents]
 
 variable {K ans p i} in
-/-- If the common ground after settling `p` contains an answer of `i`, settling `p` in `K.push i`
-gives the same Table as settling `p` in `K`. -/
-theorem settle_push_of_exists_mem (h : ∃ q ∈ ans i, q ∈ K.commonGround ⊓ 𝓟 p) :
+/-- If the common ground after settling `p` decides `i`, settling `p` in `K.push i` gives the same
+Table as settling `p` in `K`. -/
+theorem settle_push_of_decidedBy (h : DecidedBy (ans i) (K.commonGround ⊓ 𝓟 p)) :
     (K.push i).settle ans p = K.settle ans p :=
   Table.ext (by
     rw [stack_settle, stack_push, List.dropWhile_cons_of_pos (by simpa using h)]
     rfl) rfl rfl
 
 variable {K ans p i} in
-theorem stack_settle_push_of_not_exists_mem (h : ¬ ∃ q ∈ ans i, q ∈ K.commonGround ⊓ 𝓟 p) :
+theorem stack_settle_push_of_not_decidedBy (h : ¬ DecidedBy (ans i) (K.commonGround ⊓ 𝓟 p)) :
     ((K.push i).settle ans p).stack = i :: K.stack := by
   simpa using h
 

@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Fintype.Powerset
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Logic.Modal.Defs
-public import Linglib.Discourse.SpeechAct.Basic
+public import Linglib.Discourse.SpeechAct
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Languages.Mayan.Chuj.Verbs
 public import Linglib.Languages.Mayan.Chuj.Voice
