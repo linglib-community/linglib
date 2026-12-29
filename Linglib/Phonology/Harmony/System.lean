@@ -165,31 +165,33 @@ def Saturated : Prop :=
   ∀ s, sys.pattern.OnTier s →
     sys.IsTarget s ∧ sys.pattern.Participates s ∧ (sys.pattern.value s).isSome
 
-/-- Where the undergoers on the tier are targets and every trigger has a value, a visible
-segment output unchanged after a segment is compatible with it. -/
+/-- Where the undergoers on the tier are targets, a visible segment output unchanged after a
+segment that has a value if it is a trigger is compatible with it. -/
 theorem compatible_of_emit_some_eq_self
     (ht : ∀ s, sys.pattern.OnTier s → sys.pattern.IsUndergoer s → sys.IsTarget s)
-    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) {a x : α}
+    {a x : α} (hv : sys.pattern.IsTrigger a → (sys.pattern.value a).isSome)
     (hx : sys.pattern.OnTier x) (h : sys.searchCopy.emit (some a) x = x) :
     sys.pattern.Compatible a x := fun hta hux ↦ by
-  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hv a hta)
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hv hta)
   rw [sys.emit_eq_write_of_found_eq_some (ht x hx hux) hx
     (by rw [sys.found_some_of_isTrigger hta, hv])] at h
   have hvx : sys.pattern.value x = some v := by
     have := sys.value_write v x (ht x hx hux); rwa [h] at this
   exact hv.trans hvx.symm
 
-/-- Without a default, where the targets on the tier are the undergoers and every trigger has a
-value, the harmonic words are exactly the fixed points of the run. -/
+/-- Without a default, where the targets on the tier are the undergoers and every trigger on it has
+a value, the harmonic words are exactly the fixed points of the run. -/
 theorem harmonic_iff_apply_eq_self (hd : sys.default = none)
     (ht : ∀ s, sys.pattern.OnTier s → (sys.IsTarget s ↔ sys.pattern.IsUndergoer s))
-    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) (w : List α) :
+    (hv : ∀ s, sys.pattern.OnTier s → sys.pattern.IsTrigger s → (sys.pattern.value s).isSome)
+    (w : List α) :
     sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w := by
   rw [sys.pattern.harmonic_iff_isChain_orient,
     sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
-  exact List.IsChain.iff_of_mem_imp fun a b _ hb ↦
+  exact List.IsChain.iff_of_mem_imp fun a b ha hb ↦
     ⟨sys.emit_some_eq_self_of_compatible hd fun s h hs ↦ (ht s hs).1 h,
-      sys.compatible_of_emit_some_eq_self (fun s hs ↦ (ht s hs).2) hv
+      sys.compatible_of_emit_some_eq_self (fun s hs ↦ (ht s hs).2)
+        (hv a (of_decide_eq_true (List.mem_filter.1 ha).2))
         (of_decide_eq_true (List.mem_filter.1 hb).2)⟩
 
 private theorem runFrom_some_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
