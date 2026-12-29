@@ -20,8 +20,8 @@ parent (12).
 * `Inquisitive.Proposition.IsRelevantTo`: a move is relevant to a set of questions when some
   alternative of it partially answers one of them.
 * `Question.Strategy`: strategies of inquiry as `RoseTree (Inquisitive.Proposition (Set W))`.
-* `Question.Strategy.WellFormed`: every question in a subtree is a contextual subquestion of the
-  subtree's root.
+* `Question.Strategy.WellFormed`: every question below a node is a contextual subquestion of the
+  question at that node.
 * `Question.Strategy.IsComplete`: at every branching node, the meet of the children's questions
   entails the parent's.
 * `Question.Strategy.AnswersCompletely`: at every branching node, completely answering the
@@ -102,8 +102,8 @@ namespace Strategy
 
 variable {W : Type*}
 
-/-- A strategy is well formed in the context `C` when every question in a subtree is a contextual
-subquestion of that subtree's root. These are the strategies obtained from the stacks of (10g)
+/-- A strategy is well formed in the context `C` when every question below a node is a contextual
+subquestion of the question at that node. These are the strategies obtained from the stacks of (10g)
 ([roberts-2012] definition (12)). -/
 def WellFormed (C : Set W) (t : Strategy W) : Prop :=
   ∀ s, RoseTree.IsSubtree s t → ∀ c ∈ s.children, ∀ r, RoseTree.IsSubtree r c →
