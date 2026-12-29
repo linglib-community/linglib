@@ -464,7 +464,7 @@ theorem rule_generates_metBuyer :
 /-- The index of evaluation is a world and an interval. -/
 abbrev Index (W T : Type*) [LE T] := _root_.Index W (NonemptyInterval T)
 
-/-- The domains of a model: the individuals `E`, the indices as the worlds, and the intervals as
+/-- The domains of a model are the individuals `E`, the indices as the worlds, and the intervals as
 the times. -/
 abbrev domains (E W T : Type) [LE T] : Domains :=
   { entity := E, world := Index W T, time := NonemptyInterval T }
@@ -1034,7 +1034,7 @@ def DoubleAccess (τ : Ev → NonemptyInterval T) (occ : St → W → NonemptyIn
     (σ R : NonemptyInterval T) (w : W) : Prop :=
   ∃ s, σ ≤ occ s w ∧ ∃ e, (τ e).Precedes σ ∧ τ e ≤ R ∧ say e x (obtains occ P s) w
 
-/-- The attitude of the first fragment that a Davidsonian saying relation gives: a saying of the
+/-- The attitude of the first fragment that a Davidsonian saying relation gives is a saying of the
 proposition at the time. -/
 def attOf (τ : Ev → NonemptyInterval T) (say : Ev → E → (Index W T → Prop) → W → Prop) :
     (Index W T → Prop) → E → Index W T → Prop :=

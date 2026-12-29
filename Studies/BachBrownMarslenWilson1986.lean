@@ -76,7 +76,7 @@ variable {n : ℕ} (σ : Equiv.Perm (Fin n))
 
 /-! ### Clauses held in store -/
 
-/-- The cluster position at which the clause of verb `i` is connected up to the matrix: the last
+/-- The cluster position at which the clause of verb `i` is connected up to the matrix is the last
 position among the verbs `0, …, i` from the matrix down to it. -/
 def connection (i : Fin n) : Fin n := (Iic i).sup' nonempty_Iic σ
 
@@ -220,8 +220,8 @@ abbrev clauses : ParentMap (Fin n ⊕ Fin n) where
       exact congrArg _ (Fin.ext (by simp; omega))
 
 variable (σ) in
-/-- The arrangement of a clause-final cluster: the subjects in the order of their verbs, then the
-verbs in the order `σ`. -/
+/-- The arrangement of a clause-final cluster consists of the subjects in the order of their verbs,
+then the verbs in the order `σ`. -/
 def cluster : Arrangement (clauses n) (n + n) :=
   (clauses n).equiv.trans (((Equiv.refl _).sumCongr σ).trans finSumFinEquiv)
 

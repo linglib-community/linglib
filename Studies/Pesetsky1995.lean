@@ -231,7 +231,7 @@ def _root_.Pesetsky1995.Examples.Subject.zero : Subject → List Morph
   | .suggestor => [sug]
   | .agent | .experiencer => []
 
-/-- The heads of the Cascade of the predicate `v`: the prepositions of its selected arguments,
+/-- The heads of the Cascade of the predicate `v` are the prepositions of its selected arguments,
 and below them the zero morpheme, which is not selected. -/
 def heads (v : Morph) (s : Subject) (f : Frame) : List Morph := v :: (f.heads ++ s.zero)
 

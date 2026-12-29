@@ -163,7 +163,7 @@ inductive QWord
 
 variable {E : Type} (Q : (E → Prop) → Prop) (p : E → Trivalent)
 
-/-- The domains of the model: the entities `E`. -/
+/-- The domains of the model are the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The quantifier, and the trivalent scalar predicate read at either standard. -/

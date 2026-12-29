@@ -302,7 +302,7 @@ def objectPos (v agent theme goal : Tree Cat W) : Frame → Argument → GornAdd
   | .doubleObject, .goal => specPos (shiftedLayers v agent goal theme) 1
   | .doubleObject, .theme => adjunctPos (shiftedLayers v agent goal theme) 1
 
-/-- The object in the lower specifier: the theme of the oblique dative, and the goal of the
+/-- The object in the lower specifier is the theme of the oblique dative, and the goal of the
 double object construction. -/
 def higher : Frame → Argument
   | .oblique => .theme

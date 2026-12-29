@@ -239,9 +239,8 @@ def nominalisations : List Datum :=
 def axisOf (name : String) : Option Ordering :=
   [("past", Ordering.lt), ("present", .eq), ("future", .gt)].lookup name
 
-/-- The times open to a state of affairs expressed with no TAM particle: the one its temporal
-adjunct names, and without an adjunct any time for a verb and the past for a nominalisation in
-*=nya*. -/
+/-- A state of affairs expressed with no TAM particle admits the time that its temporal adjunct
+names, and without an adjunct any time for a verb and the past for a nominalisation in *=nya*. -/
 def Admits (nominalised : Prop) (adjunct : Option Ordering) (o : Ordering) : Prop :=
   match adjunct with
   | some a => o = a

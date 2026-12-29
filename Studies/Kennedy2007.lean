@@ -148,7 +148,7 @@ instance : ∀ m : Examples.Modifier, DecidablePred m.Requires
   | .perfectly => inferInstanceAs (DecidablePred Boundedness.HasMax)
   | .slightly => inferInstanceAs (DecidablePred Boundedness.HasMin)
 
-/-- The adjectives of the English adjectives file a row prints, in order: the occurrences of
+/-- The adjectives of the English adjectives file a row prints, in order, are the occurrences of
 their forms among the words of the row. -/
 def adjectives (e : Datum) : List Adjective :=
   Gloss.occurrences (English.Adjectives.allEntries.map fun a ↦ (a.form, a))

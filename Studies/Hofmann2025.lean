@@ -253,7 +253,7 @@ end Antidomain
 
 /-! ### The discourses -/
 
-/-- The drefs of the derivations: the indefinite and the attitude's subject. -/
+/-- The drefs of the derivations are the indefinite and the attitude's subject. -/
 def υ : ℕ := 0
 @[inherit_doc υ] def υ₂ : ℕ := 1
 
@@ -418,7 +418,7 @@ end Models
 
 /-! ### The model M₁ (§3.3.2) -/
 
-/-- The entities of the models that enter a relation: the bathroom and Sue. -/
+/-- The entities of the models that enter a relation are the bathroom and Sue. -/
 inductive Ent where
   | b | sue
 
@@ -624,7 +624,8 @@ section Printed
 
 variable {h : ℕ → (World →. Ent)} {s : Set World}
 
-/-- The registers of the printed formulas: the contexts of (41) and (30), and the commitment set. -/
+/-- The registers of the printed formulas are the contexts of (41) and (30), and the commitment
+set. -/
 def φ₁ : PVar := ⟨1⟩
 @[inherit_doc φ₁] def φ₂ : PVar := ⟨2⟩
 @[inherit_doc φ₁] def φ₃ : PVar := ⟨3⟩

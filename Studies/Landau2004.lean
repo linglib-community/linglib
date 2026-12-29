@@ -59,8 +59,8 @@ and nonattitude contexts.
 
 namespace Landau2004
 
-/-- A clausal head as the calculus sees it: its `[T]` and `[Agr]` values, `none` where the head
-has no slot for the feature. -/
+/-- A clausal head, as the calculus sees it, consists of its `[T]` and `[Agr]` values, `none` where
+the head has no slot for the feature. -/
 structure Finiteness.Head where
   /-- Semantic tense, `[±T]`, `none` without a `[T]` slot. -/
   tense : Option Bool
@@ -81,8 +81,8 @@ theorem Finiteness.Head.r_eq_none_iff {h : Finiteness.Head} :
     h.r = none ↔ h.tense = none ∨ h.agr = none :=
   Option.map₂_eq_none_iff
 
-/-- The finiteness of a clause as the calculus sees it: the features of its inflectional and
-complementizer heads. -/
+/-- The finiteness of a clause, as the calculus sees it, consists of the features of its
+inflectional and complementizer heads. -/
 structure Finiteness where
   /-- The inflectional head. -/
   i : Finiteness.Head

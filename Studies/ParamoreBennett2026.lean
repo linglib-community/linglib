@@ -657,7 +657,7 @@ end BerbiceDutch
 
 /-! ### The forms and the stimuli -/
 
-/-- The segment that a symbol of the paper's transcription writes: a phoneme, or the nasalized
+/-- The segment that a symbol of the paper's transcription writes is a phoneme, or the nasalized
 segment of a phoneme written under a tilde. -/
 def ofGlyph? (g : String) : Option Segment :=
   (Punjabi.Phonology.ofGlyph? g).or

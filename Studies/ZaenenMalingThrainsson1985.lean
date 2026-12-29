@@ -73,8 +73,8 @@ open ZaenenMalingThrainsson1985.Examples
 
 /-! ### Thematic structure and grammatical functions -/
 
-/-- An argument at thematic structure: its role and the idiosyncratic case the verb assigns
-it, if any, as in (60), from the cases `C` of the language. -/
+/-- An argument at thematic structure consists of its role and the idiosyncratic case the verb
+assigns it, if any, as in (60), from the cases `C` of the language. -/
 structure Arg (C : Type*) where
   role : ThetaRole
   lexicalCase : Option C := none
@@ -157,7 +157,7 @@ each function fits its argument. -/
 def Allows (t : List (Arg C)) (a : Fin t.length → GF) : Prop :=
   Function.Injective a ∧ ∀ i, P.Fits t.length t[i] (a i)
 
-/-- An association of the arguments `t`: an assignment the principles allow in which the first
+/-- An association of the arguments `t` is an assignment the principles allow in which the first
 argument the language-specific principle leaves free bears SUBJ. -/
 def IsAssociation (t : List (Arg C)) (a : Fin t.length → GF) : Prop :=
   P.Allows t a ∧ ∀ i, P.specific t.length t[i] = none →

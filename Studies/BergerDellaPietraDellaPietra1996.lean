@@ -236,7 +236,7 @@ theorem model_apply [Nonempty Y] (θ : ι → ℝ) (x : X) :
   simpa [condMaxEnt, harmony, dotProduct_comm] using
     Kernel.softmax_coe_eq_count_tilted (fun x y ↦ θ ⬝ᵥ f (x, y)) x
 
-/-- The Lagrangian (7): the conditional entropy (5) of the model plus, for each feature, its
+/-- The Lagrangian (7) is the conditional entropy (5) of the model plus, for each feature, its
 multiplier times the difference between the model's and the sample's expected value. -/
 noncomputable def lagrangian (q : Kernel X Y) (θ : ι → ℝ) : ℝ :=
   H[Prod.snd | Prod.fst ; p.fst ⊗ₘ q] + θ ⬝ᵥ ((∫ z, f z ∂(p.fst ⊗ₘ q)) - ∫ z, f z ∂p)

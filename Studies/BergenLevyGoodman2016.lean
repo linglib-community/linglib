@@ -394,7 +394,7 @@ theorem oddsRatio_L1_fst [IsFiniteMeasure μ] {w w' : Meaning} (hw : μ {w} ≠ 
   simp only [hp]
   exact oddsRatio_mul_left (f := production α C μ) (fun _ ↦ (Fintype.card Lexicon : ℝ)⁻¹) hc hc
 
-/-- The weight the speaker at `w` gives an utterance meaning `D`: the literal listener's
+/-- The weight the speaker at `w` gives an utterance meaning `D` is the literal listener's
 probability of `w`, to the power of the rationality. -/
 noncomputable def weight (w : Meaning) (D : Set Meaning) : ℝ :=
   D.indicator (fun _ ↦ (μ.real {w} / μ.real D) ^ α) w

@@ -141,7 +141,7 @@ def Vowel.IsLow : Vowel → Prop
 
 instance : DecidablePred Vowel.IsLow := fun v ↦ by cases v <;> unfold Vowel.IsLow <;> infer_instance
 
-/-- The gutturals: the glottals [ʔ] and [h], and the pharyngeals [ʕ] and [ħ]. -/
+/-- The gutturals are the glottals [ʔ] and [h], and the pharyngeals [ʕ] and [ħ]. -/
 inductive Guttural where
   | glottalStop
   | h
@@ -279,7 +279,7 @@ def Nuc.vowel? : Nuc → Option Vowel
   | .vowel v | .shared v | .selfLicensing v => some v
   | .empty | .mark => none
 
-/-- A CV unit: a consonant and a nucleus ([lowenstamm-1996]). -/
+/-- A CV unit consists of a consonant and a nucleus ([lowenstamm-1996]). -/
 structure CV where
   c : Phonology.Segment
   v : Nuc
@@ -402,7 +402,7 @@ def harmonySources (f : Form) (i : ℕ) : List Vowel :=
   (if 0 < i ∧ HasAt .A f i then (vowelAt f (i - 1)).toList else []) ++
     if HasAt .A f (i + 1) then (vowelAt f (i + 1)).toList else []
 
-/-- The realizations of a marked nucleus: the weak vowel, or a copy of a harmony source. -/
+/-- The realizations of a marked nucleus are the weak vowel and a copy of a harmony source. -/
 def realizeMark (f : Form) (i : ℕ) : List (List Phonology.Segment) :=
   (Vowel.weak :: harmonySources f i).dedup.map fun v ↦ [v.segment]
 
@@ -663,7 +663,7 @@ def instantiate (t : List (Pos × Nuc)) (r : ConsonantalRoot Phonology.Segment) 
         if Has .A c then [CV.mk c pn.2] else [CV.mk c .empty, CV.mk c pn.2]
     | .seg c => some [CV.mk c pn.2]).map List.flatten
 
-/-- An ending: a vowel for the last nucleus of the stem, if any, followed by further CV units. -/
+/-- An ending is a vowel for the last nucleus of the stem, if any, followed by further CV units. -/
 structure Ending where
   vowel : Option Vowel := none
   rest : List (Phonology.Segment × Nuc) := []
@@ -744,7 +744,7 @@ def glyph : Lang → String → String
   | .tigre, "sˁ" => "tsʼ"
   | _, x => x
 
-/-- The segment that a letter of the paper's transcription of language `l` writes: a vowel, or a
+/-- The segment that a letter of the paper's transcription of language `l` writes is a vowel, or a
 consonant of the inventory of `l`. -/
 def letter? (l : Lang) (x : String) : Option Phonology.Segment :=
   ((Vowel.ofLetter? x).map Vowel.segment).orElse fun _ ↦ (inventory l).segment? (glyph l x)
@@ -766,7 +766,7 @@ def read (l : Lang) (s : String) : Option (List Phonology.Segment) :=
 
 /-! ### The paradigms (4)–(19) and the derivations (31)–(39) -/
 
-/-- The underlying form of an example: its pattern instantiated by its root, with its ending
+/-- The underlying form of an example is its pattern instantiated by its root, with its ending
 attached. -/
 def stem (x : Example) : Option Form := do
   let r ← x.root

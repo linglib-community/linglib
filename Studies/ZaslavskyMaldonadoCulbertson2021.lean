@@ -216,7 +216,7 @@ def others : Referent → Bool
   | s | sa | a => false
   | _ => true
 
-/-- The referent's number: one, exactly two, or more than two. -/
+/-- The referent's number is one, exactly two, or more than two. -/
 def number : Referent → Fin 3
   | s | a | o => 0
   | so | sa | ao | oo => 1

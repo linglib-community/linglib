@@ -243,8 +243,8 @@ def roles : PersonSpace Role :=
 
 variable [DecidableEq α]
 
-/-- The configuration of a set in the space: the discourse roles whose holders it contains and
-the number of its other members. -/
+/-- The configuration of a set in the space consists of the discourse roles whose holders it
+contains and the number of its other members. -/
 abbrev config (s : Finset α) : Person.Configuration := .ofFinset S.holder s
 
 theorem participants_config_Si : (S.config S.Si).participants = {.speaker} := by
@@ -482,7 +482,7 @@ inductive NumberHead
   | conflated
   deriving DecidableEq
 
-/-- The reference number of `AUG`: the number of the speaker and the addressee in the output of
+/-- The reference number of `AUG` is the number of the speaker and the addressee in the output of
 person where the number head shares a node with the person head, and so sees that output, and
 the number is positive; otherwise 1. -/
 def NumberHead.referenceNumber : NumberHead → ℕ → ℕ
@@ -808,7 +808,7 @@ def featureless : List Lexeme := [.men]
 /-- The forms of the subject pronouns in the language files, each with its pronoun. -/
 def pronouns : List (String × Lexeme) := [Lexeme.it, .i, .you, .men].map fun l ↦ (l.entry.form, l)
 
-/-- The subject pronouns of an example: the pronouns of its language printed at the words that
+/-- The subject pronouns of an example are the pronouns of its language printed at the words that
 its subject spans mark. -/
 def subjects (x : Example) : List Lexeme :=
   let found := Gloss.occurrencesIdx (pronouns.filter (·.2.language = x.datum.language))

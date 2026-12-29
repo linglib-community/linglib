@@ -80,7 +80,8 @@ inductive Con
   | dep
   deriving DecidableEq, Fintype
 
-/-- A candidate: a correspondence from the input to the output and the syllables of the output. -/
+/-- A candidate consists of a correspondence from the input to the output and the syllables of the
+output. -/
 structure Candidate where
   /-- The correspondence from the input to the output. -/
   corr : Coindexation BinaryRole Segment

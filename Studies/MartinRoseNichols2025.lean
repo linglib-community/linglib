@@ -269,7 +269,7 @@ theorem allows_some_iff : Allows promoted (some b) r ↔ promoted → specializa
 
 /-! ### A scene -/
 
-/-- The eventualities of a scene: an absence, a physical condition that is necessary for the
+/-- The eventualities of a scene are an absence, a physical condition that is necessary for the
 transference cause, the transference cause, and the change. -/
 inductive Scene where
   | absence
@@ -511,7 +511,7 @@ def Examples.Lexeme.entry : Lexeme → English.Verbs.Verb
 theorem Examples.Lexeme.entry_sample (l : Lexeme) : ∀ v ∈ l.sample, v.entry = l.entry := by
   cases l <;> simp [Lexeme.sample, Lexeme.entry, SurveyVerb.entry]
 
-/-- A subject with abstract reference: an absence, a fact, a gerund or a degree. -/
+/-- A subject with abstract reference is an absence, a fact, a gerund or a degree. -/
 def Examples.Subject.Abstract (k : Subject) : Prop :=
   k ∈ [Subject.absence, .fact, .gerund, .degree]
 

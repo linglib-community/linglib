@@ -190,7 +190,8 @@ instance {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (A 
 wherever that presupposition fails. -/
 def Projects (S T G : Set W) (q : Slot) : Prop := (q.set S T)ᶜ ⊆ G
 
-/-- The gap that projects the presuppositions outside `A`: the worlds where one of them fails. -/
+/-- The gap that projects the presuppositions outside `A` consists of the worlds where one of them
+fails. -/
 def projectedGap (S T : Set W) (A : Finset Slot) : Set W := {w | ∃ q ∉ A, w ∉ q.set S T}
 
 section Projects

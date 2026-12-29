@@ -76,7 +76,7 @@ open Set Quantifier Quantifier.Det Quantifier.Exceptive
 
 /-! ### Range paths (§4.1) -/
 
-/-- A range path: a set of members of an ordered domain, with a start below them and an end above
+/-- A range path is a set of members of an ordered domain, with a start below them and an end above
 them, (47). Neither need be a member. -/
 structure RangePath (α : Type*) [Preorder α] where
   /-- The members of the path. -/
@@ -97,8 +97,8 @@ instance : Membership α (RangePath α) := ⟨fun p x ↦ x ∈ p.carrier⟩
 /-- The path of everything from `a` to `b`. -/
 protected def Icc (a b : α) : RangePath α := ⟨Set.Icc a b, a, b, fun _ h ↦ h.1, fun _ h ↦ h.2⟩
 
-/-- The range path of a monotone map from an ordered set of positions: the locations it visits,
-from the first to the last. -/
+/-- The range path of a monotone map from an ordered set of positions consists of the locations it
+visits, from the first to the last. -/
 def ofMonotone {ι : Type*} [Preorder ι] [BoundedOrder ι] (γ : ι → α) (hγ : Monotone γ) :
     RangePath α where
   carrier := range γ

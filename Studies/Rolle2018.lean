@@ -179,7 +179,7 @@ theorem le_of_mem_eval_omxobm {tier : C → Fin n → Finset T} {B : Fin n → F
       Constraint.eq_zero_of_mem_eval_append (Fs := [omxobm tier B]) hc hd
         (by simpa [omxobm, absentViol_eq_zero_iff])
 
-/-- The basemap output: the trigger's tune docked onto the target's deficient projection, the
+/-- The basemap output is the trigger's tune docked onto the target's deficient projection, the
 target with its tones unvalued. -/
 def basemapOutput (host : List (TBU S T)) (u : Tune T) : List (TBU S T) :=
   overwrite (unvalue host) u

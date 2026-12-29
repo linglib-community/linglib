@@ -189,7 +189,7 @@ def terminal (fv : Finset Feature) (b : List Projection) : Terminal :=
   refine ⟨fun ⟨y, hy, h⟩ ↦ ?_, fun h ↦ ⟨_, h, Finset.mem_insert_self _ _⟩⟩
   cases y <;> first | exact hy | simp [Projection.features] at h
 
-/-- The string of terminals of a word: the root, then its heads from the lowest up. -/
+/-- The string of terminals of a word is the root, then its heads from the lowest up. -/
 def word (ρ : Root) (fv : Finset Feature) (bs : List (List Projection)) : List Terminal :=
   {.inr ρ} :: bs.map (terminal fv)
 

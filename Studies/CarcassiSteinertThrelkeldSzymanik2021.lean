@@ -52,7 +52,7 @@ section quantifier
 
 variable {α : Type*} [Finite α] {μ : Measure (Set α)} {Q : Quantifier α}
 
-/-- The degree of monotonicity of a learner: the largest upward degree among the quantifier, its
+/-- The degree of monotonicity of a learner is the largest upward degree among the quantifier, its
 inner negation, its outer negation and its dual. -/
 noncomputable def maxMon (Q : Quantifier α) (μ : Measure (Set α)) : ℝ :=
   mon Q μ ⊔ mon Q.innerNeg μ ⊔ (mon Qᶜ μ ⊔ mon Q.dual μ)
@@ -85,7 +85,7 @@ theorem maxMon_eq_one_iff (hμ : ∀ B, μ {B} ≠ 0) (h₁ : ∃ B, Q B) (h₀ 
 noncomputable def size (B : Set α) : Fin (Nat.card α + 1) :=
   ⟨B.ncard, Nat.lt_succ_of_le (Set.ncard_le_card B)⟩
 
-/-- The degree of quantity: the share of the uncertainty about a quantifier at a scope that is
+/-- The degree of quantity is the share of the uncertainty about a quantifier at a scope that is
 removed by knowing the number of individuals in the scope. -/
 noncomputable def qua (Q : Quantifier α) (μ : Measure (Set α)) : ℝ := uncertaintyCoeff Q size μ
 

@@ -52,7 +52,7 @@ namespace TesslerGoodman2022
 open MeasureTheory ProbabilityTheory RSA Filter
 open scoped Topology
 
-/-- The speaker's choices: the two adjectives, or saying nothing. -/
+/-- The speaker's choices are the two adjectives and saying nothing. -/
 inductive Utterance
   | tall
   | short

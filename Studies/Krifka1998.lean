@@ -557,7 +557,7 @@ theorem exists_runAdj {e e' e'' : Run} (hle : e' ≤ e) (h'' : e'' ≤ e)
     (fun hp ↦ hp.trans_le (e''.fst_le_snd.trans h₂.2))
   exact ⟨u, NonemptyInterval.le_def.2 hu, hadj⟩
 
-/-- A diagram: the segment covered at each stage. -/
+/-- A diagram consists of the segment covered at each stage. -/
 abbrev Diagram : Type := Finset (Seg × Fin 7)
 
 /-- The segments a diagram covers during an interval of times. -/

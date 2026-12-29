@@ -166,7 +166,7 @@ inductive Domain
   | root | v | voice
   deriving DecidableEq, Repr
 
-/-- The verbal spine on which the domains lie: the root, v and Voice. -/
+/-- The verbal spine on which the domains lie consists of the root, v and Voice. -/
 def verbalSpine : Spine Domain := ⟨[.root, .v, .voice]⟩
 
 /-- Domains are ordered by the height of their head on the verbal spine. -/

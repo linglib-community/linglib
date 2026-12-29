@@ -242,8 +242,8 @@ theorem concord_unbounded (ps : List Bool) :
 
 /-! ### The nonidentity language -/
 
-/-- The terminal alphabet of the language (8): the letters `a` and `b` and the markers `α`, `β` and
-`γ`. -/
+/-- The terminal alphabet of the language (8) consists of the letters `a` and `b` and the markers
+`α`, `β` and `γ`. -/
 inductive Sym
   | a | b | alpha | beta | gamma
   deriving DecidableEq, Repr

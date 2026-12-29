@@ -155,7 +155,7 @@ def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
 instance (x : Example) (l : Language) : Decidable (x.In l) :=
   inferInstanceAs (Decidable (_ = _))
 
-/-- The auxiliary of the example's perfect: the one whose form in the example's language is
+/-- The auxiliary of the example's perfect is the one whose form in the example's language is
 printed at the word that the auxiliary span marks. -/
 def auxiliary? (x : Example) : Option PerfectAuxiliary :=
   let found := [Language.italian, .french, .dutch, .german].flatMap fun l ↦

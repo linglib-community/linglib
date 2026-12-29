@@ -302,7 +302,7 @@ def items : Word → List (Σ a, Item a)
 
 variable {E : Type} (R : ℕ → Set E) (V : Set E)
 
-/-- The domains of the model: the entities `E`, and the natural numbers as the degrees. -/
+/-- The domains of the model are the entities `E`, and the natural numbers as the degrees. -/
 abbrev domains (E : Type) : Domains := { entity := E, degree := ℕ }
 
 /-- The denotation of an item, for a count noun `R` and a verbal predicate `V`. -/

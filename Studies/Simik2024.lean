@@ -147,7 +147,7 @@ section Distribution
 
 variable {F : Type*} [DecidableEq F] {T : Situation → Finset F} {f : F} {s : Situation}
 
-/-- The distribution of a form in a table: the situations whose cell lists it. -/
+/-- The distribution of a form in a table consists of the situations whose cell lists it. -/
 def distribution (T : Situation → Finset F) (f : F) : Finset Situation := {s | f ∈ T s}
 
 @[simp] theorem mem_distribution : s ∈ distribution T f ↔ f ∈ T s := by simp [distribution]

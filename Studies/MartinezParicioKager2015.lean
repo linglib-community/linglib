@@ -179,7 +179,7 @@ def alignAdjunct (e : Edge) : Constraint MetricalTree := fun t ↦
 
 /-! ### Feet -/
 
-/-- A layered foot: a weak syllable adjoined at the edge `e` of a foot, which heads the result. -/
+/-- A layered foot is a weak syllable adjoined at the edge `e` of a foot, which heads the result. -/
 def adjoin (e : Edge) (f : Foot Unit) (main : Bool := false) : MetricalTree :=
   .ft main (e.orient [.σ, f.toProsTree true])
 
@@ -232,7 +232,7 @@ def ter : MetricalTree := adjoin .right (.trochee () ())
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
 
-/-- The sizes of the daughters of the word: an unfooted syllable, or a unary, binary or ternary
+/-- The sizes of the daughters of the word are an unfooted syllable, or a unary, binary or ternary
 foot. A string of sizes is a pattern of foot distribution. -/
 inductive Size
   /-- An unfooted syllable. -/
@@ -301,7 +301,7 @@ theorem align_nonMin_marks :
 
 /-! ### Optima over every parsing -/
 
-/-- The candidates for a word of `n` syllables: its parsings with at least one foot. -/
+/-- The candidates for a word of `n` syllables are its parsings with at least one foot. -/
 def candidates (n : ℕ) : Finset MetricalTree :=
   (((gen n).filter fun w ↦ ∃ f ∈ w, IsFt f).map word).toFinset
 

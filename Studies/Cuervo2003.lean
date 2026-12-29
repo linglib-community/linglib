@@ -249,9 +249,9 @@ def cell (s : Site) (r : Appl.LowRelation) : Option (Column × LittleV) :=
 
 /-! ### Predicates -/
 
-/-- A verb in one of its uses: the entry, the frame of the use, its event structure, whether a
-stative root is predicational, with its argument in the specifier of vBE, and the relation a low
-applicative under it expresses. -/
+/-- A verb in one of its uses consists of the entry, the frame of the use, its event structure,
+whether a stative root is predicational, with its argument in the specifier of vBE, and the relation
+a low applicative under it expresses. -/
 structure Predicate where
   verb : Verb
   frame : ArgumentFrame
@@ -363,7 +363,7 @@ end English
 
 /-! ### Inventories of applicative heads -/
 
-/-- A language's applicative heads: the cells of the table it has, and those of them that are
+/-- A language's applicative heads are the cells of the table it has, and those of them that are
 defective, spelled out by a clitic and projecting no specifier for a dative DP. -/
 structure Inventory where
   heads : Finset (Column × LittleV)

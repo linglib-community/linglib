@@ -241,7 +241,7 @@ open Interpreter
 variable {E : Type} (j : E) (need : ((E → Prop) → Prop) → E → Prop) (buy : E → E → Prop)
   (newCoat : Set E)
 
-/-- The domains of the model: the entities `E`. -/
+/-- The domains of the model are the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- Negation at every conjoinable type, the complement in its Boolean algebra. -/

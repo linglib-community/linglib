@@ -48,8 +48,8 @@ open Bilattice.Product (mk)
 
 variable {A S : Type*} [TopologicalSpace S]
 
-/-- The inexact verifiers and falsifiers of a proposition: the closures of its exact verifiers and
-of its exact falsifiers. -/
+/-- The inexact verifiers and falsifiers of a proposition are the closures of its exact verifiers
+and of its exact falsifiers. -/
 def inexact (X : Set S ⊙ Set S) : Set S ⊙ Set S :=
   X.map closure closure
 

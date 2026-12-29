@@ -129,7 +129,7 @@ def apOrder (s : List Item) : Option HeadDirection :=
   if [.adj, .dep] <+ s then some .headInitial
   else if [.dep, .adj] <+ s then some .headFinal else none
 
-/-- The head of the phrase the attributivizer selects: the degree word where there is one, and
+/-- The head of the phrase the attributivizer selects is the degree word where there is one, and
 otherwise the adjective. -/
 def host (s : List Item) : Item := if .deg ∈ s then .deg else .adj
 
@@ -355,7 +355,7 @@ that carries it, and a null attributivizer precedes the word it is placed before
 def place (l : SpanLabel) (s : Datum.Span) : ℕ :=
   3 * s.start + if l = .attributivizer then (if s.length = 0 then 0 else 2) else 1
 
-/-- The string of an example: the items its spans mark, in the order of the words. -/
+/-- The string of an example consists of the items its spans mark, in the order of the words. -/
 def items (x : Example) : List Item :=
   let marked := x.datum.spans.filterMap fun s ↦ (label? s).map fun l ↦ (place l s, Item.ofLabel l)
   (range (3 * (x.datum.glossedWords.length + 1))).flatMap fun k ↦

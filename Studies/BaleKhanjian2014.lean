@@ -173,7 +173,7 @@ end Sup
 
 /-! ### Structures -/
 
-/-- The categories of the paper's trees: the noun, the number head, the numeral, the adjoined
+/-- The categories of the paper's trees are the noun, the number head, the numeral, the adjoined
 definite marker, the determiner, the verb, and the clause. -/
 inductive Cat
   | N
@@ -844,8 +844,8 @@ instance (n : NumberHead) (B : Finset Boy) : DecidablePred (· ∈ n.denote (boy
 instance {k : ℕ} {X : Set (Finset Boy)} [DecidablePred (· ∈ X)] :
     DecidablePred (· ∈ numeral k X) := fun x ↦ inferInstanceAs (Decidable (x ∈ X ∧ x.card = k))
 
-/-- A predicative sentence of (4)–(6): its subject, John or John and Brad, the number head of the
-predicate noun, and its numeral. -/
+/-- A predicative sentence of (4)–(6) consists of its subject, John or John and Brad, the number
+head of the predicate noun, and its numeral. -/
 def predicative? (r : Datum) : Option (Finset Boy × NumberHead × Option ℕ) :=
   if r.feature? "construction" = some "predicative" then
     ((Examples.subject r).map fun

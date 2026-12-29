@@ -398,7 +398,7 @@ abbrev nallDet : Det E := (Det.every : Det E)ᶜ
 
 open Interpreter.Ty (et ett det)
 
-/-- The domains of the model: the entities `E`. -/
+/-- The domains of the model are the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- A typed meaning relative to a world. -/
@@ -765,7 +765,8 @@ end Interpretation
 
 /-! ### The judgments -/
 
-/-- A row: the example, the excluded alternative, and whether the reading is available. -/
+/-- A row consists of the example, the excluded alternative, and whether the reading is
+available. -/
 structure Row where
   case : Case
   excluded : Excluded

@@ -69,7 +69,8 @@ open Exhaustification
 
 variable {W D : Type*}
 
-/-- A BFA structure: a background, a foreground and the alternatives to the foreground. -/
+/-- A BFA structure consists of a background, a foreground and the alternatives to the
+foreground. -/
 structure BFA (W D : Type*) where
   /-- The background, which applies to the foreground and to its alternatives. -/
   background : D → Set W

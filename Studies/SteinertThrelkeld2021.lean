@@ -115,33 +115,33 @@ theorem antitone_verifies_iff : Antitone (verifies d) ↔ d.ScopeAntitone :=
 
 variable {μ : Measure (Model α)} [IsProbabilityMeasure μ]
 
-/-- The degree of right conservativity of a determiner: the share of the uncertainty about its
+/-- The degree of right conservativity of a determiner is the share of the uncertainty about its
 truth value at a model that is removed by knowing its truth value at the restriction of the
 model. -/
 noncomputable def cons (d : Det α) (μ : Measure (Model α)) : ℝ :=
   uncertaintyCoeff (verifies d) (verifies d ∘ Model.restrict) μ
 
-/-- The degree of right monotonicity of a determiner: the larger of its upward and downward
+/-- The degree of right monotonicity of a determiner is the larger of its upward and downward
 degrees in the scope. -/
 noncomputable def rightMon (d : Det α) (μ : Measure (Model α)) : ℝ :=
   mon (verifies d) μ ⊔ monDown (verifies d) μ
 
-/-- The degree of left monotonicity of a determiner: the degree of right monotonicity of its
+/-- The degree of left monotonicity of a determiner is the degree of right monotonicity of its
 converse, under the probability carried along the exchange of restrictor and scope. -/
 noncomputable def leftMon (d : Det α) (μ : Measure (Model α)) : ℝ :=
   rightMon (swap d) (μ.map Model.swap)
 
-/-- The degree of monotonicity of a determiner: the average of its degrees of left and right
+/-- The degree of monotonicity of a determiner is the average of its degrees of left and right
 monotonicity. -/
 noncomputable def monotonicity (d : Det α) (μ : Measure (Model α)) : ℝ :=
   (leftMon d μ + rightMon d μ) / 2
 
-/-- The degree of left conservativity of a determiner: the degree of right conservativity of its
+/-- The degree of left conservativity of a determiner is the degree of right conservativity of its
 converse, under the probability carried along the exchange of restrictor and scope. -/
 noncomputable def leftCons (d : Det α) (μ : Measure (Model α)) : ℝ :=
   cons (swap d) (μ.map Model.swap)
 
-/-- The degree of conservativity of a determiner: the larger of its degrees of left and right
+/-- The degree of conservativity of a determiner is the larger of its degrees of left and right
 conservativity. -/
 noncomputable def conservativity (d : Det α) (μ : Measure (Model α)) : ℝ :=
   leftCons d μ ⊔ cons d μ

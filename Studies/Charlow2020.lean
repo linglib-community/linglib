@@ -627,7 +627,7 @@ inductive Word
   | aPhonologist
   deriving DecidableEq
 
-/-- The domains of the model: the entities `E`. -/
+/-- The domains of the model are the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The lexicon of (77), the indefinite being any phonologist. -/

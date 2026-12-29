@@ -224,7 +224,7 @@ def head? (e : Datum) : Option (Option Entry) :=
     ((e.spansIn np).find? (Examples.label? · = some .determiner)).bind fun p ↦
       (Examples.lexeme? p).map (·.entry)
 
-/-- The judgment on the definite reading of a row's noun phrase: the row's mark, or the judgment
+/-- The judgment on the definite reading of a row's noun phrase is the row's mark, or the judgment
 of the reading where the paper judges it apart from the sentence. -/
 def definiteJudgment (e : Datum) : Judgment := (Examples.reading e .definite).getD e.judgment
 

@@ -89,8 +89,8 @@ inductive Alternant
   | plain
   deriving DecidableEq, Repr
 
-/-- An example: its ellipsis, if any, the voice of its antecedent and elided clause, their v heads
-where they alternate, and the reading of a pronounced *again*. -/
+/-- An example consists of its ellipsis, if any, the voice of its antecedent and elided clause,
+their v heads where they alternate, and the reading of a pronounced *again*. -/
 structure Clause where
   ellipsis : Option Kind
   voice : Option (Voice.Head × Voice.Head)

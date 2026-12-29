@@ -210,8 +210,8 @@ most* for any other. -/
 def raised (w : Numerals.NumeralModifier) (s n : ℕ) : Set (Set ℕ) :=
   if w.kind = some .directional then upTo s n else atMost n
 
-/-- The modifiers the account covers in the language of a row: the language file's Class B modifiers
-that set an upper bound. -/
+/-- The modifiers the account covers in the language of a row are the language file's Class B
+modifiers that set an upper bound. -/
 def upperBounded (l : Glottocode) : List Numerals.NumeralModifier :=
   (List.lookup l [(.english, [English.NumeralModifiers.atMost,
       English.NumeralModifiers.maximally, English.NumeralModifiers.upTo]),
