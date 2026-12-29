@@ -173,7 +173,7 @@ def Item.val : {b : Ty Base} → Item b → b.Dom (Dom E V W)
 /-- The leaf of a word. -/
 def leaf {b : Ty Base} (i : Item b) : ConstituentStructure Node ((Σ b, Item b) ⊕ ℕ) := .word ⟨b, i⟩
 
-/-- The clause: the complementizer and its sister. -/
+/-- The clause consists of the complementizer and its sister. -/
 def cp : ConstituentStructure Node ((Σ b, Item b) ⊕ ℕ) := .bin (leaf .that) (leaf .clause)
 
 /-- (21): a content noun with a clause. -/

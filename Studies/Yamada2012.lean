@@ -430,8 +430,8 @@ inductive Formula (P I : Type*)
   | withdraw (a : Kind) (i : I) (χ φ : Formula P I)
   deriving DecidableEq
 
-/-- An act of asserting or conceding: its kind, its agent and its content. A history is a list
-of acts, the latest first. -/
+/-- An act of asserting or conceding consists of its kind, its agent and its content. A history is a
+list of acts, the latest first. -/
 abbrev Act (P I : Type*) := Kind × I × Formula P I
 
 namespace Formula

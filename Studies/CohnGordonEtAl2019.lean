@@ -303,7 +303,7 @@ theorem l0_real (c : List U) (o : Option U) (r : W) :
 instance (c : List U) (r : W) : Decidable (g.DeadEnd c r) :=
   inferInstanceAs (Decidable (∀ o, g.trueExts c o r = 0))
 
-/-- At a dead end the speaker spreads her choice evenly over the symbols that continue toward a
+/-- At a dead end the speaker spreads the choice evenly over the symbols that continue toward a
 complete utterance true of some referent (§2.2), and ends a string that has none. -/
 noncomputable def deadEndChoice (c : List U) : Measure (Option U) :=
   if (g.viableNext c).Nonempty then uniformOn ↑(g.viableNext c) else Measure.dirac none
@@ -315,7 +315,7 @@ instance (c : List U) : IsProbabilityMeasure (g.deadEndChoice c) := by
   · infer_instance
 
 /-- The word-level speaker at the context `c` (eq. 5) best responds to the incremental literal
-listener, and away from her referent's utterances makes the dead-end choice. -/
+listener, and away from the referent's utterances makes the dead-end choice. -/
 noncomputable def s1 (cost : Option U → ℝ) (c : List U) : Kernel W (Option U) :=
   Kernel.ofFunOfCountable fun r ↦
     if g.DeadEnd c r then g.deadEndChoice c else speaker 1 cost (g.l0 c) Measure.dirac r
@@ -345,8 +345,8 @@ instance (cost : Option U → ℝ) (c : List U) : IsFiniteKernel (g.l1 cost c) :
   inferInstanceAs (IsFiniteKernel (listener _ _))
 
 /-- The utterance-level incremental speaker for `r` (eq. 7) chooses each word, and the end of the
-utterance, as the word-level speaker does, so that the probability of an utterance is the
-chain-rule product of her choices. -/
+utterance, as the word-level speaker does, so that the probability of an utterance is the chain-rule
+product of the speaker's choices. -/
 noncomputable def incS1 (cost : Option U → ℝ) (r : W) : AutoregressiveSequenceModel U :=
   incrementalSpeaker (g.s1 cost) r
 
@@ -919,9 +919,9 @@ private theorem global_real (c : ℝ) {r : English.Referent} {u u' : game.Comple
   simp only [ReferenceGame.uttCost_wordCost, hl, hl']
   constructor <;> congr 1 <;> push_cast <;> ring
 
-/-- In Spanish the incremental speaker is the global speaker: after the noun she may end the
-utterance, so the choice between *vestido* and *vestido rojo* is the global one, the sigmoid of
-the adjective's cost, 0.73 at the paper's cost of one. -/
+/-- In Spanish the incremental speaker is the global speaker: after the noun the speaker may end the
+utterance, so the choice between *vestido* and *vestido rojo* is the global one, the sigmoid of the
+adjective's cost, 0.73 at the paper's cost of one. -/
 theorem incremental_eq_global (c : ℝ) (r : English.Referent) :
     (game.incS1 (wordCost c) r).stringMeasure = (game.globalS1 (wordCost c) r).map Subtype.val := by
   refine game.stringMeasure_incS1_eq_map_globalS1 (by cases r <;> decide) fun u hu ↦ ?_
@@ -1032,8 +1032,8 @@ theorem listener_tall_values (c : ℝ) :
   · rw [h1]; norm_num
   · rw [h2]; norm_num
 
-/-- The listener who has heard *tall* and then hears *pitcher*, with her posterior after *tall*
-as her prior. -/
+/-- The listener who has heard *tall* and then hears *pitcher*, with the posterior after *tall* as
+the prior. -/
 noncomputable def afterTallPitcher (c : ℝ) : Measure Referent :=
   listener (game.l1 (wordCost c) [] (some .tall)) (game.s1 (wordCost c) [.tall]) (some .pitcher)
 

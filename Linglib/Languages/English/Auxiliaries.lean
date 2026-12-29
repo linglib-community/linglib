@@ -467,7 +467,7 @@ def negativesOf (l : List Auxiliary.Form) : List Auxiliary.Form :=
 def cells : List (Person × SgPl) :=
   [SgPl.singular, .plural].flatMap fun n ↦ [Person.first, .second, .third].map (·, n)
 
-/-- The paradigm of a form of the subject's person and number: the form at the bundle of each
+/-- The paradigm of a form of the subject's person and number is the form at the bundle of each
 person and number. -/
 def paradigm (f : Person → SgPl → String) : Agreement.Paradigm String :=
   .tabulate (fun c ↦ .personNumber c.1 c.2) (uncurry f) cells
@@ -504,7 +504,7 @@ theorem finiteForms_perfect : perfect.finiteForms.Perm [have_, has, had] := by d
 theorem finiteForms_progressive : progressive.finiteForms.Perm [am, is_, are, was, were] := by
   decide
 
-/-- The auxiliaries of a sequence in their order: the modal, the perfect, the progressive and
+/-- The auxiliaries of a sequence in their order are the modal, the perfect, the progressive and
 the passive. -/
 def sequence : List Construction := [modal, perfect, progressive, passive]
 

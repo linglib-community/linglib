@@ -113,14 +113,14 @@ theorem Verb.realize_pastParticiple {v : Verb} (h : v.pastPart = none) :
 
 /-! ### Simple -/
 
-/-- "sleep" — intransitive, no presupposition -/
+/-- *sleep* is an intransitive verb with no presupposition. -/
 def sleep : Verb where
   morphs := [.root "sleep"]
   levin := some Levin1993.Index.sleep
   past := "slept"
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "sneeze" — intransitive -/
+/-- *sneeze* is an intransitive verb. -/
 def sneeze : Verb where
   morphs := [.root "sneeze"]
   levin := some Levin1993.Index.sneeze
@@ -140,13 +140,13 @@ def run : Verb where
     [some activitySubjectProfile, none, none]
   direction := some .place
 
-/-- "dance" — intransitive activity -/
+/-- *dance* is an intransitive activity verb. -/
 def dance : Verb where
   morphs := [.root "dance"]
   levin := some Levin1993.Index.dance
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "arrive" — unaccusative intransitive -/
+/-- *arrive* is an unaccusative intransitive verb. -/
 def arrive : Verb where
   morphs := [.root "arrive"]
   levin := some Levin1993.Index.arrive
@@ -162,7 +162,7 @@ def come : Verb where
   valency := .ofFrame ArgumentFrame.intransitive
   direction := some .goal
 
-/-- "go" — Levin 51.1 inherently directed motion, suppletive in the past. -/
+/-- *go* is one of Levin's verbs of inherently directed motion (§51.1), with a suppletive past. -/
 def go : Verb where
   morphs := [.root "go"]
   levin := some Levin1993.Index.go
@@ -184,7 +184,7 @@ lexicalizes a goal ([levin-hovav-1995] p. 147). -/
 example : dance.direction = none ∧ run.direction = some .place ∧ arrive.direction = some .goal :=
   ⟨rfl, rfl, rfl⟩
 
-/-- "eat" — transitive, implicit object is indefinite ("Have you eaten?") -/
+/-- *eat* is a transitive verb whose implicit object is indefinite (*Have you eaten?*). -/
 def eat : Verb where
   morphs := [.root "eat"]
   levin := some Levin1993.Index.eat
@@ -214,7 +214,7 @@ def help : Verb where
   morphs := [.root "help"]
   levin := none
 
-/-- "kick" — transitive -/
+/-- *kick* is a transitive verb. -/
 def kick : Verb where
   morphs := [.root "kick"]
   levin := some Levin1993.Index.kick
@@ -230,7 +230,7 @@ def kick : Verb where
 *on* of *kick him on the shin* locates the contact on a surface. -/
 example : ¬ eat.valency.TakesSpatial ∧ kick.valency.TakesSpatial := by decide
 
-/-- "aim" — with an *at*-phrase, and transitive with one -/
+/-- *aim* takes an *at*-phrase, or an object with an *at*-phrase. -/
 def aim : Verb where
   morphs := [.root "aim"]
   levin := none
@@ -238,9 +238,10 @@ def aim : Verb where
     [(ArgumentFrame.pp (some Adpositions.at_), [0, 1]),
      (ArgumentFrame.np_pp (some Adpositions.at_), [0, 2, 1])]
 
-/-- "give" — ditransitive, alternates DOC/PP. The direct object may be implicit in the
-    prepositional frame only, an indefinite (*She gives to the Red Cross*); the PP may be
-    implicit, a definite ([fillmore-1986]: pragmatically recoverable). -/
+/-- *give* is a ditransitive verb that alternates between the double object frame and the
+prepositional one. The direct object may be implicit in the prepositional frame only, an indefinite
+(*She gives to the Red Cross*). The PP may be implicit, a definite that is pragmatically recoverable
+([fillmore-1986]). -/
 def give : Verb where
   morphs := [.root "give"]
   levin := some Levin1993.Index.give
@@ -255,33 +256,33 @@ def give : Verb where
        [0, 2, 1]),
      ((ArgumentFrame.np_pp).leaveImplicit 1 {.def}, [0, 2, 1])]
 
-/-- "put" — locative -/
+/-- *put* is a locative verb. -/
 def put : Verb where
   morphs := [.root "put"]
   levin := some Levin1993.Index.put
   past := "put"
   valency := .ofFrame ArgumentFrame.np_pp
 
-/-- "weigh" — measure predicate selecting for mass/weight. As a measure verb it has no passive
+/-- *weigh* is a measure verb that selects for mass or weight. As a measure verb it has no passive
 ([huddleston-pullum-2002] ch. 16 §10.1.2). -/
 def weigh : Verb where
   morphs := [.root "weigh"]
   levin := some Levin1993.Index.weigh
   valency := .ofFrame ArgumentFrame.np
 
-/-- "cover" — motion/extent predicate selecting for distance. -/
+/-- *cover* is a verb of motion or extent that selects for distance. -/
 def cover : Verb where
   morphs := [.root "cover"]
   levin := some Levin1993.Index.cover
   valency := .ofFrame ArgumentFrame.np
 
-/-- "measure" — general measurement predicate. -/
+/-- *measure* is a general verb of measurement. -/
 def measure : Verb where
   morphs := [.root "measure"]
   levin := some Levin1993.Index.measure
   valency := .ofFrame ArgumentFrame.np
 
-/-- "buy" — irregular transitive -/
+/-- *buy* is an irregular transitive verb. -/
 def buy : Verb where
   morphs := [.root "buy"]
   levin := some Levin1993.Index.buy
@@ -292,28 +293,28 @@ def buy : Verb where
      (ArgumentFrame.np_np, [0, 2, 1])]
     [some possessionTransfer.subjectProfile, none, none]
 
-/-- "meet" — irregular transitive -/
+/-- *meet* is an irregular transitive verb. -/
 def meet : Verb where
   morphs := [.root "meet"]
   levin := some Levin1993.Index.meet
   past := "met"
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.objectDrop {.reciprocal}]
 
-/-- "set" — irregular; the base, past and past participle forms coincide. -/
+/-- *set* is an irregular verb whose base, past and past participle coincide. -/
 def set_ : Verb where
   morphs := [.root "set"]
   levin := some Levin1993.Index.set
   past := "set"
   valency := .ofFrame ArgumentFrame.np
 
-/-- "clarify" — regular transitive. -/
+/-- *clarify* is a regular transitive verb. -/
 def clarify : Verb where
   morphs := [.root "clarify"]
   levin := none
   valency := .ofFrame ArgumentFrame.np
 
-/-- "sell" — change of possession, alternates DOC/PP.
-    Implicit DO is definite; implicit goal is indefinite. -/
+/-- *sell* is a verb of change of possession that alternates between the double object frame and the
+prepositional one. Its implicit direct object is definite and its implicit goal indefinite. -/
 def sell : Verb where
   morphs := [.root "sell"]
   levin := some Levin1993.Index.sell
@@ -329,14 +330,14 @@ def sell : Verb where
      (ArgumentFrame.np_np, [0, 2, 1])]
     [some possessionTransfer.subjectProfile, none, none]
 
-/-- "leave" — transitive (also used intransitively with argument drop) -/
+/-- *leave* is a transitive verb, also used intransitively with its object dropped. -/
 def leave : Verb where
   morphs := [.root "leave"]
   levin := some Levin1993.Index.leave
   past := "left"
   valency := .ofFrame ArgumentFrame.np
 
-/-- "see" — transitive; factive with a finite-clause complement -/
+/-- *see* is a transitive verb, factive with a finite clause as its complement. -/
 def see : Verb where
   morphs := [.root "see"]
   levin := some Levin1993.Index.see
@@ -347,8 +348,8 @@ def see : Verb where
   attitude := some (.doxastic .epistemic)
   factivity := some .semi
 
-/-- "smoke" — of smoking tobacco, with an object that may be left out. Levin lists the verb only
-among the verbs of entity-specific modes of being, a different sense. -/
+/-- *smoke*, of smoking tobacco, has an object that may be left out. Levin lists the verb only among
+the verbs of entity-specific modes of being, a different sense. -/
 def smoke : Verb where
   morphs := [.root "smoke"]
   levin := some Levin1993.Index.smoke
@@ -356,13 +357,13 @@ def smoke : Verb where
 
 /-! ### Other -/
 
-/-- "devour" — transitive, no presupposition -/
+/-- *devour* is a transitive verb with no presupposition. -/
 def devour : Verb where
   morphs := [.root "devour"]
   levin := some Levin1993.Index.devour
   valency := .ofFrame ArgumentFrame.np
 
-/-- "drink" — Levin 39.1 Eat verbs. -/
+/-- *drink* is one of Levin's eat verbs (§39.1). -/
 def drink : Verb where
   morphs := [.root "drink"]
   levin := some Levin1993.Index.drink
@@ -373,16 +374,16 @@ def drink : Verb where
      ArgumentFrame.objectDrop {.indef},
      ArgumentFrame.pp (some Adpositions.at_)]
 
-/-- "read" — Levin 14 Learn verbs, with learn and study; also listed among the verbs of
-    transfer of a message (37.1) and the register verbs (54.1). -/
+/-- *read* is one of Levin's learn verbs (§14), with *learn* and *study*. It is also listed among
+the verbs of transfer of a message (§37.1) and the register verbs (§54.1). -/
 def read : Verb where
   morphs := [.root "read"]
   levin := some Levin1993.Index.read
   past := "read"
   valency := .ofFrame ArgumentFrame.np
 
-/-- "build" — creation verb, strictly incremental theme.
-    Base transitive that productively takes DOC ("build us a house"). -/
+/-- *build* is a verb of creation with a strictly incremental theme. It is a transitive verb that
+productively takes the double object frame (*build us a house*). -/
 def build : Verb where
   morphs := [.root "build"]
   levin := some Levin1993.Index.build
@@ -396,10 +397,10 @@ def build : Verb where
      (ArgumentFrame.np_pp (some Adpositions.into) (some .translative), [0, 3, 1])]
     [some accomplishmentSubjectProfile, some creationObject, none, none]
 
-/-- "write" — Levin 25.2 Scribble verbs, cross-listed with the build verbs;
-    creation verb, strictly incremental theme.
-    Alternates DOC/PP, and uniquely allows an implicit direct object, an indefinite, in both
-    (*She wrote me*, *She wrote to me*; [bruening-2021]). -/
+/-- *write* is one of Levin's scribble verbs (§25.2), cross-listed with the build verbs, a verb of
+creation with a strictly incremental theme. It alternates between the double object frame and the
+prepositional one, and uniquely allows an implicit direct object, an indefinite, in both (*She wrote
+me*, *She wrote to me*; [bruening-2021]). -/
 def write : Verb where
   morphs := [.root "write"]
   levin := some Levin1993.Index.write
@@ -422,7 +423,8 @@ def do_ : Verb where
   pastPart := "done"
   valency := .ofFrame ArgumentFrame.np
 
-/-- "sweep" — motion + sustained contact, variable agentivity (default sense). -/
+/-- *sweep* in its default sense denotes motion with sustained contact, and its agentivity
+varies. -/
 def sweep : Verb where
   morphs := [.root "sweep"]
   levin := some Levin1993.Index.sweep
@@ -435,7 +437,7 @@ def sweep : Verb where
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
     [some wipeManner.subjectProfile, none, none]
 
-/-- "sweep" instrument sense — obligatorily agentive, broom lexicalized. -/
+/-- *sweep* in its instrument sense lexicalizes a broom and is obligatorily agentive. -/
 def sweep_instr : Verb where
   morphs := [.root "sweep"]
   levin := some Levin1993.Index.sweep

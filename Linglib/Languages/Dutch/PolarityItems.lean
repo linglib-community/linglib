@@ -38,10 +38,10 @@ def ooit : PolarityItem :=
   { form := "ooit" }
 
 /-- *hoeven* 'need', a weak negative polarity item. It is acceptable under monotone decreasing
-operators, anti-additive noun phrases, comparatives, superlatives, and *before*, but unacceptable
-in questions, in conditionals, and in the restrictors of *alle* 'all' and *geen* 'no'
-([vanderwouden-1997]'s table (235)). It is also acceptable under a negated *geloven* 'believe',
-his (234c). -/
+operators, anti-additive noun phrases, comparatives, superlatives, and *before*, but unacceptable in
+questions, in conditionals, and in the restrictors of *alle* 'all' and *geen* 'no'
+([vanderwouden-1997]'s table (235)). It is also acceptable under a negated *geloven* 'believe'
+(example (234c) there). -/
 def hoeven : PolarityItem :=
   { form := "hoeven" }
 

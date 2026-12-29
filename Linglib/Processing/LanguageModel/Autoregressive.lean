@@ -147,7 +147,7 @@ theorem prefixProb_concat (x : List α) (a : α) :
     M.prefixProb (x ++ [a]) = M.prefixProb x * M.next x {some a} := by
   simp [prefixProb, condPrefixProb_append]
 
-/-- The probability of generating exactly `x`: its prefix probability times the probability of
+/-- The probability of generating exactly `x` is its prefix probability times the probability of
 ending after it. -/
 noncomputable def stringProb (x : List α) : ℝ≥0∞ := M.prefixProb x * M.next x {none}
 

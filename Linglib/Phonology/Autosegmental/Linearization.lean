@@ -347,7 +347,7 @@ def ofScan : List ScanSymbol → List α → List β → List (ScanTriple α β)
   | .zero :: c, a :: u, b :: v => ⟨some a, false, some b⟩ :: ofScan c u v
   | _, _, _ => []
 
-/-- The part of the scanning code a triple encodes: its bit, preceded by `t` or `b` when one of
+/-- The part of the scanning code a triple encodes is its bit, preceded by `t` or `b` when one of
 its labels is blank. -/
 def toScan (t : ScanTriple α β) : List ScanSymbol :=
   match t.top, t.bottom with

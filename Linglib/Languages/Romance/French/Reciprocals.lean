@@ -30,7 +30,7 @@ namespace French.Reciprocals
 
 open Reciprocal
 
-/-- se — reflexive/reciprocal clitic ([nordlinger-2023] ex. 28, 47). -/
+/-- *se* is a reflexive and reciprocal clitic ([nordlinger-2023] ex. 28, 47). -/
 def se : Marker :=
   { morphs := French.Clitics.se.morphs, strategy := .recipClitic }
 

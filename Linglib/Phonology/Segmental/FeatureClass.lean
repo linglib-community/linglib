@@ -50,7 +50,7 @@ namespace Phonology
 
 /-- The feature classes: the manner and laryngeal features, headed as such in Hayes's consonant
 charts ([hayes-2009] Table 4.7), and the place features of each major articulator, the columns of
-his list of the place features ([hayes-2009] p. 89). -/
+Hayes's list of the place features ([hayes-2009] p. 89). -/
 inductive FeatureClass where
   | manner | laryngeal | labial | coronal | dorsal
   deriving DecidableEq, Repr, Fintype

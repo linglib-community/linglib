@@ -108,7 +108,7 @@ abbrev Domains.Dom (M : Domains) : Base → Type
   | .d => M.degree
   | .v => M.eventuality
 
-/-- A denotation: a semantic type with a value in its domain. -/
+/-- A denotation is a semantic type with a value in its domain. -/
 abbrev Denotation (M : Domains) : Type := (a : Ty Base) × a.Dom M.Dom
 
 end Interpreter

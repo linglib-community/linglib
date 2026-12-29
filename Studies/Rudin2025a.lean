@@ -211,7 +211,7 @@ theorem not_conservative_of_commensurate (hp : p.Nonempty) (hp' : pᶜ.Nonempty)
 
 /-! ### Khoo's experiment -/
 
-/-- The sentence of each of Khoo's vignettes: the prejacent, or *might* of it. -/
+/-- The sentence of each of Khoo's vignettes is the prejacent, or *might* of it. -/
 def khooSentence : Khoo2015.Sentence → Sentence Bool
   | .control => ofProp {true}
   | .modal => (ofProp {true}).might

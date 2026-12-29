@@ -27,25 +27,26 @@ open ArgumentStructure Aspect Data.VerbClasses
 
 /-! ### Putting (§ 9) -/
 
-/-- "place" — Levin 9.1 Put verbs. Instantaneous placement. -/
+/-- *place* is one of Levin's put verbs (§9.1), a verb of instantaneous placement. -/
 def place : Verb where
   morphs := [.root "place"]
   levin := some Levin1993.Index.place
   valency := .ofFrame ArgumentFrame.np_pp
 
-/-- "water" — Levin 9.9 Butter verbs (denominal putting). -/
+/-- *water* is one of Levin's butter verbs (§9.9), a verb of denominal putting. -/
 def water : Verb where
   morphs := [.root "water"]
   levin := some Levin1993.Index.water
   valency := .ofFrame ArgumentFrame.np
 
-/-- "pour" — Levin 9.5 Pour verbs. Manner of caused motion. -/
+/-- *pour* is one of Levin's pour verbs (§9.5), a verb of caused motion that specifies its
+manner. -/
 def pour : Verb where
   morphs := [.root "pour"]
   levin := some Levin1993.Index.pour
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
 
-/-- "spray" — Levin 9.7 Spray/Load verbs. Locative alternation. -/
+/-- *spray* is one of Levin's spray/load verbs (§9.7). It takes part in the locative alternation. -/
 def spray : Verb where
   morphs := [.root "spray"]
   levin := some Levin1993.Index.spray
@@ -56,7 +57,7 @@ def spray : Verb where
      (ArgumentFrame.np_spatialPP, [0, 1, 2]),
      (ArgumentFrame.np_pp (some Adpositions.with_), [0, 2, 1])]
 
-/-- "load" — Levin 9.7 Spray/Load verbs. Locative alternation. -/
+/-- *load* is one of Levin's spray/load verbs (§9.7). It takes part in the locative alternation. -/
 def load : Verb where
   morphs := [.root "load"]
   levin := some Levin1993.Index.load
@@ -69,14 +70,14 @@ def load : Verb where
 
 /-! ### Removing (§ 10) -/
 
-/-- "remove" — Levin 10.1 Remove verbs. -/
+/-- *remove* is one of Levin's remove verbs (§10.1). -/
 def remove : Verb where
   morphs := [.root "remove"]
   levin := some Levin1993.Index.remove
   valency := .ofFrame ArgumentFrame.np
 
-/-- "clean" — Levin 10.3 Clear verbs. Incremental by surface area.
-    Also a degree achievement: closed scale (maximally clean). -/
+/-- *clean* is one of Levin's clear verbs (§10.3). Its theme is incremental by surface area. It is
+also a degree achievement on a closed scale, whose greatest degree is being maximally clean. -/
 def clean : Verb where
   morphs := [.root "clean"]
   levin := some Levin1993.Index.clean
@@ -87,7 +88,7 @@ def clean : Verb where
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
   gradability := Adjectives.clean.gradability
 
-/-- "steal" — Levin 10.5 Steal verbs. -/
+/-- *steal* is one of Levin's steal verbs (§10.5). -/
 def steal : Verb where
   morphs := [.root "steal"]
   levin := some Levin1993.Index.steal
@@ -97,9 +98,9 @@ def steal : Verb where
 
 /-! ### Sending and Carrying (§ 11) -/
 
-/-- "send" — Levin 11.1 Send verbs. Alternates DOC/PP.
-    Goal does not entail possession (prospective). The PP may be implicit, a definite; the
-    theme may not ([bruening-2021]). -/
+/-- *send* is one of Levin's send verbs (§11.1). It alternates between the double object frame and
+the prepositional one, and does not entail that the goal comes to possess the theme. The PP may be
+implicit, a definite, and the theme may not ([bruening-2021]). -/
 def send : Verb where
   morphs := [.root "send"]
   levin := some Levin1993.Index.send
@@ -112,7 +113,7 @@ def send : Verb where
          (some (.argument .R))).leaveImplicit 1 {.def},
        [0, 1, 2])]
 
-/-- "drive" — Levin 11.5 Drive verbs (vehicle-mediated motion). -/
+/-- *drive* is one of Levin's drive verbs (§11.5), a verb of motion by vehicle. -/
 def drive : Verb where
   morphs := [.root "drive"]
   levin := some Levin1993.Index.drive
@@ -122,20 +123,20 @@ def drive : Verb where
 
 /-! ### Change of Possession (§ 13) -/
 
-/-- "donate" — Levin 13.2 Contribute verbs. -/
+/-- *donate* is one of Levin's contribute verbs (§13.2). -/
 def donate : Verb where
   morphs := [.root "donate"]
   levin := some Levin1993.Index.donate
   valency := .ofFrame ArgumentFrame.np
 
-/-- "obtain" — Levin 13.5.2 Obtain verbs. -/
+/-- *obtain* is one of Levin's obtain verbs (§13.5.2). -/
 def obtain : Verb where
   morphs := [.root "obtain"]
   levin := some Levin1993.Index.obtain
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.np_pp (some Adpositions.for_)
       (some .beneficiary)]
 
-/-- "trade" — Levin 13.6 Exchange verbs. -/
+/-- *trade* is one of Levin's exchange verbs (§13.6). -/
 def trade : Verb where
   morphs := [.root "trade"]
   levin := some Levin1993.Index.trade
@@ -143,13 +144,13 @@ def trade : Verb where
 
 /-! ### Learn, Hold, Conceal (§ 14–16) -/
 
-/-- "learn" — Levin 14 Learn verbs. -/
+/-- *learn* is one of Levin's learn verbs (§14). -/
 def learn : Verb where
   morphs := [.root "learn"]
   levin := some Levin1993.Index.learn
   valency := .ofFrame ArgumentFrame.np
 
-/-- "hold" — Levin 15.1 Hold verbs. Stative. -/
+/-- *hold* is one of Levin's hold verbs (§15.1). It is stative. -/
 def hold : Verb where
   morphs := [.root "hold"]
   levin := some Levin1993.Index.hold
@@ -157,7 +158,7 @@ def hold : Verb where
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.np_pp (some Adpositions.on)
       (some (.spatial (some .surface) .place))]
 
-/-- "hide" — Levin 16 Conceal verbs. -/
+/-- *hide* is one of Levin's conceal verbs (§16). -/
 def hide : Verb where
   morphs := [.root "hide"]
   levin := some Levin1993.Index.hide
@@ -167,8 +168,9 @@ def hide : Verb where
 
 /-! ### Throwing (§ 17) -/
 
-/-- "throw" — Levin 17.1 Throw verbs. Ballistic motion. Alternates DOC/PP.
-    Implicit DO in PP frame only (definite). -/
+/-- *throw* is one of Levin's throw verbs (§17.1), a verb of ballistic motion. It alternates between
+the double object frame and the prepositional one, and its direct object may be implicit in the
+prepositional frame only, a definite. -/
 def throw : Verb where
   morphs := [.root "throw"]
   levin := some Levin1993.Index.throw
@@ -187,7 +189,7 @@ def throw : Verb where
 
 /-! ### Contact (§ 19–20) -/
 
-/-- "poke" — Levin 19 Poke verbs. Punctual contact. -/
+/-- *poke* is one of Levin's poke verbs (§19), a verb of punctual contact. -/
 def poke : Verb where
   morphs := [.root "poke"]
   levin := some Levin1993.Index.poke
@@ -198,7 +200,7 @@ def poke : Verb where
          (some (.spatial (some .surface) .place)), [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
 
-/-- "touch" — Levin 20 Touch verbs. Surface contact. -/
+/-- *touch* is one of Levin's touch verbs (§20), a verb of surface contact. -/
 def touch : Verb where
   morphs := [.root "touch"]
   levin := some Levin1993.Index.touch
@@ -210,9 +212,9 @@ def touch : Verb where
 
 /-! ### Cutting (§ 21) -/
 
-/-- "cut" — Levin 21.1 Cut verbs. Incremental by length of cut.
-    [majid-boster-bowerman-2008] place cutting at the predictable end of their first
-    dimension, a sharp instrument pressed into a firm but yielding object. -/
+/-- *cut* is one of Levin's cut verbs (§21.1). Its theme is incremental by the length of the cut.
+[majid-boster-bowerman-2008] place cutting at the predictable end of their first dimension, a sharp
+instrument pressed into a firm but yielding object. -/
 def cut : Verb where
   morphs := [.root "cut"]
   levin := some Levin1993.Index.cut
@@ -224,7 +226,7 @@ def cut : Verb where
          (some (.spatial (some .surface) .place)), [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
 
-/-- "chop" — Levin 21.2 Carve verbs. -/
+/-- *chop* is one of Levin's carve verbs (§21.2). -/
 def chop : Verb where
   morphs := [.root "chop"]
   levin := some Levin1993.Index.chop
@@ -235,13 +237,14 @@ def chop : Verb where
 
 /-! ### Combining and Separating (§ 22–23) -/
 
-/-- "mix" — Levin 22.1 Mix verbs. Incremental by proportion combined. -/
+/-- *mix* is one of Levin's mix verbs (§22.1). Its theme is incremental by the proportion
+combined. -/
 def mix : Verb where
   morphs := [.root "mix"]
   levin := some Levin1993.Index.mix
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
 
-/-- "separate" — Levin 23.1 Separate verbs. -/
+/-- *separate* is one of Levin's separate verbs (§23.1). -/
 def separate : Verb where
   morphs := [.root "separate"]
   levin := some Levin1993.Index.separate
@@ -249,13 +252,13 @@ def separate : Verb where
 
 /-! ### Coloring and Image Creation (§ 24–25) -/
 
-/-- "paint" — Levin 24 Color verbs. Incremental by surface area. -/
+/-- *paint* is one of Levin's color verbs (§24). Its theme is incremental by surface area. -/
 def paint : Verb where
   morphs := [.root "paint"]
   levin := some Levin1993.Index.paint
   valency := .ofFrame ArgumentFrame.np
 
-/-- "draw" — Levin 25 Image Creation verbs. Incremental by extent. -/
+/-- *draw* is one of Levin's image creation verbs (§25). Its theme is incremental by extent. -/
 def draw : Verb where
   morphs := [.root "draw"]
   levin := some Levin1993.Index.draw
@@ -265,13 +268,13 @@ def draw : Verb where
 
 /-! ### Creation and Transformation (§ 26) -/
 
-/-- "create" — Levin 26.4 Create verbs. -/
+/-- *create* is one of Levin's create verbs (§26.4). -/
 def create : Verb where
   morphs := [.root "create"]
   levin := some Levin1993.Index.create
   valency := .ofFrame ArgumentFrame.np
 
-/-- "weave" — Levin 26.1 Build verbs. -/
+/-- *weave* is one of Levin's build verbs (§26.1). -/
 def weave : Verb where
   morphs := [.root "weave"]
   levin := some Levin1993.Index.weave
@@ -285,7 +288,7 @@ def weave : Verb where
      (ArgumentFrame.np_pp (some Adpositions.out), [0, 1, 3]),
      (ArgumentFrame.np_pp (some Adpositions.into) (some .translative), [0, 3, 1])]
 
-/-- "grow" — Levin 26.2 Grow verbs. Incremental by size. -/
+/-- *grow* is one of Levin's grow verbs (§26.2). Its theme is incremental by size. -/
 def grow : Verb where
   morphs := [.root "grow"]
   levin := some Levin1993.Index.grow
@@ -297,7 +300,7 @@ def grow : Verb where
      (ArgumentFrame.np_pp (some Adpositions.out), [0, 1, 2]),
      (ArgumentFrame.np_pp (some Adpositions.into) (some .translative), [0, 2, 1])]
 
-/-- "perform" — Levin 26.7 Performance verbs. -/
+/-- *perform* is one of Levin's performance verbs (§26.7). -/
 def perform : Verb where
   morphs := [.root "perform"]
   levin := some Levin1993.Index.perform
@@ -310,7 +313,7 @@ def perform : Verb where
 
 /-! ### Predicative Complements (§ 29) -/
 
-/-- "appoint" — Levin 29.1 Appoint verbs. -/
+/-- *appoint* is one of Levin's appoint verbs (§29.1). -/
 def appoint : Verb where
   morphs := [.root "appoint"]
   levin := some Levin1993.Index.appoint
@@ -318,8 +321,8 @@ def appoint : Verb where
 
 /-! ### Perception (§ 30) -/
 
-/-- "hear" — Levin 30.1 See verbs. Stative perception. Also embeds
-    finite clauses (optionally factive per [degen-tonhauser-2022]). -/
+/-- *hear* is one of Levin's see verbs (§30.1), a verb of stative perception. It also embeds finite
+clauses, and is then optionally factive ([degen-tonhauser-2022]). -/
 def hear : Verb where
   morphs := [.root "hear"]
   levin := some Levin1993.Index.hear
@@ -328,15 +331,15 @@ def hear : Verb where
 
 /-! ### Judgment and Assessment (§ 33–34) -/
 
-/-- "blame" — a judgment verb by sense, absent from Levin's §33 member lists
-    and named only for the blame alternation (§2.10). -/
+/-- *blame* is a judgment verb by sense, absent from Levin's §33 member lists and named only for the
+blame alternation (§2.10). -/
 def blame : Verb where
   morphs := [.root "blame"]
   levin := none
   valency := .ofFrame ArgumentFrame.np
 
 
-/-- "evaluate" — Levin 34 Assessment verbs. -/
+/-- *evaluate* is one of Levin's assessment verbs (§34). -/
 def evaluate : Verb where
   morphs := [.root "evaluate"]
   levin := some Levin1993.Index.evaluate
@@ -344,7 +347,7 @@ def evaluate : Verb where
 
 /-! ### Social Interaction (§ 36) -/
 
-/-- "marry" — Levin 36 Social Interaction verbs. -/
+/-- *marry* is one of Levin's social interaction verbs (§36). -/
 def marry : Verb where
   morphs := [.root "marry"]
   levin := some Levin1993.Index.marry
@@ -352,7 +355,7 @@ def marry : Verb where
 
 /-! ### Animal Sounds (§ 38) -/
 
-/-- "bark" — Levin 38 Animal Sound verbs. -/
+/-- *bark* is one of Levin's animal sound verbs (§38). -/
 def bark : Verb where
   morphs := [.root "bark"]
   levin := some Levin1993.Index.bark
@@ -360,44 +363,43 @@ def bark : Verb where
 
 /-! ### Body (§ 40–41) -/
 
-/-- "breathe" — Levin 40.1 Body Process verbs. -/
+/-- *breathe* is one of Levin's body process verbs (§40.1). -/
 def breathe : Verb where
   morphs := [.root "breathe"]
   levin := some Levin1993.Index.breathe
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "laugh" — Levin 40.2 Nonverbal Expression verbs. -/
+/-- *laugh* is one of Levin's nonverbal expression verbs (§40.2). -/
 def laugh : Verb where
   morphs := [.root "laugh"]
   levin := some Levin1993.Index.laugh
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "cough" — Levin 40.1 Body Process verbs.
-    Semelfactive: single involuntary event, no result state ([smith-1997] §2.4.3). -/
+/-- *cough* is one of Levin's body process verbs (§40.1). It is semelfactive, denoting a single
+involuntary event with no result state ([smith-1997] §2.4.3). -/
 def cough : Verb where
   morphs := [.root "cough"]
   levin := some Levin1993.Index.cough
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "hiccup" — Levin 40.1 Body Process verbs.
-    Semelfactive: single involuntary body event ([smith-1997] §2.4.3). -/
+/-- *hiccup* is one of Levin's body process verbs (§40.1). It is semelfactive, denoting a single
+involuntary body event ([smith-1997] §2.4.3). -/
 def hiccup : Verb where
   morphs := [.root "hiccup"]
   levin := some Levin1993.Index.hiccup
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "blink" — a semelfactive, a single instantaneous eye movement by [smith-1997]'s
-    characterization of the class. Levin lists *blink (eye)* among the wink verbs (§40.3.1)
-    and *blink* among the light-emission verbs (§43.1); this entry is the eye movement. -/
+/-- *blink* is a semelfactive, a single instantaneous eye movement by [smith-1997]'s
+characterization of the class. Levin lists *blink (eye)* among the wink verbs (§40.3.1) and *blink*
+among the light-emission verbs (§43.1); this entry is the eye movement. -/
 def blink : Verb where
   morphs := [.root "blink"]
   levin := some Levin1993.Index.blink
   valency := .ofFrames
     [ArgumentFrame.intransitive, ArgumentFrame.np, ArgumentFrame.objectDrop {.bodyPart}]
 
-/-- "knock" — Levin 18.1 Hit verbs (intransitive use).
-    Semelfactive: single percussive contact event, [smith-1997]'s standard
-    example of the class. -/
+/-- *knock* is one of Levin's hit verbs (§18.1), in its intransitive use. It is semelfactive,
+denoting a single percussive contact event, [smith-1997]'s standard example of the class. -/
 def knock : Verb where
   morphs := [.root "knock"]
   levin := some Levin1993.Index.knock
@@ -409,8 +411,8 @@ def knock : Verb where
          (some (.spatial (some .surface) .place)), [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
 
-/-- "tap" — Levin 18.1 Hit verbs (intransitive use).
-    Semelfactive: single light percussive contact event ([smith-1997] §2.4.3). -/
+/-- *tap* is one of Levin's hit verbs (§18.1), in its intransitive use. It is semelfactive, denoting
+a single light percussive contact event ([smith-1997] §2.4.3). -/
 def tap : Verb where
   morphs := [.root "tap"]
   levin := some Levin1993.Index.tap
@@ -422,9 +424,8 @@ def tap : Verb where
          (some (.spatial (some .surface) .place)), [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
 
-/-- "flash" — Levin 43.1 Light Emission verbs.
-    Semelfactive: single instantaneous light event, by [smith-1997]'s
-    characterization of the class. -/
+/-- *flash* is one of Levin's light emission verbs (§43.1). It is semelfactive, denoting a single
+instantaneous light event, by [smith-1997]'s characterization of the class. -/
 def flash : Verb where
   morphs := [.root "flash"]
   levin := some Levin1993.Index.flash
@@ -434,13 +435,13 @@ def flash : Verb where
      (ArgumentFrame.spatialPP, [0, 2]),
      (ArgumentFrame.pp (some Adpositions.with_), [2, 0])]
 
-/-- "flinch" — Levin 40.5 Flinch verbs. Involuntary reaction. -/
+/-- *flinch* is one of Levin's flinch verbs (§40.5), a verb of involuntary reaction. -/
 def flinch : Verb where
   morphs := [.root "flinch"]
   levin := some Levin1993.Index.flinch
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "dress" — Levin 41.1 Dress verbs. -/
+/-- *dress* is one of Levin's dress verbs (§41.1). -/
 def dress : Verb where
   morphs := [.root "dress"]
   levin := some Levin1993.Index.dress
@@ -451,7 +452,7 @@ def dress : Verb where
 
 /-! ### Killing (§ 42) -/
 
-/-- "drown" — Levin 42.2 Poison verbs. Manner-of-killing. -/
+/-- *drown* is one of Levin's poison verbs (§42.2), a verb that specifies a manner of killing. -/
 def drown : Verb where
   morphs := [.root "drown"]
   levin := some Levin1993.Index.drown
@@ -469,7 +470,7 @@ def glow : Verb where
      (ArgumentFrame.spatialPP, [0, 1]),
      (ArgumentFrame.pp (some Adpositions.with_), [1, 0])]
 
-/-- "buzz" — Levin 43.2 Sound Emission verbs. -/
+/-- *buzz* is one of Levin's sound emission verbs (§43.2). -/
 def buzz : Verb where
   morphs := [.root "buzz"]
   levin := some Levin1993.Index.buzz
@@ -479,7 +480,7 @@ def buzz : Verb where
      (ArgumentFrame.spatialPP, [0, 2]),
      (ArgumentFrame.pp (some Adpositions.with_), [2, 0])]
 
-/-- "rumble" — Levin 43.2 Sound Emission verbs. -/
+/-- *rumble* is one of Levin's sound emission verbs (§43.2). -/
 def rumble : Verb where
   morphs := [.root "rumble"]
   levin := some Levin1993.Index.rumble
@@ -489,7 +490,7 @@ def rumble : Verb where
      (ArgumentFrame.spatialPP, [0, 2]),
      (ArgumentFrame.pp (some Adpositions.with_), [2, 0])]
 
-/-- "bleed" — Levin 43.4 Substance Emission verbs. -/
+/-- *bleed* is one of Levin's substance emission verbs (§43.4). -/
 def bleed : Verb where
   morphs := [.root "bleed"]
   levin := some Levin1993.Index.bleed
@@ -519,33 +520,33 @@ def die : Verb where
   levin := some Levin1993.Index.die
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "fidget" — Levin 49 Body-Internal Motion verbs. -/
+/-- *fidget* is one of Levin's body-internal motion verbs (§49). -/
 def fidget : Verb where
   morphs := [.root "fidget"]
   levin := some Levin1993.Index.fidget
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "wiggle" — Levin 47.3 Modes of Being Involving Motion and 49 Body-Internal Motion verbs;
-    transitive with a body part or small object ("wiggle a tooth"). -/
+/-- *wiggle* is one of Levin's verbs of modes of being involving motion (§47.3) and of body-internal
+motion (§49). It is transitive with a body part or a small object (*wiggle a tooth*). -/
 def wiggle : Verb where
   morphs := [.root "wiggle"]
   levin := some Levin1993.Index.wiggle
   valency := .of [(ArgumentFrame.intransitive, [0]), (ArgumentFrame.np, [1, 0])]
 
-/-- "wriggle" — Levin 49 Body-Internal Motion verbs. -/
+/-- *wriggle* is one of Levin's body-internal motion verbs (§49). -/
 def wriggle : Verb where
   morphs := [.root "wriggle"]
   levin := some Levin1993.Index.wriggle
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "sit" — Levin 50 Assume Position verbs. Stative. -/
+/-- *sit* is one of Levin's assume position verbs (§50). It is stative. -/
 def sit : Verb where
   morphs := [.root "sit"]
   levin := some Levin1993.Index.sit
   past := "sat"
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "stand" — Levin 50 Assume Position verbs. Stative. -/
+/-- *stand* is one of Levin's assume position verbs (§50). It is stative. -/
 def stand : Verb where
   morphs := [.root "stand"]
   levin := some Levin1993.Index.stand
@@ -554,7 +555,7 @@ def stand : Verb where
 
 /-! ### Motion (§ 51) -/
 
-/-- "walk" — Levin 51.3 Manner of Motion verbs. -/
+/-- *walk* is one of Levin's verbs of manner of motion (§51.3). -/
 def walk : Verb where
   morphs := [.root "walk"]
   levin := some Levin1993.Index.walk
@@ -579,7 +580,7 @@ def swim : Verb where
     [some activitySubjectProfile, none, none]
   direction := some .place
 
-/-- "fly" — Levin 51.4 Vehicle Motion verbs. -/
+/-- *fly* is one of Levin's vehicle motion verbs (§51.4). -/
 def fly : Verb where
   morphs := [.root "fly"]
   levin := some Levin1993.Index.fly
@@ -587,7 +588,7 @@ def fly : Verb where
   pastPart := "flown"
   valency := .of [(ArgumentFrame.intransitive, [0]), (ArgumentFrame.np, [1, 0])]
 
-/-- "roll" — Levin 51.3.1 Roll verbs (manner of motion). -/
+/-- *roll* is one of Levin's roll verbs (§51.3.1), which specify a manner of motion. -/
 def roll : Verb where
   morphs := [.root "roll"]
   levin := some Levin1993.Index.roll
@@ -597,7 +598,7 @@ def roll : Verb where
      (ArgumentFrame.spatialPP, [0, 2])]
   direction := some .place
 
-/-- "float" — Levin 51.3.1 Roll verbs (manner of motion). -/
+/-- *float* is one of Levin's roll verbs (§51.3.1), which specify a manner of motion. -/
 def float : Verb where
   morphs := [.root "float"]
   levin := some Levin1993.Index.float
@@ -607,19 +608,19 @@ def float : Verb where
 
 /-! ### Avoid, Linger, Rush (§ 52–53) -/
 
-/-- "avoid" — Levin 52 Avoid verbs. Stative. -/
+/-- *avoid* is one of Levin's avoid verbs (§52). It is stative. -/
 def avoid : Verb where
   morphs := [.root "avoid"]
   levin := some Levin1993.Index.avoid
   valency := .ofFrame ArgumentFrame.np
 
-/-- "linger" — Levin 53.1 Linger verbs. -/
+/-- *linger* is one of Levin's linger verbs (§53.1). -/
 def linger : Verb where
   morphs := [.root "linger"]
   levin := some Levin1993.Index.linger
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- "rush" — Levin 53.2 Rush verbs. -/
+/-- *rush* is one of Levin's rush verbs (§53.2). -/
 def rush : Verb where
   morphs := [.root "rush"]
   levin := some Levin1993.Index.rush
@@ -629,7 +630,7 @@ def rush : Verb where
 
 /-! ### Weather (§ 57) -/
 
-/-- "rain" — Levin 57 Weather verbs. Expletive subject. -/
+/-- *rain* is one of Levin's weather verbs (§57). Its subject is expletive. -/
 def rain : Verb where
   morphs := [.root "rain"]
   levin := some Levin1993.Index.rain

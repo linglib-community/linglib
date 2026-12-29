@@ -48,7 +48,7 @@ namespace TesslerGoodman2019
 
 open MeasureTheory ProbabilityTheory RSA
 
-/-- The two choices of the endorsement model: the generic sentence, or saying nothing. -/
+/-- The two choices of the endorsement model are the generic sentence and saying nothing. -/
 inductive Utterance
   | generic
   | silence
@@ -71,7 +71,7 @@ theorem volume_restrict_Iio {p : ℝ} (h₁ : p ≤ 1) :
 variable {K : Type*} [Fintype K] [MeasurableSpace K] [MeasurableSingletonClass K]
   (μ : Measure K) (prev : K → ℝ)
 
-/-- The degree to which an utterance holds of a kind: the prevalence for the generic, and one
+/-- The degree to which an utterance holds of a kind is the prevalence for the generic, and one
 for silence. -/
 def degree : Utterance → K → ℝ
   | .generic, k => prev k

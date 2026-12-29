@@ -37,7 +37,7 @@ noncomputable def fitness (U : T → T → ℝ) (x : Measure T) (i : T) : ℝ≥
 noncomputable def replicator (f : T → ℝ≥0∞) (x : Measure T) : Measure T :=
   (x.withDensity f)[|Set.univ]
 
-/-- The replicator–mutator step: the replicator step followed by the mutation kernel `Q`. -/
+/-- The replicator–mutator step is the replicator step followed by the mutation kernel `Q`. -/
 noncomputable def replicatorMutator (Q : Kernel T T) (f : T → ℝ≥0∞) (x : Measure T) : Measure T :=
   Q ∘ₘ replicator f x
 

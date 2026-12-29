@@ -52,7 +52,7 @@ namespace TesslerGoodman2022
 open MeasureTheory ProbabilityTheory RSA Filter
 open scoped Topology
 
-/-- The speaker's choices: the two adjectives, or saying nothing. -/
+/-- The speaker's choices are the two adjectives and saying nothing. -/
 inductive Utterance
   | tall
   | short
@@ -73,8 +73,8 @@ def thresholdMeaning : Utterance → Set (D × ℝ)
   | .short => {p | val p.1 < p.2}
   | .silence => Set.univ
 
-/-- (4), (5): the literal listener of a comparison class with prior `μ` conditions the prior and
-a threshold uniform on `[a, b]` on the truth of the utterance, and keeps her belief about the
+/-- The literal listener of a comparison class with prior `μ` ((4), (5)) conditions the prior and a
+threshold uniform on `[a, b]` on the truth of the utterance, and keeps the belief about the
 degree. -/
 noncomputable def literal : Kernel Utterance D :=
   (literalListener (μ.prod (volume.restrict (Set.Icc a b))) (thresholdMeaning val)).fst
@@ -136,8 +136,8 @@ theorem literal_tall_eq_interpretation (h : ∀ y, 0 ≤ val y ∧ val y ≤ 1) 
   simp [degree, TesslerGoodman2019.degree]
 
 omit [MeasurableSingletonClass D] in
-/-- As the lower end of the threshold's range recedes, the belief of the literal listener who
-hears *tall* tends to her prior. -/
+/-- As the lower end of the threshold's range recedes, the belief of the literal listener who hears
+*tall* tends to the prior. -/
 theorem tendsto_literal_tall_real_singleton (x : D) :
     Tendsto (fun a ↦ (val x - a) * μ.real {x} / ((∑ y, val y * μ.real {y}) - a)) atBot
       (𝓝 (μ.real {x})) := by

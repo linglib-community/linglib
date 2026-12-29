@@ -78,14 +78,14 @@ instance : MeasurableSingletonClass Restaurant := ⟨fun _ ↦ trivial⟩
 noncomputable def drivers : Measure Driver :=
   (10⁻¹ : ℝ≥0∞) • Measure.dirac Driver.z₁ + (9 / 10 : ℝ≥0∞) • Measure.dirac Driver.z₂
 
-/-- Each driver's choice between the second and third restaurants, in the ratio of her own
+/-- Each driver's choice between the second and third restaurants, in the ratio of the driver's own
 preferences. -/
 noncomputable def avoidFirst : Driver → Measure Restaurant
   | .z₁ => Measure.dirac Restaurant.x₃
   | .z₂ => Measure.dirac Restaurant.x₂
 
-/-- Eq. (16): with each driver following her own preferences, the second restaurant has
-probability nine tenths. -/
+/-- With each driver following their own preferences, the second restaurant has probability nine
+tenths (eq. (16)). -/
 theorem avoidFirst_second : ∫⁻ z, avoidFirst z {Restaurant.x₂} ∂drivers = 9 / 10 := by
   rw [drivers, lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure,
     lintegral_dirac, lintegral_dirac]

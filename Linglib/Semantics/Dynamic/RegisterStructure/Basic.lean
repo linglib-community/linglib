@@ -56,8 +56,8 @@ referents denote distinct registers is a hypothesis where it is used.
 
 namespace DynamicSemantics
 
-/-- A register structure has registers `R` (Muskens's type `π`), a value function `val` (his `V`)
-and a register-wise update `extend` satisfying the laws of `Function.update`. `extend`
+/-- A register structure has registers `R` (Muskens's type `π`), a value function `val` (Muskens's
+`V`) and a register-wise update `extend` satisfying the laws of `Function.update`. `extend`
 skolemizes AX1. -/
 class RegisterStructure (R S : Type*) (E : outParam Type*) where
   /-- The value of a register in a state (Muskens's `V`). -/

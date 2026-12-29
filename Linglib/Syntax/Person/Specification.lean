@@ -55,7 +55,7 @@ open SpeechAct
 
 namespace Person
 
-/-- A person specification: the nonempty family of participant sets a form covers, a more
+/-- A person specification is the nonempty family of participant sets a form covers, a more
 specific specification covering fewer. -/
 abbrev Specification := {S : Finset (Finset Role) // S.Nonempty}ᵒᵈ
 
@@ -75,7 +75,7 @@ instance : OrderBot Specification where
 
 @[simp] theorem sets_bot : (⊥ : Specification).sets = Finset.univ := rfl
 
-/-- The specification of a person value: the participant sets it covers. -/
+/-- The specification of a person value consists of the participant sets it covers. -/
 def ofPerson (p : Person) : Specification :=
   OrderDual.toDual ⟨p.participantSets, p.participantSets_nonempty⟩
 

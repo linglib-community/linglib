@@ -156,8 +156,8 @@ inductive Head
 
 open Head
 
-/-- The paper's hierarchy, from the lowest head to the highest: Cinque's, with scalarity just
-above his past tense and mirativity just below his evaluative mood. -/
+/-- The paper's hierarchy, from the lowest head to the highest, is Cinque's with scalarity just
+above past tense and mirativity just below evaluative mood. -/
 def hierarchy : Spine Head :=
   ((Cartography.Head.hierarchy.below .modEpistemic).map cinque).append
     [scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative, cinque .moodEvaluative,

@@ -234,7 +234,7 @@ def _root_.Tsiakmakis2025.Examples.Lexeme.entry :
   | .dhen => Greek.StandardModern.Negation.dhen
   | .min => Greek.StandardModern.Negation.min
 
-/-- The negators of the Greek language file a Greek row prints, in order: the occurrences of
+/-- The negators of the Greek language file a Greek row prints, in order, are the occurrences of
 their forms among the words of the row. -/
 def entries (e : Datum) : List Greek.StandardModern.Negation.Negator :=
   if e.language = .modernGreek then

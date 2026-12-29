@@ -1371,7 +1371,7 @@ def target? {G : Type*} (form : GlossedWord → Option G) (row : Datum) : Option
 def pluralForm {G : Type*} (table : List (List Char × G)) (g : GlossedWord) : Option G :=
   if Nonsingular g then readLabel table g else none
 
-/-- The conjuncts the labels of a row's glosses mark: the words whose gloss labels a value of
+/-- The conjuncts the labels of a row's glosses mark are the words whose gloss labels a value of
 `table` and no non-singular number. -/
 def labelled {α : Type*} (table : List (List Char × α)) (row : Datum) : List α :=
   row.glossedWords.filterMap fun w ↦ if Nonsingular w then none else readLabel table w

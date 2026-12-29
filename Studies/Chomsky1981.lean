@@ -155,7 +155,7 @@ instance (a b : Nominal t) : Decidable (Coindexed a b) :=
 
 /-! ### The governing category -/
 
-/-- The SUBJECT of a node: the agreement of the finite inflection of a clause, else its subject,
+/-- The SUBJECT of a node is the agreement of the finite inflection of a clause, else its subject,
 and the subject of a noun phrase that has one. -/
 def subject (t : Rep) (m : GornAddress) : Option GornAddress :=
   if m ∈ labeled t {.S} then

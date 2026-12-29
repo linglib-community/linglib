@@ -143,8 +143,8 @@ section ConstituentStructure
 
 variable {P : Type*} (zero : H → Prop) [DecidablePred zero]
 
-/-- The constituent structure of a complex head, read for meaning: the root under its heads, each a
-sister of what is below it, with the heads `zero` holds of pruned. There is none when every head
+/-- The constituent structure of a complex head, read for meaning, is the root under its heads, each
+a sister of what is below it, with the heads `zero` holds of pruned. There is none when every head
 is pruned. -/
 def toConstituentStructure? : Option (ConstituentStructure Unit (R ⊕ H)) :=
   match s.heads.filter (¬ zero ·) with

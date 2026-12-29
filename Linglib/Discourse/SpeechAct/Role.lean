@@ -47,7 +47,7 @@ inductive Role where
 
 namespace Role
 
-/-- The other participant: the addressee of the speaker and the speaker of the addressee. -/
+/-- The other participant is the addressee of the speaker and the speaker of the addressee. -/
 def other : Role → Role
   | .speaker => .addressee
   | .addressee => .speaker

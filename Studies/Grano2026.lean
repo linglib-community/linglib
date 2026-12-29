@@ -112,7 +112,7 @@ end Standard
 
 /-! ### Binders of the degree argument -/
 
-/-- The binders of the silent modal's degree argument: the positive morpheme, existential
+/-- The binders of the silent modal's degree argument are the positive morpheme, existential
 closure, and an unselective binder of a restriction. -/
 inductive Binder
   | pos

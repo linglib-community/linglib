@@ -34,7 +34,7 @@ adverb with an evidential sense is a lexical means, neither an evidential nor a 
 
 @[expose] public section
 
-/-- A modal auxiliary: an auxiliary that is a modal item, with the force–flavor pairs it
+/-- A modal auxiliary is an auxiliary that is a modal item, with the force–flavor pairs it
 expresses. -/
 structure ModalAuxiliary extends Auxiliary.Form, ModalItem where
   /-- The information sources the auxiliary's evidential extension covers, empty when it has

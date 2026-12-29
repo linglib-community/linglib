@@ -374,10 +374,8 @@ def doubtful : Adjective :=
 
 /-! ## Evaluative adjectives -/
 
-/-- "good" — open value scale, contrary to "bad". "good" takes a contextual
-    standard and patterns with relative adjectives ([beltrama-2025] §3); on the
-    open `.value` scale this class is *derived* (open ⇒ contextual) rather than
-    stipulated, so no `lexicalStandard` is needed. -/
+/-- *good* lies on an open scale of value and is contrary to *bad*. It takes a contextual standard
+and patterns with relative adjectives ([beltrama-2025] §3). -/
 def value : AntonymPair :=
   { dimension := .value, posForm := "good", negForm := "bad"
   , posComparison := suppletive "better" "best", negComparison := suppletive "worse" "worst"
@@ -420,32 +418,28 @@ dented*), compatible with *completely* and *partially*. Contra
 [rappaport-hovav-2014] (two-point) and [rotstein-winter-2004]
 (lower-bounded only). -/
 
-/-- "cracked" — closed scale, contradictory to "uncracked".
-    Deverbal adjective from *crack* (Levin 45.1 Break verbs).
-    NOT a two-point scale: accepts *more cracked*, *completely cracked*,
-    *partially cracked*, *badly cracked* ([tham-2025] §2.3–2.4). -/
+/-- *cracked* is a deverbal adjective from *crack*, one of Levin's break verbs (§45.1), on a closed
+scale and contradictory to *uncracked*. The scale has more than two points, as *more cracked*,
+*completely cracked*, *partially cracked* and *badly cracked* show ([tham-2025] §2.3–2.4). -/
 def cracked : Adjective :=
   { form := "cracked",
     gradability := some { dimension := .cracking, lexicalStandard := some .minEndpoint } }
 
-/-- "dented" — closed scale.
-    Deverbal adjective from *dent*. Accepts *more dented*, *completely dented*,
-    *badly dented* ([tham-2025] (11a), (20b)). -/
+/-- *dented* is a deverbal adjective from *dent* on a closed scale. It accepts *more dented*,
+*completely dented* and *badly dented* ([tham-2025] (11a), (20b)). -/
 def dented : Adjective :=
   { form := "dented",
     gradability := some { dimension := .denting, lexicalStandard := some .minEndpoint } }
 
-/-- "scratched" — closed scale.
-    Deverbal adjective from *scratch*. Accepts *more scratched*, *completely
-    scratched*, *badly scratched* ([tham-2025] (11b), (20c)). -/
+/-- *scratched* is a deverbal adjective from *scratch* on a closed scale. It accepts *more
+scratched*, *completely scratched* and *badly scratched* ([tham-2025] (11b), (20c)). -/
 def scratched : Adjective :=
   { form := "scratched",
     gradability := some { dimension := .scratching, lexicalStandard := some .minEndpoint } }
 
-/-- "shattered" — closed scale, NON-GRADABLE.
-    Deverbal adjective from *shatter* (Levin 45.1 Break verbs).
-    Contrast: ??*more shattered*, punctual verb, no durative reading.
-    Not a physical disturbance predicate ([tham-2025] (12c)). -/
+/-- *shattered* is a deverbal adjective from *shatter*, one of Levin's break verbs (§45.1). It is
+not gradable (??*more shattered*), and its verb is punctual with no durative reading. It is not a
+predicate of physical disturbance ([tham-2025] (12c)). -/
 def shattered : Adjective :=
   { form := "shattered" }
 
@@ -456,14 +450,14 @@ required for pursuit. They share properties with both relative (context-sensitiv
 gradable) and absolute (no zone of indifference, crisp judgments, *barely*
 compatible) predicates. -/
 
-/-- "nice" — open scale, positive evaluative ([nouwen-2024]).
-    Base for M-degree intensifier *nicely*. -/
+/-- *nice* is a positive evaluative adjective on an open scale ([nouwen-2024]), the base of the
+M-degree intensifier *nicely*. -/
 def nice : Adjective :=
   { form := "nice", gradability := some { dimension := .value },
     evaluativeValence := some .positive }
 
-/-- "pleasant" — open scale, positive evaluative ([nouwen-2024]).
-    Base for M-degree intensifier *pleasantly*. -/
+/-- *pleasant* is a positive evaluative adjective on an open scale ([nouwen-2024]), the base of the
+M-degree intensifier *pleasantly*. -/
 def pleasantness : AntonymPair :=
   { dimension := .value, posForm := "pleasant", negForm := "unpleasant"
   , evaluativeValence := some .positive }
@@ -478,15 +472,14 @@ def decent : Adjective :=
   { form := "decent", evaluativeValence := some .positive,
     gradability := some { dimension := .value, lexicalStandard := some .necessity } }
 
-/-- "acceptable" — mildly-positive adjective; open `.value` scale, functional
-    standard ([beltrama-2025]). Deverbal *-able* form: the modal suffix
-    contributes the functional standard. -/
+/-- *acceptable* is a mildly positive adjective on an open scale of value, with a functional
+standard contributed by the modal suffix *-able* ([beltrama-2025]). -/
 def acceptable : Adjective :=
   { form := "acceptable", evaluativeValence := some .positive,
     gradability := some { dimension := .value, lexicalStandard := some .necessity } }
 
-/-- "adequate" — mildly-positive adjective; open `.value` scale, functional
-    (necessity) standard ([beltrama-2025]). -/
+/-- *adequate* is a mildly positive adjective on an open scale of value, with a functional standard
+of necessity ([beltrama-2025]). -/
 def adequate : Adjective :=
   { form := "adequate", evaluativeValence := some .positive,
     gradability := some { dimension := .value, lexicalStandard := some .necessity } }
@@ -500,59 +493,70 @@ impossible) bases follow Zwicky's generalization. -/
 
 /-! ### Negative-evaluative bases: H-degree intensifiers -/
 
-/-- "horrible" — open scale, negative evaluative. Base for H-degree *horribly*. -/
+/-- *horrible* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *horribly*. -/
 def horrible : Adjective :=
   { form := "horrible", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "terrible" — open scale, negative evaluative. Base for H-degree *terribly*. -/
+/-- *terrible* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *terribly*. -/
 def terrible : Adjective :=
   { form := "terrible", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "awful" — open scale, negative evaluative. Base for H-degree *awfully*. -/
+/-- *awful* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *awfully*. -/
 def awful : Adjective :=
   { form := "awful", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "dreadful" — open scale, negative evaluative. Base for H-degree *dreadfully*. -/
+/-- *dreadful* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *dreadfully*. -/
 def dreadful : Adjective :=
   { form := "dreadful", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "frightening" — open scale, negative evaluative. Base for H-degree *frighteningly*. -/
+/-- *frightening* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *frighteningly*. -/
 def frightening : Adjective :=
   { form := "frightening", gradability := some { dimension := .danger },
     evaluativeValence := some .negative }
 
-/-- "disgusting" — open scale, negative evaluative. Base for H-degree *disgustingly*. -/
+/-- *disgusting* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *disgustingly*. -/
 def disgusting : Adjective :=
   { form := "disgusting", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "annoying" — open scale, negative evaluative. Base for H-degree *annoyingly*. -/
+/-- *annoying* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *annoyingly*. -/
 def annoying : Adjective :=
   { form := "annoying", gradability := some { dimension := .quality },
     evaluativeValence := some .negative }
 
-/-- "scary" — open scale, negative evaluative. Base for H-degree *scarily*. -/
+/-- *scary* is a negative evaluative adjective on an open scale, the base of the H-degree
+intensifier *scarily*. -/
 def scary : Adjective :=
   { form := "scary", gradability := some { dimension := .danger },
     evaluativeValence := some .negative }
 
 /-! ### Positive-evaluative bases: M-degree intensifiers -/
 
-/-- "wonderful" — open scale, positive evaluative. Base for M-degree *wonderfully*. -/
+/-- *wonderful* is a positive evaluative adjective on an open scale, the base of the M-degree
+intensifier *wonderfully*. -/
 def wonderful : Adjective :=
   { form := "wonderful", gradability := some { dimension := .quality },
     evaluativeValence := some .positive }
 
-/-- "delightful" — open scale, positive evaluative. Base for M-degree *delightfully*. -/
+/-- *delightful* is a positive evaluative adjective on an open scale, the base of the M-degree
+intensifier *delightfully*. -/
 def delightful : Adjective :=
   { form := "delightful", gradability := some { dimension := .quality },
     evaluativeValence := some .positive }
 
-/-- "gorgeous" — open scale, positive evaluative. Base for M-degree *gorgeously*. -/
+/-- *gorgeous* is a positive evaluative adjective on an open scale, the base of the M-degree
+intensifier *gorgeously*. -/
 def gorgeous : Adjective :=
   { form := "gorgeous", gradability := some { dimension := .beauty },
     evaluativeValence := some .positive }
@@ -566,25 +570,29 @@ abbrev usual := expectation.pos
 
 abbrev unusual := expectation.neg
 
-/-- "surprising" — open scale, mirative. Base for H-degree *surprisingly*. -/
+/-- *surprising* is a mirative adjective on an open scale, the base of the H-degree intensifier
+*surprisingly*. -/
 def surprising : Adjective :=
   { form := "surprising", gradability := some { dimension := .expectation } }
 
-/-- "remarkable" — open scale, positive evaluative (§2.4.1). Extreme positive
-    evaluation: H-degree *remarkably* despite positive valence (Goldilocks exception). -/
+/-- *remarkable* is an extreme positive evaluative adjective on an open scale (§2.4.1). It is the
+base of the H-degree intensifier *remarkably* despite its positive valence, an exception to the
+Goldilocks effect. -/
 def remarkable : Adjective :=
   { form := "remarkable", gradability := some { dimension := .quality },
     evaluativeValence := some .positive }
 
-/-- "stunning" — open scale, positive evaluative (Figure 2, upper-right quadrant).
-    Extreme positive evaluation: H-degree *stunningly* (Goldilocks exception). -/
+/-- *stunning* is an extreme positive evaluative adjective on an open scale (Figure 2, upper-right
+quadrant). It is the base of the H-degree intensifier *stunningly*, an exception to the Goldilocks
+effect. -/
 def stunning : Adjective :=
   { form := "stunning", gradability := some { dimension := .quality },
     evaluativeValence := some .positive }
 
 /-! ### Modal bases: Zwicky's generalization -/
 
-/-- "expected" — open scale, modal. Unattested as intensifier (*expectedly). -/
+/-- *expected* is a modal adjective on an open scale. It is unattested as an intensifier
+(\**expectedly*). -/
 def expected : Adjective :=
   { form := "expected", gradability := some { dimension := .expectation } }
 

@@ -70,7 +70,7 @@ model `μ` samples. -/
 noncomputable def expectedScore (μ : Measure A) (g : A → W → ℝ) (w : W) : ℝ :=
   ∫ a, g a w ∂μ
 
-/-- The generalized surprisal of the target `w` under the model `(f, g)`: the warping `f` of the
+/-- The generalized surprisal of the target `w` under the model `(f, g)` is the warping `f` of the
 expected score. -/
 noncomputable def genSurprisal (μ : Measure A) (f : ℝ → ℝ) (g : A → W → ℝ) (w : W) : ℝ :=
   f (expectedScore μ g w)

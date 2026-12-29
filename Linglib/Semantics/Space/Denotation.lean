@@ -44,7 +44,7 @@ open Order
 
 variable {ι P β : Type*} [LinearOrder ι] [BoundedOrder ι] [Preorder β]
 
-/-- The paths of a mode relative to a region: the paths that stay in the region if the mode is
+/-- The paths of a mode relative to a region are the paths that stay in the region if the mode is
 static, and the paths of its shape otherwise. -/
 def Mode.paths (R : Set P) (d : P → β) : Mode → Set (ι → P)
   | .static => {γ | ∀ i, γ i ∈ R}

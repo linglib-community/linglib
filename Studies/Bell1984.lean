@@ -146,8 +146,9 @@ example : (outsiderShift .e .ai).auditor = 0 ∧ 0 < (outsiderShift .e .ai).addr
 
 /-! ### Attention paid to speech -/
 
-/-- For (th) the subject is more standard facing the interviewer whether or not he hears himself,
-while masking his voice lowers the standard variant only when he faces the interviewer. -/
+/-- For (th) the subject is more standard facing the interviewer whether or not the subject's own
+voice is audible, while masking it lowers the standard variant only when the subject faces the
+interviewer. -/
 theorem th_facing_and_noise :
     (∀ n, (thStandard n .notFacing).percent < (thStandard n .facing).percent) ∧
       (thStandard .quiet .notFacing).percent < (thStandard .noise .notFacing).percent := by
@@ -179,12 +180,13 @@ section Accommodation
 
 variable {I : Type*} {level : I → I → ℝ} {b : I → ℝ} {c : ℝ}
 
-/-- A community accommodates when each speaker's level to an addressee lies between her base
-level and the addressee's: she approaches the addressee and does not overshoot. -/
+/-- A community accommodates when each speaker's level to an addressee lies between the speaker's
+base level and the addressee's, so that the speaker approaches the addressee and does not
+overshoot. -/
 def Accommodates (level : I → I → ℝ) : Prop :=
   ∀ s a, level s a ∈ segment ℝ (level s s) (level a a)
 
-/-- An accommodating speaker's range of style is at most the range of base levels in her
+/-- An accommodating speaker's range of style is at most the range of base levels in the
 community. -/
 theorem Accommodates.diam_range_le (h : Accommodates level)
     (hb : Bornology.IsBounded (range fun i ↦ level i i)) (s : I) :
@@ -194,8 +196,8 @@ theorem Accommodates.diam_range_le (h : Accommodates level)
   rintro _ ⟨a, rfl⟩
   exact segment_subset_convexHull (s := range fun i ↦ level i i) ⟨s, rfl⟩ ⟨a, rfl⟩ (h s a)
 
-/-- Every speaker goes the fraction `cUp` of the way to an addressee whose level is at least her
-own, and the fraction `cDown` of the way to one whose level is lower. -/
+/-- Every speaker goes the fraction `cUp` of the way to an addressee whose level is at least the
+speaker's own, and the fraction `cDown` of the way to one whose level is lower. -/
 noncomputable def converge (b : I → ℝ) (cUp cDown : ℝ) (s a : I) : ℝ :=
   b s + (if b s ≤ b a then cUp else cDown) * (b a - b s)
 

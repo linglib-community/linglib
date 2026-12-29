@@ -354,7 +354,7 @@ example : Claim sums (scenario none {{0}, univ}) .speechAct ({0} : Finset Item) 
     ¬ Claim sums (scenario none {{0}}) .speechAct ({0} : Finset Item) := by
   decide
 
-/-- A model of a row's context: the worlds its anchors project and the actual world. -/
+/-- A model of a row's context consists of the worlds its anchors project and the actual world. -/
 abbrev Context := Scenario Item × Finset Item
 
 /-- The speaker cannot tell which items were taken, nor whether all were: (27a) "you couldn't
@@ -434,7 +434,7 @@ def items : List (String × ModalIndefinite Item) :=
 def itemIn (row : Datum) : Option (ModalIndefinite Item) :=
   (Gloss.occurrences items row.glossStream).head?
 
-/-- The glossed words of a row from its item on: the clause of the item's DP, which is
+/-- The glossed words of a row, from its item on, are the clause of the item's DP, which is
 fronted. -/
 def clauseOf (row : Datum) : List GlossedWord :=
   row.glossedWords.dropWhile fun w ↦ (Gloss.occurrences items [w.wordform]).isEmpty

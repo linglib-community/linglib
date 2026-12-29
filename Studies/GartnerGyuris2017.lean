@@ -63,7 +63,7 @@ open Examples (Construction Dimension)
 
 open Question
 
-/-- A bias choice: one of the seven nonempty sets of states of evidence or expectation, for p
+/-- A bias choice is one of the seven nonempty sets of states of evidence or expectation, for p
 (+), against p (−), or neither (%). -/
 inductive Choice where
   | pos
@@ -123,7 +123,7 @@ def Cell.of : Option Polarity → Dimension → Cell
   | some .positive, .evidential => .onEv
   | some .positive, .epistemic => .onEp
 
-/-- A bias profile: a choice for each cell. -/
+/-- A bias profile is a choice for each cell. -/
 abbrev Profile := Cell → Choice
 
 theorem card_profile : Fintype.card Profile = 117649 := by
@@ -145,7 +145,8 @@ def byDim (p : Profile) (d : Dimension) : Option Polarity → Choice := λ q => 
 def pair (p : Profile) (q : Option Polarity) : Choice × Choice :=
   (p (.of q .evidential), p (.of q .epistemic))
 
-/-- The bias profile of a reading: its evidential and its epistemic choice as bias values. -/
+/-- The bias profile of a reading consists of its evidential and its epistemic choice as bias
+values. -/
 def biasProfile (p : Profile) (q : Option Polarity) : BiasProfile :=
   ⟨(p (.of q .evidential)).toFinset, (p (.of q .epistemic)).toFinset⟩
 
@@ -412,8 +413,8 @@ def Examples.Construction.cell : Construction → Cell → Option Choice
   | .englishV1, c => some (GartnerGyuris2017.englishV1 c)
   | .hungarianE, c => GartnerGyuris2017.hungarianE c
 
-/-- An example: the clause type, the question it expresses, and the bias value the scenario fixes
-in one dimension, with the judgment. -/
+/-- An example consists of the clause type, the question it expresses, and the bias value the
+scenario fixes in one dimension, with the judgment. -/
 structure Row where
   construction : Construction
   reading : Option Polarity

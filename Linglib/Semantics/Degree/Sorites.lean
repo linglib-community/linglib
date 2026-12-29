@@ -62,7 +62,7 @@ is the contradiction of the paradox.
 
 open Relation
 
-/-- The premises of a soritical argument: a base case `a` with `P`, tolerance of `P` along `R`,
+/-- The premises of a soritical argument are a base case `a` with `P`, tolerance of `P` along `R`,
 and a counterexample `b` without `P`. -/
 structure Sorites {α : Type*} (P : α → Prop) (R : α → α → Prop) (a b : α) : Prop where
   /-- The base case has the property. -/

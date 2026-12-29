@@ -168,8 +168,8 @@ comparative, whose relative position he explains otherwise (`features_eq_iff`), 
 differ in at most one feature (`card_distinguishes_le_one`), and an original free-choice
 indefinite extended toward the specific end loses one feature at each step (`substance_chain`). -/
 
-/-- The features by which Haspelmath explains the map, each named by its marked value, the one he
-counts as semantic substance lost when an indefinite is extended to a weaker function. -/
+/-- The features by which Haspelmath explains the map, each named by its marked value, the one
+counted as semantic substance lost when an indefinite is extended to a weaker function. -/
 inductive Feature where
   /-- The referent is unknown to the speaker. -/
   | unknown

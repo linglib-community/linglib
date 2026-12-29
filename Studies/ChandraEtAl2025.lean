@@ -82,7 +82,7 @@ inductive Utterance where
 instance : MeasurableSpace Utterance := ⊤
 instance : DiscreteMeasurableSpace Utterance := ⟨fun _ ↦ trivial⟩
 
-/-- The referents: a green square, a green circle and a pink circle. -/
+/-- The referents are a green square, a green circle and a pink circle. -/
 inductive Referent where
   | greenSquare | greenCircle | pinkCircle
   deriving DecidableEq, Fintype
@@ -121,8 +121,8 @@ private theorem value_agent (v : Utterance → Referent → ℝ) (r : Referent) 
   rw [Agent.value, show (agent v).belief r = Measure.dirac r from rfl, integral_dirac]
   simp [agent, h]
 
-/-- The weight that memo's speaker gives an utterance: the exponential of `β` times its value where
-it describes the referent, and zero elsewhere. -/
+/-- The weight that memo's speaker gives an utterance is the exponential of `β` times its value
+where it describes the referent, and zero elsewhere. -/
 noncomputable def weight (β : ℝ) (v : Utterance → Referent → ℝ) (r : Referent) (u : Utterance) :
     ℝ :=
   if r ∈ sem u then Real.exp (β * v u r) else 0
@@ -263,16 +263,16 @@ theorem Realizes.unique {O A : Type*} [MeasurableSpace O] [MeasurableSpace A] [C
       ((h₁ o a).symm.trans (h₂ o a))
 
 /-- **The memo program realizes the listener.** The program of Figure 1 at depth `t` realizes the
-listener at depth `t`: its array has, at an utterance and a referent, the probability that she
-gives the referent on hearing the utterance. -/
+listener at depth `t`: its array has, at an utterance and a referent, the probability that the
+listener gives the referent on hearing the utterance. -/
 theorem realizes_listenerAt {β : ℝ} (hβ : 0 < β) (t : ℕ) :
     Realizes (Memo.RSA.level β t) 3 Utterance.pos Referent.pos (listenerAt β t) := fun u r ↦ by
   rw [Memo.RSA.level_eq, listenerAt_real hβ]
   cases u <;> cases r <;> rfl
 
-/-- What memo's model does in the limit, the listener does: as the depth grows, the probability
-that she gives the green square on hearing *green* tends to the greatest `p` with
-`p = 2 / (3 + exp (β * (1 - p)))`. -/
+/-- What memo's model does in the limit, the listener does. As the depth grows, the probability that
+the listener gives the green square on hearing *green* tends to the greatest `p` with `p = 2 / (3 +
+exp (β * (1 - p)))`. -/
 theorem tendsto_listenerAt {β : ℝ} (hβ : 0 < β) :
     Filter.Tendsto (fun t ↦ (listenerAt β t .green).real {.greenSquare}) Filter.atTop
       (nhds (Memo.RSA.limit β)) := by

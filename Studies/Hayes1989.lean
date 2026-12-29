@@ -314,7 +314,7 @@ def Derivation.input (D : Derivation) : MoraicForm Char :=
 def emptyMora (X : MoraicForm Char) : Option ℕ :=
   (List.range (X.word .mora).length).find? (· ∈ stranded X)
 
-/-- The syllable that takes in mora `m` from the given side: the last syllable before the mora, or
+/-- The syllable that takes in mora `m` from the given side is the last syllable before the mora, or
 the first after it if that syllable has no onset, since the line to the mora would cross the line
 to the onset. A mora that has a syllable stays in it. -/
 def host (X : MoraicForm Char) (d : Side) (m : ℕ) : Option ℕ :=

@@ -237,8 +237,8 @@ Elsewhere-selected exponent, and `∅` at an index with no item. -/
 def realization : Morphology.Realization Root (Arguments Number) String :=
   toRealization vocabulary fun r c ↦ site c r
 
-/-- √322 realizes two nonempty, distinct fibers across two licensed clauses —
-the *go*/*went* case the predicate names (§2.2). -/
+/-- √322 realizes two nonempty, distinct fibers across two licensed clauses, the case of *go* and
+*went* that the predicate names (§2.2). -/
 theorem run_isProperlySuppletive : realization.IsProperlySuppletive run := by
   have hsg : realization.realize run (unaccusative .singular) = {"vuite"} := by
     show (spellout (unaccusative .singular) run).toFinset = _

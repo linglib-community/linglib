@@ -77,7 +77,7 @@ inductive Lexeme
   | amy | saw | someone | everyone | mother
   deriving DecidableEq, Repr
 
-/-- The lexical items by type: a name, a transitive verb, two generalized quantifiers and a
+/-- The lexical items by type are a name, a transitive verb, two generalized quantifiers and a
 relational noun. -/
 inductive Item : Ty Base → Type
   | amy : Item .e
@@ -94,8 +94,8 @@ def items : Lexeme → List (Σ a, Item a)
   | .everyone => [⟨_, .everyone⟩]
   | .mother => [⟨_, .mother⟩]
 
-/-- A model of the examples: an individual, the people, a relation of what is seen to who sees
-it, and each individual's mother. -/
+/-- A model of the examples consists of an individual, the people, a relation of what is seen to who
+sees it, and each individual's mother. -/
 structure Model (E : Type) where
   /-- Amy. -/
   amy : E

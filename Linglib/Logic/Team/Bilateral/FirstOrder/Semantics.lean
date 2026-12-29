@@ -200,8 +200,8 @@ theorem State.modalLift_worldProj_of_subset (h : s ⊆ State.modalLift X g) :
     exact hjs
   · exact fun his ↦ ⟨⟨i, his, rfl⟩, (State.mem_modalLift.mp (h his)).2⟩
 
-/-- The modal successors `R(wᵢ)[gᵢ]` of an index: the worlds its world accesses, paired with its
-assignment ([aloni-vanormondt-2023] Definition 4.9). -/
+/-- The modal successors `R(wᵢ)[gᵢ]` of an index consist of the worlds its world accesses, paired
+with its assignment ([aloni-vanormondt-2023] Definition 4.9). -/
 def Index.successors (R : W → Finset W) (i : Index W Var Domain) : Finset (Index W Var Domain) :=
   State.modalLift (R i.world) i.assign
 

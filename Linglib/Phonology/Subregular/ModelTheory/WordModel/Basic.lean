@@ -112,8 +112,8 @@ def toFin (i : WordModel ℓ u) : Fin u.length := i
 /-- The symbol at a position. -/
 def label (i : WordModel ℓ u) : β := u.get i
 
-/-- The relation on positions an ordering names: the covering relation for successor and the strict
-order for precedence. -/
+/-- The relation on positions an ordering names is the covering relation for successor and the
+strict order for precedence. -/
 def Rel : WordOrd → WordModel ℓ u → WordModel ℓ u → Prop
   | .succ => (· ⋖ ·)
   | .prec => (· < ·)

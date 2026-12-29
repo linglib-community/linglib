@@ -98,7 +98,7 @@ open Phonology
 
 /-! ### Context elements and effects -/
 
-/-- An element of a rule's structural description: a feature matrix that the segment in that
+/-- An element of a rule's structural description is a feature matrix that the segment in that
 position includes, or a word boundary. -/
 inductive ContextElem where
   /-- A segment that includes a feature matrix. -/
@@ -170,17 +170,15 @@ theorem Effect.apply_append (e : Effect) (w : List Segment) (s : Segment) (d d' 
 
 /-! ### Rules -/
 
-/-- A **local rewrite rule** in SPE notation `A → B / C __ D`.
-
-* `target` — the feature matrix `A` that the affected segment includes.
-* `effect` — the structural change `B`.
-* `leftContext` — preceding context `C`, ordered left-to-right (so the
-  rightmost element is closest to the target).
-* `rightContext` — following context `D`, ordered left-to-right. -/
+/-- A *local rewrite rule* `A → B / C __ D` in the notation of *SPE*. -/
 structure Rule where
+  /-- The feature matrix `A` that the affected segment includes. -/
   target : Segment
+  /-- The structural change `B`. -/
   effect : Effect
+  /-- The preceding context `C`, from left to right. -/
   leftContext : List ContextElem := []
+  /-- The following context `D`, from left to right. -/
   rightContext : List ContextElem := []
 
 /-- `r.leftReach` is the number of input symbols to the left of the target that the rule reads,

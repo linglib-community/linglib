@@ -85,7 +85,7 @@ abbrev commandRelation (P : Set α) : SetRel α α := upperPolar Admits P
 
 theorem mem_commandRelation : a ~[C[P]] b ↔ ∀ x ∈ P, x < a → x ≤ b := Iff.rfl
 
-/-- The `P`-ancestors of a node, the members of `P` properly dominating it: the upper bounds for
+/-- The `P`-ancestors of a node, the members of `P` properly dominating it, are the upper bounds for
 the node with respect to `P` of [barker-pullum-1990]. -/
 def ancestors (P : Set α) (a : α) : Set α := P ∩ Iio a
 

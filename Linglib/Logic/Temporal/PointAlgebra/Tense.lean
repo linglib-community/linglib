@@ -140,8 +140,8 @@ theorem diamond_lt_den_iff :
   rw [toSetRel_lt_eq]
   exact TenseLogic.P_dense_iff
 
-/-- Den for the future: a future is a future of a future, $Fp \to FFp$, exactly when time is
-dense. This is the axiom A4 of [prior-1967] (pp. 38-39); the modal axiom 4 is his A3. -/
+/-- Den for the future: a future is a future of a future, $Fp \to FFp$, exactly when time is dense.
+This is the axiom A4 of [prior-1967] (pp. 38–39), whose A3 is the modal axiom 4. -/
 theorem diamond_gt_den_iff :
     (◇[toSetRel {.gt}] : (T → Prop) → T → Prop) ≤
         ◇[toSetRel {.gt}] ∘ ◇[toSetRel {.gt}] ↔

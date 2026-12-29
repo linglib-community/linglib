@@ -67,7 +67,7 @@ variable {n : ℕ} {d : Diathesis n} {t : Slot}
 /-! ### The unmarked controller -/
 
 /-- The controller that the Lexical Rule of Functional Control adds to an entry without a control
-equation: the second object if there is one, else the object, else the subject. -/
+equation is the second object if there is one, else the object, else the subject. -/
 def unmarkedController (fr : ArgumentFrame) : Option Slot := fr.coreSlots.getLast?
 
 /-- The slot a complement's subject depends on, if there is one, is the unmarked controller. -/

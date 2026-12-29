@@ -6,7 +6,6 @@ Linglib/Languages/Slavic/Czech/Particles.lean	Studies/Stankova2026.lean
 Linglib/Languages/Swahili/Reciprocals.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Turkish/Clause.lean	Studies/SarvasyAikhenvald2025.lean
 Linglib/Semantics/Tense/Reichenbach.lean	Studies/Kiparsky2002.lean
-Linglib/Syntax/Number/Basic.lean	Studies/Grimm2018.lean
 Studies/Chemla2011.lean	Studies/Lewis1981.lean
 Studies/Clements1985.lean	Studies/HalleVauxWolfe2000.lean
 Studies/HoleFraser2026.lean	Studies/Coppock2018.lean

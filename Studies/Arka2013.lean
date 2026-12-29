@@ -64,8 +64,8 @@ open Tense Indonesian Indonesian.Aspect Indonesian.Complementation Arka2013.Exam
 
 /-! ### Temporal frames -/
 
-/-- An E/R/S annotation as the paper prints it — `E-R<S`, `S<E-R`, `E<S,R` — read as the
-temporal group each primitive falls in, later groups later in time. -/
+/-- An E/R/S annotation as the paper prints it, `E-R<S`, `S<E-R` or `E<S,R`, is read as the temporal
+group each primitive falls in, later groups later in time. -/
 structure Annotation where
   e : ℕ
   r : ℕ
@@ -239,9 +239,8 @@ def nominalisations : List Datum :=
 def axisOf (name : String) : Option Ordering :=
   [("past", Ordering.lt), ("present", .eq), ("future", .gt)].lookup name
 
-/-- The times open to a state of affairs expressed with no TAM particle: the one its temporal
-adjunct names, and without an adjunct any time for a verb and the past for a nominalisation in
-*=nya*. -/
+/-- A state of affairs expressed with no TAM particle admits the time that its temporal adjunct
+names, and without an adjunct any time for a verb and the past for a nominalisation in *=nya*. -/
 def Admits (nominalised : Prop) (adjunct : Option Ordering) (o : Ordering) : Prop :=
   match adjunct with
   | some a => o = a

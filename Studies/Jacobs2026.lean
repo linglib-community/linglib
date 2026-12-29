@@ -123,7 +123,8 @@ def underlying (s : Segment) : Segment := ⟨fun
   | .dorsal => if s .dorsal = true then some true else none
   | _ => none⟩
 
-/-- The LINGUAL tier: the C-place segments whose underlying representation bears LINGUAL. -/
+/-- The LINGUAL tier consists of the C-place segments whose underlying representation bears
+LINGUAL. -/
 def OnLingualTier (s : Segment) : Prop :=
   s .syllabic = false ∧ Bears node ⇑(underlying s) .lingual
 

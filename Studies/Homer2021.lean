@@ -96,7 +96,8 @@ namespace Homer2021
 open Set NaturalLogic PolarityItem Chierchia2004 Chierchia2004.Meaning
 open scoped SetRel
 
-/-- A world: a fact independent of the polarity item, and which of two things the subject did. -/
+/-- A world consists of a fact independent of the polarity item, and which of two things the subject
+did. -/
 abbrev World := Bool × Finset (Fin 2)
 
 /-- *The subject did `Q`*, the quantifier `Q` evaluated at the things the subject did, as a
@@ -119,7 +120,7 @@ theorem did_top : did ⊤ = univ :=
 /-- A layer of meaning between two domains. -/
 abbrev Layer := Environment (Set World) (Set World)
 
-/-- The modal base: the worlds in which the subject did something. -/
+/-- The modal base consists of the worlds in which the subject did something. -/
 def modalBase : Set World := {w | w.2.Nonempty}
 
 @[simp]
@@ -460,7 +461,7 @@ theorem disruption :
 /-- A world of the sentences with two indefinites: which of two people did which of two things. -/
 abbrev World₂ := Finset (Fin 2 × Fin 2)
 
-/-- The meaning of a constituent: a proposition for each value of the trace of the subject. -/
+/-- The meaning of a constituent is a proposition for each value of the trace of the subject. -/
 abbrev Clause := Fin 2 → Set World₂
 
 /-- *`x` did `Q`*. -/
@@ -469,7 +470,7 @@ def did₂ (x : Fin 2) (Q : Quantifier (Fin 2)) : Set World₂ := {w | Q {y | (x
 /-- The subject `Q` binding its trace in `c`. -/
 def subject (Q : Quantifier (Fin 2)) (c : Clause) : Clause := fun _ ↦ {w | Q {x | w ∈ c x}}
 
-/-- The modal base: the worlds in which someone did something. -/
+/-- The modal base consists of the worlds in which someone did something. -/
 def modalBase₂ : Set World₂ := {w | w.Nonempty}
 
 /-- *It is impossible that `c`*. -/
@@ -1008,13 +1009,14 @@ def lexicon : List (List String × Σ c, Word c) :=
 /-- A derivation by application over the words. -/
 abbrev Parse (c : Cat Atom) : Type := Derivation Word (.multimodal 0) c
 
-/-- The domains of the indefinite in a derivation, outermost first: the clauses that contain it. -/
+/-- The domains of the indefinite in a derivation, outermost first, are the clauses that contain
+it. -/
 def domains {c : Cat Atom} (d : Parse c) : List (Parse S) :=
   d.constituents.filterMap fun
     | ⟨.atom .clause, d'⟩ => if N ∈ d'.cats then some d' else none
     | _ => none
 
-/-- The environment of the indefinite in a constituent: the meaning of the constituent as a
+/-- The environment of the indefinite in a constituent is the meaning of the constituent as a
 function of the meaning of the indefinite. -/
 def environment (d : Parse S) (Q : Quantifier (Fin 2)) : Set World :=
   d.realize .base (Word.meaning Q)
@@ -1089,7 +1091,7 @@ def licensing? (e : Datum) : Option Prop :=
     | some .or => some (notOr.Licenses (itemClass i).Acceptable)
     | none => (e.segmented lexicon).map (LicensedIn · (itemClass i))
 
-/-- The judgment on which a row's item is evaluated: the narrowest scope of *some*, the sentence
+/-- The judgment on which a row's item is evaluated is the narrowest scope of *some*, the sentence
 otherwise. -/
 def judgment? (e : Datum) : Option Judgment :=
   match Examples.item e with

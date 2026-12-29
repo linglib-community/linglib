@@ -62,7 +62,7 @@ abbrev Ty.Domain (E W : Type) (α : Ty) : Type := α.Dom (Domains.Dom { entity :
 
 /-! ### Variables, renamings, environments -/
 
-/-- The variables of type `α` in a context: the positions of `α` in it, the newest first. -/
+/-- The variables of type `α` in a context are the positions of `α` in it, the newest first. -/
 inductive Var : List Ty → Ty → Type
   | zero {Γ : List Ty} {α : Ty} : Var (α :: Γ) α
   | succ {Γ : List Ty} {α β : Ty} (x : Var Γ α) : Var (β :: Γ) α
@@ -72,7 +72,7 @@ def Var.index : {Γ : List Ty} → {α : Ty} → Var Γ α → ℕ
   | _, _, .zero => 0
   | _, _, .succ x => x.index + 1
 
-/-- A renaming: a variable of `Δ` for each variable of `Γ`, of the same type. -/
+/-- A renaming is a variable of `Δ` for each variable of `Γ`, of the same type. -/
 abbrev Renaming (Γ Δ : List Ty) : Type := ∀ α, Var Γ α → Var Δ α
 
 /-- The renaming under a binder: the bound variable stays and the others are renamed. -/
@@ -80,7 +80,7 @@ def Renaming.lift {Γ Δ : List Ty} (ρ : Renaming Γ Δ) (β : Ty) : Renaming (
   | _, .zero => .zero
   | _, .succ x => .succ (ρ _ x)
 
-/-- An assignment: a value in the standard frame for each variable of a context. -/
+/-- An assignment is a value in the standard frame for each variable of a context. -/
 abbrev Env (E W : Type) (Γ : List Ty) : Type := ∀ α, Var Γ α → Ty.Domain E W α
 
 variable {E W : Type} {Γ Δ : List Ty} {K : Ty → Type u}
@@ -128,7 +128,7 @@ def rename : {Γ Δ : List Ty} → {α : Ty} → Ty2.Term K Γ α → Renaming �
 
 end Ty2.Term
 
-/-- A substitution: a term over `Δ` for each variable of `Γ`. -/
+/-- A substitution is a term over `Δ` for each variable of `Γ`. -/
 abbrev Ty2.Substitution (K : Ty → Type u) (Γ Δ : List Ty) : Type u :=
   ∀ α, Var Γ α → Ty2.Term K Δ α
 
@@ -240,7 +240,7 @@ def rename : {Γ Δ : List Ty} → {α : Ty} → IL.Term K Γ α → Renaming Γ
 
 end IL.Term
 
-/-- A substitution: a term over `Δ` for each variable of `Γ`. -/
+/-- A substitution is a term over `Δ` for each variable of `Γ`. -/
 abbrev IL.Substitution (K : Ty → Type u) (Γ Δ : List Ty) : Type u :=
   ∀ α, Var Γ α → IL.Term K Δ α
 
@@ -337,7 +337,7 @@ theorem value_rename {α : Ty} (A : IL.Term K Γ α) (ρ : Renaming Γ Δ) (g : 
   | up a ih => funext j; exact ih ρ g j
   | down a ih => simp only [rename, value, ih]
 
-/-- The intension of a term under an assignment: the function from each index to the value of the
+/-- The intension of a term under an assignment is the function from each index to the value of the
 term there (p. 13). -/
 noncomputable def intension {α : Ty} (A : IL.Term K Γ α) (g : Env E W Γ) : W → Ty.Domain E W α :=
   fun i ↦ A.value m g i

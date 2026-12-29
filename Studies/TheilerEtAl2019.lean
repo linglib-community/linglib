@@ -138,8 +138,8 @@ theorem compl_resolvedBy_singleton_of_info_eq_univ (h : P.info = Set.univ) :
 
 /-! ### Rogative predicates -/
 
-/-- An agent wonders about `P` where her doxastic state does not resolve `P` and her inquisitive
-state lies below `P`. -/
+/-- An agent wonders about `P` where the agent's doxastic state does not resolve `P` and the agent's
+inquisitive state lies below `P`. -/
 def wonder (dox : W → Set W) (inq : W → Proposition (Set W)) (P : Proposition (Set W)) : Set W :=
   (P.resolvedBy dox)ᶜ ∩ P.entertainedBy inq
 
@@ -232,7 +232,7 @@ structure Model (W : Type*) where
   inq : W → Proposition (Set W)
   info_inq : ∀ w, (inq w).info = dox w
 
-/-- The model whose subject entertains no issue beyond what she believes. -/
+/-- The model whose subject entertains no issue beyond what that subject believes. -/
 def Model.ofDox (dox : W → Set W) : Model W := ⟨dox, fun w ↦ ofSet (dox w), fun _ ↦ info_ofSet _⟩
 
 /-- The model whose subject entertains `P` everywhere and believes its informative content. -/

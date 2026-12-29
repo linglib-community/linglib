@@ -144,7 +144,7 @@ def VerbClass.roles : VerbClass → RoleList
 
 /-! ### The Two-Mechanism Account: event structure -/
 
-/-- The event structure of a class of psych verbs: a caused change of state with an individual
+/-- The event structure of a class of psych verbs is a caused change of state with an individual
 causer, `[x CAUSE [BECOME [y ⟨STATE⟩]]]`, or a caused state with no change,
 `[x CAUSE [y ⟨STATE⟩]]`. -/
 def VerbClass.template : VerbClass → Template .event

@@ -373,7 +373,7 @@ def typicalRole : Case → Option ThetaRole
 def caseControl (c : Case) : Finset ProtoRoleFeature :=
   EntailmentProfile.protoAgent ((typicalRole c).elim ∅ ThetaRole.canonicalProfile)
 
-/-- The basic case of each position: the nominative of the subject, the accusative of the direct
+/-- The basic case of each position is the nominative of the subject, the accusative of the direct
 object, the dative of the indirect object, and the instrumental of the oblique. -/
 def basicCase : CauseeSlot → Case
   | .subject => .nom
@@ -387,8 +387,8 @@ theorem caseControl_basicCase_strictAntiOn :
     StrictAntiOn (caseControl ∘ basicCase) {s | s ≠ .subject} := by
   intro a ha b hb h; revert a b; decide
 
-/-- A control row's configuration: the causee's entailments, sentience where it retains less
-control and volition beside it where it retains more, and the case it takes. -/
+/-- A control row's configuration consists of the causee's entailments, sentience where it retains
+less control and volition beside it where it retains more, and the case it takes. -/
 structure Controlled where
   /-- The proto-role entailments of the causee. -/
   profile : EntailmentProfile
@@ -456,8 +456,8 @@ proto-agent property, and P, the patient, for a proto-patient one. -/
 def Examples.Test.bias (t : Test) : Option AlignmentType :=
   t.property.map fun f ↦ if f ∈ ProtoRoleFeature.agentCluster then .accusative else .ergative
 
-/-- A grouping row's configuration: the construction and the core roles that may bear its shared
-or omitted argument. -/
+/-- A grouping row's configuration consists of the construction and the core roles that may bear its
+shared or omitted argument. -/
 structure Grouped where
   /-- The construction. -/
   test : Test

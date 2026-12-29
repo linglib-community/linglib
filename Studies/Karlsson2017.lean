@@ -100,7 +100,7 @@ def totalCase (o : Object) : Finnish.Case :=
   | .numeral, _ | .other, .plural => .nom
   | .other, .singular => if o.clause = .finite then .gen else .nom
 
-/-- The case of the object: the partitive under any partitive condition, and otherwise the
+/-- The case of the object is the partitive under any partitive condition, and otherwise the
 total-object case (section 13.3.1). -/
 def case (o : Object) : Finnish.Case := if o.IsPartitive then .part else o.totalCase
 
@@ -265,7 +265,7 @@ def cliticOf : Wordlist.Clitic → Clitic
 def numberOf (c : Wordlist.Cell) : Number.SgPl :=
   if (c.features.number : Option UD.Number) = some .Plur then .plural else .singular
 
-/-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
+/-- The word of a form of the tables in the case `c` is the stem the grammar segments off, then
 the function ending of its infinitive, the endings of its number and of `c`, its possessive
 ending and its clitic. -/
 def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do

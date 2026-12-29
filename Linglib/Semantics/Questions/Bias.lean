@@ -41,7 +41,8 @@ belief, and the form can be used in the situations that it admits.
 
 namespace Question
 
-/-- A situation: the states of the contextual evidence and of the speaker's prior belief. -/
+/-- A situation consists of the states of the contextual evidence and of the speaker's prior
+belief. -/
 abbrev Situation := SignType × SignType
 
 /-- A bias value ([sudo-2013]): the states of a body of information, the sign of the prejacent

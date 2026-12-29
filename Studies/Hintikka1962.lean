@@ -114,13 +114,13 @@ namespace ModelSystem
 
 variable (S : ModelSystem V A)
 
-/-- (C.KK*) (Section 3.2): what an agent knows in a model set he knows in its epistemic
-alternatives. -/
+/-- (C.KK*) (Section 3.2) says that what an agent knows in a model set is known to the agent in its
+epistemic alternatives. -/
 class IsKKStar : Prop where
   KK_star : ∀ {a p μ ν}, μ ~[S.epi a] ν → K a p ∈ μ → K a p ∈ ν
 
-/-- (C.BB*) (Section 3.5): what an agent believes in a model set he believes in its doxastic
-alternatives. -/
+/-- (C.BB*) (Section 3.5) says that what an agent believes in a model set is believed by the agent
+in its doxastic alternatives. -/
 class IsBBStar : Prop where
   BB_star : ∀ {a p μ ν}, μ ~[S.dox a] ν → B a p ∈ μ → B a p ∈ ν
 
@@ -419,7 +419,7 @@ end ModelSystem
 
 /-- Defensibility is truth at a world of a model with transitive alternativeness, the gloss of
 Section 2.8: a set of sentences is defensible exactly when it is true together at some world in
-which everybody follows the consequences of what he knows as far as they lead him. -/
+which everybody follows the consequences of what they know as far as they lead. -/
 theorem defensible_iff_exists_sat {Γ : Set (Formula V A)} :
     Defensible Γ ↔ ∃ (W : Type (max u v)) (M : Model V A W) (_ : ∀ a, (M.epi a).IsTrans)
       (_ : ∀ a, (M.dox a).IsTrans) (w : W), Γ ⊆ M.theory w :=

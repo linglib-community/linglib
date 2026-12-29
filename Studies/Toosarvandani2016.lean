@@ -309,7 +309,7 @@ def Ev.time : Ev → NonemptyInterval ℕ
   | .dance => ⟨(0, 3), by decide⟩
   | .enter => ⟨(4, 5), by decide⟩
 
-/-- A marked clause of a row: its suffix, its aspect and its event. -/
+/-- A marked clause of a row consists of its suffix, its aspect and its event. -/
 structure Clause where
   /-- The suffix. -/
   suffix : Suffix

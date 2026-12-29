@@ -66,7 +66,7 @@ whose argument is being replaced, and a list of positions filtered through the r
 
 namespace ArgumentStructure
 
-/-- A core-argument position of the verbal clause: the internal argument, complement of the
+/-- A core-argument position of the verbal clause is the internal argument, complement of the
 lexical core, or the external argument, specifier of Voice ([kratzer-1996]). -/
 inductive ArgPosition where
   | internal
@@ -169,7 +169,7 @@ def unergative : Arguments α
   | .internal => none
   | .external => some x
 
-/-- A transitive clause: an internal argument `obj` and an external one
+/-- A transitive clause consists of an internal argument `obj` and an external one
 `subj`. -/
 def transitive : Arguments α
   | .internal => some obj

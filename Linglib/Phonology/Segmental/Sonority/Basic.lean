@@ -85,7 +85,7 @@ def toSegment : Sonority → Segment
 /-- The features that define a class (Hayes p. 77): [−sonorant] for an obstruent, [−approximant,
 +sonorant] for a nasal, [+consonantal, +approximant] for a liquid, [−syllabic, −consonantal] for a
 glide and [+syllabic, −consonantal] for a vowel. Hayes lists a vowel as [+syllabic] with the
-complication of the syllabic consonants left to his next section, and his Table 4.1 has it
+complication of the syllabic consonants left to the next section, and Hayes's Table 4.1 has it
 [−consonantal]. -/
 def description : Sonority → Segment
   | .obstruent => [−sonorant]

@@ -161,14 +161,14 @@ inductive Scenario where
   /-- The speaker believed the proposition of the given polarity and the addressee asserted or
   implied the opposite one. -/
   | contradiction (speaker : Polarity)
-  /-- The addressee raised a question he cannot answer, to which the proposition of the given
-  polarity is a possible answer. -/
+  /-- The addressee raised a question that the addressee cannot answer, to which the proposition of
+  the given polarity is a possible answer. -/
   | suggestion (answer : Polarity)
   deriving DecidableEq
 
 /-- What a scenario tells the speaker about the addressee's evidence: by the Maxim of Quality the
-addressee has `Must` of what he asserted, and by the Maxim of Quantity he has `Must` of no answer
-to a question he left open. -/
+addressee has `Must` of what was asserted, and by the Maxim of Quantity has `Must` of no answer to a
+question left open. -/
 def Scenario.Premise (ev : Set (Set W)) : Scenario → Prop
   | .contradiction s => Must ev ((.negative * s) • p)
   | .suggestion a => ¬Must ev (a • p)

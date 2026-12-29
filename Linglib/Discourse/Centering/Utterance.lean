@@ -88,7 +88,7 @@ section Cf
 
 variable [DecidableEq E] (u : Utterance E R F) {e : E}
 
-/-- The forward-looking centers of `u`: the entities it realizes. -/
+/-- The forward-looking centers of `u` are the entities it realizes. -/
 def cf : Finset E := (u.realizations.map (·.entity)).toFinset
 
 @[simp] theorem mem_cf : e ∈ u.cf ↔ e ∈ u := by simp [cf, mem_iff]
@@ -164,7 +164,7 @@ section Rank
 
 variable [DecidableEq E] [LinearOrder R] (u : Utterance E R F) {e : E}
 
-/-- The rank of `e` in `u`: the highest role in which `u` realizes it, `⊥` if it does not. -/
+/-- The rank of `e` in `u` is the highest role in which `u` realizes it, `⊥` if it does not. -/
 def rank (e : E) : WithBot R := ((u.realizations.filter (·.entity = e)).map (·.role)).maximum
 
 theorem role_le_rank {r : Realization E R F} (hr : r ∈ u.realizations) :

@@ -38,10 +38,10 @@ tired? — Yes (I'm not tired)'. The sentence-final *ze* and *wa* are `Japanese.
 
 namespace Japanese.Particles
 
-/-- *ka* — clause-typing Q-morpheme. Obligatory in subordinated
-interrogatives, optional in matrix (can be dropped). Marks CP as +WH.
-Licensed in quotation as well. It does not occur by itself, and its form is that of the
-coordinator *ka* 'or' and of the particle of *dare-ka* 'someone'. -/
+/-- *ka* is a question morpheme that types its clause as interrogative. It is obligatory in
+subordinated interrogatives, optional in matrix ones, and licensed in quotation as well. It does not
+occur by itself, and its form is that of the coordinator *ka* 'or' and of the particle of *dare-ka*
+'someone'. -/
 def ka : Clause.Marker where
   morphs := [Morphs.ka]
   script := some "か"
@@ -56,7 +56,7 @@ def ka : Clause.Marker where
       | .insubordinated => none
     | _ => none
 
-/-- *no* — clause-typing particle for questions (informal). -/
+/-- *no* is an informal particle that types its clause as a question. -/
 def no_ : Clause.Marker where
   morphs := [.free "no"]
   script := some "の"
@@ -70,10 +70,9 @@ def no_ : Clause.Marker where
       | .quotation | .insubordinated => none
     | _ => none
 
-/-- *koto* — complementizer for declarative clauses. Contrast with *ka*:
-having *ka* in the embedded clause suffices for interrogative
-interpretation, while *koto* marks a declarative ([dayal-2025]: (15)).
-Subordinated clauses only. -/
+/-- *koto* is a complementizer of declarative clauses, and occurs in subordinated clauses only. An
+embedded clause with *ka* is interpreted as interrogative, and one with *koto* as declarative
+([dayal-2025] (15)). -/
 def koto : Complementizer where
   morphs := [.free "koto"]
   script := some "こと"
@@ -84,10 +83,9 @@ def koto : Complementizer where
     | (.declarative, .quasiSubordinated) => some .excluded
     | _ => none
 
-/-- *kke* — meta question particle (MQP). Only in matrix questions and
-quotations ([sauerland-yatsushiro-2017]). Has a "remind-me"
-presupposition: speaker has forgotten Ans(Q) and believes the addressee
-knows it. -/
+/-- *kke* is a meta-question particle, which occurs only in matrix questions and quotations
+([sauerland-yatsushiro-2017]). It presupposes that the speaker has forgotten the answer to the
+question and believes that the addressee knows it. -/
 def kke : Clause.Marker where
   morphs := [.free "kke"]
   script := some "っけ"
@@ -102,13 +100,11 @@ def kke : Clause.Marker where
       | .insubordinated => none
     | _ => none
 
-/-- *darō* だろう — conjectural/epistemic copula.
-With declarative complement: "x thinks p" (⟦daroo⟧({p})(x) = INQ_x ⊆ {p}↓).
-With interrogative complement: "x wonders Q" (⟦daroo⟧(Q)(x) = INQ_x ⊆ Q).
-The dual reading arises from the absence of an ignorance component,
-unlike wonder ([roelofsen-uegaki-2021], [uegaki-roelofsen-2018]).
-Appears in matrix and quasi-subordinated contexts but not in subordinated
-interrogatives (which use *ka*). -/
+/-- *darō* だろう is a conjectural or epistemic copula. With a declarative complement `p` it means that
+the holder thinks `p`, ⟦daroo⟧({p})(x) = INQ_x ⊆ {p}↓, and with an interrogative complement `Q` that
+the holder wonders `Q`, ⟦daroo⟧(Q)(x) = INQ_x ⊆ Q. It has both readings because, unlike *wonder*, it
+has no component of ignorance ([roelofsen-uegaki-2021], [uegaki-roelofsen-2018]). It appears in
+matrix and quasi-subordinated contexts but not in subordinated interrogatives, which use *ka*. -/
 def daroo : Clause.Marker where
   morphs := [.free "darō"]
   script := some "だろう"
@@ -141,8 +137,8 @@ namespace Japanese.PolarityParticles
 /-- *un* 'yes'. -/
 def un : Morphology.Morph := .free "un"
 
-/-- *uun* 'no', as in *Kare-wa koohii-o noma nai no?* 'Does he not drink coffee?' — *Uun, nomu
-yo* 'No, he drinks'. -/
+/-- *uun* 'no', as in the answer *Uun, nomu yo* 'No, he drinks' to *Kare-wa koohii-o noma nai no?*
+'Does he not drink coffee?'. -/
 def uun : Morphology.Morph := .free "uun"
 
 /-- The colloquial polarity particles. -/

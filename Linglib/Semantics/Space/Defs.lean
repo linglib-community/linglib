@@ -231,7 +231,7 @@ theorem direction_eq_place_iff {m : Mode} : m.direction = .place ↔ m = static 
 
 end Mode
 
-/-- The basic mode of a direction: the static mode for Place, and a cofinal, a coinitial and a
+/-- The basic mode of a direction is the static mode for Place, and a cofinal, a coinitial and a
 transitive path for Goal, Source and Route. -/
 def Direction.mode : Direction → Mode
   | .place => .static

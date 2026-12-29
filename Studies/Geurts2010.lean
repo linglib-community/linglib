@@ -494,8 +494,8 @@ open GeurtsPouscoulous2009
 /-- The Horn set of Table 2, in order of increasing strength. -/
 def quantifierTable : List (String × Fin 4) := [("some", 0), ("many", 1), ("most", 2), ("all", 3)]
 
-/-- A row of Table 2: the polarity of the frame, the quantifier filling it and the predicted
-alternatives. -/
+/-- A row of Table 2 consists of the polarity of the frame, the quantifier filling it and the
+predicted alternatives. -/
 structure Table2Row where
   polarity : Polarity
   quantifier : Fin 4

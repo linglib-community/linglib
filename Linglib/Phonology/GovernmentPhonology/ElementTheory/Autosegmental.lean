@@ -88,7 +88,7 @@ theorem MR.status_adopt_of_ne (m₂ m₁ : MR) {e e' : Element} (h : e' ≠ e) :
 
 /-! ### The tiers -/
 
-/-- The tiers of a representation of elements: the skeleton, the tier of root nodes, and one line
+/-- The tiers of a representation of elements are the skeleton, the tier of root nodes, and one line
 for each element. -/
 inductive Tier where
   | skeleton
@@ -144,8 +144,8 @@ instance : ∀ t, DecidableEq (Tiers t)
 
 /-! ### Positions and forms -/
 
-/-- A position of the skeleton: a slot, and the melodic expression of its root node if it has one.
--/
+/-- A position of the skeleton consists of a slot, and the melodic expression of its root node if it
+has one. -/
 structure Position where
   /-- The slot, consonantal or vocalic. -/
   slot : Slot
@@ -162,12 +162,12 @@ def Position.word (p : Position) : ∀ t, List (Tiers t)
     | some m => if e ∈ m.elements then [m.status e] else []
     | none => []
 
-/-- The representation of a position: its tokens, with a line from each token to the token on the
-tier above. -/
+/-- The representation of a position consists of its tokens, with a line from each token to the
+token on the tier above. -/
 def ofPosition (p : Position) : AR Tiers :=
   AR.fromRel p.word fun t' t _ _ ↦ t.parent = t' ∧ t ≠ .skeleton
 
-/-- The representation of a list of positions: the concatenation of the representations of its
+/-- The representation of a list of positions is the concatenation of the representations of its
 positions. -/
 def ofForm (w : List Position) : AR Tiers := (w.map ofPosition).prod
 

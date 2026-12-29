@@ -49,7 +49,7 @@ variable {α : Type*} {Q : Det α} {A C B : Set α}
 /-! ### Domain subtraction with restrictiveness and the exception set -/
 
 /-- Subtracting `C` from the restrictor is restrictive when the quantification holds with the
-subtraction and fails without it, (17) of [von-fintel-1993] and his semantics of the free
+subtraction and fails without it, (17) of [von-fintel-1993] and the semantics there of the free
 exceptive (38). -/
 @[mk_iff]
 structure Restrictive (Q : Det α) (A C B : Set α) : Prop where
@@ -58,9 +58,9 @@ structure Restrictive (Q : Det α) (A C B : Set α) : Prop where
   /-- The quantification fails without the subtraction. -/
   not_apply : ¬ Q A B
 
-/-- `C` is the exception set of the quantification when it is the least set whose subtraction
-from the restrictor makes the quantification true, (20) and (21) of [von-fintel-1993] and his
-semantics of the *but*-phrase. -/
+/-- `C` is the exception set of the quantification when it is the least set whose subtraction from
+the restrictor makes the quantification true, (20) and (21) of [von-fintel-1993] and the semantics
+there of the *but*-phrase. -/
 def IsExceptionSet (Q : Det α) (A C B : Set α) : Prop :=
   IsLeast {S | Q (A \ S) B} C
 

@@ -42,9 +42,9 @@ namespace SignalingGame
 variable {S M A : Type*} [MeasurableSpace S] (G : SignalingGame S M A)
 
 /-- A pair of pure strategies is a perfect Bayesian equilibrium, with the sender confined to the
-signals `C s` at the state `s`, when her signal at each state is one of greatest utility given
-the receiver's answer, and his action at each signal is one of greatest expected utility over the
-states at which she gives it. -/
+signals `C s` at the state `s`, when the sender's signal at each state is one of greatest utility
+given the receiver's answer, and the receiver's action at each signal is one of greatest expected
+utility over the states at which the sender gives it. -/
 structure IsPerfectBayesian (C : S → Set M) (σ : S → M) (ρ : M → A) : Prop where
   /-- The sender's signal is best against the receiver's strategy. -/
   sender : ∀ s, IsMaxOn (fun m ↦ G.senderUtility s m (ρ m)) (C s) (σ s)

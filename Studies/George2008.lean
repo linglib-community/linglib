@@ -52,9 +52,9 @@ variable {E : Type*}
 
 /-! ### Repairs and deployment: Definitions 1–4 -/
 
-/-- The available repairs of an argument of `Q` (Definition 4): the repair by falsehood, George's
-`g^{0/#}`, and the repair by truth, his `g^{1/#}`, where the argument is true of nothing in some set
-that `Q` depends on, a relevant set (Definitions 2 and 3). -/
+/-- The available repairs of an argument of `Q` (Definition 4): the repair by falsehood `g^{0/#}`
+and the repair by truth `g^{1/#}`, where the argument is true of nothing in some set that `Q`
+depends on, a relevant set (Definitions 2 and 3). -/
 def availableRepairs (Q : Set E → Prop) (g : E → Trivalent) : Set (Set E) :=
   {X | X = posExt g ∨ (∃ Y, Set.DependsOn Q Y ∧ Disjoint Y (posExt g)) ∧ X = (negExt g)ᶜ}
 

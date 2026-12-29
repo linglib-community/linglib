@@ -616,8 +616,8 @@ theorem wonkiness_pos (st : State) : 0 < s.wonkiness ν s.standardSpeaker st := 
   exact (ENNReal.toReal_pos_iff.1
     (s.averaged_standardSpeaker_pos _ uniformOn_univ_singleton_ne_zero st)).1.ne'
 
-/-- The typicality the listener infers from a state's sentence rises above the state's prior
-exactly when her belief in the wonky world falls (§5.3): a typicality inference where a sentence
+/-- The typicality the listener infers from a state's sentence rises above the state's prior exactly
+when the listener's belief in the wonky world falls (§5.3): a typicality inference where a sentence
 describes a state of prior below one half, an atypicality inference where its prior is above. -/
 theorem statePrior_lt_expectedTypicality_iff (st : State) :
     s.statePrior st < s.expectedTypicality ν s.standardSpeaker st ↔

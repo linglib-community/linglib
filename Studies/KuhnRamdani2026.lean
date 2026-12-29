@@ -126,7 +126,7 @@ def items : List ModalItem := expressions.map .ofExpression
 /-- The four flavors of the main analyses, which leave out bouletic modality. -/
 def four : Finset ModalFlavor := {.epistemic, .deontic, .teleological, .circumstantial}
 
-/-- The flavor profiles over a set of flavors: its nonempty subsets. -/
+/-- The flavor profiles over a set of flavors are its nonempty subsets. -/
 def profiles (A : Finset ModalFlavor) : Finset (Finset ModalFlavor) := A.powerset.erase ∅
 
 /-- The number of items whose flavors among `A` are exactly those of `s`. -/
@@ -226,7 +226,7 @@ def Region.flavor : Region → ModalFlavor
   | .circumstantial => .circumstantial
   | .bouletic => .bouletic
 
-/-- The values of the three features of the space: the modal base, the ordering source of a
+/-- The values of the three features of the space are the modal base, the ordering source of a
 circumstantial base, and whether the modality is bouletic. -/
 inductive RegionValue where
   | epistemicBase

@@ -103,7 +103,7 @@ def entry (f : String) : PersonalPronoun :=
   { toPronoun := .ofTable (fun x ↦ .of (person := x.1.person) (clusivity := x.1.clusivity)
       (number := number x.1) (case := x.2.label)) table f }
 
-/-- The pronoun inventory: the entry of every form of the table. -/
+/-- The pronoun inventory consists of the entry of every form of the table. -/
 def personal : Finset PersonalPronoun := (Finset.univ.biUnion table).image entry
 
 /-- A form denotes exactly the category of its cell, and its person, clusivity and number realize

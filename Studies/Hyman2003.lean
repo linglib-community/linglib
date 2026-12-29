@@ -533,7 +533,7 @@ def Ext.toProcess : Ext → Baker1985.Process
   | .R => .reciprocal
   | .P => .passive
 
-/-- The word of an input (2): its extensions suffixed to the root in order of scope, the word
+/-- The word of an input (2) is its extensions suffixed to the root in order of scope, the word
 [baker-1985]'s derivation builds. -/
 def Input.word (root : Morph) (μ : Ext → Morph) (i : Input) : List Morph :=
   Baker1985.word root (i.map fun x ↦ (x.toProcess, μ x))

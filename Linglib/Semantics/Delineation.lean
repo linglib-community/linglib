@@ -257,7 +257,7 @@ theorem IsMonotoneOn.outranks_trans (hm : d.IsMonotoneOn (𝒫 C)) :
   fun ⟨X₁, h₁, hu₁, hv₁⟩ ⟨X₂, h₂, hv₂, hw₂⟩ ↦ ⟨X₂, h₂, (hm X₁ h₁ X₂ h₂ u v hu₁ hv₁).1 hv₂, hw₂⟩
 
 /-- Under the consistency constraint, the ordering within a class is a strict partial order. Klein
-derives this from both of his constraints (p. 23), and the consistency constraint suffices. -/
+derives this from two constraints (p. 23), and the consistency constraint suffices. -/
 theorem IsMonotoneOn.isStrictOrder_outranks (hm : d.IsMonotoneOn (𝒫 C)) :
     IsStrictOrder E (d.Outranks C) where
   irrefl _ := Outranks.irrefl

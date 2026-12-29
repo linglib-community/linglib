@@ -95,7 +95,7 @@ before a given one. -/
 def newFirst : Constraint (Bool × Bool) :=
   Constraint.binary (· = (false, true))
 
-/-- The construction's own cost: a violation for the theme-last order whatever the
+/-- The construction's own cost is a violation for the theme-last order whatever the
 constituents, the intercept of the paper's regressions. -/
 def starThemeLast : Constraint Candidate := Constraint.binary (·.2 = .themeLast)
 
@@ -112,12 +112,12 @@ def weights (wH wN wB : ℝ) : Fin 3 → ℝ := ![wH, wN, wB]
 noncomputable def themeLastProb (wH wN wB : ℝ) (p : Pair) : ℝ :=
   (maxEnt (tableau.violations ∘ (p, ·)) (weights wH wN wB)).real {.themeLast}
 
-/-- The heaviness predictor: the theme's length minus the goal's. -/
+/-- The heaviness predictor is the theme's length minus the goal's. -/
 def heavyDiff (p : Pair) : ℝ := (p.1.words : ℝ) - p.2.words
 
-/-- The newness predictor: the violations of given before new with the theme first less those
-with the goal first, `1` when the theme is new and the goal given, `-1` in the mirror case, `0`
-otherwise. -/
+/-- The newness predictor is the number of violations of given before new with the theme first less
+those with the goal first, `1` when the theme is new and the goal given, `-1` in the mirror case,
+`0` otherwise. -/
 def newDiff (p : Pair) : ℝ :=
   (newFirst (p.1.given, p.2.given) : ℝ) - newFirst (p.2.given, p.1.given)
 

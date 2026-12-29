@@ -240,7 +240,7 @@ end Fool
 
 section Meter
 
-/-- The length in meters of the metal bar: one, two and three in `i`, `j` and `k`. -/
+/-- The length in meters of the metal bar is one, two and three in `i`, `j` and `k`. -/
 def barLength : World → ℕ
   | .i => 1
   | .j => 2

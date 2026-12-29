@@ -272,7 +272,7 @@ theorem lf_cons [DenselyOrdered T] [Nonempty W] (hE : ∃ e f : E, (τ e).Preced
 
 /-! ### Against the Modalized Complement Analysis, §3.1 -/
 
-/-- The frame of a non-finite complement: a gerund under the gerund's past tense, an infinitive
+/-- The frame of a non-finite complement is a gerund under the gerund's past tense, an infinitive
 otherwise. -/
 def frame : List Head → ArgumentFrame
   | .past :: _ => .gerund

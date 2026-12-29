@@ -82,7 +82,7 @@ def irregularFutureStems : List (String × String) :=
     ("voir", "ver")]
 
 /-- The stem of the future and the conditional of the verb with the infinitive `inf`, without the
-*-r-*: the listed one, or the infinitive without its final *-r* or *-re*. -/
+*-r-* is the listed one, or the infinitive without its final *-r* or *-re*. -/
 def futureStem (inf : String) : String :=
   (irregularFutureStems.lookup inf).getD <|
     match inf.toList.reverse with

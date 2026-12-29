@@ -53,7 +53,7 @@ namespace Kashaya.Evidentiality
 
 open Evidential Aspect
 
-/-- The modes of speech, the columns of Oswalt's Table 1: the spontaneous remark, the response
+/-- The modes of speech, the columns of Oswalt's Table 1, are the spontaneous remark, the response
 marked by *-m*, the narrative construction and the remote past. -/
 inductive Mode
   | spontaneous

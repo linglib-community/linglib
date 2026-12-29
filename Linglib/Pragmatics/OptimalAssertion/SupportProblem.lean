@@ -78,16 +78,16 @@ namespace SupportProblem
 
 variable {W F A : Type*} [MeasurableSpace W] (S : SupportProblem W F A) {r : F → A} {f f' : F}
 
-/-- The inquirer's expected utility of an action after an answer, under her prior conditioned on
-its meaning. -/
+/-- The inquirer's expected utility of an action after an answer, under the inquirer's prior
+conditioned on its meaning. -/
 noncomputable def value (f : F) (a : A) : ℝ := ∫ w, S.utility w a ∂S.inquirer[|S.meaning f]
 
 /-- A response assigns to each answer an action of greatest expected utility for the inquirer
 after it. -/
 def IsResponse (r : F → A) : Prop := ∀ f a, S.value f a ≤ S.value f (r f)
 
-/-- The expert's expected utility of an answer against a response: the utility of the action it
-induces, in expectation under his prior, less its cost. -/
+/-- The expert's expected utility of an answer against a response is the utility of the action it
+induces, in expectation under the expert's prior, less its cost. -/
 noncomputable def expectedUtility (r : F → A) (f : F) : ℝ :=
   ∫ w, S.utility w (r f) ∂S.expert - S.cost f
 

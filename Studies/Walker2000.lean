@@ -64,7 +64,7 @@ open Phonology Phonology.Harmony Data.PHOIBLE
 
 /-! ### The harmonies -/
 
-/-- The segments that trigger the harmony of a language: the nasal stops, and in Ijo the nasal
+/-- The segments that trigger the harmony of a language are the nasal stops, and in Ijo the nasal
 vowels as well. -/
 def IsTrigger : Wordlist.Language → Segment → Prop
   | .sundanese | .malay => fun s ↦ NasalCompatibility.ofSegment s = .sonorantStop
@@ -96,7 +96,7 @@ def harmony (l : Wordlist.Language) : SearchCopy Segment := harmonyAt l (cut l)
 
 /-! ### Oral inputs -/
 
-/-- The oral input of a form: the form with nasality on its triggers alone. -/
+/-- The oral input of a form is the form with nasality on its triggers alone. -/
 def oralInput (l : Wordlist.Language) (w : List Segment) : List Segment :=
   w.map fun s ↦ if IsTrigger l s then s else s.setFeature .nasal false
 

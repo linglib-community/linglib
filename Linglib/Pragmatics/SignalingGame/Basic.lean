@@ -46,7 +46,7 @@ namespace SignalingGame
 
 variable {S M : Type*} [MeasurableSpace S] [MeasurableSpace M]
 
-/-- The expected success of a sender `σ` with a receiver `η` at the prior `pr`: the probability
+/-- The expected success of a sender `σ` with a receiver `η` at the prior `pr` is the probability
 that the receiver's guess is the state. -/
 noncomputable def success (pr : Measure S) (σ : Kernel S M) (η : Kernel M S) : ℝ :=
   (pr ⊗ₘ (η ∘ₖ σ)).real (Set.diagonal S)

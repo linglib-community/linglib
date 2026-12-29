@@ -63,7 +63,7 @@ namespace Phonology.Harmony
 variable (IsTrigger IsTarget : Segment → Prop) [DecidablePred IsTrigger] [DecidablePred IsTarget]
   (d : Edge)
 
-/-- A nasal segment that passes nasality on in a harmony with the given triggers and targets: a
+/-- A nasal segment that passes nasality on in a harmony with the given triggers and targets is a
 nasal trigger, or a nasal target. -/
 def IsNasalSource (s : Segment) : Prop := s .nasal = true ∧ (IsTrigger s ∨ IsTarget s)
 

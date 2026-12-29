@@ -65,8 +65,8 @@ universe u
 
 variable {N F : Type*} {β : Type u}
 
-/-- The tiers of a geometry that places the features at the nodes `node`: the timing slots, a tier
-for each class node and a tier for each feature. -/
+/-- The tiers of a geometry that places the features at the nodes `node` are the timing slots, a
+tier for each class node and a tier for each feature. -/
 inductive Tier (node : F → Option N) where
   | slot
   | node (a : N)
@@ -166,8 +166,8 @@ theorem length_tierWord_le_one (s : F → Option β) (t : Tier node) :
     · cases s f <;> simp
     · simp
 
-/-- The representation of one specification: its tokens, each linked to the token of the tier
-its own hangs from. -/
+/-- The representation of one specification consists of its tokens, each linked to the token of the
+tier its own hangs from. -/
 def ofSpec (s : F → Option β) : AR (Tiers node β) :=
   AR.fromRel (tierWord node s) fun t' t _ _ ↦ tierParent node t = t' ∧ t ≠ .slot
 

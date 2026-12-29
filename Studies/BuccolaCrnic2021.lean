@@ -403,7 +403,7 @@ theorem not_licensingCondition_sentence37a : ¬LicensingCondition sentence37a un
 
 /-! ### The domains of the models -/
 
-/-- The domains of *any boys* in (26): the clause and the clause under negation. -/
+/-- The domains of *any boys* in (26) are the clause and the clause under negation. -/
 def path26 : PolarityItem.Path (Finset (Fin 4)) (Set (Finset (Fin 4))) :=
   negated (conj haveBlueEyes girls) monotone_andSome
 

@@ -58,8 +58,8 @@ alternants). -/
 def perfectiveSg : TAMEntry :=
   ⟨.perfective, ["kó", "kọ́", "gó", "gọ́"], .none, some true⟩
 
-/-- Perfective, plural-object suffix set — the *o → u* raising variant
-of the singular. -/
+/-- The perfective suffixes with a plural object, the variant of the singular ones that raises *o*
+to *u*. -/
 def perfectivePl : TAMEntry :=
   ⟨.perfective, ["kú", "kụ́", "gú", "gụ́"], .none, some true⟩
 
@@ -73,8 +73,8 @@ def imperative : TAMEntry := ⟨.imperative, ["u", "ụ"], .none, none⟩
 /-- Future: *-é* plus preposed *wa*. -/
 def future : TAMEntry := ⟨.future, ["é", "ẹ́"], .preposed "wa", some false⟩
 
-/-- Continuous: *-é* plus preposed *né* — the progressive of
-[hartmann-zimmermann-2004]'s focus examples. -/
+/-- The continuous, *-é* with preposed *né*, is the progressive of the focus examples of
+[hartmann-zimmermann-2004]. -/
 def continuous : TAMEntry := ⟨.continuous, ["é", "ẹ́"], .preposed "né", some false⟩
 
 /-- Habitual: *-é* plus *-n* cliticized to the subject. -/

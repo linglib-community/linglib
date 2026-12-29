@@ -180,7 +180,7 @@ def particles (l : Language) : List (String × Bool × Coordinator) :=
   [((exponent l .j).morph.form, true, exponent l .j),
     ((exponent l (.mu 0)).morph.form, false, exponent l (.mu 0))]
 
-/-- The particles of a row's language that the row prints, in order: the occurrences of their
+/-- The particles of a row's language that the row prints, in order, are the occurrences of their
 forms among the morphemes of the row. -/
 def printedParticles (e : Datum) : List (Bool × Coordinator) :=
   [Language.georgian, .hungarian].flatMap fun l ↦

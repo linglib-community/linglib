@@ -210,112 +210,113 @@ The verbs whose dative arguments [cuervo-2003] surveys, by the frames they show 
 transitive activities, unaccusatives of movement, happening and existence, a dative-experiencer
 psych verb and two unergatives, one of which also takes an object. -/
 
-/-- *mandar* 'send' — transitive, directional towards a recipient. -/
+/-- *mandar* 'send' is a transitive verb, directional towards a recipient. -/
 def mandar : Verb where
   morphs := [.root "mandar"]
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.np_pp]
 
-/-- *preparar* 'fix, prepare' — transitive verb of creation. -/
+/-- *preparar* 'fix, prepare' is a transitive verb of creation. -/
 def preparar : Verb where
   morphs := [.root "preparar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *sacar* 'take away' — transitive, directional away from a source. -/
+/-- *sacar* 'take away' is a transitive verb, directional away from a source. -/
 def sacar : Verb where
   morphs := [.root "sacar"]
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.np_pp]
 
-/-- *lavar* 'wash' — transitive activity, non-directional. -/
+/-- *lavar* 'wash' is a transitive activity verb and is not directional. -/
 def lavar : Verb where
   morphs := [.root "lavar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *admirar* 'admire' — transitive stative. -/
+/-- *admirar* 'admire' is a transitive stative verb. -/
 def admirar : Verb where
   morphs := [.root "admirar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *llegar* 'arrive' — unaccusative verb of movement. -/
+/-- *llegar* 'arrive' is an unaccusative verb of movement. -/
 def llegar : Verb where
   morphs := [.root "llegar"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *salir* 'come out' — unaccusative verb of movement. -/
+/-- *salir* 'come out' is an unaccusative verb of movement. -/
 def salir : Verb where
   morphs := [.root "salir"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *suceder* 'happen' — unaccusative verb of happening. -/
+/-- *suceder* 'happen' is an unaccusative verb of happening. -/
 def suceder : Verb where
   morphs := [.root "suceder"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *sobrar* 'be left over, be extra' — unaccusative existential. -/
+/-- *sobrar* 'be left over, be extra' is an unaccusative existential verb. -/
 def sobrar : Verb where
   morphs := [.root "sobrar"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *gustar* 'appeal to, be liked by' — unaccusative psych verb whose experiencer is dative. -/
+/-- *gustar* 'appeal to, be liked by' is an unaccusative psychological verb whose experiencer is
+dative. -/
 def gustar : Verb where
   morphs := [.root "gustar"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *caminar* 'walk' — unergative. -/
+/-- *caminar* 'walk' is an unergative verb. -/
 def caminar : Verb where
   morphs := [.root "caminar"]
   valency := .ofFrame ArgumentFrame.intransitive
 
-/-- *correr* 'run' — unergative, also transitive with an object naming the race run. -/
+/-- *correr* 'run' is an unergative verb, also transitive with an object naming the race run. -/
 def correr : Verb where
   morphs := [.root "correr"]
   valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.np]
 
 /-! ### Verbs with a lexical reciprocal entry -/
 
-/-- *abrazar* 'hug' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *abrazar* 'hug' is a transitive verb with a lexical reciprocal entry ([palmieri-2024], Appendix
+A). -/
 def abrazar : Verb where
   morphs := [.root "abrazar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *acurrucar* 'cuddle' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *acurrucar* 'cuddle' is a transitive verb with a lexical reciprocal entry ([palmieri-2024],
+Appendix A). -/
 def acurrucar : Verb where
   morphs := [.root "acurrucar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *besar* 'kiss' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *besar* 'kiss' is a transitive verb with a lexical reciprocal entry ([palmieri-2024], Appendix
+A). -/
 def besar : Verb where
   morphs := [.root "besar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *casar* 'marry' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *casar* 'marry' is a transitive verb with a lexical reciprocal entry ([palmieri-2024], Appendix
+A). -/
 def casar : Verb where
   morphs := [.root "casar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *consultar* 'consult/confer' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *consultar* 'consult/confer' is a transitive verb with a lexical reciprocal entry
+([palmieri-2024], Appendix A). -/
 def consultar : Verb where
   morphs := [.root "consultar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *cruzar* 'run into, meet accidentally' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *cruzar* 'run into, meet accidentally' is a transitive verb with a lexical reciprocal entry
+([palmieri-2024], Appendix A). -/
 def cruzar : Verb where
   morphs := [.root "cruzar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *dejar* 'leave/break up' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *dejar* 'leave/break up' is a transitive verb with a lexical reciprocal entry ([palmieri-2024],
+Appendix A). -/
 def dejar : Verb where
   morphs := [.root "dejar"]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *encontrar* 'find/meet' — transitive, with a lexical reciprocal entry
-    ([palmieri-2024], Appendix A). -/
+/-- *encontrar* 'find/meet' is a transitive verb with a lexical reciprocal entry ([palmieri-2024],
+Appendix A). -/
 def encontrar : Verb where
   morphs := [.root "encontrar"]
   valency := .ofFrame ArgumentFrame.np

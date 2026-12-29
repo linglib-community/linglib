@@ -163,7 +163,7 @@ inductive QWord
 
 variable {E : Type} (Q : (E → Prop) → Prop) (p : E → Trivalent)
 
-/-- The domains of the model: the entities `E`. -/
+/-- The domains of the model are the entities `E`. -/
 abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The quantifier, and the trivalent scalar predicate read at either standard. -/
@@ -230,7 +230,7 @@ variable {W U ι : Type*} [Fintype W] [MeasurableSpace W] [DiscreteMeasurableSpa
   [MeasurableSingletonClass ι]
 
 /-- The MaxiMin speaker (28) addresses the literal listeners of the parses and entertains every
-parse at the world she is in. -/
+parse at the speaker's world. -/
 noncomputable def speaker (μ : Measure W) (α : ℝ) (C : U → ℝ) (parse : ι → U → Set W) :
     Kernel W U :=
   maximinSpeaker α C (parseListener fun i ↦ literalListener μ (parse i))
@@ -500,9 +500,9 @@ private theorem measureReal_literal_pos {σ : Message} (h : Triangle.someNotAll 
 
 /-- A speaker who knows that some but not all of the marbles sank prefers *some but not all* to
 *some*, and to *not all*, exactly when its prior mass, weighted by its extra cost, is below that of
-the literal meaning of the other: in the marbles context some but not all is improbable next to
-both none and all, so she says *some but not all* (§6), while *some*, read by `pex`, is informative
-after accommodation, false where no marble sank (§2). -/
+the literal meaning of the other: in the marbles context some but not all is improbable next to both
+none and all, so the speaker says *some but not all* (§6), while *some*, read by `pex`, is
+informative after accommodation, false where no marble sank (§2). -/
 theorem judgments_11 (hα : 0 < α) (hsome : μ {.someNotAll} ≠ 0) (hnone : μ {.none} ≠ 0) :
     Examples.ex_11a.judgment = .unacceptable ∧ Examples.ex_11b.judgment = .acceptable ∧
       ((speaker μ α C (readings meaning) .someNotAll).real {.some} <

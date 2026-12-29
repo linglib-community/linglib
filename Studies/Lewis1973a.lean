@@ -98,7 +98,7 @@ section Similarity
 variable {U V : Type*} {α : V → Type*} [∀ v, Nonempty (α v)] (M : CausalModel U V α)
   [M.IsAcyclic] {u : U} {x : ∀ v, α v} {c : V}
 
-/-- The time at which the world `x` departs from the actual course of events in the context `u`:
+/-- The time at which the world `x` departs from the actual course of events in the context `u` is
 the least rank in the causal order of a variable where `x` differs from the actual world, and
 `⊤` where it differs nowhere. -/
 noncomputable def divergence (u : U) (x : ∀ v, α v) : WithTop Ordinal :=

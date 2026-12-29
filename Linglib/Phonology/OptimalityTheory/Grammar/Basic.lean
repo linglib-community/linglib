@@ -49,9 +49,9 @@ namespace OptimalityTheory
 
 variable {ι : Type*} {n : ℕ}
 
-/-- An *Optimality-theoretic grammar* over the constraints `ι`: a formal concept of the satisfaction
-relation between rankings and ERCs. Its extent is the set of its rankings and its intent the set
-of ERCs that all of them satisfy. -/
+/-- An *Optimality-theoretic grammar* over the constraints `ι` is a formal concept of the
+satisfaction relation between rankings and ERCs. Its extent is the set of its rankings and its
+intent the set of ERCs that all of them satisfy. -/
 abbrev Grammar.Enumeration (ι : Type*) (n : ℕ) :=
   Concept (Ranking.Enumeration ι n) (ERC ι) ERC.SatisfiedBy
 

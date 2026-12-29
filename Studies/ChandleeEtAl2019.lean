@@ -59,8 +59,8 @@ variable {L : FirstOrder.Language} {ι : Type*} {M : ι → Type*} [∀ i, L.Str
   {i : ι} {D : Set ι} {G : Set (L.Factor k)}
 
 variable (M) in
-/-- The language of a grammar, Definition 8: the members none of whose `k`-factors the grammar
-forbids, the lower polar of avoidance. -/
+/-- The language of a grammar, Definition 8, consists of the members none of whose `k`-factors the
+grammar forbids, the lower polar of avoidance. -/
 def language (G : Set (L.Factor k)) : Set ι :=
   lowerPolar (L.Avoids M k) G
 
@@ -101,7 +101,7 @@ theorem language_upperClosure (G : Set (L.Factor k)) :
       isLowerSet_factors.disjoint_upperClosure_right]
 
 variable (L M k) in
-/-- The most general grammar of a sample: its minimal forbidden factors. -/
+/-- The most general grammar of a sample consists of its minimal forbidden factors. -/
 def mostGeneral (D : Set ι) : Set (L.Factor k) :=
   {g | Minimal (· ∈ forbidden L M k D) g}
 
@@ -185,7 +185,7 @@ theorem mem_language_abGrammar_twoLetterGrammar :
 
 /-! ### Sibilants -/
 
-/-- The labels of a segment in a feature-labelled model: the values it gives its features, so
+/-- The labels of a segment in a feature-labelled model are the values it gives its features, so
 that a position never has two values of one feature and may have none. -/
 def featureValues (s : Segment) : Set (Feature × Bool) := ↑s.specs
 

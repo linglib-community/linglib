@@ -153,10 +153,9 @@ def PronounConstrual.reading : PronounConstrual → GrainReading
   | .range            => .weTogether
   | .rangeDistributed => .weSeparately
 
-/-- Bound-variable vs coreference anaphora — the *type* distinction the
-    grain solution encodes structurally (§3.1, against
-    [higginbotham-1985]'s linking alternative, where I/we would be one
-    vague reading). -/
+/-- The distinction between bound-variable and coreference anaphora, a distinction of *type* that
+the grain solution encodes structurally (§3.1, against [higginbotham-1985]'s linking alternative,
+where I/we would be one vague reading). -/
 inductive AnaphoraType where
   | boundVariable
   | coreference
@@ -214,9 +213,9 @@ bound by the index its host acquires (Principle A). -/
 
 /-- Where *each* attaches at LF ((67a)/(67b)). -/
 inductive EachAttachment where
-  /-- `[they₁ each₂] like [e₂ other]` — narrow scope -/
+  /-- `[they₁ each₂] like [e₂ other]` is the narrow scope reading. -/
   | embedded
-  /-- `[[John and Mary]₁ each₂] think they₂ like [e₂ other]` — broad -/
+  /-- `[[John and Mary]₁ each₂] think they₂ like [e₂ other]` is the broad scope reading. -/
   | matrix
   deriving DecidableEq, Repr
 

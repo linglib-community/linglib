@@ -37,8 +37,8 @@ these relations, so that `◇[become] p` holds of the events that give rise to a
 
 namespace ArgumentStructure.EventStructure
 
-/-- A model of the event-structure primitives: the relations `become`, `cause` and `causeState` on
-states and events. -/
+/-- A model of the event-structure primitives consists of the relations `become`, `cause` and
+`causeState` on states and events. -/
 @[ext]
 structure Model (State Event : Type*) where
   /-- `e ~[become] s`: the event `e` gives rise to the state `s`. -/

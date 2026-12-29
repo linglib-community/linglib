@@ -150,7 +150,7 @@ inductive Valency where
 /-- A morphosyntactic indicator of a clause's valency ([evans-et-al-2007],
 [nordlinger-2023]). -/
 inductive Indicator where
-  /-- A nonsubject argument slot: an object NP or a bound pronominal in the
+  /-- A nonsubject argument slot is an object NP or a bound pronominal in the
       object position of the pronominal complex. -/
   | objectSlot
   /-- Case on the subject NP, ergative for a transitive clause. -/

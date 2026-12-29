@@ -176,7 +176,7 @@ end Sums
 
 /-! ### Priors and parameters -/
 
-/-- The parameters of a model: the prior of the world of both, the rationality, and the costs of
+/-- The parameters of a model are the prior of the world of both, the rationality, and the costs of
 the two conjunctions, *A* costing nothing. -/
 structure Setting where
   /-- The prior probability of the world where both A and B hold. -/
@@ -539,7 +539,7 @@ noncomputable def worldKernel : Kernel Background World := Kernel.ofFunOfCountab
 instance : IsMarkovKernel (worldKernel s) :=
   inferInstanceAs (IsMarkovKernel (Kernel.ofFunOfCountable _))
 
-/-- The prior of Degen and colleagues' listener: a background, then a world under it (item 4). -/
+/-- The prior of Degen and colleagues' listener is a background, then a world under it (item 4). -/
 noncomputable def wonkyJoint : Measure (World × Background) :=
   (β ⊗ₘ worldKernel s).map Prod.swap
 
@@ -744,8 +744,8 @@ noncomputable def svL0 (i : Interpretation) : Kernel Message (World × QUD) :=
 instance (i : Interpretation) : IsFiniteKernel (svL0 s ρ i) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
 
-/-- The supervaluationist speaker, who maximizes her expected utility over the interpretations
-under the prior `ν` (items 4 and 5). -/
+/-- The supervaluationist speaker, who maximizes expected utility over the interpretations under the
+prior `ν` (items 4 and 5). -/
 noncomputable def svSpeaker : Kernel (World × QUD) Message :=
   RSA.speaker s.lam s.cost (RSA.parseListener fun i ↦ (svL0 s ρ i).map answer)
     fun x ↦ ν.prod (Measure.dirac (answer x))

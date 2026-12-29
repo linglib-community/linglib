@@ -72,10 +72,9 @@ variable {W : Type*}
 
 /-! ### Relevance of a move to the questions under discussion -/
 
-/-- A move with denotation `den` is **relevant** to the questions in
-`qs` when some alternative of `den` partially answers some question in
-`qs` — the assertion clause of [roberts-2012]'s Relevance, existentially
-weakened and extended to a question set. -/
+/-- A move with denotation `den` is *relevant* to the questions in `qs` if some alternative of `den`
+partially answers some question in `qs`. This is the clause for assertions of the Relevance of
+[roberts-2012], weakened to some alternative and extended to a set of questions. -/
 def IsRelevantTo (den : Proposition (Set W)) (qs : Set (Proposition (Set W))) : Prop :=
   ∃ a ∈ alt den, ∃ q ∈ qs, PartiallyAnsweredBy q a
 

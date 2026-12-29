@@ -40,8 +40,8 @@ namespace ManySorted
 
 variable {S : Type u}
 
-/-- A many-sorted algebraic language over sorts `S`: the function symbols with arguments of a
-given shape and a result of a given sort. -/
+/-- A many-sorted algebraic language over sorts `S` consists of the function symbols with arguments
+of a given shape and a result of a given sort. -/
 structure Language (S : Type u) where
   /-- The function symbols with arguments of shape `σ` and result of sort `t`. -/
   Functions : Signature S → S → Type v

@@ -72,7 +72,7 @@ open Trivalent Consequence ModalLogic
 variable {W : Type*}
 
 open Classical in
-/-- The context at which a sentence is evaluated at `w`: the context `s` if `w` lies in it, and
+/-- The context at which a sentence is evaluated at `w` is the context `s` if `w` lies in it, and
 `{w}` otherwise. -/
 noncomputable def ctx (s : Set W) (w : W) : Set W := if w ∈ s then s else {w}
 

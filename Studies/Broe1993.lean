@@ -97,7 +97,7 @@ theorem lowerPolar_univ (I : Finset Segment) :
   have h₂ : (x : Segment) .syllabic = some false := hx (b := (.syllabic, false)) trivial
   exact absurd (h₁.symm.trans h₂) (by decide)
 
-/-- The classes of an inventory: the extents of its lattice of representations. These are the
+/-- The classes of an inventory are the extents of its lattice of representations. These are the
 natural classes of the inventory, the empty class among them. -/
 def classes (I : Finset Segment) : Finset (Finset Segment) :=
   I.powerset.filter (IsNaturalClass I)

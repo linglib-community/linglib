@@ -70,8 +70,8 @@ namespace Person
 
 open SpeechAct
 
-/-- The configuration of a referent: the speech-act participants it contains and the number of
-its other members. -/
+/-- The configuration of a referent consists of the speech-act participants it contains and the
+number of its other members. -/
 @[ext]
 structure Configuration where
   /-- The speech-act participants the referent contains. -/

@@ -63,7 +63,7 @@ open SpeechAct
 
 /-! ### Proximity and distance classes -/
 
-/-- The vectors of a context: the length of the vector from the region of each discourse atom to
+/-- The vectors of a context are the length of the vector from the region of each discourse atom to
 each referent, and the cut-offs `r₋ₙ` of the lengths, `r₋₀` the maximal length for NEAR to
 apply. -/
 structure Vectors (E D : Type*) where

@@ -1090,7 +1090,7 @@ private theorem exists_related_of_reciprocated (hr : Reciprocated R z y w) :
 
 /-- One-way Weak Reciprocity is a candidate interpretation, reading the antecedent universally and
 its range existentially as (99) reads a subject and a coreferential pronoun, where Beck's single
-cover treats the two positions alike and she argues against it as a reading. -/
+cover treats the two positions alike and Beck argues against it as a reading. -/
 theorem pred₂_reciprocated_self_parts (hx : x.Nonempty) (hi : H i x = {x})
     (hj : H j x = parts x) :
     pred₂ H i j (Reciprocated R) x x w ↔ Reciprocal.OneWayWeakReciprocity (R · · w) x := by
@@ -1405,7 +1405,8 @@ theorem forall_noneInSitu_iff :
       hne hR
 
 /-- A range of *them* with the index neutralized gives the same truth condition, on the logical form
-Beck's (5) gives for Heim, Lasnik and May with *none* in place of *each*, which is not her parse. -/
+Beck's (5) gives for Heim, Lasnik and May with *none* in place of *each*, which is not Beck's
+parse. -/
 theorem forall_noneNeutral_const_iff (hij : i ≠ j) :
     (∀ H : HParam Atom, H.Admissible → NoneNeutral i j R x (fun _ ↦ x) H w) ↔
       ∀ a ∈ x, ∀ b ∈ x, a ≠ b → ¬ R a b w := by

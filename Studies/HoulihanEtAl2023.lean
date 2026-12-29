@@ -419,7 +419,7 @@ infer from the action. -/
 def reputation (d : Domain) (a₁ : Action) : ℝ :=
   S.expectation S.agent p μ (fun q ↦ (q.base d : ℝ)) a₁
 
-/-- The reputation utility of an action in a domain: the reputation weight times the value of the
+/-- The reputation utility of an action in a domain is the reputation weight times the value of the
 inferred base weight scaled by the pot, with the sign opposite to the base utility's. -/
 def reputationUtility (q : Player) (a₁ : Action) (d : Domain) : ℝ :=
   d.repuSign * q.repu d * S.ν (S.reputation p μ d a₁ * S.pot)

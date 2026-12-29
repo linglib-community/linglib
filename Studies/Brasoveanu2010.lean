@@ -66,13 +66,13 @@ inductive Dref where
 
 variable {E : Type*}
 
-/-- A row of a plural info state: an individual or ★ for each dref. -/
+/-- A row of a plural info state is an individual or ★ for each dref. -/
 abbrev Row (E : Type*) := Dref → Part E
 
-/-- A property, type `et`: a dref to an update. -/
+/-- A property, type `et`, is a dref to an update. -/
 abbrev Pred (E : Type*) := Dref → Update (Set (Row E))
 
-/-- A quantifier, type `(et)t`: a property to an update. -/
+/-- A quantifier, type `(et)t`, is a property to an update. -/
 abbrev Quant (E : Type*) := Pred E → Update (Set (Row E))
 
 /-- The row with the given values of `u₁, …, u₅` and ★ for `u` and `u'`. -/

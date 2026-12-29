@@ -497,9 +497,9 @@ theorem realize_sigma_sgIndefWith (c c' : Lex 1) {i : Var} (hi : i ≠ .w) (hw :
 
 /-! ### Paycheck pronouns and negation -/
 
-/-- `c₁_w([y]) ∧ c₂_w(x, y)`: an indefinite `[y]` of kind `c₁` standing in the relation `c₂`
-to the external variable `x` — `D ≡ DIORAMA([d]) ∧ MADE(x, d)` (112), `O ≡ CAR([c]) ∧
-OWNS(x, c)` (137). -/
+/-- `c₁_w([y]) ∧ c₂_w(x, y)` is an indefinite `[y]` of kind `c₁` standing in the relation `c₂` to
+the external variable `x`, as in `D ≡ DIORAMA([d]) ∧ MADE(x, d)` (112) and `O ≡ CAR([c]) ∧ OWNS(x,
+c)` (137). -/
 def indefOwned (c₁ : Lex 1) (c₂ : Lex 2) (y : Var) : Fm :=
   .conj (pred₁ c₁ (.bvar y)) (pred₂ c₂ (.var .x) (.var y))
 

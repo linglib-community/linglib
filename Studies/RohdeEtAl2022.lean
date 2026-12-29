@@ -64,7 +64,7 @@ whom a report conveys its situation and silence the prior; a report costs `cs`, 
 noncomputable def S : Kernel W (Option W) :=
   speaker α (Option.elim · cn fun _ ↦ cs) (literalListener μ extension) Measure.dirac
 
-/-- The listener observes whether the speaker spoke, not what she reported. -/
+/-- The listener observes whether the speaker spoke, not what the speaker reported. -/
 noncomputable def spoke : Kernel W Bool := (S μ α cs cn).map Option.isSome
 
 /-- The listener's guess at the situation, from the prior and whether the speaker spoke. -/
@@ -93,7 +93,7 @@ theorem spoke_apply_true (hα : 0 < α) (v : W) :
 
 variable [IsProbabilityMeasure μ]
 
-/-- The speaker breaks her silence with a probability logistic in the surprisal of the situation
+/-- The speaker breaks the silence with a probability logistic in the surprisal of the situation
 less the extra cost of speaking, so that atypical situations are the likelier to be mentioned. -/
 theorem spoke_real_true (hα : 0 < α) {v : W} (hv : μ {v} ≠ 0) :
     (spoke μ α cs cn v).real {true} =
@@ -205,8 +205,8 @@ theorem L1_cond_strictAnti (hα : 0 < α) {t a : W} (ha : μ {a} ≠ 0) (h : μ 
     (div_pos (ENNReal.toReal_pos ha (measure_ne_top _ _))
       (ENNReal.toReal_pos ht (measure_ne_top _ _)))
 
-/-- A speaker who was asked cannot stay silent, so that she spoke tells the listener nothing and
-her guess is the prior, as for a thought (p. 124). -/
+/-- A speaker who was asked cannot stay silent, so the fact of speaking tells the listener nothing
+and the listener's guess is the prior, as for a thought (p. 124). -/
 theorem listener_asked_eq_prior (hα : 0 < α) :
     listener μ ((askedS μ α cs).map fun _ ↦ true) true = μ := by
   have h1 (v : W) : (askedS μ α cs).map (fun _ ↦ true) v {true} * μ {v} = μ {v} := by

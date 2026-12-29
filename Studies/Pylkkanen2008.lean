@@ -151,8 +151,8 @@ theorem lowAppl_eventIdentification_eq_bot_iff {agent theme : Entity → E → P
 
 section Engine
 
-/-- A model of the book's applicative sentences: the relations of Voice by instruction, the
-benefactive of the high applicative (13), the theme and the transfer relations of the low
+/-- A model of the book's applicative sentences consists of the relations of Voice by instruction,
+the benefactive of the high applicative (13), the theme and the transfer relations of the low
 applicatives (15), the events of the verbs, and the individuals. -/
 structure Model (Entity V : Type) where
   role : Voice.Instruction → Entity → V → Prop
@@ -496,7 +496,7 @@ inductive Layer where
   | phase
   deriving DecidableEq, Repr, Fintype
 
-/-- The spine of the verbal architecture (12): the lexical head, v and Voice. -/
+/-- The spine of the verbal architecture (12) consists of the lexical head, v and Voice. -/
 def verbalSpine : Spine Cat := ⟨[.V, .v, .Voice]⟩
 
 /-- The spine of a layer: the root projects the lexical head, the verb adds v, and the phase adds

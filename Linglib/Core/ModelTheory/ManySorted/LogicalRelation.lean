@@ -33,7 +33,7 @@ variable {S : Type u} {L : Language.{u, v} S} {α : S → Type w} {D : S → Typ
 variable {D' : S → Type x'} {M : L.Structure D} {M' : L.Structure D'}
   {R : ∀ s, D s → D' s → Prop}
 
-/-- A logical relation between two structures for one language: a relation between their domains
+/-- A logical relation between two structures for one language is a relation between their domains
 that every function respects, taking related arguments to related values. -/
 structure Language.Structure.IsLogicalRel (M : L.Structure D) (M' : L.Structure D')
     (R : ∀ s, D s → D' s → Prop) : Prop where
