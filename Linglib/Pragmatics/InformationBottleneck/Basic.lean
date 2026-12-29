@@ -36,6 +36,8 @@ optimally at the rate `β`.
   one.
 * `InformationBottleneck.accuracy_le_complexity`, `InformationBottleneck.accuracy_le_sourceInfo`:
   accuracy is bounded by complexity and by the information of the meanings.
+* `InformationBottleneck.complexity_comap`, `InformationBottleneck.accuracy_comap`: complexity and
+  accuracy are invariant under relabelling the meanings.
 * `InformationBottleneck.not_costPair_lt`: a minimizer of the objective at positive `β` is not
   beaten in both complexity and distortion.
 * `InformationBottleneck.objective_const_le`: for `β ≤ 1` a lexicon that ignores the meaning
@@ -94,6 +96,15 @@ omit [IsMarkovKernel meanings] in
 theorem decoder_comp :
     decoder meanings source encoder ∘ₘ (encoder ∘ₘ source) = meanings ∘ₘ source := by
   rw [decoder, ← Measure.comp_assoc, posterior_comp_self]
+
+/-- The joint law of a word and a state of the listener's interpretation of it is that of the word
+and the state drawn separately from the speaker's meaning. -/
+theorem compProd_decoder :
+    (encoder ∘ₘ source) ⊗ₘ decoder meanings source encoder = (encoder ×ₖ meanings) ∘ₘ source := by
+  rw [decoder, ← Measure.parallelComp_comp_compProd, compProd_posterior_eq_map_swap,
+    Measure.compProd_eq_comp_prod, ← Measure.swap_comp, Measure.comp_assoc, Measure.comp_assoc,
+    Kernel.comp_assoc, Kernel.swap_prod, Kernel.parallelComp_comp_prod, Kernel.id_comp,
+    Kernel.comp_id]
 
 /-! ### Complexity, accuracy, and distortion -/
 
@@ -214,6 +225,53 @@ theorem accuracy_le_complexity : accuracy meanings source encoder ≤ complexity
 /-- The Information Bottleneck objective (eq. 6), `F_β = I_q(M;W) − β I_q(W;U)`. -/
 noncomputable def objective (β : ℝ) : ℝ :=
   complexity source encoder - β * accuracy meanings source encoder
+
+section Relabelling
+
+/-! ### Relabelling
+
+Complexity and accuracy depend on the joint laws of meanings, words, and states, and not on how
+the three are labelled. -/
+
+variable {M' W' U' : Type*} [MeasurableSpace M'] [MeasurableSingletonClass M']
+  [MeasurableSpace W'] [MeasurableSingletonClass W'] [MeasurableSpace U']
+
+omit [Fintype M] [MeasurableSingletonClass M] [Nonempty M] [Fintype W] in
+theorem complexity_comap (encoder : Kernel M' W) [IsMarkovKernel encoder] {e : M → M'}
+    (he : Measurable e) (hinj : e.Injective) :
+    complexity source (encoder.comap e he) = complexity (source.map e) encoder := by
+  rw [complexity, complexity, Measure.map_compProd_comap _ _ he,
+    measureMutualInfo_map_prodMap he measurable_id hinj Function.injective_id]
+
+omit [Fintype M] [Nonempty M] [Fintype W] [MeasurableSingletonClass W] in
+theorem complexity_map {g : W → W'} (hg : Measurable g) (hinj : g.Injective) :
+    complexity source (encoder.map g) = complexity source encoder := by
+  rw [complexity, complexity, Measure.compProd_map hg,
+    measureMutualInfo_map_prodMap measurable_id hg Function.injective_id hinj]
+
+omit [Fintype U] [Fintype W] [MeasurableSingletonClass U] in
+/-- Where a relabelling of the meanings amounts to one of the states, naming a meaning by the
+word for its new label is as accurate as naming the new labels. -/
+theorem accuracy_comap [Fintype M'] [Nonempty M'] [MeasurableSingletonClass U']
+    (meanings' : Kernel M' U') [IsMarkovKernel meanings'] (encoder : Kernel M' W)
+    [IsMarkovKernel encoder] {e : M → M'} (he : Measurable e)
+    [IsProbabilityMeasure (source.map e)] {f : U → U'} (hf : Measurable f) (hinj : f.Injective)
+    (h : meanings'.comap e he = meanings.map f) :
+    accuracy meanings source (encoder.comap e he) = accuracy meanings' (source.map e) encoder := by
+  rw [accuracy, accuracy, compProd_decoder, compProd_decoder, Measure.comp_map_eq_comap_comp _ _ he,
+    Kernel.comap_prod, h, ← measureMutualInfo_map_prodMap measurable_id hf Function.injective_id
+      hinj, Measure.map_comp _ _ (measurable_id.prodMap hf),
+    ← Kernel.map_prod_map _ _ measurable_id hf, Kernel.map_id]
+
+omit [Fintype U] [Fintype W] [MeasurableSingletonClass W] in
+theorem accuracy_map {g : W → W'} (hg : Measurable g) (hinj : g.Injective)
+    [IsMarkovKernel (encoder.map g)] :
+    accuracy meanings source (encoder.map g) = accuracy meanings source encoder := by
+  rw [accuracy, accuracy, compProd_decoder, compProd_decoder, Kernel.map_prod_eq _ _ hg,
+    ← Measure.map_comp _ _ (hg.prodMap measurable_id),
+    measureMutualInfo_map_prodMap hg measurable_id hinj Function.injective_id]
+
+end Relabelling
 
 /-- The complexity–distortion cost pair of the lexicon. -/
 noncomputable def costPair : ℝ × ℝ :=

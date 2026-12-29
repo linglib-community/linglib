@@ -248,6 +248,21 @@ theorem measureMutualInfo_map_swap [MeasurableSingletonClass S] [MeasurableSingl
     measureEntropy_map_of_injective measurable_swap Prod.swap_injective]
   ring
 
+/-- Mutual information is invariant under injective recodings of the two coordinates. -/
+theorem measureMutualInfo_map_prodMap {S' T' : Type*} [MeasurableSpace S'] [MeasurableSpace T']
+    [MeasurableSingletonClass S'] [MeasurableSingletonClass T'] {f : S → S'} {g : T → T'}
+    (hf : Measurable f) (hg : Measurable g) (hfi : f.Injective) (hgi : g.Injective)
+    (ρ : Measure (S × T)) : Im[ρ.map (Prod.map f g)] = Im[ρ] := by
+  have h₁ : (ρ.map (Prod.map f g)).fst = ρ.fst.map f := by
+    rw [Measure.fst, Measure.fst, Measure.map_map measurable_fst (hf.prodMap hg),
+      Measure.map_map hf measurable_fst, Prod.map_fst']
+  have h₂ : (ρ.map (Prod.map f g)).snd = ρ.snd.map g := by
+    rw [Measure.snd, Measure.snd, Measure.map_map measurable_snd (hf.prodMap hg),
+      Measure.map_map hg measurable_snd, Prod.map_snd']
+  rw [measureMutualInfo, measureMutualInfo, h₁, h₂, measureEntropy_map_of_injective hf hfi,
+    measureEntropy_map_of_injective hg hgi,
+    measureEntropy_map_of_injective (hf.prodMap hg) (hfi.prodMap hgi)]
+
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (μ : Measure (S × T)) [IsProbabilityMeasure μ]
 
