@@ -44,7 +44,7 @@ variable {C W : Type*} [MeasurableSpace C] [MeasurableSpace W] [Fintype C] [Fint
 private theorem measureMutualInfo_compProd_eq_sum :
     Im[μ ⊗ₘ κ] = ∑ c, μ.real {c} * ∑ w, (κ c).real {w}
       * log ((κ c).real {w} / (κ ∘ₘ μ).real {w}) := by
-  rw [measureMutualInfo_eq_toReal_klDiv,
+  rw [measureMutualInfo,
     toReal_klDiv_eq_sum_log_div (Measure.absolutelyContinuous_fst_prod_snd _),
     Measure.fst_compProd, Measure.snd_compProd, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
@@ -105,8 +105,8 @@ theorem measureMutualInfo_compProd :
 theorem measureMutualInfo_compProd_deterministic {f : C → W} (hf : Measurable f) :
     Im[μ ⊗ₘ Kernel.deterministic f hf] = Hm[μ.map f] := by
   rw [Measure.compProd_deterministic hf, ← entropy_def]
-  exact (mutualInfo_eq_measureMutualInfo measurable_id hf μ).symm.trans
-    ((mutualInfo_comm μ measurable_id hf).trans (mutualInfo_comp_self (X := id) μ measurable_id f))
+  exact (mutualInfo_comm μ measurable_id hf).trans
+    (mutualInfo_comp_self (X := id) μ measurable_id f)
 
 theorem measureMutualInfo_compProd_le_log_card : Im[μ ⊗ₘ κ] ≤ log (Fintype.card W) :=
   (measureMutualInfo_le_measureEntropy_snd _).trans (measureEntropy_le_log_card _)

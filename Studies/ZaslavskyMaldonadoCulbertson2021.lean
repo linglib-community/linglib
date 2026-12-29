@@ -38,9 +38,13 @@ A referent is a configuration of at most three members, three standing for three
 one feature, as in the unbiased model, where the authors count the two bits that encode it as one,
 so the number term of the distance is whether the numbers differ. The precision $\gamma$, which the
 authors fix from the speaker's memory capacity, and the need distribution, which they infer from
-corpora, are parameters. The inferred need gives the speaker at least the probability of the
-addressee, so it need not be preserved by the exchange, and the comparisons here do not cover it.
-The uniform need, which the authors also consider, is preserved.
+corpora, are parameters. The accuracy is the information of a form about the referent that the
+speaker's meaning gives, which is the information about it in the listener's interpretation of the
+form.
+
+The inferred need gives the speaker at least the probability of the addressee, so it need not be
+preserved by the exchange, and the comparisons here do not cover it. The uniform need, which the
+authors also consider, is preserved.
 
 ## TODO
 
@@ -178,6 +182,10 @@ theorem encoder_second :
     Kernel.deterministic_apply, Kernel.deterministic_apply, Measure.map_dirac' .of_discrete,
     inclusiveAs_second]
 
+private theorem measurableEmbedding {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β] (e : α ≃ β) : MeasurableEmbedding e :=
+  ⟨e.injective, .of_discrete, fun _ _ ↦ .of_discrete⟩
+
 section Need
 
 variable {need : Measure Referent} [IsProbabilityMeasure need] (hneed : need.map swap = need)
@@ -189,21 +197,16 @@ first-inclusive and the second-inclusive system are equally complex. -/
 theorem complexity_second :
     complexity need (encoder .second) = complexity need (encoder .first) := by
   simp only [encoder_second]
-  rw [complexity_map _ _ .of_discrete rename.injective,
-    complexity_comap _ _ .of_discrete swap.injective, hneed]
+  rw [complexity_map _ _ (measurableEmbedding rename),
+    complexity_comap _ _ (measurableEmbedding swap), hneed]
 
 theorem accuracy_second {w : Weights} (h : w.participant .speaker = w.participant .addressee)
     (γ : ℝ) :
     accuracy (meanings w γ) need (encoder .second) =
       accuracy (meanings w γ) need (encoder .first) := by
-  have : IsProbabilityMeasure (need.map swap) := by rwa [hneed]
-  have : IsMarkovKernel (((encoder .first).comap swap .of_discrete).map rename) :=
-    Kernel.IsMarkovKernel.map _ .of_discrete
-  simp only [encoder_second]
-  rw [accuracy_map _ _ _ .of_discrete rename.injective,
-    accuracy_comap _ _ (meanings w γ) _ .of_discrete .of_discrete swap.injective
-      (meanings_comap_swap h γ)]
-  simp only [hneed]
+  rw [encoder_second, accuracy_map _ _ _ (measurableEmbedding rename),
+    accuracy_comap _ _ (meanings w γ) _ .of_discrete (measurableEmbedding swap)
+      (meanings_comap_swap h γ), hneed]
 
 /-- If moreover the speaker and the addressee have the same weight, the two systems have the same
 value of the Information Bottleneck objective at every trade-off. -/
@@ -622,7 +625,7 @@ private theorem accuracy_encoder (p : Person) : accuracy M need (encoder p) =
       encoder, Measure.deterministic_comp_eq_map]
   have hsnd : ((encoder p ×ₖ M) ∘ₘ need).snd = M ∘ₘ need := by
     rw [Measure.snd, Measure.map_comp _ _ measurable_snd, ← Kernel.snd_eq, Kernel.snd_prod]
-  rw [accuracy, compProd_decoder, measureMutualInfo, hfst, hsnd]
+  rw [accuracy, measureMutualInfo_eq_measureEntropy_add_sub, hfst, hsnd]
   congr 1
   rw [measureEntropy_eq_sum, Fintype.sum_prod_type]
   congr! 5 with x _ u _

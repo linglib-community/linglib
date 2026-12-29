@@ -181,42 +181,46 @@ theorem condEntropy_comp_right_of_measurableEmbedding {U : Type*} [MeasurableSpa
   congr with y
   rw [Set.preimage_comp, ← Set.image_singleton, hg.injective.preimage_image]
 
-/-- Mutual information of two random variables. -/
+/-- The mutual information of two random variables is that of their joint law. -/
 noncomputable def mutualInfo (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : ℝ :=
-  H[X ; μ] + H[Y ; μ] - H[fun ω ↦ (X ω, Y ω) ; μ]
+  Im[μ.map fun ω ↦ (X ω, Y ω)]
 
 @[inherit_doc mutualInfo]
 scoped notation3:max "I[" X " : " Y " ; " μ "]" => mutualInfo X Y μ
 
 theorem mutualInfo_def (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) :
-    I[X : Y ; μ] = H[X ; μ] + H[Y ; μ] - H[fun ω ↦ (X ω, Y ω) ; μ] := rfl
+    I[X : Y ; μ] = Im[μ.map fun ω ↦ (X ω, Y ω)] := rfl
+
+theorem mutualInfo_fst_snd (ρ : Measure (S × T)) : I[Prod.fst : Prod.snd ; ρ] = Im[ρ] := by
+  rw [mutualInfo_def, show (fun p : S × T ↦ (p.1, p.2)) = id from rfl, Measure.map_id]
 
 theorem mutualInfo_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {Y : Ω' → T} {f : Ω → Ω'}
     (hX : Measurable X) (hY : Measurable Y) (hf : Measurable f) (μ : Measure Ω) :
     I[X : Y ; μ.map f] = I[X ∘ f : Y ∘ f ; μ] := by
-  rw [mutualInfo_def, mutualInfo_def, entropy_map hX hf, entropy_map hY hf,
-    entropy_map (hX.prodMk hY) hf]
-  rfl
-
-/-- The mutual information of two random variables is that of their joint law. -/
-theorem mutualInfo_eq_measureMutualInfo (hX : Measurable X) (hY : Measurable Y)
-    (μ : Measure Ω) : I[X : Y ; μ] = Im[μ.map fun ω ↦ (X ω, Y ω)] := by
-  rw [mutualInfo, measureMutualInfo, Measure.fst_map_prodMk hX hY, Measure.snd_map_prodMk hX hY]
+  rw [mutualInfo_def, mutualInfo_def, Measure.map_map (hX.prodMk hY) hf]
   rfl
 
 /-- Mutual information is symmetric. -/
-theorem mutualInfo_comm [MeasurableSingletonClass S] [MeasurableSingletonClass T] (μ : Measure Ω)
-    (hX : Measurable X) (hY : Measurable Y) : I[X : Y ; μ] = I[Y : X ; μ] := by
-  rw [mutualInfo_def, mutualInfo_def, entropy_comm μ hX hY]
-  ring
+theorem mutualInfo_comm (μ : Measure Ω) [IsFiniteMeasure μ] (hX : Measurable X)
+    (hY : Measurable Y) : I[X : Y ; μ] = I[Y : X ; μ] := by
+  rw [mutualInfo_def, mutualInfo_def, ← measureMutualInfo_map_swap,
+    Measure.map_map measurable_swap (hX.prodMk hY)]
+  rfl
+
+theorem mutualInfo_nonneg (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : 0 ≤ I[X : Y ; μ] :=
+  measureMutualInfo_nonneg _
 
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω) [IsProbabilityMeasure μ]
 
-theorem mutualInfo_nonneg (hX : Measurable X) (hY : Measurable Y) : 0 ≤ I[X : Y ; μ] := by
+/-- On finite types, mutual information is the sum of the entropies of the variables less the
+entropy of the pair. -/
+theorem mutualInfo_eq_entropy_add_sub (hX : Measurable X) (hY : Measurable Y) :
+    I[X : Y ; μ] = H[X ; μ] + H[Y ; μ] - H[fun ω ↦ (X ω, Y ω) ; μ] := by
   have := (Measure.isProbabilityMeasure_map_iff (hX.prodMk hY).aemeasurable).2 ‹_›
-  rw [mutualInfo_eq_measureMutualInfo hX hY]
-  exact measureMutualInfo_nonneg _
+  rw [mutualInfo_def, measureMutualInfo_eq_measureEntropy_add_sub, Measure.fst_map_prodMk hX hY,
+    Measure.snd_map_prodMk hX hY]
+  rfl
 
 /-- **Chain rule.** The entropy of a pair is `H[X, Y] = H[Y] + H[X | Y]`. -/
 theorem entropy_pair_eq_add_condEntropy (hX : Measurable X) (hY : Measurable Y) :
@@ -262,13 +266,13 @@ theorem entropy_pair_eq_add_condEntropy (hX : Measurable X) (hY : Measurable Y) 
 
 theorem mutualInfo_eq_entropy_sub_condEntropy (hX : Measurable X) (hY : Measurable Y) :
     I[X : Y ; μ] = H[X ; μ] - H[X | Y ; μ] := by
-  rw [mutualInfo, entropy_pair_eq_add_condEntropy μ hX hY]
+  rw [mutualInfo_eq_entropy_add_sub μ hX hY, entropy_pair_eq_add_condEntropy μ hX hY]
   ring
 
 /-- Conditioning reduces entropy, `H[X | Y] ≤ H[X]`. -/
 theorem condEntropy_le_entropy (hX : Measurable X) (hY : Measurable Y) :
     H[X | Y ; μ] ≤ H[X ; μ] :=
-  sub_nonneg.mp (mutualInfo_eq_entropy_sub_condEntropy μ hX hY ▸ mutualInfo_nonneg μ hX hY)
+  sub_nonneg.mp (mutualInfo_eq_entropy_sub_condEntropy μ hX hY ▸ mutualInfo_nonneg X Y μ)
 
 /-- On finite types, mutual information is the expected logarithm of the ratio of the joint mass to
 the product of the marginal masses. -/
@@ -282,7 +286,7 @@ theorem mutualInfo_eq_sum_log (hX : Measurable X) (hY : Measurable Y) :
     congr 1
     ext ω
     simp
-  rw [mutualInfo_eq_measureMutualInfo hX hY, measureMutualInfo_eq_toReal_klDiv,
+  rw [mutualInfo_def, measureMutualInfo,
     toReal_klDiv_eq_sum_log_div (Measure.absolutelyContinuous_fst_prod_snd _),
     Fintype.sum_prod_type]
   simp_rw [hj, Measure.prod_real_singleton, Measure.fst_map_prodMk hX hY,
@@ -292,7 +296,7 @@ theorem mutualInfo_eq_sum_log (hX : Measurable X) (hY : Measurable Y) :
 /-- Mutual information vanishes exactly on independent random variables. -/
 theorem mutualInfo_eq_zero_iff (hX : Measurable X) (hY : Measurable Y) :
     I[X : Y ; μ] = 0 ↔ X ⟂ᵢ[μ] Y := by
-  rw [mutualInfo_eq_measureMutualInfo hX hY, measureMutualInfo_eq_toReal_klDiv,
+  rw [mutualInfo_def, measureMutualInfo,
     ENNReal.toReal_eq_zero_iff, or_iff_left (klDiv_ne_top_iff.mpr
       ⟨(μ.map fun ω ↦ (X ω, Y ω)).absolutelyContinuous_fst_prod_snd, .of_finite⟩),
     klDiv_eq_zero_iff, Measure.fst_map_prodMk hX hY, Measure.snd_map_prodMk hX hY,
@@ -307,7 +311,7 @@ theorem _root_.ProbabilityTheory.IndepFun.entropy_pair_eq_add (h : X ⟂ᵢ[μ] 
     (hX : Measurable X) (hY : Measurable Y) :
     H[fun ω ↦ (X ω, Y ω) ; μ] = H[X ; μ] + H[Y ; μ] := by
   have := (mutualInfo_eq_zero_iff μ hX hY).mpr h
-  rw [mutualInfo_def] at this
+  rw [mutualInfo_eq_entropy_add_sub μ hX hY] at this
   linarith
 
 /-- Conditioning leaves the entropy of `X` unchanged exactly when `Y` is independent of `X`. -/
@@ -475,17 +479,14 @@ entropy of the first marginal less the mutual information. -/
 theorem condEntropy_fst_snd (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
     H[Prod.fst | Prod.snd ; ρ] = Hm[ρ.fst] - Im[ρ] := by
   have h := mutualInfo_eq_entropy_sub_condEntropy ρ measurable_fst measurable_snd
-  rw [mutualInfo_eq_measureMutualInfo measurable_fst measurable_snd,
-    show (fun p : S × T ↦ (p.1, p.2)) = id from rfl, Measure.map_id] at h
+  rw [mutualInfo_fst_snd] at h
   show _ = H[Prod.fst ; ρ] - Im[ρ]
   linarith
 
 theorem condEntropy_snd_fst (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
     H[Prod.snd | Prod.fst ; ρ] = Hm[ρ.snd] - Im[ρ] := by
   have h := mutualInfo_eq_entropy_sub_condEntropy ρ measurable_snd measurable_fst
-  rw [mutualInfo_comm ρ measurable_snd measurable_fst,
-    mutualInfo_eq_measureMutualInfo measurable_fst measurable_snd,
-    show (fun p : S × T ↦ (p.1, p.2)) = id from rfl, Measure.map_id] at h
+  rw [mutualInfo_comm ρ measurable_snd measurable_fst, mutualInfo_fst_snd] at h
   show _ = H[Prod.snd ; ρ] - Im[ρ]
   linarith
 
@@ -493,9 +494,7 @@ theorem condEntropy_snd_fst (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
 theorem measureMutualInfo_le_measureEntropy_snd (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
     Im[ρ] ≤ Hm[ρ.snd] := by
   have h := mutualInfo_eq_entropy_sub_condEntropy ρ measurable_snd measurable_fst
-  rw [mutualInfo_comm ρ measurable_snd measurable_fst,
-    mutualInfo_eq_measureMutualInfo measurable_fst measurable_snd,
-    show (fun p : S × T ↦ (p.1, p.2)) = id from rfl, Measure.map_id] at h
+  rw [mutualInfo_comm ρ measurable_snd measurable_fst, mutualInfo_fst_snd] at h
   rw [h]
   exact sub_le_self _ (condEntropy_nonneg _ _ _)
 

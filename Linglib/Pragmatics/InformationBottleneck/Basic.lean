@@ -30,6 +30,8 @@ optimally at the rate `β`.
 
 ## Main results
 
+* `InformationBottleneck.accuracy_eq_decoder`: accuracy is the information of a word about the
+  listener's interpretation of it.
 * `InformationBottleneck.distortion_eq`: distortion is the information of the meanings about the
   environment less the accuracy.
 * `InformationBottleneck.distortion_le`: no decoder has lower expected distortion than the Bayesian
@@ -38,8 +40,8 @@ optimally at the rate `β`.
   accuracy is bounded by complexity and by the information of the meanings.
 * `InformationBottleneck.complexity_comap`, `InformationBottleneck.accuracy_comap`: complexity and
   accuracy are invariant under relabelling the meanings.
-* `InformationBottleneck.not_costPair_lt`: a minimizer of the objective at positive `β` is not
-  beaten in both complexity and distortion.
+* `InformationBottleneck.eq_and_eq_of_forall_objective_le`: no lexicon improves on a minimizer of
+  the objective at positive `β` in complexity or distortion without losing in the other.
 * `InformationBottleneck.objective_const_le`: for `β ≤ 1` a lexicon that ignores the meaning
   minimizes the objective.
 * `InformationBottleneck.objective_ibUpdate_le`: for a source of full support, the Boltzmann encoder
@@ -52,9 +54,10 @@ optimally at the rate `β`.
 ## Implementation notes
 
 * The information quantities are the mutual informations `Im[·]` of `InformationTheory`, and the
-  distortion the divergences `klDiv` of mathlib. On finite alphabets no positivity assumption is
-  needed: a meaning and a word that co-occur make the meaning absolutely continuous with respect to
-  the word's interpretation.
+  distortion the divergences `klDiv` of mathlib. The definitions and the invariance under
+  relabelling need no finiteness. On finite alphabets no positivity assumption is needed: a meaning
+  and a word that co-occur make the meaning absolutely continuous with respect to the word's
+  interpretation.
 * The Boltzmann encoder weighs each word by its marginal probability times `exp (−β D[m ‖ m̂_w])` in
   `ℝ≥0∞`, through `EReal.exp`, so that an infinite divergence gives weight zero. For meanings of
   full support every divergence is finite and each row is the word marginal tilted by
@@ -79,11 +82,72 @@ open MeasureTheory ProbabilityTheory InformationTheory Finset Real
 open scoped ENNReal
 
 variable {U M W : Type*} [MeasurableSpace U] [MeasurableSpace M] [MeasurableSpace W]
-  [Fintype M] [MeasurableSingletonClass M] [Nonempty M]
   (meanings : Kernel M U) [IsMarkovKernel meanings] (source : Measure M)
   [IsProbabilityMeasure source] (encoder : Kernel M W) [IsMarkovKernel encoder]
 
+/-! ### Complexity and accuracy -/
+
+/-- The complexity of the lexicon, `I_q(M;W)`. -/
+noncomputable def complexity : ℝ := Im[source ⊗ₘ encoder]
+
+/-- The accuracy of the lexicon, `I_q(W;U)`, the information of a word about the state when both
+are drawn from the speaker's meaning. -/
+noncomputable def accuracy : ℝ := Im[(encoder ×ₖ meanings) ∘ₘ source]
+
+/-- The information the meanings carry about the environment, `I(M;U)`, independent of the
+encoder. -/
+noncomputable def sourceInfo : ℝ := Im[source ⊗ₘ meanings]
+
+/-- The Information Bottleneck objective (eq. 6), `F_β = I_q(M;W) − β I_q(W;U)`. -/
+noncomputable def objective (β : ℝ) : ℝ :=
+  complexity source encoder - β * accuracy meanings source encoder
+
+theorem complexity_const (ν : Measure W) [IsProbabilityMeasure ν] :
+    complexity source (Kernel.const M ν) = 0 := by
+  rw [complexity, Measure.compProd_const, measureMutualInfo_prod]
+
+section Relabelling
+
+/-! ### Relabelling
+
+Complexity and accuracy depend on the joint laws of meanings, words, and states, and not on how
+the three are labelled. -/
+
+variable {M' W' U' : Type*} [MeasurableSpace M'] [MeasurableSpace W'] [MeasurableSpace U']
+
+theorem complexity_comap (encoder : Kernel M' W) [IsMarkovKernel encoder] {e : M → M'}
+    (he : MeasurableEmbedding e) :
+    complexity source (encoder.comap e he.measurable) = complexity (source.map e) encoder := by
+  rw [complexity, complexity, Measure.map_compProd_comap _ _ he.measurable,
+    measureMutualInfo_map_prodMap he .id]
+
+theorem complexity_map {g : W → W'} (hg : MeasurableEmbedding g) :
+    complexity source (encoder.map g) = complexity source encoder := by
+  rw [complexity, complexity, Measure.compProd_map hg.measurable,
+    measureMutualInfo_map_prodMap .id hg]
+
+/-- Where a relabelling of the meanings amounts to one of the states, naming a meaning by the
+word for its new label is as accurate as naming the new labels. -/
+theorem accuracy_comap (meanings' : Kernel M' U') [IsMarkovKernel meanings']
+    (encoder : Kernel M' W) [IsMarkovKernel encoder] {e : M → M'} (he : Measurable e) {f : U → U'}
+    (hf : MeasurableEmbedding f) (h : meanings'.comap e he = meanings.map f) :
+    accuracy meanings source (encoder.comap e he) = accuracy meanings' (source.map e) encoder := by
+  rw [accuracy, accuracy, Measure.comp_map_eq_comap_comp _ _ he, Kernel.comap_prod, h,
+    ← measureMutualInfo_map_prodMap .id hf,
+    Measure.map_comp _ _ (measurable_id.prodMap hf.measurable),
+    ← Kernel.map_prod_map _ _ measurable_id hf.measurable, Kernel.map_id]
+
+theorem accuracy_map {g : W → W'} (hg : MeasurableEmbedding g) :
+    accuracy meanings source (encoder.map g) = accuracy meanings source encoder := by
+  rw [accuracy, accuracy, Kernel.map_prod_eq _ _ hg.measurable,
+    ← Measure.map_comp _ _ (hg.measurable.prodMap measurable_id),
+    measureMutualInfo_map_prodMap hg .id]
+
+end Relabelling
+
 /-! ### The Bayesian listener -/
+
+variable [Fintype M] [MeasurableSingletonClass M] [Nonempty M]
 
 /-- The listener's interpretation of a word (eq. 1), the posterior mixture of meanings
 `m̂_w(u) = ∑ m, q(m | w) m(u)`. -/
@@ -106,24 +170,18 @@ theorem compProd_decoder :
     Kernel.comp_assoc, Kernel.swap_prod, Kernel.parallelComp_comp_prod, Kernel.id_comp,
     Kernel.comp_id]
 
-/-! ### Complexity, accuracy, and distortion -/
-
-variable [Fintype U] [Fintype W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
-
-/-- The complexity of the lexicon, `I_q(M;W)`. -/
-noncomputable def complexity : ℝ := Im[source ⊗ₘ encoder]
-
-/-- The accuracy of the lexicon, `I_q(W;U)`, between a word and the listener's interpretation. -/
-noncomputable def accuracy : ℝ := Im[(encoder ∘ₘ source) ⊗ₘ decoder meanings source encoder]
-
-/-- The information the meanings carry about the environment, `I(M;U)`, independent of the
-encoder. -/
-noncomputable def sourceInfo : ℝ := Im[source ⊗ₘ meanings]
+/-- Accuracy is the information of a word about the listener's interpretation of it. -/
+theorem accuracy_eq_decoder :
+    accuracy meanings source encoder =
+      Im[(encoder ∘ₘ source) ⊗ₘ decoder meanings source encoder] := by
+  rw [compProd_decoder, accuracy]
 
 /-- The expected distortion `E_q[D[m ‖ m̂_w]]` between the speaker's meaning and the listener's
 interpretation (eq. 4). -/
 noncomputable def distortion : ℝ :=
   ∫ p, (klDiv (meanings p.1) (decoder meanings source encoder p.2)).toReal ∂(source ⊗ₘ encoder)
+
+variable [Fintype U] [Fintype W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
 
 omit [Nonempty M] in
 /-- Complexity as a relative entropy (eq. 2): the source average of the divergence of each
@@ -132,11 +190,6 @@ theorem complexity_eq :
     complexity source encoder
       = ∑ m, source.real {m} * (klDiv (encoder m) (encoder ∘ₘ source)).toReal :=
   measureMutualInfo_compProd encoder source
-
-omit [Nonempty M] in
-theorem complexity_const (ν : Measure W) [IsProbabilityMeasure ν] :
-    complexity source (Kernel.const M ν) = 0 := by
-  rw [complexity, Measure.compProd_const, measureMutualInfo_prod]
 
 omit [Nonempty M] in
 -- A lexicon naming each meaning by one word is as complex as its words are uncertain.
@@ -170,8 +223,9 @@ theorem distortion_eq :
       = ∫ p, (klDiv (meanings p.1) (meanings ∘ₘ source)).toReal ∂(source ⊗ₘ encoder) := by
     rw [sourceInfo, measureMutualInfo_compProd, Measure.integral_compProd_eq_sum]
     simp
-  rw [eq_sub_iff_add_eq, distortion, hsrc, accuracy, measureMutualInfo_compProd, decoder_comp,
-    integral_compProd_eq_sum_posterior, integral_compProd_eq_sum_posterior, ← sum_add_distrib]
+  rw [eq_sub_iff_add_eq, distortion, hsrc, accuracy_eq_decoder, measureMutualInfo_compProd,
+    decoder_comp, integral_compProd_eq_sum_posterior, integral_compProd_eq_sum_posterior,
+    ← sum_add_distrib]
   refine sum_congr rfl fun w _ => ?_
   dsimp only
   obtain hw | hw := eq_or_ne ((encoder ∘ₘ source) {w}) 0
@@ -204,66 +258,11 @@ theorem accuracy_le_sourceInfo : accuracy meanings source encoder ≤ sourceInfo
   linarith [distortion_eq meanings source encoder]
 
 theorem accuracy_le_complexity : accuracy meanings source encoder ≤ complexity source encoder := by
-  rw [accuracy, complexity, decoder, ← Measure.parallelComp_comp_compProd,
+  rw [accuracy_eq_decoder, complexity, decoder, ← Measure.parallelComp_comp_compProd,
     ← measureMutualInfo_map_swap (source ⊗ₘ encoder), ← compProd_posterior_eq_map_swap]
   exact measureMutualInfo_parallelComp_id_comp_le _ meanings
 
 /-! ### The Information Bottleneck objective -/
-
-/-- The Information Bottleneck objective (eq. 6), `F_β = I_q(M;W) − β I_q(W;U)`. -/
-noncomputable def objective (β : ℝ) : ℝ :=
-  complexity source encoder - β * accuracy meanings source encoder
-
-section Relabelling
-
-/-! ### Relabelling
-
-Complexity and accuracy depend on the joint laws of meanings, words, and states, and not on how
-the three are labelled. -/
-
-variable {M' W' U' : Type*} [MeasurableSpace M'] [MeasurableSingletonClass M']
-  [MeasurableSpace W'] [MeasurableSingletonClass W'] [MeasurableSpace U']
-
-omit [Fintype M] [MeasurableSingletonClass M] [Nonempty M] [Fintype W] in
-theorem complexity_comap (encoder : Kernel M' W) [IsMarkovKernel encoder] {e : M → M'}
-    (he : Measurable e) (hinj : e.Injective) :
-    complexity source (encoder.comap e he) = complexity (source.map e) encoder := by
-  rw [complexity, complexity, Measure.map_compProd_comap _ _ he,
-    measureMutualInfo_map_prodMap he measurable_id hinj Function.injective_id]
-
-omit [Fintype M] [Nonempty M] [Fintype W] [MeasurableSingletonClass W] in
-theorem complexity_map {g : W → W'} (hg : Measurable g) (hinj : g.Injective) :
-    complexity source (encoder.map g) = complexity source encoder := by
-  rw [complexity, complexity, Measure.compProd_map hg,
-    measureMutualInfo_map_prodMap measurable_id hg Function.injective_id hinj]
-
-omit [Fintype U] [Fintype W] [MeasurableSingletonClass U] in
-/-- Where a relabelling of the meanings amounts to one of the states, naming a meaning by the
-word for its new label is as accurate as naming the new labels. -/
-theorem accuracy_comap [Fintype M'] [Nonempty M'] [MeasurableSingletonClass U']
-    (meanings' : Kernel M' U') [IsMarkovKernel meanings'] (encoder : Kernel M' W)
-    [IsMarkovKernel encoder] {e : M → M'} (he : Measurable e)
-    [IsProbabilityMeasure (source.map e)] {f : U → U'} (hf : Measurable f) (hinj : f.Injective)
-    (h : meanings'.comap e he = meanings.map f) :
-    accuracy meanings source (encoder.comap e he) = accuracy meanings' (source.map e) encoder := by
-  rw [accuracy, accuracy, compProd_decoder, compProd_decoder, Measure.comp_map_eq_comap_comp _ _ he,
-    Kernel.comap_prod, h, ← measureMutualInfo_map_prodMap measurable_id hf Function.injective_id
-      hinj, Measure.map_comp _ _ (measurable_id.prodMap hf),
-    ← Kernel.map_prod_map _ _ measurable_id hf, Kernel.map_id]
-
-omit [Fintype U] [Fintype W] [MeasurableSingletonClass W] in
-theorem accuracy_map {g : W → W'} (hg : Measurable g) (hinj : g.Injective)
-    [IsMarkovKernel (encoder.map g)] :
-    accuracy meanings source (encoder.map g) = accuracy meanings source encoder := by
-  rw [accuracy, accuracy, compProd_decoder, compProd_decoder, Kernel.map_prod_eq _ _ hg,
-    ← Measure.map_comp _ _ (hg.prodMap measurable_id),
-    measureMutualInfo_map_prodMap hg measurable_id hinj Function.injective_id]
-
-end Relabelling
-
-/-- The complexity–distortion cost pair of the lexicon. -/
-noncomputable def costPair : ℝ × ℝ :=
-  (complexity source encoder, distortion meanings source encoder)
 
 theorem objective_eq_complexity_add_mul_distortion (β : ℝ) :
     objective meanings source encoder β = complexity source encoder
@@ -271,19 +270,20 @@ theorem objective_eq_complexity_add_mul_distortion (β : ℝ) :
   rw [objective, distortion_eq]
   ring
 
-/-- A minimizer of the objective at `β > 0` lies on the IB curve: no lexicon is both simpler and
-less distorting. -/
-theorem not_costPair_lt {β : ℝ} (hβ : 0 < β)
+/-- A minimizer of the objective at `β > 0` lies on the IB curve: a lexicon at most as complex and
+at most as distorting has the same complexity and distortion. -/
+theorem eq_and_eq_of_forall_objective_le {β : ℝ} (hβ : 0 < β)
     (hmin : ∀ (q : Kernel M W) [IsMarkovKernel q],
       objective meanings source encoder β ≤ objective meanings source q β)
-    (q : Kernel M W) [IsMarkovKernel q] :
-    ¬ costPair meanings source q < costPair meanings source encoder := fun h ↦ by
+    (q : Kernel M W) [IsMarkovKernel q] (hc : complexity source q ≤ complexity source encoder)
+    (hd : distortion meanings source q ≤ distortion meanings source encoder) :
+    complexity source q = complexity source encoder ∧
+      distortion meanings source q = distortion meanings source encoder := by
   have := hmin q
   rw [objective_eq_complexity_add_mul_distortion, objective_eq_complexity_add_mul_distortion,
     sub_le_sub_iff_right] at this
-  obtain ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ := Prod.lt_iff.1 h
-  · exact this.not_gt (add_lt_add_of_lt_of_le h₁ (mul_le_mul_of_nonneg_left h₂ hβ.le))
-  · exact this.not_gt (add_lt_add_of_le_of_lt h₁ (mul_lt_mul_of_pos_left h₂ hβ))
+  have hd' := mul_le_mul_of_nonneg_left hd hβ.le
+  exact ⟨by linarith, hd.antisymm (le_of_mul_le_mul_left (by linarith) hβ)⟩
 
 /-- For `β ≤ 1` a lexicon ignoring the meaning minimizes the objective, so IB optima are informative
 only above `β = 1` (eq. 6). -/

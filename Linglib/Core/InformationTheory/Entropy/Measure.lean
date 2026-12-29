@@ -21,9 +21,9 @@ The Shannon entropy of a measure, following the PFR project's `ForMathlib` entro
 entropy of its probability normalization. On a finite type it falls short of `log (card S)` by the
 divergence from the uniform measure, so only that measure attains the bound.
 
-The mutual information of a measure on a product is `Im[μ] = Hm[μ.fst] + Hm[μ.snd] - Hm[μ]`. On a
-finite type it is the divergence of the joint from its marginals' product, which a kernel on the
-second coordinate cannot increase.
+The mutual information of a measure on a product is its divergence from the product of its
+marginals. On a finite type it is `Hm[μ.fst] + Hm[μ.snd] - Hm[μ]`, and a kernel on the second
+coordinate cannot increase it.
 
 ## Main definitions
 
@@ -35,10 +35,14 @@ second coordinate cannot increase.
 
 * `InformationTheory.measureEntropy_eq_log_card_iff`: only the uniform measure has entropy
   `log (card S)`.
-* `InformationTheory.measureMutualInfo_eq_toReal_klDiv`: mutual information as a divergence.
+* `InformationTheory.measureMutualInfo_eq_measureEntropy_add_sub`: mutual information in terms of
+  entropies.
 * `InformationTheory.measureMutualInfo_parallelComp_id_comp_le`: the data processing inequality.
 
 ## Implementation notes
+
+Mutual information is a real number, so it is `0` where the divergence is infinite. This does not
+happen on finite types, where the data processing inequality is stated.
 
 `[UPSTREAM]` candidate: mathlib has no Shannon entropy of a measure and no mutual information.
 
@@ -234,41 +238,71 @@ end measureEntropy
 
 section measureMutualInfo
 
-/-- The mutual information of a measure on a product is the sum of the entropies of its
-marginals less the entropy of the joint. -/
+/-- The mutual information of a measure on a product is the divergence of the measure from the
+product of its marginals. -/
 noncomputable def measureMutualInfo (μ : Measure (S × T)) : ℝ :=
-  Hm[μ.fst] + Hm[μ.snd] - Hm[μ]
+  (klDiv μ (μ.fst.prod μ.snd)).toReal
 
 @[inherit_doc measureMutualInfo] scoped notation:100 "Im[" μ "]" => measureMutualInfo μ
 
-/-- Mutual information is symmetric in the two coordinates. -/
-theorem measureMutualInfo_map_swap [MeasurableSingletonClass S] [MeasurableSingletonClass T]
-    (ρ : Measure (S × T)) : Im[ρ.map Prod.swap] = Im[ρ] := by
-  rw [measureMutualInfo, measureMutualInfo, Measure.fst_map_swap, Measure.snd_map_swap,
-    measureEntropy_map_of_injective measurable_swap Prod.swap_injective]
-  ring
+theorem measureMutualInfo_nonneg (μ : Measure (S × T)) : 0 ≤ Im[μ] := ENNReal.toReal_nonneg
 
-/-- Mutual information is invariant under injective recodings of the two coordinates. -/
-theorem measureMutualInfo_map_prodMap {S' T' : Type*} [MeasurableSpace S'] [MeasurableSpace T']
-    [MeasurableSingletonClass S'] [MeasurableSingletonClass T'] {f : S → S'} {g : T → T'}
-    (hf : Measurable f) (hg : Measurable g) (hfi : f.Injective) (hgi : g.Injective)
-    (ρ : Measure (S × T)) : Im[ρ.map (Prod.map f g)] = Im[ρ] := by
+/-- A product measure carries no mutual information. -/
+theorem measureMutualInfo_prod (ν₁ : Measure S) (ν₂ : Measure T) [IsProbabilityMeasure ν₁]
+    [IsProbabilityMeasure ν₂] : Im[ν₁.prod ν₂] = 0 := by
+  rw [measureMutualInfo, Measure.fst_prod, Measure.snd_prod, klDiv_self, ENNReal.toReal_zero]
+
+private theorem klDiv_map_swap_le (ρ : Measure (S × T)) [IsFiniteMeasure ρ] :
+    klDiv (ρ.map Prod.swap) ((ρ.map Prod.swap).fst.prod (ρ.map Prod.swap).snd) ≤
+      klDiv ρ (ρ.fst.prod ρ.snd) := by
+  rw [Measure.fst_map_swap, Measure.snd_map_swap, ← Measure.prod_swap]
+  exact klDiv_map_le _ _ measurable_swap
+
+/-- Mutual information is symmetric in the two coordinates. -/
+theorem measureMutualInfo_map_swap (ρ : Measure (S × T)) [IsFiniteMeasure ρ] :
+    Im[ρ.map Prod.swap] = Im[ρ] := by
+  refine congrArg ENNReal.toReal ((klDiv_map_swap_le ρ).antisymm ?_)
+  simpa [Measure.map_map measurable_swap measurable_swap] using
+    klDiv_map_swap_le (ρ.map Prod.swap)
+
+section Map
+
+variable {S' T' : Type*} [MeasurableSpace S'] [MeasurableSpace T'] {f : S → S'} {g : T → T'}
+
+private theorem klDiv_map_prodMap_le (hf : Measurable f) (hg : Measurable g) (ρ : Measure (S × T))
+    [IsFiniteMeasure ρ] : klDiv (ρ.map (Prod.map f g))
+      ((ρ.map (Prod.map f g)).fst.prod (ρ.map (Prod.map f g)).snd) ≤
+        klDiv ρ (ρ.fst.prod ρ.snd) := by
   have h₁ : (ρ.map (Prod.map f g)).fst = ρ.fst.map f := by
     rw [Measure.fst, Measure.fst, Measure.map_map measurable_fst (hf.prodMap hg),
       Measure.map_map hf measurable_fst, Prod.map_fst']
   have h₂ : (ρ.map (Prod.map f g)).snd = ρ.snd.map g := by
     rw [Measure.snd, Measure.snd, Measure.map_map measurable_snd (hf.prodMap hg),
       Measure.map_map hg measurable_snd, Prod.map_snd']
-  rw [measureMutualInfo, measureMutualInfo, h₁, h₂, measureEntropy_map_of_injective hf hfi,
-    measureEntropy_map_of_injective hg hgi,
-    measureEntropy_map_of_injective (hf.prodMap hg) (hfi.prodMap hgi)]
+  rw [h₁, h₂, Measure.map_prod_map _ _ hf hg]
+  exact klDiv_map_le _ _ (hf.prodMap hg)
+
+/-- Mutual information is invariant under measurable embeddings of the two coordinates. -/
+theorem measureMutualInfo_map_prodMap (hf : MeasurableEmbedding f) (hg : MeasurableEmbedding g)
+    (ρ : Measure (S × T)) [IsFiniteMeasure ρ] : Im[ρ.map (Prod.map f g)] = Im[ρ] := by
+  rcases isEmpty_or_nonempty (S × T) with _ | ⟨s, t⟩
+  · simp [measureMutualInfo, Measure.eq_zero_of_isEmpty ρ]
+  obtain ⟨f', hf', hff'⟩ := hf.exists_measurable_extend measurable_id fun _ ↦ ⟨s⟩
+  obtain ⟨g', hg', hgg'⟩ := hg.exists_measurable_extend measurable_id fun _ ↦ ⟨t⟩
+  refine congrArg ENNReal.toReal
+    ((klDiv_map_prodMap_le hf.measurable hg.measurable ρ).antisymm ?_)
+  have h := klDiv_map_prodMap_le hf' hg' (ρ.map (Prod.map f g))
+  rwa [Measure.map_map (hf'.prodMap hg') (hf.measurable.prodMap hg.measurable), Prod.map_comp_map,
+    hff', hgg', Prod.map_id, Measure.map_id] at h
+
+end Map
 
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (μ : Measure (S × T)) [IsProbabilityMeasure μ]
 
-/-- On a finite product, mutual information is the real part of the Kullback–Leibler
-divergence of the joint from the product of its marginals. -/
-theorem measureMutualInfo_eq_toReal_klDiv : Im[μ] = (klDiv μ (μ.fst.prod μ.snd)).toReal := by
+/-- On a finite product, mutual information is the sum of the entropies of the marginals less the
+entropy of the joint. -/
+theorem measureMutualInfo_eq_measureEntropy_add_sub : Im[μ] = Hm[μ.fst] + Hm[μ.snd] - Hm[μ] := by
   have h (a : S) (b : T) : μ.real {(a, b)} * log ((μ.fst.prod μ.snd).real {(a, b)})
       = μ.real {(a, b)} * log (μ.fst.real {a}) + μ.real {(a, b)} * log (μ.snd.real {b}) := by
     rw [Measure.prod_real_singleton]
@@ -300,25 +334,14 @@ theorem measureMutualInfo_eq_toReal_klDiv : Im[μ] = (klDiv μ (μ.fst.prod μ.s
   rw [measureMutualInfo, hf, hs]
   linarith
 
-theorem measureMutualInfo_nonneg : 0 ≤ Im[μ] := by
-  rw [measureMutualInfo_eq_toReal_klDiv]
-  exact ENNReal.toReal_nonneg
-
-/-- A product measure carries no mutual information. -/
-theorem measureMutualInfo_prod (ν₁ : Measure S) (ν₂ : Measure T) [IsProbabilityMeasure ν₁]
-    [IsProbabilityMeasure ν₂] : Im[ν₁.prod ν₂] = 0 := by
-  rw [measureMutualInfo_eq_toReal_klDiv, Measure.fst_prod, Measure.snd_prod, klDiv_self,
-    ENNReal.toReal_zero]
-
 /-- **Data processing.** Pushing the second coordinate through a Markov kernel cannot increase
 mutual information. -/
 theorem measureMutualInfo_parallelComp_id_comp_le {U : Type*} [MeasurableSpace U] [Fintype U]
     [MeasurableSingletonClass U] (η : Kernel T U) [IsMarkovKernel η] :
     Im[(Kernel.id ∥ₖ η) ∘ₘ μ] ≤ Im[μ] := by
   have : Nonempty T := μ.nonempty_of_neZero.map Prod.snd
-  rw [measureMutualInfo_eq_toReal_klDiv, measureMutualInfo_eq_toReal_klDiv,
-    Measure.fst_parallelComp_id_comp, Measure.snd_parallelComp_id_comp,
-    Measure.prod_comp_right]
+  rw [measureMutualInfo, measureMutualInfo, Measure.fst_parallelComp_id_comp,
+    Measure.snd_parallelComp_id_comp, Measure.prod_comp_right]
   exact ENNReal.toReal_mono
     (klDiv_ne_top_iff.mpr ⟨μ.absolutelyContinuous_fst_prod_snd, .of_finite⟩)
     (klDiv_comp_right_le _ _ _)
