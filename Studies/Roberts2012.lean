@@ -22,7 +22,8 @@ what reasons he has for not eating clams is the question that bridges them. The 
 subquestion of the bridging question, and the bridging question is a subquestion of the one about
 seafood. The question about the allergy is not itself a subquestion of the one about seafood, since
 John may lack the allergy and still have another reason, so being a contextual subquestion is not
-transitive.
+transitive. Whether John will eat clams is completely answered by asking about each reason, but only
+in the context, which says that he eats them if and only if he has no reason not to.
 
 ## Implementation notes
 
@@ -118,25 +119,28 @@ theorem wellFormed_whoWhatStrategy (C : Set World) : whoWhatStrategy.WellFormed 
   simp [whoWhatStrategy, whatStrategy, RoseTree.leaf, RoseTree.isSubtree_node_iff, h₁, h₂, h₃,
     or_imp, forall_and]
 
-/-- Completely answering the subquestions of D₀ completely answers *who ate what?*. -/
-theorem answersCompletely_whoWhatStrategy : whoWhatStrategy.AnswersCompletely := by
-  have h x : (whatStrategy x).AnswersCompletely := by
-    refine .node_pair ?_ (.leaf _) (.leaf _)
+/-- In every context, completely answering the subquestions of D₀ completely answers *who ate
+what?*. -/
+theorem answersCompletely_whoWhatStrategy (C : Set World) :
+    whoWhatStrategy.AnswersCompletely C := by
+  have h x : (whatStrategy x).AnswersCompletely C := by
+    refine .node_pair ?_ (.leaf _ _) (.leaf _ _)
     rw [completeAnswers_what]
     exact fun σ hσ ↦ Set.mem_iInter.2 fun | .bagels => hσ.1 | .tofu => hσ.2
   refine .node_pair ?_ (h _) (h _)
   rw [completeAnswers_whoWhat]
   exact fun σ hσ ↦ Set.mem_iInter.2 fun | .hilary => hσ.1 | .robin => hσ.2
 
-/-- Asking only whether `x` ate bagels is enough to resolve what `x` ate, but not to answer it
-completely. -/
+/-- Without contextual information, asking only whether `x` ate bagels is enough to resolve what `x`
+ate, but not to answer it completely. -/
 theorem isComplete_and_not_answersCompletely (x : Person) :
-    Strategy.IsComplete (.node (what x) [.leaf (ofSet (ate x .bagels))]) ∧
-      ¬ Strategy.AnswersCompletely (.node (what x) [.leaf (ofSet (ate x .bagels))]) := by
-  refine ⟨.node (fun _ ↦ ?_) (by simp), fun h ↦ ?_⟩
+    Strategy.IsComplete Set.univ (.node (what x) [.leaf (ofSet (ate x .bagels))]) ∧
+      ¬ Strategy.AnswersCompletely Set.univ (.node (what x) [.leaf (ofSet (ate x .bagels))]) := by
+  refine ⟨Strategy.isComplete_node_iff.2 ⟨fun _ ↦ ?_, by simp⟩, fun h ↦ ?_⟩
   · simpa [RoseTree.leaf, what] using le_iSup (fun y ↦ ofSet (ate x y)) Food.bagels
   · have h := (Strategy.answersCompletely_node_iff.1 h).1 (by simp) (ate x .bagels)
       (by simp [RoseTree.leaf, CompletelyAnsweredBy])
+    rw [Set.univ_inter] at h
     rcases h (ate x .tofu) (by simp [alt_what]) with h | h
     · exact absurd (eq_of_ate_subset h).2 (by simp)
     · exact @h (fun _ _ ↦ True) trivial trivial
@@ -226,5 +230,34 @@ theorem not_wellFormed_bridged :
     ¬ Strategy.WellFormed context (.node seafood [.node reasons [.leaf allergy]]) := fun h ↦
   not_isSubquestionOf_allergy_seafood <|
     (Strategy.wellFormed_node_iff.1 h).1 _ (.head _) (.leaf allergy) (.of_mem_children (.head _))
+
+/-- The strategy that asks whether John will eat clams by asking about each reason not to. -/
+def clamsStrategy : Strategy Seafood :=
+  .node (ofSet {w | w.clams}) [.leaf allergy, .leaf (ofSet {w | w.kosher})]
+
+/-- In the context, answering whether John has each reason answers whether he will eat clams. -/
+theorem answersCompletely_clamsStrategy : clamsStrategy.AnswersCompletely context := by
+  refine Strategy.answersCompletely_node_iff.2 ⟨fun _ σ hσ ↦ ?_, by simp⟩
+  have ha := completelyAnsweredBy_ofSet_iff.1 (hσ (.leaf allergy) (by simp))
+  have hk := completelyAnsweredBy_ofSet_iff.1 (hσ (.leaf (ofSet {w | w.kosher})) (by simp))
+  refine completelyAnsweredBy_ofSet_iff.2 ?_
+  rcases ha with ha | ha
+  · exact .inr fun w hw hc ↦ (hw.1.1 hc).1 (ha hw.2)
+  rcases hk with hk | hk
+  · exact .inr fun w hw hc ↦ (hw.1.1 hc).2 (hk hw.2)
+  · exact .inl fun w hw ↦ hw.1.2 ⟨ha hw.2, hk hw.2⟩
+
+/-- Without the context, the reasons leave open whether John will eat clams. -/
+theorem not_answersCompletely_univ_clamsStrategy :
+    ¬ clamsStrategy.AnswersCompletely Set.univ := by
+  intro h
+  have h := (Strategy.answersCompletely_node_iff.1 h).1 (by simp) {w | w.allergic ∧ w.kosher} (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
+      RoseTree.leaf, RoseTree.value_node, mem_completeAnswers, allergy,
+      completelyAnsweredBy_ofSet_iff]
+    exact ⟨.inl fun _ h ↦ h.1, .inl fun _ h ↦ h.2⟩)
+  rcases completelyAnsweredBy_ofSet_iff.1 h with h | h
+  · exact @h ⟨True, True, False, True⟩ ⟨trivial, trivial, trivial⟩
+  · exact @h ⟨True, True, True, True⟩ ⟨trivial, trivial, trivial⟩ trivial
 
 end Roberts2012

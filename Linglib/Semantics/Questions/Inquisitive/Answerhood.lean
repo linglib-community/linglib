@@ -18,6 +18,9 @@ For *where can I get coffee?*, the information that there is coffee at the corne
 question, and a list of all the places that have coffee and all those that do not completely answers
 it. The first is the mention-some reading of the question and the second is the mention-all reading.
 
+A common ground *decides* a set of answers if one of them follows from it. A common ground that
+decides the alternatives of a question resolves the question, and need not answer it completely.
+
 A narrower partial answer *excludes* an alternative, that is, some alternative is false throughout
 `σ`. On a question with at least two alternatives that are pairwise disjoint, the two notions of
 partial answer coincide.
@@ -27,6 +30,7 @@ partial answer coincide.
 * `Inquisitive.Proposition.CompletelyAnsweredBy`: a state decides every alternative.
 * `Inquisitive.Proposition.PartiallyAnsweredBy`: a state decides some alternative.
 * `Inquisitive.Proposition.Excludes`: a state excludes some alternative.
+* `Inquisitive.DecidedBy`: some member of a set of answers follows from a common ground.
 
 ## Implementation notes
 
@@ -110,6 +114,10 @@ theorem partiallyAnsweredBy_iff_excludes (hQ : (alt Q).PairwiseDisjoint id)
   · exact ⟨a, ha, h⟩
 
 /-! ### Answerhood transmission -/
+
+theorem CompletelyAnsweredBy.anti {τ : Set W} (h : σ ⊆ τ) (hτ : CompletelyAnsweredBy Q τ) :
+    CompletelyAnsweredBy Q σ :=
+  fun p hp ↦ (hτ p hp).imp h.trans h.trans
 
 theorem CompletelyAnsweredBy.mono {P : Proposition (Set W)} (h : CompletelyAnsweredBy Q σ)
     (hsub : alt P ⊆ alt Q) : CompletelyAnsweredBy P σ :=
@@ -236,39 +244,43 @@ def decidableCompletelyAnsweredByPolar {p σ : Set W}
     Decidable (CompletelyAnsweredBy (polar p) σ) :=
   decidable_of_iff _ (completelyAnsweredBy_polar_iff hne hnu).symm
 
+end Inquisitive.Proposition
+
 /-! ### Decision by a common ground -/
 
-section DecidedBy
+namespace Inquisitive
 
-open Filter
+open Filter Proposition
 
-variable {f g : Filter W} {p : Set W} {P : Proposition (Set W)}
+variable {W : Type*} {f g : Filter W} {p : Set W} {H : Set (Set W)} {P : Proposition (Set W)}
 
-/-- The common ground `f` decides the issue `P` when it entails one of its complete answers. -/
-def DecidedBy (P : Proposition (Set W)) (f : Filter W) : Prop := ∃ q ∈ alt P, q ∈ f
+/-- The common ground `f` decides the set of answers `H` when it entails one of them. -/
+def DecidedBy (H : Set (Set W)) (f : Filter W) : Prop := ∃ q ∈ H, q ∈ f
 
-theorem DecidedBy.mono (h : f ≤ g) : P.DecidedBy g → P.DecidedBy f :=
+theorem DecidedBy.anti (h : f ≤ g) : DecidedBy H g → DecidedBy H f :=
   Exists.imp fun _ ⟨hq, hg⟩ ↦ ⟨hq, h hg⟩
 
-theorem DecidedBy.ker_mem (h : P.DecidedBy f) : f.ker ∈ P :=
-  let ⟨q, hq, hf⟩ := h
+@[simp] theorem decidedBy_singleton : DecidedBy {p} f ↔ p ∈ f := by simp [DecidedBy]
+
+@[simp] theorem decidedBy_pair {q : Set W} : DecidedBy {p, q} f ↔ p ∈ f ∨ q ∈ f := by
+  simp [DecidedBy]
+
+theorem DecidedBy.ker_mem (h : DecidedBy (alt P) f) : f.ker ∈ P :=
+  let ⟨_, hq, hf⟩ := h
   P.isLowerSet (Set.sInter_subset_of_mem hf) (mem_of_mem_alt hq)
 
-theorem decidedBy_principal (hQ : Q.IsNormal) : Q.DecidedBy (𝓟 σ) ↔ σ ∈ Q :=
-  (mem_iff_exists_alt_subset hQ).symm
+/-- On a normal question, a state decides the alternatives exactly when it resolves the
+question. -/
+theorem decidedBy_alt_principal {σ : Set W} (hP : P.IsNormal) :
+    DecidedBy (alt P) (𝓟 σ) ↔ σ ∈ P :=
+  (mem_iff_exists_alt_subset hP).symm
 
-@[simp] theorem decidedBy_top : (⊤ : Proposition (Set W)).DecidedBy f := ⟨_, by simp, univ_mem⟩
-
-@[simp] theorem decidedBy_ofSet : (ofSet p).DecidedBy f ↔ p ∈ f := by simp [DecidedBy]
-
-@[simp] theorem decidedBy_polar : (polar p).DecidedBy f ↔ p ∈ f ∨ pᶜ ∈ f := by
+@[simp] theorem decidedBy_alt_polar : DecidedBy (alt (polar p)) f ↔ p ∈ f ∨ pᶜ ∈ f := by
   by_cases h : p = ∅ ∨ p = Set.univ
   · rcases h with rfl | rfl <;> simp [polar_empty, polar_univ]
   · simp [DecidedBy, mem_alt_polar_of_nontrivial (not_or.1 h).1 (not_or.1 h).2]
 
-end DecidedBy
-
-end Inquisitive.Proposition
+end Inquisitive
 
 /-! ### Partition questions -/
 

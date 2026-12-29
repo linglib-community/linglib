@@ -101,12 +101,12 @@ theorem bias_ne_zero_of_mem_projectedSet_polarQuestion
 
 -- (17) after (16)
 theorem settle_assert_self : (K.assert a p).settle id p = K.settle id p :=
-  (settle_push_of_exists_mem (ans := id) (i := {p})
+  (settle_push_of_decidedBy (ans := id) (i := {p})
     ⟨p, Set.mem_singleton p, mem_inf_of_right (mem_principal_self p)⟩).trans
     (settle_commit_self K id a p)
 
 theorem settle_polarQuestion_self : (K.polarQuestion p).settle id p = K.settle id p :=
-  settle_push_of_exists_mem (ans := id) (i := {p, pᶜ})
+  settle_push_of_decidedBy (ans := id) (i := {p, pᶜ})
     ⟨p, Set.mem_insert _ _, mem_inf_of_right (mem_principal_self p)⟩
 
 variable {K p} in

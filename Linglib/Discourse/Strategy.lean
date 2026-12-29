@@ -19,7 +19,8 @@ answer to the higher question.
 
 There are two ways for the subquestions of a question to settle it. They may be such that resolving
 all of them resolves the question, or such that completely answering all of them completely answers
-it. The two agree on partition questions. On a question whose alternatives are only its positive
+it. Both are relative to a context, whose information may be used along with the answers to the
+subquestions. With no information in the context the two agree on partition questions. On a question whose alternatives are only its positive
 answers, resolving the question takes one of them, and answering it completely takes a decision on
 each.
 
@@ -27,14 +28,17 @@ each.
 
 * `Question.Strategy`: strategies of inquiry.
 * `Question.Strategy.WellFormed`: every question is a contextual subquestion of those above it.
-* `Question.Strategy.IsComplete`: resolving the children of a node resolves its question.
+* `Question.Strategy.IsComplete`: resolving the children of a node resolves its question in the
+  context.
 * `Question.Strategy.AnswersCompletely`: completely answering the children of a node completely
-  answers its question.
+  answers its question in the context.
 
 ## Main results
 
 * `Question.Strategy.wellFormed_iff_forall_pairwise`: a strategy is well formed if and only if the
   stack of questions at each of its nodes is.
+* `Question.Strategy.AnswersCompletely.mem_completeAnswers`: a context that completely answers every
+  leaf completely answers the root.
 
 ## Implementation notes
 
@@ -124,54 +128,73 @@ theorem wellFormed_iff_forall_pairwise {C : Set W} {t : Strategy W} :
       List.cons_append, List.pairwise_cons] at this
     exact this.2.1.1 _ (by simp)
 
-/-- A strategy is complete when at every branching node the meet of the children's questions
-entails the parent's question, so that resolving all the subquestions resolves the parent. Leaves
-are complete. -/
-def IsComplete (t : Strategy W) : Prop :=
-  t.Licensed fun q qs ↦ qs ≠ [] → (qs : Multiset (Proposition (Set W))).inf ≤ q
+/-- A strategy is complete in the context `C` when at every branching node a state that resolves the
+children's questions, together with `C`, resolves the parent's question. Leaves are complete. -/
+def IsComplete (C : Set W) (t : Strategy W) : Prop :=
+  t.Licensed fun q qs ↦ qs ≠ [] → (qs : Multiset (Proposition (Set W))).inf ≤ q.relativeTo C
 
-@[simp] theorem isComplete_node_iff {q : Proposition (Set W)} {cs : List (Strategy W)} :
-    IsComplete (.node q cs) ↔
-      (cs ≠ [] → ((cs.map RoseTree.value : Multiset (Proposition (Set W)))).inf ≤ q) ∧
-        ∀ c ∈ cs, IsComplete c := by
+@[simp] theorem isComplete_node_iff {C : Set W} {q : Proposition (Set W)} {cs : List (Strategy W)} :
+    IsComplete C (.node q cs) ↔
+      (cs ≠ [] →
+        ((cs.map RoseTree.value : Multiset (Proposition (Set W)))).inf ≤ q.relativeTo C) ∧
+        ∀ c ∈ cs, IsComplete C c := by
   rw [IsComplete, RoseTree.licensed_node_iff, ne_eq, List.map_eq_nil_iff]
   rfl
 
-theorem IsComplete.node {q : Proposition (Set W)} {cs : List (Strategy W)}
-    (complete : cs ≠ [] → ((cs.map RoseTree.value : Multiset (Proposition (Set W)))).inf ≤ q)
-    (children : ∀ c ∈ cs, IsComplete c) : IsComplete (.node q cs) :=
-  isComplete_node_iff.mpr ⟨complete, children⟩
+theorem IsComplete.leaf (C : Set W) (q : Proposition (Set W)) :
+    IsComplete C (.leaf q : Strategy W) :=
+  isComplete_node_iff.mpr ⟨fun h ↦ absurd rfl h, nofun⟩
 
-theorem IsComplete.leaf (q : Proposition (Set W)) : IsComplete (.leaf q : Strategy W) :=
-  .node (fun h => absurd rfl h) nofun
+/-- A strategy answers completely in the context `C` when at every branching node a state that
+completely answers each child's question, together with `C`, completely answers the parent's
+([roberts-2012] (9), (11)). Leaves answer completely. -/
+def AnswersCompletely (C : Set W) (t : Strategy W) : Prop :=
+  t.Licensed fun q qs ↦
+    qs ≠ [] → ∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) → C ∩ σ ∈ q.completeAnswers
 
-theorem IsComplete.node_pair {q : Proposition (Set W)} {s t : Strategy W}
-    (h : s.value ⊓ t.value ≤ q) (hs : s.IsComplete) (ht : t.IsComplete) :
-    IsComplete (.node q [s, t]) :=
-  .node (fun _ => by simpa using h) (by simp [hs, ht])
-
-/-- A strategy answers completely when at every branching node a state that completely answers
-each child's question completely answers the parent's ([roberts-2012] (11)). Leaves answer
-completely. -/
-def AnswersCompletely (t : Strategy W) : Prop :=
-  t.Licensed fun q qs ↦ qs ≠ [] → ∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) → σ ∈ q.completeAnswers
-
-@[simp] theorem answersCompletely_node_iff {q : Proposition (Set W)} {cs : List (Strategy W)} :
-    AnswersCompletely (.node q cs) ↔
-      (cs ≠ [] → ∀ σ, (∀ c ∈ cs, σ ∈ c.value.completeAnswers) → σ ∈ q.completeAnswers) ∧
-        ∀ c ∈ cs, AnswersCompletely c := by
+@[simp] theorem answersCompletely_node_iff {C : Set W} {q : Proposition (Set W)}
+    {cs : List (Strategy W)} :
+    AnswersCompletely C (.node q cs) ↔
+      (cs ≠ [] → ∀ σ, (∀ c ∈ cs, σ ∈ c.value.completeAnswers) → C ∩ σ ∈ q.completeAnswers) ∧
+        ∀ c ∈ cs, AnswersCompletely C c := by
   rw [AnswersCompletely, RoseTree.licensed_node_iff]
   simp only [ne_eq, List.map_eq_nil_iff, List.forall_mem_map, AnswersCompletely]
 
-theorem AnswersCompletely.leaf (q : Proposition (Set W)) :
-    AnswersCompletely (.leaf q : Strategy W) :=
+theorem AnswersCompletely.leaf (C : Set W) (q : Proposition (Set W)) :
+    AnswersCompletely C (.leaf q : Strategy W) :=
   answersCompletely_node_iff.mpr ⟨fun h ↦ absurd rfl h, nofun⟩
 
-theorem AnswersCompletely.node_pair {q : Proposition (Set W)} {s t : Strategy W}
+/-- A strategy that answers completely in a context does so in every context with more
+information. -/
+theorem AnswersCompletely.anti {C D : Set W} (h : D ⊆ C) :
+    ∀ {t : Strategy W}, AnswersCompletely C t → AnswersCompletely D t
+  | .node q cs, ht => by
+    rw [answersCompletely_node_iff] at ht ⊢
+    exact ⟨fun hne σ hσ ↦ (ht.1 hne σ hσ).anti (Set.inter_subset_inter_left _ h),
+      fun c hc ↦ (ht.2 c hc).anti h⟩
+
+theorem AnswersCompletely.node_pair {C : Set W} {q : Proposition (Set W)} {s t : Strategy W}
     (h : s.value.completeAnswers ∩ t.value.completeAnswers ⊆ q.completeAnswers)
-    (hs : s.AnswersCompletely) (ht : t.AnswersCompletely) : AnswersCompletely (.node q [s, t]) :=
+    (hs : s.AnswersCompletely C) (ht : t.AnswersCompletely C) :
+    AnswersCompletely C (.node q [s, t]) :=
   answersCompletely_node_iff.mpr
-    ⟨fun _ σ hσ ↦ h ⟨hσ s (by simp), hσ t (by simp)⟩, by simp [hs, ht]⟩
+    ⟨fun _ σ hσ ↦ (h ⟨hσ s (by simp), hσ t (by simp)⟩).anti Set.inter_subset_right,
+      by simp [hs, ht]⟩
+
+/-- If a strategy answers completely in the context `C`, and `C` completely answers the question at
+every leaf, then `C` completely answers the question at the root. A question is removed from the
+stack once the common ground answers it ([roberts-2012] (17b)), so when the last leaf is removed the
+root is too. -/
+theorem AnswersCompletely.mem_completeAnswers {C : Set W} :
+    ∀ {t : Strategy W}, AnswersCompletely C t →
+      (∀ s, RoseTree.IsSubtree s t → s.children = [] → C ∈ s.value.completeAnswers) →
+        C ∈ t.value.completeAnswers
+  | .node _ [], _, hl => hl _ (.refl _) rfl
+  | .node q (c :: cs), h, hl => by
+    have h' := answersCompletely_node_iff.1 h
+    have := h'.1 (by simp) C fun d hd ↦ (h'.2 d hd).mem_completeAnswers fun s hs hc ↦
+      hl s (RoseTree.isSubtree_node_iff.2 (.inr ⟨d, hd, hs⟩)) hc
+    rwa [Set.inter_self] at this
 
 end Strategy
 
