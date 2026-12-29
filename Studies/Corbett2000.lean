@@ -564,64 +564,57 @@ theorem teop_inverse :
 namespace Rembarrnga
 
 open Person (Configuration)
+open Number
 
-/-- The traditional analysis of Table 5.17 counts the members of a referent. -/
-def traditional (x : Configuration) : Number :=
-  if x.card ≤ 1 then .singular else if x.card = 2 then .dual
-  else if x.card = 3 then .trial else .plural
-
-/-- The minimal-augmented analysis of Table 5.18 counts the others beyond the logical minimum
-of the referent's person, two members for the speaker with the addressee and one otherwise. -/
-def relative (x : Configuration) : Number :=
-  if x.others ≤ Configuration.minimum x.participants then .minimal
-  else if x.others = Configuration.minimum x.participants + 1 then .unitAugmented
-  else .augmented
+/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. That of
+Table 5.18 is `rembarrnga`. -/
+def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
 theorem unitAugmented_one_more :
-    relative ⟨{.speaker, .addressee}, 1⟩ = relative ⟨{.speaker}, 1⟩ ∧
-      traditional ⟨{.speaker, .addressee}, 1⟩ ≠ traditional ⟨{.speaker}, 1⟩ := by
+    IsValue rembarrnga {.univ} ⟨.univ, 1⟩ .unitAugmented ∧
+      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 1⟩ .unitAugmented ∧
+      IsValue traditional {.univ} ⟨.univ, 1⟩ .trial ∧
+      IsValue traditional {{.speaker}} ⟨{.speaker}, 1⟩ .dual := by
   decide
 
-theorem relative_eq_minimal_iff {x : Configuration} (hx : x ≠ ⊥) :
-    relative x = .minimal ↔ x ∈ Configuration.covered {x.participants} .minimal := by
-  have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.covered_minimal, Number.restrictMinimal_true,
-    Configuration.atomize_region_iff, Configuration.ext_iff]
-  simp only [relative, true_and]
-  split_ifs <;> simp <;> omega
-
-theorem relative_eq_unitAugmented_iff {x : Configuration} (hx : x ≠ ⊥) :
-    relative x = .unitAugmented ↔
-      x ∈ Configuration.covered {x.participants} .unitAugmented := by
-  have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.covered_unitAugmented, Number.restrictMinimal_true,
-    Configuration.atomize_restrictMinimal_false_region_iff, Configuration.ext_iff]
-  simp only [relative, true_and]
-  split_ifs <;> simp <;> omega
+theorem hasUniqueValues (t : Finset SpeechAct.Role) :
+    HasUniqueValues traditional {t} ∧ HasUniqueValues rembarrnga {t} :=
+  ⟨(forall_hasUniqueValues_iff (by decide)).2 (by simp [traditional, Xor]) t,
+    (forall_hasUniqueValues_iff (by decide)).2 (by simp [rembarrnga, Xor]) t⟩
 
 /-- Within a person the traditional values determine the minimal-augmented ones: the second
 analysis draws no distinction the first lacks. -/
-theorem relative_eq_of_traditional_eq {x y : Configuration} (hx : x ≠ ⊥) (hy : y ≠ ⊥)
-    (hp : x.participants = y.participants) (h : traditional x = traditional y) :
-    relative x = relative y := by
-  obtain ⟨s, n⟩ := x
-  obtain ⟨t, m⟩ := y
-  obtain rfl : s = t := hp
-  have hs : s.card ≤ 2 := s.card_le_univ
-  have hn := Configuration.ne_bot_iff_minimum_le.1 hx
-  have hm := Configuration.ne_bot_iff_minimum_le.1 hy
-  have hmin : (Configuration.minimum s = 1 ∧ s.card = 0) ∨
-      (Configuration.minimum s = 0 ∧ 1 ≤ s.card) := by
-    rcases s.eq_empty_or_nonempty with rfl | hne
-    · simp
-    · exact Or.inr ⟨Configuration.minimum_of_nonempty hne, Finset.card_pos.2 hne⟩
-  simp only [traditional, relative, Configuration.card] at h ⊢
-  split_ifs at h ⊢ <;> first | rfl | (exfalso; omega)
+theorem isValue_rembarrnga_iff_of_traditional {t : Finset SpeechAct.Role} {x y : Configuration}
+    {v : Number} (hx : IsValue traditional {t} x v) (hy : IsValue traditional {t} y v)
+    (w : Number) : IsValue rembarrnga {t} x w ↔ IsValue rembarrnga {t} y w := by
+  have hrx := Configuration.covered_subset_region v hx.1.2
+  have hry := Configuration.covered_subset_region v hy.1.2
+  by_cases hv : v.IsDeterminate
+  · obtain ⟨k, hk⟩ := Option.isSome_iff_exists.1 hv
+    have hc := (Configuration.card_eq_of_mem_exactCard hk hx.1.2).trans
+      (Configuration.card_eq_of_mem_exactCard hk hy.1.2).symm
+    have hp := (Finset.mem_singleton.1 hrx.1).trans (Finset.mem_singleton.1 hry.1).symm
+    rw [Configuration.ext hp (by simp only [Configuration.card, hp] at hc; omega)]
+  · obtain rfl : v = .plural := by
+      have := hx.1.1
+      simp only [traditional, Finset.mem_insert, Finset.mem_singleton] at this
+      rcases this with rfl | rfl | rfl | rfl <;> first | rfl | exact absurd (by decide) hv
+    have key : ∀ t, ∀ z ∈ Finset.Iic (⟨.univ, 4⟩ : Configuration),
+        IsValue traditional {t} z .plural → IsValue rembarrnga {t} z .augmented := by
+      decide +kernel
+    have aug {z : Configuration} (hz : IsValue traditional {t} z .plural) :
+        IsValue rembarrnga {t} z .augmented := isValue_truncate.1 <|
+      key t _ (Finset.mem_Iic.2 z.truncate_le_univ_four) (isValue_truncate.2 hz)
+    have hu := (hasUniqueValues t).2
+    exact ⟨fun h ↦ (hu x hrx).unique (aug hx) h ▸ aug hy,
+      fun h ↦ (hu y hry).unique (aug hy) h ▸ aug hx⟩
 
 -- Table 5.17
-theorem traditional_ne_of_relative_eq :
-    relative ⟨{.speaker}, 2⟩ = relative ⟨{.speaker}, 3⟩ ∧
-      traditional ⟨{.speaker}, 2⟩ ≠ traditional ⟨{.speaker}, 3⟩ := by
+theorem isValue_augmented_of_trial_of_plural :
+    IsValue traditional {{.speaker}} ⟨{.speaker}, 2⟩ .trial ∧
+      IsValue traditional {{.speaker}} ⟨{.speaker}, 3⟩ .plural ∧
+      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 2⟩ .augmented ∧
+      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 3⟩ .augmented := by
   decide
 
 end Rembarrnga

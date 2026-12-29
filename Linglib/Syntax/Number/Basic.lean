@@ -15,7 +15,7 @@ public import Mathlib.Tactic.DeriveFintype
 Corbett's typology. A label has no reference of its own: which referents it covers is a matter
 of the number system it belongs to, as the plural is whatever the system's other values leave
 over, and is stated in `Semantics/Plurality/Cardinality.lean` for the values fixed by a
-cardinality and in `Syntax/Person/Configuration.lean` for the values of a person. The
+cardinality and in `Syntax/Number/Reference.lean` for the values of a person. The
 quadral is excluded, Corbett reanalysing apparent quadrals (Sursurunga, Tangga) as paucals.
 
 The numbers a language distinguishes are what its forms are given at. Most languages with number

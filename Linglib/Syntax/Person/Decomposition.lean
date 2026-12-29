@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Person.Category
-public import Linglib.Syntax.Person.Partition
+public import Linglib.Syntax.Person.Geometry
 
 /-!
 # The features of the person values
