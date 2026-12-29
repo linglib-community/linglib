@@ -12,102 +12,55 @@ public import Mathlib.Data.PFun
 /-!
 # Chierchia (1984): Topics in the syntax and semantics of infinitives and gerunds
 
-This file formalizes the theory of control in [chierchia-1984].
+In Chierchia's theory of control an infinitive or gerund denotes a property, and a verb that takes
+one denotes a relation between a property and the verb's other arguments. Control is an entailment
+of that relation, stated by the *Control Principle*, which has three parameters.
 
-In this theory an infinitive or gerund denotes a property. A verb that takes one denotes a
-relation `α : (E → Set W) → X → Set W` between a property and the verb's other arguments `X`.
-Control is an entailment of that relation, stated by the *Control Principle*.
+* A *role* is a partial function that picks out the controller among the arguments.
+* A *force* is necessity or possibility.
+* The *necessities* are a filter of propositions, for each choice of arguments and each world. They
+  follow from a conversational background, in Kratzer's sense. For *try* the background holds what
+  the subject aims at, and for *force* what the subject imposes on the object.
 
-The principle has three parameters.
+A relation obeys the principle if it holds of a property and some arguments exactly when the
+controller exists and has the property as a necessity, or as a possibility. If two relations obey
+the principle with dual forces and the same role and necessities, as *force* and *allow* do, then
+each is the dual of the other whenever a controller exists.
 
-* A *role* `θ : X →. E` is a partial function. It picks out the controller among the arguments.
-* A *force* `q` is necessity or possibility.
-* The *necessities* `N x w` form a filter of propositions, for each choice of arguments `x` and
-  each world `w`. In the source these are the propositions that follow from a conversational
-  background of [kratzer-1981], `(a x).simpleNecessity w`. For *try* the background holds what
-  the subject aims at. For *force* it holds what the subject imposes on the object.
+Passive and detransitivization remove an argument of a relation and existentially quantify it. If
+the resulting relation obeys the principle with a role that is nowhere defined, the original
+relation is empty. A verb whose subject controls therefore has no passive, and a verb whose object
+controls has no intransitive use. If only the original relation obeys the principle, the removed
+argument may still be the controller, as in *it was decided to leave*.
 
-We define `ControlPrinciple α θ q N` as
-
-`w ∈ α P x ↔ ∃ e ∈ θ x, w ∈ q.claim (N x) (P e)`.
-
-So `α P x` holds at `w` exactly when the controller exists and has the property `P` as a
-necessity, or as a possibility, at `w`. Equivalently, `α = atRole θ fun φ x ↦ q.claim (N x) φ`.
-
-We show that a relation obeying the principle holds only of arguments that include a controller.
-It is controlled at `θ`, and it is raising at a position over what `N` reads of the arguments.
-
-Two results concern the force. Suppose `α` and `β` obey the principle with dual forces and the
-same role and necessities, as *force* and *allow* do. Then `(α P x)ᶜ = β (fun e ↦ (P e)ᶜ) x`
-whenever a controller exists. Suppose `α` obeys the principle with necessity over a
-conversational background. Then `α P x ⊆ P e` for all `P` exactly when the background is
-realistic.
-
-Passive and detransitivization remove an argument of a relation and existentially quantify it.
-We write the result as `mapArgs σ α`, where `σ` forgets the removed argument. We show that if
-`mapArgs σ α` obeys the principle with a role that is nowhere defined, then `α = ⊥`. So a verb
-whose subject controls has no passive, and a verb whose object controls has no intransitive use.
-If only `α` obeys the principle, then `mapArgs σ α P y` holds exactly when some value of the
-removed argument is a controller with the property. This is the case of *it was decided to
-leave*.
-The source states the principle in two versions, one required of a verb and of its passive and
-other transforms, and one required of the verb only, and takes the choice between them to
-separate obligatory control from the control of verbs like *decide*. The two results are the two
-versions.
-
-For a diathesis `d` of a verb with relation `R`, the hypothesis of the first result is computed.
-If `d` leaves participant `i` at no slot and `d.denote R` obeys the principle with the role of
-`i`, then `R = ⊥`. We define `closedPassive d` as the short passive of `d` with the participants
-at unexpressed positions unlinked. For every diathesis of an English verb whose controller is not
-its object, `closedPassive d` leaves the controller at no slot, so the result applies.
-
-In the other direction, if `R` obeys the principle with a participant as controller and `d` puts
-that participant at a slot, then `d.denote R` obeys it with the entity at that slot as
-controller, provided the necessities are the same at related tuples. For every diathesis of an
-English verb whose controller is its object, `closedPassive d` keeps the controller at a slot, so
-this applies.
-
-We also show that in the entries of the English verbs, a participant that controls in one
-diathesis controls in every diathesis of that verb with a nonfinite clausal complement, except in
-a raising diathesis such as that of *begin*.
-
-The source's judgments on passives and on verbs with an argument left unexpressed are the examples
-of its data. We define `closedDetransitive d` as `d` with its object left implicit and unlinked. An
-example is modelled when its predicate has an English entry with a nonfinite control diathesis to
-which the example's construction applies, and the source assigns the example control. On those
-examples a sentence is out exactly when its construction leaves the controller at no slot and the
-source assigns it obligatory control: the passives of *try* and *promise* and the intransitive use
-of *persuade* are out, the intransitive use of *promise* is not. Whether the controller is left at
-no slot does not determine the judgment by itself: the passives of *try* and *decide* both leave it
-at no slot, and only the first is out. That is the source's division between obligatory and
-semi-obligatory control.
+The source states the principle in two versions, one required of a verb and of its passive and other
+transforms, and one required of the verb only. It takes the choice between them to separate
+obligatory control from the control of verbs like *decide*.
 
 ## Implementation notes
 
-* `ControlPrinciple` is a predicate on a bare relation, like `ArgumentStructure.IsControlledAt`.
-  We do not bundle a relation with its role and necessities, because one relation can obey the
+* `ControlPrinciple` is a predicate on a bare relation, like `ArgumentStructure.IsControlledAt`. We
+  do not bundle a relation with its role and necessities, because one relation can obey the
   principle while its passive does not.
 * The source states the principle for simple necessity and simple possibility over one
-  conversational background. We state it for any family of filters `N`. Simple necessity is the
-  case `N x = (a x).simpleNecessity`.
-* When `θ x` is undefined, the right side of the principle is false. In the source it is
-  undefined.
-* In the source a role is one partial function on all tuples of a relation and its arguments.
-  Here each relation has its own role `θ : X →. E`.
+  conversational background. We state it for any family of filters `N`. Simple necessity is the case
+  `N x = (a x).simpleNecessity`.
+* When `θ x` is undefined, the right side of the principle is false. In the source it is undefined.
+* In the source a role is one partial function on all tuples of a relation and its arguments. Here
+  each relation has its own role `θ : X →. E`.
 
 ## TODO
 
-* The source requires the controller to be adjacent to the property in function-argument
-  structure, and fills in the role from a hierarchy of thematic roles. Neither is formalized.
-  The entries of the English control verbs record no entailment profiles to read a role from.
+* The source requires the controller to be adjacent to the property in function-argument structure,
+  and fills in the role from a hierarchy of thematic roles. Neither is formalized. The entries of
+  the English control verbs record no entailment profiles to read a role from.
 * The source defines a role for arguments that have no thematic role, and uses it to relate
   expletive subjects to referential opacity. This is not formalized.
-* The examples with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough*
-  are not modelled: the English inventory has no entry for them. Nor are the examples with
-  *teach* and an infinitive, or *paint* and a resultative adjective, whose entries record no
-  such frame.
-* `closedPassive` is the short passive. The long passive, with the agent in an adpositional
-  phrase, is not formalized.
+* The examples with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough* are
+  not modelled: the English inventory has no entry for them. Nor are the examples with *teach* and
+  an infinitive, or *paint* and a resultative adjective, whose entries record no such frame.
+* `closedPassive` is the short passive. The long passive, with the agent in an adpositional phrase,
+  is not formalized.
 
 ## References
 

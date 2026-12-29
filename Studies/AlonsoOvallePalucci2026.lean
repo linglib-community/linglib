@@ -9,31 +9,27 @@ public import Linglib.Data.Examples.AlonsoOvallePalucci2026
 # Alonso-Ovalle & Palucci (2026): *Have* causatives
 
 In *Mary had Jo do the dishes* and *The rainstorm had Jo's basement flooding*, causative *have*
-expresses circumstantial necessity. It takes an eventuality that its subject is part of, the
-anchor, and says that the outcome its complement describes occurs in every world that contains a
-counterpart of the anchor and where certain facts about the world of the anchor still hold. The
-anchor may be a state of intending, but it is the existence of the intention that fixes the worlds
-and not its content.
+expresses circumstantial necessity. It takes an eventuality that its subject is part of, the anchor,
+and says that the outcome its complement describes occurs in every world that contains a counterpart
+of the anchor and where certain facts about the world of the anchor still hold. The anchor may be a
+state of intending, but it is the existence of the intention that fixes the worlds and not its
+content.
 
 The facts retained are facts, so the world of the anchor is one of these worlds and the outcome
-occurs there. Nothing else limits them. With a suitable choice the sentence claims no more than
-that the outcome occurred, and the same sentence can be true on one choice and false on another:
-whether the apprentice's spell had the victim turn to stone depends on whether the enabling spell of
-the head sorcerer is kept. The anchor matters in the same way. The flip of a switch that turns a
-light red or green at random did not have the light turn green, while the flip together with the
-state of the circuit did. No anchor and no choice of facts make it true both that the outcome was
-green and that red was possible, so the free choice reading of *red or green* needs the smaller
-anchor.
+occurs there. Nothing else limits the choice of facts. With a suitable choice the sentence claims no
+more than that the outcome occurred, and the same sentence can be true on one choice and false on
+another. Whether the apprentice's spell had the victim turn to stone depends on whether the enabling
+spell of the head sorcerer is kept. The anchor matters in the same way. The flip of a switch that
+turns a light red or green at random did not have the light turn green, while the flip together with
+the state of the circuit did.
 
-*Let* differs from *have* in force: it says that the outcome occurs in some of these worlds. What
+*Let* differs from *have* in force. It says that the outcome occurs in some of these worlds. What
 Mary had Jo do she let Jo do, but *Mary let Jo do the dishes* does not entail that Jo did them,
 since the world where the outcome occurs need not be the world of the anchor.
 
 The complement is an aspectual phrase that relates the outcome to the reference time, and the aspect
 of the matrix clause relates the anchor to it. An outcome that lies after a reference time
-containing the anchor cannot start before the anchor does. If instead the outcome surrounds the
-reference time and the anchor is within it, then the two start together, when the reference time
-does.
+containing the anchor cannot start before the anchor does.
 
 ## Implementation notes
 

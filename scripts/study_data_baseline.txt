@@ -11,7 +11,6 @@ Arka2013
 ArnoldEtAl2000
 AssmannEtAl2023
 Audring2019
-Baker1985
 BaleKhanjian2014
 BarLevBassi2026
 Barker2002
@@ -23,7 +22,6 @@ Bohnemeyer2004
 Bondarenko2022
 Borer2005
 BrueningAlKhalaf2020
-BuccolaCrnic2021
 ChandleeEtAl2019
 Charnavel2019
 Chierchia2004

@@ -13,16 +13,22 @@ public import Linglib.Data.Languages
 /-!
 # Blok (2015): The semantics and pragmatics of directional numeral modifiers
 
-This file formalizes Blok's account of numeral modifiers built on directional prepositions, such
-as *up to*, in a semantics where a sentence raises a set of possibilities. *Up to n* raises *at
-least m* for each $m$ from the lowest positive point $s$ of the scale to $n$, so it asserts only
-*at least s*, and [exhaustifying its possibilities against the question of how
-many](##Blok2015.sUnion_exh_upTo) adds the upper bound. A modifier of Nouwen's Class B must raise
-more than one possibility, which [fails at the bottom of the scale](##Blok2015.nontrivial_upTo)
-and which [the Maxim of Interactive Sincerity cannot
-enforce](##Blok2015.forall_interactiveSincerity_upTo_iff). Asserting a lower bound, *up to* is
-upward entailing and, unlike *at most*, [licenses no negative polarity
-item](##Blok2015.admits_hoeven). [The paper's judgments follow](##Blok2015.judgment_rows).
+Some numeral modifiers are built on directional prepositions, such as *up to*. In Blok's account a
+sentence raises a set of possibilities. *Up to n* raises *at least m* for each $m$ from the lowest
+positive point $s$ of the scale to $n$, so it asserts only *at least s*, and exhaustifying its
+possibilities against the question of how many adds the upper bound. A modifier of Nouwen's Class B
+must raise more than one possibility, which fails at the bottom of the scale and which the Maxim of
+Interactive Sincerity cannot enforce. Asserting a lower bound, *up to* is upward entailing and,
+unlike *at most*, licenses no negative polarity item.
+
+## Main results
+
+* `Blok2015.sUnion_exh_upTo`: exhaustifying the possibilities of *up to* adds the upper bound.
+* `Blok2015.nontrivial_upTo`: when *up to* raises more than one possibility.
+* `Blok2015.forall_interactiveSincerity_upTo_iff`: the Maxim of Interactive Sincerity does not
+  enforce this.
+* `Blok2015.admits_hoeven`: *up to* licenses no negative polarity item, unlike *at most*.
+* `Blok2015.judgment_rows`: the judgments of the paper.
 
 ## Implementation notes
 
@@ -30,13 +36,12 @@ item](##Blok2015.admits_hoeven). [The paper's judgments follow](##Blok2015.judgm
   `Set (Set ℕ)`: the library's `Inquisitive.Proposition` is closed downward and would merge the
   nested possibilities of *up to*. The choice functions of the entries are dropped, since applying
   them pointwise yields the set they choose from (`CoppockBrochhagen2013.range_choice_apply`).
-* *At most* is Coppock and Brochhagen's entry on the one-sided answers to the question of how
-  many, ranked by their lower bounds.
+* *At most* is Coppock and Brochhagen's entry on the one-sided answers to the question of how many,
+  ranked by their lower bounds.
 * The account covers the language file's Class B modifiers that set an upper bound, checked against
   their language file readings, and a modifier is directional when its entry is built on a
-  directional
-  preposition. A row's number is counted in the unit of its scale: eggs one by one, cake by the
-  slice, an absence by the day.
+  directional preposition. A row's number is counted in the unit of its scale: eggs one by one, cake
+  by the slice, an absence by the day.
 * The scope of a modified numeral is the cardinal quantifier of what the sentence asserts, as a
   licenser indexed by its finite restrictor, as the library's licensing contexts are.
 
@@ -44,8 +49,8 @@ item](##Blok2015.admits_hoeven). [The paper's judgments follow](##Blok2015.judgm
 
 * The evaluative adverbs, which target what a sentence asserts, and the plurals and modals that
   supply a range of values are not formalized.
-* The examples in languages other than English and Dutch are not recorded, their modifiers having
-  no language file entries.
+* The examples in languages other than English and Dutch are not recorded, their modifiers having no
+  language file entries.
 
 ## References
 

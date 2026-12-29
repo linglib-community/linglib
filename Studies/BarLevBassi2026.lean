@@ -19,26 +19,34 @@ public import Linglib.Languages.English.Pronouns
 # Bar-Lev and Bassi (2026): Infelicity with homogeneity
 
 Guerrini and Wehbe derive the oddness of *she read the books* after *I knew she read some of them*
-from a homogeneity presupposition that leaves the assertion uninformative. That verdict
-[depends on the context alone](##BarLevBassi2026.not_informative_of_subset), so it extends to the
-acceptable *she DID read the books*. Bar-Lev and Bassi blame focus: the least F-marking of the
-clause congruent to a background question [marks one head](##BarLevBassi2026.minimal_congruent_iff),
-the covert domain variable for *some or all?* and the polarity head for *all or not all?*, and a
-plural definite is acceptable [where that head is pronounced](##BarLevBassi2026.judgments). A
-homogeneity presupposition, where one is needed, is that of the polar question the sentence
-answers, and accommodating it gives [their sentence](##BarLevBassi2026.pexPlural_eq_condEvent).
+from a homogeneity presupposition that leaves the assertion uninformative. That verdict depends on
+the context alone, so it extends to the acceptable *she DID read the books*. Bar-Lev and Bassi blame
+focus: the least F-marking of the clause congruent to a background question marks one head, the
+covert domain variable for *some or all?* and the polarity head for *all or not all?*, and a plural
+definite is acceptable where that head is pronounced. A homogeneity presupposition, where one is
+needed, is that of the polar question the sentence answers, and accommodating it gives their
+sentence.
+
+## Main results
+
+* `BarLevBassi2026.not_informative_of_subset`: whether the assertion is uninformative depends on the
+  context alone.
+* `BarLevBassi2026.minimal_congruent_iff`: the least F-marking congruent to each background question
+  marks one head.
+* `BarLevBassi2026.judgments`: a plural definite is acceptable where that head is pronounced.
+* `BarLevBassi2026.pexPlural_eq_condEvent`: the homogeneity presupposition is that of the polar
+  question.
 
 ## Implementation notes
 
-* The clause is the implicature account's, `Exh` over Bar-Lev's existential pluralization, with
-  two heads that can be F-marked: the polarity head, above `Exh`, and the domain variable of the
-  pluralization, whose alternatives are its subdomains. Alternatives to the overt lexical
-  material are not modelled; the paper assumes with Fox and Katzir that they are no more complex
-  than the material and so are not quantificational.
+* The clause is the implicature account's, `Exh` over Bar-Lev's existential pluralization, with two
+  heads that can be F-marked: the polarity head, above `Exh`, and the domain variable of the
+  pluralization, whose alternatives are its subdomains. Alternatives to the overt lexical material
+  are not modelled; the paper assumes with Fox and Katzir that they are no more complex than the
+  material and so are not quantificational.
 * Congruence to *some or all?* is the appendix's, that each answer be a disjunction of focus
-  alternatives, `Q ⊆ supClosure fv`; under the paper's containment `Q ⊆ fv` no marking is
-  congruent. Focus minimization is `Minimal` over the markings, ordered by which heads are
-  F-marked.
+  alternatives, `Q ⊆ supClosure fv`; under the paper's containment `Q ⊆ fv` no marking is congruent.
+  Focus minimization is `Minimal` over the markings, ordered by which heads are F-marked.
 * The atoms are an independent family: every set of them is the set of those satisfying the
   predicate at some world.
 * A row holds a plural definite and, as its alternatives, the quantified counterparts the paper
@@ -51,8 +59,8 @@ answers, and accommodating it gives [their sentence](##BarLevBassi2026.pexPlural
 * The alternative on which the focus value keeps the alternatives without `Exh` as well, and the
   accommodation of a question other than the one asked (§5.3).
 * The question *none or all?* of (13a-ii) has the answers of the polar question (43a) and still
-  rejects the plural answer; the paper takes congruence to see the form of the question, which a
-  set of propositions does not record.
+  rejects the plural answer; the paper takes congruence to see the form of the question, which a set
+  of propositions does not record.
 * Focus on overt material inside the plural, *his PHONOLOGY papers*, and the legality question
   behind *she's not MARRIED to those people*.
 * The clause is affirmative; the negative rows are read by the same map from stress to head.

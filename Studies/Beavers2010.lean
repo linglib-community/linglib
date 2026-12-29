@@ -15,18 +15,19 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Beavers (2010): The Structure of Lexical Meaning
 
-This file formalizes Beavers's account of object/oblique alternations. A role is a set of lexical
-entailments closed under entailment, and an alternating participant's role as oblique is minimally
-weaker than its role as direct argument. The affectedness entailments are the conditions of the
-Affectedness Hierarchy, with the scalar relation read, as the paper reads it, as possibly ending at
-some goal. A variant's logical form says where the participant ends up, at the goal the predicate
-supplies, at some goal, or possibly so, and the role it lexically assigns is the degree that result
-names. Each alternation the paper assigns roles to is then a minimal contrast, as is a conative that
-embeds the object's result under a modality, unless that result is the predicate's goal, and the
-judgments of the conatives and of the *load* locative under diagnostics of change follow. The double
-modality of *hit at* leaves it unspecified for change only along a modal base that is not
-transitive. Total traversal of a path is quantized change read of the scale, and the dative
-alternation runs on a chain of arrival and possession.
+In an object/oblique alternation, as in *Kim cut the rope* and *Kim cut at the rope*, one
+participant is a direct argument in one variant and an oblique in the other. A role is a set of
+lexical entailments closed under entailment. On Beavers's account an alternating participant's role
+as oblique is minimally weaker than its role as direct argument. The affectedness entailments are
+the conditions of the Affectedness Hierarchy, with the scalar relation read, as the paper reads it,
+as possibly ending at some goal. A variant's logical form says where the participant ends up, at the
+goal the predicate supplies, at some goal, or possibly so, and the role it lexically assigns is the
+degree that result names. Each alternation the paper assigns roles to is then a minimal contrast, as
+is a conative that embeds the object's result under a modality, unless that result is the
+predicate's goal, and the judgments of the conatives and of the *load* locative under diagnostics of
+change follow. The double modality of *hit at* leaves it unspecified for change only along a modal
+base that is not transitive. Total traversal of a path is quantized change read of the scale, and
+the dative alternation runs on a chain of arrival and possession.
 
 ## Implementation notes
 
@@ -45,16 +46,16 @@ alternation runs on a chain of arrival and possession.
   ones that name these roles.
 * Each alternation is typed by the section of Levin's catalogue it falls under. Levin's *cut* class
   lists no locative alternation, so the *cut* locative, which Beavers takes from Fillmore, has none.
-* The degrees of traversal are the formulas of the degrees of affectedness abstracted over the
-  scale instead of the theme, so the file states each formula once. Only total traversal enters the
+* The degrees of traversal are the formulas of the degrees of affectedness abstracted over the scale
+  instead of the theme, so the file states each formula once. Only total traversal enters the
   extended hierarchy of roles, and naming a role by its strongest entailment rules out affected
   paths, as the paper assumes.
-* The paper states its conditions of a sentence with the theme and event given; the file states
-  them of a relation, over all themes and events. A goal the predicate supplies is a function of
-  the participant, as the size of the pizza is, and the end of the stairs is read by the result
-  relation relative to the scale.
-* Beavers's rough correspondence with Dowty's proto-patient entailments is not formalized, since
-  it marks two of its cells as uncertain.
+* The paper states its conditions of a sentence with the theme and event given; the file states them
+  of a relation, over all themes and events. A goal the predicate supplies is a function of the
+  participant, as the size of the pizza is, and the end of the stairs is read by the result relation
+  relative to the scale.
+* Beavers's rough correspondence with Dowty's proto-patient entailments is not formalized, since it
+  marks two of its cells as uncertain.
 
 ## TODO
 

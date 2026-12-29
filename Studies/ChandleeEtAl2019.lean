@@ -10,15 +10,24 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Chandlee et al. (2019): Learning with Partially Ordered Representations
 
-The paper orders the connected structures in models of strings by the subfactor relation and asks
-a learner for the most general grammar of forbidden subfactors consistent with a sample. The
-factors of a word form a lower set in that order, and the strictly local sets are the closed sets
-of a closure operator, so [the minimal forbidden factors generate the closure of the
-sample](##isAdequate_mostGeneral), uniquely so [up to equivalent
-factors](##IsAdequate.image_toAntisymmetrization). For segments, [one feature-labelled subfactor
-lies below the four sibilant pairs](##antPost_le_diagram) and [sorts the paper's Samala
-words](##sibilantsOf_mem_language_iff); symmetric harmony needs [its mirror
-image](##navajoSibilantHarmony_language_eq).
+The paper orders the connected structures in models of strings by the subfactor relation and asks a
+learner for the most general grammar of forbidden subfactors consistent with a sample. The factors
+of a word form a lower set in that order, and the strictly local sets are the closed sets of a
+closure operator, so the minimal forbidden factors generate the closure of the sample, uniquely so
+up to equivalent factors. For segments, one feature-labelled subfactor lies below the four sibilant
+pairs and sorts the paper's Samala words; symmetric harmony needs its mirror image.
+
+## Main results
+
+* `ChandleeEtAl2019.isAdequate_mostGeneral`: the minimal forbidden factors generate the closure of
+  the sample.
+* `ChandleeEtAl2019.IsAdequate.image_toAntisymmetrization`: they are unique up to equivalent
+  factors.
+* `ChandleeEtAl2019.antPost_le_diagram`: one feature-labelled subfactor lies below the four sibilant
+  pairs.
+* `ChandleeEtAl2019.sibilantsOf_mem_language_iff`: which Samala words the grammar admits.
+* `ChandleeEtAl2019.navajoSibilantHarmony_language_eq`: symmetric harmony needs the mirror image of
+  the factor.
 
 ## Implementation notes
 

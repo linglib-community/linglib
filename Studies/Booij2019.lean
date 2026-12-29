@@ -15,39 +15,43 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Booij (2019): The role of schemas in Construction Morphology
 
-This file formalizes Booij's templatic and second-order schemas as patterns, rows of constants
-and coindexed variables. The Damascus Arabic occupation schema (2) writes one root consonant
-twice, and the words it subsumes are
-[the words $C_1aC_2C_2aaC_3$](##occupation_le_iff).
+A schema of Construction Morphology is a pattern, a row of constants and coindexed variables. The
+Damascus Arabic occupation schema (2) writes one root consonant twice, and the words it subsumes are
+the words $C_1aC_2C_2aaC_3$.
 
-A second-order schema is one pattern over the positions of two sisters, which fill their
-coindexed variables alike. Javanese partial reduplication (13) pairs
-[a reduplicant $C_1\text{ə}C_1y$ with the base $C_1y$](##reduplication_pairs_iff), and the Egyptian
-Arabic comparative (16) pairs [an adjective $C_1VC_2VC_3$ with the comparative
-$aC_1C_2aC_3$](##comparative_pairs_iff). Neither pairing is a product of a condition on each
-sister, since *kibiir* pairs with *akbar* and *tixiin* with *atxan* but
-[*kibiir* not with *atxan*](##comparative_ne_prod), and
-[likewise for the reduplicants](##reduplication_ne_prod). No schema over single words, and so no
-higher-order schema dominating the sisters, states the correspondence, which the coindexation
-alone carries.
+A *second-order schema* is one pattern over the positions of two sisters, which fill their coindexed
+variables alike. Javanese partial reduplication (13) pairs a reduplicant $C_1\text{ə}C_1y$ with the
+base $C_1y$, and the Egyptian Arabic comparative (16) pairs an adjective $C_1VC_2VC_3$ with the
+comparative $aC_1C_2aC_3$. Neither pairing is a product of a condition on each sister, since
+*kibiir* pairs with *akbar* and *tixiin* with *atxan* but *kibiir* not with *atxan*, and likewise
+for the reduplicants. No schema over single words, and so no higher-order schema dominating the
+sisters, states the correspondence, which the coindexation alone carries.
+
+## Main results
+
+* `Booij2019.occupation_le_iff`: the words the occupation schema subsumes.
+* `Booij2019.reduplication_pairs_iff`, `Booij2019.comparative_pairs_iff`: the pairs of sisters that
+  the two second-order schemas relate.
+* `Booij2019.comparative_ne_prod`, `Booij2019.reduplication_ne_prod`: neither pairing is a product
+  of a condition on each sister.
 
 ## Implementation notes
 
 * The words are the CLDF forms of `Data/Wordlist/Booij2019.json`. The Arabic words are read one
   segment per slot by `slots`; the Javanese words are read by `baseOf` and `reduplicantOf`, whose
   slots hold sequences of segments, so that `y` takes the residue after the initial consonant.
-* A variable is a slot at `⊥`, which any filler fills, where Booij's `C` takes a consonant and
-  `V` a vowel.
+* A variable is a slot at `⊥`, which any filler fills, where Booij's `C` takes a consonant and `V` a
+  vowel.
 * Only the phonological level of each schema is encoded, not the syntactic and semantic levels or
   the coindex that links the three, and not which variables are open to new fillers.
 
 ## TODO
 
-* Typed variables need slots that hold descriptions strictly between `⊥` and a segment, which
-  the flat order does not have.
+* Typed variables need slots that hold descriptions strictly between `⊥` and a segment, which the
+  flat order does not have.
 * The higher-order schema (5) for Dutch *-er* and its four subschemas, the sister schemas (10)′,
-  (11) and (14), the allomorphy schema (18), whose `f/s` and `v/z` are classes of segments, and
-  the affixoid subschemas of Section 4.
+  (11) and (14), the allomorphy schema (18), whose `f/s` and `v/z` are classes of segments, and the
+  affixoid subschemas of Section 4.
 
 ## References
 

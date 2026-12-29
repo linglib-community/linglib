@@ -12,28 +12,27 @@ public import Linglib.Semantics.Quantifier.Permutation
 /-!
 # Carcassi, Steinert-Threlkeld and Szymanik (2021): Monotone Quantifiers Emerge
 
-[carcassi-steinert-threlkeld-szymanik-2021] grade the upward monotonicity of a quantifier by the
-uncertainty coefficient ([theil-1970]) of its truth value given whether some substructure
-verifies it, and its downward monotonicity given whether some superstructure does. A structure
-records which members of a fixed restrictor lie in the scope, so structures are sets ordered by
-inclusion, a quantifier is a predicate of them, and its two degrees are the degrees of
-monotonicity of that predicate.
+Carcassi, Steinert-Threlkeld and Szymanik grade the upward monotonicity of a quantifier by the
+uncertainty coefficient (Theil) of its truth value given whether some substructure verifies it, and
+its downward monotonicity given whether some superstructure does. A structure records which members
+of a fixed restrictor lie in the scope, so structures are sets ordered by inclusion, a quantifier is
+a predicate of them, and its two degrees are the degrees of monotonicity of that predicate.
 
-The degree the paper reports for a learner reads the input and output bits of the quantifier
-either way, and is the largest upward degree among the quantifier, its inner and outer negations
-and its dual. Under a probability that complementation preserves, as the uniform one does, it is
-the largest of the upward and downward degrees of the quantifier and of its outer negation. For
-a quantifier that is neither trivially true nor trivially false it is `1` exactly when the
-quantifier is upward or downward monotone. The degree of quantity is the uncertainty coefficient
-of the truth value given the number of individuals in the scope, and is `1` exactly for the
-quantifiers that no permutation of the restrictor changes.
+The degree the paper reports for a learner reads the input and output bits of the quantifier either
+way, and is the largest upward degree among the quantifier, its inner and outer negations and its
+dual. Under a probability that complementation preserves, as the uniform one does, it is the largest
+of the upward and downward degrees of the quantifier and of its outer negation. For a quantifier
+that is neither trivially true nor trivially false it is 1 exactly when the quantifier is upward or
+downward monotone. The degree of quantity is the uncertainty coefficient of the truth value given
+the number of individuals in the scope, and is 1 exactly for the quantifiers that no permutation of
+the restrictor changes.
 
 ## Implementation notes
 
 * The paper's probability is uniform; the characterizations assume only that every scope has
   positive probability.
-* The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of
-  ten are those of the learner's degree. The iterated-learning simulations are not formalized.
+* The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of ten
+  are those of the learner's degree. The iterated-learning simulations are not formalized.
 
 ## References
 

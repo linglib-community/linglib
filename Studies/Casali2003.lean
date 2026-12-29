@@ -14,31 +14,38 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Casali (2003): [ATR] value asymmetries and underlying vowel inventory structure
 
-An underlying inventory with a tongue-root contrast is a 5Ht, 4Ht(H) or 4Ht(M) system according
-to which heights carry the contrast; [Akan's nine vowels are 5Ht](##inventoryType?_akan) and
-[Standard Yoruba's seven are 4Ht(M)](##inventoryType?_yoruba). The paper's survey of 110
-Niger-Congo and Nilo-Saharan languages finds [+ATR] systematically dominant where high vowels
-contrast and [−ATR] where only mid vowels do, and its last section derives the correlation from
-lexical specification: only one value is present underlyingly, and the inventory decides which.
-MAX([ATR]) and MAX([ATR])root preserve the specified value, *[ATR] penalizes it, and HARMONY
-demands agreement. The rankings of these four constraints under which
-[affixes take the root's value](##rootControl_iff) and under which
-[the specified value wins from either position](##dominant_iff) are characterized, and under no
-ranking does [the unspecified value override a specified root](##neutralizes_of_language_eq) unless
-the contrast is lost, so that [a 4Ht(M) language with [+ATR] dominance](##yorubaPlus) is not
-generated. A ban on [+ATR] low vowels above MAX([ATR]) gives
-[indirect [−ATR] dominance](##reversal_eq) before a low-vowel suffix.
+An underlying inventory with a tongue-root contrast is a 5Ht, 4Ht(H) or 4Ht(M) system according to
+which heights carry the contrast. Akan's nine vowels are 5Ht and Standard Yoruba's seven are 4Ht(M).
+The paper's survey of 110 Niger-Congo and Nilo-Saharan languages finds [+ATR] systematically
+dominant where high vowels contrast and [−ATR] where only mid vowels do, and its last section
+derives the correlation from lexical specification. Only one value is present underlyingly, and the
+inventory decides which. MAX([ATR]) and MAX([ATR])root preserve the specified value, *[ATR]
+penalizes it, and HARMONY demands agreement. The rankings of these four constraints under which
+affixes take the root's value and under which the specified value wins from either position are
+characterized, and under no ranking does the unspecified value override a specified root unless the
+contrast is lost, so that a 4Ht(M) language with [+ATR] dominance is not generated. A ban on [+ATR]
+low vowels above MAX([ATR]) gives indirect [−ATR] dominance before a low-vowel suffix.
+
+## Main results
+
+* `Casali2003.inventoryType?_akan`, `Casali2003.inventoryType?_yoruba`: the types of the Akan and
+  the Yoruba inventories.
+* `Casali2003.rootControl_iff`: the rankings under which affixes take the root's value.
+* `Casali2003.dominant_iff`: the rankings under which the specified value wins from either position.
+* `Casali2003.neutralizes_of_language_eq`: the unspecified value overrides a specified root only
+  where the contrast is lost.
+* `Casali2003.reversal_eq`: a ban on [+ATR] low vowels gives indirect [−ATR] dominance.
 
 ## Implementation notes
 
 * The [ATR] value is `Phonology.Feature.atr` read as `Bool`, `true` for [+ATR]. A contrast at a
-  height is a [+ATR] vowel of that height whose [−ATR] twin is also in the inventory. The low
-  vowel of the schematic inventories is the language files' /a/.
-* An underspecified representation is rendered by constraints that see only the specified value
-  `s`: inputs and candidates are fully valued root–affix pairs, and a value is specified when it
-  equals `s`. Every input has all four candidates.
-* An affix outside any harmonic context is evaluated by *[ATR] and MAX([ATR]) alone
-  (`affixSystem`), under the same ranking as the harmonic words.
+  height is a [+ATR] vowel of that height whose [−ATR] twin is also in the inventory. The low vowel
+  of the schematic inventories is the language files' /a/.
+* An underspecified representation is rendered by constraints that see only the specified value `s`:
+  inputs and candidates are fully valued root–affix pairs, and a value is specified when it equals
+  `s`. Every input has all four candidates.
+* An affix outside any harmonic context is evaluated by *[ATR] and MAX([ATR]) alone (`affixSystem`),
+  under the same ranking as the harmonic words.
 
 ## TODO
 

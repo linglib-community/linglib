@@ -6,18 +6,28 @@ public import Linglib.Data.Examples.AloniVanOrmondt2023
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Aloni and van Ormondt (2023): modified numerals and split disjunction
+# Aloni and van Ormondt (2023): Modified numerals and split disjunction
 
 Superlative modifiers (*at least n*, *at most n*) convey that the speaker does not know the amount,
 where comparative modifiers (*more than n*, *fewer than n*) with the same truth conditions do not.
-Following Büring, a superlative is the split disjunction of the bare numeral and a comparative,
-*at least n* as *n or more*, and Aloni's neglect-zero enrichment, raised to the first-order logic
-QBSML, derives the difference. A numeral predicate is a set of amounts. The split [keeps the truth
-conditions](##support_translate_iff), but the enriched superlative [leaves the amount
-open](##exists_eq_and_exists_gt_of_support_enrich), so [a speaker who knows the amount can assert
-only the comparative](##support_enrich_translate_iff_of_settled). Negated, the superlative [says
-what the comparative says](##support_enrich_neg_translate_ge), and under a universal quantifier its
-disjuncts split over individuals, [obviating the ignorance](##obviation).
+Following Büring, a superlative is the split disjunction of the bare numeral and a comparative, *at
+least n* as *n or more*, and Aloni's neglect-zero enrichment, raised to the first-order logic QBSML,
+derives the difference. A numeral predicate is a set of amounts. The split keeps the truth
+conditions, but the enriched superlative leaves the amount open, so a speaker who knows the amount
+can assert only the comparative. Negated, the superlative says what the comparative says, and under
+a universal quantifier its disjuncts split over individuals, obviating the ignorance.
+
+## Main results
+
+* `AloniVanOrmondt2023.support_translate_iff`: the split keeps the truth conditions.
+* `AloniVanOrmondt2023.exists_eq_and_exists_gt_of_support_enrich`: the enriched superlative leaves
+  the amount open.
+* `AloniVanOrmondt2023.support_enrich_translate_iff_of_settled`: a speaker who knows the amount can
+  assert only the comparative.
+* `AloniVanOrmondt2023.support_enrich_neg_translate_ge`: the negated superlative says what the
+  comparative says.
+* `AloniVanOrmondt2023.obviation`: under a universal quantifier the disjuncts split over individuals
+  and no ignorance follows.
 
 ## Implementation notes
 
@@ -25,8 +35,8 @@ disjuncts split over individuals, [obviating the ignorance](##obviation).
   amount of each of its two objects, so `w_{PaQb}` is the world where `a` has three and `b` four.
 * The free-choice, distribution and negation facts hold for any `NE`-free disjuncts and are the
   theorems of `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`; with a state-based accessibility
-  relation, `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of
-  exactly `n` and more.
+  relation, `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of exactly
+  `n` and more.
 
 ## References
 

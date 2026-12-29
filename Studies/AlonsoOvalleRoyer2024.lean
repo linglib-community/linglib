@@ -14,31 +14,40 @@ public import Linglib.Data.Examples.AlonsoOvalleRoyer2024
 public import Linglib.Morphology.Word.Leipzig
 
 /-!
-# Alonso-Ovalle & Royer (2024): modal indefinites and semantic variation in Chuj
+# Alonso-Ovalle & Royer (2024): Modal indefinites and semantic variation in Chuj
 
-A Chuj *yalnhej* DP is an existential quantifier with an at-issue free choice component (59):
-some member of the noun's extension satisfies the scope, and every member satisfies it in some
-world projected from the DP's anchor, an event variable. Bound to the VP event, the anchor
-projects the worlds where the decision behind the event is fulfilled, which gives random choice;
-left free, it is the assertion, which projects the speaker's doxastic alternatives and gives an
-epistemic component. Either way, an anchor whose worlds all lack some item [rules the component
-out](##not_claim_of_forall_not_mem). Modal indefinites vary in the anchors they admit: *uno
-cualquiera* admits only those with normative conditions, [decisions and
-orders](##cualquiera_selective). Since the extension of a number-neutral noun is closed under
-sums, the component says that [the whole domain might satisfy the scope](##claim_sums_iff); with
-the noun restricted to atoms the model [predicts every judgment in the contexts it
-models](##context_rows), and with the sums it [mispredicts four](##sums_mispredict).
+A Chuj *yalnhej* DP is an existential quantifier with an at-issue free choice component (59). Some
+member of the noun's extension satisfies the scope, and every member satisfies it in some world
+projected from the DP's anchor, an event variable. Bound to the VP event, the anchor projects the
+worlds where the decision behind the event is fulfilled, which gives random choice. Left free, it is
+the assertion, which projects the speaker's doxastic alternatives and gives an epistemic component.
+Either way, an anchor whose worlds all lack some item rules the component out. Modal indefinites
+vary in the anchors they admit. *Uno cualquiera* admits only those with normative conditions,
+decisions and orders. Since the extension of a number-neutral noun is closed under sums, the
+component says that the whole domain might satisfy the scope. With the noun restricted to atoms the
+model predicts every judgment in the contexts it models, and with the sums it mispredicts four.
+
+## Main results
+
+* `AlonsoOvalleRoyer2024.not_claim_of_forall_not_mem`: an anchor whose worlds all lack some item
+  rules the component out.
+* `AlonsoOvalleRoyer2024.cualquiera_selective`: *uno cualquiera* admits only decisions and orders.
+* `AlonsoOvalleRoyer2024.claim_sums_iff`: over sums the component says that the whole domain might
+  satisfy the scope.
+* `AlonsoOvalleRoyer2024.context_rows`: over atoms the model predicts every judgment in the contexts
+  it models.
+* `AlonsoOvalleRoyer2024.sums_mispredict`: over sums it mispredicts four.
 
 ## Implementation notes
 
-* An individual is a nonempty set of items, an item or a sum of items, and a world records the
-  items the agent took; a sum was taken when each of its members was. A singular noun denotes
-  the `atoms`, a number-neutral one the `sums`, Link's closure of the atoms (`mem_sums_iff`).
-* The speech event is the assertion of a declarative
-  and the order of an imperative; an order projects the worlds where the decision leading to it
-  is fulfilled. Under an imperative the claim is evaluated at one permitted world.
-* (59)'s condition that the possible event be similar to the actual one (fn. 14) is left out,
-  and the restrictor does not vary with the world.
+* An individual is a nonempty set of items, an item or a sum of items, and a world records the items
+  the agent took; a sum was taken when each of its members was. A singular noun denotes the `atoms`,
+  a number-neutral one the `sums`, Link's closure of the atoms (`mem_sums_iff`).
+* The speech event is the assertion of a declarative and the order of an imperative; an order
+  projects the worlds where the decision leading to it is fulfilled. Under an imperative the claim
+  is evaluated at one permitted world.
+* (59)'s condition that the possible event be similar to the actual one (fn. 14) is left out, and
+  the restrictor does not vary with the world.
 * A row's judgments are of the readings it names. Its item, its negation, the site of its DP and
   whether its verb is volitional are read off its glossed words: the site from the Agent Focus
   marking of `Chuj.Extraction.realize`, the passive of `Chuj.passive` and the verbs of
@@ -47,14 +56,14 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 * The bounds of *algún* and *uno cualquiera*, the first a quantity implicature, are part of the
   assertion here.
 * The study models the at-issue status of the component under negation, but not in conditional
-  antecedents or under pretended ignorance; the unremarkable readings and the predicative uses
-  (§5) are row data.
+  antecedents or under pretended ignorance; the unremarkable readings and the predicative uses (§5)
+  are row data.
 
 ## TODO
 
-* Under an overt possibility modal *un N qualsiasi* has an epistemic reading (Chierchia's
-  (31a)), which *uno cualquiera*'s anchors exclude ((93)); the scenario has no overt epistemic
-  modal to state the contrast.
+* Under an overt possibility modal *un N qualsiasi* has an epistemic reading (Chierchia's (31a)),
+  which *uno cualquiera*'s anchors exclude ((93)); the scenario has no overt epistemic modal to
+  state the contrast.
 * No source gives *n'importe quel* an upper bound or denies it one.
 * Fn. 18 ties the missing upper bound to *yalnhej*'s number neutrality.
 

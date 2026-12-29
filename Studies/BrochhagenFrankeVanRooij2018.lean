@@ -15,44 +15,53 @@ at, with a level of pragmatic reasoning. The literal hearer conditions the state
 of a message, and the literal speaker is the softmax, at rationality `λ`, of its truth. The hearer
 of level `n + 1` inverts the speaker of level `n` by Bayes' rule, and the speaker of level `n + 1`
 is the softmax of the chance that the hearer of level `n` guesses the state. Two users communicate
-by playing a signaling game, whose payoff is the `SignalingGame.success` of a speaker with a
-hearer, the probability that the hearer's guess is the state.
+by playing a signaling game, whose payoff is the probability that the hearer's guess is the state.
 
-Every speaker sends every message with positive probability, false ones included, unlike the
-speaker whose utility is the logarithm of the literal hearer's credence
-(`rsaSpeaker_eq_zero_and_speaker_ne_zero`). Relabelling the states by a permutation that preserves
-the prior, and the messages by any permutation, relabels every speaker and hearer alike, so it
-leaves expected success unchanged (`success_image`). Over the two states of *some*, the lexicon
-that bounds *some* above communicates better with its own kind than the lexicon that does not, at
-each level of reasoning (`selfSuccess_lt`). Pragmatic use of the bounded lexicon outdoes literal use
-of the unbounded one exactly above the rationality $\log(5/3)$, while at rationalities up to
-$2\log(5/2)$ literal use of the unbounded lexicon outdoes pragmatic use of it
-(`selfSuccess_Llack_zero_lt`).
+Every speaker sends every message with positive probability, false ones included, unlike the speaker
+whose utility is the logarithm of the literal hearer's credence. Relabelling the states by a
+permutation that preserves the prior, and the messages by any permutation, relabels every speaker
+and hearer alike, so it leaves expected success unchanged. Over the two states of *some*, the
+lexicon that bounds *some* above communicates better with its own kind than the lexicon that does
+not, at each level of reasoning. Pragmatic use of the bounded lexicon outdoes literal use of the
+unbounded one exactly above the rationality $\log(5/3)$, while at rationalities up to $2\log(5/2)$
+literal use of the unbounded lexicon outdoes pragmatic use of it.
 
 A population of types evolves by the replicator–mutator step, which reweights it by fitness and
 passes the result through the kernel that sends a teacher's type to the type its learner acquires.
-Learners who sample from the posterior keep the prior (`invariant_biasedPrior`), while learners who
-adopt the likeliest type favour the type that the others are mistaken for
-(`invariant_mapLearner_comp_lh_iff`). Each of these chains has one stationary population and
-reaches it from any start.
+Learners who sample from the posterior keep the prior, while learners who adopt the likeliest type
+favour the type that the others are mistaken for. Each of these chains has one stationary population
+and reaches it from any start.
+
+## Main results
+
+* `BrochhagenFrankeVanRooij2018.success_image`: relabelling states and messages leaves expected
+  success unchanged.
+* `BrochhagenFrankeVanRooij2018.selfSuccess_lt`: the lexicon that bounds *some* above communicates
+  better with its own kind.
+* `BrochhagenFrankeVanRooij2018.selfSuccess_Llack_zero_lt`: at low rationality literal use of the
+  unbounded lexicon outdoes pragmatic use of it.
+* `BrochhagenFrankeVanRooij2018.invariant_biasedPrior`: learners who sample from the posterior keep
+  the prior.
+* `BrochhagenFrankeVanRooij2018.invariant_mapLearner_comp_lh_iff`: the stationary population of
+  learners who adopt the likeliest type.
 
 ## Implementation notes
 
 * The pragmatic speaker maximizes the chance that the hearer guesses the state, so it is
   `RSA.actionSpeaker` at the reward of a correct guess, not `RSA.speaker`.
-* A type's datum draws the state from the state prior and the message from the type's speaker, so
-  a type's data have total mass one. The state prior does not depend on the type, so it does not
+* A type's datum draws the state from the state prior and the message from the type's speaker, so a
+  type's data have total mass one. The state prior does not depend on the type, so it does not
   change the learner's posterior.
 * The prior favouring the unbounded lexicon takes its factor as a parameter, `1.05` in the paper.
-* Learners who raise the posterior to a large power are replaced by learners who adopt the
-  likeliest type, the limit of large powers and `GriffithsKalish2007.mapLearner`. In the
-  three-type example the paper's mutation matrix at power `10` is, to the printed precision, the
-  production likelihood itself.
+* Learners who raise the posterior to a large power are replaced by learners who adopt the likeliest
+  type, the limit of large powers and `GriffithsKalish2007.mapLearner`. In the three-type example
+  the paper's mutation matrix at power `10` is, to the printed precision, the production likelihood
+  itself.
 * The complexities of the six lexical representations are taken as printed, and the prior of a
   lexicon is left unnormalized.
-* The composite step of the coordination game is formalized from its replicator and mutation
-  steps, as $x \mapsto (1.1x^2 - 0.4x + 0.2)/(3x^2 - 4x + 2)$, whose rest points are the roots of
-  $30x^3 - 51x^2 + 24x - 2$.
+* The composite step of the coordination game is formalized from its replicator and mutation steps,
+  as $x \mapsto (1.1x^2 - 0.4x + 0.2)/(3x^2 - 4x + 2)$, whose rest points are the roots of $30x^3 -
+  51x^2 + 24x - 2$.
 * Swapping *none* and *all* preserves the flat prior over three states and takes the lexicon
   {*none*, *some*, *all*} to {*all*, *not all*, *none*}, which therefore communicates as well with
   every type; only the simplicity prior separates the two, by `7 : 6` (`success_lexMirror`).

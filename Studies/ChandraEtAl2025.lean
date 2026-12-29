@@ -8,10 +8,10 @@ public import Examples.ReferenceGame.RSA
 /-!
 # Chandra, Chen, Tenenbaum and Ragan-Kelley (2025): A language for reasoning about reasoning
 
-memo is a programming language for models in which agents reason about agents. A model is a
-sequence of statements, each attributed to an agent: an agent *chooses* a value with probability
-proportional to a weight, *observes* a choice of another agent, and *thinks* that other agents
-choose and observe. A model returns an array.
+memo is a programming language for models in which agents reason about agents. A model is a sequence
+of statements, each attributed to an agent: an agent *chooses* a value with probability proportional
+to a weight, *observes* a choice of another agent, and *thinks* that other agents choose and
+observe. A model returns an array.
 
 The paper's first model is a reference game. A speaker has one of three referents in mind, a green
 square, a green circle and a pink circle, and says one of *green*, *pink*, *square* and *round*. A
@@ -20,35 +20,37 @@ referent. A listener at a greater depth thinks that the speaker chooses such an 
 weight the exponential of `β` times the probability that the listener one depth below gives the
 referent on hearing it.
 
-Here the speaker is an agent who knows the referent and values a true utterance at that
-probability, and the listener holds a uniform prior and applies Bayes' rule to the speaker's
-policy. [The memo program realizes this listener](##realizes_listenerAt), at every depth and
-every positive `β`: its array holds her probabilities. A program realizes at most one kernel,
-so the programs that realize her are equivalent to one another, and what is proved of the
-program's array is proved of her: [her probability of the green square on hearing *green* falls
-with the depth to a limit](##tendsto_listenerAt). At depth zero [she is the literal
-listener](##listenerAt_zero_real).
+The listener holds a uniform prior and applies Bayes' rule to the policy of a speaker who values a
+true utterance at that probability. The array of the memo program holds this listener's
+probabilities. The probability of the green square on hearing *green* falls with the depth to a
+limit.
 
 The speaker of the Rational Speech Acts model soft-maximizes the logarithm of the listener's
 probability, where this speaker soft-maximizes the probability. At the first level of that
-recursion, on hearing *green*, [the listener gives the green square the probability
-`2 / (3 + 2 ^ α)`](##recurse_literalListener_real), where this one gives it
-`2 / (3 + exp (β / 2))`. So at depth one [the two listeners are the same exactly when
-`exp (β / 2) = 2 ^ α`](##listenerAt_one_eq_recurse_iff).
+recursion, on hearing *green*, the listener gives the green square the probability $2 / (3 + 2^α)$,
+where this one gives it $2 / (3 + e^{β / 2})$.
+
+## Main results
+
+* `ChandraEtAl2025.realizes_listenerAt`: the memo program realizes the listener at every depth and
+  every positive `β`.
+* `ChandraEtAl2025.tendsto_listenerAt`: the probability of the green square tends to a limit.
+* `ChandraEtAl2025.listenerAt_zero_real`: at depth zero the listener is the literal listener.
+* `ChandraEtAl2025.listenerAt_one_eq_recurse_iff`: when the two listeners agree at depth one.
 
 ## Implementation notes
 
-The memo program is taken from the library minimemo, which gives memo programs their arrays in
-Lean and proves the array of this program at every depth. The array has an axis for the
-utterance and an axis for the referent, and is stored in row-major order.
+The memo program is taken from the library minimemo, which gives memo programs their arrays in Lean
+and proves the array of this program at every depth. The array has an axis for the utterance and an
+axis for the referent, and is stored in row-major order.
 
 The denotation of an utterance is the set of referents that it describes. In the program it is an
 outside function with the values one and zero.
 
-The speaker at depth zero values every true utterance at zero and has the rationality one, so
-that her policy is uniform on the true utterances. The results hold for a positive `β`: at zero
-the policy of an agent is uniform on all utterances, where the program's speaker still chooses
-among the true ones.
+The speaker at depth zero values every true utterance at zero and has the rationality one, so that
+her policy is uniform on the true utterances. The results hold for a positive `β`: at zero the
+policy of an agent is uniform on all utterances, where the program's speaker still chooses among the
+true ones.
 
 ## TODO
 

@@ -10,30 +10,35 @@ public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid.Difference
 /-!
 # Arnold, Losongco, Wasow and Ginstrom (2000): Heaviness vs. Newness
 
-This file models the order of two postverbal constituents in heavy NP shift and the English
-dative alternation as [the paper's logistic regression](##themeLastProb_eq): end weight and given
-before new read the constituents in the order spoken, a cost of the theme-last order is the
-intercept, and the theme comes last with probability $\sigma(w_H h + w_N n - w_B)$ for the
-differences $h$ in words and $n$ in newness. [Neither factor reduces to the
-other](##factorsThrough_heavyDiff_iff) and [they do not interact in the
-log-odds](##interaction_logit_eq_zero), yet [newness matters most where the rest predicts
-least](##themeLastProb_new_sub_given_lt_iff). Hawkins's recognition domain grades the order as
+In heavy NP shift and the English dative alternation two postverbal constituents may come in either
+order. The paper models the choice by a logistic regression. End weight and given before new read
+the constituents in the order spoken, a cost of the theme-last order is the intercept, and the theme
+comes last with probability $\sigma(w_H h + w_N n - w_B)$ for the differences $h$ in words and $n$
+in newness. Neither factor reduces to the other and they do not interact in the log-odds, yet
+newness matters most where the rest predicts least. Hawkins's recognition domain grades the order as
 end weight does, as the paper counts.
+
+## Main results
+
+* `ArnoldEtAl2000.themeLastProb_eq`: the probability of the theme-last order as a logistic function.
+* `ArnoldEtAl2000.factorsThrough_heavyDiff_iff`: neither factor reduces to the other.
+* `ArnoldEtAl2000.interaction_logit_eq_zero`: the factors do not interact in the log-odds.
+* `ArnoldEtAl2000.themeLastProb_new_sub_given_lt_iff`: newness matters most where the rest predicts
+  least.
 
 ## Implementation notes
 
-* Newness is the paper's coding after Prince, `Phrase.given`: given if the referent was
-  mentioned before in the agenda item or the exchange, with inferables counted as given, which
-  Prince keeps apart as a third status.
-* Heaviness enters as the difference in words, the measure the paper takes; its regressions bin
-  the difference into three categories for the dative alternation and five for heavy NP shift.
-  For heavy NP shift the theme is the direct object and the goal the prepositional phrase, and
-  the paper codes the newness of the direct object only.
-* The construction's baseline is the regressions' intercept; the verb factor of the
-  heavy-NP-shift corpus, selected without interactions, would be one baseline per verb.
-* The experiment's newness × heaviness interaction lies outside a grammar of these constraints;
-  its production-difficulty and participant factors and the fitted coefficients are not
-  represented.
+* Newness is the paper's coding after Prince, `Phrase.given`: given if the referent was mentioned
+  before in the agenda item or the exchange, with inferables counted as given, which Prince keeps
+  apart as a third status.
+* Heaviness enters as the difference in words, the measure the paper takes; its regressions bin the
+  difference into three categories for the dative alternation and five for heavy NP shift. For heavy
+  NP shift the theme is the direct object and the goal the prepositional phrase, and the paper codes
+  the newness of the direct object only.
+* The construction's baseline is the regressions' intercept; the verb factor of the heavy-NP-shift
+  corpus, selected without interactions, would be one baseline per verb.
+* The experiment's newness × heaviness interaction lies outside a grammar of these constraints; its
+  production-difficulty and participant factors and the fitted coefficients are not represented.
 
 ## References
 

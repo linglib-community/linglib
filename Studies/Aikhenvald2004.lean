@@ -20,38 +20,42 @@ public import Linglib.Data.Languages
 /-!
 # Aikhenvald (2004): Evidentiality
 
-This file formalizes the typology of grammatical evidentiality systems in chapter 2 of
-Aikhenvald's *Evidentiality*. A system is classified by how many information sources a speaker
-must choose among and how they are grouped: five kinds with two choices (A1–A5), five with
-three, three with four and one with five (D1). Table 2.1 draws the systems as rows over the six
-semantic parameters, each term spanning the parameters it covers, and leaves out the four kinds
-organized around an evidentiality-neutral "everything else" term.
+Chapter 2 of Aikhenvald's *Evidentiality* gives a typology of grammatical evidentiality systems. A
+system is classified by how many information sources a speaker must choose among and how they are
+grouped. There are five kinds with two choices (A1–A5), five with three, three with four and one
+with five (D1). Table 2.1 draws the systems as rows over the six semantic parameters, each term
+spanning the parameters it covers, and leaves out the four kinds organized around an
+evidentiality-neutral "everything else" term.
 
-A kind's systems (`Kind.rows`) are its rows of the table, or, for an everything-else kind, the
-marked terms opposed to the neutral one. Every term spans an interval of the parameters
-(`Kind.ordConnected_cells`), and the letter counts the terms plus one for an everything-else
-term (`Kind.length_rows`). An inventory realizes a kind when its evidentials cover the terms of
-one of its systems, one evidential to a term (`Realizes`); it then realizes no other kind, is
-well formed, and has as many evidentials as the kind has marked terms. Turkish, Abkhaz and
-Bulgarian realize A2, their unmarked pasts read as evidentiality-neutral, Aymara and Cuzco
-Quechua B1, Tuyuca and Tariana D1. The Kashaya performative lies outside the six parameters, so
-a spontaneous remark realizes no kind; West Greenlandic's synonymous reported evidentials form no
-paradigm, though each, read as a system on its own, is A3; Euchee's auditory evidential is A5.
+An inventory *realizes* a kind if its evidentials cover the terms of one of the kind's systems, one
+evidential to a term. It then realizes no other kind. Turkish, Abkhaz and Bulgarian realize A2,
+their unmarked pasts read as evidentiality-neutral, Aymara and Cuzco Quechua B1, Tuyuca and Tariana
+D1. The Kashaya performative lies outside the six parameters, so a spontaneous remark realizes no
+kind.
 
-Where several sources are at hand, Tuyuca and Tariana prefer their evidentials in the order
-visual, non-visual, inferred, reported, assumed, the order of their inventories. The assumed
-evidential is then used only when assumption is the one source at hand
-(`preferred_eq_assumed_iff`), and a speaker with both a report and visible results uses the
-inferred evidential (`tariana_preferred_inferred`).
+Where several sources are at hand, Tuyuca and Tariana prefer their evidentials in the order visual,
+non-visual, inferred, reported, assumed, the order of their inventories. The assumed evidential is
+then used only when assumption is the one source at hand, and a speaker with both a report and
+visible results uses the inferred evidential.
+
+## Main results
+
+* `Aikhenvald2004.Examples.Kind.ordConnected_cells`: every term spans an interval of the parameters.
+* `Aikhenvald2004.Examples.Kind.length_rows`: the letter of a kind counts its terms, plus one for an
+  everything-else term.
+* `Aikhenvald2004.preferred_eq_assumed_iff`: the assumed evidential is used only when assumption is
+  the one source at hand.
+* `Aikhenvald2004.tariana_preferred_inferred`: a speaker with both a report and visible results uses
+  the inferred evidential.
 
 ## Implementation notes
 
-The rows follow Table 2.1 cell for cell, including its A4 term, which the table gives as
-non-visual although the book's prose describes the Ngiyambaa sensory evidential as covering
-seeing too. The A2 systems are the two opposites of a firsthand term the A1 rows draw, the book
-describing the non-firsthand of both kinds as the opposite of the firsthand. An inventory
-realizes a system only when it covers each term exactly, so a system whose term covers less
-than its cell, as a B1 system whose first term is visual only, realizes none.
+The rows follow Table 2.1 cell for cell, including its A4 term, which the table gives as non-visual
+although the book's prose describes the Ngiyambaa sensory evidential as covering seeing too. The A2
+systems are the two opposites of a firsthand term the A1 rows draw, the book describing the
+non-firsthand of both kinds as the opposite of the firsthand. An inventory realizes a system only
+when it covers each term exactly, so a system whose term covers less than its cell, as a B1 system
+whose first term is visual only, realizes none.
 
 ## References
 

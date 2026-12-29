@@ -19,32 +19,41 @@ public import Linglib.Data.Examples.BaleKhanjian2014
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Bale and Khanjian 2014: syntactic complexity and competition in Western Armenian
+# Bale and Khanjian (2014): Syntactic complexity and competition in Western Armenian
 
-Western Armenian singular nouns have general number and plurals are strictly plural, yet a
-definite singular denotes a single individual. The singular indefinite is a bare noun phrase, so
-the plural indefinite, which has a determiner phrase, is [no structural
-alternative](##pluralIndefinite_not_mem_structuralAlternatives) to it and does not compete. In a
-definite the marker *-n* applies *sup* to the number phrase, and Maximize Presupposition there,
-against the plural alternative, [makes the singular strictly singular](##strengthen_numPStar_sg).
-Under a numeral the two definites presuppose the same, but at the number phrase Maximize
-Presupposition [still rules out the singular](##minimalFor_defined_numPStar_iff). The purely
-syntactic account, whose null singular is $[+\text{atomic}]$, leaves [a numeral on a singular
-nothing to count](##numeral_atoms_eq_empty).
+Western Armenian singular nouns have general number and plurals are strictly plural, yet a definite
+singular denotes a single individual. The singular indefinite is a bare noun phrase, so the plural
+indefinite, which has a determiner phrase, is no structural alternative to it and does not compete.
+In a definite the marker *-n* applies *sup* to the number phrase, and Maximize Presupposition there,
+against the plural alternative, makes the singular strictly singular. Under a numeral the two
+definites presuppose the same, but at the number phrase Maximize Presupposition still rules out the
+singular. The purely syntactic account, whose null singular is $[+\text{atomic}]$, leaves a numeral
+on a singular nothing to count.
+
+## Main results
+
+* `BaleKhanjian2014.pluralIndefinite_not_mem_structuralAlternatives`: the plural indefinite is no
+  structural alternative to the singular one.
+* `BaleKhanjian2014.strengthen_numPStar_sg`: Maximize Presupposition makes the singular number
+  phrase strictly singular.
+* `BaleKhanjian2014.minimalFor_defined_numPStar_iff`: under a numeral it still rules out the
+  singular at the number phrase.
+* `BaleKhanjian2014.numeral_atoms_eq_empty`: an $[+\text{atomic}]$ singular leaves a numeral nothing
+  to count.
 
 ## Implementation notes
 
 Denotations are the paper's: a noun is a set of individuals, the number heads and the numeral are
-functions on sets, and *sup* and the choice function are partial functions, the only two. A tree
-is interpreted by functional application over worlds that are sets of boys, a function applied
-to an undefined argument being undefined, and a tree's presupposition is the set of worlds where
-it has a defined value.
-The plural is Harbour's $[-\text{atomic}]$, the paper's *sup* is the set of greatest members, and
-the null determiner +DEF is `iota`, the factoring of `Linglib/Semantics/Reference/Iota.lean`. The
-allomorphs *-n* and *-ə* are one morpheme and the verb's agreement is spelled out with the subject,
-so a plural alternative replaces the number head alone, as the paper derives it. The number head,
-the numeral and the adjoined definite marker have their own categories; the paper leaves the last
-two unlabelled, and as a determiner the marker could be replaced by +DEF.
+functions on sets, and *sup* and the choice function are partial functions, the only two. A tree is
+interpreted by functional application over worlds that are sets of boys, a function applied to an
+undefined argument being undefined, and a tree's presupposition is the set of worlds where it has a
+defined value. The plural is Harbour's $[-\text{atomic}]$, the paper's *sup* is the set of greatest
+members, and the null determiner +DEF is `iota`, the factoring of
+`Linglib/Semantics/Reference/Iota.lean`. The allomorphs *-n* and *-ə* are one morpheme and the
+verb's agreement is spelled out with the subject, so a plural alternative replaces the number head
+alone, as the paper derives it. The number head, the numeral and the adjoined definite marker have
+their own categories; the paper leaves the last two unlabelled, and as a determiner the marker could
+be replaced by +DEF.
 
 The paper puts Maximize Presupposition below the determiner to separate the numeral definites. With
 the marker adjoined to the number phrase, that placement is needed for the bare singular definite
@@ -53,8 +62,8 @@ exactly one boy, and [strengthening against it leaves nothing](##strengthen_defi
 
 ## TODO
 
-The scope of indefinites under negation, which motivates the structures, the plural in a
-restrictor and in a bound possessive, and competition by informativeness are not modelled.
+The scope of indefinites under negation, which motivates the structures, the plural in a restrictor
+and in a bound possessive, and competition by informativeness are not modelled.
 
 ## References
 

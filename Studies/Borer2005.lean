@@ -9,33 +9,38 @@ public import Mathlib.Order.Partition.Finpartition
 /-!
 # Borer (2005): In Name Only
 
-For [borer-2005] the mass and count distinction is structural and not lexical. A noun stem denotes
-stuff, and the nominal spine has two open values, ⟨e⟩DIV at the classifier head and ⟨e⟩# at the
-quantity head, to which the functional lexicon assigns range. Plural inflection assigns range to
-⟨e⟩DIV alone and so divides without counting; cardinals and the plural-taking quantifiers assign
-range to ⟨e⟩# alone; *a*, *one*, *every*, *each* and the cardinals of Hungarian are portmanteau
-morphemes that assign range to both. An open value takes range once, so
-[two assigners to one value exclude each other](##not_wellFormed_pair_of_mem), and a counter
-counts the cells of a division, of which an undivided stem has none: among the pure counters
-[only *zero* takes a bare stem](##wellFormed_cardinal_iff). It follows that
-[no determiner selects both singulars and plurals](##not_wellFormed_div_of_divided), and the
-conditions [sort the judged nominals of the chapter](##wellFormed_iff_judgment). Dividing creates
-no individuals: a portion that is no unit has [a reticule without a complete
-cell](##exists_finpartition_filter_eq_empty), and individuals
-[emerge only under a counter](##exists_pairwiseDisjoint_of_card_filter).
+For Borer the mass and count distinction is structural and not lexical. A noun stem denotes stuff,
+and the nominal spine has two open values, ⟨e⟩DIV at the classifier head and ⟨e⟩# at the quantity
+head, to which the functional lexicon assigns range. Plural inflection assigns range to ⟨e⟩DIV alone
+and so divides without counting. Cardinals and the plural-taking quantifiers assign range to ⟨e⟩#
+alone, and *a*, *one*, *every*, *each* and the cardinals of Hungarian are portmanteau morphemes that
+assign range to both. An open value takes range once, so two assigners to one value exclude each
+other, and a counter counts the cells of a division, of which an undivided stem has none. Among the
+pure counters only *zero* takes a bare stem. It follows that no determiner selects both singulars
+and plurals, and the conditions sort the judged nominals of the chapter. Dividing creates no
+individuals. A portion that is no unit has a reticule without a complete cell, and individuals
+emerge only under a counter.
+
+## Main results
+
+* `Borer2005.not_wellFormed_pair_of_mem`: two assigners to one value exclude each other.
+* `Borer2005.wellFormed_cardinal_iff`: among the pure counters only *zero* takes a bare stem.
+* `Borer2005.not_wellFormed_div_of_divided`: no determiner selects both singulars and plurals.
+* `Borer2005.wellFormed_iff_judgment`: the conditions sort the judged nominals of the chapter.
+* `Borer2005.exists_finpartition_filter_eq_empty`: a portion that is no unit has a reticule without
+  a complete cell.
 
 ## Implementation notes
 
-The open values ⟨e⟩DIV and ⟨e⟩# are the heads `Q` and `Num` of the substrate's nominal sequence,
-and a range assigner is the set of heads whose value it assigns together with its row of the
-typology of determiners. A nominal is the list of its range assigners, plural inflection among
-them. A cardinal carries the number of complete cells it counts, which is what lets *zero*, a
-counter, take undivided mass; the vague standards of *several*, *many* and *few* and the
-fractional counts of the decimals are not represented. A reticule on a portion of stuff is a
-`Finpartition` of it, a finite set of pairwise disjoint cells that sum to the portion. The
-determiners the typology takes to be ambiguous (*some*, *any*, *no*) and the definite article,
-the existential closure and generic binding of ⟨e⟩d, the Hebrew and Chinese systems and the
-measure phrases of the later chapters are not formalized.
+The open values ⟨e⟩DIV and ⟨e⟩# are the heads `Q` and `Num` of the substrate's nominal sequence, and
+a range assigner is the set of heads whose value it assigns together with its row of the typology of
+determiners. A nominal is the list of its range assigners, plural inflection among them. A cardinal
+carries the number of complete cells it counts, which is what lets *zero*, a counter, take undivided
+mass; the vague standards of *several*, *many* and *few* and the fractional counts of the decimals
+are not represented. A reticule on a portion of stuff is a `Finpartition` of it, a finite set of
+pairwise disjoint cells that sum to the portion. The determiners the typology takes to be ambiguous
+(*some*, *any*, *no*) and the definite article, the existential closure and generic binding of ⟨e⟩d,
+the Hebrew and Chinese systems and the measure phrases of the later chapters are not formalized.
 
 ## References
 

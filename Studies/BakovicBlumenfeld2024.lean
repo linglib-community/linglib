@@ -8,14 +8,22 @@ public import Linglib.Languages.Turkish.Phonology
 /-!
 # Baković and Blumenfeld (2024): A formal typology of process interactions
 
-This file formalizes the algebra of interactions between two maps on strings. The input set of a map
-holds the strings it changes, its output set their images, and the input-rank of a string the most
-pieces the map rewrites independently. The four atoms are feeding and bleeding of the other map's
-input-rank or output set; feeding, bleeding and seeding are configurations of atoms, and an order is
-opaque where the map applying first is input-provided or output-removed. [Raising gives
-palatalization in *kike* a second locus the set-based definitions miss](##feeds_kike),
-[counterfeeding leaves the fed map's input on the surface](##underapplication), [seeding makes both
-orders opaque](##seeding_turkish), and [flipping a feeding map makes it bleed](##Feeding.flip).
+Two maps on strings interact when one changes what the other applies to. The *input set* of a map
+holds the strings it changes, its *output set* their images, and the *input-rank* of a string the
+most pieces the map rewrites independently. The four atoms are feeding and bleeding of the other
+map's input-rank or output set. Feeding, bleeding and seeding are configurations of atoms, and an
+order is *opaque* where the map applying first is input-provided or output-removed. Raising gives
+palatalization in *kike* a second locus the set-based definitions miss, counterfeeding leaves the
+fed map's input on the surface, seeding makes both orders opaque, and flipping a feeding map makes
+it bleed.
+
+## Main results
+
+* `BakovicBlumenfeld2024.feeds_kike`: raising feeds palatalization in *kike* by a second locus.
+* `BakovicBlumenfeld2024.underapplication`: counterfeeding leaves the fed map's input on the
+  surface.
+* `BakovicBlumenfeld2024.seeding_turkish`: seeding makes both orders opaque.
+* `BakovicBlumenfeld2024.Feeding.flip`: flipping a feeding map makes it bleed.
 
 ## Implementation notes
 
@@ -23,14 +31,14 @@ orders opaque](##seeding_turkish), and [flipping a feeding map makes it bleed](#
   length.
 * Output interactions are the paper's case (26), where one of the two strings has no nonvacuous
   input, so they compare membership in the output set.
-* The rules are the library's local rewrite rules, except epenthesis, which inserts and is a
-  map. The Bedouin Arabic, Polish and hypothetical forms use chart segments, the Finnish and
-  Turkish forms their language files' phonemes.
+* The rules are the library's local rewrite rules, except epenthesis, which inserts and is a map.
+  The Bedouin Arabic, Polish and hypothetical forms use chart segments, the Finnish and Turkish
+  forms their language files' phonemes.
 
 ## TODO
 
-* Output-rank for strings with several nonvacuous inputs (25), misapplication in Palestinian
-  Arabic and Yokuts, the typology of §5, and cropping.
+* Output-rank for strings with several nonvacuous inputs (25), misapplication in Palestinian Arabic
+  and Yokuts, the typology of §5, and cropping.
 
 ## References
 

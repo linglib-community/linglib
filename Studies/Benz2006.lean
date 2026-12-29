@@ -5,35 +5,34 @@ public import Linglib.Pragmatics.OptimalAssertion.Misleading
 /-!
 # Benz (2006): Utility and Relevance of Answers
 
-[benz-2006] asks which answers an expert should give an inquirer who wants an Italian newspaper
-and can go to the station or to the Palace, succeeding where the place has one. The expert's
-expected utility of an answer is his probability that the place the inquirer then goes to has
-one. This file states the paper's examples on `SupportProblem`.
+Benz asks which answers an expert should give an inquirer who wants an Italian newspaper and can go
+to the station or to the Palace, succeeding where the place has one. The expected utility of an
+answer is the expert's probability that the place the inquirer then goes to has one.
 
-The inquirer thinks the station the likelier place, and the Palace the likelier one if the
-Palace has been supplied with foreign newspapers. An expert who is certain that it has been
-supplied, and thinks the Palace at least as likely as the station, answers optimally by saying
-so. An expert who thinks the station likelier misleads her with the same answer: it sends her to
-the Palace. The two experts share no optimal answer, although the inquirer's decision problem is
-the same, and the answers they are certain of are the same when their priors have the same null
-sets. So a rule that chooses answers from the decision problem and the admissible answers alone
-gives a non-optimal answer for one of them.
+The inquirer thinks the station the likelier place, and the Palace the likelier one if the Palace
+has been supplied with foreign newspapers. An expert who is certain that it has been supplied, and
+thinks the Palace at least as likely as the station, answers optimally by saying so. An expert who
+thinks the station likelier misleads the inquirer with the same answer, which sends them to the
+Palace. The two experts share no optimal answer, although the inquirer's decision problem is the
+same, and the answers they are certain of are the same when their priors have the same null sets. So
+a rule that chooses answers from the decision problem and the admissible answers alone gives a
+non-optimal answer for one of them.
 
-When the expert is certain that both places have newspapers, every answer he is certain of is
-optimal. The value of sample information, which compares the best action after an answer with
-the action the inquirer would take without it, is zero for the answer that the station has
-newspapers and positive for the answer that the Palace has them.
+When the expert is certain that both places have newspapers, every answer the expert is certain of
+is optimal. The value of sample information, which compares the best action after an answer with the
+action the inquirer would take without it, is zero for the answer that the station has newspapers
+and positive for the answer that the Palace has them.
 
 ## Implementation notes
 
-The worlds are left abstract, with the propositions that each place has Italian newspapers and
-that the Palace has been supplied as parameters. The answers are those of the examples, with
-saying nothing as the answer true everywhere.
+The worlds are left abstract, with the propositions that each place has Italian newspapers and that
+the Palace has been supplied as parameters. The answers are those of the examples, with saying
+nothing as the answer true everywhere.
 
 ## TODO
 
-The comparison with the relevance of a proposition to a hypothesis as a log-likelihood ratio,
-and the argumentative decision functions, are not formalized.
+The comparison with the relevance of a proposition to a hypothesis as a log-likelihood ratio, and
+the argumentative decision functions, are not formalized.
 
 ## References
 

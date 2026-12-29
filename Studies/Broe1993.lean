@@ -11,36 +11,43 @@ public import Linglib.Phonology.Segmental.Basic
 public import Linglib.Phonology.Segmental.NaturalClass
 
 /-!
-# Broe 1993: structured specification
+# Broe (1993): Structured Specification
 
 Broe replaces underspecified matrices and redundancy rules by a lattice. The descriptions a feature
 set supports are ordered by inclusion of the classes they denote, which is the construction of
-formal concept analysis for the relation between the segments of an inventory and the feature
-values they bear: a node of the lattice of `Representations` is a class of segments together with
-the feature values its members share. Its classes are
-[the natural classes of the inventory and the empty class](##Broe1993.mem_classes_iff), and under
-inclusion they [are the lattice](##Broe1993.classesOrderIso).
+formal concept analysis for the relation between the segments of an inventory and the feature values
+they bear. A node of the lattice is a class of segments together with the feature values its members
+share.
 
-Redundancy is read off the order. The node of a feature value is the class of the segments that
-bear it, and a redundancy rule $p \to q$ holds of the inventory exactly when
-[the node of $p$ lies below the node of $q$](##Broe1993.ofAttribute_le_ofAttribute_iff_forall_mem).
-Removing segments from an inventory keeps every description and shrinks its class, a map of
-lattices that [reaches every node of the smaller lattice](##Broe1993.collapse_surjective) and
-preserves meets, and descriptions with different classes
-[may come to denote the same one](##Broe1993.quileute_collapse_not_injective). In the worked
-example, the four vowels of Quileute bear every combination of [high] and [back] and
-[no value predicts another](##Broe1993.quileute_no_redundancy); without the low front vowel
-[[−back] lies below [+high] and [−high] below [+back]](##Broe1993.quileutePrime_redundancy).
-[The join of two segments' nodes](##Broe1993.extent_ofObject_sup_ofObject) is the natural class
-of what they share, so that
-[/i/ and /u/ join lower than /i/ and /ɑ/](##Broe1993.quileutePrime_similarity).
+Redundancy is read off the order. The node of a feature value is the class of the segments that bear
+it, and a redundancy rule $p \to q$ holds of the inventory exactly when the node of $p$ lies below
+the node of $q$. Removing segments from an inventory may bring descriptions with different classes
+to denote the same one. The four vowels of Quileute bear every combination of [high] and [back], so
+no value predicts another. Without the low front vowel, [−back] lies below [+high] and [−high] below
+[+back].
+
+The join of two segments' nodes is the natural class of what they share, so that /i/ and /u/ join
+lower than /i/ and /ɑ/.
+
+## Main results
+
+* `Broe1993.mem_classes_iff`: the classes are the natural classes of the inventory and the empty
+  class.
+* `Broe1993.classesOrderIso`: under inclusion the classes are the lattice.
+* `Broe1993.ofAttribute_le_ofAttribute_iff_forall_mem`: redundancy is the order of the feature
+  values' nodes.
+* `Broe1993.collapse_surjective`: removing segments reaches every node of the smaller lattice.
+* `Broe1993.quileute_no_redundancy`, `Broe1993.quileutePrime_redundancy`: the redundancies of the
+  two Quileute inventories.
+* `Broe1993.extent_ofObject_sup_ofObject`: the join of two segments is the natural class of what
+  they share.
 
 ## Implementation notes
 
-The objects of the context are the members of a finite inventory and its attributes all the
-feature values, so that the lattice is mathlib's `Concept` and its order, meets and joins are
-those of formal concept analysis. `naturalClasses` lists the classes by meeting the classes of
-the feature values, in any meet-semilattice, for computation.
+The objects of the context are the members of a finite inventory and its attributes all the feature
+values, so that the lattice is mathlib's `Concept` and its order, meets and joins are those of
+formal concept analysis. `naturalClasses` lists the classes by meeting the classes of the feature
+values, in any meet-semilattice, for computation.
 
 ## TODO
 

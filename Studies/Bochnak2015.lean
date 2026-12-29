@@ -13,40 +13,44 @@ public import Studies.Kennedy2007
 /-!
 # Bochnak (2015): The Degree Semantics Parameter and cross-linguistic variation
 
-Washo lacks degree morphology, and Bochnak analyzes its gradable predicates as delineations with
-no degree argument, the negative setting of the Degree Semantics Parameter of Beck and colleagues.
-Its conjoined comparison, *x is tall, y is not tall*, [entails the
-comparison](##conjoinedComparison_entails) under Klein's consistency constraints, provided [the
-conjuncts share a comparison class](##exists_classes_iff). It is implicit comparison: unlike the
-English comparative it fails [with absolute-standard predicates](##eq24_fails) and [on a crisp
-pair](##crisp_judgment), and under the Similarity Constraint it [requires a difference beyond a
-margin of error](##marginOrder_of_conjoinedComparison), van Rooij's semi-order. On the reals,
-soritical arguments along similarity have satisfiable premises between any two points that differ
-by more than the margin [only when the margin is zero](##forall_exists_sorites_marginOrder_iff).
+Washo lacks degree morphology, and Bochnak analyzes its gradable predicates as delineations with no
+degree argument, the negative setting of the Degree Semantics Parameter of Beck and colleagues. Its
+conjoined comparison, *x is tall, y is not tall*, entails the comparison under Klein's consistency
+constraints, provided the conjuncts share a comparison class. It is *implicit* comparison. Unlike
+the English comparative it fails with absolute-standard predicates and on a crisp pair, and under
+the Similarity Constraint it requires a difference beyond a margin of error, van Rooij's semi-order.
+On the reals, soritical arguments along similarity have satisfiable premises between any two points
+that differ by more than the margin only when the margin is zero.
+
+## Main results
+
+* `Bochnak2015.conjoinedComparison_entails`: the conjoined comparison entails the comparison.
+* `Bochnak2015.exists_classes_iff`: the conjuncts must share a comparison class.
+* `Bochnak2015.eq24_fails`: it fails with absolute-standard predicates.
+* `Bochnak2015.crisp_judgment`: it fails on a crisp pair.
+* `Bochnak2015.marginOrder_of_conjoinedComparison`: under the Similarity Constraint it requires a
+  difference beyond a margin.
 
 ## Implementation notes
 
-* No Washo entry is defined: the paper's entry (5) has no measure function, so the theorems
-  quantify over delineations. The English entry (1) and the degree morphemes (2) take a measure
-  into any linear order.
-* *y is not G* is true where `y` is in the negative extension of the delineation, so the
-  conjoined comparison (27), the Consistency Constraint (28b) (`Delineation.IsSoundFor`) and the
-  Similarity Constraint (20), which bars judging *x is G* true and *y is G* false, are stated with
-  it.
-* An absolute-standard predicate has one standard in every comparison class. *Bent* and
-  *straight* are the delineations of a scale of bend at Kennedy's minimum and maximum standards,
-  which describe the model and not the entries, as the paper's degree-free relative/absolute
-  distinction requires.
-* The Similarity Constraint is a condition on a delineation for a relation of similarity, imposed
-  in the comparison class of the two similar entities alone: the context of (21), and the context
-  in which the paper evaluates an implicit comparison under the margin of error. In a larger
-  class further members can place one of a similar pair in the positive and the other in the
-  negative extension. Were the condition imposed on every pair of a larger class, it would be the
-  tolerance premise of a soritical argument along similarity within the class on a gapless
-  delineation, and a class containing every measure between two entities would admit no conjoined
-  comparison of them.
-* For the margin of error, similarity is incomparability under the margin order, and the margin
-  is real-valued as in measurement theory.
+* No Washo entry is defined: the paper's entry (5) has no measure function, so the theorems quantify
+  over delineations. The English entry (1) and the degree morphemes (2) take a measure into any
+  linear order.
+* *y is not G* is true where `y` is in the negative extension of the delineation, so the conjoined
+  comparison (27), the Consistency Constraint (28b) (`Delineation.IsSoundFor`) and the Similarity
+  Constraint (20), which bars judging *x is G* true and *y is G* false, are stated with it.
+* An absolute-standard predicate has one standard in every comparison class. *Bent* and *straight*
+  are the delineations of a scale of bend at Kennedy's minimum and maximum standards, which describe
+  the model and not the entries, as the paper's degree-free relative/absolute distinction requires.
+* The Similarity Constraint is a condition on a delineation for a relation of similarity, imposed in
+  the comparison class of the two similar entities alone: the context of (21), and the context in
+  which the paper evaluates an implicit comparison under the margin of error. In a larger class
+  further members can place one of a similar pair in the positive and the other in the negative
+  extension. Were the condition imposed on every pair of a larger class, it would be the tolerance
+  premise of a soritical argument along similarity within the class on a gapless delineation, and a
+  class containing every measure between two entities would admit no conjoined comparison of them.
+* For the margin of error, similarity is incomparability under the margin order, and the margin is
+  real-valued as in measurement theory.
 * The library has interval orders, `IsIntervalOrder`, but no class of semi-orders, so
   semi-transitivity (58c) is a theorem of its own.
 

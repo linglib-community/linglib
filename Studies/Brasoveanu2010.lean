@@ -9,26 +9,24 @@ import Mathlib.Tactic.FinCases
 /-!
 # Brasoveanu (2010): Decomposing Modal Quantification
 
-[brasoveanu-2010] interprets discourse relative to plural information states, sets of variable
-assignments that store both the values of discourse referents and the dependencies between them.
-A generalized determiner is decomposed into maximization, which stores its restrictor and nuclear
-scope sets in drefs, distributivity, which updates each value of a dref separately, and a static
-determiner relating the two sets, while a singular pronoun requires the dref it retrieves to have
-one value. The modal half of the paper analyses modal verbs as the modal counterparts of
-determiners.
+Brasoveanu interprets discourse relative to plural information states, sets of variable assignments
+that store both the values of discourse referents and the dependencies between them. A generalized
+determiner is decomposed into maximization, which stores its restrictor and nuclear scope sets in
+drefs, distributivity, which updates each value of a dref separately, and a static determiner
+relating the two sets, while a singular pronoun requires the dref it retrieves to have one value.
+The modal half of the paper analyses modal verbs as the modal counterparts of determiners.
 
-This file formalizes the system for individuals of §2: the wolf discourse (27), the matrix (64)
-of structured inclusion, and the quantificational subordination discourses (5) and (6) of §2.6,
-derived compositionally from the lexical entries (80)–(83) and (90)–(93). Under the narrow-scope
-indefinite (86) the singular *she* of (5) forces the truth conditions of the wide-scope one (85),
-and of the four scopings of (6) only (86) with (96), the combination (97), lets the woman vary
-with the convention. A `no`-quantification leaves its nuclear scope dref without a value, so it
+The system for individuals of §2 covers the wolf discourse (27), the matrix (64) of structured
+inclusion, and the quantificational subordination discourses (5) and (6) of §2.6. Under the
+narrow-scope indefinite (86) the singular *she* of (5) forces the truth conditions of the wide-scope
+one (85), and of the four scopings of (6) only (86) with (96), the combination (97), lets the woman
+vary with the convention. A `no`-quantification leaves its nuclear scope dref without a value, so it
 has an output under the distributivity operators (75) and none under (74).
 
 ## Implementation notes
 
-* A row is an assignment `Dref → Part E`, and ★ is `⊥`; lexical relations are predicates of `E`,
-  so they are false of ★ (fn. 5).
+* A row is an assignment `Dref → Part E`, and ★ is `⊥`; lexical relations are predicates of `E`, so
+  they are false of ★ (fn. 5).
 * The lexical entries keep the distributivity operators that (85), (86), (95) and (96) omit as
   redundant, and `every` is (83), with the operators (74) that the paper substitutes for those of
   (75) on a non-empty restrictor (`determiner_every_iff`). The truth conditions hold without the
@@ -37,8 +35,8 @@ has an output under the distributivity operators (75) and none under (74).
 
 ## TODO
 
-* Negation (52), the definite articles (53), (54), (78), (79), and the donkey sentences and
-  anaphora to quantifier domains of §2.3.
+* Negation (52), the definite articles (53), (54), (78), (79), and the donkey sentences and anaphora
+  to quantifier domains of §2.3.
 * Intensional plural CDRT (§3) and the entailment particles of §4.
 
 ## References

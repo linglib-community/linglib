@@ -14,30 +14,38 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Arka (2013): On the typology and syntax of TAM in Indonesian
 
-Arka argues that Indonesian has no grammatical tense or aspect and yet has finiteness. A bare
-verb is anchored in time by context or by an adjunct, and the auxiliaries only add a relation
-between the event and the reference time, which [the printed E, R and S of each example
-bear out](##rows_annotations): *sudah* puts the event before a reference time that is free, so
-[the puzzle of the English present perfect does not arise](##klein_puzzle_dissolved). The
-auxiliaries occupy I, and a clause whose subject must be controlled is a bare VP, so that [a TAM
-particle is accepted exactly where the clause projects I](##particle_iff_projectsI). A
-nominalisation in *=nya* is past unless an adjunct says otherwise, where [a bare verb is open to
-any time](##readings_iff_admits), and it enters an equational structure, which [the copula
-*adalah*](##adalah_iff) and [the negators *bukan* and *tidak*](##negation) show.
+Arka argues that Indonesian has no grammatical tense or aspect and yet has finiteness. A bare verb
+is anchored in time by context or by an adjunct, and the auxiliaries only add a relation between the
+event and the reference time. *Sudah* puts the event before a reference time that is free, so the
+puzzle of the English present perfect does not arise. The auxiliaries occupy I, and a clause whose
+subject must be controlled is a bare VP, so that a TAM particle is accepted exactly where the clause
+projects I. A nominalisation in *=nya* is past unless an adjunct says otherwise, where a bare verb
+is open to any time, and it enters an equational structure, which the copula *adalah* and the
+negators *bukan* and *tidak* show.
+
+## Main results
+
+* `Arka2013.rows_annotations`: the printed E, R and S of each example fit the relation its auxiliary
+  adds.
+* `Arka2013.klein_puzzle_dissolved`: the puzzle of the English present perfect does not arise for
+  *sudah*.
+* `Arka2013.particle_iff_projectsI`: a TAM particle is accepted exactly where the clause projects I.
+* `Arka2013.readings_iff_admits`: a bare verb is open to any time.
+* `Arka2013.adalah_iff`, `Arka2013.negation`: the copula and the negators show that a nominalisation
+  in *=nya* is equational.
 
 ## Implementation notes
 
-* An annotation such as `E-R<S` is read as the temporal group of each primitive. The auxiliaries
-  of a sentence are those whose exponent is among its words, and its temporal adjunct is found by
-  its gloss.
+* An annotation such as `E-R<S` is read as the temporal group of each primitive. The auxiliaries of
+  a sentence are those whose exponent is among its words, and its temporal adjunct is found by its
+  gloss.
 * The relation each auxiliary adds is the paper's and is entered here; the language file gives
   *sudah*, *telah* and *akan* no viewpoint.
-* The paper's fifth auxiliary, the volitive *mau* 'want', is not an aspect marker and is left
-  out. In (15) the particle tested is the modal *bisa* 'able'.
-* Which clause of a sentence is at issue, what selects it, and which sentences have a
-  nominalisation are entered here, each sentence cited by its row; the judgments are the rows'.
-  A row's alternatives are the sentences the paper prints with the particle, the copula or
-  *tidak* added.
+* The paper's fifth auxiliary, the volitive *mau* 'want', is not an aspect marker and is left out.
+  In (15) the particle tested is the modal *bisa* 'able'.
+* Which clause of a sentence is at issue, what selects it, and which sentences have a nominalisation
+  are entered here, each sentence cited by its row; the judgments are the rows'. A row's
+  alternatives are the sentences the paper prints with the particle, the copula or *tidak* added.
 * The phrase structures of the two analyses of the equational structure are not modelled.
 
 ## References

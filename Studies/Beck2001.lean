@@ -15,31 +15,37 @@ public import Studies.Sternefeld1998
 /-!
 # Beck (2001): Reciprocals are definites
 
-This file formalizes the analysis of *each other* as a plural definite, *the other ones among
-them*: [the largest sum of cover cells in its range that do not overlap its
-contrast](##eachOther). A reciprocal sentence is a [relational plural](##cumulatedReading), and
-$*$, $**$ and $***$ are [one operator on partial predicates](##pluralize), whose placement derives
-four readings: [collective](##collectiveReading_eq_true_iff), [strong](##strongReading_eq_true_iff),
-[weak](##weakReading_eq_true_iff) and
-[situation-based weak](##situationWeakReading_eq_true_iff). The weak reading
-[presupposes a plural antecedent](##weakReading_eq_undefined_iff), and its distinctness
-[projects past any quantifier in the relation](##pluralize_partialScope_eq_weakReading), where
-asserted distinctness [is trivial or idle](##inSitu_dichotomy).
+*Each other* is, on Beck's analysis, a plural definite, *the other ones among them*. It denotes the
+largest sum of cover cells in its range that do not overlap its contrast. A reciprocal sentence is a
+relational plural, and $*$, $**$ and $***$ are one operator on partial predicates, whose placement
+derives four readings, the collective, the strong, the weak and the situation-based weak. The weak
+reading presupposes a plural antecedent, and its distinctness projects past any quantifier in the
+relation, where asserted distinctness is trivial or idle.
+
+## Main results
+
+* `Beck2001.collectiveReading_eq_true_iff`, `Beck2001.strongReading_eq_true_iff`,
+  `Beck2001.weakReading_eq_true_iff`, `Beck2001.situationWeakReading_eq_true_iff`: the truth
+  conditions of the four readings.
+* `Beck2001.weakReading_eq_undefined_iff`: the weak reading presupposes a plural antecedent.
+* `Beck2001.pluralize_partialScope_eq_weakReading`: its distinctness projects past any quantifier in
+  the relation.
+* `Beck2001.inSitu_dichotomy`: asserted distinctness is trivial or idle.
 
 ## Implementation notes
 
 * Pluralities are finite sets and an individual is its singleton, as in `Studies/Sternefeld1998`.
   The singular cover is `IsAtom`, on which only a relation's values at singletons matter.
-* A sentence denotes a `Trivalent`, and a definite in a predicate's scope goes
-  through `Presupposition.presupOfReferent`.
+* A sentence denotes a `Trivalent`, and a definite in a predicate's scope goes through
+  `Presupposition.presupOfReferent`.
 * `Reciprocal.StrongReciprocity` asserts the plurality the strong reading presupposes, and
   `Reciprocal.WeakReciprocity` holds vacuously of the empty set, which `**` excludes.
 * A situation is a finite set of the cells of its division, the case in which the closure and the
   coverage form of `***` agree. The paper gives (153) no situation analysis; `AdjacentAt` extends
   (181) to a circle.
 * (115) and (225) are different trivalent operators: on a sum with a true and a false part
-  `pluralize` is false and `Plurality.barePlural` undefined. The paper tries (225) only for
-  section 6.4 and does not reconcile them.
+  `pluralize` is false and `Plurality.barePlural` undefined. The paper tries (225) only for section
+  6.4 and does not reconcile them.
 
 ## TODO
 

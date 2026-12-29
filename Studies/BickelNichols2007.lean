@@ -6,23 +6,29 @@ public import Linglib.Morphology.Morphotactics.Template.Scale
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Bickel and Nichols 2007: templatic morphology and affix order
+# Bickel and Nichols (2007): Templatic morphology and affix order
 
-[bickel-nichols-2007] contrast layered strings of formatives, in which order follows scope, with
-templatic ones, in which a formative's position is assigned on formal grounds: two formatives
+Bickel and Nichols contrast *layered* strings of formatives, in which order follows scope, with
+*templatic* ones, in which a formative's position is assigned on formal grounds. Two formatives
 share a position when they cannot co-occur. Their example is the agreement of the Belhare
-intransitive verb, with two prefix positions and five suffix positions. `template` is that
-template over the positions `Slot`, and `Exponent` lists the fillers of each.
+intransitive verb, with two prefix positions and five suffix positions.
 
-The third person nonsingular *N-* and the negative *N-* fill the same position, so no form has
-both (`not_licensed_of_count_pf2`), and a third person nonsingular negative takes the other
-third person prefix, *mi-*. The negative prefix occurs only with the negative suffix, three
-positions away. That dependency is not a property of the template, whose strings are closed
-under dropping a filler: `licensed_without_negative_suffix`.
+The third person nonsingular *N-* and the negative *N-* fill the same position, so no form has both,
+and a third person nonsingular negative takes the other third person prefix, *mi-*. The negative
+prefix occurs only with the negative suffix, three positions away. That dependency is not a property
+of the template, whose strings are closed under dropping a filler.
 
-They also give orders that formatives tend to keep whether templatic or layered. For nouns it
-is number inside case, after [greenberg-1963]; the nominal templates of Turkish and Finnish
-ascend along it (`turkish_suffixesAscend`, `finnish_suffixesAscend`).
+They also give orders that formatives tend to keep whether templatic or layered. For nouns it is
+number inside case, after Greenberg, and the nominal templates of Turkish and Finnish ascend along
+it.
+
+## Main results
+
+* `BickelNichols2007.not_licensed_of_count_pf2`: no form has both prefixes *N-*.
+* `BickelNichols2007.licensed_without_negative_suffix`: the template admits a negative prefix
+  without the negative suffix.
+* `BickelNichols2007.turkish_suffixesAscend`, `BickelNichols2007.finnish_suffixesAscend`: number
+  stands inside case in Turkish and Finnish.
 
 ## TODO
 

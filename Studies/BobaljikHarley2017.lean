@@ -11,36 +11,35 @@ public import Studies.Harley2014
 /-!
 # Bobaljik & Harley (2017): Suppletion is local
 
-Bobaljik's locality condition lets a trigger condition the Vocabulary Item of a head when no
-maximal projection is crossed going from the head to the trigger. Bobaljik and Harley refine it:
-no phrasal projection at all may be crossed. This file states both on the tree with which the
-chapter summarizes its proposal, a head Y with a complement and a specifier, under a head X with
-a specifier of its own.
+Bobaljik's locality condition lets a trigger condition the Vocabulary Item of a head when no maximal
+projection is crossed going from the head to the trigger. Bobaljik and Harley refine it, so that no
+phrasal projection at all may be crossed. The two conditions are compared on the tree with which the
+chapter summarizes its proposal, a head Y with a complement and a specifier, under a head X with a
+specifier of its own.
 
-With Y in its base position the refined condition lets its complement condition it and nothing
-else, and the original condition lets the specifier of Y's phrase condition it too, so the two
-differ exactly on that specifier. When X lowers onto Y the domain of Y is unchanged and X joins
-it. When Y raises to X the original condition makes the specifier of X local to Y and the refined
-condition does not, which is the chapter's argument for the refinement.
+With Y in its base position the refined condition lets its complement condition it and nothing else,
+and the original condition lets the specifier of Y's phrase condition it too, so the two differ
+exactly on that specifier. When X lowers onto Y the domain of Y is unchanged and X joins it. When Y
+raises to X the original condition makes the specifier of X local to Y and the refined condition
+does not, which is the chapter's argument for the refinement.
 
-In the Hiaki clause the two conditions agree: the root is conditioned from within its own phrase,
+In the Hiaki clause the two conditions agree. The root is conditioned from within its own phrase,
 which holds the internal argument, the root's sister, and not the external argument.
 
 ## Implementation notes
 
-* The chapter takes no stand on how a complex head is formed, and draws the operation as
-  lowering. The file states the raising and the lowering structure separately. Under raising the
-  refined domain of Y is the intermediate projection of X, which contains the specifier of Y's
-  phrase.
+* The chapter takes no stand on how a complex head is formed, and draws the operation as lowering.
+  The file states the raising and the lowering structure separately. Under raising the refined
+  domain of Y is the intermediate projection of X, which contains the specifier of Y's phrase.
 * The summary tree is stated with X as Voice and Y as the root, the categories of its Hiaki
   instance, and with D terminals for the three phrasal triggers.
-* The Hiaki clause is that of `Studies/Harley2014.lean`, whose insertion site reads the sisters
-  of the root.
+* The Hiaki clause is that of `Studies/Harley2014.lean`, whose insertion site reads the sisters of
+  the root.
 
 ## TODO
 
-The applicative rows of `Data/Examples/BobaljikHarley2017.json`, the diagnostic that the
-suppletive intransitives are unaccusative, are not yet paired with a prediction.
+The applicative rows of `Data/Examples/BobaljikHarley2017.json`, the diagnostic that the suppletive
+intransitives are unaccusative, are not yet paired with a prediction.
 
 ## References
 

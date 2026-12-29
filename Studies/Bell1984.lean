@@ -9,26 +9,33 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Bell (1984): Language style as audience design
 
-A speaker designs her style for her audience, so variation within one speaker derives from
-variation between speakers. Audience roles are [ordered](##Bell1984.AudienceRole.le_iff) by
-whether the speaker knows, ratifies and addresses the hearer, and a family of effects graded by
-that order [varies by a role only if it varies by every closer
-one](##Bell1984.Graded.isLowerSet_support). A speaker who approaches her addressees without
-overshooting them [shifts no further than her community
-differs](##Bell1984.Accommodates.diam_range_le). Against the speakers one addressee hears, with
-convergence by a fraction $c_\uparrow$ toward higher levels and $c_\downarrow$ toward lower
-ones, style stays within social variation [exactly when $c_\uparrow + c_\downarrow \le
-1$](##Bell1984.diam_style_le_diam_social_iff).
+A speaker designs a style for an audience, so variation within one speaker derives from variation
+between speakers. Audience roles are ordered by whether the speaker knows, ratifies and addresses
+the hearer, and a family of effects graded by that order varies by a role only if it varies by every
+closer one. A speaker who approaches the addressees without overshooting them shifts no further than
+the community differs. Against the speakers one addressee hears, with convergence by a fraction
+$c_\uparrow$ toward higher levels and $c_\downarrow$ toward lower ones, style stays within social
+variation exactly when $c_\uparrow + c_\downarrow \le 1$.
+
+## Main results
+
+* `Bell1984.AudienceRole.le_iff`: the audience roles are ordered by whether the speaker knows,
+  ratifies and addresses the hearer.
+* `Bell1984.Graded.isLowerSet_support`: graded effects vary by a role only if they vary by every
+  closer one.
+* `Bell1984.Accommodates.diam_range_le`: a speaker who does not overshoot shifts no further than the
+  community differs.
+* `Bell1984.diam_style_le_diam_social_iff`: style stays within social variation if and only if
+  $c_\uparrow + c_\downarrow \le 1$.
 
 ## Implementation notes
 
 * The level of a variable is a real number indexed by speaker and addressee, both drawn from one
-  community, and a speaker's base level is her level to an addressee like herself, as Bell takes
-  the travel assistant's.
-* Convergence is two constant fractions, one toward addressees whose level is higher and one
-  toward those whose level is lower. Bell reports the travel assistant going a little more than
-  halfway to the classes below her own and shifting slightly and inconsistently toward those
-  above.
+  community, and a speaker's base level is her level to an addressee like herself, as Bell takes the
+  travel assistant's.
+* Convergence is two constant fractions, one toward addressees whose level is higher and one toward
+  those whose level is lower. Bell reports the travel assistant going a little more than halfway to
+  the classes below her own and shifting slightly and inconsistently toward those above.
 * The quantitative hypothesis is stated with a weak clause for a pair of zero effects, since an
   indicator has no addressee effect and no auditor effect.
 * Persons are those of `Person`: the speaker is first person, the addressee second, and the

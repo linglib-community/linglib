@@ -27,37 +27,43 @@ public import Linglib.Languages.Yakut.Case
 /-!
 # Blake (1994): Case
 
-Blake surveys inflectional case systems from two members to a dozen and finds that they tend to
-be built up in one order: nominative, then accusative or ergative, genitive, dative, locative,
-ablative or instrumental, and then the rest. A language with a case at some position usually has
-a case at every position to its left. Such a system fills the positions down to the last it
-fills and no others, so that [the systems built in this order lie along one line of
-growth](##Conforms.total), as do [the systems Blake cites for the successive
-stages](##systems_conform). The vocative is set aside, since it marks no relation of a dependent
-to a head.
+Blake surveys inflectional case systems from two members to a dozen and finds that they tend to be
+built up in one order. The nominative comes first, then accusative or ergative, genitive, dative,
+locative, ablative or instrumental, and then the rest. A language with a case at some position
+usually has a case at every position to its left. Such a system fills the positions down to the last
+it fills and no others, so that the systems built in this order lie along one line of growth, as do
+the systems Blake cites for the successive stages. The vocative is set aside, since it marks no
+relation of a dependent to a head.
 
-Blake stresses that this is a tendency and not an implicational universal. Bound pronouns can do
-the work of a higher case, which leaves a gap: Nanai has no genitive, and [Warndarang lacks the
-genitive, the dative and a second core case](##gaps_warndarang). And a case of several functions
-bears one label, which leaves an apparent gap at the position of a function it is not labelled
-for: [such a gap is a position that the functions fill](##gaps_image_subset). The practice
-Blake reports is to label a case for the highest of its functions, and under it [each apparent
-gap lies below the label of a case that fills it](##LabelledForHighest.exists_lt_of_mem_gaps).
-The lowest case of a small system is an elsewhere case of this kind. The Latin ablative merges an
-older ablative, instrumental and locative, and its label, in Blake's words somewhat arbitrary, is
-not that of its highest function: the Latin labels skip the locative position.
+Blake stresses that this is a tendency and not an implicational universal. Bound pronouns can do the
+work of a higher case, which leaves a *gap*. Nanai has no genitive, and Warndarang lacks the
+genitive, the dative and a second core case. And a case of several functions bears one label, which
+leaves an apparent gap at the position of a function it is not labelled for. The practice Blake
+reports is to label a case for the highest of its functions, and under it each apparent gap lies
+below the label of a case that fills it. The lowest case of a small system is an elsewhere case of
+this kind. The Latin ablative merges an older ablative, instrumental and locative, and its label, in
+Blake's words somewhat arbitrary, is not that of its highest function, so the Latin labels skip the
+locative position.
+
+## Main results
+
+* `Blake1994.Conforms.total`: the systems built in the order lie along one line of growth.
+* `Blake1994.systems_conform`: the systems Blake cites for the successive stages lie on it.
+* `Blake1994.gaps_warndarang`: the gaps of Warndarang.
+* `Blake1994.gaps_image_subset`: an apparent gap is a position that the functions of the cases fill.
+* `Blake1994.LabelledForHighest.exists_lt_of_mem_gaps`: each apparent gap lies below the label of a
+  case that fills it.
 
 ## Implementation notes
 
 The absolutive is placed with the nominative, since Blake calls the unmarked case of an ergative
-system nominative. A local case is placed by its direction, the cases of rest with the locative
-and the cases of source with the ablative. The text was checked in the second edition
-([blake-2001]).
+system nominative. A local case is placed by its direction, the cases of rest with the locative and
+the cases of source with the ablative. The text was checked in the second edition ([blake-2001]).
 
 ## TODO
 
-Blake observes that no language has both a case for A and a case for P unless it has a fourth
-case. This is not stated, since no language file gives a full system with both an ergative and an
+Blake observes that no language has both a case for A and a case for P unless it has a fourth case.
+This is not stated, since no language file gives a full system with both an ergative and an
 accusative.
 
 ## References

@@ -5,41 +5,41 @@ public import Linglib.Morphology.Morphotactics.RelevanceHierarchy
 public import Mathlib.Algebra.BigOperators.Expect
 
 /-!
-# Bybee 1985: relevance and lexical strength
+# Bybee (1985): Relevance and Lexical Strength
 
-[bybee-1985] codes the verbal morphology of a stratified sample of fifty languages
-([perkins-1980]'s) for valence, voice, aspect, tense, mood and number, person and gender
-agreement. `Category.relevance` sends each coded category to its place on the relevance
-hierarchy, the agreement categories all to `RelevanceHierarchy.agreement`.
+Bybee codes the verbal morphology of a stratified sample of fifty languages for valence, voice,
+aspect, tense, mood and number, person and gender agreement. The *relevance hierarchy* ranks these
+categories by how directly their meaning affects that of the verb stem.
 
-For two categories `a` and `b` we write `closerCount a b` for the number of languages in which
-the marker of `a` stands closer to the verb stem than the marker of `b`, and `Closer a b` when
-`closerCount b a < closerCount a b`. The counts are reported for aspect, tense, mood and person.
-On those four categories `Closer` is the relevance order: `closerEmbedding` is a relation
-embedding of `Closer` into `<` on the hierarchy, so `Closer` is a strict total order there.
+A category is *closer* to the stem than another if its marker stands closer in more languages than
+not. The counts are reported for aspect, tense, mood and person, and on those four categories
+closeness is the relevance order. The share of languages that express a category on the verb,
+inflectionally or derivationally, is greatest for valence, which has the smallest share once only
+inflection is counted.
 
-The share of languages that express a category on the verb, inflectionally or derivationally, is
-greatest for valence, which has the smallest share once only inflection is counted
-(`morphological_le_valence`, `valence_inflectional_le`).
+The modern descendants of the Old English Strong Verbs of classes I, II and VII are listed with
+their token frequencies in Francis and Kučera. In each class the verbs that have regularized have
+the lower mean frequency, over all forms and over the Past Tense form.
 
-The modern descendants of the Old English Strong Verbs of classes I, II and VII in [sweet-1882]
-are listed with their token frequencies in [francis-kucera-1982]. In each class the verbs that
-have regularized have the lower mean frequency, over all forms and over the Past Tense form
-(`expect_regularized_lt_expect_strong`).
+## Main results
+
+* `Bybee1985.closerEmbedding`: closeness to the stem is the relevance order.
+* `Bybee1985.morphological_le_valence`, `Bybee1985.valence_inflectional_le`: valence is the most
+  often expressed category and the least often inflectional.
+* `Bybee1985.expect_regularized_lt_expect_strong`: regularized verbs have the lower mean frequency.
 
 ## Implementation notes
 
-`Closer` compares the two counts of a pair and does not record which order the hierarchy
-predicts, so that `closerEmbedding` is a statement about the counts. It is stated on the tested
-categories, the finite set `tested`, because `Category.relevance` identifies the agreement
-categories, of which only person was tested; number markers mostly share a portmanteau with
-person markers.
+`Closer` compares the two counts of a pair and does not record which order the hierarchy predicts,
+so that `closerEmbedding` is a statement about the counts. It is stated on the tested categories,
+the finite set `tested`, because `Category.relevance` identifies the agreement categories, of which
+only person was tested; number markers mostly share a portmanteau with person markers.
 
 ## TODO
 
 The implications among inflectional aspect, tense, mood and subject agreement in the sample are
-reported without the per-language coding they quantify over, and the comparison of fusion with
-the stem is reported without counts; neither is formalized.
+reported without the per-language coding they quantify over, and the comparison of fusion with the
+stem is reported without counts; neither is formalized.
 
 ## References
 

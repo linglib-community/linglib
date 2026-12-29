@@ -11,34 +11,42 @@ public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Bach, Brown and Marslen-Wilson (1986): crossed and nested dependencies
+# Bach, Brown and Marslen-Wilson (1986): Crossed and nested dependencies
 
 In Dutch and German a clause can end in a cluster of verbs that follows all their noun phrases.
-Dutch orders the cluster from the matrix verb down and German from the most deeply embedded verb
-up, so the dependencies between noun phrases and verbs cross in Dutch and nest in German, and
-[the German order is the only one whose dependency tree is planar](##isPlanar_cluster_iff), the only
-one a push-down store can match ([evers-1975]; for Dutch, no context-free grammar assigns the
-clusters their trees). Yet
-[bach-brown-marslen-wilson-1986] found the Dutch sentences the easier to understand from two
-embedded clauses on.
+Dutch orders the cluster from the matrix verb down and German from the most deeply embedded verb up,
+so the dependencies between noun phrases and verbs cross in Dutch and nest in German, and the German
+order is the only one whose dependency tree is planar, the only one a push-down store can match
+(Evers). For Dutch, no context-free grammar assigns the clusters their trees. Yet Bach, Brown and
+Marslen-Wilson found the Dutch sentences the easier to understand from two embedded clauses on.
 
-The paper's explanation is what a listener can do with a clause when its verb arrives: a clause
-can be connected up to the matrix once every verb above it has been heard, and
-[that is the case on arrival exactly when its dependency crosses every dependency above
-it](##held_eq_zero_iff_alternate), so [the Dutch order is the only one that connects every clause
-on arrival](##forall_held_eq_zero_iff). The German order holds each clause below the matrix in
-store until the verbs above it arrive; from three verbs on, the innermost clause is held past the
-next verb, and [that is where the Dutch advantage in comprehension appears](##forall_gap_lt_iff).
-The Dutch advantage by noun phrase [peaks at the innermost clause](##errorDifference_lt_np3_iff),
-the clause German holds longest, although both orders connect it at the last verb; summed over a
-cluster, the time clauses are held and the time they join the matrix
-[differ by a constant](##sum_connection), so only the breakdown by noun phrase tells them apart.
+The paper's explanation is what a listener can do with a clause when its verb arrives. A clause can
+be connected up to the matrix once every verb above it has been heard, and that is the case on
+arrival exactly when its dependency crosses every dependency above it, so the Dutch order is the
+only one that connects every clause on arrival. The German order holds each clause below the matrix
+in store until the verbs above it arrive. From three verbs on, the innermost clause is held past the
+next verb, and that is where the Dutch advantage in comprehension appears. The Dutch advantage by
+noun phrase peaks at the innermost clause, the clause German holds longest, although both orders
+connect it at the last verb.
+
+## Main results
+
+* `BachBrownMarslenWilson1986.isPlanar_cluster_iff`: the German order is the only one whose
+  dependency tree is planar.
+* `BachBrownMarslenWilson1986.held_eq_zero_iff_alternate`: a clause is connected on arrival exactly
+  when its dependency crosses every dependency above it.
+* `BachBrownMarslenWilson1986.forall_held_eq_zero_iff`: the Dutch order is the only one that
+  connects every clause on arrival.
+* `BachBrownMarslenWilson1986.forall_gap_lt_iff`: the innermost German clause is held past the next
+  verb where the Dutch advantage appears.
+* `BachBrownMarslenWilson1986.errorDifference_lt_np3_iff`: the Dutch advantage peaks at the
+  innermost clause.
 
 ## Implementation notes
 
-* A cluster of `n` verbs is a permutation `σ` of `Fin n`: the verbs are indexed from the matrix
-  verb `0` down, and `σ i` is the position of verb `i` in the cluster. The Dutch order is `1`, the
-  German `Fin.revPerm` (Figure 1).
+* A cluster of `n` verbs is a permutation `σ` of `Fin n`: the verbs are indexed from the matrix verb
+  `0` down, and `σ i` is the position of verb `i` in the cluster. The Dutch order is `1`, the German
+  `Fin.revPerm` (Figure 1).
 * The noun phrases are the subjects of the verbs, in the order of their verbs, which is what the
   question task asks about; the object of the last verb is left out. In the string of subjects and
   cluster, subject `i` is at `i` and verb `i` at `n + σ i`, so two dependencies cross when they
@@ -48,8 +56,8 @@ cluster, the time clauses are held and the time they join the matrix
   neighbours in either order and cross nothing. The tree is the same for every cluster order, and
   `cluster σ` arranges its words.
 * A Level-`n` Test sentence has an `n`-verb cluster.
-* The model ranks cluster orders. Why both languages break down from Level 3 on, the paper's
-  second open question (p. 261), is not modelled.
+* The model ranks cluster orders. Why both languages break down from Level 3 on, the paper's second
+  open question (p. 261), is not modelled.
 
 ## References
 

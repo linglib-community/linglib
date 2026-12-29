@@ -8,18 +8,22 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Charnavel (2019): Locality and Logophoricity: A Theory of Exempt Anaphora
 
-Charnavel argues that no anaphor is exempt from Condition A: one without a pronounced local binder
+Charnavel argues that no anaphor is exempt from Condition A. One without a pronounced local binder
 is bound by a silent logophoric pronoun in the left periphery of its smallest spell-out domain,
-which refers to the domain's logophoric center, an attitude holder or an empathy locus. Plain and
-exempt anaphors [differ only in whether the binder is pronounced](##condition_overt). Here a
-sentence is a tree with the indices the book prints and a silent pronoun whose index is that of a
-logophoric center. An anaphor without a pronounced binder is [grammatical exactly when its
-antecedent is such a center](##grammatical_iff_of_not_locallyBound), and [one with an inanimate
-antecedent is plain](##locallyBound_overt_of_inanimate). The silent pronoun is no co-argument of a
-pronoun and [never matters to Condition B](##condition_pronoun_iff). The predictions [match the
-book's judgments](##acceptable_iff_grammatical), as [no exemption by position
-can](##not_exists_forall_iff_tree); of the roles of Sells, the source and the pivot [each take in
-the antecedent of an unacceptable anaphor](##exists_unacceptable_mem_centersOf_iff).
+which refers to the domain's *logophoric center*, an attitude holder or an empathy locus. Plain and
+exempt anaphors differ only in whether the binder is pronounced. An anaphor without a pronounced
+binder is grammatical exactly when its antecedent is such a center, and one with an inanimate
+antecedent is plain. The silent pronoun is no co-argument of a pronoun and never matters to
+Condition B.
+
+## Main results
+
+* `Charnavel2019.grammatical_iff_of_not_locallyBound`: an anaphor without a pronounced binder needs
+  a logophoric center as its antecedent.
+* `Charnavel2019.locallyBound_overt_of_inanimate`: one with an inanimate antecedent is plain.
+* `Charnavel2019.condition_pronoun_iff`: the silent pronoun never matters to Condition B.
+* `Charnavel2019.acceptable_iff_grammatical`: the predictions match the book's judgments.
+* `Charnavel2019.not_exists_forall_iff_tree`: no exemption by position matches them.
 
 ## Implementation notes
 
@@ -28,8 +32,8 @@ the antecedent of an unacceptable anaphor](##exists_unacceptable_mem_centersOf_i
   phrase `V`. Other noun phrases are `N`.
 * The logophoric centers of a sentence are entered by index as the book's tests give them, the
   speaker being `0`. The tests themselves are not modelled.
-* The silent pronouns of a representation share one index, so a sentence has one logophoric
-  center at a time; each example has a single silent pronoun.
+* The silent pronouns of a representation share one index, so a sentence has one logophoric center
+  at a time; each example has a single silent pronoun.
 * The book leaves Condition B open and suggests that it holds over co-arguments. A pronoun's
   pronominal domain here holds the noun phrases of its smallest clause, verb phrase or noun phrase
   with a subject, which for a possessor is its own noun phrase, and leaves out the silent pronoun,
@@ -40,13 +44,13 @@ the antecedent of an unacceptable anaphor](##exists_unacceptable_mem_centersOf_i
 ## TODO
 
 * Which bindings by a co-argument Condition B rules out: a strong pronoun escapes it under some
-  predicates and not others, and the trees count every prepositional phrase in a verb phrase as
-  an argument of the verb.
-* Several silent pronouns in one representation, each referring to the center of its own domain,
-  as in the shifts of perspective within a clause that the book builds its domains on.
+  predicates and not others, and the trees count every prepositional phrase in a verb phrase as an
+  argument of the verb.
+* Several silent pronouns in one representation, each referring to the center of its own domain, as
+  in the shifts of perspective within a clause that the book builds its domains on.
 * Plural and split antecedents, and with them exhaustive binding.
-* The interpretation the logophoric operator imposes on its domain, read de se and from the
-  center's own perspective.
+* The interpretation the logophoric operator imposes on its domain, read de se and from the center's
+  own perspective.
 * The long-distance anaphors of the last chapter, Icelandic *sig* and Mandarin *ziji* among them.
 
 ## References

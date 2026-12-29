@@ -10,22 +10,32 @@ public import Linglib.Data.Examples.AbneyKeshet2025
 
 The paper gives PIP a compositional fragment: indefinites, tense and determiner traces are
 restricted variables, quantifier raising inserts summations labeled with a quantifier's restriction
-and reference set, and modals and negation store their prejacent in a label. `interp` evaluates its
-trees; on scenario models at a world of evaluation, [a pronoun anaphoric to a negated indefinite
-is never true and felicitous](##judgment_139), [the bathroom disjunction presupposes at most one
-bathroom](##felicitous_bathroom143_iff), [an indefinite read as a quantifier gives the strong
-donkey reading](##realize_valuables116_sgIndef_iff), and [a presupposition is satisfied across
-quantificational subordination](##felicitous_discourse150a_iff).
+and reference set, and modals and negation store their prejacent in a label. The trees are evaluated
+on scenario models at a world of evaluation. There a pronoun anaphoric to a negated indefinite is
+never true and felicitous, the bathroom disjunction presupposes at most one bathroom, an indefinite
+read as a quantifier gives the strong donkey reading, and a presupposition is satisfied across
+quantificational subordination.
+
+## Main results
+
+* `AbneyKeshet2025.judgment_139`: a pronoun anaphoric to a negated indefinite is never true and
+  felicitous.
+* `AbneyKeshet2025.felicitous_bathroom143_iff`: the bathroom disjunction presupposes at most one
+  bathroom.
+* `AbneyKeshet2025.realize_valuables116_sgIndef_iff`: an indefinite read as a quantifier gives the
+  strong donkey reading.
+* `AbneyKeshet2025.felicitous_discourse150a_iff`: a presupposition is satisfied across
+  quantificational subordination.
 
 ## Implementation notes
 
 * Variables range over all pluralities; where the paper reads the variable `w` as a world, the
   assignment's value for it is a world by hypothesis.
 * Singular restricted variables carry `SG`, as in the paper's bathroom sentence.
-* The paper prints no translation of the European monarchies discourse. Ours follows its
-  quantified sentences, with "their monarchs" a singular summation over each monarchy's monarchs.
-* `IT` and `THEY` are not among the paper's defined constants; they presuppose `SG` and `PL`, as
-  its singular and plural summation pronouns do.
+* The paper prints no translation of the European monarchies discourse. Ours follows its quantified
+  sentences, with "their monarchs" a singular summation over each monarchy's monarchs.
+* `IT` and `THEY` are not among the paper's defined constants; they presuppose `SG` and `PL`, as its
+  singular and plural summation pronouns do.
 * The `↑`-lift is defined on functions into formulas; on terms it is the identity, so `FX` on a
   function into terms drops the restricted variable's assertion.
 * Label definitions nested in another's body are floated to the top of the discourse.

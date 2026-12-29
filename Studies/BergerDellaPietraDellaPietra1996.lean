@@ -6,17 +6,28 @@ public import Linglib.Phonology.HarmonicGrammar.MaxEnt.Likelihood
 # Berger, Della Pietra and Della Pietra (1996): A Maximum Entropy Approach to Natural Language Processing
 
 The paper models a process that produces an output $y$ in a context $x$, from a sample with
-empirical distribution $\tilde p$. Among the conditional models under which each feature
-$f(x, y)$ has its sample mean, the maximum entropy principle selects the one of greatest
-conditional entropy. For fixed multipliers $\lambda$ the Lagrangian of this problem [is greatest
-at](##lagrangian_le_lagrangian_model) the exponential model $p_\lambda(y \mid x) \propto
-\exp(\lambda \cdot f(x, y))$. Hence every model satisfying the constraints [has entropy at
-most](##condEntropy_le_neg_logLik) minus the log-likelihood of each $p_\lambda$. The $p_\lambda$
-of greatest likelihood [is the maximum entropy model](##isGreatest_condEntropy_model), and [the
-only one](##eq_model_of_condEntropy_eq) at the contexts in the sample. In the opening example,
-which translates English *in* into five French phrases under two constraints, [the
-solution](##isGreatest_three) that the paper leaves to the reader
-[has](##threeModel_real_singleton) $p(\textit{dans}) = (9 - \sqrt{51})/10$.
+empirical distribution $\tilde p$. Among the conditional models under which each feature $f(x, y)$
+has its sample mean, the *maximum entropy principle* selects the one of greatest conditional
+entropy. For fixed multipliers $\lambda$ the Lagrangian of this problem is greatest at the
+exponential model $p_\lambda(y \mid x) \propto \exp(\lambda \cdot f(x, y))$. Hence every model
+satisfying the constraints has entropy at most minus the log-likelihood of each $p_\lambda$. The
+$p_\lambda$ of greatest likelihood is the maximum entropy model, and the only one at the contexts in
+the sample. In the opening example, which translates English *in* into five French phrases under two
+constraints, the solution that the paper leaves to the reader has $p(\textit{dans}) = (9 -
+\sqrt{51})/10$.
+
+## Main results
+
+* `BergerDellaPietraDellaPietra1996.lagrangian_le_lagrangian_model`: the Lagrangian is greatest at
+  the exponential model.
+* `BergerDellaPietraDellaPietra1996.condEntropy_le_neg_logLik`: the entropy of a model satisfying
+  the constraints is at most minus the log-likelihood.
+* `BergerDellaPietraDellaPietra1996.isGreatest_condEntropy_model`: the exponential model of greatest
+  likelihood is the maximum entropy model.
+* `BergerDellaPietraDellaPietra1996.eq_model_of_condEntropy_eq`: it is the only one at the contexts
+  in the sample.
+* `BergerDellaPietraDellaPietra1996.isGreatest_three`,
+  `BergerDellaPietraDellaPietra1996.threeModel_real_singleton`: the solution of the opening example.
 
 ## Implementation notes
 
@@ -24,23 +35,21 @@ solution](##isGreatest_three) that the paper leaves to the reader
 * The exponential model with multipliers `λ` is the conditional MaxEnt grammar
   `HarmonicGrammar.condMaxEnt f (-λ)`, harmony being minus the weighted features. [At each
   context](##model_apply) it is the counting measure tilted by `λ ⬝ᵥ f (x, ·)`. The duality of
-  maximum entropy and maximum likelihood, and the uniqueness of the maximum entropy model, are
-  those of conditional MaxEnt grammars at these weights; the Lagrangian and weak duality are
-  stated here.
-* The conditional entropy of a model `q` is `H[Prod.snd | Prod.fst ; p̃.fst ⊗ₘ q]`, the entropy
-  of the output given the context under the joint distribution `p̃(x) q(y | x)`.
-* The Lagrangian is the entropy plus each multiplier times the violation of its constraint, as
-  in the paper. Its value at the maximizer [is](##lagrangian_model_eq_neg_logLik) `-L(p_λ)`. The
-  paper's dual function is `L(p_λ)`, which it maximizes; minimizing `-L(p_λ)` is the same
-  problem.
+  maximum entropy and maximum likelihood, and the uniqueness of the maximum entropy model, are those
+  of conditional MaxEnt grammars at these weights; the Lagrangian and weak duality are stated here.
+* The conditional entropy of a model `q` is `H[Prod.snd | Prod.fst ; p̃.fst ⊗ₘ q]`, the entropy of
+  the output given the context under the joint distribution `p̃(x) q(y | x)`.
+* The Lagrangian is the entropy plus each multiplier times the violation of its constraint, as in
+  the paper. Its value at the maximizer [is](##lagrangian_model_eq_neg_logLik) `-L(p_λ)`. The
+  paper's dual function is `L(p_λ)`, which it maximizes; minimizing `-L(p_λ)` is the same problem.
 * The maximum entropy model is determined only at the contexts of positive empirical mass.
-* In the example a model is a distribution of the five phrases, the counting measure tilted by
-  the weighted features.
+* In the example a model is a distribution of the five phrases, the counting measure tilted by the
+  weighted features.
 
 ## TODO
 
-* The case of the paper's second footnote: when no `λ` has greatest likelihood, the maximum
-  entropy model is a limit of the models `p_λ`.
+* The case of the paper's second footnote: when no `λ` has greatest likelihood, the maximum entropy
+  model is a limit of the models `p_λ`.
 * Improved iterative scaling, feature selection, and the applications.
 
 ## References

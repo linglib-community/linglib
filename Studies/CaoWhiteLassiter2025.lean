@@ -11,24 +11,31 @@ public import Studies.NadathurLauer2020
 # Cao, White and Lassiter (2025): Cause, make, and force as graded causatives
 
 Cao, White and Lassiter grade English *cause*, *make* and *force* by three measures on a causal
-model of tic-tac-toe whose players follow a soft-optimal policy: Pearl's probability of
-sufficiency `suf`, the number `alt` of alternatives open to the causee, and a degree of intention,
-[an exponential tilting](##intention_real_singleton) of the law of the action on the goal that
-[is 1 for an action without alternatives](##intention_eq_one_of_alt). When the causee replies to
-each move independently, the sufficiency of a move is
-[the policy after that move](##suf_exchange_pi), under which an only best reply is
-[more probable than one of two](##softOptimalPolicy_pair_lt_singleton). Nadathur and Lauer's
-categorical *make* [makes the effect certain](##suf_eq_dirac_of_make).
+model of tic-tac-toe whose players follow a soft-optimal policy. These are Pearl's *probability of
+sufficiency*, the number of alternatives open to the causee, and a degree of *intention*, an
+exponential tilting of the law of the action on the goal that is 1 for an action without
+alternatives. When the causee replies to each move independently, the sufficiency of a move is the
+policy after that move, under which an only best reply is more probable than one of two. Nadathur
+and Lauer's categorical *make* makes the effect certain.
+
+## Main results
+
+* `CaoWhiteLassiter2025.intention_real_singleton`: the degree of intention of an action.
+* `CaoWhiteLassiter2025.intention_eq_one_of_alt`: an action without alternatives has intention 1.
+* `CaoWhiteLassiter2025.suf_exchange_pi`: the sufficiency of a move is the policy after that move.
+* `CaoWhiteLassiter2025.softOptimalPolicy_pair_lt_singleton`: an only best reply is more probable
+  than one of two.
+* `CaoWhiteLassiter2025.suf_eq_dirac_of_make`: Nadathur and Lauer's *make* makes the effect certain.
 
 ## Implementation notes
 
 `softOptimalPolicy` takes the set of highest-utility moves and divides `ρ` among them, as the
 paper's comparison of two boards does for a board with two best replies; with one best move it is
-the displayed `ρ + (1 - ρ) / n`. The edge labels of the paper's game-tree figure give the best
-move `ρ` and divide `1 - ρ` among the other moves.
+the displayed `ρ + (1 - ρ) / n`. The edge labels of the paper's game-tree figure give the best move
+`ρ` and divide `1 - ρ` among the other moves.
 
-`exchange` is one causer move and the causee's reply, the two timesteps the comparison of two
-boards reads from the game. Its context is the causee's reply to each move the causer could make.
+`exchange` is one causer move and the causee's reply, the two timesteps the comparison of two boards
+reads from the game. Its context is the causee's reply to each move the causer could make.
 
 ## TODO
 

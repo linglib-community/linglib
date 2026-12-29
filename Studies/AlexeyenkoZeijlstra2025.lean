@@ -14,57 +14,59 @@ public import Linglib.Data.StructureDataset.AlexeyenkoZeijlstra2025
 public import Mathlib.Data.List.Permutation
 
 /-!
-# Alexeyenko and Zeijlstra (2025): linearization of complex modifiers
+# Alexeyenko and Zeijlstra (2025): Linearization of complex modifiers
 
-The Head-Final Filter of [williams-1982] bars a prenominal modifier whose head is followed by
-one of its dependents, so that the order A–XP–N is out. This file formalizes the account of
-[alexeyenko-zeijlstra-2025], which replaces the filter and covers the mirror order N–XP–A of
-postnominal adjectives as well.
+The *Head-Final Filter* of Williams bars a prenominal modifier whose head is followed by one of its
+dependents, so that the order A–XP–N is out, as in \**a proud of his son man*. Alexeyenko and
+Zeijlstra replace the filter with an account that also covers the mirror order N–XP–A of postnominal
+adjectives.
 
-An attributive adjective with its noun is a string of items: the adjective, its dependent, a
-degree word, the noun, and an attributivizer. The adjectives of a language need no attributivizer
-when they are φ/κ-complete, `Language.PhiKappaComplete`: some form is used both attributively and
-predicatively and is specified for every φ-feature of the noun phrase and for case. Otherwise
-they take one. An attributivizer that is an affix on the adjective, overt or null, is adjacent to
-its host, as the Input Correspondence Principle of [ackema-neeleman-2004] requires, and adjacent
-to the noun, `Affixed s`; its host is the head of the phrase it selects, the degree word if there
-is one. A clitic or a free word is unconstrained.
+An attributive adjective with its noun is a string of items: the adjective, its dependent, a degree
+word, the noun, and an *attributivizer*. The adjectives of a language need no attributivizer if they
+are *φ/κ-complete*, which means that some form is used both attributively and predicatively and is
+specified for every φ-feature of the noun phrase and for case. An attributivizer that is an affix,
+overt or null, is adjacent to its host, as the Input Correspondence Principle of Ackema and Neeleman
+requires, and adjacent to the noun. Its host is the head of the phrase it selects, the degree word
+if there is one. A clitic or a free word is unconstrained.
 
-We define `Language.Possible l o`, for an order `o` of adjective and noun: some string of the
-language's items in that order, with the adjective and its dependent in an order the language
-allows, has the dependent between the adjective and the noun, and has its attributivizer affixed
-if the language's is an affix. `Language.possible_iff` shows that this is the paper's pair of
-decision trees, and `Affixed.not_intervenes` is the reason an affix excludes the dependent: an
-item adjacent to both the adjective and the noun leaves no room between them.
+An order of adjective and noun is possible in a language if some string of its items in that order,
+with the adjective and its dependent in an order the language allows, has the dependent between the
+adjective and the noun, and has its attributivizer affixed if the language's is an affix. An affix
+excludes the dependent, since an item adjacent to both the adjective and the noun leaves no room
+between them.
 
-`table3_predicted` checks `Language.Possible` against the paper's sample for each language the
-paper analyses, and `intervention_rows` against its examples, whose strings are read off the
-spans of the rows. `licit_rows` checks well-formedness directly on the rows that show their
-attributivizer, among them those with a degree word. The agreement paradigms the analysis
-assigns are checked against the rows that show them, `marker_rows`. The Greek, Italian, Persian,
-Tagalog, Russian, German and Dutch paradigms are those of the language files, and
-`russian_form_rows` checks the long and short forms.
+## Main results
+
+* `AlexeyenkoZeijlstra2025.Language.possible_iff`: the possible orders are those of the paper's pair
+  of decision trees.
+* `AlexeyenkoZeijlstra2025.Affixed.not_intervenes`: an affixed attributivizer excludes an
+  intervening dependent.
+* `AlexeyenkoZeijlstra2025.table3_predicted`: the prediction for each language the paper analyses.
+* `AlexeyenkoZeijlstra2025.intervention_rows`, `AlexeyenkoZeijlstra2025.licit_rows`: the predictions
+  for the paper's examples.
+* `AlexeyenkoZeijlstra2025.marker_rows`, `AlexeyenkoZeijlstra2025.russian_form_rows`: the agreement
+  paradigms the analysis assigns.
 
 ## Implementation notes
 
-An affixal attributivizer is required to be adjacent to the noun, and a clitic is not: the
-Atong attributive clitic follows the adjective phrase on the side away from the noun.
+An affixal attributivizer is required to be adjacent to the noun, and a clitic is not: the Atong
+attributive clitic follows the adjective phrase on the side away from the noun.
 
 A language records only whether its attributivizer is an affix. That of Dutch is overt, and null
-with indefinite neuter singular nouns: the two agree on whether an XP may intervene, and differ
-only before a degree word, where `licit_rows` reads the attributivizer from the row.
+with indefinite neuter singular nouns: the two agree on whether an XP may intervene, and differ only
+before a degree word, where `licit_rows` reads the attributivizer from the row.
 
 ## TODO
 
 * The definiteness of the Icelandic and Serbo-Croatian rows is recorded and not read: no theorem
-  derives the definiteness feature of their attributive forms from the distribution of the
-  strong and weak, or short and long, forms.
+  derives the definiteness feature of their attributive forms from the distribution of the strong
+  and weak, or short and long, forms.
 * Chácobo and Eastern Oromo, whose rows and sample values are recorded, have no analysis here.
-* The paradigms of Latin, Kalaallisut, Icelandic and Serbo-Croatian, and the single uninflected
-  form of English, Mandarin, Atong, Basque and Japanese, are stated in `Language.forms` and not
-  read from Fragments.
-* A row that lacks an attributivizer its language requires, as the bare adjective with a degree
-  word before a Dutch common noun does, is not covered by `licit_rows`.
+* The paradigms of Latin, Kalaallisut, Icelandic and Serbo-Croatian, and the single uninflected form
+  of English, Mandarin, Atong, Basque and Japanese, are stated in `Language.forms` and not read from
+  Fragments.
+* A row that lacks an attributivizer its language requires, as the bare adjective with a degree word
+  before a Dutch common noun does, is not covered by `licit_rows`.
 
 ## References
 

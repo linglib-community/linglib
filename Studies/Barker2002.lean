@@ -14,27 +14,29 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Barker (2002): Continuations and the nature of quantification
 
-This file formalizes Barker's continuized grammar. A continuation is what the rest of the
-sentence does with a constituent's value, and continuizing a grammar hands every constituent its
-continuation. Noun phrases then come out as generalized quantifiers, *everyone* and *someone* can
-be stated in situ, and they take scope without movement, storage or type-shifting. A rule with
-`n` daughters continuizes in `n!` ways, one per order in which its daughters take scope, which is
-where scope ambiguity comes from. A scope island hands its continuation the finished clause, and
-coordination distributes its continuation over the conjuncts.
+A *continuation* is what the rest of the sentence does with a constituent's value, and
+*continuizing* a grammar hands every constituent its continuation. Noun phrases then come out as
+generalized quantifiers, *everyone* and *someone* can be stated in situ, and they take scope without
+movement, storage or type-shifting. A rule with `n` daughters continuizes in `n!` ways, one per
+order in which its daughters take scope, which is where scope ambiguity comes from. A scope island
+hands its continuation the finished clause, and coordination distributes its continuation over the
+conjuncts.
 
 A derivation is a tree whose nodes are rules of the direct grammar, each marked with a permutation
-of its daughters. `Deriv.continuize` is the Continuation Schema, `Deriv.direct` the meaning the
-direct grammar assigns, and `Deriv.scopeOrder` the order in which the quantificational items take
-scope. The Simulation Theorem (`Deriv.continuize_eq_pure`) says that a derivation the direct
-grammar interprets denotes its direct meaning, and Integrity
-(`Deriv.Constituent.scopeOrder_isInfix`) that the quantifiers of a constituent are contiguous in
-the scope order of the sentence.
+of its daughters. By the *Simulation Theorem* a derivation the direct grammar interprets denotes its
+direct meaning, and by *Integrity* the quantifiers of a constituent are contiguous in the scope
+order of the sentence.
+
+## Main results
+
+* `Barker2002.Deriv.continuize_eq_pure`: the Simulation Theorem.
+* `Barker2002.Deriv.Constituent.scopeOrder_isInfix`: Integrity.
 
 ## Implementation notes
 
-* A rule of arity `n` carries a permutation `σ` of its daughters, and the schema runs daughter
-  `σ 0` first, so that it takes widest scope. A lexical item is a rule of arity zero, and the
-  identity and the swap of `Fin 2` are the two priorities of a binary rule.
+* A rule of arity `n` carries a permutation `σ` of its daughters, and the schema runs daughter `σ 0`
+  first, so that it takes widest scope. A lexical item is a rule of arity zero, and the identity and
+  the swap of `Fin 2` are the two priorities of a binary rule.
 * The expository determiners, which apply to the continuized nominal, are `Deriv.bind` at a
   generalized-quantifier denotation. The determiners of the final grammar quantify over choice
   functions.
@@ -42,8 +44,8 @@ the scope order of the sentence.
 
 ## TODO
 
-Derivations of (22a), (23a) and (26a), which need the rules N → N PP and PP → P NP, the
-determiner *two*, and a ditransitive verb.
+Derivations of (22a), (23a) and (26a), which need the rules N → N PP and PP → P NP, the determiner
+*two*, and a ditransitive verb.
 
 ## References
 

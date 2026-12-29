@@ -15,46 +15,46 @@ public import Linglib.Semantics.Modification.Basic
 /-!
 # Chatain and Schlenker (2026): Local accommodation without covert operators
 
-This file formalizes the argument that local accommodation is not the work of a covert node `A`,
-Bochvar's assertion operator, but of Free Enrichment, which conjoins a contextual restriction `R`
-in Strong Kleene with an elementary predicate. An operator whose meaning ignores context
-accommodates at every argument of a λ-abstract or at none, so an elided clause would copy its
-antecedent's choice. One enrichment can project at one argument and accommodate at another, and
-can accommodate one of a trigger's two presuppositions while the other projects.
+A presupposition is *locally accommodated* if it is added to what a clause asserts. Chatain and
+Schlenker argue that this is not the work of a covert node, Bochvar's assertion operator, but of
+*Free Enrichment*, which conjoins a contextual restriction with an elementary predicate. An operator
+whose meaning ignores context accommodates at every argument of a λ-abstract or at none, so an
+elided clause would copy its antecedent's choice. One enrichment can project at one argument and
+accommodate at another, and can accommodate one of a trigger's two presuppositions while the other
+projects.
 
-The source reports, for each sentence of (34), (38) and (39), which of the trigger's two
-presuppositions follow, and [what a clause accommodates](##ChatainSchlenker2026.accommodated) is
-read off those judgments.
-[The gaps Free Enrichment can leave](##Trivalent.range_gapExt_ofProp_inf) are the
-subsets of the trigger's gap, and
-[an operator applied pointwise](##Trivalent.gapExt_comp_eq_or_eq_empty) leaves the whole gap or
-none. [The restriction](##ChatainSchlenker2026.restriction) on which the accommodated
-presuppositions hold wherever the others do
-[leaves the others presupposed outright](##ChatainSchlenker2026.gapExt_enriched), so
-[Free Enrichment derives each reported judgment](##ChatainSchlenker2026.enrichment_derives) and
-[no operator applied pointwise does](##ChatainSchlenker2026.pointwise_not_derives).
-[Enriching by the accommodated presupposition itself](##ChatainSchlenker2026.partial_accommodation)
-leaves only a conditional presupposition, which
-[says nothing where neither presupposition holds](##ChatainSchlenker2026.not_projects_diff).
+The gaps Free Enrichment can leave are the subsets of the trigger's gap, and an operator applied
+pointwise leaves the whole gap or none. The restriction on which the accommodated presuppositions
+hold wherever the others do leaves the others presupposed outright, so Free Enrichment derives each
+reported judgment and no operator applied pointwise does. Enriching by the accommodated
+presupposition itself leaves only a conditional presupposition, which says nothing where neither
+presupposition holds.
+
+## Main results
+
+* `ChatainSchlenker2026.gapExt_enriched`: the restriction leaves the other presuppositions
+  presupposed outright.
+* `ChatainSchlenker2026.enrichment_derives`: Free Enrichment derives each reported judgment.
+* `ChatainSchlenker2026.pointwise_not_derives`: no operator applied pointwise does.
 
 ## Implementation notes
 
-`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its
-theorems follow from the model stated here. It has not been checked against the source's own
-derivation of (34a).
+`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its theorems
+follow from the model stated here. It has not been checked against the source's own derivation of
+(34a).
 
 A trivalent predicate `P : E → W → Trivalent` is undefined where its presupposition fails. Free
 Enrichment (62) is `Modifier.intersective` at `fun x w ↦ ofProp (R x w)`, written out below as
 `ofProp (R x w) ⊓ P x w`. In the derivation of (26) *take out* is a function into a partial truth
-value, a gap being an effect that the other words are applied through, and Free Enrichment is a
-map on the lexicon, `if R d w then P w d else false`, which agrees with the Strong Kleene
-conjunction because `R` is two-valued (`enrichment_eq_meetMiddle`); the composition rules (63)
-are then functional application and abstraction. With partial truth values a type of their own,
-`A` is a possible word meaning, a function from them to truth values: the case against it is the
-parallelism of ellipsis, not its meaning.
+value, a gap being an effect that the other words are applied through, and Free Enrichment is a map
+on the lexicon, `if R d w then P w d else false`, which agrees with the Strong Kleene conjunction
+because `R` is two-valued (`enrichment_eq_meetMiddle`); the composition rules (63) are then
+functional application and abstraction. With partial truth values a type of their own, `A` is a
+possible word meaning, a function from them to truth values: the case against it is the parallelism
+of ellipsis, not its meaning.
 
-The paper's truth values are three, 1, 0 and #. In the derivation a partial truth value stands
-for them, undefined for #, and `Trivalent.ofPart` reads it back.
+The paper's truth values are three, 1, 0 and #. In the derivation a partial truth value stands for
+them, undefined for #, and `Trivalent.ofPart` reads it back.
 
 ## TODO
 

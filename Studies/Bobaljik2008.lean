@@ -11,40 +11,27 @@ public import Studies.Marantz1991
 /-!
 # Bobaljik (2008): Where's Phi? Agreement as a Postsyntactic Operation
 
-[bobaljik-2008] proposes that the controller of agreement on the finite verb is the highest
-accessible noun phrase in the domain of the verb, and that a noun phrase is accessible by its
-morphological case. The categories of morphological case are those of [marantz-1991]'s
-realization hierarchy, ordered for agreement the other way round: unmarked case is more
-accessible than dependent case, and dependent case more accessible than lexical case. A language
-whose verb agrees fixes a category `t`, and a noun phrase is accessible when the category of its
-case is at least `t`. Since morphological case is assigned after the syntax, agreement, which
-feeds on it, is postsyntactic as well.
+Bobaljik proposes that the controller of agreement on the finite verb is the highest accessible noun
+phrase in the domain of the verb, and that a noun phrase is *accessible* by its morphological case.
+The categories of morphological case are those of Marantz's realization hierarchy, ordered for
+agreement the other way round. Unmarked case is more accessible than dependent case, and dependent
+case more accessible than lexical case. A language whose verb agrees fixes a category, and a noun
+phrase is accessible if the category of its case is at least that one. Since morphological case is
+assigned after the syntax, agreement, which feeds on it, is postsyntactic as well.
 
-For noun phrases `xs`, listed from the highest down, with their cases `s`, we define
-`controller t xs s` as the search of the probe relativized to accessibility. A noun phrase is
-the controller exactly when it is accessible and no noun phrase above it is, so an inaccessible
-noun phrase is invisible to the search and does not intervene; and a language that makes more
-categories accessible keeps a controller wherever it had one. The sets of categories a language
-can make accessible are the nonempty sets closed upward in the order. The agreement of
-[marantz-1991], which goes to the subject unless a lexical head has marked it and then to the
-object, is the controller where dependent case is accessible as well as unmarked case, for every
-clause and all rules with an unmarked case; where only unmarked case is accessible the two part,
-as on the ergative subject of a transitive clause.
+A noun phrase that is not accessible is invisible to the search for the controller and does not
+intervene. A language that makes more categories accessible keeps a controller wherever it had one.
 
-With case assigned by the dependent case rules, an accusative case system gives subject
-agreement whatever is accessible, and an ergative one gives absolutive agreement when only
-unmarked case is accessible and subject agreement when dependent case is accessible too, so
-ergative agreement over accusative case is not derived. Below a subject with lexical case the
-object controls agreement unless lexical case is itself accessible, as with the dative subjects
-of Icelandic: the verb agrees with the nominative object in
-[zaenen-maling-thrainsson-1985]'s passive, and [harley-1995]'s form agreeing with the dative is
-ungrammatical. In Hindi-Urdu, where only
-unmarked case is accessible, the object controls agreement under an ergative or a dative
-subject, the subject where it is unmarked, and no argument where the subject is ergative and the
-object bears *ko*, and each of [woolford-1999]'s examples shows the agreement of its pattern. In
-Nepali, where dependent case is accessible too, the subject controls agreement whether it is
-nominative or ergative, and the object under a dative subject; the forms of the verb in
-[bickel-yadava-2000]'s examples are acceptable exactly when they agree with that controller.
+With case assigned by the dependent case rules, an accusative case system gives subject agreement
+whatever is accessible. An ergative one gives absolutive agreement if only unmarked case is
+accessible, and subject agreement if dependent case is accessible too. Ergative agreement over
+accusative case is therefore not derived.
+
+In Icelandic the verb agrees with the nominative object under a dative subject. In Hindi-Urdu, where
+only unmarked case is accessible, the object controls agreement under an ergative or a dative
+subject, and no argument does where the subject is ergative and the object bears *ko*. In Nepali,
+where dependent case is accessible too, the subject controls agreement whether it is nominative or
+ergative.
 
 ## Implementation notes
 
@@ -53,11 +40,11 @@ long-distance agreement shows are not formalized. Case is assigned by the rules 
 `Syntax/Case/Dependent.lean`.
 
 The rules of a Hindi-Urdu clause are read off the markers of `HindiUrdu.coreMarker`: the high
-dependent case where the subject takes *ne*, and the low one where the object takes *ko*. With
-*ko* a lexical case the rules would leave the subject of a perfective clause without a competitor
-and so without its ergative. In a language where only unmarked case is accessible the choice
-between the two categories for *ko* does not otherwise affect the controller. The examples are
-recorded with [woolford-1999]'s glosses, which give the object's *ko* as a dative.
+dependent case where the subject takes *ne*, and the low one where the object takes *ko*. With *ko*
+a lexical case the rules would leave the subject of a perfective clause without a competitor and so
+without its ergative. In a language where only unmarked case is accessible the choice between the
+two categories for *ko* does not otherwise affect the controller. The examples are recorded with
+[woolford-1999]'s glosses, which give the object's *ko* as a dative.
 
 ## References
 

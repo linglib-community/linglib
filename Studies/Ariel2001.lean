@@ -10,25 +10,35 @@ public import Studies.GundelHedbergZacharski1993
 /-!
 # Ariel (2001): Accessibility theory: an overview
 
-Referring expressions are accessibility markers: each class on the Accessibility Marking Scale
+Referring expressions are *accessibility markers*. Each class on the Accessibility Marking Scale
 codes a degree of accessibility of the mental representation the addressee is to retrieve, from a
 modified full name, coding the least, to a zero. A form codes less accessibility the more
-informative, rigid and unattenuated it is, and these criteria jointly [order every pair they rank
-as the scale does, except against a short definite description](##lt_of_criteria_lt);
-[attenuation alone never runs against the scale](##attenuation_mono). The rival theories fall
-short of it: the Givenness Hierarchy [gives four of its forms one
-status](##cognitiveStatus_eq_activated), and Centering's Rule 1 [holds whenever every center is
-lexical](##pronominalizationConstraint_of_lexical), so it does not predict the repeated-name
-penalty, and [fails where the discourse topic is pronominal beside a lexical backward-looking
-center](##not_pronominalizationConstraint_accused).
+informative, rigid and unattenuated it is, and these criteria jointly order every pair they rank as
+the scale does, except against a short definite description. Attenuation alone never runs against
+the scale. The rival theories fall short of the scale. The Givenness Hierarchy gives four of its
+forms one status, and Centering's Rule 1 holds whenever every center is lexical, so it does not
+predict the repeated-name penalty, and fails where the discourse topic is pronominal beside a
+lexical backward-looking center.
+
+## Main results
+
+* `Ariel2001.lt_of_criteria_lt`: the criteria order every pair they rank as the scale does, except
+  against a short definite description.
+* `Ariel2001.attenuation_mono`: attenuation alone never runs against the scale.
+* `Ariel2001.cognitiveStatus_eq_activated`: the Givenness Hierarchy gives four of the forms one
+  status.
+* `Ariel2001.pronominalizationConstraint_of_lexical`: Rule 1 of Centering holds whenever every
+  center is lexical.
+* `Ariel2001.not_pronominalizationConstraint_accused`: it fails where the discourse topic is
+  pronominal beside a lexical center.
 
 ## Implementation notes
 
 * The substrate's `criteria` compares informativity, rigidity and attenuation jointly, in the
   product order. The exceptions are [the partial names and the modified demonstrative
   phrases](##criteria_lt_and_shortDefDescription_lt_iff), which the criteria rank below a short
-  definite description and the scale above it. The chapter grants that some aspects of the scale
-  are grammatically stipulated and notes a conflict between demonstratives, which code the higher
+  definite description and the scale above it. The chapter grants that some aspects of the scale are
+  grammatically stipulated and notes a conflict between demonstratives, which code the higher
   accessibility, and definite descriptions, which are the shorter; of names against definite
   descriptions Ariel's book already says that the criteria do not always give the scale.
 * The substrate's criteria draw [the distinctions the book credits to
@@ -36,11 +46,11 @@ center](##not_pronominalizationConstraint_accused).
   and give rigidity and attenuation [the ones it adds for them](##rigidity_lt_and_attenuation_lt).
 * The criteria tie proximate and distal demonstratives, which the scale [ranks
   apart](##distal_lt_proximate) on distributional evidence.
-* `givennessKind` reads the kind of form Gundel et al. list in their Table 1 off a class's
-  features; names, clitics and verbal agreement have none.
+* `givennessKind` reads the kind of form Gundel et al. list in their Table 1 off a class's features;
+  names, clitics and verbal agreement have none.
 * Rows record their markers by the scale's labels as printed, read through `markerTable`.
-* In (12) the roles follow Centering's ranking for English; the first clause's forms are as
-  printed and the second's are those its row records.
+* In (12) the roles follow Centering's ranking for English; the first clause's forms are as printed
+  and the second's are those its row records.
 
 ## References
 

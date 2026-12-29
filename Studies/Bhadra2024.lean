@@ -8,30 +8,22 @@ public import Studies.Beavers2011
 /-!
 # Bhadra (2024): Verb roots encode outcomes
 
-This file formalizes Bhadra's entries for the reversative prefix *un-* and the restitutive prefix
-*re-*. An object `x` is in a state `k x t` at each time `t`, so an event `e` finds it in the state
-`pre τ k x e` at its left boundary and leaves it in the state `res τ k x e` at its right boundary. A
-dynamic transitive root denotes a predicate `P` of objects and events and carries a set `O` of
-outcomes, the states its action may leave its object in. An event `e` reverses an event `e'` when
-each ends in the state the other starts from, `res τ k x e' = pre τ k x e` and
-`res τ k x e = pre τ k x e'`.
+Bhadra gives entries for the reversative prefix *un-*, as in *uncoil*, and the restitutive prefix
+*re-*. A dynamic transitive root denotes a predicate of objects and events and carries a set of
+*outcomes*, the states its action may leave its object in. An event finds its object in one state at
+its left boundary and leaves it in another at its right boundary. One event *reverses* another if
+each ends in the state the other starts from.
 
-For a root `P` with outcomes `O`, *un-* is the partial proposition `un τ k P O x` of events. It is
-defined of `e` when `1 < O.encard` and some earlier `P`-event left `x` in the state `e` starts
-from, and it is true when `e` reverses such an event. *Re-* is `re τ k P T x`, for a contextual set
-`T` of thresholds, the states the object may be in when the action begins. It is defined of `e`
-when some earlier `P`-event `e'` has the result of `e`, `res τ k x e = res τ k x e'`, and that
-result is a threshold, and it is true when moreover `P x e`.
-
-*Un-* is undefined of a root with at most one outcome. *Re-* makes no demand on the number of
-outcomes, and is undefined of a root none of whose outcomes is a threshold. *Re-* is repetitive
-*again* along a smaller relation of an event to the earlier ones, so *again* is defined wherever
-*re-* is and has its value there.
+*Un-* is defined of an event if the root has more than one outcome and some earlier event of the
+root left the object in the state the event starts from, and it is true if the event reverses such
+an event. *Re-* depends on a contextual set of *thresholds*, the states the object may be in when
+the action begins. It is defined of an event if some earlier event of the root has the same result
+and that result is a threshold, and it is true if moreover the root is true of the event. *Re-* is
+therefore repetitive *again* along a smaller relation of an event to the earlier ones.
 
 A root that effects a quantized change in Beavers's sense has one result, so *un-* is undefined of
-it. Where the states are ordered and the object's state never decreases, an event reverses only
-an event that left the object as it found it, so no event reverses an event of a root whose events
-each raise the object on one of Beavers's scales.
+it. Where the states are ordered and the object's state never decreases, an event reverses only an
+event that left the object as it found it.
 
 The outcomes of *coil* and of *build* are read from the paper's lexical causation test, as the
 states whose row of the test is judged acceptable. *Coil* has seven and *build* one, so *un-* is
@@ -40,9 +32,9 @@ undefined of *build*, whose *un-* form the paper judges ungrammatical.
 ## Implementation notes
 
 * The entries are conditional events (`Trivalent.condEvent`), with the conditions the paper writes
-  before the dot as the presupposition. The earlier event is bound across the presupposition and
-  the assertion of *un-*: the assertion here is that `e` reverses some earlier event of the root.
-  The assertion's conjunct that some predicate holds of `e` and `x` is true of every event and is
+  before the dot as the presupposition. The earlier event is bound across the presupposition and the
+  assertion of *un-*: the assertion here is that `e` reverses some earlier event of the root. The
+  assertion's conjunct that some predicate holds of `e` and `x` is true of every event and is
   omitted.
 * The last presupposition of *re-* is formalized as the paper's statement of the prefix's
   distribution, that the base event leave the object in a state from which its result can be
@@ -51,8 +43,8 @@ undefined of *build*, whose *un-* form the paper judges ungrammatical.
 * The paper's states are functions from times to lifespan points, and those of an outcome set or a
   threshold set are defined at one boundary of one event. An outcome or a threshold is here the
   lifespan point such a state takes there.
-* The outcome set is a parameter, given for a root and an object. Its relation to the results of
-  the root's events is a hypothesis of the theorems that need it, in the direction each needs.
+* The outcome set is a parameter, given for a root and an object. Its relation to the results of the
+  root's events is a hypothesis of the theorems that need it, in the direction each needs.
 
 ## TODO
 
@@ -60,16 +52,16 @@ undefined of *build*, whose *un-* form the paper judges ungrammatical.
   with its one outcome.
 * The judgments on *re-* with the impingement verbs and with *break a sewer* depend on threshold
   sets the paper does not give.
-* The paper judges that *repaint the barn blue* does not entail that the barn was blue before.
-  Here a property of the result of a *re-* event is a property of the base event's result, so the
+* The paper judges that *repaint the barn blue* does not entail that the barn was blue before. Here
+  a property of the result of a *re-* event is a property of the base event's result, so the
   judgment holds only of a property the object's state does not record.
-* The verbs of the rows are not yet tied to entries of the English language file, which has none
-  for *coil*, and the paper's other judgments on the prefixes are not yet rows.
+* The verbs of the rows are not yet tied to entries of the English language file, which has none for
+  *coil*, and the paper's other judgments on the prefixes are not yet rows.
 
 ## References
 
-* [D. Bhadra, *Verb roots encode outcomes: argument structure and lexical semantics of reversal
-  and restitution* (2024)][bhadra-2024]
+* [D. Bhadra, *Verb roots encode outcomes: argument structure and lexical semantics of reversal and
+  restitution* (2024)][bhadra-2024]
 * [J. Beavers, *On Affectedness* (2011)][beavers-2011]
 * [A. von Stechow, *The Different Readings of Wieder ‘Again’: A Structural Account*
   (1996)][von-stechow-1996]

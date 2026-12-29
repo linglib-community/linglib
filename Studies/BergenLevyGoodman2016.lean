@@ -9,52 +9,47 @@ public import Linglib.Pragmatics.RSA.Literal
 /-!
 # Bergen, Levy and Goodman (2016): Pragmatic reasoning through semantic inference
 
-In the Rational Speech Act model a speaker of rationality `α` chooses an utterance by a softmax of
-the listener's log probability of her meaning, less a cost, and a listener inverts the speaker by
-Bayes' rule; the two alternate from a literal listener, who conditions the prior on the utterance's
-meaning.
+In the *Rational Speech Act* model a speaker of rationality `α` chooses an utterance by a softmax of
+the listener's log probability of the intended meaning, less a cost, and a listener inverts the
+speaker by Bayes' rule. The two alternate from a literal listener, who conditions the prior on the
+utterance's meaning.
 
 With *all* true of one world and *some* of both, a uniform prior and no cost, a listener who gives
-the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$, so the
-reciprocal $r = 1 / p$ becomes $r^α + 2$, starting from $2$. At rationality one it is
-$2 (n + 1)$ at level $n$. When $α ≥ 1$ it grows by at least two a level, so the probability tends
-to zero; when $α < 1$ it stays below $3^{1 / (1 - α)}$ at every level.
+the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$. When $α ≥
+1$ the probability tends to zero over the levels, and when $α < 1$ it stays bounded away from zero.
 
-In the Horn game a cheap and a costly utterance are both true of a frequent and a rare meaning.
+In the *Horn game* a cheap and a costly utterance are both true of a frequent and a rare meaning.
 Two utterances the literal listener reads alike are read alike at every level of the recursion,
-whatever their costs, so the model pairs neither with a meaning. Under lexical uncertainty the
-speaker uses one of the lexica that refine each utterance's meaning, and the listener, unsure
-which, inverts the speaker of each. She then finds the rare meaning likelier after the costly
-utterance than after the cheap one, at every positive rationality. Each further level raises the
-odds ratio of this association to the power `α`: the levels amplify it without bound when
-$α > 1$, and no level strengthens it when $α ≤ 1$. The pairs of a form and a meaning that the
-listener associates are the pairs weak bidirectional optimality takes to be super-optimal, the
-unmarked form with the unmarked meaning and the marked form with the marked one.
+whatever their costs, so the model pairs neither with a meaning. Under *lexical uncertainty* the
+speaker uses one of the lexica that refine each utterance's meaning, and the listener, unsure which,
+inverts the speaker of each. The rare meaning is then likelier after the costly utterance than after
+the cheap one, at every positive rationality. Each further level raises the odds ratio of this
+association to the power `α`. The associated pairs of a form and a meaning are those that weak
+bidirectional optimality takes to be super-optimal.
 
 ## Implementation notes
 
-The lexica are the nine pairs of refinements of the cheap and the costly utterance, each a
-nonempty set of meanings, under a uniform prior; every lexicon keeps the null utterance true of
-both meanings, so the speaker can always speak. The speaker knows the meaning. The paper simulates
-the Horn game at one setting and reports the same behaviour at every rationality above one. Here
-the first listener's association holds at every positive rationality, every prior favouring the
-frequent meaning and every cost of the null utterance, and rationality one is the threshold for
-its amplification by the further levels. The association is stated across utterances, as the rare
-meaning's probability after the costly utterance against its probability after the cheap one, not
-as the rare meaning's being the likelier one after the costly utterance. The proof reduces the
-listener to the speakers' productions summed over the lexica and shows that the ratio of the
-costly to the cheap utterance's production falls as the meaning's prior rises.
+The lexica are the nine pairs of refinements of the cheap and the costly utterance, each a nonempty
+set of meanings, under a uniform prior; every lexicon keeps the null utterance true of both
+meanings, so the speaker can always speak. The speaker knows the meaning. The paper simulates the
+Horn game at one setting and reports the same behaviour at every rationality above one. Here the
+first listener's association holds at every positive rationality, every prior favouring the frequent
+meaning and every cost of the null utterance, and rationality one is the threshold for its
+amplification by the further levels. The association is stated across utterances, as the rare
+meaning's probability after the costly utterance against its probability after the cheap one, not as
+the rare meaning's being the likelier one after the costly utterance. The proof reduces the listener
+to the speakers' productions summed over the lexica and shows that the ratio of the costly to the
+cheap utterance's production falls as the meaning's prior rises.
 
 The paper does not mention bidirectional optimality; it relates the Horn game to the division of
-pragmatic labour of [horn-1984], which [blutner-2000] derives. The orders on forms and meanings
-are given by markedness, not computed from the costs and the prior.
+pragmatic labour of [horn-1984], which [blutner-2000] derives. The orders on forms and meanings are
+given by markedness, not computed from the costs and the prior.
 
 ## TODO
 
-* The lexica the paper credits with the effect, those refining exactly one utterance, do not
-  carry it alone: with only them and the semantic lexicon the inequality reverses at a
-  rationality near 0.12 and a prior near 0.62 for the frequent meaning, numerically. A theorem
-  should state this.
+* The lexica the paper credits with the effect, those refining exactly one utterance, do not carry
+  it alone: with only them and the semantic lexicon the inequality reverses at a rationality near
+  0.12 and a prior near 0.62 for the frequent meaning, numerically. A theorem should state this.
 * Numerically the ratio also falls with the prior for more meanings and, between the cheapest and
   the costliest, for more synonyms; neither is proved.
 * An odds ratio that tends to infinity does not by itself make either reading categorical; the

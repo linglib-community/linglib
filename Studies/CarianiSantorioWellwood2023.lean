@@ -10,30 +10,38 @@ public import Linglib.Languages.English.Adjectives
 /-!
 # Cariani, Santorio and Wellwood (2023): Positive gradable adjective ascriptions without positive morphemes
 
-Cariani, Santorio and Wellwood give a gradable adjective a background ordering of states, the
-states of having some heat for *hot*, and in each context a threshold property, an upward-closed
-set of those states. The positive form says that the subject holds a state with the threshold
-property, so no covert *pos* is needed; the comparative compares an admissible measure of the
-subject's states with the greatest degree of the standard's, after Wellwood, and [does not entail
-the positive](##maxComparative_and_not_mem_image). *Barcelona is hot* and *Miami is hotter than
-Barcelona* entail *Miami is hot* under every admissible measure
-[exactly on a total background](##total_iff_forall_mem_image_of_maxComparative).
-Scale-mates share a background and differ in threshold, *hot* [entailing *warm* and not
-conversely](##image_Ici_subset_image_Ici_iff) when its threshold lies strictly above. Two states
-[meet the same thresholds](##antisymmRel_iff_forall_isUpperSet) iff they are tied, and the
-thresholds are [preimages of standards on degrees](##forall_isUpperSet_exists_preimage_iff), as in
-the authors' degree-based variant, iff the measure reflects the background.
+Cariani, Santorio and Wellwood give a gradable adjective a background ordering of states, the states
+of having some heat for *hot*, and in each context a threshold property, an upward-closed set of
+those states. The positive form says that the subject holds a state with the threshold property, so
+no covert *pos* is needed. The comparative compares an admissible measure of the subject's states
+with the greatest degree of the standard's, after Wellwood, and does not entail the positive.
+*Barcelona is hot* and *Miami is hotter than Barcelona* entail *Miami is hot* under every admissible
+measure exactly on a total background. Scale-mates share a background and differ in threshold, *hot*
+entailing *warm* and not conversely when its threshold lies strictly above. Two states meet the same
+thresholds if and only if they are tied.
+
+## Main results
+
+* `CarianiSantorioWellwood2023.maxComparative_and_not_mem_image`: the comparative does not entail
+  the positive.
+* `CarianiSantorioWellwood2023.total_iff_forall_mem_image_of_maxComparative`: the comparative and
+  the positive of the standard entail that of the subject on a total background only.
+* `CarianiSantorioWellwood2023.image_Ici_subset_image_Ici_iff`: when one scale-mate entails another.
+* `CarianiSantorioWellwood2023.antisymmRel_iff_forall_isUpperSet`: two states meet the same
+  thresholds if and only if they are tied.
+* `CarianiSantorioWellwood2023.forall_isUpperSet_exists_preimage_iff`: thresholds are standards on
+  degrees if and only if the measure reflects the background.
 
 ## Implementation notes
 
-* The states of all holders form a type `S` with the background preorder, and `holder : S → X`
-  sends each state to its holder. The presupposition that a state lies in the domain of the
-  background is membership in `S`.
+* The states of all holders form a type `S` with the background preorder, and `holder : S → X` sends
+  each state to its holder. The presupposition that a state lies in the domain of the background is
+  membership in `S`.
 * The positive form of `x` is `x ∈ holder '' T` for a threshold `T` with `IsUpperSet T`, and the
   comparative of `a` over `b` is
-  `MaxComparative .gt (μ '' {s | holder s = b}) (μ '' {s | holder s = a})`, the
-  standard degree being the greatest measure of `b`'s states. An admissible measure is
-  `StrictMono μ`, Schwarzschild's monotonicity.
+  `MaxComparative .gt (μ '' {s | holder s = b}) (μ '' {s | holder s = a})`, the standard degree
+  being the greatest measure of `b`'s states. An admissible measure is `StrictMono μ`,
+  Schwarzschild's monotonicity.
 * `holder` need not be injective, since the standard's maximum ranges over several states. The
   converse of the scale-mate entailment and the failure of (19) off a total background need each
   holder to hold one state, the one-to-one thematic relation the paper assumes.

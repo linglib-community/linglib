@@ -15,62 +15,53 @@ public import Studies.Cysouw2003
 public import Studies.Harbour2016
 
 /-!
-# Ackema and Neeleman (2018): Features of Person: From the Inventory of Persons to Their Morphological Realization
+# Ackema and Neeleman (2018): Features of Person
 
-Ackema and Neeleman derive the inventory of persons from two privative features that act as
-partial functions on a layered set, a set with a chain of predecessors: $\mathrm{PROX}(S) =
-\mathrm{Pred}(S)$ discards the outermost layer and $\mathrm{DIST}(S) = S - \mathrm{Pred}(S)$
-selects it, and neither applies to a set with no predecessor. Their input is the person space,
-three nested sets $S_i \subseteq S_{i+u} \subseteq S_{i+u+o}$ with the speaker an obligatory
-member of the first and an addressee of the second. The features have an output for five
-structures: the third person `[DIST]`, the second `[PROX–DIST]`, the first `[PROX–PROX]`, the
-inclusive `[PROX]`, and the structure with no feature.
+Ackema and Neeleman derive the inventory of persons from two privative features that act as partial
+functions on a layered set, a set with a chain of predecessors. The feature $\mathrm{PROX}(S) =
+\mathrm{Pred}(S)$ discards the outermost layer and $\mathrm{DIST}(S) = S - \mathrm{Pred}(S)$ selects
+it, and neither applies to a set with no predecessor. Their input is the *person space*, three
+nested sets $S_i \subseteq S_{i+u} \subseteq S_{i+u+o}$ with the speaker an obligatory member of the
+first and an addressee of the second. The features have an output for five structures: the third
+person `[DIST]`, the second `[PROX–DIST]`, the first `[PROX–PROX]`, the inclusive `[PROX]`, and the
+structure with no feature.
 
-Number says how many members the output of person has and leaves the set as it is. A number node
-is defined on a set $S$ when $|S| \in C$ and $S \neq S_{i+u+o}$, where its features generate the
-cardinalities $C$ from the natural numbers: `AUG` keeps the numbers above a reference number
-$n_R$, and `MIN` the least number of its input when that is positive, so that `MIN` has no output
-unless `AUG` has applied. Number sees the output of person where its head is conflated with the
-person head in one node, and $n_R$ is then the number of the speaker and the addressee in that
-output, where it is positive; where the number head is a node of its own, and with neither in the
-set, $n_R = 1$. A language whose pronouns have a separate number head has an absolute number
-system, and one whose pronouns conflate the two heads a relative one. Under Maximal Encoding a
-number node is used only for the cardinalities that no node of the language with more features
-allows. An absolute
-system then has no inclusive without number, its two obligatory members exceeding $n_R = 1$,
-which leaves three pronouns without number and four with `AUG`; a relative system has the
-inclusive of exactly two. The sets a number node is used for are those of the number value it
-is named after: the singular, the plural and the dual in an absolute system, and the minimal, the
-augmented and the unit augmented in a relative one. Among the referents of a person, the nodes of
-an absolute system select what Harbour's `[±atomic]` selects and those of a relative system what
-his `[±minimal]` selects. Without a dual, the pronouns of an absolute system divide the
-referential categories as Cysouw's Mandara type does and those of a relative system as his
-Maranao type.
+Number says how many members the output of person has. Its features generate a set of cardinalities
+from the natural numbers. `AUG` keeps the numbers above a reference number $n_R$, and `MIN` the
+least number of its input when that is positive. If number is conflated with the person head in one
+node, $n_R$ is the number of the speaker and the addressee in the output of person, where it is
+positive, and the language has a *relative* number system. If the number head is a node of its own,
+$n_R = 1$ and the system is *absolute*. Among the referents of a person, the nodes of an absolute
+system select what Harbour's `[±atomic]` selects and those of a relative system what his
+`[±minimal]` selects.
 
-Only `[DIST]` can deliver the empty set, and no number node but the one with no feature allows a
-cardinality of zero, so an expletive is a third person pronoun without number. Spell-out rules
-mention features with multiplicity, and under Maximal Encoding the applicable rule mentioning the
-most is used: Dutch has no rule mentioning two `PROX`, so *wij* realizes both the inclusive and
-the exclusive. No natural class holds the inclusive and the second person without the exclusive.
-Impoverishing `DIST` under `PROX` in the plural still brings the two together, and it turns a
-plural paradigm that Harbour's parameters generate into one they never generate.
+Under *Maximal Encoding* a number node is used only for the cardinalities that no node of the
+language with more features allows. An absolute system then has no inclusive without number, and a
+relative system has the inclusive of exactly two. Only `[DIST]` can deliver the empty set, and only
+the number node with no feature allows a cardinality of zero, so an expletive is a third person
+pronoun without number.
+
+Spell-out rules mention features with multiplicity, and the applicable rule mentioning the most is
+used. Dutch has no rule mentioning two `PROX`, so *wij* realizes both the inclusive and the
+exclusive. No natural class holds the inclusive and the second person without the exclusive, but
+impoverishing `DIST` under `PROX` in the plural brings the two together.
 
 ## Implementation notes
 
-* A layered set carries its predecessors, so the set a feature leaves unlayered has none. The
-  book defines the predecessor on the three sets of the person space.
-* A person space is finite, so that the cardinality of a set is a natural number, as the number
-  node requires.
+* A layered set carries its predecessors, so the set a feature leaves unlayered has none. The book
+  defines the predecessor on the three sets of the person space.
+* A person space is finite, so that the cardinality of a set is a natural number, as the number node
+  requires.
 * The condition $S \neq S_{i+u+o}$ is read on layered sets: the inclusive delivers $S_{i+u}$ with
   its predecessor, which is not the input of person even in a space with no others.
 * Maximal Encoding compares the number nodes of a language on the cardinality they allow, the
   condition on the input of person being common to them, and counts their features.
 * The features are defined over any type with a difference, so the same definitions compute the
   participants a structure delivers in the person space of the speaker and the addressee alone.
-* The referential categories of a pronoun are read off the configurations with at most three
-  others that it covers.
-* The impersonal *men* is given the structure with no feature and no number node, the book's
-  bare $N_\Pi$; its generic and arbitrary readings are not modelled.
+* The referential categories of a pronoun are read off the configurations with at most three others
+  that it covers.
+* The impersonal *men* is given the structure with no feature and no number node, the book's bare
+  $N_\Pi$; its generic and arbitrary readings are not modelled.
 * Gender is not analysed, so the third person singular rule inserts *hij* where the book lists
   *hij*, *zij* and *het*.
 
@@ -79,8 +70,8 @@ plural paradigm that Harbour's parameters generate into one they never generate.
 * The feature `UP` of the trial, and the associative effect in the plural of the first and second
   person.
 * The honorific feature and the polite pronouns recruited by impoverishment.
-* The context operators that fix the speaker and the addressee, their shifting, and the
-  co-incidence of discourse roles in self-talk.
+* The context operators that fix the speaker and the addressee, their shifting, and the co-incidence
+  of discourse roles in self-talk.
 
 ## References
 

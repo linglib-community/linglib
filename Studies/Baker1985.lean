@@ -9,56 +9,52 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
 /-!
-# Baker 1985: the Mirror Principle
+# Baker (1985): The Mirror Principle
 
-[baker-1985]'s Mirror Principle (4): morphological derivations must directly reflect syntactic
-derivations. Passive, causative, applicative and reciprocal formation each add an affix to the
-verb and rearrange the grammatical functions of its arguments, so the order of the affixes
-outward from the root is the order in which the syntactic components applied. Given the
-independently known behaviour of each process, this explains why Chamorro's plural agreement
-*fan-* registers the surface subject outside the passive marker, the semantic subject inside
-the causative marker, and an intermediate subject between the two; why a reciprocal inside a
-causative links the root's agent and patient while a causative inside a reciprocal links the
-causer to the patient in Quechua but to the agent in Bemba, whose causative makes the old
-subject the object; and why an applied argument becomes the passive subject only with the
-applied affix inside the passive affix, so that the patient-subject reading is out in
-Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object independently:
-the passives of *give* with either object as subject fix that setting.
+Baker's *Mirror Principle* (4) says that morphological derivations must directly reflect syntactic
+derivations. Passive, causative, applicative and reciprocal formation each add an affix to the verb
+and rearrange the grammatical functions of its arguments, so the order of the affixes outward from
+the root is the order in which the syntactic components applied.
 
-Baker argues (§6) that the principle should not be stipulated but follow from an architecture
-in which the morphological and the syntactic effect of a process are one thing. A
-`Derivation` here is that one thing, a list of processes each with the affix it adds, from
-which the word (`word`, its morphs in order) and the grammatical functions (`runs`, the runs of
-voices moving the participants) are both read. The word is built from the inside
-outward (6a), each affix attached on its side to the form built so far. The order of its morphs
-determines the sequence of processes (7) when the affixes are all on one side of the root. A
-prefix and a suffix give one word in either order of attachment, so for a word with an
-agreement prefix and a passive suffix the order of derivation is claimed and not read off the
-order of the morphs (fn. 18). The universal restriction on
-agreement (27) holds by construction: agreement registers the subject of the stage at which it
-applies. The applied argument becomes the passive subject in one order of the two affixes and not
-the other because the two composite voices differ.
+Given the behaviour of each process, this explains three patterns.
+
+* Chamorro's plural agreement *fan-* registers the surface subject outside the passive marker, the
+  semantic subject inside the causative marker, and an intermediate subject between the two.
+* A reciprocal inside a causative links the root's agent and patient. A causative inside a
+  reciprocal links the causer to the patient in Quechua, but to the agent in Bemba, whose causative
+  makes the old subject the object.
+* An applied argument becomes the passive subject only with the applied affix inside the passive
+  affix. The patient-subject reading is therefore out in Chi-Mwi:ni, and in only in Kinyarwanda,
+  whose passive reaches a second object independently.
+
+Baker argues (§6) that the principle should follow from an architecture in which the morphological
+and the syntactic effect of a process are one thing. A derivation here is that one thing, a list of
+processes each with the affix it adds, from which the word and the grammatical functions are both
+read. The word is built from the inside outward (6a). The order of its morphs determines the
+sequence of processes (7) when the affixes are all on one side of the root. A prefix and a suffix
+give one word in either order of attachment, so there the order of derivation is claimed and not
+read off the morphs (fn. 18). Agreement registers the subject of the stage at which it applies, so
+the universal restriction on agreement (27) holds by construction.
 
 ## Main definitions
 
-* `passiveAt`, `causativeChamorro`, `causativeQuechua`, `applicativeOf`, `reciprocalOf`: the
-  GF-rules as the voice of each frame, Baker's schemas with the remaining material carried
-  along.
-* `Stage`: the substrate's `Voice.Stage` over the paper's participants.
-* `Process`, `Grammar`, `runs`, `outcomes`: the paper's processes, a language's settings, and
-  the runs and stages a sequence of processes admits.
-* `Derivation`, `word`: a derivation and the word it builds.
-* `verb?`, `processes`, `derivation`, `initialOf`: an example's verb, its processes and its
-  derivation, read off the gloss line.
+* `Baker1985.passiveAt`, `Baker1985.causativeChamorro`, `Baker1985.causativeQuechua`,
+  `Baker1985.applicativeOf`, `Baker1985.reciprocalOf`: the GF-rules as the voice of each frame,
+  Baker's schemas with the remaining material carried along.
+* `Baker1985.Stage`: the substrate's `Voice.Stage` over the paper's participants.
+* `Baker1985.Process`, `Baker1985.Grammar`, `Baker1985.runs`, `Baker1985.outcomes`: the paper's
+  processes, a language's settings, and the runs and stages a sequence of processes admits.
+* `Baker1985.Derivation`, `Baker1985.word`: a derivation and the word it builds.
+* `Baker1985.verb?`, `Baker1985.processes`, `Baker1985.derivation`, `Baker1985.initialOf`: an
+  example's verb, its processes and its derivation, read off the gloss line.
 
 ## Implementation notes
 
-* An example's processes are read off the glosses of its verb: those before the root, from the
-  root outward, and then those after it (§2.1). The Chamorro passive *-in-* is an infix; the paper
-  treats it as a prefix in a generalized sense (§3.1, §5) and glosses it before the root, so the
-  gloss line gives the order of derivation. The two examples with the infix print the verb with a
-  segmentation its gloss does not match, so their morphs are not read and only their processes
-  are.
+* An example's processes are read off the glosses of its verb: those before the root, from the root
+  outward, and then those after it (§2.1). The Chamorro passive *-in-* is an infix; the paper treats
+  it as a prefix in a generalized sense (§3.1, §5) and glosses it before the root, so the gloss line
+  gives the order of derivation. The two examples with the infix print the verb with a segmentation
+  its gloss does not match, so their morphs are not read and only their processes are.
 * The process-marking affixes of each row are on one side of its root. Seven rows also have a
   subject agreement prefix, which is not among the processes here, so their words are of the
   prefix-and-suffix kind whose structure fn. 18 claims.
@@ -66,14 +62,14 @@ the other because the two composite voices differ.
   `Voice.passive` records it as implicit; the two agree on the fate of every core term
   (`passiveAt_fateOfRole`). His applicative (53) promotes an initial oblique where
   `Voice.applicative` introduces the applied participant.
-* Reflexive-reciprocal formation (44) makes the object the new subject and binds the old
-  subject's role to it. Here both participants occupy the subject slot after the rule, and the
-  dependency is recorded between them.
+* Reflexive-reciprocal formation (44) makes the object the new subject and binds the old subject's
+  role to it. Here both participants occupy the subject slot after the rule, and the dependency is
+  recorded between them.
 * The applicative (53) leaves the function of the old object open. Here it stays an object, after
   the applied one, which is what lets a passive that reaches a second object promote it.
-* The paper attributes the absence of a patient subject under the order passive, then
-  applicative, to a condition on applicatives outside the Mirror Principle, relating the applied
-  role to agency. That condition is not formalized, so the order is derivable here.
+* The paper attributes the absence of a patient subject under the order passive, then applicative,
+  to a condition on applicatives outside the Mirror Principle, relating the applied role to agency.
+  That condition is not formalized, so the order is derivable here.
 
 ## References
 
@@ -81,8 +77,7 @@ the other because the two composite voices differ.
 * [gibson-1980] — Chamorro
 * [muysken-1981] — Quechua
 * [givon-1976] — Bemba
-* [comrie-1982], [kisseberth-abasheikh-1977], [kimenyi-1980] — Huichol, Chi-Mwi:ni,
-  Kinyarwanda
+* [comrie-1982], [kisseberth-abasheikh-1977], [kimenyi-1980] — Huichol, Chi-Mwi:ni, Kinyarwanda
 * [creissels-2024]
 -/
 

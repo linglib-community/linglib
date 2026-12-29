@@ -10,14 +10,21 @@ public import Linglib.Core.Relation.ReflTransGen
 # Beller and Gerstenberg (2025): Causation, Meaning, and Communication
 
 Beller and Gerstenberg model causal language by counterfactual simulation. A candidate cause is a
-whether-cause when the outcome would have been different without it, a how-cause when the
-fine-grained outcome would have been different had it been changed, and a sufficient-cause when
-it is a whether-cause once the alternative causes are removed, so that a preempting ball [counts
-as a cause](##BellerGerstenberg2025.caused_preemption). "Affected", "enabled" and "caused" are
-increasingly specific combinations of the aspects, and "made no difference" denies all three,
-the denial of how-causation holding to a degree $\nu$. A speaker who saw the scenario [prefers
-the most specific true expression](##BellerGerstenberg2025.speaker_s1_lt), and her listener
-[takes "enabled" to mean that "caused" is false](##BellerGerstenberg2025.listener_enabled_lt).
+*whether-cause* if the outcome would have been different without it, a *how-cause* if the
+fine-grained outcome would have been different had it been changed, and a *sufficient-cause* if it
+is a whether-cause once the alternative causes are removed, so that a preempting ball counts as a
+cause. "Affected", "enabled" and "caused" are increasingly specific combinations of the aspects, and
+"made no difference" denies all three, the denial of how-causation holding to a degree $\nu$. A
+speaker who saw the scenario prefers the most specific true expression, and the listener takes
+"enabled" to mean that "caused" is false.
+
+## Main results
+
+* `BellerGerstenberg2025.caused_preemption`: a preempting ball counts as a cause.
+* `BellerGerstenberg2025.speaker_s1_lt`: a speaker who saw the scenario prefers the most specific
+  true expression.
+* `BellerGerstenberg2025.listener_enabled_lt`: the listener takes "enabled" to mean that "caused" is
+  false.
 
 ## Implementation notes
 
@@ -27,9 +34,8 @@ the most specific true expression](##BellerGerstenberg2025.speaker_s1_lt), and h
 * Sufficient-causation is whether-causation under an intervention that removes the alternative
   causes. The search for the alternatives and the requirement that the events of the contingency
   match the actual ones are left out.
-* The two structural models are the launching and preemption scenarios as the paper describes
-  them, with one equation for the ball's passage; the paper computes its aspects by physical
-  simulation.
+* The two structural models are the launching and preemption scenarios as the paper describes them,
+  with one equation for the ball's passage; the paper computes its aspects by physical simulation.
 
 ## References
 
