@@ -19,6 +19,9 @@ stands in a given comparison to it, `>` for *more* and `≥` for *as*.
 ## Main results
 
 * `maxComparative_gt_iff_comparative`: between lower sets it is the comparative by inclusion.
+* `maxComparative_gt_preimage_ofDual`: the strict comparative on the reversed scale.
+* `MaxComparative.anti_left`: the strict comparative is downward entailing in a than-clause that has
+  a greatest degree.
 * `maxComparative_gt_iff_principal_lt`: the strict comparative as a comparison of cuts.
 
 ## Implementation notes
@@ -70,6 +73,19 @@ theorem maxComparative_ge_iff :
 theorem MaxComparative.exists_lt (h : MaxComparative .gt S T) (ha : a ∈ S) : ∃ d ∈ T, a < d :=
   let ⟨_, hδ, d, hd, hlt⟩ := h
   ⟨d, hd, (hδ.2 ha).trans_lt hlt⟩
+
+/-- The strict comparative passes to a smaller than-clause that has a greatest degree. -/
+theorem MaxComparative.anti_left {S' : Set D} (h : MaxComparative .gt S T) (hS : S' ⊆ S)
+    (hS' : ∃ δ, IsGreatest S' δ) : MaxComparative .gt S' T :=
+  let ⟨δ, hδ⟩ := hS'
+  ⟨δ, hδ, h.exists_lt (hS hδ.1)⟩
+
+/-- On the reversed scale, the strict comparative holds iff the than-clause has a least degree and
+some matrix degree lies strictly below it. -/
+theorem maxComparative_gt_preimage_ofDual :
+    MaxComparative .gt (OrderDual.ofDual ⁻¹' S) (OrderDual.ofDual ⁻¹' T) ↔
+      ∃ δ, IsLeast S δ ∧ ∃ d ∈ T, d < δ :=
+  Iff.rfl
 
 /-- The strict max-quantified comparative is transitive, so *more P than Q* and *more Q than R* give
 *more P than R*. -/
