@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.ConventionalImplicature
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Semantics.Presupposition.Trigger
 
 /-!
 # Two-dimensional presupposition

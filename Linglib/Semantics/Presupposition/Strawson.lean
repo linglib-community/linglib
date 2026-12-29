@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Negation.Strength.Basic
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Logic.Trivalent.Proposition
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.PrimeSeparator
 public import Mathlib.Order.SupClosed

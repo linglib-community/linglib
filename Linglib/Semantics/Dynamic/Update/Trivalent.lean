@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Dynamic.Update.Partial
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
 
 /-!
 # Partial context change potentials

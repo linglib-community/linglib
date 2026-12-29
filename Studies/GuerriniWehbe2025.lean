@@ -2,7 +2,7 @@ module
 
 public import Studies.BarLev2021
 public import Linglib.Semantics.Exhaustification.Presuppositional
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
 public import Linglib.Data.Examples.GuerriniWehbe2025
 public import Studies.DelPinalBassiSauerland2024
 public import Linglib.Data.Examples.Gloss

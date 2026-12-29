@@ -42,7 +42,7 @@ those and eight starred sentences.
 * A sentence with a presupposition is `Trivalent.condEvent`, what it asserts on what it
   presupposes. The paper's presupposition is pragmatic, a condition on the contexts that admit the
   sentence; a context admits a trivalent proposition when it entails where the proposition is
-  defined (`Semantics/Presupposition/Context.lean`).
+  defined (`Semantics/Presupposition/LocalContext/Connective.lean`).
 * The class of a clause, durative or not, and the negation, modifier and complement of a row are
   columns of the data file. Which expressions are durative is read off the relation of the
   language file's connective where it has one, and listed for *to*, *how long* and *for*. Finnish

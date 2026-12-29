@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Linglib.Data.Examples.Bhadra2024
-public import Linglib.Semantics.Presupposition.Again
+public import Linglib.Semantics.Presupposition.Trigger
 public import Studies.Beavers2011
 
 /-!

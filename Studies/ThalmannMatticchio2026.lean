@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Semantics.Aspect.Phasal.Basic
-public import Linglib.Semantics.Presupposition.Again
+public import Linglib.Semantics.Presupposition.Trigger
 public import Linglib.Semantics.Embedding.NegRaising.Basic
 
 /-!

@@ -6,9 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Propositional.Context
-public import Linglib.Semantics.Presupposition.Context
-public import Linglib.Semantics.Presupposition.Formula
-public import Linglib.Semantics.Presupposition.LocalContext.Dependence
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
+public import Linglib.Semantics.Presupposition.Formula.Basic
+public import Linglib.Semantics.Presupposition.LocalContext.Basic
 
 /-!
 # Syntactic environments

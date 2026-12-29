@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Semantics.Presupposition.Trigger
 public import Linglib.Semantics.Reference.Character
 
 /-!

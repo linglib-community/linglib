@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Projection
+public import Linglib.Semantics.Presupposition.Formula.Projection
 public import Linglib.Semantics.Dynamic.Update.Trivalent
 
 /-!

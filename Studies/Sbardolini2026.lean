@@ -7,6 +7,7 @@ public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
 public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Presupposition.Trigger
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Core.Data.Part.Iota
 

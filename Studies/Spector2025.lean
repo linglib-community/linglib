@@ -5,7 +5,7 @@ public import Linglib.Logic.Aristotelian.Triangle
 public import Linglib.Logic.Trivalent.Deployment
 public import Linglib.Logic.Propositional.Trivalent
 public import Linglib.Semantics.Exhaustification.Presuppositional
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Interpret

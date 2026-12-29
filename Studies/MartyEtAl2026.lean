@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Data.Statistics.MartyEtAl2026
-public import Linglib.Semantics.Presupposition.QuantifiedClause
+public import Linglib.Semantics.Presupposition.Formula.Basic
+public import Linglib.Semantics.Presupposition.LocalContext.Quantified
 public import Linglib.Semantics.Quantifier.UniversalInference
 public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
@@ -134,6 +135,23 @@ the presupposition, negated in nm-neg. -/
 def Sentence.scope : Sentence → Formula Atom
   | .nmNeg => .neg (Formula.trigger .presupposition .opened)
   | _ => .trigger .presupposition .opened
+
+/-- A quantified clause `(Q R. S)` is a quantifier with a restrictor and a nuclear scope. The
+restrictor and the scope are formulas whose atoms denote sets of world–individual pairs, so they
+contain no quantifiers. -/
+structure QuantifiedClause (Atom : Type*) where
+  /-- The quantifier. -/
+  quantifier : NumberTree
+  /-- The restrictor. -/
+  restrictor : Formula Atom
+  /-- The nuclear scope. -/
+  scope : Formula Atom
+
+/-- The set of worlds where a quantified clause is true under the interpretation `I` of its atoms.
+-/
+def QuantifiedClause.truth {Atom W E : Type*} (I : Atom → Set (W × E))
+    (c : QuantifiedClause Atom) : Set W :=
+  scopeTruth c.quantifier (fun w ↦ Prod.mk w ⁻¹' c.restrictor.truth I) (c.scope.truth I)
 
 /-- A target sentence (3) as the quantified clause `(Q child. S)`. -/
 def Sentence.clause (s : Sentence) : QuantifiedClause Atom :=

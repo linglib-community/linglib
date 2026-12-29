@@ -53,7 +53,7 @@ wherever the actual world is known.
   reference is fixed by a description are `Character.dthat`, and proper names are constant
   characters, which is the paper's assumption that both are rigid designators.
 * A truth-value gap, for the second principle, is the value `undefined` of a `Trivalent`-valued
-  concept, as in `Semantics/Presupposition/Basic.lean`. A sentence that fails to express a
+  concept, as in `Semantics/Presupposition/Trigger.lean`. A sentence that fails to express a
   proposition at a world has a row of gaps there.
 * The third principle is stated with the clarification of note 13: what is said at two worlds of the
   context set need coincide only within the context set.
