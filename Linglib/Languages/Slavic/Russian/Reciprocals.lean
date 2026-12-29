@@ -24,19 +24,18 @@ namespace Russian.Reciprocals
 
 open Pronoun Reciprocal
 
-/-- друг друга *drug druga* — bipartite reciprocal 'other other-ACC'
-    ([nordlinger-2023] ex. 9). -/
+/-- друг друга *drug druga* is a bipartite reciprocal 'other other-ACC' ([nordlinger-2023] ex.
+9). -/
 def drugDruga : Marker :=
   { morphs := [.free "drug", .free "druga"], script := some "друг друга"
   , strategy := .bipartiteNP }
 
-/-- -ся *-sja* — verbal postfix, reflexive-identical reciprocal uses
-    ([nordlinger-2023] ex. 31). -/
+/-- -ся *-sja* is a verbal postfix with reciprocal uses identical in form to the reflexive
+([nordlinger-2023] ex. 31). -/
 def sja : Marker :=
   { morphs := [.suff "sja"], script := some "-ся", strategy := .verbalAffix }
 
-/-- себя *sebja* — the reflexive pronoun (for contrast), one form for every person and
-    number. -/
+/-- себя *sebja* is the reflexive pronoun, with one form for every person and number. -/
 def sebja : ReflexivePronoun := { morphs := [.free "sebja"], script := some "себя" }
 
 /-- Marker inventory. -/

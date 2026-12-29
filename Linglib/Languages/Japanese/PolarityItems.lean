@@ -26,27 +26,22 @@ open PolarityItem
 
 /-! ### NPI -/
 
-/-- *dare-mo* (with clausemate negation) — n-word: *dare-mo ko-nakat-ta*
-    'nobody came'. Requires clausemate sentential negation and is
-    ungrammatical in weak-DE contexts like questions and conditionals, which
-    take *dare-ka* or bare indeterminates instead ([shimoyama-2011]);
-    [watanabe-2004] analyzes it as a negative-concord item.
-
-    On the Hamblin-universal analysis of *-mo* ([shimoyama-2006],
-    [kratzer-shimoyama-2002]; so also `Japanese.Determiners.dareMo`)
-    *dare-mo…nai* is ∀ scoping over negation; the rival negative-indefinite
-    tradition posits ¬∃
-    (truth-conditionally equivalent under plain clausemate negation, teased
-    apart by the scope diagnostics of [shimoyama-2011]). The affirmative
-    *dare-mo* 'everyone' is the same wh + mo formation without negation. -/
+/-- *dare-mo* with clausemate negation is an n-word, as in *dare-mo ko-nakat-ta* 'nobody came'. It
+requires clausemate sentential negation and is ungrammatical in weakly downward-entailing contexts
+like questions and conditionals, which take *dare-ka* or bare indeterminates instead
+([shimoyama-2011]). [watanabe-2004] analyzes it as a negative-concord item. On the Hamblin-universal
+analysis of *-mo* ([shimoyama-2006], [kratzer-shimoyama-2002]), *dare-mo…nai* is ∀ scoping over
+negation. The rival negative-indefinite tradition posits ¬∃, which is equivalent under plain
+clausemate negation and is teased apart by the scope diagnostics of [shimoyama-2011]. The
+affirmative *dare-mo* 'everyone' is the same formation of a *wh*-word and *mo* without negation. -/
 def dareMo : PolarityItem :=
   { form := Indefinites.dareMo.form }
 
 /-! ### FCI -/
 
-/-- *dare-demo* — free choice item: *dare-demo dekiru* 'anyone can do it'.
-    wh + demo (built on the additive/'even' particle *mo*); free choice and
-    concessive-conditional uses ([kratzer-shimoyama-2002]). -/
+/-- *dare-demo* is a free choice item, as in *dare-demo dekiru* 'anyone can do it'. It is formed
+from a *wh*-word and *demo*, built on the additive particle *mo* 'even', and has free choice and
+concessive-conditional uses ([kratzer-shimoyama-2002]). -/
 def dareDemo : PolarityItem :=
   { form := Indefinites.dareDemo.form }
 

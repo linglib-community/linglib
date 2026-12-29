@@ -85,14 +85,14 @@ def prevent : Verb where
 
 /-! ### Lexical Causatives -/
 
-/-- "kill" — Levin 42.1 murder verbs. -/
+/-- *kill* is one of Levin's murder verbs (§42.1). -/
 def kill : Verb where
   morphs := [.root "kill"]
   levin := some Levin1993.Index.kill
   valency := .ofFrame ArgumentFrame.np
 
-/-- "break" — Levin 45.1 break verbs, a change in "material integrity" with no specification
-    of how the change comes about ([levin-1993]:241). -/
+/-- *break* is one of Levin's break verbs (§45.1). They denote a change in "material integrity" with
+no specification of how the change comes about ([levin-1993]:241). -/
 def break_ : Verb where
   morphs := [.root "break"]
   levin := some Levin1993.Index.«break»

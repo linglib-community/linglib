@@ -54,14 +54,14 @@ def toujours : QuantificationalDeterminer :=
 
 /-! ## Articles -/
 
-/-- *un* — indefinite article, singular. -/
+/-- *un* is the singular indefinite article. -/
 def un : Article :=
   { form := "un"
   , definiteness := {.nonSpecific, .specific}
   , exponent := .dedicatedMorpheme
   , numberRestriction := some .singular }
 
-/-- *les* — definite plural article. -/
+/-- *les* is the plural definite article. -/
 def les : Article :=
   { form := "les"
   , definiteness := {.definite}
