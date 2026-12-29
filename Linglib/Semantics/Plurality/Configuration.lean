@@ -7,7 +7,7 @@ module
 
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Syntax.Number.System
+public import Linglib.Syntax.Number.Reference
 
 /-!
 # Number features on the configurations of a person
@@ -45,8 +45,6 @@ themselves.
 * `Person.Configuration.covered_univ_unitAugmented`,
   `Person.Configuration.covered_unitAugmented_of_ne_univ`: the unit augmented is the trial of the
   inclusive and the dual elsewhere.
-* `Person.Configuration.isValue_iff_eq_ofCard`: in a system of the singular, the plural and any of
-  the dual and the trial, the value of a referent is that of its cardinality.
 * `Person.Configuration.restrictAtomic_ofFinset_preimage`,
   `Person.Configuration.restrictMinimal_ofFinset_preimage`: `[±atomic]` and `[±minimal]` act on sets
   of individuals as they act on their configurations.
@@ -231,60 +229,6 @@ theorem covered_unitAugmented_of_ne_univ (hs : s ≠ .univ) :
   constructor
   · rintro ⟨rfl, h⟩; exact ⟨⟨rfl, by omega⟩, by omega⟩
   · rintro ⟨⟨rfl, _⟩, h⟩; exact ⟨rfl, by omega⟩
-
-/-- A referent that a number label of fixed cardinality covers has that many members. -/
-theorem card_eq_of_mem_exactCard {n : Number} {k : ℕ+} (hk : k ∈ n.exactCard)
-    (h : x ∈ covered S n) : x.card = k := by
-  cases n <;> simp only [exactCard, Option.mem_def, Option.some.injEq, reduceCtorEq] at hk <;>
-    subst hk <;> exact h.2
-
-/-- In a system of the singular, the plural and any of the dual and the trial, the value of a
-referent is the value of its cardinality, whatever its person. -/
-theorem isValue_iff_eq_ofCard {s : Finset Number} {v : Number}
-    (hs : s ⊆ {.singular, .dual, .trial, .plural}) (h₁ : .singular ∈ s) (h₂ : .plural ∈ s)
-    (hx : x ∈ region S) :
-    IsValue s S x v ↔ v = ofCard s ⟨x.card, ne_bot_iff_one_le_card.1 hx.2⟩ := by
-  have hpos := ne_bot_iff_one_le_card.1 hx.2
-  have hsucc : (⟨x.participants, x.others + 1⟩ : Configuration) ∈ region S :=
-    ⟨hx.1, ne_bot_iff_one_le_card.2 (by simp only [card]; omega)⟩
-  have hc : (⟨x.participants, x.others + 1⟩ : Configuration).card = x.card + 1 := by
-    simp only [card]; omega
-  have key (n : Number) (hn : n ∈ s) (hd : n.IsDeterminate) :
-      x ∈ covered S n ↔ n.exactCard = some ⟨x.card, hpos⟩ := by
-    have := hs hn
-    simp only [Finset.mem_insert, Finset.mem_singleton] at this
-    rcases this with rfl | rfl | rfl | rfl
-    iterate 3 simp [covered, exactCard, ← PNat.coe_inj, hx.1, hx.2, eq_comm]
-    exact absurd hd (by decide)
-  have hpl (n : Number) (hn : n ∈ s) (hd : ¬ n.IsDeterminate) : n = .plural := by
-    have := hs hn
-    simp only [Finset.mem_insert, Finset.mem_singleton] at this
-    rcases this with rfl | rfl | rfl | rfl <;> first | rfl | exact absurd (by decide) hd
-  by_cases hd : (ofCard s ⟨x.card, hpos⟩).IsDeterminate
-  · obtain ⟨hw, he⟩ := (ofCard_eq_iff hd).1 rfl
-    generalize ofCard s ⟨x.card, hpos⟩ = w at hd hw he ⊢
-    have hcard {y : Configuration} (hy : y ∈ covered S w) : y.card = x.card :=
-      card_eq_of_mem_exactCard he hy
-    have hsub {n : Number} (hn : n ∈ s) (hxn : x ∈ covered S n) : covered S w ⊆ covered S n := by
-      by_cases hn' : n.IsDeterminate
-      · rw [exactCardPEquiv.inj ((key n hn hn').1 hxn) he]
-      · obtain rfl := hpl n hn hn'
-        exact fun y hy ↦ ⟨covered_subset_region w hy, (hcard hy).symm ▸ hxn.2⟩
-    refine ⟨fun hv ↦ ?_, fun hv ↦ hv ▸ ⟨⟨hw, (key w hw hd).2 he⟩, fun n hn _ ↦ hsub hn.1 hn.2⟩⟩
-    by_cases hv' : v.IsDeterminate
-    · exact exactCardPEquiv.inj ((key v hv.1.1 hv').1 hv.1.2) he
-    · obtain rfl := hpl v hv.1.1 hv'
-      have h2 : 2 ≤ x.card := hv.1.2.2
-      have := hcard (hv.2 ⟨hw, (key w hw hd).2 he⟩ (hsub h₂ hv.1.2)
-        (show _ ∈ covered S .plural from ⟨hsucc, by omega⟩))
-      omega
-  · have hn := ofCard_eq_plural_iff_forall.1 (ofCard_eq_plural_iff.2 hd)
-    rw [ofCard_eq_plural_iff.2 hd]
-    have hall (n : Number) (hns : n ∈ s) (hxn : x ∈ covered S n) : n = .plural :=
-      hpl n hns fun hd' ↦ hn n hns ((key n hns hd').1 hxn)
-    have h1 : x.card ≠ 1 := fun h ↦ hn _ h₁ (by simp [exactCard, h])
-    refine ⟨fun hv ↦ hall v hv.1.1 hv.1.2, fun hv ↦ hv ▸ ⟨⟨h₂, hx, by omega⟩, fun n hn _ ↦ ?_⟩⟩
-    rw [hall n hn.1 hn.2]
 
 section OfFinset
 

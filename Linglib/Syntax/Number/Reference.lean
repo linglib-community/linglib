@@ -16,8 +16,8 @@ those of one member and the dual those of two, whatever the person. The minimal 
 of the region, which in the inclusive is the speaker with the addressee, and the augmented the rest.
 A person, a clusivity and a number together thus cover some of the referential categories.
 
-What a label covers does not depend on the number of others once there are four, so the labels are
-compared, and the categories they cover computed, on the referents with at most four others.
+What a label covers does not depend on the number of others once there are four, so the categories
+it covers are computed on the referents with at most four others.
 
 ## Main definitions
 
@@ -138,14 +138,6 @@ four. -/
     exact iff_of_false (notMem_covered_unitAugmented_of_three_le (by rw [ht]; dsimp only; omega))
       (notMem_covered_unitAugmented_of_three_le (by omega))
   all_goals exact and_congr hr (by omega)
-
-theorem covered_subset_covered_iff {m n : Number} : covered S m ⊆ covered S n ↔
-    ∀ x ∈ Finset.Iic (⟨.univ, 4⟩ : Configuration), x ∈ covered S m → x ∈ covered S n :=
-  ⟨fun h _ _ hx ↦ h hx, fun h x hx ↦ truncate_mem_covered.1 <|
-    h _ (Finset.mem_Iic.2 x.truncate_le_univ_four) (truncate_mem_covered.2 hx)⟩
-
-instance (m n : Number) : Decidable (covered S m ⊆ covered S n) :=
-  decidable_of_iff' _ covered_subset_covered_iff
 
 end Configuration
 

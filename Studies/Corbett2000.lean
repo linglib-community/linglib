@@ -565,57 +565,58 @@ theorem teop_inverse :
 namespace Rembarrnga
 
 open Person (Configuration)
-open Number
+open Number Person.Configuration
 
 /-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. The
 minimal-augmented analysis of Table 5.18 is `rembarrnga`. Both follow [mckay-1978]. -/
 def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
+-- The marker -bbarrah is for one more than the logical minimum of its person
 theorem unitAugmented_one_more :
-    IsValue rembarrnga {.univ} ⟨.univ, 1⟩ .unitAugmented ∧
-      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 1⟩ .unitAugmented ∧
-      IsValue traditional {.univ} ⟨.univ, 1⟩ .trial ∧
-      IsValue traditional {{.speaker}} ⟨{.speaker}, 1⟩ .dual := by
+    ⟨.univ, 1⟩ ∈ covered {.univ} .unitAugmented ∩ covered {.univ} .trial ∧
+      ⟨{.speaker}, 1⟩ ∈ covered {{.speaker}} .unitAugmented ∩ covered {{.speaker}} .dual := by
   decide
 
-theorem hasUniqueValues (t : Finset SpeechAct.Role) :
-    HasUniqueValues traditional {t} ∧ HasUniqueValues rembarrnga {t} :=
-  ⟨(forall_hasUniqueValues_iff (by decide)).2 (by simp [traditional, Xor]) t,
-    (forall_hasUniqueValues_iff (by decide)).2 (by simp [rembarrnga, Xor]) t⟩
+private theorem eq_or_lt_of_ofCard_eq {m n : ℕ+} (h : ofCard traditional m = ofCard traditional n) :
+    m = n ∨ 3 < (m : ℕ) ∧ 3 < (n : ℕ) := by
+  have key (k : ℕ+) (hk : (k : ℕ) ≤ 3) : ofCard traditional k ≠ .plural ∧
+      (ofCard traditional k).exactCard = some k := by
+    obtain ⟨_ | _ | _ | _ | k, h0⟩ := k
+    · exact absurd h0 (lt_irrefl 0)
+    iterate 3 decide +revert
+    · simp only [PNat.mk_coe] at hk; omega
+  rcases le_or_gt (m : ℕ) 3 with hm | hm <;> rcases le_or_gt (n : ℕ) 3 with hn | hn
+  · exact .inl (Option.some_injective _ ((key m hm).2.symm.trans (h ▸ (key n hn).2)))
+  · exact absurd (h.trans (ofCard_of_three_lt hn)) (key m hm).1
+  · exact absurd (h.symm.trans (ofCard_of_three_lt hm)) (key n hn).1
+  · exact .inr ⟨hm, hn⟩
 
 /-- Within a person the traditional values determine the minimal-augmented ones: the second
 analysis draws no distinction the first lacks. -/
-theorem isValue_rembarrnga_iff_of_traditional {t : Finset SpeechAct.Role} {x y : Configuration}
-    {v : Number} (hx : IsValue traditional {t} x v) (hy : IsValue traditional {t} y v)
-    (w : Number) : IsValue rembarrnga {t} x w ↔ IsValue rembarrnga {t} y w := by
-  have hrx := Configuration.covered_subset_region v hx.1.2
-  have hry := Configuration.covered_subset_region v hy.1.2
-  by_cases hv : v.IsDeterminate
-  · obtain ⟨k, hk⟩ := Option.isSome_iff_exists.1 hv
-    have hc := (Configuration.card_eq_of_mem_exactCard hk hx.1.2).trans
-      (Configuration.card_eq_of_mem_exactCard hk hy.1.2).symm
-    have hp := (Finset.mem_singleton.1 hrx.1).trans (Finset.mem_singleton.1 hry.1).symm
-    rw [Configuration.ext hp (by simp only [Configuration.card, hp] at hc; omega)]
-  · obtain rfl : v = .plural := by
-      have := hx.1.1
-      simp only [traditional, Finset.mem_insert, Finset.mem_singleton] at this
-      rcases this with rfl | rfl | rfl | rfl <;> first | rfl | exact absurd (by decide) hv
-    have key : ∀ t, ∀ z ∈ Finset.Iic (⟨.univ, 4⟩ : Configuration),
-        IsValue traditional {t} z .plural → IsValue rembarrnga {t} z .augmented := by
-      decide +kernel
-    have aug {z : Configuration} (hz : IsValue traditional {t} z .plural) :
-        IsValue rembarrnga {t} z .augmented := isValue_truncate.1 <|
-      key t _ (Finset.mem_Iic.2 z.truncate_le_univ_four) (isValue_truncate.2 hz)
-    have hu := (hasUniqueValues t).2
-    exact ⟨fun h ↦ (hu x hrx).unique (aug hx) h ▸ aug hy,
-      fun h ↦ (hu y hry).unique (aug hy) h ▸ aug hx⟩
+theorem mem_covered_iff_of_ofCard_eq {t : Finset SpeechAct.Role} {x y : Configuration}
+    (hx : x ∈ region {t}) (hy : y ∈ region {t}) {m n : ℕ+} (hm : x.card = m) (hn : y.card = n)
+    (h : ofCard traditional m = ofCard traditional n) :
+    ∀ v ∈ rembarrnga, x ∈ covered {t} v ↔ y ∈ covered {t} v := by
+  obtain ⟨hxt, hx'⟩ := mem_region_singleton.1 hx
+  obtain ⟨hyt, hy'⟩ := mem_region_singleton.1 hy
+  have ht : ∀ t : Finset SpeechAct.Role, t.card + minimum t ≤ 2 := by decide
+  specialize ht t
+  simp only [card, hxt] at hm
+  simp only [card, hyt] at hn
+  rcases eq_or_lt_of_ofCard_eq h with rfl | ⟨h₁, h₂⟩
+  · obtain rfl : x = y := Configuration.ext (hxt.trans hyt.symm) (by omega)
+    exact fun _ _ ↦ Iff.rfl
+  · simp only [rembarrnga, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq,
+      covered_minimal, covered_unitAugmented, covered_augmented, restrictMinimal_true,
+      atomize_region_iff, atomize_restrictMinimal_false_region_iff,
+      restrictMinimal_false_region_iff, Configuration.ext_iff, hxt, hyt, true_and]
+    omega
 
 -- Table 5.17
-theorem isValue_augmented_of_trial_of_plural :
-    IsValue traditional {{.speaker}} ⟨{.speaker}, 2⟩ .trial ∧
-      IsValue traditional {{.speaker}} ⟨{.speaker}, 3⟩ .plural ∧
-      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 2⟩ .augmented ∧
-      IsValue rembarrnga {{.speaker}} ⟨{.speaker}, 3⟩ .augmented := by
+theorem ofCard_ne_of_mem_covered_iff :
+    (∀ v ∈ rembarrnga, ⟨{.speaker}, 2⟩ ∈ covered {{.speaker}} v ↔
+      ⟨{.speaker}, 3⟩ ∈ covered {{.speaker}} v) ∧
+      ofCard traditional 3 ≠ ofCard traditional 4 := by
   decide
 
 end Rembarrnga
