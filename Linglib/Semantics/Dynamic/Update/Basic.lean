@@ -247,6 +247,19 @@ theorem maxBy_eq_self {α : Type*} [Preorder α] {f : S → α} (h : Fixes f D) 
   refine ⟨And.left, fun hD ↦ ⟨hD, fun k hk _ ↦ ?_⟩⟩
   rw [← h hD, ← h hk]
 
+/-- If an update fixes `f`, then testing a condition on the value of `f` after it commutes with
+maximization. -/
+theorem maxBy_comp_test_preimage {α β : Type*} [LE β] {f : S → α} {g : S → β} (h : Fixes f D)
+    (T : Set α) : maxBy g (D ○ test (f ⁻¹' T)) = maxBy g D ○ test (f ⁻¹' T) := by
+  ext ⟨i, j⟩
+  simp only [mem_comp_test, mem_maxBy]
+  constructor
+  · rintro ⟨⟨hD, hT⟩, hmax⟩
+    refine ⟨⟨hD, fun k hk hle ↦ hmax ⟨hk, ?_⟩ hle⟩, hT⟩
+    rwa [Set.mem_preimage, ← h hk, h hD]
+  · rintro ⟨⟨hD, hmax⟩, hT⟩
+    exact ⟨⟨hD, hT⟩, fun k hk hle ↦ hmax hk.1 hle⟩
+
 end Update
 
 end DynamicSemantics
