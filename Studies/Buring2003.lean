@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Discourse.Strategy
-public import Linglib.Semantics.Focus.ContrastiveTopic
+public import Linglib.Semantics.Alternatives.ContrastiveTopic
 
 /-!
 # Büring (2003): contrastive topics and strategies
@@ -34,11 +34,13 @@ above the question it answers.
 
 @[expose] public section
 
-open Inquisitive Inquisitive.Proposition Question Focus
+open Inquisitive Inquisitive.Proposition Question
 
 namespace Buring2003
 
-variable {E D : Type*}
+universe u
+
+variable {E D : Type u}
 
 /-- A world says who ate what. -/
 abbrev World (E D : Type*) := E → D → Prop
@@ -88,40 +90,45 @@ theorem what_ne_who [Nontrivial D] (x : E) (y : D) : what x ≠ who y := fun h �
 
 /-! ### The two contrastive-topic values -/
 
-/-- (12): *FRED ate the BEANS* with a contrastive topic on the subject and a focus on the object, as
-a function of the topic. -/
-def topicFocus (y : D) (x : E) : WithAlternatives (Set (World E D)) :=
-  .map₂ ate (.unfeatured x) (.focused y)
+/-- (12): *FRED ate the BEANS* with a contrastive topic on the subject and a focus on the object. -/
+def topicFocus (x : E) (y : D) : WithAlternatives (WithAlternatives (Set (World E D))) :=
+  .map₂ (.map₂ ate) (pure <$> .focused x) (pure (.focused y))
 
-/-- (16): *FRED ate the BEANS* with a focus on the subject and a contrastive topic on the object, as
-a function of the topic. -/
-def focusTopic (x : E) (y : D) : WithAlternatives (Set (World E D)) :=
-  .map₂ ate (.focused x) (.unfeatured y)
+/-- (16): *FRED ate the BEANS* with a focus on the subject and a contrastive topic on the object. -/
+def focusTopic (x : E) (y : D) : WithAlternatives (WithAlternatives (Set (World E D))) :=
+  .map₂ (.map₂ ate) (pure (.focused x)) (pure <$> .focused y)
 
 -- (19a)
-theorem ctValue_topicFocus (y : D) :
-    ctValue (topicFocus y) .univ = Set.range (what : E → Proposition (Set (World E D))) := by
-  simp only [ctValue_univ, topicFocus, WithAlternatives.alternatives_map₂,
-    WithAlternatives.unfeatured_alternatives, WithAlternatives.focused_alternatives,
-    Set.image2_singleton_left, Set.image_univ]
-  rfl
+theorem contrastiveTopicValue_topicFocus (x : E) (y : D) :
+    (topicFocus x y).contrastiveTopicValue = Set.range fun x ↦ Set.range (ate x) := by
+  ext
+  simp [topicFocus, WithAlternatives.alternatives_pure]
 
 -- (19b)
-theorem ctValue_focusTopic (x : E) :
-    ctValue (focusTopic x) .univ = Set.range (who : D → Proposition (Set (World E D))) := by
-  simp only [ctValue_univ, focusTopic, WithAlternatives.alternatives_map₂,
-    WithAlternatives.unfeatured_alternatives, WithAlternatives.focused_alternatives,
-    Set.image2_singleton_right, Set.image_univ]
+theorem contrastiveTopicValue_focusTopic (x : E) (y : D) :
+    (focusTopic x y).contrastiveTopicValue = Set.range fun y ↦ Set.range (ate · y) := by
+  ext
+  simp [focusTopic, WithAlternatives.alternatives_pure]
+
+/-- With the two layers flattened, the two sentences have the same alternatives, those of *who ate
+what?* (18), so only the division of that question tells them apart. -/
+theorem alternatives_joinM (x : E) (y : D) :
+    (joinM (topicFocus x y)).alternatives = ⋃ x, Set.range (ate (D := D) x) ∧
+      (joinM (focusTopic x y)).alternatives = ⋃ x, Set.range (ate (D := D) x) := by
+  simp only [← WithAlternatives.sUnion_contrastiveTopicValue, contrastiveTopicValue_topicFocus,
+    contrastiveTopicValue_focusTopic, Set.sUnion_range, true_and]
+  ext
+  simpa using exists_comm
+
+theorem generate_image_topicFocus (x : E) (y : D) :
+    generate '' (topicFocus x y).contrastiveTopicValue = Set.range (what (D := D)) := by
+  rw [contrastiveTopicValue_topicFocus, ← Set.range_comp]
   rfl
 
-/-- The two sentences have the same alternatives in all, those of *who ate what?* (18), so only the
-division of that question tells them apart. -/
-theorem sSup_ctValue_eq (x : E) (y : D) :
-    sSup (ctValue (topicFocus y) .univ) = (whoWhat : Proposition (Set (World E D))) ∧
-      sSup (ctValue (focusTopic x) .univ) = (whoWhat : Proposition (Set (World E D))) := by
-  constructor <;> rw [sSup_ctValue, whoWhat] <;> congr 1 <;> ext p <;>
-    simp [topicFocus, focusTopic]
-  exact exists_comm
+theorem generate_image_focusTopic (x : E) (y : D) :
+    generate '' (focusTopic x y).contrastiveTopicValue = Set.range (who (E := E)) := by
+  rw [contrastiveTopicValue_focusTopic, ← Set.range_comp]
+  rfl
 
 /-! ### Strategies -/
 
@@ -133,10 +140,11 @@ def byFood (ys : List D) : Strategy (World E D) := .node whoWhat (ys.map (.leaf 
 
 /-- A contrastive topic on the subject and a focus on the object indicate the strategy that goes
 person by person, if it asks about two people, and never the one that goes food by food. -/
-theorem isIndicatedBy_topicFocus [Nontrivial D] (y : D) (xs : List E) (ys : List D) :
-    ((byPerson xs).IsIndicatedBy (ctValue (topicFocus y) .univ) ↔ {x | x ∈ xs}.Nontrivial) ∧
-      ¬ (byFood ys).IsIndicatedBy (ctValue (topicFocus (E := E) y) .univ) := by
-  rw [ctValue_topicFocus]
+theorem isIndicatedBy_topicFocus [Nontrivial D] (x : E) (y : D) (xs : List E) (ys : List D) :
+    ((byPerson xs).IsIndicatedBy (generate '' (topicFocus x y).contrastiveTopicValue) ↔
+        {x | x ∈ xs}.Nontrivial) ∧
+      ¬ (byFood ys).IsIndicatedBy (generate '' (topicFocus x y).contrastiveTopicValue) := by
+  rw [generate_image_topicFocus]
   constructor
   · rw [← Set.image_nontrivial (what_injective (E := E) (D := D)), Strategy.IsIndicatedBy]
     congr! 1
@@ -150,10 +158,11 @@ theorem isIndicatedBy_topicFocus [Nontrivial D] (y : D) (xs : List E) (ys : List
 
 /-- With the two marks exchanged, the sentence indicates the strategy that goes food by food, if it
 asks about two foods, and never the one that goes person by person. -/
-theorem isIndicatedBy_focusTopic [Nontrivial D] (x : E) (xs : List E) (ys : List D) :
-    ((byFood ys).IsIndicatedBy (ctValue (focusTopic x) .univ) ↔ {y | y ∈ ys}.Nontrivial) ∧
-      ¬ (byPerson xs).IsIndicatedBy (ctValue (focusTopic (D := D) x) .univ) := by
-  rw [ctValue_focusTopic]
+theorem isIndicatedBy_focusTopic [Nontrivial D] (x : E) (y : D) (xs : List E) (ys : List D) :
+    ((byFood ys).IsIndicatedBy (generate '' (focusTopic x y).contrastiveTopicValue) ↔
+        {y | y ∈ ys}.Nontrivial) ∧
+      ¬ (byPerson xs).IsIndicatedBy (generate '' (focusTopic x y).contrastiveTopicValue) := by
+  rw [generate_image_focusTopic]
   have : Nonempty E := ⟨x⟩
   constructor
   · rw [← Set.image_nontrivial (who_injective (E := E) (D := D)), Strategy.IsIndicatedBy]
@@ -191,9 +200,9 @@ nothing else of that strategy need have been uttered. -/
 theorem exists_isIndicatedBy_topicFocus [Nontrivial E] [Nontrivial D] (C : Set (World E D))
     (x : E) (y : D) :
     ∃ t : Strategy (World E D), t.WellFormed C ∧ .leaf (what x) ∈ t.children ∧
-      t.IsIndicatedBy (ctValue (topicFocus y) .univ) := by
+      t.IsIndicatedBy (generate '' (topicFocus x y).contrastiveTopicValue) := by
   obtain ⟨x', hx⟩ := exists_ne x
   refine ⟨byPerson [x, x'], wellFormed_byPerson C _, by simp [byPerson],
-    (isIndicatedBy_topicFocus y _ []).1.2 ⟨x, by simp, x', by simp, hx.symm⟩⟩
+    (isIndicatedBy_topicFocus x y _ []).1.2 ⟨x, by simp, x', by simp, hx.symm⟩⟩
 
 end Buring2003
