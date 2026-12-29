@@ -140,6 +140,25 @@ instance LexIn.decidable [DecidableEq T] [DecidableEq α] (L : List (T × Cat α
   | .node _ d₁ d₂ =>
       @instDecidableAnd _ _ (decidable L d₁) (decidable L d₂)
 
+/-! ### Leaves and constituents -/
+
+/-- The leaves with their categories, from left to right. -/
+def leaves {W : Cat α → Type*} {c : Cat α} : Derivation W R c → List (Σ c, W c)
+  | .lex c w => [⟨c, w⟩]
+  | .node _ d₁ d₂ => d₁.leaves ++ d₂.leaves
+
+theorem leaves_ne_nil {W : Cat α → Type*} {c : Cat α} (d : Derivation W R c) :
+    d.leaves ≠ [] := by
+  induction d with
+  | lex => simp [leaves]
+  | node _ d₁ d₂ ih₁ _ => simp [leaves, ih₁]
+
+/-- The constituents of a derivation, itself first. -/
+def constituents {W : Cat α → Type*} {c : Cat α} :
+    Derivation W R c → List (Σ c, Derivation W R c)
+  | .lex c w => [⟨c, .lex c w⟩]
+  | .node ru d₁ d₂ => ⟨_, .node ru d₁ d₂⟩ :: (d₁.constituents ++ d₂.constituents)
+
 /-! ### Leaf categories and harmonic derivations -/
 
 /-- The categories of the leaves, from left to right. -/
