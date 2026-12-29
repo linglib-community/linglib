@@ -5,18 +5,24 @@ public import Mathlib.Order.SupClosed
 public import Mathlib.Order.Ideal
 
 /-!
-# Declaratives and the Heyting structure
+# Declaratives
 
-A question is a declarative exactly when it is the principal ideal below its informative content,
-equivalently when its only alternative is that content ([puncochar-2019]). The pseudo-complement
-of a question is the declarative of the complement of its informative content (`compl_eq`), so the
-non-inquisitive contents are the regular elements, and every content is the meet of its
-non-inquisitive and non-informative projections (`compl_compl_inf_query`). The lattice of
-questions is Heyting and not Boolean: excluded middle fails (`ofSet_sup_compl_ne_top`), and the
-declarative does not preserve joins (`ofSet_sup_ofSet_ne`). The resolving states of a question
-form an ideal exactly when the question is prime, and exactly when implication from it
-distributes over inquisitive disjunction; among normal questions these are the declaratives
-(`IsNormal.isIdeal_coe_iff_not_isInquisitive`).
+A question is a *declarative* if it is the principal ideal below its informative content,
+equivalently if its only alternative is that content. The question whether Ann came has two
+alternatives, and the declarative that Ann came has one.
+
+The lattice of questions is a Heyting algebra and not a Boolean one, since excluded middle fails.
+The pseudo-complement of a question is the declarative of the complement of its informative content,
+so the declaratives are the regular elements.
+
+## Main results
+
+* `Inquisitive.Proposition.compl_eq`: the pseudo-complement of a question.
+* `Inquisitive.Proposition.compl_compl_inf_query`: every question is the meet of its non-inquisitive
+  and non-informative projections.
+* `Inquisitive.Proposition.ofSet_sup_compl_ne_top`: excluded middle fails.
+* `Inquisitive.Proposition.IsNormal.isIdeal_coe_iff_not_isInquisitive`: among normal questions, the
+  declaratives are those whose resolving states form an ideal.
 
 ## References
 

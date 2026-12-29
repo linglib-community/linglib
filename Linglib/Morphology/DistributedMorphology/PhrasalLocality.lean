@@ -6,49 +6,49 @@ public import Linglib.Core.Data.RoseTree.Context
 /-!
 # Phrasal locality of conditioning
 
-A trigger may condition the Vocabulary Item of a head only if no phrasal boundary separates
-them. In Bobaljik's formulation no maximal projection may intervene, so suppletion of a head by
-another is restricted to synthetic formations, in which Merger or head movement has brought the
-trigger into the target's complex head. Bobaljik and Harley's refinement lets no phrasal
-projection at all intervene, which renders specifiers non-local, so that a head is local only to
-the material of its complex head and to its complement; within a complex head the refinement
-changes nothing. The boundaries crossed going from the target to the trigger are the nodes that
-dominate the target but not the trigger.
+A trigger may condition the Vocabulary Item of a head only if no phrasal boundary separates them. In
+Bobaljik's formulation no maximal projection may intervene, so suppletion of a head by another is
+restricted to synthetic formations, in which Merger or head movement has brought the trigger into
+the target's complex head. Bobaljik and Harley's refinement lets no phrasal projection at all
+intervene, which renders specifiers non-local, so that a head is local only to the material of its
+complex head and to its complement; within a complex head the refinement changes nothing. The
+boundaries crossed going from the target to the trigger are the nodes that dominate the target but
+not the trigger.
 
-A proform stands for a phrase of its category, so it strands one node from another when a phrase
+A proform stands for a phrase of its category, so it *strands* one node from another when a phrase
 of its category separates them. The refined formulation is the absence of every such phrase: a
 trigger may condition a head exactly when no proform strands it from the head.
 
 Embedding a phrase in a larger tree leaves the locality of its heads unchanged when the phrase's
 root is phrasal: everything outside the phrase is separated from its heads by that root, and
-everything inside is related to them as it was. The embedding is the plugging of the phrase
-into a context, which carries its positions along.
+everything inside is related to them as it was. The embedding is the plugging of the phrase into a
+context, which carries its positions along.
 
 ## Main definitions
 
-* `DistributedMorphology.MayCondition`, `DistributedMorphology.MayCondition'`: the two
-  formulations of locality.
-* `DistributedMorphology.Strands`, `DistributedMorphology.Includes`: a proform of a category
-  strands one node from another, or includes it.
+* `DistributedMorphology.MayCondition`, `DistributedMorphology.MayCondition'`: the two formulations
+  of locality.
+* `DistributedMorphology.Strands`, `DistributedMorphology.Includes`: a proform of a category strands
+  one node from another, or includes it.
 * `DistributedMorphology.sistersAt`: the sisters of a node.
 
 ## Main statements
 
-* `DistributedMorphology.mayCondition'_of_isHeadAt`: within a complex head everything may
-  condition everything under the refined formulation.
+* `DistributedMorphology.mayCondition'_of_isHeadAt`: within a complex head everything may condition
+  everything under the refined formulation.
 * `DistributedMorphology.mayCondition'_of_mem_sistersAt`: a sister of a head may condition it.
 * `DistributedMorphology.mayCondition'_iff_le`: under the refined formulation a head is conditioned
   from within its lowest phrasal ancestor and from nowhere else.
 * `DistributedMorphology.mayCondition_iff_le`: under Bobaljik's formulation a head is conditioned
   from within its lowest maximal projection and from nowhere else.
-* `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head
-  under the refined formulation exactly when no proform strands it from the head.
+* `DistributedMorphology.mayCondition'_iff_forall_not_strands`: a trigger may condition a head under
+  the refined formulation exactly when no proform strands it from the head.
 * `DistributedMorphology.crossed_embed`: the nodes crossed between two nodes of a phrase within a
   context are the nodes crossed in the phrase alone, carried into the context.
 * `DistributedMorphology.not_mayCondition'_plug`: nothing outside a phrase may condition a head
   inside it.
-* `DistributedMorphology.strands_plug`: a proform strands one node of a phrase from another
-  within a context exactly when it does in the phrase alone.
+* `DistributedMorphology.strands_plug`: a proform strands one node of a phrase from another within a
+  context exactly when it does in the phrase alone.
 
 ## References
 

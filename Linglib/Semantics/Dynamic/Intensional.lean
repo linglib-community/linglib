@@ -7,7 +7,7 @@ public import Mathlib.Data.Set.Functor
 /-!
 # Intensional compositional DRT
 
-Intensional compositional DRT is Muskens's compositional DRT with intensional discourse referents,
+*Intensional compositional DRT* is Muskens's compositional DRT with intensional discourse referents,
 in Hofmann's formulation of the flat update of Stone and Brasoveanu. An individual dref is an
 individual concept, a partial function `W →. E` from worlds to individuals, and an assignment
 `ℕ → (W →. E)` gives one to each index. A clause computes its local context: from an input
@@ -18,12 +18,9 @@ of its operands and computes its own from them, the complement for negation. The
 `P.dec dc` is the update of assignments by the maximal runs of `P` whose context the commitment set
 `dc` entails.
 
-Update is flat: an operator computes with the contexts of its operands and passes their output
-assignments on. Negation keeps the maximal runs of its prejacent and complements their contexts, so
-a doubly negated clause is its prejacent maximized. A clause with a greatest context `T g` is
-asserted by testing that `dc ⊆ T g` and then updating as `P.dec ∅` does, and for *there is an `R`*
-under any number of negations that update is Muskens's box `[v | C]`, with `C` the condition that
-`v` is a witness of `R`.
+Update is *flat*, in that an operator computes with the contexts of its operands and passes their
+output assignments on. A pronoun may therefore have an antecedent under negation, as in *it's not
+true that there isn't a bathroom, and it's upstairs*.
 
 ## Main results
 

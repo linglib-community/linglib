@@ -11,30 +11,26 @@ public import Mathlib.Data.List.Destutter
 /-!
 # The Obligatory Contour Principle
 
-The Obligatory Contour Principle (OCP) bans two identical adjacent autosegments on one tier.
-Here it is categorical and bans strict identity, either on the tier itself, after Leben and
-McCarthy, or on a projection of it. A tier `xs` satisfies it when `xs.IsChain (· ≠ ·)`.
-
-Fusion repairs a violation by merging each run of identical elements into one. On a list it is
-`xs.destutter (· ≠ ·)`, which lands in the clean tiers and fixes exactly them
-(`List.isChain_destutter`, `List.destutter_eq_self_iff`), so it has no name of its own here. The
-run index of a position `k` says where `k` lands under fusion: it is the number of changes
-`xs[j] ≠ xs[j + 1]` before `k`. On a tier of morphs the OCP is the repeated morph constraint,
-which a language obeys by blocking the derivation, by fusion (affix haplology) or by
+The Obligatory Contour Principle (OCP) bans two identical adjacent autosegments on one tier. Here it
+is categorical and bans strict identity, either on the tier itself, after Leben and McCarthy, or on
+a projection of it. *Fusion* repairs a violation by merging each run of identical elements into one,
+so the tier HHL becomes HL. The *run index* of a position is the number of changes before it, which
+says where the position lands under fusion. On a tier of morphs the OCP is the repeated morph
+constraint, which a language obeys by blocking the derivation, by fusion (affix haplology) or by
 suppletion, or else tolerates.
 
-The merging append of two words concatenates them and merges identical elements at the seam
-only, as Jardine and Heinz's concatenation does on a melody tier. It is defined on all words, so
-a violation inside either word survives it; the fusion of a concatenation is the merging append
-of the fusions.
+The *merging append* of two words concatenates them and merges identical elements at the seam only,
+as Jardine and Heinz's concatenation does on a melody tier. It is defined on all words, so a
+violation inside either word survives it. The fusion of a concatenation is the merging append of the
+fusions.
 
 The gradient OCP of Frisch, Pierrehumbert and Broe, which scales with the similarity of the two
-consonants, is a different object and lives in that paper's study.
+consonants, is a different object.
 
 ## Main definitions
 
-* `OCP.IsClean`, `OCP.IsCleanOn`: no two identical adjacent elements, on the tier or on a
-  projection of it.
+* `OCP.IsClean`, `OCP.IsCleanOn`: no two identical adjacent elements, on the tier or on a projection
+  of it.
 * `OCP.mergeAppend`: concatenation that merges identical elements at the seam.
 * `OCP.runIdx`: the index of the run containing a position.
 

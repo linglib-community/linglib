@@ -11,21 +11,21 @@ public import Linglib.Core.Order.SupClosed
 # Reciprocal predicates
 
 A reading of *the Xs R each other* is a relation between the antecedent set `X` and the scope
-relation `R`. Dalrymple, Kanazawa, Kim, Mchombo and Peters obtain six readings from two
-parameters. The first is how `R` must cover a set of two or more members: `FUL` relates any two
-distinct members, `LIN` joins them by a chain of members, and `TOT` relates each member to another.
-The second is whether the relation is `R` itself or `R` with its direction ignored,
+relation `R`. Dalrymple, Kanazawa, Kim, Mchombo and Peters obtain six readings from two parameters.
+The first is how `R` must cover a set of two or more members: `FUL` relates any two distinct
+members, `LIN` joins them by a chain of members, and `TOT` relates each member to another. The
+second is whether the relation is `R` itself or `R` with its direction ignored,
 `Relation.SymmGen R`. Each parameter is ordered by strength, and the readings are ordered by
 entailment as the product of the two.
 
 Whether a reading holds depends only on which distinct members of `X` are related, and it carries
-over along any map that is injective on `X` and preserves `R` between distinct members. So a
-reading is increasing in `R`, conservative, indifferent to whether a member bears `R` to itself, and
+over along any map that is injective on `X` and preserves `R` between distinct members. A reading is
+therefore increasing in `R`, conservative, indifferent to whether a member bears `R` to itself, and
 the same on every universe, the properties Peters and Westerståhl list for reciprocal quantifiers.
 The readings built on `FUL`, and no others, pass from a set to its subsets.
 
-Weak Reciprocity and Partitioned Strong Reciprocity lie outside the parameterization; with them the
-file covers the six readings that Beck orders by entailment.
+Weak Reciprocity and Partitioned Strong Reciprocity lie outside the parameterization, and Beck
+orders six readings that include them by entailment.
 
 ## Main definitions
 
@@ -34,9 +34,9 @@ file covers the six readings that Beck orders by entailment.
 * `Reciprocal.StrongReciprocity R X`, `Reciprocal.IntermediateReciprocity R X`,
   `Reciprocal.OneWayWeakReciprocity R X`, `Reciprocal.InclusiveAlternativeOrdering R X`: the
   readings at four of the settings.
-* `Reciprocal.WeakReciprocity R X`, `Reciprocal.PartitionedStrongReciprocity R X`: every member
-  of `X` is `R`-related to another member and another to it; `X` has a `Finpartition` into
-  strongly reciprocal cells.
+* `Reciprocal.WeakReciprocity R X`, `Reciprocal.PartitionedStrongReciprocity R X`: every member of
+  `X` is `R`-related to another member and another to it; `X` has a `Finpartition` into strongly
+  reciprocal cells.
 
 ## Main results
 
@@ -45,8 +45,8 @@ file covers the six readings that Beck orders by entailment.
 * `Reciprocal.recip_congr`, `Reciprocal.recip_map_iff`: a reading depends only on the distinct
   members of `X` that are related, and not on the universe `X` is taken from.
 * `Reciprocal.recip_antitone`: a stronger setting of the parameters entails a weaker one.
-* `Reciprocal.setOf_recip_subset_iff`: with four or more members, only then, so the six readings
-  are distinct.
+* `Reciprocal.setOf_recip_subset_iff`: with four or more members, only then, so the six readings are
+  distinct.
 * `Reciprocal.recip_pair`: on two members the coverage parameter is idle.
 * `Reciprocal.forall_recip_subset_iff`: with three or more members, a reading passes to every subset
   of two or more exactly when its coverage is `FUL`.
@@ -65,8 +65,8 @@ relativize them to the set, which by `recip_map_iff` gives the same readings.
 * [R. Fiengo and H. Lasnik, *The logical structure of reciprocal sentences in English*
   (1973)][fiengo-lasnik-1973]
 * [Z. Kański, *Logical symmetry and natural language reciprocals* (1987)][kanski-1987]
-* [M. Dalrymple, M. Kanazawa, Y. Kim, S. A. Mchombo and S. Peters, *Reciprocal expressions and
-  the concept of reciprocity* (1998)][dalrymple-et-al-1998]
+* [M. Dalrymple, M. Kanazawa, Y. Kim, S. A. Mchombo and S. Peters, *Reciprocal expressions and the
+  concept of reciprocity* (1998)][dalrymple-et-al-1998]
 * [S. Beck, *Reciprocals are definites* (2001)][beck-2001]
 * [W. Sternefeld, *Reciprocity and cumulative predication* (1998)][sternefeld-1998]
 * [S. Peters and D. Westerståhl, *Quantifiers in Language and Logic*

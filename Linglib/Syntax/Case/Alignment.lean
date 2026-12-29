@@ -19,13 +19,8 @@ alignment besides, where the marker of S has none of the four names, and under n
 horizontal alignment no marker has one. In the same way a marking has a dative exactly when it tells
 the recipient from the theme.
 
-A rule of case assignment marks the argument roles too, with S alone in its domain, A above P in
-theirs, and R between A and T. So it has an alignment, and the rules of dependent case decide it by
-which of their cases are distinct from the elsewhere case. S is marked like A unless the high case
-is, S is marked like P unless the low case is, and A is marked like P only if the two dependent
-cases are alike or neither is distinct from the elsewhere case. Among the objects of a ditransitive
-clause, T is marked like P. If R is marked differently from T it is marked like A, so that the rules
-of a single domain have no dative that is not the marker of the agent as well.
+A rule of case assignment marks the argument roles too, so it has an alignment. The rules of
+dependent case decide it by which of their cases are distinct from the elsewhere case.
 
 ## Main definitions
 
@@ -49,9 +44,9 @@ of a single domain have no dative that is not the marker of the agent as well.
 
 ## Implementation notes
 
-The tripartite rules call their elsewhere case absolutive although it marks S alone, and the
-neutral rules call theirs nominative although it marks P too. Neither is a marker of that name in
-the sense of [haspelmath-2022], who leaves the marker of S under tripartite alignment without one.
+The tripartite rules call their elsewhere case absolutive although it marks S alone, and the neutral
+rules call theirs nominative although it marks P too. Neither is a marker of that name in the sense
+of [haspelmath-2022], who leaves the marker of S under tripartite alignment without one.
 
 `CaseRule.marking` reads A off a chain of two. In a chain of three it has two noun phrases below it
 and not one, which makes no difference to the rules of dependent case, since they ask only whether

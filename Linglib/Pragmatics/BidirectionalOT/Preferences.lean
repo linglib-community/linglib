@@ -7,19 +7,17 @@ public import Mathlib.Order.Prod.Lex.Basic
 /-!
 # The preferences of speaker and hearer
 
-Bidirectional optimality theory evaluates form-meaning pairs from the speaker's and the hearer's
+*Bidirectional* optimality theory evaluates form-meaning pairs from the speaker's and the hearer's
 side at once. Each of the two has a preference among the pairs: the speaker prefers one form to
-another for a meaning, and the hearer one meaning to another for a form. The preferences come
-from an ordering of the pairs, compared between pairs of one meaning by the speaker and between
-pairs of one form by the hearer; from a harmony, a function `f` on the pairs with `f q < f p` when
-`q` is more harmonic than `p`, which orders the pairs by their values; or from an order on the
-forms and an order on the meanings. A harmony strictly monotone in the two orders gives the
-speaker the order on the forms and the hearer the order on the meanings.
+another for a meaning, and the hearer one meaning to another for a form. The preferences may come
+from an ordering of the pairs, from a *harmony*, a function that orders the pairs by its values, or
+from an order on the forms and an order on the meanings. A harmony strictly monotone in the two
+orders gives the speaker the order on the forms and the hearer the order on the meanings.
 
-Not every pair of preferences comes from a transitive ordering of the pairs. Those that do are
-the ones in which each of the two compares only the pairs it can, and a chain of preferences of
-either from one pair to another settles the preference of whoever compares the two. The
-transitive closure of the joint preference is then such an ordering.
+Not every pair of preferences comes from a transitive ordering of the pairs. Those that do are the
+ones in which each of the two compares only the pairs it can, and a chain of preferences of either
+from one pair to another settles the preference of whoever compares the two. The transitive closure
+of the joint preference is then such an ordering.
 
 ## Main definitions
 
@@ -27,8 +25,8 @@ transitive closure of the joint preference is then such an ordering.
 * `BidirectionalOT.Preferences.any`: one of the two prefers a pair to another.
 * `BidirectionalOT.Preferences.ofRel`: the preferences an ordering of the pairs gives.
 * `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
-* `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on
-  the meanings give.
+* `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on the
+  meanings give.
 
 ## Main results
 
@@ -37,13 +35,13 @@ transitive closure of the joint preference is then such an ordering.
   preference.
 * `BidirectionalOT.Preferences.ofRel_transGen_any_eq_iff`: the condition on the two preferences
   under which they do.
-* `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two
-  orders gives the preferences of the orders.
+* `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two orders
+  gives the preferences of the orders.
 
 ## Implementation notes
 
-The preferences of the speaker and of the hearer are two relations, and an ordering of the pairs
-is one way to give them, following [jaeger-2002], for whom the ranked constraints that induce the
+The preferences of the speaker and of the hearer are two relations, and an ordering of the pairs is
+one way to give them, following [jaeger-2002], for whom the ranked constraints that induce the
 ordering are inessential to optimization. An OT system's harmony is
 `OptimalityTheory.ViolationProfile.ofList`, whose order is well-founded on any generator.
 

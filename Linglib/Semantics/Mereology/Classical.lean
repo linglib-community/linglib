@@ -8,34 +8,40 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 /-!
 # Classical mereology
 
-A classical mereology is a partial order in which every nonempty set has a least upper bound
-and Remainder holds: if `x` is not part of `y`, something has as parts exactly the parts of `x`
-that do not overlap `y`. This is `Mereology.IsClassical`, the axiom system of
-[cotnoir-varzi-2021]. It is the same theory as Weak Supplementation with a Leśniewski fusion of
-every nonempty set (`Mereology.isClassical_iff_weak`), the axiomatization by supplementation
-and sums defined from overlap, and as the existence of exactly one Leśniewski fusion of every
-nonempty set (`Mereology.isClassical_iff_existsUnique`). With least upper bounds, Remainder may be
-replaced by Weak Supplementation and Filtration (`Mereology.isClassical_iff_filtration`) or by
-Strong Complementation, that everything but the greatest element has a complement
-(`Mereology.isClassical_iff_strongComplementation`). With Goodman fusions Strong Supplementation is
-needed (`Mereology.isClassical_iff_goodman`).
+A *classical mereology* is a partial order in which every nonempty set has a least upper bound and
+*Remainder* holds, by which something has as parts exactly the parts of `x` that do not overlap `y`,
+whenever `x` is not part of `y`. The nonempty subsets of a set, ordered by inclusion, are an
+example.
 
-A classical mereology with two elements has no least one. A complete Boolean algebra without
-its least element is a classical mereology (`Mereology.isClassical_subtype_ne_bot`), and a
-classical mereology with a least element adjoined is a complete Boolean algebra
-(`Mereology.IsClassical.completeBooleanAlgebra`).
+The theory has several axiomatizations. Most of them combine a principle of supplementation, such as
+that a proper part leaves a remainder, with the existence of sums. A complete Boolean algebra
+without its least element is a classical mereology, and a classical mereology with a least element
+adjoined is a complete Boolean algebra.
+
+## Main definitions
+
+* `Mereology.IsClassical`: classical mereology, in the axiom system of Cotnoir and Varzi.
+
+## Main results
+
+* `Mereology.isClassical_iff_weak`: Weak Supplementation with a Leśniewski fusion of every nonempty
+  set.
+* `Mereology.isClassical_iff_existsUnique`: exactly one Leśniewski fusion of every nonempty set.
+* `Mereology.isClassical_iff_filtration`, `Mereology.isClassical_iff_strongComplementation`,
+  `Mereology.isClassical_iff_goodman`: further axiomatizations.
+* `Mereology.isClassical_subtype_ne_bot`, `Mereology.IsClassical.completeBooleanAlgebra`: classical
+  mereologies and complete Boolean algebras.
 
 ## Implementation notes
 
 A null individual, one that is part of everything, is not part of a classical mereology. A carrier
-that has one is treated as `WithBot X`, where two elements overlap when they are not `Disjoint`,
-and its mereology is that of its other elements, `{x // x ≠ ⊥}`. Relativizing overlap to parts that
-are not part of everything would instead make the only individual of a one-element domain, and `1`
-among the positive natural numbers, fail to overlap itself.
+that has one is treated as `WithBot X`, where two elements overlap when they are not `Disjoint`, and
+its mereology is that of its other elements, `{x // x ≠ ⊥}`. Relativizing overlap to parts that are
+not part of everything would instead make the only individual of a one-element domain, and `1` among
+the positive natural numbers, fail to overlap itself.
 
-Unrestricted fusion quantifies over sets. The first-order axiom schema, over formulas, has
-models that are not complete Boolean algebras, and the representation theorem is for the
-second-order form.
+Unrestricted fusion quantifies over sets. The first-order axiom schema, over formulas, has models
+that are not complete Boolean algebras, and the representation theorem is for the second-order form.
 
 The part structure of [krifka-1989] is a complete join semilattice without bottom element with an
 additive remainder, which need not be unique. These axioms do not give Remainder: three individuals
@@ -46,14 +52,14 @@ unique additive remainder. It is a classical mereology if every nonempty set has
 structures of [champollion-krifka-2016] and [hovda-2009] are classical mereologies with no null
 element.
 
-[hovda-2009] shows that complete join semilattices satisfying Landman's decomposition
-principle, that a part of `y ⊔ z` is part of `y`, part of `z`, or a sum of a part of each, need
-not be classical mereologies on an infinite domain (`Studies/Hovda2009.lean`).
+[hovda-2009] shows that complete join semilattices satisfying Landman's decomposition principle,
+that a part of `y ⊔ z` is part of `y`, part of `z`, or a sum of a part of each, need not be
+classical mereologies on an infinite domain (`Studies/Hovda2009.lean`).
 
 Strong Supplementation with Leśniewski fusions (`Mereology.isClassical_iff`) is a system that
-[cotnoir-varzi-2021] note results in classical mereology, and Weak Supplementation with
-Leśniewski fusions (`Mereology.isClassical_iff_weak`) is an axiomatization of [hovda-2009], as are
-the ones with Filtration and with Strong Complementation.
+[cotnoir-varzi-2021] note results in classical mereology, and Weak Supplementation with Leśniewski
+fusions (`Mereology.isClassical_iff_weak`) is an axiomatization of [hovda-2009], as are the ones
+with Filtration and with Strong Complementation.
 
 ## References
 

@@ -13,40 +13,39 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 /-!
 # Harmony
 
-A Harmonic Grammar weights the constraints of a tableau. Under a weight vector `w`, a candidate
-`c` with violation vector `T c` has the harmony `-(w ⬝ᵥ T c)`, the negated weighted sum of its
+A Harmonic Grammar weights the constraints of a tableau. Under a weight vector `w`, a candidate `c`
+with violation vector `T c` has the *harmony* `-(w ⬝ᵥ T c)`, the negated weighted sum of its
 violations, and a candidate of higher harmony is more grammatical. The violations need not be
 counts: a lexicon may scale them, and a MaxEnt model may read real-valued features. Harmony is
 linear in the weights, and additive over a tableau whose violations add up those of several
 tableaux.
 
-The language of a weighting gives each input of a constraint system its candidates of least
-penalty, the sum of their violations weighted by the weights of the constraints violated. Under
-real weights these are the candidates of greatest harmony. The weights may lie in any ordered
-additive monoid, and a ranking is a weighting in the lexicographically ordered monoid of violation
-profiles, so that the language of a ranking is the language of a weighting. For a system with
-finitely many inputs, the language of the joint system, whose single tableau sums the violations
-of a candidate for each input, is the product of the languages of the system.
+The language of a weighting gives each input of a constraint system its candidates of least penalty,
+the sum of their violations weighted by the weights of the constraints violated. Under real weights
+these are the candidates of greatest harmony. The weights may lie in any ordered additive monoid,
+and a ranking is a weighting in the lexicographically ordered monoid of violation profiles, so that
+the language of a ranking is the language of a weighting.
 
 The positive weightings agree on the order on which the rankings agree, the product order. A
-candidate has a lower penalty than another under every positive weighting iff it harmonically
-bounds the other, violating no constraint more often and some constraint less often. It has a
-lower penalty under some positive weighting iff some constraint prefers it.
+candidate has a lower penalty than another under every positive weighting if and only if it
+harmonically bounds the other, violating no constraint more often and some constraint less often. It
+has a lower penalty under some positive weighting if and only if some constraint prefers it.
 
 ## Main definitions
 
-* `harmony T w c`: the harmony `-(w ⬝ᵥ T c)`.
-* `harmonyLinearMap T`: harmony as a linear map of the weights.
-* `ConstraintSystem.weightedLanguage S w i`: the candidates of input `i` of least penalty.
+* `HarmonicGrammar.harmony T w c`: the harmony `-(w ⬝ᵥ T c)`.
+* `HarmonicGrammar.harmonyLinearMap T`: harmony as a linear map of the weights.
+* `OptimalityTheory.ConstraintSystem.weightedLanguage S w i`: the candidates of input `i` of least
+  penalty.
 
 ## Main results
 
-* `ConstraintSystem.weightedLanguage_eq_argmax_harmony`: under real weights, the weighted language
-  is the set of candidates of greatest harmony.
-* `ConstraintSystem.weightedLanguage_joint`: the language of a weighting for the joint system is
-  the product of its languages for the system.
-* `forall_linearCombination_lt_iff`: a candidate has a lower penalty than another under every
-  positive weighting iff it harmonically bounds it.
+* `OptimalityTheory.ConstraintSystem.weightedLanguage_eq_argmax_harmony`: under real weights, the
+  weighted language is the set of candidates of greatest harmony.
+* `OptimalityTheory.ConstraintSystem.weightedLanguage_joint`: the language of a weighting for the
+  joint system is the product of its languages for the system.
+* `HarmonicGrammar.forall_linearCombination_lt_iff`: a candidate has a lower penalty than another
+  under every positive weighting iff it harmonically bounds it.
 
 ## References
 

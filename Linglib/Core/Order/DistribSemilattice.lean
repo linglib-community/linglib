@@ -13,16 +13,13 @@ public import Mathlib.Order.SupClosed
 /-!
 # Distributive join-semilattices
 
-Distributivity is usually stated with meets and joins together. Partial information often has joins
-only, and the notion still makes sense there. A join-semilattice is **distributive** when every
-element below a join *b* ⊔ *c* is itself the join of an element below *b* and an element below *c*,
-so that whatever a combination contains can be divided between its two parts. Every distributive
-lattice is distributive in this sense, and a lattice that is distributive in this sense obeys [the
-distributive law](##IsDistribSemilatticeSup.inf_sup_le). Any two elements of a distributive
-semilattice have a lower bound, and the largest downward-closed set inside a set closed under joins
-is again closed under joins. An atom lies below a join only by lying below one of the two, so it is
-sup-prime. The notion is used here to say when the pairwise joins of two downward-closed sets are
-downward closed.
+A join-semilattice is *distributive* if every element below a join `b ⊔ c` is itself the join of an
+element below `b` and an element below `c`, so that whatever a combination contains can be divided
+between its two parts. Partial information often has joins only, and the notion makes sense there
+without meets. A lattice is distributive in this sense if and only if it obeys the distributive law.
+
+Any two elements of a distributive semilattice have a lower bound, and an atom lies below a join
+only by lying below one of the two, so it is sup-prime.
 
 ## Main definitions
 

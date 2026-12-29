@@ -12,23 +12,23 @@ public import Mathlib.Order.Concept
 # Consequence
 
 The semantics of a logic is a relation of satisfaction between models and formulas. A formula
-$\varphi$ is a consequence of a set $\Gamma$ of formulas, written $\Gamma \vDash \varphi$, when
-every model satisfying each member of $\Gamma$ satisfies $\varphi$. The consequences of $\Gamma$
-are the formulas true in every model of $\Gamma$, so taking consequences is the closure operator
-on sets of formulas that the satisfaction relation induces, and its closed sets are the theories
-of classes of models.
+$\varphi$ is a *consequence* of a set $\Gamma$ of formulas, written $\Gamma \vDash \varphi$, if
+every model satisfying each member of $\Gamma$ satisfies $\varphi$. The consequences of $\Gamma$ are
+the formulas true in every model of $\Gamma$, so taking consequences is the closure operator on sets
+of formulas that the satisfaction relation induces, and its closed sets are the theories of classes
+of models.
 
-One notion of satisfaction validates every inference of another exactly when the theory of each
-of its models is the theory of a class of models of the other, so a consequence relation
-determines the models only up to the sets of formulas that are theories of classes of them.
+One notion of satisfaction validates every inference of another exactly when the theory of each of
+its models is the theory of a class of models of the other, so a consequence relation determines the
+models only up to the sets of formulas that are theories of classes of them.
 
 A relation between sets of formulas and formulas is the consequence relation of some notion of
 satisfaction exactly when each set yields its members and whatever follows from consequences of a
-set follows from the set. The models can then be taken to be the sets of formulas themselves, a
-set satisfying what it yields. These two rules are the two conditions on a closure operator, and
-the consequence relations correspond to the closure operators on sets of formulas. For a compact
-relation, one that holds only if it holds for a finite subset of the premises, the second rule
-can be replaced by dilution and cut on one formula.
+set follows from the set. The models can then be taken to be the sets of formulas themselves, a set
+satisfying what it yields. These two rules are the two conditions on a closure operator, and the
+consequence relations correspond to the closure operators on sets of formulas. For a compact
+relation, one that holds only if it holds for a finite subset of the premises, the second rule can
+be replaced by dilution and cut on one formula.
 
 ## Main definitions
 
@@ -41,8 +41,8 @@ can be replaced by dilution and cut on one formula.
   model satisfies under `p'` form an intent of `p`.
 * `Consequence.entails_eq_entails_iff`: two notions of satisfaction have the same consequence
   relation exactly when they have the same intents.
-* `Consequence.Entails.comap`, `Consequence.Entails.restrict`: consequence transfers along a map
-  of models and to a class of models.
+* `Consequence.Entails.comap`, `Consequence.Entails.restrict`: consequence transfers along a map of
+  models and to a class of models.
 * `Consequence.entails_entails`: a consequence relation is its own notion of satisfaction.
 * `Consequence.exists_eq_entails_iff`: the relations that are consequence relations.
 * `Consequence.closureOperatorEquiv`: consequence relations as closure operators.
@@ -55,17 +55,17 @@ can be replaced by dilution and cut on one formula.
   relation as `Γ ⊨[p] φ` for its own satisfaction relation `p`, with everything its definition
   quantifies over bundled into the model type.
 * The models of a set of formulas and the theory of a class of models are the polars
-  `lowerPolar p Γ` and `upperPolar p K` of `Mathlib.Order.Concept`, without names of their own,
-  and a theory closed under consequence is an `Order.IsIntent`.
+  `lowerPolar p Γ` and `upperPolar p K` of `Mathlib.Order.Concept`, without names of their own, and
+  a theory closed under consequence is an `Order.IsIntent`.
 * Premises are sets, as theories are in `Mathlib.ModelTheory`, so the order and multiplicity of
   premises play no role and consequence is monotone in them. The order-sensitive consequence
   relations of update semantics take lists of updates and are in
   `Semantics/Dynamic/Update/Consequence.lean`.
 * Relations and notions of satisfaction are ordered pointwise: `Entails p ≤ Entails p'` says that
   every inference valid for `p` is valid for `p'`.
-* The structural rules are stated as overlap and the rule that whatever follows from consequences
-  of a set follows from the set. Together they give dilution and the cut for sets, and they are
-  the two arguments of `ClosureOperator.mk₂`.
+* The structural rules are stated as overlap and the rule that whatever follows from consequences of
+  a set follows from the set. Together they give dilution and the cut for sets, and they are the two
+  arguments of `ClosureOperator.mk₂`.
 * Compactness is a hypothesis of the one theorem that uses it and has no name of its own.
 
 ## References

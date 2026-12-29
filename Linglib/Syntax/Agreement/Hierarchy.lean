@@ -12,13 +12,12 @@ public import Mathlib.Tactic.DeriveFintype
 # The Agreement Hierarchy
 
 A controller such as Russian *vrač* 'doctor' denoting a woman, or British English *committee*,
-admits two agreements: syntactic agreement follows the feature value the controller is
-assigned, semantic agreement its meaning. [corbett-1979] ranges the targets of agreement in
-four positions, the attributive modifier, the predicate, the relative pronoun and the personal
-pronoun, and claims that the likelihood of semantic agreement never decreases from one to the
-next. A record of that likelihood maps each position to a degree, or to `none` where it records
-nothing, and the claim is that it is monotone where it records a value: for a record `f` and any
-default `d`, `MonotoneOn (fun i ↦ (f i).getD d) {i | (f i).isSome}`.
+admits two agreements: syntactic agreement follows the feature value the controller is assigned,
+semantic agreement its meaning. Corbett ranges the targets of agreement in four positions, the
+attributive modifier, the predicate, the relative pronoun and the personal pronoun, and claims, in
+the *Agreement Hierarchy*, that the likelihood of semantic agreement never decreases from one to the
+next. A record of that likelihood maps some of the positions to degrees, and the claim is that it is
+monotone where it records a value.
 
 ## Main definitions
 
@@ -27,16 +26,15 @@ default `d`, `MonotoneOn (fun i ↦ (f i).getD d) {i | (f i).isSome}`.
 
 ## Implementation notes
 
-* The attributive is the least position, the order in which [corbett-1991] prints the
-  hierarchy; [corbett-2006] prints the same ranking with `>`, for decreasing canonicity. With
-  the attributive least, the claim of the hierarchy is monotonicity.
-* A record keeps `none` at a position where agreement does not apply or there are no data, since
-  a value there would be a datum the source does not give. The hierarchy's claim reads the
-  record with a default on the positions it records, as mathlib reads `Polynomial.degree` with
-  `Polynomial.natDegree`; the default is never compared, and every result of mathlib's
-  `MonotoneOn` (composition along the positions, restriction to fewer of them) applies without
-  a predicate of the hierarchy's own. A record with a value everywhere is a total map, and its
-  claim is `Monotone`.
+* The attributive is the least position, the order in which [corbett-1991] prints the hierarchy;
+  [corbett-2006] prints the same ranking with `>`, for decreasing canonicity. With the attributive
+  least, the claim of the hierarchy is monotonicity.
+* A record keeps `none` at a position where agreement does not apply or there are no data, since a
+  value there would be a datum the source does not give. The hierarchy's claim reads the record with
+  a default on the positions it records, as mathlib reads `Polynomial.degree` with
+  `Polynomial.natDegree`; the default is never compared, and every result of mathlib's `MonotoneOn`
+  (composition along the positions, restriction to fewer of them) applies without a predicate of the
+  hierarchy's own. A record with a value everywhere is a total map, and its claim is `Monotone`.
 * The degrees of likelihood are any order, since a source may grade them in a few degrees of
   preference or as the proportion of speakers choosing semantic agreement.
 

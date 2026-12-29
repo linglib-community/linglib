@@ -11,28 +11,28 @@ public import Linglib.Core.Data.List.Edge
 /-!
 # Non-intervention alignment
 
-A categorical alignment constraint in the non-intervention format of [mccarthy-2003] names three
-categories. For the daughters of a constituent of the third category, the domain, it assigns one
-violation for each daughter of the first category, a locus, that some daughter of the second, a
-separator, lies between it and a given edge of the domain. A locus is violated once however many
-separators intervene.
+A categorical alignment constraint in McCarthy's *non-intervention* format names three categories.
+For the daughters of a constituent of the third category, the *domain*, it assigns one violation for
+each daughter of the first category, a *locus*, that some daughter of the second, a *separator*,
+lies between it and a given edge of the domain. A locus is violated once however many separators
+intervene.
 
-We define the constraint on the list `l` of daughters, for a predicate `locus` and a predicate
-`sep`. Reading `l` from the edge `e`, the violated loci are those strictly beyond the first
-separator, so the constraint is `((e.orient l).dropWhile (¬sep ·)).tail.countP locus`.
+Read from the edge, the violated loci are those strictly beyond the first separator.
 
 ## Main definitions
 
-* `OptimalityTheory.Constraint.intervened locus sep e`: the number of loci that a separator
-  lies between them and the edge `e`.
+* `OptimalityTheory.Constraint.intervened locus sep e`: the number of loci that a separator lies
+  between them and the edge `e`.
 
 ## Main results
 
-* `intervened_le_countP`: the violations do not exceed the number of loci.
-* `intervened_add_intervened`: the constraint is additive on disjoint kinds of loci.
-* `intervened_self`: when the loci are the separators, every one but the nearest to the edge is
-  violated, so the constraint is one less than their number at either edge.
-* `intervened_reverse`: reversing the daughters exchanges the two edges.
+* `OptimalityTheory.Constraint.intervened_le_countP`: the violations do not exceed the number of
+  loci.
+* `OptimalityTheory.Constraint.intervened_add_intervened`: the constraint is additive on disjoint
+  kinds of loci.
+* `OptimalityTheory.Constraint.intervened_self`: when the loci are the separators, every one but the
+  nearest to the edge is violated, so the constraint is one less than their number at either edge.
+* `OptimalityTheory.Constraint.intervened_reverse`: reversing the daughters exchanges the two edges.
 
 ## References
 

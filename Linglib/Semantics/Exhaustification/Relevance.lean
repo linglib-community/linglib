@@ -8,24 +8,23 @@ public import Linglib.Semantics.Questions.Partition.OfProps
 # Relevance of alternatives
 
 Fox and Katzir restrict the formal alternatives `F` of a sentence to a set `A` of contextually
-relevant ones, with relevance closed under the Boolean operations. The propositions relevant
-given `A` are those determined by the question `Setoid.ofProps A` that `A` raises. A sentence `p`
-is exhaustively relevant given `A` when its *only*-meaning `exh A p` is relevant, and `A` is an
-allowable restriction of `F` when it keeps the assertion and prunes nothing exhaustively relevant.
+relevant ones, with relevance closed under the Boolean operations. The propositions relevant given
+`A` are those determined by the question `Setoid.ofProps A` that `A` raises. A sentence `p` is
+*exhaustively relevant* given `A` if its *only*-meaning `exh A p` is relevant, and `A` is an
+*allowable restriction* of `F` if it keeps the assertion and prunes nothing exhaustively relevant.
 
 Exhaustifying against `A` keeps a relevant proposition relevant. Every relevant proposition is
 therefore exhaustively relevant, and an allowable restriction contains every relevant formal
-alternative. A sentence `p` is exhaustively relevant exactly when the question determines `p`
-among the worlds where every member of `A` that `p` does not entail is false.
+alternative. A sentence `p` is exhaustively relevant exactly when the question determines `p` among
+the worlds where every member of `A` that `p` does not entail is false.
 
-Before that strengthening, Fox and Katzir take the restriction to be the formal alternatives
-that are relevant. In Trinh and Haida's formulation `A` is then a domain of exhaustification: a
-set of formal alternatives containing the assertion and every formal alternative in the Boolean
-subalgebra it generates. An allowable restriction is a domain, and a domain holding one of two
-symmetric alternatives holds the other whenever it is a formal alternative.
+Before that strengthening, Fox and Katzir take the restriction to be the formal alternatives that
+are relevant. In Trinh and Haida's formulation `A` is then a domain of exhaustification: a set of
+formal alternatives containing the assertion and every formal alternative in the Boolean subalgebra
+it generates. An allowable restriction is a domain, and a domain holding one of two symmetric
+alternatives holds the other whenever it is a formal alternative.
 
-Relevance relative to a context set is the same notion over the subtype of the context, each
-proposition restricted to it by preimage.
+
 
 ## Main definitions
 
@@ -38,12 +37,12 @@ proposition restricted to it by preimage.
 
 ## Main results
 
-* `Exhaustification.exhaustivelyRelevant_iff_mem_closure`: given a finite restriction, a sentence
-  is exhaustively relevant exactly when its *only*-meaning lies in the Boolean subalgebra the
+* `Exhaustification.exhaustivelyRelevant_iff_mem_closure`: given a finite restriction, a sentence is
+  exhaustively relevant exactly when its *only*-meaning lies in the Boolean subalgebra the
   restriction generates.
 * `Exhaustification.determines_exh`: exhaustification keeps a relevant proposition relevant.
-* `Exhaustification.exhaustivelyRelevant_iff_determinesOn`: exhaustive relevance is determination
-  by the question the alternatives raise, among the worlds where the excluded ones are false.
+* `Exhaustification.exhaustivelyRelevant_iff_determinesOn`: exhaustive relevance is determination by
+  the question the alternatives raise, among the worlds where the excluded ones are false.
 * `Exhaustification.IsAllowableRestriction.inter_determined_subset`: an allowable restriction
   contains every relevant formal alternative.
 * `Exhaustification.determines_exhIE`: innocent exclusion keeps an alternative relevant.

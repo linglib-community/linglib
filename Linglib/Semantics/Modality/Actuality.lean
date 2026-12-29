@@ -5,21 +5,17 @@ public import Linglib.Semantics.Aspect.Viewpoint.Basic
 /-!
 # Actuality entailments
 
-In French *Jane a pu prendre le train* 'Jane could take the train', with a perfective modal,
-entails that Jane took the train. The entailment depends on the scope of the modal and aspect.
-Aspect binds the event and places it in the world of evaluation. If the modal is in the scope of
-aspect, the sentence says of an event that occurs in that world that it is a train-taking in some
-accessible world. If the modal has scope over aspect, the event is only placed in an accessible
-world.
+In French *Jane a pu prendre le train* 'Jane could take the train', with a perfective modal, entails
+that Jane took the train. The entailment depends on the scope of the modal and aspect. Aspect binds
+the event and places it in the world of evaluation. If the modal is in the scope of aspect, the
+sentence says of an event that occurs in that world that it is a train-taking in some accessible
+world. If the modal has scope over aspect, the event is only placed in an accessible world.
 
 Let `O` relate events to the worlds they occur in and let `P v e` say that `e` is a `P`-event in
-`v`. The description `P` is *preserved* along `O` when an event that is a `P`-event in one of the
-worlds it occurs in is a `P`-event in all of them. We show that a modal in the scope of aspect then
-has an actuality entailment, for every accessibility relation `R` from events to worlds, and that
-preservation is necessary for this. Necessity has the entailment as soon as some world is accessible
-from the event, which need not be the world of evaluation, and it adds that the event occurs in
-every accessible world. If the world of evaluation is accessible, possibility adds nothing to the
-sentence without the modal.
+`v`. The description `P` is *preserved* along `O` if an event that is a `P`-event in one of the
+worlds it occurs in is a `P`-event in all of them. A modal in the scope of aspect then has an
+actuality entailment, for every accessibility relation `R` from events to worlds, and that
+preservation is necessary for this.
 
 ## Main definitions
 
@@ -38,8 +34,8 @@ sentence without the modal.
 
 An event can occur in several worlds. Where each event is part of one world and has counterparts in
 others, `O` relates an event to the worlds that contain a counterpart of it. The modal with scope
-over aspect has no definition or theorem here, since it is the modal applied to the sentence
-without it.
+over aspect has no definition or theorem here, since it is the modal applied to the sentence without
+it.
 
 ## References
 

@@ -13,21 +13,24 @@ public import Mathlib.Data.Finset.Sups
 /-!
 # Feature actions on lattices of groups
 
-In Harbour's calculus of person features a group is a nonempty set of atoms, and a feature
-denotes the lattice of groups of its atoms: for a set of atoms `X`, the nonempty subsets
-`Finset.Ioc ∅ X`. A feature with a value acts on the lattice `G` of its host. The plus value joins
-every group of the feature's lattice `F` with every group of `G`, the pointwise join `F ⊻ G`. The
-minus value subtracts every group of `F` from every group of `G` at once, so it subtracts their
-join: `G \\ {F.sup id}`. The action of a feature with a given value is `act`.
+In Harbour's calculus of person features a *group* is a nonempty set of atoms, and a feature denotes
+the lattice of groups of its atoms. A feature with a value *acts* on the lattice of its host. The
+plus value joins every group of the feature's lattice with every group of the host's. The minus
+value subtracts every group of the feature's lattice from every group of the host's at once.
 
-The groups of `Z` containing an atom of `Y` form the family `containing Y Z`. Adding the lattice
-of `X ⊆ Z` to it keeps the groups that also contain an atom of `X` (`Ioc_sups_containing`). When
-`X ⊆ Y` these are all the groups of `Z` containing an atom of `X`, so along a chain of features
-the outermost, most specific one fixes the result (`Ioc_sups_containing_of_subset`), and the
-lattice of `X` added to that of `Y ⊇ X` is `containing X Y` (`Ioc_sups_Ioc`).
+*Lexical Complementarity* confines a denotation to the groups of no competing denotation that lies
+properly inside it.
 
-Lexical Complementarity confines a denotation `G` to the groups of no competing denotation in `D`
-that lies properly inside it: `lexComp D G = G \ {F ∈ D | F ⊂ G}.sup id`.
+## Main definitions
+
+* `Plurality.FeatureAction.act`: the action of a feature with a value.
+* `Plurality.FeatureAction.containing`: the groups that contain an atom of a given set.
+* `Plurality.FeatureAction.lexComp`: Lexical Complementarity.
+
+## Main results
+
+* `Plurality.FeatureAction.Ioc_sups_containing_of_subset`: along a chain of features the outermost,
+  most specific one fixes the result.
 
 ## References
 

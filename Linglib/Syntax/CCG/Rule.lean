@@ -10,27 +10,37 @@ public import Linglib.Syntax.CCG.Cat
 /-!
 # CCG rules
 
-Every combinatory rule is an instance of one schema. Forward composition `X/Y Yβ ⇒ Xβ` combines
-a primary category `X/Y` with a secondary category on its right that would give a `Y` after
-taking the arguments `β`, and gives an `X` that still takes those arguments. Backward
-composition `Yβ X\Y ⇒ Xβ` is its mirror image. When `β` is empty the rule is application. A
-rule is *harmonic* when the arguments in `β` look the same way as the primary slash, and
-*crossing* otherwise.
+Every combinatory rule is an instance of one schema. Forward composition `X/Y Yβ ⇒ Xβ` combines a
+primary category `X/Y` with a secondary category on its right that would give a `Y` after taking the
+arguments `β`, and gives an `X` that still takes those arguments. Backward composition `Yβ X\Y ⇒ Xβ`
+is its mirror image. When `β` is empty the rule is application. A rule is *harmonic* if the
+arguments in `β` look the same way as the primary slash, and *crossing* otherwise.
 
 A *rule system* says which instances of the schema a grammar may use, and the formalisms of the
-literature differ in this choice. In the multimodal system the modalities of the slashes decide:
-a slash may license harmonic composition, crossing composition, both or neither. In the
-classical formalism VW-CCG a grammar lists finitely many rules, each of which may restrict the
-target of its primary input and its secondary input, and [restricting every rule to one target
-is such a list](##CCG.RuleSystem.targetRestricted_eq_ofRestrictedRules).
+literature differ in this choice. In the multimodal system the modalities of the slashes decide: a
+slash may license harmonic composition, crossing composition, both or neither. In the classical
+formalism VW-CCG a grammar lists finitely many rules, each of which may restrict the target of its
+primary input and its secondary input.
+
+## Main definitions
+
+* `CCG.RuleSystem`: rule systems.
+* `CCG.RuleSystem.multimodal`, `CCG.RuleSystem.ofRestrictedRules`: the multimodal system, and that
+  of a list of restricted rules.
+* `CCG.Rule`: the instances of the schema.
+
+## Main results
+
+* `CCG.RuleSystem.targetRestricted_eq_ofRestrictedRules`: restricting every rule to one target is a
+  list of restricted rules.
 
 ## Implementation notes
 
-`RuleSystem.multimodal` follows the rules of O-CCG, the multimodal formalism whose composition
-rules [kuhlmann-koller-satta-2015] fix after OpenCCG, without OpenCCG's directional slash types
-and inertness: a rule fires only when every slash in its scope, the primary slash and the slashes
-of the secondary's composed arguments, has a compatible modality, and the degree bound is a
-parameter of the grammar. The substitution rules and the morphemic slash are not modelled.
+`RuleSystem.multimodal` follows the rules of O-CCG, the multimodal formalism whose composition rules
+[kuhlmann-koller-satta-2015] fix after OpenCCG, without OpenCCG's directional slash types and
+inertness: a rule fires only when every slash in its scope, the primary slash and the slashes of the
+secondary's composed arguments, has a compatible modality, and the degree bound is a parameter of
+the grammar. The substitution rules and the morphemic slash are not modelled.
 
 ## References
 

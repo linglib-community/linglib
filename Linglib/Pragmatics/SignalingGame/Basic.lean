@@ -9,22 +9,27 @@ public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 /-!
 # Signaling games
 
-In a signaling game a sender observes a state drawn from a prior `pr` and sends a signal, and a
-receiver who sees only the signal guesses the state. A sender is a kernel `σ` from states to
-signals and a receiver a kernel `η` from signals to states, so that the state and the guess have
-the joint law `pr ⊗ₘ (η ∘ₖ σ)`. When both players are rewarded for a correct guess, as in Lewis's
-games, their expected payoff is the expected success of the pair, the probability under that law
-that the guess is the state. Equivalently it is the chance, averaged over the prior, that the round
-trip `η ∘ₖ σ` returns the state (`SignalingGame.success_eq_lintegral`).
+In a *signaling game* a sender observes a state drawn from a prior and sends a signal, and a
+receiver who sees only the signal guesses the state. Lanterns in a church tower are such a game, in
+which one lantern says that the enemy comes by land and two that the enemy comes by sea.
 
-The signals are integrated out of the round trip, so relabelling the signals by any permutation,
-and the states by one that preserves the prior, leaves expected success unchanged
-(`SignalingGame.success_relabel`). A sender whose own strategy is unchanged by every relabelling
-of the signals sends each signal equally often at every state, so the pair succeeds no more often
-than the likeliest state occurs (`SignalingGame.success_le_of_forall_map_eq`), and likewise for a
-receiver (`SignalingGame.success_le_of_forall_comap_eq`). A sender and a receiver who act on
-functions `f` and `g` always succeed exactly when `g (f s) = s` at almost every state
-(`SignalingGame.success_deterministic_eq_one_iff`).
+A sender is a kernel from states to signals and a receiver a kernel from signals to states. If both
+players are rewarded for a correct guess, as in Lewis's games, their expected payoff is their
+*expected success*, the probability that the guess is the state.
+
+## Main definitions
+
+* `SignalingGame.success`: the expected success of a sender and a receiver.
+
+## Main results
+
+* `SignalingGame.success_eq_lintegral`: expected success is the chance, averaged over the prior,
+  that the state is recovered.
+* `SignalingGame.success_relabel`: relabelling the signals leaves expected success unchanged.
+* `SignalingGame.success_le_of_forall_map_eq`, `SignalingGame.success_le_of_forall_comap_eq`: a pair
+  in which one strategy is unchanged by every relabelling succeeds no more often than the likeliest
+  state occurs.
+* `SignalingGame.success_deterministic_eq_one_iff`: when deterministic strategies always succeed.
 
 ## References
 

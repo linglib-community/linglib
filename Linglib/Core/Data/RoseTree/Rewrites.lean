@@ -12,9 +12,18 @@ public import Mathlib.Logic.Relation
 /-!
 # Rewriting a subtree of a rose tree
 
-`RoseTree.Rewrites r t t'` holds when `t'` is `t` with one subtree `x` replaced by a `y` such that
-`r x y`: the closure of `r` under the contexts of a rose tree. Chains of rewrites in the children
-of a node [assemble into a chain at the node](##RoseTree.reflTransGen_rewrites_node).
+A tree `t'` *rewrites* a tree `t` by a relation `r` if it is `t` with one subtree `x` replaced by a
+`y` such that `r x y`. Rewriting is the closure of `r` under the contexts of a rose tree.
+
+## Main definitions
+
+* `RoseTree.Rewrites`: rewriting by a relation.
+
+## Main results
+
+* `RoseTree.reflTransGen_rewrites_node`: chains of rewrites in the children of a node assemble into
+  a chain at the node.
+
 -/
 
 @[expose] public section
