@@ -52,8 +52,8 @@ open scoped ENNReal ProbabilityTheory
 
 variable {T W : Type*} [MeasurableSpace T]
 
-/-- `Pᵢ` (eq. (3)): the comprehender's distribution over complete structures
-    given the prefix — the prior conditioned on consistency. -/
+/-- `Pᵢ` (eq. (3)) is the comprehender's distribution over complete structures given the prefix,
+that is, the prior conditioned on consistency. -/
 noncomputable def posterior (P : Measure T) (str : T → List W) (ws : List W) : Measure T :=
   P[|consistent str ws]
 

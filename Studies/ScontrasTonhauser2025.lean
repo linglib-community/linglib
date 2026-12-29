@@ -235,14 +235,14 @@ theorem L0_univ_bel_knowNeg {w : World} (hb : w.believes = false) :
 /-- A simple utterance costs `k` and a complex one twice that (6). -/
 def cost (k : ℝ) (u : Utt) : ℝ := if u.Complex then 2 * k else k
 
-/-- The speaker of (6) without the requirement of truth: she knows her world's answer to the
-question and is informative about the literal listener's belief about it at rationality `α`, less
-the cost. -/
+/-- The speaker of (6) without the requirement of truth knows the answer of the speaker's world to
+the question and is informative about the literal listener's belief about it at rationality `α`,
+less the cost. -/
 noncomputable def S1Free (α k : ℝ) (A : Finset World) (q : Question) (w : World) : Measure Utt :=
   speaker α (cost k) (L0 A q) Measure.dirac (q.answer w)
 
-/-- The speaker within an assumption set (6) is truthful: she chooses among the utterances true
-at her world, informatively about her world's answer to the question and less the cost. -/
+/-- The speaker within an assumption set (6) is truthful, and chooses among the utterances true at
+the speaker's world, informatively about that world's answer to the question and less the cost. -/
 noncomputable def S1 (α k : ℝ) (A : Finset World) (q : Question) (w : World) : Measure Utt :=
   (S1Free α k A q w)[|{v | literal v w}]
 

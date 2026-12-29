@@ -105,8 +105,8 @@ instance smiled.instDecidable : ∀ p w, Decidable (smiled p w) := by
 /-- All three professors. -/
 def profs : Finset Prof := Finset.univ
 
-/-- Reception grades for the coarse QUD — Smith's anger pulls reception down
-    to `mixed`, his neutrality leaves it `positive` (§4.2). -/
+/-- Reception grades for the coarse QUD. Smith's anger pulls reception down to `mixed`, and Smith's
+neutrality leaves it `positive` (§4.2). -/
 inductive Reception where | positive | mixed | negative
   deriving DecidableEq
 

@@ -98,8 +98,8 @@ theorem isOptimal_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure p
     (wine sells pE pI).IsOptimal r f :=
   isOptimal_of_isResolved (S := wine sells pE pI) hac hr hf (isResolved_wine f) fun _ _ ↦ le_rfl
 
-/-- Whatever the expert may have learned, a strategy that gives an optimal answer at each of his
-information states is, with the inquirer's response, a perfect Bayesian equilibrium of the
+/-- Whatever the expert may have learned, a strategy that gives an optimal answer at each of the
+expert's information states is, with the inquirer's response, a perfect Bayesian equilibrium of the
 signaling game. -/
 theorem isPerfectBayesian_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure pI]
     {T : Type*} [MeasurableSpace T] [Finite T] [DiscreteMeasurableSpace T] {info : T → Set W}

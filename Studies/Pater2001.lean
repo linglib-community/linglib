@@ -408,9 +408,9 @@ def typologyCon (x : Segment) (o : Outcome) : Fin 4 → ℕ :=
 def fusingStops (ρ : Ranking (Fin 4)) : List Segment :=
   [p, t, k, b, d, g].filter fun x ↦ ρ.optimal (typologyCon x) .univ = {.fuse}
 
-/-- With NASASSIM undominated, the stops that fuse are none, the voiceless ones or all of them,
-as in Newman's Malay and Kalinga types, never only some of the voiced ones, as in his
-intermediate types. -/
+/-- With NASASSIM undominated, the stops that fuse are none, the voiceless ones or all of them, as
+in Newman's Malay and Kalinga types, never only some of the voiced ones, as in Newman's intermediate
+types. -/
 theorem fusingStops_mem : ∀ ρ : Ranking (Fin 4), ρ 0 = 0 →
     fusingStops ρ ∈ [[], [p, t, k], [p, t, k, b, d, g]] := by
   decide +kernel

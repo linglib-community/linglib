@@ -135,9 +135,9 @@ def assert (σ : OrderedInformationState W) (φ : W → Prop) : OrderedInformati
   ⟨{w ∈ σ.info | φ w}, σ.order⟩
 
 /-- Promotion, the update with *normally φ*, meets the pattern with the ordering of the single
-premise `φ` and leaves the information alone, so the agent learns that `φ` is expected and not
-that it is true. The meet removes the pairs of the pattern that rank a world outside `φ` below a
-world inside it, Veltman's refinement of the pattern with `φ` (Definition 3.5), so that his
+premise `φ` and leaves the information alone, so the agent learns that `φ` is expected and not that
+it is true. The meet removes the pairs of the pattern that rank a world outside `φ` below a world
+inside it, Veltman's refinement of the pattern with `φ` (Definition 3.5), so that Veltman's
 Proposition 3.6 follows from the laws of the meet and `Preorder.ofCriterion_const`. -/
 def promote (σ : OrderedInformationState W) (φ : W → Prop) : OrderedInformationState W :=
   ⟨σ.info, σ.order ⊓ .ofCriterion φ⟩
@@ -175,7 +175,7 @@ theorem isAdditive_promote (φ : W → Prop) : IsAdditive (promote · φ) := fun
 /-! ### Acceptance -/
 
 /-- A state accepts the assertion of `φ` exactly when `φ` holds throughout its information, the
-informational modal of Portner and his semantics of *believe*. -/
+informational modal of Portner and of Portner's semantics of *believe*. -/
 theorem isFixedPt_assert_iff : IsFixedPt (assert · φ) σ ↔ ∀ w ∈ σ.info, φ w :=
   (isAdditive_assert φ).isFixedPt_iff.trans
     ⟨fun h _ hw ↦ (h.1 hw).2, fun h ↦ ⟨fun _ hw ↦ ⟨trivial, h _ hw⟩, le_top⟩⟩
@@ -183,13 +183,14 @@ theorem isFixedPt_assert_iff : IsFixedPt (assert · φ) σ ↔ ∀ w ∈ σ.info
 /-- A state accepts *normally φ* exactly when the `φ`-worlds form a lower set of its pattern
 (`Preorder.le_ofCriterion_iff_isLowerSet`), so that no world outside `φ` is ranked below a world
 inside it: a nonempty such `φ` is what Veltman calls a default of the pattern. A pattern is
-determined by its defaults, his Proposition 3.7, by `Preorder.le_iff_forall_le_ofCriterion`. -/
+determined by its defaults (Veltman's Proposition 3.7), by
+`Preorder.le_iff_forall_le_ofCriterion`. -/
 theorem isFixedPt_promote_iff : IsFixedPt (promote · φ) σ ↔ σ.order ≤ .ofCriterion φ :=
   ⟨fun h ↦ inf_eq_left.1 (congrArg order h),
     fun h ↦ OrderedInformationState.ext rfl (inf_eq_left.2 h)⟩
 
 /-- A state accepts *presumably φ* exactly when `φ` holds at its optimal worlds, the preference
-modal of Portner and his semantics of *want*. -/
+modal of Portner and of Portner's semantics of *want*. -/
 theorem isFixedPt_presumablyTest_iff :
     IsFixedPt (presumablyTest φ) σ ↔ ∀ w ∈ σ.optimal, φ w := by
   refine ⟨fun h ↦ by_contra fun hφ ↦ hφ ?_, fun h ↦ ite_eq_left h⟩

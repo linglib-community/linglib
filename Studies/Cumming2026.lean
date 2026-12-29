@@ -134,7 +134,7 @@ theorem speechTime_lt_acquisitionTime (h : will.Holds f) (hd : f.Downstream) :
 
 /-- Where the evidence is in hand by speech, times alone do not tell the unconstrained *will* from a
 future that requires prospective evidence. Cumming's ground for leaving it unconstrained, a film
-that the speaker has already seen (note 9), needs his causal constraint. -/
+that the speaker has already seen (note 9), needs Cumming's causal constraint. -/
 theorem holds_will_iff (h : f.acquisitionTime ≤ f.speechTime) :
     will.Holds f ↔ ({ will with eventToAcquisition := ⟦future⟧ } : Constraint).Holds f := by
   simp only [will, Constraint.Holds, compare_mem_future, PointAlgebra.mem_top, true_and,

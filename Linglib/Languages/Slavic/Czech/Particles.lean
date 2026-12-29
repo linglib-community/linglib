@@ -24,8 +24,8 @@ in `Studies/StankovaSimik2025.lean`.
 namespace Czech.Particles
 
 /-- *náhodou* 'by (any) chance' is, in its particle use, restricted to negative polar questions
-([stankova-2026] §2.2.1; the adverbial reading 'accidentally' is a separate item, her fn. 3).
-It diagnoses outer negation. -/
+([stankova-2026] §2.2.1; the adverbial reading 'accidentally' is a separate item, fn. 3 there). It
+diagnoses outer negation. -/
 def nahodou : Clause.Marker where
   morphs := [.free "náhodou"]
   distribution

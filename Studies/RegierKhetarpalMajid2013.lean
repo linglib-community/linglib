@@ -140,9 +140,9 @@ theorem ncard_edgeSet_deleteEdges {e : Sym2 HaspelmathFunction} (he : e ∈ mapE
   rw [this, Set.ncard_coe_finset, Finset.card_erase_of_mem he]
   rfl
 
-/-- The smallest maps on which every attested combination is connected are [haspelmath-1997]'s
-without the line from irrealis non-specific to question and his without the line from irrealis
-non-specific to conditional. -/
+/-- The smallest maps on which every attested combination is connected are the map of
+[haspelmath-1997] without the line from irrealis non-specific to question and the same map without
+the line from irrealis non-specific to conditional. -/
 theorem minimalFor_isSupport_iff :
     MinimalFor (·.IsSupport attestedRegions) (·.edgeSet.ncard) G ↔
       G = implicationalMap.deleteEdges {s(irrealis, question)} ∨

@@ -348,7 +348,8 @@ noncomputable def L0 (ℒ : Lexicon) : Kernel Utterance Meaning := literalListen
 
 instance (ℒ : Lexicon) : IsFiniteKernel (L0 μ ℒ) := inferInstanceAs (IsFiniteKernel (listener _ _))
 
-/-- The speaker (27)–(28) knows the meaning and addresses the literal listener of her lexicon. -/
+/-- The speaker (27)–(28) knows the meaning and addresses the literal listener of the speaker's
+lexicon. -/
 noncomputable def S1 (ℒ : Lexicon) : Kernel Meaning Utterance :=
   speaker α C (L0 μ ℒ) Measure.dirac
 
@@ -757,8 +758,8 @@ def iconicity : Form ≃o Meaning where
   right_inv b := by cases b <;> rfl
   map_rel_iff' {a b} := by cases a <;> cases b <;> decide
 
-/-- The listener under lexical uncertainty associates a form with a meaning when, having heard
-it, she finds the meaning likelier than she does having heard the competing form. -/
+/-- The listener under lexical uncertainty associates a form with a meaning when the meaning is
+likelier to the listener on hearing that form than on hearing the competing form. -/
 def Associates (p : Form × Meaning) : Prop :=
   (L1 α C μ p.1.other.toUtterance).fst.real {p.2} < (L1 α C μ p.1.toUtterance).fst.real {p.2}
 

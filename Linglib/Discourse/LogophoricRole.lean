@@ -31,7 +31,7 @@ the order.
 
 @[expose] public section
 
-/-- The discourse roles of [sells-1987], ordered by his hierarchy with the pivot least. -/
+/-- The discourse roles of [sells-1987], in the order of Sells's hierarchy, with the pivot least. -/
 inductive LogophoricRole where
   /-- The one with respect to whose location the content of the report is evaluated. -/
   | pivot

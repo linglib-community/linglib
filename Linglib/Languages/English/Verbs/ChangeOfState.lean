@@ -383,8 +383,8 @@ def rust : Verb where
   gradability := some { dimension := .corrosion }
 
 /-- *increase* is a degree achievement on an open scale, with no maximum quantity. Levin lists it
-with her other alternating verbs of change of state (45.4), whose transitive takes an agent or an
-instrument subject, and with her verbs of calibratable change of state (45.6), which have no
+with the other alternating verbs of change of state (45.4), whose transitive takes an agent or an
+instrument subject, and with the verbs of calibratable change of state (45.6), which have no
 transitive ([levin-1993] pp. 245, 247); its frames are those of the first. -/
 def increase : Verb where
   morphs := [.root "increase"]

@@ -274,9 +274,9 @@ transducer computes it via left-to-right scan [mohri-1997]. -/
 def IsLeftSubsequential (f : List α → List β) : Prop :=
   ∃ (σ : Type) (_ : Fintype σ) (T : SubsequentialTransducer σ α β), T.run = f
 
-/-- A function `f : List α → List β` is *right-subsequential* if its reverse-conjugate
-is left-subsequential — equivalently, some finite-state transducer computes it via
-right-to-left scan (`isRightSubsequential_iff`). -/
+/-- A function `f : List α → List β` is *right-subsequential* if its reverse-conjugate is
+left-subsequential. Equivalently, some finite-state transducer computes it by a scan from right to
+left (`isRightSubsequential_iff`). -/
 def IsRightSubsequential (f : List α → List β) : Prop :=
   IsLeftSubsequential (List.revConj f)
 

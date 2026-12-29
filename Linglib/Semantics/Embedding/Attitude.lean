@@ -41,9 +41,10 @@ Hacquard's cut the space differently. Speech-act predicates are outside the clas
 
 @[expose] public section
 
-/-- The alternatives a doxastic predicate quantifies over ([hintikka-1962]): the epistemic
-alternatives of a holder, compatible with what she knows, among which the actual world always is,
-or her doxastic alternatives, compatible with what she believes, among which it need not be. -/
+/-- The alternatives a doxastic predicate quantifies over ([hintikka-1962]) are the epistemic or the
+doxastic alternatives of a holder. The epistemic ones are compatible with what the holder knows, and
+the actual world is always among them. The doxastic ones are compatible with what the holder
+believes, and the actual world need not be among them. -/
 inductive Doxastic.Alternatives
   | epistemic
   | doxastic

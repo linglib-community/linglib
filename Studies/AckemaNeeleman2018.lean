@@ -722,8 +722,8 @@ theorem map_categories_inventory :
   decide
 
 /-- Two referential categories fall under one pronoun of an absolute number system with `AUG`
-exactly when Cysouw's Mandara type gives them one form, and under one pronoun of a relative
-system exactly when his Maranao type does. -/
+exactly when Cysouw's Mandara type gives them one form, and under one pronoun of a relative system
+exactly when Cysouw's Maranao type does. -/
 theorem pattern_iff (c d : Person.Category) :
     (Cysouw2003.Kind.mandara.pattern c d ↔ ∃ p ∈ inventory .separate augNodes,
         c ∈ p.categories augNodes ∧ d ∈ p.categories augNodes) ∧

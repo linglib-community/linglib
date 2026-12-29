@@ -180,7 +180,8 @@ theorem geomPool_subject (m : Meaning) :
   Measure.ext_of_singleton fun w ↦ by
     rw [geomPool_apply_singleton, N_subject, Measure.geomMean_dirac]
 
-/-- The speaker utters the fragment for her meaning exactly when the deletion rate is positive. -/
+/-- The speaker utters the fragment for the intended meaning exactly when the deletion rate is
+positive. -/
 theorem S1_subject_ne_zero_iff (C : Utterance → ℝ) (m : Meaning) :
     S1 δ C m {.subject m} ≠ 0 ↔ 0 < δ := by
   rw [Ne, S1, speaker_apply_singleton_eq_zero_iff one_pos, geomPool_subject]
@@ -348,7 +349,7 @@ noncomputable def belief (p : I) : Observation → Measure Meaning
 instance (p : I) (o : Observation) : IsProbabilityMeasure (belief p o) := by
   cases o <;> unfold belief <;> infer_instance
 
-/-- p. 345: The speaker, at the belief her observation gives her. -/
+/-- The speaker at the belief that the speaker's observation gives (p. 345). -/
 noncomputable abbrev S1 (ε ε' p : I) : Kernel Observation Utterance :=
   speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) (belief p)
 
@@ -486,8 +487,8 @@ def ofStress : Examples.Stress → Utterance
   | .subject => .BOB_went
   | .unstressed => .bobWent
 
-/-- What the speaker has observed, by the reading of her answer: that only Bob went for the
-exhaustive reading, that Bob went for the other. -/
+/-- What the speaker has observed, by the reading of the answer, is that only Bob went for the
+exhaustive reading and that Bob went for the other. -/
 def ofReading : Examples.Reading → Observation
   | .exhaustive => .onlyBob
   | .nonExhaustive => .bobAtLeast

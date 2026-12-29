@@ -51,13 +51,13 @@ section LE
 
 variable [LE β]
 
-/-- A combination of strategies is an equilibrium when no agent gains by changing her own strategy
-alone. -/
+/-- A combination of strategies is an equilibrium when no agent gains by a change in that agent's
+strategy alone. -/
 def IsEquilibrium (u : ι → (∀ i, A i) → β) (a : ∀ i, A i) : Prop :=
   ∀ i (x : A i), u i (update a i x) ≤ u i a
 
-/-- A combination of strategies is a coordination equilibrium when no agent gains by any one
-agent's changing her strategy alone. -/
+/-- A combination of strategies is a coordination equilibrium when no agent gains by a change in any
+one agent's strategy alone. -/
 def IsCoordinationEquilibrium (u : ι → (∀ i, A i) → β) (a : ∀ i, A i) : Prop :=
   ∀ i j (x : A j), u i (update a j x) ≤ u i a
 
@@ -77,8 +77,8 @@ theorem isCoordinationEquilibrium_const_of_forall_le (h : ∀ b, v b ≤ v a) :
 
 end LE
 
-/-- A combination of strategies is a strict equilibrium when every agent loses by changing her own
-strategy alone. -/
+/-- A combination of strategies is a strict equilibrium when every agent loses by a change in that
+agent's strategy alone. -/
 def IsStrictEquilibrium [LT β] (u : ι → (∀ i, A i) → β) (a : ∀ i, A i) : Prop :=
   ∀ i (x : A i), x ≠ a i → u i (update a i x) < u i a
 

@@ -172,8 +172,8 @@ theorem not_exists_isOptimal [IsFiniteMeasure pI] (hr : (news has N pE pI).IsRes
 
 /-! ### Relevance -/
 
-/-- (9): when the expert is certain that both places have Italian newspapers, every answer he is
-certain of is optimal. -/
+/-- When the expert is certain that both places have Italian newspapers (9), every answer the expert
+is certain of is optimal. -/
 theorem isOptimal_of_admissible_both (hboth : (news has N pE pI).Admissible .both)
     (hf : (news has N pE pI).Admissible f) : (news has N pE pI).IsOptimal r f := by
   have key (a : Place) : pE.real (has a) = pE.real Set.univ :=
@@ -191,8 +191,8 @@ theorem valueOfSampleInformation_station :
   rw [integral_utility, integral_utility, h]
   exact measureReal_mono (Set.subset_univ _)
 
-/-- The answer that the Palace has Italian newspapers has positive value of sample information
-for an inquirer who would go to the station, when she is not certain that the station has them
+/-- The answer that the Palace has Italian newspapers has positive value of sample information for
+an inquirer who would go to the station, when the inquirer is not certain that the station has them
 if the Palace does. -/
 theorem valueOfSampleInformation_palace_pos
     (h : pI.real (has .palace ∩ has .station) < pI.real (has .palace)) :

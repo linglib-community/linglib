@@ -78,8 +78,8 @@ theorem ercOfProfiles_eq_e_iff (w l : ι → ℕ) (k : ι) :
     k ∈ (ercOfProfiles w l).support ↔ w k ≠ l k :=
   ERC.mem_support.trans (ercOfProfiles_eq_e_iff w l k).not
 
-/-- Exchanging the winner and the loser negates the ERC. The result is Prince's *negative* of an
-ERC, his (20). -/
+/-- Exchanging the winner and the loser negates the ERC. The result is Prince's *negative* of an ERC
+(Prince's (20)). -/
 theorem ercOfProfiles_swap (w l : ι → ℕ) :
     ercOfProfiles l w = -ercOfProfiles w l := by
   funext k

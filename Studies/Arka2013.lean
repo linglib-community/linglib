@@ -64,8 +64,8 @@ open Tense Indonesian Indonesian.Aspect Indonesian.Complementation Arka2013.Exam
 
 /-! ### Temporal frames -/
 
-/-- An E/R/S annotation as the paper prints it — `E-R<S`, `S<E-R`, `E<S,R` — read as the
-temporal group each primitive falls in, later groups later in time. -/
+/-- An E/R/S annotation as the paper prints it, `E-R<S`, `S<E-R` or `E<S,R`, is read as the temporal
+group each primitive falls in, later groups later in time. -/
 structure Annotation where
   e : ℕ
   r : ℕ

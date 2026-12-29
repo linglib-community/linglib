@@ -91,7 +91,7 @@ noncomputable def L0 (μ : Measure Meaning) : Kernel Weather Meaning :=
 instance (μ : Measure Meaning) : IsFiniteKernel (L0 μ) :=
   inferInstanceAs (IsFiniteKernel (literalListener _ _))
 
-/-- The question-indexed speaker knows the answer to her question and is informative about the
+/-- The question-indexed speaker knows the answer to the question and is informative about the
 literal listener's belief about it (eq. 1), at rationality `α` and no utterance cost. -/
 noncomputable def S1 (μ : Measure Meaning) (α : ℝ) (p : Meaning × QUD) : Measure Weather :=
   qudSpeaker α 0 (L0 μ) (project p.2) p.1
@@ -235,9 +235,9 @@ private theorem map_L0_arousal (hπ : ∀ u, π {u} ≠ 0) (u : Weather) (a : Bo
   simp [project]
 
 omit [IsProbabilityMeasure π'] in
-/-- A speaker who addresses her arousal prefers the utterance at whose state her arousal is
-likelier. Where arousal is high at both extremes of the weather, "terrible" is a good utterance
-for a speaker excited by amazing weather. -/
+/-- A speaker who addresses arousal prefers the utterance at whose state that arousal is likelier.
+Where arousal is high at both extremes of the weather, "terrible" is a good utterance for a speaker
+excited by amazing weather. -/
 theorem S1_arousal_lt_iff (hπ : ∀ u, π {u} ≠ 0) (hα : 0 < α) (m : Meaning) {u u' : Weather} :
     (S1 (π ⊗ₘ κ) α (m, .arousal)).real {u} < (S1 (π ⊗ₘ κ) α (m, .arousal)).real {u'} ↔
       κ u (Prod.snd ⁻¹' {m.2.2}) < κ u' (Prod.snd ⁻¹' {m.2.2}) := by

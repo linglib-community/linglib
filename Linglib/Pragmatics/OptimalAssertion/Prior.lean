@@ -58,7 +58,8 @@ open MeasureTheory Set
 variable {W : Type*} [MeasurableSpace W] {alts : Set (Set W)} {φ s : Set W}
 
 /-- Under a finite prior that gives every world positive probability, an assertion the speaker is
-certain of is optimal when it is at most as probable as every alternative she is certain of. -/
+certain of is optimal when it is at most as probable as every alternative the speaker is certain
+of. -/
 theorem IsOptimal.of_forall_measure_le [MeasurableSingletonClass W] {μ : Measure W}
     [IsFiniteMeasure μ] (hμ : ∀ w, μ {w} ≠ 0) (hs : s ⊆ φ)
     (h : ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ) : IsOptimal alts φ s :=
@@ -66,8 +67,8 @@ theorem IsOptimal.of_forall_measure_le [MeasurableSingletonClass W] {μ : Measur
     (measure_lt_measure_of_ssubset hμ (measure_ne_top μ ψ) hlt).not_ge (h ψ hψ hsψ)⟩
 
 /-- Over finitely many worlds, asserting what the speaker is certain of is optimal exactly when it
-is at most as probable as every alternative she is certain of under some prior that gives every
-world positive probability. -/
+is at most as probable as every alternative the speaker is certain of, under some prior that gives
+every world positive probability. -/
 theorem isOptimal_iff_exists_measure [Fintype W] [DiscreteMeasurableSpace W] (hs : s ⊆ φ) :
     IsOptimal alts φ s ↔ ∃ μ : Measure W, IsFiniteMeasure μ ∧ (∀ w, μ {w} ≠ 0) ∧
       ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ := by
@@ -114,13 +115,13 @@ private theorem ae_le_iff_subset (hμ : ∀ w, μ {w} ≠ 0) : s ≤ᵐ[μ] t �
 
 variable [DiscreteMeasurableSpace W] [IsFiniteMeasure μ]
 
-/-- Under a prior that gives every world positive probability, the speaker's beliefs are at a
-finite divergence from the literal reading of a proposition exactly when she is certain of it. -/
+/-- Under a prior that gives every world positive probability, the speaker's beliefs are at a finite
+divergence from the literal reading of a proposition exactly when the speaker is certain of it. -/
 theorem klDiv_cond_cond_ne_top_iff (hμ : ∀ w, μ {w} ≠ 0) : klDiv μ[|s] μ[|t] ≠ ⊤ ↔ s ⊆ t := by
   rw [Ne, klDiv_cond_cond_eq_top_iff .of_discrete .of_discrete, not_not, ae_le_iff_subset hμ]
 
-/-- Of two propositions a consistent speaker is certain of, her beliefs are closer to the literal
-reading of the less probable one. -/
+/-- Of two propositions a consistent speaker is certain of, the speaker's beliefs are closer to the
+literal reading of the less probable one. -/
 theorem klDiv_cond_cond_le_iff (hμ : ∀ w, μ {w} ≠ 0) (hne : s.Nonempty) (hst : s ⊆ t)
     (hst' : s ⊆ t') : klDiv μ[|s] μ[|t] ≤ klDiv μ[|s] μ[|t'] ↔ μ t ≤ μ t' := by
   obtain ⟨w, hw⟩ := hne
@@ -135,8 +136,8 @@ theorem klDiv_cond_cond_le_iff (hμ : ∀ w, μ {w} ≠ 0) (hne : s.Nonempty) (h
     ENNReal.toReal_le_toReal (measure_ne_top μ t) (measure_ne_top μ t')]
 
 /-- For a consistent speaker certain of an assertion, its literal reading is at no greater a
-divergence from her beliefs than that of any alternative exactly when it is at most as probable
-as every alternative she is certain of. -/
+divergence from the speaker's beliefs than that of any alternative exactly when it is at most as
+probable as every alternative the speaker is certain of. -/
 theorem forall_klDiv_cond_cond_le_iff (hμ : ∀ w, μ {w} ≠ 0) (hne : s.Nonempty) (hs : s ⊆ φ) :
     (∀ ψ ∈ alts, klDiv μ[|s] μ[|φ] ≤ klDiv μ[|s] μ[|ψ]) ↔ ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ := by
   refine forall₂_congr fun ψ _ ↦ ?_
@@ -146,9 +147,9 @@ theorem forall_klDiv_cond_cond_le_iff (hμ : ∀ w, μ {w} ≠ 0) (hne : s.Nonem
 
 omit [IsFiniteMeasure μ] in
 /-- With the alternatives closed under intersection, asserting an alternative is optimal for a
-consistent speaker exactly when, under every prior that gives every world positive probability,
-her beliefs are at a finite divergence from its literal reading, and at no greater a divergence
-than from the literal reading of any alternative. -/
+consistent speaker exactly when, under every prior that gives every world positive probability, the
+speaker's beliefs are at a finite divergence from its literal reading, and at no greater a
+divergence than from the literal reading of any alternative. -/
 theorem isOptimal_iff_forall_klDiv [Fintype W] (hinf : InfClosed alts) (hφ : φ ∈ alts)
     (hne : s.Nonempty) :
     IsOptimal alts φ s ↔ ∀ μ : Measure W, IsFiniteMeasure μ → (∀ w, μ {w} ≠ 0) →

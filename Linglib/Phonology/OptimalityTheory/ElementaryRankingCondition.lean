@@ -163,7 +163,7 @@ constraints under dominance. -/
 theorem satisfiedBy_iff_not_lex : α.SatisfiedBy r ↔ ¬ Pi.Lex r.Dominates (· < ·) α 0 :=
   not_lt.symm.trans (Pi.toLex_comp_lt_toLex_comp_iff r (v := α) (w := 0)).not
 
-/-- Satisfaction in Prince's `∀∃` form, his (3): every loser-preferring constraint is dominated
+/-- Satisfaction in Prince's `∀∃` form (3), in which every loser-preferring constraint is dominated
 by some winner-preferring one. -/
 theorem satisfiedBy_iff_dominance :
     α.SatisfiedBy r ↔ ∀ c, α c = .L → ∃ w, α w = .W ∧ r.Dominates w c :=
@@ -257,7 +257,7 @@ variable (r α)
 instance : Decidable (α.SatisfiedBy r) :=
   inferInstanceAs (Decidable (toLex 0 ≤ toLex (α ∘ r)))
 
-/-- Satisfaction in Prince's `∃∀` form, his (4): some winner-preferring constraint dominates
+/-- Satisfaction in Prince's `∃∀` form (4), in which some winner-preferring constraint dominates
 every loser-preferring one. The two forms agree because the ranking is total. -/
 theorem satisfiedBy_iff_exists_dominant [NeZero n] :
     α.SatisfiedBy r ↔ ∃ d, ∀ c, α c = .L → (α d = .W ∧ r.Dominates d c) :=

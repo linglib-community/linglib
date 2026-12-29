@@ -159,8 +159,8 @@ theorem durative_iff_of_monotone (hp : Monotone p) : durative p t ↔ ∀ a ∈ 
 /-- An interval property has the **subinterval property** at a granularity `g`, a set of intervals,
 if it holds at every subinterval in `g` of an interval at which it holds. At all intervals this is
 closure under subintervals. At the moments it is half of the postulate of [taylor-1977] for states,
-and at the intervals larger than a moment it is his postulate for activities. A durative adverbial
-is restricted in [dowty-1979] to the subintervals large enough for the activity. -/
+and at the intervals larger than a moment it is Taylor's postulate for activities. A durative
+adverbial is restricted in [dowty-1979] to the subintervals large enough for the activity. -/
 def HasSubintervalProperty (g : Set (NonemptyInterval T)) (p : NonemptyInterval T → Prop) : Prop :=
   ∀ ⦃s t⦄, s ≤ t → s ∈ g → p t → p s
 

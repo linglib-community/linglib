@@ -148,7 +148,7 @@ theorem range_toFour : Set.range toFour = {x : FOUR | IsConsistent x} := by
 theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined := by
   cases a <;> decide
 
-/-- Kleene's negation is `FOUR`'s negation on his values. -/
+/-- On the three values of Kleene's logic, its negation is that of `FOUR`. -/
 @[simp] theorem toFour_compl (a : Trivalent) : toFour aᶜ = (toFour a)ᶜ := by
   cases a <;> rfl
 
@@ -174,7 +174,7 @@ def toFourBoundedLatticeHom : BoundedLatticeHom Trivalent FOUR where
 
 @[simp] theorem coe_toFourBoundedLatticeHom : ⇑toFourBoundedLatticeHom = toFour := rfl
 
-/-- Kleene's knowledge order is `FOUR`'s on his values. -/
+/-- On the three values of Kleene's logic, its knowledge order is that of `FOUR`. -/
 @[simp] theorem toFour_kLE_toFour {a b : Trivalent} : toFour a ≤ₖ toFour b ↔ a ≤ₖ b :=
   map_kLE_map_iff (f := toFourBoundedLatticeHom) rfl toFour_injective
 

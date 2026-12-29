@@ -744,8 +744,8 @@ noncomputable def svL0 (i : Interpretation) : Kernel Message (World × QUD) :=
 instance (i : Interpretation) : IsFiniteKernel (svL0 s ρ i) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
 
-/-- The supervaluationist speaker, who maximizes her expected utility over the interpretations
-under the prior `ν` (items 4 and 5). -/
+/-- The supervaluationist speaker, who maximizes expected utility over the interpretations under the
+prior `ν` (items 4 and 5). -/
 noncomputable def svSpeaker : Kernel (World × QUD) Message :=
   RSA.speaker s.lam s.cost (RSA.parseListener fun i ↦ (svL0 s ρ i).map answer)
     fun x ↦ ν.prod (Measure.dirac (answer x))
