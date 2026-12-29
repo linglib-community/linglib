@@ -486,8 +486,8 @@ variable {W : Type*} (epi conv : SetRel W W) (cg : W → Filter W) (p : Set W)
 open Classical in
 /-- (44): the Czech FALSUM is defined where its bearer considers the prejacent possible, and it
 is true there when the prejacent is not in the common ground. -/
-noncomputable def falsumCz : W → Trivalent := fun w ↦
-  Trivalent.transplication (.ofProp (◇[epi] (· ∈ p) w)) (.ofProp (p ∉ cg w))
+noncomputable def falsumCz : W → Trivalent :=
+  Trivalent.condEvent (◇[epi] (· ∈ p)) fun w ↦ p ∉ cg w
 
 variable {epi conv cg p} {w : W}
 

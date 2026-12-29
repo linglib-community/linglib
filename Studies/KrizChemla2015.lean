@@ -263,11 +263,10 @@ put a gap where the literal and the globally exhaustified meaning conflict. -/
 def globalConstrual : Trivalent := gapValue (someReading q d) (globalExh q d)
 
 /-- Homogeneity as a presupposition projecting universally from the quantifier's scope, after
-[schwarzschild-1994], [lobner-2000] and [gajewski-2005] as assessed in §6.3, is the presupposition
-that every cell is homogeneous weakly conjoined with the universal-force assertion. The
-presupposition is the ∂ of [beaver-krahmer-2001], the join `p ⊔ undefined` with the gap. -/
+[schwarzschild-1994], [lobner-2000] and [gajewski-2005] as assessed in §6.3, presupposes that every
+cell is homogeneous and makes the universal-force assertion. -/
 def universalPresupposition : Trivalent :=
-  (Trivalent.ofProp (∀ v ∈ d, v ≠ .undefined) ⊔ .undefined).meetWeak (.ofProp (allReading q d))
+  (Trivalent.ofProp (∀ v ∈ d, v ≠ .undefined)).transplication (.ofProp (allReading q d))
 
 /-- Supervaluation over the resolutions that treat the partial cells one by one, a richer
 candidate set than the existential and universal readings, of the kind §6.2 says predicts a gap
@@ -339,9 +338,7 @@ theorem globalConstrual_ne_undefined_of_scopeAntitone (hq : q.ScopeAntitone) :
 
 theorem universalPresupposition_eq_undefined_iff :
     universalPresupposition q d = .undefined ↔ .undefined ∈ d := by
-  rw [universalPresupposition, Trivalent.meetWeak_eq_undefined_iff]
-  simp only [Trivalent.sup_undefined_eq_undefined_iff, Trivalent.ofProp_ne_undefined, or_false, Ne,
-    Trivalent.ofProp_eq_true_iff, not_forall, exists_prop, not_not, exists_eq_right]
+  simp [universalPresupposition]
 
 end Approaches
 

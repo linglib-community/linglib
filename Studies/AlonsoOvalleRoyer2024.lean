@@ -264,7 +264,7 @@ attribute [instance] ModalIndefinite.decAdmits ModalIndefinite.decBound
 when the claim holds within the bound. -/
 def ModalIndefinite.denotation (i : ModalIndefinite ι) (s : Scenario ι) (e : Binder) :
     Finset ι → Trivalent :=
-  fun w ↦ if i.Admits s e then Trivalent.ofProp (Claim i.domain s e w ∧ i.Bound w) else .undefined
+  Trivalent.condEvent (fun _ ↦ i.Admits s e) fun w ↦ Claim i.domain s e w ∧ i.Bound w
 
 /-- The item with its noun restricted to the atoms. -/
 def ModalIndefinite.atomic (i : ModalIndefinite ι) : ModalIndefinite ι := { i with domain := atoms }
