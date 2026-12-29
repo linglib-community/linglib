@@ -44,6 +44,8 @@ the run writes the value of the first visible segment into every visible segment
   the first visible segment into every visible segment.
 * `Phonology.Harmony.System.harmonic_apply`: the run's output is harmonic when the visible
   undergoers of the input are targets or already agree with what precedes them.
+* `Phonology.Harmony.System.harmonic_apply_append`: a harmonic stem with alternating suffixes
+  surfaces harmonic.
 
 ## Implementation notes
 
@@ -242,31 +244,30 @@ theorem apply_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
 
 variable {sys}
 
-private theorem emit_eq_self_of_value_eq_none {q : Option α} {a : α} (ha : sys.pattern.OnTier a)
-    (h : sys.pattern.value (sys.searchCopy.emit q a) = none) : sys.searchCopy.emit q a = a := by
-  by_cases ht : sys.IsTarget a
-  · rw [sys.searchCopy.emit_of_isTarget ⟨ht, ha⟩] at h ⊢
-    rcases hc : sys.searchCopy.copied a q with _ | v
-    · rfl
-    · rw [hc] at h
-      exact absurd (h.symm.trans (sys.value_write v a ht)) (by simp)
-  · exact sys.searchCopy.emit_of_not_isTarget (fun h' ↦ ht h'.1) q
-
 private theorem compatible_emit {q : Option α} {a b : α} (ha : sys.pattern.OnTier a)
     (hb : sys.pattern.OnTier b)
     (hv : sys.pattern.IsTrigger a → sys.pattern.value a = none →
-      sys.default = none ∧ (sys.IsTarget b → sys.pattern.value b = none))
+      (sys.IsTarget a ∨ sys.default = none) ∧
+        (sys.default = none → sys.IsTarget b → sys.pattern.value b = none))
     (h : sys.pattern.IsUndergoer b →
       sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
     sys.pattern.Compatible (sys.searchCopy.emit q a)
       (sys.searchCopy.emit (some (sys.searchCopy.emit q a)) b) := fun hta hub ↦ by
   by_cases ht : sys.IsTarget b
   · rcases hx : sys.pattern.value (sys.searchCopy.emit q a) with _ | v
-    · have he := emit_eq_self_of_value_eq_none ha hx
+    · obtain ⟨he, hd⟩ : sys.searchCopy.emit q a = a ∧ (sys.IsTarget a → sys.default = none) := by
+        by_cases hta' : sys.IsTarget a
+        · rw [sys.searchCopy.emit_of_isTarget ⟨hta', ha⟩] at hx ⊢
+          rcases hc : sys.searchCopy.copied a q with _ | v
+          · exact ⟨rfl, fun _ ↦ (Option.or_eq_none_iff.1 hc).2⟩
+          · rw [hc] at hx
+            exact absurd (hx.symm.trans (sys.value_write v a hta')) (by simp)
+        · exact ⟨sys.searchCopy.emit_of_not_isTarget (fun h' ↦ hta' h'.1) q, (absurd · hta')⟩
       rw [he] at hta hx
-      obtain ⟨hd, hbn⟩ := hv hta hx
+      obtain ⟨hor, hbn⟩ := hv hta hx
+      have hd := hor.elim hd id
       rw [he, sys.searchCopy.emit_of_found_eq_none hd
-        (by rw [sys.found_some_of_isTrigger hta, hx]), hbn ht]
+        (by rw [sys.found_some_of_isTrigger hta, hx]), hbn hd ht]
     · rw [sys.emit_eq_write_of_found_eq_some ht hb (by rw [sys.found_some_of_isTrigger hta, hx]),
         sys.value_write v b ht]
   · rw [sys.searchCopy.emit_of_not_isTarget (s := b) fun h' ↦ ht h'.1] at hub ⊢
@@ -274,36 +275,54 @@ private theorem compatible_emit {q : Option α} {a b : α} (ha : sys.pattern.OnT
     rw [sys.searchCopy.emit_of_not_isTarget (s := a) fun h' ↦ hna h'.1] at hta ⊢
     exact hc hta hub
 
-private theorem isChain_tier_runFrom (hw : sys.searchCopy.PreservesTier) :
-    ∀ (w : List α) (q : Option α) (a : α), sys.pattern.OnTier a →
+private theorem onTier_emit {q : Option α} {a : α} (ha : sys.pattern.OnTier a)
+    (hw : sys.IsTarget a → ∀ v, sys.pattern.OnTier (sys.write v a)) :
+    sys.pattern.OnTier (sys.searchCopy.emit q a) := by
+  by_cases ht : sys.IsTarget a
+  · rw [sys.searchCopy.emit_of_isTarget ⟨ht, ha⟩]
+    cases sys.searchCopy.copied a q with
+    | none => exact ha
+    | some v => exact hw ht v
+  · rwa [sys.searchCopy.emit_of_not_isTarget fun h ↦ ht h.1]
+
+private theorem isChain_tier_runFrom : ∀ (w : List α) (q : Option α) (a : α),
+    sys.pattern.OnTier a →
+      (∀ s ∈ w, sys.pattern.OnTier s → sys.IsTarget s → ∀ v, sys.pattern.OnTier (sys.write v s)) →
       (∀ s ∈ a :: w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
-        sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none) →
+        (sys.IsTarget s ∨ sys.default = none) ∧
+          (sys.default = none → ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none)) →
       ((a :: sys.pattern.tier w).IsChain fun a b ↦ sys.pattern.IsUndergoer b →
         sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) →
       (sys.searchCopy.emit q a :: sys.pattern.tier (sys.searchCopy.toMealy.runFrom
         (some (sys.searchCopy.emit q a)) w)).IsChain sys.pattern.Compatible
-  | [], _, _, _, _, _ => List.isChain_singleton _
-  | x :: xs, q, a, ha, hv, hc => by
+  | [], _, _, _, _, _, _ => List.isChain_singleton _
+  | x :: xs, q, a, ha, hw, hv, hc => by
+    have hw' := fun s hs ↦ hw s (List.mem_cons_of_mem _ hs)
+    have hv' : ∀ s ∈ a :: x :: xs, sys.pattern.OnTier s → sys.pattern.IsTrigger s →
+        sys.pattern.value s = none → (sys.IsTarget s ∨ sys.default = none) ∧
+          (sys.default = none → ∀ t ∈ xs, sys.IsTarget t → sys.pattern.value t = none) :=
+      fun s hs ho ht hn ↦ (hv s hs ho ht hn).imp_right
+        fun h hd t ht ↦ h hd t (List.mem_cons_of_mem _ ht)
     by_cases hx : sys.pattern.OnTier x
     · rw [sys.pattern.tier_cons_of_onTier hx, List.isChain_cons_cons] at hc
       rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx,
-        sys.pattern.tier_cons_of_onTier ((sys.searchCopy.tier_emit_iff hw _ x).2 hx),
+        sys.pattern.tier_cons_of_onTier (onTier_emit hx (hw x List.mem_cons_self hx)),
         List.isChain_cons_cons]
-      refine ⟨compatible_emit ha hx (fun ht hn ↦ ?_) hc.1,
-        isChain_tier_runFrom hw xs _ x hx (fun s hs ho ht hn ↦ ?_) hc.2⟩
-      · exact (hv a List.mem_cons_self ha ht hn).imp_right fun h ↦ h x List.mem_cons_self
-      · exact (hv s (List.mem_cons_of_mem _ hs) ho ht hn).imp_right
-          fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)
+      exact ⟨compatible_emit ha hx (fun ht hn ↦ (hv a List.mem_cons_self ha ht hn).imp_right
+          fun h hd ↦ h hd x List.mem_cons_self) hc.1,
+        isChain_tier_runFrom xs _ x hx hw'
+          (fun s hs ↦ hv' s (List.mem_cons_of_mem _ hs)) hc.2⟩
     · rw [sys.pattern.tier_cons_of_not_onTier hx] at hc
       rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
         sys.pattern.tier_cons_of_not_onTier hx]
-      exact isChain_tier_runFrom hw xs q a ha (fun s hs ho ht hn ↦
-        (hv s (by simp only [List.mem_cons] at hs ⊢; tauto) ho ht hn).imp_right
-          fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)) hc
+      exact isChain_tier_runFrom xs q a ha hw'
+        (fun s hs ↦ hv' s (by simp only [List.mem_cons] at hs ⊢; tauto)) hc
 
-private theorem isChain_tier_scan (hw : sys.searchCopy.PreservesTier) (w : List α)
+private theorem isChain_tier_scan (w : List α)
+    (hw : ∀ s ∈ w, sys.pattern.OnTier s → sys.IsTarget s → ∀ v, sys.pattern.OnTier (sys.write v s))
     (hv : ∀ s ∈ w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
-      sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none)
+      (sys.IsTarget s ∨ sys.default = none) ∧
+        (sys.default = none → ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none))
     (hc : (sys.pattern.tier w).IsChain fun a b ↦ sys.pattern.IsUndergoer b →
       sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
     (sys.pattern.tier (sys.searchCopy.scan w)).IsChain sys.pattern.Compatible := by
@@ -311,28 +330,31 @@ private theorem isChain_tier_scan (hw : sys.searchCopy.PreservesTier) (w : List 
   induction w with
   | nil => exact List.isChain_nil
   | cons x xs ih =>
+    have hw' := fun s hs ↦ hw s (List.mem_cons_of_mem _ hs)
     have hv' : ∀ s ∈ x :: xs, sys.pattern.OnTier s → sys.pattern.IsTrigger s →
-        sys.pattern.value s = none →
-          sys.default = none ∧ ∀ t ∈ xs, sys.IsTarget t → sys.pattern.value t = none :=
-      fun s hs ho ht hn ↦
-        (hv s hs ho ht hn).imp_right fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)
+        sys.pattern.value s = none → (sys.IsTarget s ∨ sys.default = none) ∧
+          (sys.default = none → ∀ t ∈ xs, sys.IsTarget t → sys.pattern.value t = none) :=
+      fun s hs ho ht hn ↦ (hv s hs ho ht hn).imp_right
+        fun h hd t ht ↦ h hd t (List.mem_cons_of_mem _ ht)
     by_cases hx : sys.pattern.OnTier x
     · rw [sys.pattern.tier_cons_of_onTier hx] at hc
       rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx,
-        sys.pattern.tier_cons_of_onTier ((sys.searchCopy.tier_emit_iff hw _ x).2 hx)]
-      exact isChain_tier_runFrom hw xs none x hx hv' hc
+        sys.pattern.tier_cons_of_onTier (onTier_emit hx (hw x List.mem_cons_self hx))]
+      exact isChain_tier_runFrom xs none x hx hw' hv' hc
     · rw [sys.pattern.tier_cons_of_not_onTier hx] at hc
       rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
         sys.pattern.tier_cons_of_not_onTier hx]
-      exact ih (fun s hs ↦ hv' s (List.mem_cons_of_mem _ hs)) hc
+      exact ih hw' (fun s hs ↦ hv' s (List.mem_cons_of_mem _ hs)) hc
 
 /-- The run's output is harmonic when every undergoer on the tier of the input is a target, or
-follows a segment that is no target and with which it is compatible. The writes must stay
-visible, and a word with a trigger that has no value must have targets without values and a
-system without a default. -/
-theorem harmonic_apply (hw : sys.searchCopy.PreservesTier) (w : List α)
+follows a segment that is no target and with which it is compatible. The targets of the word must
+stay visible when written, and a trigger of the word without a value must be a target that takes
+the default, or else there must be no default and no target with a value. -/
+theorem harmonic_apply (w : List α)
+    (hw : ∀ s ∈ w, sys.pattern.OnTier s → sys.IsTarget s → ∀ v, sys.pattern.OnTier (sys.write v s))
     (hv : ∀ s ∈ w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
-      sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none)
+      (sys.IsTarget s ∨ sys.default = none) ∧
+        (sys.default = none → ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none))
     (hc : (sys.pattern.tier (sys.pattern.direction.orient w)).IsChain fun a b ↦
       sys.pattern.IsUndergoer b →
         sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
@@ -341,7 +363,34 @@ theorem harmonic_apply (hw : sys.searchCopy.PreservesTier) (w : List α)
     cases sys.pattern.direction <;> simp
   rw [sys.pattern.harmonic_iff_isChain_orient, SearchCopy.apply, searchCopy_direction,
     Edge.orient_orient]
-  exact isChain_tier_scan hw _ (by simpa only [hm] using hv) hc
+  exact isChain_tier_scan _ (by simpa only [hm] using hw) (by simpa only [hm] using hv) hc
+
+/-- A harmonic stem without targets, followed by suffixes whose visible undergoers are targets
+without values, surfaces harmonic under rightward spreading. -/
+theorem harmonic_apply_append (hdir : sys.pattern.direction = .left) (u v : List α)
+    (hu : sys.pattern.Harmonic u)
+    (hut : ∀ s ∈ u, ¬ sys.IsTarget s)
+    (huv : ∀ s ∈ u, sys.pattern.OnTier s → sys.pattern.IsTrigger s → (sys.pattern.value s).isSome)
+    (hvt : ∀ s ∈ v, sys.pattern.OnTier s → sys.IsTarget s ∧ sys.pattern.value s = none ∧
+      ∀ b, sys.pattern.OnTier (sys.write b s))
+    (hvo : ∀ s ∈ v, sys.IsTarget s → sys.pattern.OnTier s) :
+    sys.pattern.Harmonic (sys.searchCopy.apply (u ++ v)) := by
+  refine sys.harmonic_apply _ (fun s hs ho ht ↦ ?_) (fun s hs ho ht hn ↦ ?_) ?_
+  · exact (List.mem_append.1 hs).elim (fun h ↦ absurd ht (hut s h)) fun h ↦ (hvt s h ho).2.2
+  · refine ⟨.inl ?_, fun _ t ht htt ↦ ?_⟩
+    · exact (List.mem_append.1 hs).elim (fun h ↦ by simpa [hn] using huv s h ho ht)
+        fun h ↦ (hvt s h ho).1
+    · exact (List.mem_append.1 ht).elim (fun h ↦ absurd htt (hut t h))
+        fun h ↦ (hvt t h (hvo t h htt)).2.1
+  · rw [hdir, Edge.orient_left, Pattern.tier, List.filter_append, List.isChain_append]
+    rw [Pattern.Harmonic, Pattern.licit_eq_compatible hdir] at hu
+    have hmem : ∀ {x}, x ∈ sys.pattern.tier v → sys.IsTarget x := fun hx ↦
+      (hvt _ (List.mem_filter.1 hx).1 (of_decide_eq_true (List.mem_filter.1 hx).2)).1
+    refine ⟨List.IsChain.imp_of_mem_imp (fun a b ha _ h _ ↦
+        .inr ⟨hut a (List.mem_filter.1 ha).1, h⟩) hu,
+      List.isChain_iff_forall_rel_of_append_cons_cons.2 fun _ b _ _ h _ ↦ .inl (hmem (by
+        rw [Pattern.tier, h]; simp)),
+      fun _ _ b hb _ ↦ .inl (hmem (List.mem_of_mem_head? hb))⟩
 
 end System
 
