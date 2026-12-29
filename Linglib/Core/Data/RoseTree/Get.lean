@@ -13,9 +13,7 @@ public import Linglib.Core.Order.GornAddress
 
 A rose tree is indexed by Gorn addresses: `t[p]?` is the subtree reached by following `p` down
 from the root, and `t[p]` the subtree at an address inside `t`. The addresses inside a tree are
-its positions, a set closed under predecessors and earlier sisters. `RoseTree/SubtreeAt.lean`
-shows that the trees found at them are its subtrees, `RoseTree/Vertices.lean` lists them, `RoseTree/Positions.lean` orders
-the positions, and `RoseTree/ReplaceAt.lean` replaces the subtree at one.
+its positions, a set closed under predecessors and earlier sisters.
 
 ## Main definitions
 
