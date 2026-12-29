@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.PositiveStandard.Excess
+public import Linglib.Semantics.Degree.PositiveStandard.Basic
 
 /-!
 # Degree modifiers

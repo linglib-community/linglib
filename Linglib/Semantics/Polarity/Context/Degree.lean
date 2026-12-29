@@ -7,7 +7,6 @@ module
 
 public import Linglib.Semantics.Polarity.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
-public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Superlative
 import Mathlib.Order.Interval.Set.Monotone
 
@@ -52,7 +51,7 @@ structure Superlative extends Measured where
   W : Type
 
 /-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
-abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ strictUpperBounds Δ
+abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ ∀ d ∈ Δ, d < p.μ p.x
 
 /-- A superlative, as a function of its comparison class. -/
 noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.E) → p.W → Trivalent :=
@@ -61,9 +60,9 @@ noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.E) → p.W �
 /-- The clausal comparative is anti-additive and no stronger. -/
 theorem hasStrength_exceeds_iff {s : Negation.Strength} :
     (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
-  have hfg (p : Measured) : (fun Δ : Set p.D ↦ p.μ p.x ∈ strictUpperBounds Δ) =
+  have hfg (p : Measured) : exceeds p =
       Det.every (Set.Ici (p.μ p.x)) ∘ compl :=
-    funext fun _ ↦ propext ⟨fun h _ hd hd' ↦ (h hd').not_ge hd,
+    funext fun _ ↦ propext ⟨fun h _ hd hd' ↦ (h _ hd').not_ge hd,
       fun h _ hd ↦ not_le.1 fun hd' ↦ h hd' hd⟩
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
     (g := fun p : Measured ↦ Det.every (Set.Ici (p.μ p.x))) hfg
@@ -73,7 +72,7 @@ theorem hasStrength_exceeds_iff {s : Negation.Strength} :
 
 theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
   not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
-    lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) (Set.mem_univ 1))⟩
+    lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) 1 (Set.mem_univ 1))⟩
 
 theorem not_strawsonMonotone_superlative : ¬ ∀ p, StrawsonMonotone (superlative p) := fun h ↦ by
   simpa using strawsonMonotone_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()

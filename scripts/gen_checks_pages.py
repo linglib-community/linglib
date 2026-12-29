@@ -83,7 +83,7 @@ TOPICS = {
         "the-boundedness-of-an-order": "Semantics/Degree/Boundedness/Order",
         "the-positive-form": "Semantics/Degree/PositiveStandard/Defs",
         "interpretive-economy": "Semantics/Degree/PositiveStandard/Basic",
-        "excess-and-sufficiency": "Semantics/Degree/PositiveStandard/Excess",
+        "excess-and-sufficiency": "Semantics/Degree/PositiveStandard/Basic",
         "degree-modifiers": "Semantics/Degree/Modifier",
         "delineation-semantics": "Semantics/Delineation",
         "degrees-as-equivalence-classes": "Semantics/Degree/Cresswell",

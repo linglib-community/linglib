@@ -76,8 +76,7 @@ theorem comparative_iff_lt (h : IsGreatest {d | ∃ w ∈ H, d ≤ μ w x ∧ R 
     rw [setOf_eq_lowerClosure] at h
     obtain ⟨⟨s, hs, hms⟩, hm⟩ := h
     exact ⟨(hm (subset_lowerClosure hs)).antisymm hms ▸ hs, fun _ hd ↦ hm (subset_lowerClosure hd)⟩
-  rw [setOf_eq_lowerClosure, Polarity.comparative_positive_lowerClosure, hS.strictUpperBounds_eq,
-    mem_Ioi]
+  rw [setOf_eq_lowerClosure, Polarity.comparative_positive_lowerClosure, hS.lt_iff]
 
 end Purpose
 

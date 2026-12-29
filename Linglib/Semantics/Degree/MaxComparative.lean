@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Degree.Quantifier
@@ -31,7 +30,6 @@ degrees.
 
 * [von-stechow-1984]
 * [rullmann-1995]
-* [hoeksema-1983]
 * [bhatt-pancheva-2004]
 -/
 
@@ -58,9 +56,9 @@ theorem MaxComparative.mono (hc : ∀ a b : D, c.Rel a b → c'.Rel a b)
 /-- The strict comparative holds iff the than-clause has a greatest degree and some matrix degree
 lies strictly above every degree of the than-clause. -/
 theorem maxComparative_gt_iff :
-    MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ (T ∩ strictUpperBounds S).Nonempty :=
-  ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨⟨δ, hδ⟩, by rwa [hδ.strictUpperBounds_eq]⟩,
-    fun ⟨⟨δ, hδ⟩, h⟩ ↦ ⟨δ, hδ, by rwa [hδ.strictUpperBounds_eq] at h⟩⟩
+    MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ ∃ d ∈ T, ∀ s ∈ S, s < d :=
+  ⟨fun ⟨δ, hδ, d, hd, h⟩ ↦ ⟨⟨δ, hδ⟩, d, hd, hδ.lt_iff.1 h⟩,
+    fun ⟨⟨δ, hδ⟩, d, hd, h⟩ ↦ ⟨δ, hδ, d, hd, hδ.lt_iff.2 h⟩⟩
 
 /-- The equative holds iff the than-clause has a greatest degree and some matrix degree is an upper
 bound of the than-clause. -/
@@ -153,37 +151,10 @@ theorem maxComparative_gt_trichotomy (ha : IsGreatest S a) (hb : IsGreatest T b)
 greatest degree and its degrees are properly included in the matrix degrees. -/
 theorem maxComparative_gt_iff_comparative (hS : IsLowerSet S) (hT : IsLowerSet T) :
     MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ Polarity.Comparative .positive S T := by
-  refine ⟨fun ⟨δ, hδ, d, hd, hlt⟩ ↦ ⟨⟨δ, hδ⟩, fun _ hs ↦ hT ((hδ.2 hs).trans hlt.le) hd,
-    fun h ↦ (hδ.2 (h hd)).not_gt hlt⟩, fun ⟨⟨δ, hδ⟩, h⟩ ↦ ?_⟩
-  obtain ⟨d, hd, hdS⟩ := not_subset.1 h.2
-  exact ⟨δ, hδ, d, hd, lt_of_not_ge fun hle ↦ hdS (hS hle hδ.1)⟩
+  rw [maxComparative_gt_iff, ← Polarity.comparative_positive_lowerClosure_lowerClosure,
+    hS.lowerClosure, hT.lowerClosure]
 
 end MaxComparativeLinearOrder
-
-/-! ### The comparative with a set of degrees
-
-The S-comparative of [hoeksema-1983] takes a set of degrees `Δ` for its standard in place of a
-single degree. Its extension is `μ ⁻¹' strictUpperBounds Δ`, the entities measuring above every
-degree of `Δ`, and for `Δ` a singleton it is the comparative with a degree. It is the strict
-max-quantified comparative without the requirement that the standard have a greatest degree. -/
-
-section SetOfDegrees
-variable [Preorder D] (μ : α → D) {Δ : Set D}
-
-theorem mem_gtOverSet_iff_subset_Iio (y : α) : y ∈ μ ⁻¹' strictUpperBounds Δ ↔ Δ ⊆ Iio (μ y) :=
-  Iff.rfl
-
-theorem gtOverSet_union (Δ Δ' : Set D) :
-    μ ⁻¹' strictUpperBounds (Δ ∪ Δ') = μ ⁻¹' strictUpperBounds Δ ∩ μ ⁻¹' strictUpperBounds Δ' :=
-  (congrArg (μ ⁻¹' ·) (upperPolar_union (· < ·) Δ Δ')).trans Set.preimage_inter
-
-theorem gtOverSet_eq_singleton_of_isGreatest {m : D} (hm : IsGreatest Δ m) :
-    μ ⁻¹' strictUpperBounds Δ = μ ⁻¹' strictUpperBounds {m} := by
-  ext y
-  simp only [mem_gtOverSet_iff_subset_Iio, singleton_subset_iff, mem_Iio]
-  exact ⟨(· hm.1), fun h _ hd ↦ (hm.2 hd).trans_lt h⟩
-
-end SetOfDegrees
 
 /-! ### Comparison in the completion
 
