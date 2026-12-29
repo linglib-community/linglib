@@ -253,11 +253,18 @@ class Library:
                  "year": f.get("year", ""), "venue": gb.venue(kind, f), "doi": f.get("doi", ""),
                  "url": f.get("url", ""), "study": None,
                  "formalized": gb.role(key, f, self.studies) == "formalized"}
-            s = match_study(key, self.studies)
-            if s and s not in self.study_key:
-                self.study_key[s], e["study"] = key, s
             self.bib[key] = e
         self.cited_in = gb.citations(set(self.bib))
+        # Several entries can share a study's author and year. The study's own entry is the one with
+        # its name, then the one its file cites.
+        rivals = defaultdict(list)
+        for key in self.bib:
+            if s := match_study(key, self.studies):
+                rivals[s].append(key)
+        for s, keys in rivals.items():
+            key = min(keys, key=lambda k: (gb.study_name(k) != s,
+                                           f"Studies/{s}.lean" not in self.cited_in.get(k, ())))
+            self.study_key[s], self.bib[key]["study"] = key, s
         # The theory and languages each study's statements use, and the reverse.
         self.uses, self.users, self.node_pages = defaultdict(set), defaultdict(set), defaultdict(set)
         for page, mod in self.modules.items():
