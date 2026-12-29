@@ -10,61 +10,44 @@ public import Linglib.Semantics.Presupposition.Strawson
 /-!
 # Definite descriptions
 
-A definite description denotes the only member of a set of individuals fixed by its restrictor,
-a context and a situation. For a restrictor `R : Ctx → W → Set E` we define three descriptions,
-each `iota` of a set built from `R c s`:
+A *definite description* denotes the only member of a set of individuals that its restrictor fixes
+at a context and a situation. The *uniqueness* definite denotes the only member of the restrictor,
+as *the moon* does. The *maximal* definite denotes its largest member, as *the students* denotes the
+sum of the students. The *anaphoric* definite denotes the member that an index selects, and the
+*possessive* denotes the only member that a possessor stands in a relation to.
 
-* the uniqueness definite, `iota (R c s)`;
-* the maximal definite on individuals ordered by part-of, `greatest (R c s)`, that is
-  `iota {x | IsGreatest (R c s) x}`;
-* the possessive, `iota` of the members of `R c s` that the possessor stands in a relation to.
-
-The anaphoric definite at an index `d` of an assignment `g`, the variable `d` restricted to
-`R g s`, is the fourth: it is `iota (R g s ∩ {g d})`.
-
-The uniqueness definite is the weak article of Schwarz and the covert iota of a bare noun, and the
-anaphoric definite is his strong article. The index of the anaphoric definite selects its referent
-and the situation only decides whether it has one, whereas the referent of the uniqueness definite
-covaries with the situation. The maximal definite is the uniqueness definite on a restrictor of
-atoms, and on a plural restrictor it denotes the sum of the restrictor.
-
-The quantifier of a definite is the quantifier of its partial individual at each context and
-situation; that of the uniqueness definite is Russell's `Quantifier.Det.the`.
-
-Predicating a scope of the uniqueness or the anaphoric definite gives the same value at
-comparable restrictors wherever both values are defined, so the restrictor of either is a Strawson
-upward and a Strawson downward entailing position. The restrictor of the maximal definite is
-Strawson downward entailing for a scope that holds of the parts of what it holds of, and is not
-Strawson upward entailing.
+The uniqueness definite is the weak article of Schwarz, and the anaphoric definite is the strong
+one. The referent of the first covaries with the situation, and that of the second is fixed by the
+index.
 
 ## Main definitions
 
-* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the three descriptions.
-* `Definite.ofStrength`: the description an article of a given strength denotes.
+* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the uniqueness, maximal and
+  possessive definites.
+* `Definite.ofStrength`: the description that an article of a given strength denotes.
 * `Definite.quantifier`: the quantifier of a definite.
 
 ## Main results
 
-* `Definite.anaphoric_eq_unique_inter`: the anaphoric definite is the uniqueness definite over
-  the restrictor narrowed to its antecedent.
-* `Definite.maximal_eq_unique_of_isAntichain`: the maximal definite is the uniqueness definite
-  where no member of the restrictor is part of another.
-* `Definite.anaphoric_eq_possessive`: the anaphoric definite is the possessive over identity to
-  the antecedent.
-* `Definite.quantifier_unique`: the quantifier of the uniqueness definite is `Quantifier.Det.the`.
+* `Definite.anaphoric_eq_unique_inter`: the anaphoric definite is the uniqueness definite over the
+  restrictor narrowed to its antecedent.
+* `Definite.maximal_eq_unique_of_isAntichain`: the maximal definite is the uniqueness definite if no
+  member of the restrictor is part of another.
+* `Definite.quantifier_unique`: the quantifier of the uniqueness definite is Russell's
+  `Quantifier.Det.the`.
 * `Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent`,
-  `Definite.strawsonAntitone_maximal_toTrivalent`,
-  `Definite.not_strawsonMonotone_maximal_toTrivalent`: Strawson monotonicity in the restrictor.
+  `Definite.strawsonAntitone_maximal_toTrivalent`: Strawson monotonicity in the restrictor.
 
 ## Implementation notes
 
-The resource situation is a Reader argument of the denotation, as the assignment is: a situation
-pronoun binding it, as Hanink proposes, is composition above the description,
-`fun gs ↦ Definite.unique R g (gs n)`, not part of it. A bare noun read by the covert iota and a
-noun with the weak article differ in form and not in meaning, as do a demonstrative and the strong
-article, so each pair is one definite here; which forms a language has is a fact about its
-determiner inventory. Indefinites do not denote a partial individual and are not descriptions. A
-demonstrative's deictic content belongs to the demonstrative and not to its description.
+The resource situation is an argument of the denotation, as the assignment is. A situation pronoun
+that binds it, as Hanink proposes, is composed above the description, as
+`fun gs ↦ Definite.unique R g (gs n)`.
+
+A bare noun read by the covert iota and a noun with the weak article differ in form and not in
+meaning, as do a demonstrative and the strong article, so each pair is one definite here.
+Indefinites do not denote a partial individual and are not descriptions. The deictic content of a
+demonstrative is not part of its description.
 
 ## References
 

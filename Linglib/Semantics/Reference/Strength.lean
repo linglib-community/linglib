@@ -11,17 +11,10 @@ public import Linglib.Syntax.Category.Determiner.Basic
 /-!
 # The strengths of an article
 
-Schwarz sorts the uses of a definite description under two strengths. The weak article of German
-and Fering, which presupposes uniqueness, has the situational uses and part-whole bridging, and
-the strong article, which presupposes familiarity, has the anaphoric use and relational bridging.
-This file reads the strengths an article marks off the uses it expones: an article marks a
-strength when it has a use that calls for it. An article that marks both, as English *the* does,
-is syncretic.
-
-Whether an article has every use its strengths call for is an empirical question about the
-article, which a study states of the articles it treats. A demonstrative marks no strength:
-whether a language's demonstrative is obligatory in a definite use follows from a theory of
-competition between forms, as in Jenks's account of Mandarin.
+An article *marks* a strength if it has a use that calls for the strength. The weak article of
+German and Fering, which presupposes uniqueness, has the situational uses and part-whole bridging.
+The strong article, which presupposes familiarity, has the anaphoric use and relational bridging.
+English *the* marks both strengths and is *syncretic*.
 
 ## Main definitions
 
@@ -30,6 +23,13 @@ competition between forms, as in Jenks's account of Mandarin.
   entry that marks both.
 * `Determiner.Inventory.strengths`, `Determiner.Inventory.IsSyncretic`: the strengths the entries
   of an inventory mark, and an inventory with a syncretic entry.
+
+## Implementation notes
+
+Whether an article has every use that its strengths call for is an empirical question about the
+article. A demonstrative marks no strength, since whether a language's demonstrative is obligatory
+in a definite use follows from a theory of competition between forms, as in Jenks's account of
+Mandarin.
 
 ## References
 

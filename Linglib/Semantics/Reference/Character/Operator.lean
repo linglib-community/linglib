@@ -16,19 +16,18 @@ public import Mathlib.Logic.Function.Conjugate
 /-!
 # Operators on characters
 
-This file defines three classes of operators on characters and the shifts of the context. An
-operator on characters is a function from characters to characters. With a fixed type of values,
-the operators form a monoid under composition.
+An *operator* on characters is a function from characters to characters. With a fixed type of
+values, the operators form a monoid under composition.
 
-An operator `O` is intensional if, for every context `c`, the content of `O χ` at `c` depends only
-on the content of `χ` at `c`. It is one-dimensional if moreover the dependence is the same at
-every context, so that one function from contents to contents gives `O` at all of them. A monster
-is an operator that is not intensional. The term *intensional* is Kaplan's, who also calls these
+An operator `O` is *intensional* if, for every context `c`, the content of `O χ` at `c` depends only
+on the content of `χ` at `c`. It is *one-dimensional* if moreover the dependence is the same at
+every context, so that one function from contents to contents gives `O` at all of them. A *monster*
+is an operator that is not intensional. The term "intensional" is Kaplan's, who also calls these
 the operators on content, and whose thesis is that every operator of English is intensional. The
-term *one-dimensional* is Stalnaker's, for the operators that take each row of a matrix of
+term "one-dimensional" is Stalnaker's, for the operators that take each row of a matrix of
 contexts and indices to a row.
 
-Let `τ` be a family of transformations of the context, one for each index. The shift of a
+Let `τ` be a family of transformations of the context, one for each index. The *shift* of a
 character `χ` by `τ` has, at a context `c` and an index `v`, the value of `χ` at `τ v c` and `v`.
 Such families form a monoid under composition at each index.
 

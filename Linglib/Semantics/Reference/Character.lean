@@ -10,8 +10,8 @@ public import Linglib.Semantics.Reference.Rigidity
 /-!
 # Characters
 
-This file defines characters. Let `C` be a type of contexts, `W` a type of worlds and `E` a type
-of values. A content is a function `W → E`, and a character is a function `C → W → E`, which
+Let `C` be a type of contexts, `W` a type of worlds and `E` a type
+of values. A *content* is a function `W → E`, and a *character* is a function `C → W → E`, which
 gives the content of an expression at each context. For a sentence `E` is `Prop`, and its content
 at a context is a proposition.
 
@@ -19,10 +19,10 @@ For example, the sentence *I am hungry* has a character that sends a context `c`
 to the proposition that the agent of `c` is hungry in `w`. When Ann says it, its content is that
 Ann is hungry, and when Bo says it, its content is that Bo is hungry.
 
-A character is directly referential if its content at every context is rigid, that is, has the
-same value at every world. Let `ι : C → W` give the world of each context. The diagonal of a
-character `χ` along `ι` sends a context `c` to the value of `χ` at `c` and `ι c`. A sentence is a
-priori if its diagonal holds at every context, and it is necessary at a context if its content
+A character is *directly referential* if its content at every context is rigid, that is, has the
+same value at every world. Let `ι : C → W` give the world of each context. The *diagonal* of a
+character `χ` along `ι` sends a context `c` to the value of `χ` at `c` and `ι c`. A sentence is *a
+priori* if its diagonal holds at every context, and it is *necessary* at a context if its content
 there holds at every world.
 
 ## Main definitions

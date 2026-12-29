@@ -10,7 +10,7 @@ public import Linglib.Discourse.SpeechAct.Role
 /-!
 # The context of utterance
 
-This file defines contexts of utterance. A context of utterance consists of an agent, an
+A *context of utterance* consists of an agent, an
 addressee, a world, a time and a position. The agent is the speaker and the addressee is the
 hearer.
 
@@ -19,10 +19,10 @@ Ann, the addressee is Bo, the position is Paris and the time is noon.
 
 ## Main definitions
 
-* `Context W E P T`: the type of contexts with agent and addressee in `E`, world in `W`, time in
-  `T` and position in `P`.
-* `Context.holder c r`: the agent of `c` if `r` is the speaker role, and the addressee of `c` if
-  `r` is the addressee role.
+* `SpeechAct.Context W E P T`: the type of contexts with agent and addressee in `E`, world in `W`,
+  time in `T` and position in `P`.
+* `SpeechAct.Context.holder c r`: the agent of `c` if `r` is the speaker role, and the addressee of
+  `c` if `r` is the addressee role.
 
 ## Implementation notes
 

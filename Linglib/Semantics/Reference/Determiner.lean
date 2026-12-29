@@ -12,27 +12,22 @@ public import Linglib.Syntax.Person.Deixis
 /-!
 # The denotation of a determiner
 
-The determiner records of `Syntax/Category/Determiner/Basic.lean` denote `Definite`s: the referent
-of an article or a demonstrative is the `iota` of a restrictor, defined where the restrictor has
-one member and, for a demonstrative, where the indexed referent is located at its deictic content.
-A determiner denotes what its description does, so the two pick the same individual by
-construction. The demonstrative's denotation is that of the demonstrative pronoun.
+An article or a demonstrative denotes the definite that its description does. An article that marks
+both strengths, such as English *the*, has two denotations, the uniqueness definite and the
+anaphoric one. A possessive determiner denotes the only member of its restrictor that stands in the
+possession relation to the possessor.
 
-## Main declarations
+## Main definitions
 
-* `Article.quantifiers`, `Determiner.Entry.DenotesQuantifier`: the quantifiers an article
-  denotes, those of its definite readings and the existential of an indefinite one, and a
-  determiner denoting a given quantifier.
-* `Article.denotations`: an article's possible `Definite`s, one per admissible strength; a
-  syncretic article (English *the*) denotes both the uniqueness and the anaphoric definite.
-* `PossessiveDeterminer.denote`: the possessive determiner's `Definite`, the unique satisfier of
-  the possessee restrictor that stands in the possession relation to the possessor.
+* `Article.denotations`: the definites that an article can denote, one for each strength.
+* `PossessiveDeterminer.denote`: the definite of a possessive determiner.
+* `Determiner.Entry.DenotesQuantifier`: a determiner denotes a given quantifier.
 
 ## Implementation notes
 
-Context is the entity assignment `ℕ → E` and the world coordinate is the resource situation
-`W`. `QuantificationalDeterminer`, whose denotation is a determiner denotation rather than an
-individual one, has no `Definite`.
+The context is the assignment `ℕ → E`, and the world coordinate is the resource situation `W`. A
+quantificational determiner denotes a relation between sets and not an individual, so it has no
+definite.
 
 ## References
 

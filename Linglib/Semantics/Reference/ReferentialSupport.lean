@@ -6,12 +6,20 @@ public import Linglib.Semantics.Reference.Iota
 /-!
 # Referential support
 
-In the Referential Theory of sentence processing, a context supports an analysis of a definite
-noun phrase when the definite refers, and an analysis that adds a restrictive modifier to the head
-noun only when the definite with the bare head does not refer. A definite with head `N` and an
-intersective modifier `M`, if any, is [referentially supported](##ReferentiallySupported) under
-this principle, and [with a modifier it is supported](##referentiallySupported_some_iff) exactly
-when some individual is the modified definite's referent and not the bare one's.
+In the Referential Theory of sentence processing, a context *supports* an analysis of a definite
+noun phrase if the definite refers. It supports an analysis with a restrictive modifier only if the
+definite with the bare head does not refer. In a context with two horses, *the horse raced past the
+barn* supports the analysis of *raced past the barn* as a modifier, and in a context with one horse
+it does not.
+
+## Main definitions
+
+* `ReferentiallySupported`: a definite with a head and an optional modifier is supported.
+
+## Main results
+
+* `referentiallySupported_some_iff`: a modified definite is supported if and only if some individual
+  is its referent and not that of the bare one.
 
 ## References
 

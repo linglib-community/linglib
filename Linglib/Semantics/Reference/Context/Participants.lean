@@ -7,15 +7,23 @@ public import Linglib.Semantics.Mereology.Atomic
 /-!
 # The participants of a referent
 
-At a context of utterance the participants of a referent are the discourse roles whose holders
-are part of it, so that a referent is of the first person when the agent is part of it. A larger
-referent [has at least the participants](##SpeechAct.Context.monotone_participants) of a smaller
-one. Forming a group from two referents is their sum, and
-[the participants of a sum are those of its summands](##SpeechAct.Context.participants_sup_iff)
-exactly when each holder is an individual, part of a sum only by being part of a summand,
-as an atom of a distributive join-semilattice is. The participants are then
-[a map preserving sums](##SpeechAct.Context.participantsHom), which is why the person of a
-coordination is a function of its conjuncts' persons, their union as sets of roles.
+At a context of utterance the *participants* of a referent are the discourse roles whose holders are
+part of it. The participants of Ann and Bo, when Ann speaks to Bo, are the speaker and the
+addressee, and a referent is of the first person if the speaker is part of it.
+
+Forming a group from two referents is their sum. If each holder is an individual, the participants
+of a sum are those of its summands, so the person of a coordination is a function of the persons of
+its conjuncts.
+
+## Main definitions
+
+* `SpeechAct.Context.participants`: the participants of a referent.
+* `SpeechAct.Context.participantsHom`: the participants as a map that preserves sums.
+
+## Main results
+
+* `SpeechAct.Context.participants_sup_iff`: the participants of a sum are those of its summands if
+  and only if a holder is part of a sum only by being part of a summand.
 
 ## References
 
@@ -30,8 +38,8 @@ namespace SpeechAct.Context
 variable {W E P T : Type*} [PartialOrder E] (c : Context W E P T) (x : E)
 
 open Classical in
-/-- The participants of a referent at a context are the discourse roles whose holders are part of
-it. -/
+/-- The **participants** of a referent at a context are the discourse roles whose holders are part
+of it. -/
 noncomputable def participants : Finset SpeechAct.Role :=
   Finset.univ.filter fun r ↦ c.holder r ≤ x
 
@@ -46,22 +54,17 @@ theorem mem_participants {r : SpeechAct.Role} : r ∈ c.participants x ↔ c.hol
     .addressee ∈ c.participants x ↔ c.addressee ≤ x :=
   mem_participants
 
-/-! ### Group formation
-
-Forming a group from two referents is their sum. The participants preserve it, so the
-person of a coordination is a function of its conjuncts' persons, while whether it is an atom is
-not a function of whether they are, by `Mereology.not_exists_isAtom_sup_iff`. -/
+/-! ### Group formation -/
 
 section SemilatticeSup
 
 variable {W E P T : Type*} [SemilatticeSup E] (c : Context W E P T)
 
-/-- A larger referent has at least the participants of a smaller one. -/
 theorem monotone_participants : Monotone c.participants :=
   fun _ _ h _ hr ↦ mem_participants.2 ((mem_participants.1 hr).trans h)
 
-/-- Forming a group is union on participants exactly when each role's holder is part of a sum
-only by being part of a summand. -/
+/-- The participants of every sum are those of its summands if and only if each role's holder is
+part of a sum only by being part of a summand. -/
 theorem participants_sup_iff :
     (∀ x y, c.participants (x ⊔ y) = c.participants x ∪ c.participants y) ↔
       ∀ r ⦃x y⦄, c.holder r ≤ x ⊔ y → c.holder r ≤ x ∨ c.holder r ≤ y := by
@@ -75,8 +78,7 @@ theorem participants_sup_iff :
 
 variable (h : ∀ r ⦃x y⦄, c.holder r ≤ x ⊔ y → c.holder r ≤ x ∨ c.holder r ≤ y)
 
-/-- The participants of a referent, as a map preserving sums. It is noncomputable as
-`participants` is. -/
+/-- The participants of a referent as a map that preserves sums. -/
 noncomputable def participantsHom : SupHom E (Finset SpeechAct.Role) where
   toFun := c.participants
   map_sup' := c.participants_sup_iff.2 h

@@ -11,7 +11,7 @@ public import Linglib.Semantics.Reference.Context.Basic
 /-!
 # Indexicals
 
-This file defines the indexicals *I*, *you* and *here*. An indexical is an expression whose value
+An *indexical* is an expression whose value
 is a coordinate of the context of utterance: *I* denotes the agent of the context, *you* its
 addressee and *here* its position. The value does not depend on the index, so the content of an
 indexical at a context is rigid.

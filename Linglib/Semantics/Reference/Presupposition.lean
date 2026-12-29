@@ -15,11 +15,11 @@ public import Linglib.Syntax.Person.Deixis
 /-!
 # The presuppositions of person and gender
 
-This file defines the domains of person and gender features, the sets of referents they are defined
-of. The domain of a bundle of features is the intersection of the domains of its features. We
-compute the domain of each person and gender strengthened against its competitors under Maximize
-Presupposition, and show that a sum of referents lies in the strengthened domain of the person or
-gender that a coordination takes.
+The *domain* of a person or gender feature is the set of referents that it is defined of. The domain
+of a bundle of features is the intersection of the domains of its features. Under Maximize
+Presupposition a form is used only where no stronger competitor is defined, which gives each person
+and gender a *strengthened* domain. The first person is defined of the referents that include the
+speaker, so the third person, which has no presupposition, is not used of them.
 
 ## Main definitions
 
