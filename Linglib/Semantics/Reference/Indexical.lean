@@ -11,10 +11,9 @@ public import Linglib.Semantics.Reference.Context.Basic
 /-!
 # Indexicals
 
-An *indexical* is an expression whose value
-is a coordinate of the context of utterance: *I* denotes the agent of the context, *you* its
-addressee and *here* its position. The value does not depend on the index, so the content of an
-indexical at a context is rigid.
+An *indexical* is an expression whose value is a coordinate of the context of utterance: *I* denotes
+the agent of the context, *you* its addressee and *here* its position. The value does not depend on
+the index, so the content of an indexical at a context is rigid.
 
 For example, when Ann says *I am hungry* to Bo, the content of *I* is Ann at every world.
 
@@ -30,10 +29,10 @@ For example, when Ann says *I am hungry* to Bo, the content of *I* is Ann at eve
 
 ## Implementation notes
 
-These are the indexical constants of Kaplan's logic of demonstratives. On Sauerland's account of
-the person features a first person pronoun is instead a variable whose value is presupposed to
-include the agent of the context, so its domain is the referents that include what *I* denotes,
-and a plural *we* is in it where *I* is not its value.
+These are the indexical constants of Kaplan's logic of demonstratives. On Sauerland's account of the
+person features a first person pronoun is instead a variable whose value is presupposed to include
+the agent of the context, so its domain is the referents that include what *I* denotes, and a plural
+*we* is in it where *I* is not its value.
 
 ## References
 

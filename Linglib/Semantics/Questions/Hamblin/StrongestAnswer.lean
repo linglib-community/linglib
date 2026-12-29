@@ -8,28 +8,31 @@ public import Linglib.Core.Order.OfLowerSets.Lattice
 /-!
 # The strongest true answer
 
-Let `H` be a Hamblin set. A strongest true answer at a world `w` is a member of `H` that is true at
-`w` and entails every member of `H` that is true at `w`. We write `IsStrongestTrueAnswer H w p`,
-which unfolds to `IsLeast (karttunen H w) p`.
-
-[dayal-1996] proposes that a question presupposes that it has a strongest true answer. We call this
-condition `HasStrongestTrueAnswer H w`.
-
-The main result is that the presupposition holds at `w` if and only if the weak answer at `w` is
-itself a member of `H`. See `Question.hasStrongestTrueAnswer_iff`.
+A *strongest true answer* at a world `w` is a member of a Hamblin set that is true at `w` and
+entails every member that is true at `w`. Dayal proposes that a question presupposes that it has
+one. If Ann and Bo came, *who came?* has the strongest true answer *Ann and Bo came*, if its Hamblin
+set contains that proposition.
 
 A Hamblin set ranks worlds as a premise set does, and in that order the weak answer at `w` is the
-set of worlds at or below `w`. The presupposition holds everywhere just in case every such
-principal lower set is a member, so a Hamblin set satisfying it everywhere is a preorder on the
-worlds with a family of its lower sets containing the principal ones. See
-`Question.forall_hasStrongestTrueAnswer_iff_setOf_le_mem`,
-`Preorder.ofLowerSets_eq_of_subset_lowerSets` and `Question.eq_range_setOf_le_iff`.
+set of worlds at or below `w`.
+
+## Main definitions
+
+* `Question.IsStrongestTrueAnswer`: a proposition is the strongest true answer at a world.
+* `Question.HasStrongestTrueAnswer`: Dayal's presupposition.
+
+## Main results
+
+* `Question.hasStrongestTrueAnswer_iff`: the presupposition holds at a world if and only if the weak
+  answer there is a member.
+* `Question.forall_hasStrongestTrueAnswer_iff_setOf_le_mem`: it holds everywhere if and only if
+  every principal lower set is a member.
 
 ## TODO
 
-* A strongest true answer is a least element of the true answers under entailment. State beside
-  it the weaker condition that every true answer is entailed by a minimal true one, and relate the
-  pair to a least and to minimal closest worlds in ordering semantics:
+* A strongest true answer is a least element of the true answers under entailment. State beside it
+  the weaker condition that every true answer is entailed by a minimal true one, and relate the pair
+  to a least and to minimal closest worlds in ordering semantics:
   `Consequence.entails_singleton_iff_ofLowerSets_theories_le` exchanges answers and worlds, and
   `IsLeast.minimal` gives the implication on either side.
 

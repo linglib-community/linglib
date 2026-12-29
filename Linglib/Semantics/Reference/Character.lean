@@ -10,14 +10,14 @@ public import Linglib.Semantics.Reference.Rigidity
 /-!
 # Characters
 
-Let `C` be a type of contexts, `W` a type of worlds and `E` a type
-of values. A *content* is a function `W → E`, and a *character* is a function `C → W → E`, which
-gives the content of an expression at each context. For a sentence `E` is `Prop`, and its content
-at a context is a proposition.
+Let `C` be a type of contexts, `W` a type of worlds and `E` a type of values. A *content* is a
+function `W → E`, and a *character* is a function `C → W → E`, which gives the content of an
+expression at each context. For a sentence `E` is `Prop`, and its content at a context is a
+proposition.
 
-For example, the sentence *I am hungry* has a character that sends a context `c` and a world `w`
-to the proposition that the agent of `c` is hungry in `w`. When Ann says it, its content is that
-Ann is hungry, and when Bo says it, its content is that Bo is hungry.
+For example, the sentence *I am hungry* has a character that sends a context `c` and a world `w` to
+the proposition that the agent of `c` is hungry in `w`. When Ann says it, its content is that Ann is
+hungry, and when Bo says it, its content is that Bo is hungry.
 
 A character is *directly referential* if its content at every context is rigid, that is, has the
 same value at every world. Let `ι : C → W` give the world of each context. The *diagonal* of a
@@ -49,13 +49,13 @@ expressions with the same value at every context and world have the same charact
 difference of linguistic meaning finer than that, which structured characters and structured
 propositions are meant to capture, is not represented.
 
-The type `Character C W E` is a definition and not an abbreviation of `C → W → E`, as `Matrix` is
-in mathlib. A character is written with `fun` and applied as a function, but it does not inherit
-the instances of the function type. In particular it does not inherit the pointwise order on
+The type `Character C W E` is a definition and not an abbreviation of `C → W → E`, as `Matrix` is in
+mathlib. A character is written with `fun` and applied as a function, but it does not inherit the
+instances of the function type. In particular it does not inherit the pointwise order on
 `C → W → Prop`, whose greatest element is a necessary sentence and not an a priori one.
 
-The type `W` may be any type of indices. Stalnaker's propositional concepts are the characters
-whose contexts are the worlds themselves.
+The type `W` may be any type of indices. Stalnaker's propositional concepts are the characters whose
+contexts are the worlds themselves.
 
 ## References
 

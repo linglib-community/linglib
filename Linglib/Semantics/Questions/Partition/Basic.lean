@@ -6,18 +6,17 @@ public import Mathlib.Order.Setoid.Partition
 /-!
 # Partition questions
 
-A partition question divides the worlds into cells and asks which cell the actual world is in. We
-represent it by an equivalence relation `Q : Setoid W`: two worlds are equivalent when the question
-does not distinguish them. The cell `Q.cell w` is the set of worlds equivalent to `w`, and it is the
-true answer at `w`. This is the notion of question of [groenendijk-stokhof-1984].
+A *partition question* divides the worlds into cells and asks which cell the actual world is in. It
+is represented by an equivalence relation `Q : Setoid W`, for which two worlds are equivalent if the
+question does not distinguish them. The *cell* `Q.cell w` is the set of worlds equivalent to `w`,
+and it is the true answer at `w`. This is the notion of question of Groenendijk and Stokhof.
 
-Questions are ordered by refinement: `Q ≤ Q'` means that `Q` distinguishes every pair of worlds that
-`Q'` does. The simplest question is the polar question `Setoid.polar p`, which asks only whether the
-proposition `p` holds.
+Questions are ordered by refinement, where `Q ≤ Q'` means that `Q` distinguishes every pair of
+worlds that `Q'` does. The simplest question is the polar question `Setoid.polar p`, which asks only
+whether the proposition `p` holds.
 
-A question determines a proposition `p` when learning the answer always settles whether `p` holds,
-that is, when `p` is a union of cells. We write this `Q.Determines p`. It is the same as
-`Q ≤ Setoid.polar p`.
+A question *determines* a proposition `p` if learning the answer always settles whether `p` holds,
+that is, if `p` is a union of cells.
 
 ## References
 

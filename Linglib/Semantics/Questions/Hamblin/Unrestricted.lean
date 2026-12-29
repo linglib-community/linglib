@@ -5,13 +5,13 @@ import Linglib.Logic.Inquisitive.Declarative
 /-!
 # Unrestricted inquisitive propositions
 
-This file defines the propositions of unrestricted inquisitive semantics and their content. Such a
-proposition is a set of possibilities, sets of worlds, that need not be closed downward, so one
-possibility may lie inside another. It is informative when its possibilities do not cover every
-world, inquisitive when it has two maximal possibilities, and attentive when it has a non-maximal
-one, that is, when its possibilities do not form an antichain. The question it generates, a
-downward-closed `Inquisitive.Proposition`, has the same informative content and, for finitely many
-possibilities, the same inquisitive content.
+In *unrestricted* inquisitive semantics a proposition is a set of possibilities, which are sets of
+worlds. It need not be closed downward, so one possibility may lie inside another. The proposition
+is *informative* if its possibilities do not cover every world, *inquisitive* if it has two maximal
+possibilities, and *attentive* if it has a non-maximal one. The sentence *John might be in London*
+is attentive, since it draws attention to a possibility without excluding any world. The question it
+generates, a downward-closed `Inquisitive.Proposition`, has the same informative content and, for
+finitely many possibilities, the same inquisitive content.
 
 ## Main definitions
 
@@ -23,16 +23,16 @@ possibilities, the same inquisitive content.
 * `Inquisitive.Unrestricted.InteractiveSincerity`: a proposition with several possibilities keeps
   several within the speaker's information.
 
-## Main statements
+## Main results
 
 * `Inquisitive.Unrestricted.nontrivial_iff_isInquisitive_or_isAttentive`: a proposition has two
   possibilities iff it is inquisitive or attentive.
 * `Inquisitive.Unrestricted.eq_singleton_univ_iff`: the tautology is the one proposition that is
   neither informative, inquisitive nor attentive.
-* `Inquisitive.Unrestricted.isInquisitive_iff_question`: a finite proposition is inquisitive iff
-  the question it generates is.
-* `Inquisitive.Unrestricted.univ_mem_iff`: a finite proposition contains the trivial possibility
-  iff it is neither informative nor inquisitive.
+* `Inquisitive.Unrestricted.isInquisitive_iff_question`: a finite proposition is inquisitive iff the
+  question it generates is.
+* `Inquisitive.Unrestricted.univ_mem_iff`: a finite proposition contains the trivial possibility iff
+  it is neither informative nor inquisitive.
 * `Inquisitive.Unrestricted.subsingleton_restrict_iff`: a restricted proposition has at most one
   possibility iff its possibilities consistent with the information set agree on it.
 

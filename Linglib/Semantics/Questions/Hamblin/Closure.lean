@@ -10,20 +10,21 @@ public import Linglib.Core.Order.SupClosed
 # Hamblin sets closed under conjunction or disjunction
 
 A wh-question has one atomic answer `a i` for each individual `i`. Accounts differ on which further
-propositions belong to its Hamblin set.
+propositions belong to its Hamblin set. For Dayal the set is closed under conjunction, so that *Ann
+and Bo came* is an answer to *who came?*. For Spector and for Fox it is closed under disjunction.
 
-* On the account of [dayal-1996], the set is closed under conjunction: it is
-  `infClosure (Set.range a)`.
-* On the account of [spector-2008] and [fox-2018], it is closed under disjunction: it is
-  `supClosure (Set.range a)`.
+Both closures raise the same partition question as the atoms and leave the weak answer at each world
+as it was. They differ in whether the weak answer is a member, and so in whether the question has a
+strongest true answer.
 
-Both closures raise the same partition question as the atoms themselves, and both leave the weak
-answer at each world as it was. What they change is whether the weak answer is a member, and so
-whether the question has a strongest true answer.
+## Main definitions
 
-We also define `hamblin P D`, which contains both the conjunctions and the disjunctions. Its
-strongest true answer is the conjunction of its true members. See
-`Question.isStrongestTrueAnswer_hamblin`.
+* `Question.hamblin`: the Hamblin set with both the conjunctions and the disjunctions.
+
+## Main results
+
+* `Question.isStrongestTrueAnswer_hamblin`: its strongest true answer is the conjunction of its true
+  members.
 
 ## References
 

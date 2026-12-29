@@ -7,16 +7,15 @@ public import Linglib.Discourse.Bias
 /-!
 # Polar question bias
 
-A polar question can be biased toward one of its answers. Two bodies of information in the
-context bear on this: the evidence available, and what the speaker believed beforehand. Each has
-a bias on the prejacent `p`, the sign `Filter.bias` of `Discourse/Bias.lean`, and a situation is
-the pair of the two.
+A polar question can be *biased* toward one of its answers. *Isn't it raining?* suggests that the
+speaker expected rain. Two bodies of information in the context bear on this: the evidence
+available, and what the speaker believed beforehand. Each has a bias on the prejacent `p`, which is
+a sign, and a situation is the pair of the two.
 
-Following [sudo-2013], a bias value is a set of signs, the ones that a question form is
-compatible with: the value [+s] holds of a consistent body of information when it supports the
-`s` proposition, and [−s] when it does not. A `BiasProfile` gives one bias value for the evidence
-and one for the prior belief, and its `felicity` is the set of situations in which the form can
-be used.
+Following Sudo, a *bias value* is the set of signs that a question form is compatible with. The
+value [+s] holds of a consistent body of information when it supports the `s` proposition, and [−s]
+when it does not. A *bias profile* gives one bias value for the evidence and one for the prior
+belief, and the form can be used in the situations that it admits.
 
 ## Main definitions
 

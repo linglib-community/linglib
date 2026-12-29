@@ -9,37 +9,39 @@ public import Mathlib.Order.Filter.Ker
 /-!
 # Answerhood predicates on questions
 
-Let `Q : Inquisitive.Proposition (Set W)` be a question and `σ` an information state, a set of
-worlds. This file defines three senses in which `σ` answers `Q`.
+An information state `σ`, a set of worlds, can answer a question in several senses. It *resolves*
+the question if it is one of the states in it, which for a normal question means that it is included
+in some alternative. It *completely answers* the question if it decides every alternative, by
+entailing or excluding it, and it *partially answers* the question if it decides at least one.
 
-* `σ` resolves `Q` when `σ ∈ Q`. For a normal question this means that `σ` is included in some
-  alternative.
-* `σ` completely answers `Q` when it decides every alternative, either entailing it or excluding it.
-  This is `CompletelyAnsweredBy Q σ`.
-* `σ` partially answers `Q` when it decides at least one alternative. This is
-  `PartiallyAnsweredBy Q σ`.
+For *where can I get coffee?*, the information that there is coffee at the corner shop resolves the
+question, and a list of all the places that have coffee and all those that do not completely answers
+it. The first is the mention-some reading of the question and the second is the mention-all reading.
 
-Resolution is the mention-some reading of a question, and complete answerhood is the mention-all
-reading.
+A narrower partial answer *excludes* an alternative, that is, some alternative is false throughout
+`σ`. On a question with at least two alternatives that are pairwise disjoint, the two notions of
+partial answer coincide.
 
-A narrower partial answer excludes an alternative: `Excludes σ Q` when some alternative of `Q` is
-false throughout `σ`. On a question with at least two alternatives, pairwise disjoint, the two
-partial answers coincide, since a state that entails one alternative excludes the others. On a
-partition question, information `K ∩ m` that is closer to an answer than `K` in the sense of
-[groenendijk-stokhof-1984] excludes an alternative, and the converse holds when every cell is
-compatible with `K`: exclusion counts an alternative that `K` has already ruled out, and closeness
-to an answer does not.
+## Main definitions
+
+* `Inquisitive.Proposition.CompletelyAnsweredBy`: a state decides every alternative.
+* `Inquisitive.Proposition.PartiallyAnsweredBy`: a state decides some alternative.
+* `Inquisitive.Proposition.Excludes`: a state excludes some alternative.
 
 ## Implementation notes
 
-`CompletelyAnsweredBy` decides each alternative rather than entailing every one, which would
-collapse to `σ ⊆ ⋂ alt Q` and is incoherent for partition questions with disjoint
-alternatives; the decided form is [groenendijk-stokhof-1984]'s strong exhaustivity on
-partition questions, and `Hamblin/Basic.lean` relates it to the weak and strong answers on Hamblin
-sets ([heim-1994]). Mention-some answerhood
-is resolution itself: an added "and not all alternatives" conjunct would rule out
-singleton-world states as mention-some answers to *Where can I get coffee?*. `∅` vacuously
-answers everything, as in [roberts-2012].
+`CompletelyAnsweredBy` decides each alternative. To entail every alternative would be `σ ⊆ ⋂ alt Q`,
+which only the empty state satisfies for a partition question with two or more cells. The decided
+form is Groenendijk and Stokhof's strong exhaustivity on partition questions.
+
+Mention-some answerhood is resolution itself. A further conjunct "and not all alternatives" would
+rule out a state with a single world as a mention-some answer. The empty state answers every
+question vacuously, as in Roberts.
+
+On a partition question, information `K ∩ m` that is closer to an answer than `K` in the sense of
+Groenendijk and Stokhof excludes an alternative, and the converse holds if every cell is compatible
+with `K`. Exclusion counts an alternative that `K` has already ruled out, and closeness to an answer
+does not.
 
 ## References
 
@@ -113,11 +115,10 @@ theorem CompletelyAnsweredBy.mono {P : Proposition (Set W)} (h : CompletelyAnswe
     (hsub : alt P ⊆ alt Q) : CompletelyAnsweredBy P σ :=
   fun p hp => h p (hsub hp)
 
-/-- The set of complete answers to `Q` — [roberts-2012]'s `Ans(q)`: the
-states that decide every alternative. Her question entailment (8), after
-[groenendijk-stokhof-1984], is `completeAnswers P ⊆ completeAnswers Q`,
-diverging from the lattice order off partition-shaped alternatives (see
-`Entailment.lean`). -/
+/-- The **complete answers** to `Q` are the states that decide every alternative ([roberts-2012]'s
+`Ans(q)`). Roberts's question entailment (8), after [groenendijk-stokhof-1984], is
+`completeAnswers P ⊆ completeAnswers Q`, which differs from the lattice order on questions that are
+not partitions. -/
 def completeAnswers (Q : Proposition (Set W)) : Set (Set W) := {σ | CompletelyAnsweredBy Q σ}
 
 @[simp] theorem mem_completeAnswers {Q : Proposition (Set W)} :
@@ -157,7 +158,7 @@ theorem completeAnswers_ofSet (p : Set W) :
   ext σ; simp [completeAnswers, completelyAnsweredBy_ofSet_iff]
 
 /-- The complete answers to a join of point-questions are the joint
-complete answers to each — [roberts-2012]'s (11) in general form. -/
+complete answers to each ([roberts-2012]'s (11) in general form). -/
 theorem completeAnswers_iSup_ofSet {ι : Type*} [Nonempty ι] {P : ι → Set W}
     (hP : ∀ i j, P i ⊆ P j → P i = P j) :
     completeAnswers (⨆ i, ofSet (P i)) =
@@ -196,11 +197,10 @@ theorem isSubquestionOf_iff {C : Set W} {P Q : Proposition (Set W)} :
       ∃ p ∈ alt Q, σ ∈ (ofSet p).relativeTo C ∨ σ ∈ (ofSet pᶜ).relativeTo C := by
   simp only [IsSubquestionOf, partiallyAnsweredBy_inter_iff]
 
-/-! ### Polar reduction
+/-! ### Polar questions
 
-Iff lemmas reducing the square on nontrivial `polar p` to plain `Set`
-inclusions — the joints consumer-side study files build on; resolution
-itself reduces without nontriviality, `mem_polar`. -/
+On the polar question of a proposition that is neither empty nor everything, the answerhood
+predicates are inclusions of sets. -/
 
 theorem partiallyAnsweredBy_polar_iff {p : Set W}
     (hne : p ≠ ∅) (hnu : p ≠ Set.univ) :

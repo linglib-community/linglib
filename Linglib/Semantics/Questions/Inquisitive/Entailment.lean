@@ -7,21 +7,24 @@ public import Mathlib.Order.BooleanSubalgebra
 /-!
 # Question entailment
 
-A question `P` entails a question `Q` when every information state that resolves `P` also resolves
-`Q`. This is the order `P ≤ Q` on `Inquisitive.Proposition (Set W)`.
+A question `P` *entails* a question `Q` if every information state that resolves `P` also resolves
+`Q`. The question *who came?* entails *did Ann come?*. Entailment is the order `P ≤ Q` on
+`Inquisitive.Proposition (Set W)`.
 
-For a normal question it is enough to look at the alternatives: `P` entails `Q` if and only if every
-alternative of `P` resolves `Q`. See `Inquisitive.Proposition.IsNormal.le_iff_forall_alt_mem`.
+Groenendijk and Stokhof have a second notion, on which every complete answer to `P` is a complete
+answer to `Q`. For partition questions the two agree. For Hamblin alternative sets they go in
+opposite directions, because adding alternatives makes a question weaker in the order but harder to
+answer completely.
 
-There is a second notion of entailment, due to [groenendijk-stokhof-1984]: every complete answer to
-`P` is a complete answer to `Q`. For partition questions the two notions agree. For Hamblin
-alternative sets they go in opposite directions, because adding alternatives makes a question weaker
-in the order but harder to answer completely.
+Every question has a partition, which identifies two worlds if no proposition that the question
+determines tells them apart.
 
-Every question has a partition, which identifies two worlds when no proposition the question
-determines tells them apart. It is the finest partition whose question the question entails: taking
-the partition is left adjoint to `fromSetoid`, and the pair is a Galois insertion. See
-`Inquisitive.Proposition.gi_partition_fromSetoid`.
+## Main results
+
+* `Inquisitive.Proposition.IsNormal.le_iff_forall_alt_mem`: a normal question entails `Q` if and
+  only if each of its alternatives resolves `Q`.
+* `Inquisitive.Proposition.gi_partition_fromSetoid`: taking the partition of a question is left
+  adjoint to the embedding of partition questions.
 
 ## References
 

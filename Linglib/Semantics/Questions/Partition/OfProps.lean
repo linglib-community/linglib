@@ -8,28 +8,21 @@ public import Mathlib.Order.SupClosed
 /-!
 # The question raised by a family of propositions
 
-Given a family `A` of propositions, we define the question `Setoid.ofProps A` that asks, of each
-member of `A`, whether it holds. Two worlds are equivalent for it when they make the same members of
-`A` true. It is the meet of the polar questions of the members, `⨅ p ∈ A, polar p`.
+The question that a family `A` of propositions *raises* asks, of each member of `A`, whether it
+holds. Two worlds are equivalent for it if they make the same members of `A` true.
 
-In the other direction, the propositions that a question `Q` determines form a Boolean subalgebra,
-`Q.determined`.
+In the other direction, the propositions that a question `Q` determines form a Boolean subalgebra.
 
-These two constructions are adjoint: a question `Q` determines every member of `A` if and only if
-`Q` refines `ofProps A`. Every question is raised by the propositions it determines, so the
-adjunction is a Galois insertion, and a finer question determines more. On the side of the
-families, the propositions that `ofProps A` determines are those generated from `A` by complements
-and arbitrary unions; when `A` is finite they are the Boolean subalgebra that `A` generates.
-A family between `A` and the propositions its question determines raises the same question, so
-closing a family under conjunction, under disjunction, or under all the Boolean operations does
-not change the question it raises.
+The two constructions are adjoint, since a question determines every member of `A` if and only if it
+refines the question that `A` raises. Closing a family under conjunction, under disjunction, or
+under all the Boolean operations does not change the question it raises.
 
 ## Main definitions
 
 * `Setoid.ofProps`: the question raised by a family of propositions.
 * `Setoid.determined`: the Boolean subalgebra of the propositions a question determines.
-* `Setoid.determinedOrderEmbedding`: `determined` as an order embedding of the questions, ordered
-  by coarseness, into the Boolean subalgebras.
+* `Setoid.determinedOrderEmbedding`: `determined` as an order embedding of the questions, ordered by
+  coarseness, into the Boolean subalgebras.
 * `Setoid.determinedOrderIso`: the propositions a question determines are the sets of its cells.
 
 ## Main results

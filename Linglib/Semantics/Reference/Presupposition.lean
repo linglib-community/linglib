@@ -35,15 +35,15 @@ speaker, so the third person, which has no presupposition, is not used of them.
 * `Person.sup_mem_strengthen_dom`: the sum of referents of persons `p` and `q` is in the
   strengthened domain of `p ⊔ q`.
 * `Gender.strengthen_masculine`, `Gender.strengthen_feminine`: the strengthened masculine is defined
-  of the referents with a male part, and the strengthened feminine of those whose gendered parts
-  are all female.
+  of the referents with a male part, and the strengthened feminine of those whose gendered parts are
+  all female.
 
 ## Implementation notes
 
 The gender of individuals is an argument and not a class on the entity type, so that it can differ
-between contexts. A person is the bundle of its [participant] and [speaker] features, which does
-not distinguish the inclusive from the exclusive. The agent and the addressee are required to be
-parts of a referent and not only to overlap it.
+between contexts. A person is the bundle of its [participant] and [speaker] features, which does not
+distinguish the inclusive from the exclusive. The agent and the addressee are required to be parts
+of a referent and not only to overlap it.
 
 ## References
 

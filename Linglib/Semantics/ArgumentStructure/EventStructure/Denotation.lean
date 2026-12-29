@@ -7,14 +7,14 @@ public import Linglib.Semantics.ArgumentStructure.ThematicRole
 /-!
 # Denotations of event structure templates
 
-This file interprets event structure templates in a model. Given a thematic relation between
-individuals and events and the state predicate and manner of a root, a template denotes a
-relation between an actor, an undergoer and an eventuality. A state holds when the state
-predicate holds of the undergoer, an action when its actor acts in the manner, a change when it
-gives rise to a state of which the embedded template holds, and a causation when the causing
-template holds of an event that causes an eventuality of which the caused template holds.
+Given a model, a thematic relation between individuals and events and the state predicate and manner
+of a root, a template *denotes* a relation between an actor, an undergoer and an eventuality. A
+state holds if the state predicate holds of the undergoer, and an action if its actor acts in the
+manner. A change holds if it gives rise to a state of which the embedded template holds, and a
+causation if the causing template holds of an event that causes an eventuality of which the caused
+template holds.
 
-A template is realized under a choice of model, thematic relation, state predicate and manner when
+A template is *realized* under a choice of model, thematic relation, state predicate and manner when
 it holds of some actor, undergoer and eventuality. Each kind of entailment is a condition on the
 same choice: that something is in the state, that something is done in the manner, that a change
 comes about, or that something is caused. The kinds of a template are the thematic role of its
@@ -22,24 +22,26 @@ realization, the kinds of entailment it has.
 
 ## Main definitions
 
-* `Template.denote`: the denotation of a template in a model.
-* `Model.causeInto`: the causal relation of a model into a sort.
-* `Template.Realized`: a template holds of some actor, undergoer and eventuality.
-* `Kind.Holds`: the condition a kind of entailment expresses.
+* `ArgumentStructure.EventStructure.Template.denote`: the denotation of a template in a model.
+* `ArgumentStructure.EventStructure.Model.causeInto`: the causal relation of a model into a sort.
+* `ArgumentStructure.EventStructure.Template.Realized`: a template holds of some actor, undergoer
+  and eventuality.
+* `ArgumentStructure.EventStructure.Kind.Holds`: the condition a kind of entailment expresses.
 
 ## Main results
 
-* `Template.denote_mono`: the denotation is monotone in the model.
-* `Template.exists_denote_of_isSubterm`: if a template is realized then so is each subterm.
-* `Template.denote_cause_act`: giving the event of an individual causer a manner yields the
-  template with an action in its place.
-* `Template.coe_kinds_eq_thematicRole`: the kinds of a template are the kinds of entailment it has
-  in every model.
+* `ArgumentStructure.EventStructure.Template.denote_mono`: the denotation is monotone in the model.
+* `ArgumentStructure.EventStructure.Template.exists_denote_of_isSubterm`: if a template is realized
+  then so is each subterm.
+* `ArgumentStructure.EventStructure.Template.denote_cause_act`: giving the event of an individual
+  causer a manner yields the template with an action in its place.
+* `ArgumentStructure.EventStructure.Template.coe_kinds_eq_thematicRole`: the kinds of a template are
+  the kinds of entailment it has in every model.
 
 ## Implementation notes
 
-* The carriers of the two sorts share a universe, so that the type of a denotation can depend on
-  the sort.
+* The carriers of the two sorts share a universe, so that the type of a denotation can depend on the
+  sort.
 * A root has one manner, which every `act` of the template carries.
 
 ## References

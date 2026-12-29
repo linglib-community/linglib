@@ -5,16 +5,15 @@ public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 /-!
 # Argument-structure templates
 
-This file defines role lists, the argument-structure generalizations that whole verb classes
-share. A role list gives the entailment profile of a subject and of an optional object, in
-realization order, and the named templates are the consensus role lists of verb classes such as
-manner contact, perception, motion and the psych verbs. A verb entry takes its participants'
-profiles from these templates or records its own.
+A *role list* gives the entailment profile of a subject and of an optional object, in realization
+order, and the named templates are those of verb classes such as manner contact, perception, motion
+and the psych verbs. A verb entry takes its participants' profiles from these templates or records
+its own.
 
 ## Main definitions
 
-* `RoleList`: the entailment profiles of a subject and an optional object.
-* `RoleList.args`: the profiles of a role list, subject first.
+* `ArgumentStructure.RoleList`: the entailment profiles of a subject and an optional object.
+* `ArgumentStructure.RoleList.args`: the profiles of a role list, subject first.
 
 ## References
 
@@ -67,10 +66,10 @@ subjects with "volition, sentience, causation, and movement" and no Proto-Patien
 def accomplishmentSubjectProfile : EntailmentProfile := ProtoRoleFeature.agentCluster
 
 /-- The accomplishment template's object, a result patient that changes state and is causally
-affected. Dowty confirms it at the class level: the (35) objects have "change, causally affected"
-(p. 577); the remaining Proto-Patient entailments are hedged there as "(mostly) incremental theme,
-stationary, dependent existence", so incremental themes (*eat*, *build*) add IT per class or per
-verb — not all accomplishment objects measure the event. -/
+affected. The objects of Dowty's (35) have "change, causally affected" (p. 577). The remaining
+Proto-Patient entailments are hedged there as "(mostly) incremental theme, stationary, dependent
+existence", so classes and verbs with an incremental theme, such as *eat* and *build*, add that
+entailment themselves. -/
 def accomplishmentObjectProfile : EntailmentProfile :=
   {.changeOfState, .causallyAffected}
 

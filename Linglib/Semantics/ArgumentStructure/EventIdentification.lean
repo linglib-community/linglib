@@ -5,12 +5,11 @@ public import Linglib.Semantics.Modification.Basic
 /-!
 # Event identification
 
-*Event identification* is Kratzer's rule for adding an argument-introducing head to a predicate
-of events: the head's relation between individuals and events and the predicate's set of events
-combine by conjunction at the event, leaving the individual open. It is
-[meet with the predicate lifted to a relation](##eventIdentification_eq_inf), the relational
-counterpart of predicate modification, and
-[two applications conjoin their predicates](##eventIdentification_eventIdentification).
+*Event identification* is Kratzer's rule for adding an argument-introducing head to a predicate of
+events. The head denotes a relation between individuals and events, as Voice relates an agent to an
+event, and the rule conjoins it with the predicate at the event. *Feed the dog* denotes a set of
+events, and with Voice it denotes the relation between `x` and `e` that holds if `x` is the agent of
+`e` and `e` is a feeding of the dog.
 
 ## Main definitions
 
@@ -18,11 +17,11 @@ counterpart of predicate modification, and
 
 ## Implementation notes
 
-Kratzer's rule is partial: it is undefined when the two inputs restrict the event to disjoint
-sorts, actions and states. Here it is total, and such inputs
-[yield the empty relation](##eventIdentification_eq_bot_iff). The carrier is any pair of types,
-so that the type-driven composition engine, whose eventualities are a sort of their own beside
-the individuals, uses the same operation.
+Kratzer's rule is partial: it is undefined when the two inputs restrict the event to disjoint sorts,
+actions and states. Here it is total, and such inputs [yield the empty
+relation](##eventIdentification_eq_bot_iff). The carrier is any pair of types, so that the
+type-driven composition engine, whose eventualities are a sort of their own beside the individuals,
+uses the same operation.
 
 ## References
 

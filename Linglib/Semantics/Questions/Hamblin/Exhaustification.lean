@@ -7,13 +7,14 @@ public import Linglib.Semantics.Exhaustification.Basic
 /-!
 # Exhaustification against a Hamblin set
 
-Let `p` be a member of a Hamblin set `H`. Exhaustifying `p` against `H` gives the proposition that
-`p` holds and that every member of `H` not entailed by `p` fails. This is
-`Exhaustification.exh H p`, following [fox-2018].
+Let `p` be a member of a Hamblin set `H`. *Exhaustifying* `p` against `H` gives the proposition that
+`p` holds and that every member of `H` not entailed by `p` fails. The answer *Ann came* to *who
+came?*, exhaustified, says that Ann came and nobody else did.
 
-The main result is that the exhaustified `p` holds exactly at the worlds where `p` is the strongest
-true answer. See `Question.mem_exh_iff_isStrongestTrueAnswer`. At such a world it coincides with the
-strong answer.
+## Main results
+
+* `Question.mem_exh_iff_isStrongestTrueAnswer`: the exhaustified `p` holds at the worlds where `p`
+  is the strongest true answer.
 
 ## References
 

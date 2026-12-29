@@ -7,13 +7,14 @@ public import Linglib.Core.Order.OfLowerSets.Topology
 # Hamblin sets as bases of a topology
 
 A Hamblin set `H` orders the worlds, and the lower sets of that order are the open sets of a
-topology in which every member of `H` is open. [dayal-1996]'s presupposition holds at every world
-just in case `H` is a basis of this topology, the strongest true answer at `w` being the smallest
-open set containing `w`. Among finitely many worlds this is to say that the members of `H` cover
-the worlds and the conjunction of two members is a union of members.
+topology in which every member of `H` is open. Dayal's presupposition, that a question has a
+strongest true answer, holds at every world if and only if `H` is a basis of this topology. The
+strongest true answer at `w` is then the smallest open set containing `w`. On finitely many worlds
+the condition is that the members of `H` cover the worlds and the conjunction of two members is a
+union of members.
 
-The negated members induce the reverse order. The presupposition holds everywhere of `H` and of
-its negated members just in case the unions of members of `H` are the intersections of members.
+The negated members induce the reverse order. The presupposition holds everywhere of `H` and of its
+negated members if and only if the unions of members of `H` are the intersections of members.
 
 ## References
 

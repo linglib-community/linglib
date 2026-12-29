@@ -6,20 +6,26 @@ public import Mathlib.Order.Concept
 /-!
 # Hamblin sets
 
-A Hamblin set is a set `H : Set (Set W)` of propositions, the possible answers to a question. Unlike
+A *Hamblin set* is a set `H : Set (Set W)` of propositions, the possible answers to a question. The
+Hamblin set of *who came?* contains, for each person, the proposition that the person came. Unlike
 the cells of a partition, the members of a Hamblin set may overlap, and several of them may be true
 in the same world.
 
-This file defines three ways to say what the answer is at a world `w`.
+There are three ways to say what the answer is at a world. The *Karttunen denotation* is the set of
+the members that are true there. The *weak answer* is their conjunction. The *strong answer* also
+says which members are false.
 
-* `karttunen H w`: the Karttunen denotation, the members of `H` that are true at `w`.
-* `weakAnswer H w`: the intersection of the true answers. It says that each of them holds.
-* `strongAnswer H w`: the set of worlds that agree with `w` on every member of `H`. It says which
-  members hold and which do not.
+## Main definitions
 
-Two worlds have the same true answers if and only if every member of `H` treats them alike. So the
-true answers determine a partition question, `Setoid.ofProps H`, and its cells are the strong
-answers. See `Question.ker_karttunen` and `Question.strongAnswer_eq_cell`.
+* `Question.karttunen`: the members of a Hamblin set that are true at a world.
+* `Question.weakAnswer`: the intersection of the true members.
+* `Question.strongAnswer`: the worlds that agree with a world on every member.
+
+## Main results
+
+* `Question.ker_karttunen`: two worlds have the same true answers if and only if every member treats
+  them alike.
+* `Question.strongAnswer_eq_cell`: the strong answers are the cells of a partition question.
 
 ## References
 

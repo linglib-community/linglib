@@ -8,14 +8,20 @@ public import Linglib.Semantics.Questions.Hamblin.Closure
 /-!
 # Number in Hamblin sets
 
-This file defines the Hamblin sets of *wh* phrases over a lattice of pluralities. A situation is
-identified with the plurality the nucleus holds of, so the member for `x` is `Set.Ici x`, and a
-phrase of number `n` ranges over the non-null individuals in Sauerland's domain of `n`, the atoms
-for a singular phrase and all of them otherwise; a strong plural phrase ranges over the non-atoms
-(`whStrongPlural`). Dayal's presupposition on such a Hamblin set
-[holds exactly in the situations of the domain](##Question.hasStrongestTrueAnswer_whHamblin_iff).
-Under competition in number a plural phrase is then [felicitous exactly in the situations that are
-neither null nor atomic](##Question.whFelicitous_plural).
+The Hamblin set of a *wh* phrase has one member for each individual that the phrase ranges over. A
+singular phrase such as *which student* ranges over atoms, and a plural phrase such as *which
+students* over atoms and sums. On Dayal's account a question presupposes that it has a strongest
+true answer, so *which student came?* presupposes that only one student did.
+
+A situation is identified with the plurality that the nucleus holds of, so the member for `x` is
+`Set.Ici x`.
+
+## Main results
+
+* `Question.hasStrongestTrueAnswer_whHamblin_iff`: the presupposition holds in the situations of the
+  phrase's domain.
+* `Question.whFelicitous_plural`: under competition in number, a plural phrase is felicitous in the
+  situations that are neither null nor atomic.
 
 ## References
 
