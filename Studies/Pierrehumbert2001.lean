@@ -17,32 +17,35 @@ public import Mathlib.Probability.Kernel.Composition.Prod
 /-!
 # Pierrehumbert (2001): Exemplar dynamics: Word frequency, lenition and contrast
 
-This file formalizes Pierrehumbert's exemplar model of production. A category is a list of
-remembered tokens, each weighted by its age. To produce the category a speaker picks a target,
-either an exemplar drawn with probability proportional to its weight or, under entrenchment, the
-memory-weighted mean, and adds production noise and a constant lenition bias. Every produced token
-is stored, so the list is drawn from a prediction rule and its law is `ProbabilityTheory.seqLaw`.
+In Pierrehumbert's exemplar model of production a category is a list of remembered tokens, each
+weighted by its age. To produce the category a speaker picks a target, either an exemplar drawn with
+probability proportional to its weight or, under entrenchment, the memory-weighted mean, and adds
+production noise and a constant lenition bias. Every produced token is stored. The paper presents
+its results as simulations, and they can be stated exactly for the expected memory-weighted mean and
+spread. A production moves the expected mean by the bias over the total memory weight, so a leniting
+change advances with use. With one memory time in clock time, a more frequent word is further along
+by a small lead. The expected spread grows at every production, without bound exactly when memory
+does not decay, and entrenchment narrows it.
 
-The paper presents its results as simulations; here they are exact statements about the expected
-memory-weighted mean and spread. [A production moves the expected mean by the bias over the total
-memory weight](##integral_memoryMean), so [a leniting change advances with
-use](##lenition_advances_with_use). With one memory time in clock time, [a more frequent word is
-further along](##lenition_advances_with_frequency) by [a small lead](##lenition_lead_le). The
-expected spread [grows at every production](##spread_grows),
-[without bound exactly when memory does not decay](##bddAbove_integral_memorySpread_iff), and
-[entrenchment narrows it](##entrenchment_narrows).
+## Main results
+
+* `Pierrehumbert2001.lenition_advances_with_use`: a leniting change advances with use.
+* `Pierrehumbert2001.lenition_advances_with_frequency`: a more frequent word is further along.
+* `Pierrehumbert2001.spread_grows`: the expected spread grows at every production.
+* `Pierrehumbert2001.bddAbove_integral_memorySpread_iff`: the spread is bounded if and only if
+  memory decays.
+* `Pierrehumbert2001.entrenchment_narrows`: entrenchment narrows the spread.
 
 ## Implementation notes
 
 * Every production is stored, the idealization of the paper's one-label figures. The single-label
-  loop of its appendix stores a token only if its score is nonzero, a filter the theorems leave
-  out.
+  loop of its appendix stores a token only if its score is nonzero, a filter the theorems leave out.
 * Entrenchment is the memory-weighted mean of the whole list. That is the paper's rule exactly
   whenever the neighborhood holds at least as many exemplars as the list, so for the first 500
   productions of its simulations; the mean of the 500 nearest of a longer list is not formalized.
-* The decay factor `γ` is `exp (-1/τ)` for the paper's memory time `τ`, and `γ = 1` is no decay.
-  The paper's score and recency decay in clock time, so a word used every `r` ticks has exemplars
-  `r` ticks apart, its own tokens decay by `γ ^ r`, and `rule (γ ^ r)` is its law. Words picked at
+* The decay factor `γ` is `exp (-1/τ)` for the paper's memory time `τ`, and `γ = 1` is no decay. The
+  paper's score and recency decay in clock time, so a word used every `r` ticks has exemplars `r`
+  ticks apart, its own tokens decay by `γ ^ r`, and `rule (γ ^ r)` is its law. Words picked at
   random, as in the paper's two-label loop, are not formalized.
 * The noise is any centered square-integrable law, and [the paper's is one](##memLp_noise).
 * `spreadGrowth` takes the share of the memory spread that a target inherits as a real, so that the

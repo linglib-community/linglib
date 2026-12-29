@@ -12,13 +12,19 @@ public import Mathlib.Tactic.FinCases
 
 An equative whose standard is a measure phrase, *as tall as 5ft*, tends to mean *at most*, where a
 clausal equative means *at least*. Rett keeps one meaning for *as*, the comparison `≥`, and derives
-the difference from implicature. Negating the stronger comparative makes a plural equative name
-[the greatest measure among its correlates](##Rett2015a.strengthened_some_iff), which
-[excludes a higher value and allows a lower one](##Rett2015a.exists_strengthened_iff), and a
-negative antonym reverses the scale, so
-[*as short as* names the least](##Rett2015a.as_short_as_iff). Competition with the bare measure
-phrase [requires a range](##Rett2015a.acceptable_iff_judgment) unless the standard is high, and
-scope [separates a universal DP from a modal](##Rett2015a.range_iff_judgment).
+the difference from implicature. Negating the stronger comparative makes a plural equative name the
+greatest measure among its correlates, which excludes a higher value and allows a lower one, and a
+negative antonym reverses the scale, so *as short as* names the least. Competition with the bare
+measure phrase requires a range unless the standard is high, and scope separates a universal DP from
+a modal.
+
+## Main results
+
+* `Rett2015a.strengthened_some_iff`: a plural equative names the greatest measure among its
+  correlates.
+* `Rett2015a.as_short_as_iff`: *as short as* names the least.
+* `Rett2015a.acceptable_iff_judgment`: the judgments on equatives.
+* `Rett2015a.range_iff_judgment`: competition with the bare measure phrase requires a range.
 
 ## Implementation notes
 
@@ -28,9 +34,9 @@ plural subgroup is that of its tallest member, so `R` holds those members, and a
 
 ## TODO
 
-The evaluative branch of the M-implicature, (80), needs a contextual standard for each of (16),
-(20) and (21). The extension to modals in §4 and the implicatures of the remaining Class B
-modifiers are open, and *n or more* is not in the language file.
+The evaluative branch of the M-implicature, (80), needs a contextual standard for each of (16), (20)
+and (21). The extension to modals in §4 and the implicatures of the remaining Class B modifiers are
+open, and *n or more* is not in the language file.
 
 ## References
 

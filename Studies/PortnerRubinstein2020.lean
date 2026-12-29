@@ -11,29 +11,35 @@ public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Languages.Romance.French.Verbs
 public import Linglib.Languages.Romance.Spanish.Verbs
 
-/-! # Portner and Rubinstein (2020): Desire, belief, and semantic composition: variation in mood
-selection with desire predicates
+/-!
+# Portner and Rubinstein (2020): Desire, belief, and semantic composition
 
-Spanish *querer* 'want' and *esperar* 'hope' take the subjunctive, French *vouloir* the
-subjunctive and *espérer* the indicative. Portner and Rubinstein place the variation in
-composition. A believing situation has one modal background as content and a desiring situation
-a pair of an ordering source and a modal base; the indicative is simple necessity over one
-background and the subjunctive local necessity over a pair, and a mood whose force does not fit
-the content is uninterpretable. French moods first unify a pair consistent at every situation,
-which [changes the mood a content takes and never its meaning](##exists_french_eq_some_iff). The
-desires behind *hope* are consistent with the beliefs and those behind *want* need not be, so
-*hope* takes [the subjunctive in Spanish](##spanish_takes) and [the indicative in
-French](##french_takes); one can [want each of two incompatible
-outcomes](##want_alice_and_want_sue) but [not hope for both](##not_hope_both).
+Spanish *querer* 'want' and *esperar* 'hope' take the subjunctive, French *vouloir* the subjunctive
+and *espérer* the indicative. Portner and Rubinstein place the variation in composition. A believing
+situation has one modal background as content and a desiring situation a pair of an ordering source
+and a modal base. The indicative is simple necessity over one background and the subjunctive local
+necessity over a pair, and a mood whose force does not fit the content is uninterpretable. French
+moods first unify a pair consistent at every situation, which changes the mood a content takes and
+never its meaning. The desires behind *hope* are consistent with the beliefs and those behind *want*
+need not be, so *hope* takes the subjunctive in Spanish and the indicative in French. One can want
+each of two incompatible outcomes but not hope for both.
+
+## Main results
+
+* `PortnerRubinstein2020.exists_french_eq_some_iff`: when a French mood has a meaning.
+* `PortnerRubinstein2020.spanish_takes`, `PortnerRubinstein2020.french_takes`: the moods that *want*
+  and *hope* take in the two languages.
+* `PortnerRubinstein2020.want_alice_and_want_sue`: one can want each of two incompatible outcomes.
+* `PortnerRubinstein2020.not_hope_both`: one cannot hope for both.
 
 ## Implementation notes
 
-* Backgrounds are relative to worlds rather than situations, and `Backgrounds` holds those of
-  one attitude holder; that the desires of *want* need not be consistent with the beliefs⁺ is
-  the assumption that at some world they are not.
-* Local necessity is the definition in the text. Appendix B states it through best sets, which
-  under the Limit Assumption [says the same](##goodPossibility_iff_exists_mem_bestSets) once the
-  best sets are read as classes of best worlds.
+* Backgrounds are relative to worlds rather than situations, and `Backgrounds` holds those of one
+  attitude holder; that the desires of *want* need not be consistent with the beliefs⁺ is the
+  assumption that at some world they are not.
+* Local necessity is the definition in the text. Appendix B states it through best sets, which under
+  the Limit Assumption [says the same](##goodPossibility_iff_exists_mem_bestSets) once the best sets
+  are read as classes of best worlds.
 * The diversity presuppositions and the similarity-semantics version of the fragment are not
   formalized.
 

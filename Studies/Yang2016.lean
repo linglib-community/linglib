@@ -11,34 +11,41 @@ public import Linglib.Data.Statistics.Yang2016
 /-!
 # Yang (2016): The Price of Linguistic Productivity
 
-This file formalizes the Tolerance Principle of [yang-2016]. Items ranked by frequency are searched
-serially, so under [the Zipfian law](##isProbabilityMeasure_zipf) reaching one of `N` items takes
-[`N / H_N` steps on average](##listTime_eq). A rule lists its `e` exceptions before itself, [at a
-cost](##ruleTime_eq), and is productive when it beats the list. Yang's closed form, productive if
-and only if `e ≤ N / ln N`, holds of the cost from right to left [when some item follows the
-rule](##productive_of_tolerates), and from left to right only approximately: [81 exceptions among
-500 items](##not_forall_productive_imp_tolerates) are productive though not tolerated. The German
-feminine *-(e)n* plural is [tolerated and productive](##tolerates_productive_femininePlural).
+The *Tolerance Principle* says when a rule with exceptions is productive. Items ranked by frequency
+are searched serially, so under the Zipfian law reaching one of `N` items takes `N / H_N` steps on
+average. A rule lists its `e` exceptions before itself, at a cost, and is *productive* if it beats
+the list. Yang's closed form, productive if and only if `e ≤ N / ln N`, holds of the cost from right
+to left when some item follows the rule, and from left to right only approximately. For example, 81
+exceptions among 500 items are productive though not tolerated. The German feminine *-(e)n* plural
+is tolerated and productive.
+
+## Main results
+
+* `Yang2016.listTime_eq`, `Yang2016.ruleTime_eq`: the average search times of the list and of the
+  rule.
+* `Yang2016.productive_of_tolerates`: a tolerated rule is productive.
+* `Yang2016.not_forall_productive_imp_tolerates`: a productive rule need not be tolerated.
+* `Yang2016.tolerates_productive_femininePlural`: the German feminine plural in *-(e)n*.
 
 ## Implementation notes
 
-* `Productive` is the book's comparison of costs, which is strict, so a rule all of whose items
-  are exceptions is unproductive (`not_productive_self`). The book's introduction states the
-  principle in one direction, that the exceptions of a productive rule fall under the threshold;
-  the closed form is the biconditional, derived by approximating `H_N` by `ln N`.
-* `productive_of_tolerates` bounds the rule's cost by `3eN / (3N + 2e)`, which lies under the
-  list's since `H_N < ln N + 2 / 3` from `N = 6` on and tolerance puts `ln N` under `N / e`. The
-  bound needs `N (3 - H_e) ≤ 2e (H_e - 1)`, which holds for eleven or more exceptions; for fewer,
-  the list's cost, which grows with `N`, exceeds `e` beyond a point where the bound still holds,
-  except at nine rules over at most twelve items, compared in exact arithmetic, and two that are
-  not tolerated. The rule over two items both of which are exceptions is tolerated and costs as
-  much as the list (`not_forall_tolerates_imp_productive`), hence the hypothesis that some item
-  follows the rule.
-* Yang's simplification of the rule's cost, that a random subset of a Zipfian list is again
-  Zipfian, is what the Zipfian exceptions of `ruleLaw` encode: the search stops at an exception
-  with probability `e / N`, at the rank the Zipfian law on the `e` exceptions gives it, and at the
-  rule otherwise. For `e > N` the weight `1 - e / N` is truncated at zero, so `ruleTime_eq`
-  assumes `e ≤ N`, as does every statement about the cost.
+* `Productive` is the book's comparison of costs, which is strict, so a rule all of whose items are
+  exceptions is unproductive (`not_productive_self`). The book's introduction states the principle
+  in one direction, that the exceptions of a productive rule fall under the threshold; the closed
+  form is the biconditional, derived by approximating `H_N` by `ln N`.
+* `productive_of_tolerates` bounds the rule's cost by `3eN / (3N + 2e)`, which lies under the list's
+  since `H_N < ln N + 2 / 3` from `N = 6` on and tolerance puts `ln N` under `N / e`. The bound
+  needs `N (3 - H_e) ≤ 2e (H_e - 1)`, which holds for eleven or more exceptions; for fewer, the
+  list's cost, which grows with `N`, exceeds `e` beyond a point where the bound still holds, except
+  at nine rules over at most twelve items, compared in exact arithmetic, and two that are not
+  tolerated. The rule over two items both of which are exceptions is tolerated and costs as much as
+  the list (`not_forall_tolerates_imp_productive`), hence the hypothesis that some item follows the
+  rule.
+* Yang's simplification of the rule's cost, that a random subset of a Zipfian list is again Zipfian,
+  is what the Zipfian exceptions of `ruleLaw` encode: the search stops at an exception with
+  probability `e / N`, at the rank the Zipfian law on the `e` exceptions gives it, and at the rule
+  otherwise. For `e > N` the weight `1 - e / N` is truncated at zero, so `ruleTime_eq` assumes
+  `e ≤ N`, as does every statement about the cost.
 * The threshold is stated with the natural logarithm as in the book. Mathlib's convention that
   division by zero is zero makes the threshold vanish at `N ≤ 1` (`threshold_eq_zero_of_le_one`).
 * The counts of the German feminine plurals are the book's (`Data.Statistics.Yang2016`); the

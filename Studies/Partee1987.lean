@@ -11,35 +11,39 @@ public import Mathlib.Order.Interval.Set.Infinite
 # Partee (1987): Noun phrase interpretation and type-shifting principles
 
 A noun phrase may denote an entity, a predicate or a generalized quantifier, and the shifts among
-the three types pair a total injection with its partial inverse: the lift `Quantifier.individual`
-with `Quantifier.lower`, the singleton with `iota`, and Chierchia's ∩ with ∪, a partial bijection
-between properties and their entity correlates which cannot be total
-(`apply_russell_eq_none`) and is no function of extensions (`not_exists_apply_eq_comp`). `BE` is
-[the only complete
-homomorphism](##Quantifier.BE_unique) taking each lift to its singleton, `A` is [its only
-conservative, symmetric, monotone section](##Quantifier.eq_some_of_leftInverse), and [*exactly
-one* fails only by monotonicity](##exactly_one_ne_some). The predicative *the
-owner of this land* is [a role that no set represents](##Quantifier.BE_the_not_mem_range_const).
+the three types pair a total injection with its partial inverse. The pairs are *lift* and *lower*,
+*ident* and *iota*, and Chierchia's ∩ and ∪. The last is a partial bijection between properties and
+their entity correlates, which cannot be total and is no function of extensions. `BE` is the only
+complete homomorphism taking each lift to its singleton, `A` is its only conservative, symmetric,
+monotone section, and *exactly one* fails only by monotonicity. The predicative *the owner of this
+land* is a role that no set represents.
+
+## Main results
+
+* `Partee1987.apply_russell_eq_none`: the map from properties to their entity correlates cannot be
+  total.
+* `Partee1987.not_exists_apply_eq_comp`: it is no function of extensions.
+* `Partee1987.exactly_one_ne_some`: *exactly one* differs from *some*.
 
 ## Implementation notes
 
-* The paper systematically represents properties as sets (fn. 5) in an extensional fragment
-  (fn. 2); a property here is a set of individuals at each index, `W → Set E`, and a set is the
-  rigid property `Function.const W` of it.
+* The paper systematically represents properties as sets (fn. 5) in an extensional fragment (fn. 2);
+  a property here is a set of individuals at each index, `W → Set E`, and a set is the rigid
+  property `Function.const W` of it.
 * The general results are stated where their objects live: the lift and `lower` in
-  `Quantifier/Individual.lean`, `BE` and its sections in `Quantifier/Predicative.lean`.
-  This file keeps the correlate of a property, the paper's comparison of `A` with *exactly one*,
-  *most* under `BE`, and Fact 2 on an infinite domain.
+  `Quantifier/Individual.lean`, `BE` and its sections in `Quantifier/Predicative.lean`. This file
+  keeps the correlate of a property, the paper's comparison of `A` with *exactly one*, *most* under
+  `BE`, and Fact 2 on an infinite domain.
 * On entities ordered by part-of the singleton becomes the set of parts and `iota` the largest
-  member, `Kind.up` and `Kind.down` in `Reference/Kind.lean`, and the individual of an entity
-  lies between *every* and *some* of its parts (`Quantifier.some_Iic_eq_individual_iff`).
+  member, `Kind.up` and `Kind.down` in `Reference/Kind.lean`, and the individual of an entity lies
+  between *every* and *some* of its parts (`Quantifier.some_Iic_eq_individual_iff`).
 
 ## TODO
 
 * Link's pair of §3.4.2, the sum of a set of atoms and `Mereology.atomsBelow` back, stated on
   `Kind.down`, and the analysis of the Williams puzzle in §4.
-* The *consider* judgments of (10) as `Data/Examples` rows, *every island* and *most islands*
-  paired with their degenerate predicative readings once a degenerate predicate is defined.
+* The *consider* judgments of (10) as `Data/Examples` rows, *every island* and *most islands* paired
+  with their degenerate predicative readings once a degenerate predicate is defined.
 
 ## References
 

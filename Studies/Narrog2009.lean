@@ -6,32 +6,37 @@ public import Linglib.Core.Order.Interval.Precedes
 /-!
 # Narrog (2009): Modality in Japanese
 
-[narrog-2009a] tests eighteen modal markers of Modern Japanese against aspect, negation, tense,
+Narrog tests eighteen modal markers of Modern Japanese against aspect, negation, tense,
 nominalization and illocutionary modulation in a corpus, recording for each marker and category
-whether the marker can embed the category, be embedded by it, or both (`Narrog2009.scopes`).
+whether the marker can embed the category, be embedded by it, or both.
 
-A model of clause structure assigns each marker and each category a stretch of a scale of scope.
-We take the stretches to be intervals of a linear order and say that an assignment represents the
-data on a set of markers and a set of categories when a marker that only embeds a category lies
-wholly above it, one that is only embedded lies wholly below it, and one that does both overlaps
-it (`Represents`). A model with layers assigns points.
+A model of clause structure assigns each marker and each category a stretch of a scale of scope, an
+interval of a linear order. An assignment *represents* the data if a marker that only embeds a
+category lies wholly above it, one that is only embedded lies wholly below it, and one that does
+both overlaps it. A model with layers assigns points.
 
-No assignment of points represents the data, whenever the markers include *hazu* and
-*ka mo sirenai*: the first overlaps both internal negation and tense, and the second lies above
-the one and overlaps the other (`not_represents_pure`). No assignment of intervals represents
-the data with respect to external negation and tense once the markers include the predictive
-evidential *-soo* and the desiderative *-tai*, which form with those two categories the
-configuration that precedence of intervals excludes (`not_represents`). With nominalization left
-aside, the volitive markers have a representation and so do the non-volitive ones
-(`exists_represents_isVolitive`, `exists_represents_not_isVolitive`), in which every marker is a
-point and only the categories are stretches.
+No assignment of points represents the data whenever the markers include *hazu* and *ka mo sirenai*.
+The first overlaps both internal negation and tense, and the second lies above the one and overlaps
+the other. No assignment of intervals represents the data with respect to external negation and
+tense once the markers include the predictive evidential *-soo* and the desiderative *-tai*, which
+form with those two categories the configuration that precedence of intervals excludes. With
+nominalization left aside, the volitive markers have a representation and so do the non-volitive
+ones, in which every marker is a point and only the categories are stretches.
+
+## Main results
+
+* `Narrog2009.not_represents_pure`: no assignment of points represents the data.
+* `Narrog2009.not_represents`: no assignment of intervals represents the data.
+* `Narrog2009.exists_represents_isVolitive`: the volitive markers have a representation without
+  nominalization.
+* `Narrog2009.exists_represents_not_isVolitive`: so do the non-volitive markers.
 
 ## Implementation notes
 
-A cell that the table marks as holding only in a resultative reading or only in the
-counterfactual past is taken at face value, and a cell of no interaction constrains nothing. The
-scope of one modal marker over another, which the study tabulates separately and summarizes in
-the table's column of layers, and the layers of the markers in non-matrix clauses are not used.
+A cell that the table marks as holding only in a resultative reading or only in the counterfactual
+past is taken at face value, and a cell of no interaction constrains nothing. The scope of one modal
+marker over another, which the study tabulates separately and summarizes in the table's column of
+layers, and the layers of the markers in non-matrix clauses are not used.
 
 ## References
 

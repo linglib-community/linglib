@@ -10,20 +10,26 @@ public import Linglib.Syntax.Spine.Label
 /-!
 # van Craenenbroeck (2014): On diagnosing complement-taking roots
 
-Harley argues that roots take complements from three criteria: a noun and a verb of one root
-select their objects alike, *one* strands adjuncts and not arguments, and an idiom of a root and
-its object alone passivizes and nominalizes. The commentary finds them mismatched. English and
-Frisian proforms optionally strand an argument that noun and verb select alike, yet
-[no phrase separates a root from its complement](##not_strands_complement); with the argument in
-the specifier of a functional head over the root, [a proform for that head's phrase strands or
-includes it](##checks_severed) and noun and verb still [select alike](##selector_eq). Dutch
-idioms that passivize and survive as nominalized infinitives lose their reading under a
-nominalizing suffix, so [no domain fits them](##not_checks_strijdbijl_ijs).
+Harley argues that roots take complements from three criteria. A noun and a verb of one root select
+their objects alike, *one* strands adjuncts and not arguments, and an idiom of a root and its object
+alone passivizes and nominalizes. Van Craenenbroeck finds them mismatched. English and Frisian
+proforms optionally strand an argument that noun and verb select alike, yet no phrase separates a
+root from its complement. With the argument in the specifier of a functional head over the root, a
+proform for that head's phrase strands or includes it and noun and verb still select alike. Dutch
+idioms that passivize and survive as nominalized infinitives lose their reading under a nominalizing
+suffix, so no domain fits them.
+
+## Main results
+
+* `VanCraenenbroeck2014.not_strands_complement`: a proform cannot strand the complement of a root.
+* `VanCraenenbroeck2014.checks_severed`: the severed argument fits the proform data.
+* `VanCraenenbroeck2014.selector_eq`: noun and verb still select alike.
+* `VanCraenenbroeck2014.not_checks_strijdbijl_ijs`: no domain fits the Dutch idioms.
 
 ## Implementation notes
 
-* A proform stands for a phrase of its category, and a selection restriction relates an argument
-  to the head it is merged with. A proform that stood for a head as well as for a phrase, the
+* A proform stands for a phrase of its category, and a selection restriction relates an argument to
+  the head it is merged with. A proform that stood for a head as well as for a phrase, the
   alternative the paper sets aside for the complement structure, is not formalized, and neither is
   the *to* that introduces the stranded argument of (11).
 * The structures are shapes without words, which play no part in either reading. That of (14) is
@@ -31,9 +37,9 @@ nominalizing suffix, so [no domain fits them](##not_checks_strijdbijl_ijs).
   that the proforms differ in height: *one* stands for the categorizer's phrase, *the same*,
   *likewise* and Frisian *ien* for the functional head's.
 * An idiom's domain is the root's phrase, vP or VoiceP, as in the classification the paper adopts.
-  An idiomatic reading survives a form that alters no head of its domain: the passive alters
-  Voice, and the nominalized infinitive, the Dutch counterpart of the English gerund, and the
-  suffixal nominalization alter v.
+  An idiomatic reading survives a form that alters no head of its domain: the passive alters Voice,
+  and the nominalized infinitive, the Dutch counterpart of the English gerund, and the suffixal
+  nominalization alter v.
 
 ## References
 

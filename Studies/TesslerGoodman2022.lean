@@ -6,22 +6,22 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Tessler and Goodman (2022): Warm (for Winter)
 
-[tessler-goodman-2022] give a gradable adjective the meaning of [kennedy-2007]: *tall* holds of a
-degree `x` at a threshold `θ` when `x > θ`. Their literal listener knows the comparison class,
-holds its distribution of degrees as her prior and a uniform prior on the threshold, and keeps
-her belief about the degree. That belief reweights the prior of the comparison class by the
-distance of the degree from the lower end of the threshold's range. With the degrees in the unit
-interval it is the interpretation model of [tessler-goodman-2019], whose generic has the same
-meaning with prevalence as the degree.
+Tessler and Goodman give a gradable adjective the meaning of Kennedy, on which *tall* holds of a
+degree `x` at a threshold `θ` if `x > θ`. Their literal listener knows the comparison class, holds
+its distribution of degrees as prior and a uniform prior on the threshold, and keeps the belief
+about the degree. That belief reweights the prior of the comparison class by the distance of the
+degree from the lower end of the threshold's range. With the degrees in the unit interval it is the
+interpretation model of Tessler and Goodman, whose generic has the same meaning with prevalence as
+the degree.
 
-A speaker who knows the degree and chooses between *tall* and silence prefers *tall* exactly
-when the degree exceeds the mean of the comparison class. The listener's belief depends on the
-lower end of the threshold's range, and as that end recedes hearing *tall* returns the prior.
+A speaker who knows the degree and chooses between *tall* and silence prefers *tall* exactly when
+the degree exceeds the mean of the comparison class. The listener's belief depends on the lower end
+of the threshold's range, and as that end recedes hearing *tall* returns the prior.
 
 ## Implementation notes
 
-* The degrees of a comparison class are finitely many, each with a real value, and the prior of
-  the class is a measure on them, where a density on the reals is usual.
+* The degrees of a comparison class are finitely many, each with a real value, and the prior of the
+  class is a measure on them, where a density on the reals is usual.
 * The threshold prior is Lebesgue measure on the interval `[a, b]`, not normalized: the listener
   normalizes.
 * *Short* holds at a threshold above the degree. One threshold serves both adjectives, since a

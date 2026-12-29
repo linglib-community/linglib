@@ -12,28 +12,34 @@ public import Linglib.Phonology.OptimalityTheory.Evaluation
 /-!
 # Selkirk (1996): The prosodic structure of function words
 
-[selkirk-1996] gives a function word before a lexical word four possible prosodic structures:
-a prosodic word of its own, or a clitic that is a daughter of the phonological phrase (free), of
-the lexical word's prosodic word (internal), or of a prosodic word over that one (affixal). Which
-is realized follows from the ranking of two constraints on prosodic domination, Exhaustivity at
-the phrase and Nonrecursivity at the word, with the constraints aligning the edges of lexical
-words and prosodic words. A stressless function word [cannot be a prosodic
-word](##Selkirk1996.word_notMem_optimal), since Headedness is never violated; the English
-ranking [selects the free clitic](##Selkirk1996.english_free), and three rankings
-[select the three clitics](##Selkirk1996.serboCroatian) of three dialects of Serbo-Croatian.
+Selkirk gives a function word before a lexical word four possible prosodic structures: a prosodic
+word of its own, or a clitic that is a daughter of the phonological phrase (free), of the lexical
+word's prosodic word (internal), or of a prosodic word over that one (affixal). Which is realized
+follows from the ranking of two constraints on prosodic domination, Exhaustivity at the phrase and
+Nonrecursivity at the word, with the constraints aligning the edges of lexical words and prosodic
+words. A stressless function word cannot be a prosodic word, since Headedness is never violated. The
+English ranking selects the free clitic, and three rankings select the three clitics of three
+dialects of Serbo-Croatian.
+
+## Main results
+
+* `Selkirk1996.word_notMem_optimal`: a stressless function word is not a prosodic word.
+* `Selkirk1996.english_free`: the English ranking selects the free clitic.
+* `Selkirk1996.serboCroatian`: three rankings select the clitics of three dialects of
+  Serbo-Croatian.
 
 ## Implementation notes
 
 Violations are computed from the definitions of the constraints. The outer prosodic word of the
-affixal clitic begins at the function word, so that structure violates the left-edge alignment
-of prosodic words with lexical words as well as Nonrecursivity. The hierarchy of `Prosody.Level`
-ends at the intonational phrase, so the isolation form is stated without the utterance node.
+affixal clitic begins at the function word, so that structure violates the left-edge alignment of
+prosodic words with lexical words as well as Nonrecursivity. The hierarchy of `Prosody.Level` ends
+at the intonational phrase, so the isolation form is stated without the utterance node.
 
 ## TODO
 
-The phrase-final function words, whose strong form follows from the alignment of maximal
-projections with phonological phrases, the object pronouns, and the English and Serbo-Croatian
-forms themselves are not formalized.
+The phrase-final function words, whose strong form follows from the alignment of maximal projections
+with phonological phrases, the object pronouns, and the English and Serbo-Croatian forms themselves
+are not formalized.
 
 ## References
 

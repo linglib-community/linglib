@@ -13,19 +13,15 @@ public import Linglib.Languages.Hausa.Determiners
 /-!
 # Schwarz (2013): Two Kinds of Definites Cross-linguistically
 
-This file formalizes the survey's typology of definite articles. Beyond the German and Fering
-baseline of Schwarz's dissertation, where a weak article marks situational uniqueness and a strong
-one anaphoricity, the survey finds languages whose only overt definite article is anaphoric, with
-weak definites as bare nominals (Akan *nó*, Mauritian Creole *la*), languages with two overt
-articles (Lakhota *kiŋ* and *k'uŋ*, Hausa *-n* and *ɗîn*), and Haitian Creole *la*, a single article
-covering both use families that fits neither pattern. Each language's pattern, which strengths its
-inventory marks and whether one article marks both, is derived from its language file's
-`Determiners.inventory`. The parallels extend to bridging: in German, Fering, Akan and the two
-creoles an article bridges to a part where it has the situational uses and by a relation, as
-from a product to its producer, where it is anaphoric. The Lakhota
-classification is tentative in the survey itself, whose footnote 16 concedes Ingham's anaphoric
-*kiŋ*; the project language file encodes that anaphoric use, under which *kiŋ* marks both strengths
-(`anaphoric_kin_syncretic`).
+In German and Fering a *weak* article marks situational uniqueness and a *strong* one anaphoricity.
+Schwarz's survey of further languages finds languages whose only overt definite article is
+anaphoric, with weak definites as bare nominals (Akan *nó*, Mauritian Creole *la*), languages with
+two overt articles (Lakhota *kiŋ* and *k'uŋ*, Hausa *-n* and *ɗîn*), and Haitian Creole *la*, a
+single article covering both use families that fits neither pattern. The parallels extend to
+bridging. In German, Fering, Akan and the two creoles an article bridges to a part where it has the
+situational uses and by a relation, as from a product to its producer, where it is anaphoric. The
+Lakhota classification is tentative in the survey itself, whose footnote 16 concedes Ingham's
+anaphoric *kiŋ*. With that use *kiŋ* marks both strengths.
 
 ## Implementation notes
 

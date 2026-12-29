@@ -11,27 +11,33 @@ public import Linglib.Languages.Japanese.Particles
 /-!
 # Ochs (1992): Indexing gender
 
-A speaker of some social identity takes up a social meaning, a stance, act or activity, at rates
-the norms of a community set, and a linguistic form realizes that meaning, so the use of a form
-across identities is a composition of Markov kernels and the relations of Ochs's model are their
-supports. A form indexes an identity exactly when [it directly indexes a meaning that helps to
-constitute the identity](##ProbabilityTheory.Kernel.supportRel_comp), and [exclusively
-only if every such meaning points to that identity alone](##exclusivelyIndexes_comp_iff). Identities
-[differ in a form of one stance exactly as they differ in the
-stance](##ExclusivelyIndexes.comp_apply_lt_iff), and a hearer [learns no more about a speaker from
-the form than from the stance](##blackwellDominates_comp). [The indirect indexes of two Japanese
-particles](##rows_figure_14_1) follow from one difference between men and women, [each cell of the
-comparison of caregivers](##rows_figure_14_3) is one difference between two communities, and [a
-later *maaloo* changes what a past activity has been](##credited_exchange).
+A speaker of some social identity takes up a social meaning, a stance, act or activity, at rates the
+norms of a community set, and a linguistic form realizes that meaning, so the use of a form across
+identities is a composition of Markov kernels and the relations of Ochs's model are their supports.
+A form *indexes* an identity exactly when it directly indexes a meaning that helps to constitute the
+identity, and exclusively only if every such meaning points to that identity alone. Identities
+differ in a form of one stance exactly as they differ in the stance, and a hearer learns no more
+about a speaker from the form than from the stance. The indirect indexes of two Japanese particles
+follow from one difference between men and women.
+
+## Main results
+
+* `Ochs1992.exclusivelyIndexes_comp_iff`: when a form exclusively indexes an identity.
+* `Ochs1992.ExclusivelyIndexes.comp_apply_lt_iff`: identities differ in a form as they differ in its
+  stance.
+* `Ochs1992.blackwellDominates_comp`: a form tells a hearer no more about the speaker than the
+  stance does.
+* `Ochs1992.rows_figure_14_1`: the indirect indexes of the Japanese particles.
+* `Ochs1992.credited_exchange`: a later *maaloo* changes what a past activity has been.
 
 ## Implementation notes
 
 * The chapter calls the relation of language to gender distributional and probabilistic and prints
   no numbers, so the kernels are arbitrary and the comparisons it states are hypotheses.
-* The kernels run from identity to form, the direction of use. Indexing reads them backwards, as
-  the converse of a kernel's support relation `Kernel.supportRel`: the direct relation for a kernel
-  from meanings to forms, and the constitutive relation for one from identities to meanings.
-  A direct index of gender is mediation through the identity itself, `Kernel.id`.
+* The kernels run from identity to form, the direction of use. Indexing reads them backwards, as the
+  converse of a kernel's support relation `Kernel.supportRel`: the direct relation for a kernel from
+  meanings to forms, and the constitutive relation for one from identities to meanings. A direct
+  index of gender is mediation through the identity itself, `Kernel.id`.
 * The dashed arrows of Figure 14.2 are two-headed. A chain of kernels [through several
   domains](##indexes_comp_comp) takes one direction at a time, since closing a symmetric relation
   under transitivity would join the two voices through any stance open to both.
@@ -39,8 +45,8 @@ later *maaloo* changes what a past activity has been](##credited_exchange).
   a witness.
 * A strategy's orientation is who accommodates in the dyad of caregiver and child, the caregiver in
   a child-centered strategy, and the child in an other-centered one.
-* The comparison of rates reads the "little simplification" of Figure 14.3 and the "rarely" of
-  p. 351, not the "do not use" of p. 350.
+* The comparison of rates reads the "little simplification" of Figure 14.3 and the "rarely" of p.
+  351, not the "do not use" of p. 350.
 
 ## TODO
 

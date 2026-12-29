@@ -18,51 +18,55 @@ public import Linglib.Languages.English.Particles
 /-!
 # Wilder (2013): English emphatic *do*
 
-Emphatic *do* is the *do*-support forced by the polarity head Σ holding the affirmative morpheme,
-so [emphatic assertion has the syntax of negation](##Clause.doSupport_negative_iff_positive). Its
-emphasis is focus on Σ, which evokes [the polar question](##Focus.generate_polarityFocus), and a
-polar question is not informative, so
-[any antecedent makes the clause Given](##given_polarityFocus) in Schwarzschild's sense. A
-contrastive topic on such a sentence therefore indicates
-[a strategy of polar questions](##ctValue_polarityFocus) in Büring's sense, and whatever its other
-foci the
-sentence is [incongruent with a constituent question](##not_congruent_sigma_focused). On these
-grounds the account [fits every judgment](##checks_predicted) of the two sentence types.
+Emphatic *do* is the *do*-support forced by the polarity head Σ holding the affirmative morpheme, so
+emphatic assertion has the syntax of negation. Its emphasis is focus on Σ, which evokes the polar
+question, and a polar question is not informative, so any antecedent makes the clause Given in
+Schwarzschild's sense. A contrastive topic on such a sentence therefore indicates a strategy of
+polar questions in Büring's sense, and whatever its other foci the sentence is incongruent with a
+constituent question.
+
+## Main results
+
+* `Wilder2013.Clause.doSupport_negative_iff_positive`: emphatic assertion has the syntax of
+  negation.
+* `Wilder2013.given_polarityFocus`: any antecedent makes the clause Given.
+* `Wilder2013.ctValue_polarityFocus`: a contrastive topic indicates a strategy of polar questions.
+* `Wilder2013.checks_predicted`: the judgments of the two sentence types.
 
 ## Implementation notes
 
-* `Clause` keeps only the heads that decide Affix Hopping. An auxiliary in T stands for *have*,
-  *be* or a modal, and Σ carries its polarity and whether it is F-marked.
+* `Clause` keeps only the heads that decide Affix Hopping. An auxiliary in T stands for *have*, *be*
+  or a modal, and Σ carries its polarity and whether it is F-marked.
 * Givenness is Schwarzschild's at the propositional level, an antecedent entailing the existential
   F-closure, here the informative content of the question the focus alternatives generate. The
   existential type shifting of other constituents is not modelled.
-* Congruence is Roberts's, equality of the focus alternatives with the answers. Rooth's
-  containment admits a sentence whose further focus answers the constituent question, as the
-  object focus of the paper's *Fred did eat the beans* does, so it cannot reject *do* there.
+* Congruence is Roberts's, equality of the focus alternatives with the answers. Rooth's containment
+  admits a sentence whose further focus answers the constituent question, as the object focus of the
+  paper's *Fred did eat the beans* does, so it cannot reject *do* there.
 * Each row is linked to the language file entries its sentence stands under: the embedding verb, the
   complementizer or interrogative word typing its clause, its context's interrogative word, and
   *yes*. Its clause type is derived from their fields, the sentence types a typer allows and the
-  verb's recorded factivity class, with the paper's own grouping of *believe*, *appear* and
-  *seem*, and checked against [the paper's heading](##heading_derived); the linked
-  forms are [checked against its words](##links_attested). Clefts, relatives, adverbial clauses
-  and preposing are structural and name no entry.
-* The account excludes a contrastive topic from interrogative clauses, with Büring, so it rejects
-  an interrogative complement on two grounds, the paper citing only the Yes-answer one there.
-* Wilder's star marks a sentence unacceptable with the intonation shown, and the rows record it
-  as printed.
+  verb's recorded factivity class, with the paper's own grouping of *believe*, *appear* and *seem*,
+  and checked against [the paper's heading](##heading_derived); the linked forms are [checked
+  against its words](##links_attested). Clefts, relatives, adverbial clauses and preposing are
+  structural and name no entry.
+* The account excludes a contrastive topic from interrogative clauses, with Büring, so it rejects an
+  interrogative complement on two grounds, the paper citing only the Yes-answer one there.
+* Wilder's star marks a sentence unacceptable with the intonation shown, and the rows record it as
+  printed.
 
 ## TODO
 
-* The Givenness of the unfocused subject and verb phrase, which with existential type shifting
-  must find specific antecedents where the clause needs none, and the optionality of *do* in
+* The Givenness of the unfocused subject and verb phrase, which with existential type shifting must
+  find specific antecedents where the clause needs none, and the optionality of *do* in
   contrastive-topic sentences are not formalized.
-* The example schema records no prosody, so the two patterns and the contrastive-topic
-  constituent, which the paper defines by the printed contour, are still read off row labels.
+* The example schema records no prosody, so the two patterns and the contrastive-topic constituent,
+  which the paper defines by the printed contour, are still read off row labels.
 * The contrast of *believe*-type with factive complements is Hooper and Thompson's assertive versus
-  non-assertive embedding. A factive complement is read off the language file's factivity class.
-  The *believe* type is the paper's list, since an entry records a class for a factive only and
-  the general clause API has no assertive embedding, its embedding contexts being those of
-  interrogative embedding.
+  non-assertive embedding. A factive complement is read off the language file's factivity class. The
+  *believe* type is the paper's list, since an entry records a class for a factive only and the
+  general clause API has no assertive embedding, its embedding contexts being those of interrogative
+  embedding.
 
 ## References
 

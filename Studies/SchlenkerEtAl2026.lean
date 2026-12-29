@@ -10,61 +10,56 @@ public import Mathlib.Order.Interval.Set.Defs
 /-!
 # Schlenker, Lamberton & Lamberton (2026): Traveling Shots in Language
 
-This file formalizes the analysis of traveling shots in ASL by Schlenker, Lamberton and Lamberton.
-A classifier predicate is a sign whose position and movement in signing space are interpreted
-iconically: it holds of an object that projects, from a viewpoint, to the position of the
-classifier. A classifier that moves is compared moment by moment with the positions to which the
-object projects over a stretch of time. A traveling shot is a classifier for an object that does
+A *classifier predicate* of ASL is a sign whose position and movement in signing space are
+interpreted iconically. It holds of an object that projects, from a viewpoint, to the position of
+the classifier. A classifier that moves is compared moment by moment with the positions to which the
+object projects over a stretch of time. A *traveling shot* is a classifier for an object that does
 not move, such as a tree, which moves past the signer to show the object passing a character who
 moves.
 
-A viewpoint is here a bijection between positions in the world and positions in signing space, one
-for each time and world. A viewpoint is static if the bijection is the same at every time and
-world. The object `d` projects from a viewpoint, at a time and a world, to the image of the
-position of `d` under the bijection there. An object is still in a world if its position there is
-the same at every time.
+A *viewpoint* is a bijection between positions in the world and positions in signing space, one for
+each time and world. A viewpoint is *static* if the bijection is the same at every time and world.
+The object `d` projects from a viewpoint, at a time and a world, to the image of the position of `d`
+under the bijection there. An object is still in a world if its position there is the same at every
+time.
 
-For example, Ann jogs toward a tree and the signer moves the tree classifier toward his forehead.
+For example, Ann jogs toward a tree and the signer moves the tree classifier toward the forehead.
 The tree is still, so it projects to two different positions of the classifier from two different
-bijections: the viewpoint is Ann's, and it moves with her.
+bijections, since the viewpoint is Ann's and moves with Ann.
 
-The file proves that from a static viewpoint a still object projects only to a classifier that
-does not move, so a traveling shot needs a viewpoint that moves. It also proves that if a still
-object projects to a classifier that moves, the viewpoint differs between the times that two
-different positions of the classifier depict. A classifier that is held still for an object that
+From a static viewpoint a still object projects only to a classifier that does not move, so a
+traveling shot needs a viewpoint that moves. A classifier that is held still for an object that
 moves shows a moving viewpoint in the same way, since each viewpoint is a bijection.
 
-The paper leaves two analyses open. On the first, any viewpoint variable may denote a viewpoint
-that moves. On the second, only the context-bound variable may. This variable denotes the
-viewpoint of the agent of the context. Role Shift evaluates its clause at the context of a
-character, at the time and world of evaluation. Under Role Shift, a classifier with the
-context-bound variable projects from the viewpoint of the character, and a classifier with a free
-variable is unchanged. Role Shift is a shift of the context, and it is a monster when it replaces
-the agent. If free variables denote static viewpoints only, a traveling shot needs Role Shift.
+Two analyses are left open. On the first, any viewpoint variable may denote a viewpoint that moves.
+On the second, only the context-bound variable may. This variable denotes the viewpoint of the agent
+of the context. Role Shift evaluates its clause at the context of a character, so a classifier with
+the context-bound variable projects from the viewpoint of the character. If free variables denote
+static viewpoints only, a traveling shot needs Role Shift.
 
 ## Implementation notes
 
-* The static viewpoint of the paper is a Cartesian frame of reference with a spatial scaling
-  factor. An object projects to a classifier if its coordinates in that frame are the scaled
-  coordinates of the classifier in the frame of the signer. Here a static viewpoint is any
-  bijection between positions in the world and positions in signing space, and a position stands
-  for a center together with an orientation. The proofs use no geometry beyond injectivity.
+* The static viewpoint of the paper is a Cartesian frame of reference with a spatial scaling factor.
+  An object projects to a classifier if its coordinates in that frame are the scaled coordinates of
+  the classifier in the frame of the signer. Here a static viewpoint is any bijection between
+  positions in the world and positions in signing space, and a position stands for a center together
+  with an orientation. The proofs use no geometry beyond injectivity.
 * A classifier that moves is a function from the real numbers to positions in signing space, which
-  is read on the interval of its duration. Durations are real numbers, and times form a torsor
-  over the real numbers.
-* A meaning is a character whose index is a pair of a time and a world. The assignment is fixed,
-  so a free viewpoint variable is a constant character. Role Shift abstracts over an individual, a
-  time and a world. The time and the world are the index of the shifted character. Role Shift
-  replaces the agent, the time and the world of the context and keeps its addressee and position,
-  which the contexts of the paper do not have.
+  is read on the interval of its duration. Durations are real numbers, and times form a torsor over
+  the real numbers.
+* A meaning is a character whose index is a pair of a time and a world. The assignment is fixed, so
+  a free viewpoint variable is a constant character. Role Shift abstracts over an individual, a time
+  and a world. The time and the world are the index of the shifted character. Role Shift replaces
+  the agent, the time and the world of the context and keeps its addressee and position, which the
+  contexts of the paper do not have.
 
 ## TODO
 
-* The inferences about the path of the character, from the side on which the classifier passes
-  the signer, need the geometry of frames of reference. So do the degraded examples in which a
-  verb displays a path that conflicts with the side of the classifier. The elicited paradigms in
-  `Data/Examples/SchlenkerEtAl2026` record the side and the mean judgments. No theorem in this
-  file reads them.
+* The inferences about the path of the character, from the side on which the classifier passes the
+  signer, need the geometry of frames of reference. So do the degraded examples in which a verb
+  displays a path that conflicts with the side of the classifier. The elicited paradigms in
+  `Data/Examples/SchlenkerEtAl2026` record the side and the mean judgments. No theorem in this file
+  reads them.
 * The paper leaves open how viewpoints that move enter the demonstrational analysis of Role Shift,
   which has no viewpoints.
 

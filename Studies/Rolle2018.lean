@@ -7,39 +7,47 @@ public import Linglib.Phonology.OptimalityTheory.Filtration
 /-!
 # Rolle (2018): Grammatical tone: typology and theory
 
-Hierarchy exchange lays the vocabulary items of a specifier–head–complement configuration out
-from outermost to innermost, and an item's cophonology scopes over those located inwardly of it,
-so that [a trigger–target pair is attested with dominant tone exactly when the trigger scopes
-over the target](##Row.dominant_iff). Matrix–basemap correspondence requires the tones of one
-output to be present in another's. Ranked first towards a basemap induced from the target with
-its tones unvalued, the matrix-to-basemap direction [bounds the winner by the trigger's tune,
-whatever the target's tones](##dominant), and [erases them where there is no tune](##subtractive).
-Ranked first towards the stem, the basemap-to-matrix direction [keeps a valued target as it
-is](##recessive) in a privative culminative system and [is vacuous on an unvalued
-one](##recessive_unvalued), [where the other direction would block the
-tune](##omxobm_stem_unvalued).
+*Hierarchy exchange* lays the vocabulary items of a specifier–head–complement configuration out from
+outermost to innermost, and an item's cophonology scopes over those located inwardly of it, so that
+a trigger–target pair is attested with dominant tone exactly when the trigger scopes over the
+target. *Matrix–basemap correspondence* requires the tones of one output to be present in another's.
+Ranked first towards a basemap induced from the target with its tones unvalued, the
+matrix-to-basemap direction bounds the winner by the trigger's tune, whatever the target's tones,
+and erases them where there is no tune. Ranked first towards the stem, the basemap-to-matrix
+direction keeps a valued target as it is in a privative culminative system and is vacuous on an
+unvalued one, where the other direction would block the tune.
+
+## Main results
+
+* `Rolle2018.Row.dominant_iff`: a pair has dominant tone if and only if the trigger scopes over the
+  target.
+* `Rolle2018.dominant`: ranked first, the matrix-to-basemap direction bounds the winner by the
+  trigger's tune.
+* `Rolle2018.subtractive`: it erases the target's tones where there is no tune.
+* `Rolle2018.recessive`: the basemap-to-matrix direction keeps a valued target.
+* `Rolle2018.recessive_unvalued`: it is vacuous on an unvalued target.
 
 ## Implementation notes
 
-* Candidates are read through `tier`, the set of tones on each of the target's units, compared
-  unit by unit by inclusion; a target tone that coincides with the tune's on the same unit is
-  therefore not told apart from it, as Rolle's autosegmental correspondence does, and the order
-  of the tones of a contour is not compared.
-* IO(T) and the docking constraint are not modelled, so `dominant` bounds the winner's tones by
-  the tune's rather than fixing them.
-* Positions are the three of one configuration; a trigger–target pair on a larger spine is read
-  at the configuration containing both.
-* A trigger's subranking is the initial segment of the ranking its domain is evaluated under.
-  The theorems hold for every continuation of that segment, so they do not depend on how a
-  subranking combines with the default ranking.
+* Candidates are read through `tier`, the set of tones on each of the target's units, compared unit
+  by unit by inclusion; a target tone that coincides with the tune's on the same unit is therefore
+  not told apart from it, as Rolle's autosegmental correspondence does, and the order of the tones
+  of a contour is not compared.
+* IO(T) and the docking constraint are not modelled, so `dominant` bounds the winner's tones by the
+  tune's rather than fixing them.
+* Positions are the three of one configuration; a trigger–target pair on a larger spine is read at
+  the configuration containing both.
+* A trigger's subranking is the initial segment of the ranking its domain is evaluated under. The
+  theorems hold for every continuation of that segment, so they do not depend on how a subranking
+  combines with the default ranking.
 
 ## TODO
 
 * The Izon and Hausa case studies and the treatment of apparent outward dominance.
-* Cyclic evaluation along the morpho-phonological tree, under which the subranking evaluated at
-  a node is that of its outermost item. The scope condition and the ranking theorems are stated
-  separately here; with the cycle they are one statement, that a trigger's ranking reaches a
-  target exactly when the trigger scopes over it.
+* Cyclic evaluation along the morpho-phonological tree, under which the subranking evaluated at a
+  node is that of its outermost item. The scope condition and the ranking theorems are stated
+  separately here; with the cycle they are one statement, that a trigger's ranking reaches a target
+  exactly when the trigger scopes over it.
 
 ## References
 

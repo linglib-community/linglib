@@ -8,26 +8,29 @@ import Mathlib.Basic.Nontrivial.Basic
 /-!
 # Uegaki and Sudo (2019): The hope-wh Puzzle
 
-Uegaki and Sudo explain why non-veridical preferential predicates such as *hope*, *wish*,
-*expect* and *fear* reject interrogative complements, while veridical ones such as *be happy*
-and *like* accept them. A preferential predicate compares the degree to which its subject prefers
-an answer with a threshold set by a comparison class of focus alternatives, and it presupposes
-Threshold Significance, that some member of the class clears the threshold. With a question, the
-comparison class lies inside the question, so *hope* asserts no more than it presupposes and is
-true whenever defined; a meaning [L-analytic in this way](##UegakiSudo2019.isLAnalytic_hope) is
-ungrammatical. With a
-declarative, and for veridical predicates, which require the preferred answer to be true and
-believed, the meaning stays contingent.
+Uegaki and Sudo explain why non-veridical preferential predicates such as *hope*, *wish*, *expect*
+and *fear* reject interrogative complements, while veridical ones such as *be happy* and *like*
+accept them. A preferential predicate compares the degree to which its subject prefers an answer
+with a threshold set by a comparison class of focus alternatives, and it presupposes *Threshold
+Significance*, that some member of the class clears the threshold. With a question, the comparison
+class lies inside the question, so *hope* asserts no more than it presupposes and is true whenever
+defined. A meaning *L-analytic* in this way is ungrammatical. With a declarative, and for veridical
+predicates, which require the preferred answer to be true and believed, the meaning stays
+contingent.
+
+## Main results
+
+* `UegakiSudo2019.isLAnalytic_hope`: *hope* with a question is L-analytic.
 
 ## Implementation notes
 
 The non-veridical predicates are the substrate's degree-comparison predicates,
 `Preferential.degreeComparison`, and Threshold Significance is `Preferential.ThresholdSignificant`.
 A veridical predicate is the same degree comparison applied to the answers that are true and
-believed, (26), with belief a predicate parameter. Degrees live in any linear order with two
-values. Anand and Hacquard's doxastic condition, (39), the selective focus sensitivity and
-exhaustivity refinements of section 4, and the *about*-nominalization of section 5 are not
-formalized. The examples are the rows of `Data.Examples.UegakiSudo2019`.
+believed, (26), with belief a predicate parameter. Degrees live in any linear order with two values.
+Anand and Hacquard's doxastic condition, (39), the selective focus sensitivity and exhaustivity
+refinements of section 4, and the *about*-nominalization of section 5 are not formalized. The
+examples are the rows of `Data.Examples.UegakiSudo2019`.
 
 ## References
 

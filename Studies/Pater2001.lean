@@ -14,42 +14,49 @@ public import Mathlib.Data.Fintype.Perm
 # Pater (2001): Austronesian nasal substitution revisited
 
 Pater argues that nasal substitution, the fusion of a prefix nasal with a following voiceless
-obstruent, is not an effect of *NC̥. Muna *-um-* fuses with a root-initial voiceless labial
-although [no candidate has a nasal before a voiceless obstruent](##nc_muna), and [the Muna forms
-follow](##muna_predicts) from a ban on two labials and faithfulness to [Pharyngeal Expansion],
-which voiced obstruents bear. The same faithfulness, ranked above a ban on place shared across
-the left edge of a Prosodic Word, [derives the Indonesian forms](##indonesian_predicts), among
-them assimilation between two prefixes, where [the earlier *NC̥ analysis
-fuses](##ncRanking_mispredicts_per). With NASASSIM on top, no reranking [makes only some voiced
-stops fuse](##fusingStops_mem), as the intermediate types of Newman's typology do.
+obstruent, is not an effect of *NC̥. Muna *-um-* fuses with a root-initial voiceless labial although
+no candidate has a nasal before a voiceless obstruent, and the Muna forms follow from a ban on two
+labials and faithfulness to [Pharyngeal Expansion], which voiced obstruents bear. The same
+faithfulness, ranked above a ban on place shared across the left edge of a Prosodic Word, derives
+the Indonesian forms, among them assimilation between two prefixes, where the earlier *NC̥ analysis
+fuses. With NASASSIM on top, no reranking makes only some voiced stops fuse, as the intermediate
+types of Newman's typology do.
+
+## Main results
+
+* `Pater2001.nc_muna`: no candidate in Muna has a nasal before a voiceless obstruent.
+* `Pater2001.muna_predicts`: the Muna forms.
+* `Pater2001.indonesian_predicts`: the Indonesian forms.
+* `Pater2001.ncRanking_mispredicts_per`: the earlier analysis fuses two prefixes.
+* `Pater2001.fusingStops_mem`: no reranking makes only some voiced stops fuse.
 
 ## Implementation notes
 
-* The page images read are those of the manuscript at
-  `https://hdl.handle.net/20.500.14394/32431`, whose cover sheet calls the chapter a slightly
-  revised version of it. Example numbers are the manuscript's.
+* The page images read are those of the manuscript at `https://hdl.handle.net/20.500.14394/32431`,
+  whose cover sheet calls the chapter a slightly revised version of it. Example numbers are the
+  manuscript's.
 * A candidate is a correspondence from the input to the output, and each constraint reads it:
-  faithfulness the relation, markedness the output. The Indonesian fused nasal is the nasal that
-  the Indonesian rules assimilate the prefix nasal to (`NasalSubstitution.substitute`), so fusion
-  and assimilation followed by loss of the consonant give one string. The Muna fused nasal is
-  Muna's nasal homorganic with the consonant in the same way: *m* before *p* and *f*, and the *m*
-  of *-um-* unchanged before *w*, whose double articulation no Muna nasal has.
-* [Pharyngeal Expansion] is [−sonorant, +voice], and two segments are homorganic when they agree
-  on the major articulators (`Segment.Homorganic`). The input carries the morph of each segment
-  and the Prosodic Word is read off it, prefixes outside and an output segment inside when one
-  of its correspondents is. *PL/LAB² counts non-syllabic labials, since PHOIBLE makes round
-  vowels [+labial].
-* With NASASSIM dominated, [the velars alone fuse](##exists_fusingStops_eq_velars), a type
-  Newman's typology lacks.
-* Violations are counted from the correspondence in every tableau: in (4) [the fused candidate
-  bears the UNIFORMITY violation](##uniformity_empat), [MAX counts the deletion of the affix's
+  faithfulness the relation, markedness the output. The Indonesian fused nasal is the nasal that the
+  Indonesian rules assimilate the prefix nasal to (`NasalSubstitution.substitute`), so fusion and
+  assimilation followed by loss of the consonant give one string. The Muna fused nasal is Muna's
+  nasal homorganic with the consonant in the same way: *m* before *p* and *f*, and the *m* of *-um-*
+  unchanged before *w*, whose double articulation no Muna nasal has.
+* [Pharyngeal Expansion] is [−sonorant, +voice], and two segments are homorganic when they agree on
+  the major articulators (`Segment.Homorganic`). The input carries the morph of each segment and the
+  Prosodic Word is read off it, prefixes outside and an output segment inside when one of its
+  correspondents is. *PL/LAB² counts non-syllabic labials, since PHOIBLE makes round vowels
+  [+labial].
+* With NASASSIM dominated, [the velars alone fuse](##exists_fusingStops_eq_velars), a type Newman's
+  typology lacks.
+* Violations are counted from the correspondence in every tableau: in (4) [the fused candidate bears
+  the UNIFORMITY violation](##uniformity_empat), [MAX counts the deletion of the affix's
   vowel](##max_baru) in each Muna tableau, and in (42) [the fused candidate violates
   IDENT[PLACE]](##identPlace_fuse), its nasal corresponding to the prefix's ŋ.
 
 ## TODO
 
-* The other NC effects of (5) and (6), the infixation of (7) to (10), the co-occurrence table
-  (13), and the hiatus evidence for CRISPEDGE[PRWD] of (26) to (34).
+* The other NC effects of (5) and (6), the infixation of (7) to (10), the co-occurrence table (13),
+  and the hiatus evidence for CRISPEDGE[PRWD] of (26) to (34).
 * Before a sonorant consonant, which the paper does not discuss, [the ranking
   fuses](##optimal_ranking_l) where Indonesian loses the nasal, and loss is not a candidate.
 

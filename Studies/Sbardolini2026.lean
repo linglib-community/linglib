@@ -13,46 +13,42 @@ public import Linglib.Semantics.Reference.Iota
 /-!
 # Sbardolini (2026): Negative polarity, presuppositions, and the Harmony hypothesis
 
-*Any* is taken to be disharmonious: `any x: F x` is the supervaluation of `F` over the
-individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
-negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly
-when everything is `F` at some accessible world, so that each thing is possibly `F`. A
-consequence relation on a language contains truth preservation, validates contraposition and is
-transitive. On classical propositions entailment is one. On a language that has `any x: F x`,
-every consequence relation relates each instance of `F` to each other, as Prior's *tonk* relates
-every sentence to every other.
+*Any* is taken to be *disharmonious*. The sentence `any x: F x` is the supervaluation of `F` over
+the individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
+negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly when
+everything is `F` at some accessible world, so that each thing is possibly `F`. A consequence
+relation on a language contains truth preservation, validates contraposition and is transitive. On
+classical propositions entailment is one. On a language that has `any x: F x`, every consequence
+relation relates each instance of `F` to each other, as Prior's *tonk* relates every sentence to
+every other.
 
-An environment `f` is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y` makes
-`f X₁ ∧ … ∧ f Xₙ`, together with the presupposition of `f Y`, entail `f Y`, and *any* is
-grammatical only in an environment that is not SUM. Without presuppositions an environment is SUM
-exactly when it sends meets to meets, which is to say when its inner negation is anti-additive,
-and in general exactly when it can be given values where it is undefined that make it do so. With
-one premise the condition is Strawson upward entailingness, so an environment that is SUM and
-Strawson downward entailing takes the same value at comparable arguments wherever both values are
-defined.
+An environment `f` is *Strawson upward monotone* (SUM) if `X₁, …, Xₙ ⊨ Y` makes `f X₁ ∧ … ∧ f Xₙ`,
+together with the presupposition of `f Y`, entail `f Y`, and *any* is grammatical only in an
+environment that is not SUM. Without presuppositions an environment is SUM exactly when it sends
+meets to meets, which is to say when its inner negation is anti-additive, and in general exactly
+when it can be given values where it is undefined that make it do so. With one premise the condition
+is Strawson upward entailingness, so an environment that is SUM and Strawson downward entailing
+takes the same value at comparable arguments wherever both values are defined.
 
-Each row of the table of predictions is paired with the functions of its environment: *any* is
-ungrammatical in the row exactly when they are all SUM. Necessity and the scope of *every* are SUM
-because *deny* and *no*, their inner negations, are anti-additive, and a possibility modal is not
-because *doubt* is not. The scope and the restrictor of *some*,
-the scope of *most* and the restrictor of the singular definite are SUM for one premise and not
-for two, and their rows are starred. A possibility modal is the scope of *some* over the
-accessible worlds, and its row is not.
+Necessity and the scope of *every* are SUM because *deny* and *no*, their inner negations, are
+anti-additive, and a possibility modal is not because *doubt* is not. The scope and the restrictor
+of *some*, the scope of *most* and the restrictor of the singular definite are SUM for one premise
+and not for two, and *any* is ungrammatical in them.
 
 ## Implementation notes
 
-* An environment is a family of functions of the slot `F` of the table, one for each model, as
-  the contexts of `PolarityItem.Context` are. An environment without presupposition is the
-  trivalent proposition of its truth condition, over a single world.
+* An environment is a family of functions of the slot `F` of the table, one for each model, as the
+  contexts of `PolarityItem.Context` are. An environment without presupposition is the trivalent
+  proposition of its truth condition, over a single world.
 * Strawson upward monotonicity is `Presupposition.StrawsonMultiplicative`. It takes at least one
   premise. With none, the cleft and a contradiction would fail it.
-* The tautology and the contradiction are the determiners of the example sentences, *zero or
-  more* and *at most one and at least three*.
+* The tautology and the contradiction are the determiners of the example sentences, *zero or more*
+  and *at most one and at least three*.
 
 ## TODO
 
-* Polar questions, imperatives, generics, plural definites, *both*, and the scope of *too* have
-  no functions here.
+* Polar questions, imperatives, generics, plural definites, *both*, and the scope of *too* have no
+  functions here.
 
 ## References
 

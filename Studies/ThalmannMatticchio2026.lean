@@ -10,45 +10,51 @@ public import Linglib.Semantics.Embedding.NegRaising.Basic
 
 Thalmann and Matticchio take *be certain* to quantify universally over the subject's doxastic
 alternatives and ask how a presupposition in its complement projects. On the received rule, Heim's,
-the report presupposes that the complement is defined at every alternative, which is the Weak
-Kleene necessity. On their Generalized Strong Kleene hypothesis the report is the Strong Kleene
-necessity, as George and Fox propose for quantifiers over individuals: a report that Skye stopped
-smoking is [false as soon as the subject considers it possible that Skye used to smoke and still
-does](##ThalmannMatticchio2026.boxStrong_stop_eq_false_iff), whatever else she considers possible.
+the report presupposes that the complement is defined at every alternative, which is the Weak Kleene
+necessity. On their *Generalized Strong Kleene* hypothesis the report is the Strong Kleene
+necessity, as George and Fox propose for quantifiers over individuals. A report that Skye stopped
+smoking is false as soon as the subject considers it possible that Skye used to smoke and still
+does, whatever else the subject considers possible.
 
-The two rules agree unless the complement is false at one alternative and undefined at another.
-The experiment's critical scenario is that case: the subject has no idea whether the prior state
-held nor whether the result state does. There the [negated report is true under Strong Kleene and
-undefined under universal projection](##ThalmannMatticchio2026.critical), while in the control
-where she is unsure of the prior state and certain of the result state [both rules leave the
-report undefined](##ThalmannMatticchio2026.undefined_control). Participants' judgments of the
-critical scenario shifted with matrix negation as their judgments of the false control did, and
-those of the undefined control did not, for the soft trigger *stop* and the hard trigger *again*
-alike. Local accommodation in the complement would make the negated report [true wherever the
-plain report is not](##ThalmannMatticchio2026.compl_boxStrong_accommodate), the undefined control
-included, which the judgments do not show.
+The two rules agree unless the complement is false at one alternative and undefined at another. The
+experiment's critical scenario is that case. The subject has no idea whether the prior state held
+nor whether the result state does. There the negated report is true under Strong Kleene and
+undefined under universal projection, while in the control where the subject is unsure of the prior
+state and certain of the result state both rules leave the report undefined. Participants' judgments
+of the critical scenario shifted with matrix negation as their judgments of the false control did,
+and those of the undefined control did not, for the soft trigger *stop* and the hard trigger *again*
+alike. Local accommodation in the complement would make the negated report true wherever the plain
+report is not, the undefined control included, which the judgments do not show.
 
-For the neg-raising *think* the authors add the excluded middle to the Strong Kleene necessity:
-true if the complement is true at every alternative, false if it is false at every one. This is
-[Gajewski's presuppositional predicate](##ThalmannMatticchio2026.negRaising_box_self), so the
-universal projection Heim observes with *think* follows from neg-raising and need not be a rule
-of its own.
+For the neg-raising *think* the authors add the excluded middle to the Strong Kleene necessity. The
+report is true if the complement is true at every alternative and false if it is false at every one.
+This is Gajewski's presuppositional predicate, so the universal projection Heim observes with
+*think* follows from neg-raising and need not be a rule of its own.
+
+## Main results
+
+* `ThalmannMatticchio2026.boxStrong_stop_eq_false_iff`: when the report with *stop* is false under
+  Strong Kleene.
+* `ThalmannMatticchio2026.critical`: the two rules in the critical scenario.
+* `ThalmannMatticchio2026.undefined_control`: both rules leave the report undefined in the control.
+* `ThalmannMatticchio2026.compl_boxStrong_accommodate`: the negated report with local accommodation.
+* `ThalmannMatticchio2026.negRaising_box_self`: the neg-raising necessity is Gajewski's
+  presuppositional predicate.
 
 ## Implementation notes
 
 * The doxastic relation `D` runs from the indices at which a report is evaluated to the subject's
-  alternatives. A complement that asserts `a` and presupposes `π` is the conditional event of
-  `a` on `π`, and the scenarios are stated for any such complement. *Stop* is the cessation
-  class of phasal verb at each world and *again* is the repetitive adverb; both are conditional
-  events.
+  alternatives. A complement that asserts `a` and presupposes `π` is the conditional event of `a` on
+  `π`, and the scenarios are stated for any such complement. *Stop* is the cessation class of phasal
+  verb at each world and *again* is the repetitive adverb; both are conditional events.
 * Local accommodation is the truth operator `fun u ↦ ofProp (φ u = .true)` of Beaver and Krahmer.
-* The dispersion of the judgments, which the paper reads as Strawson's squeamishness, is a
-  property of the measurement and is not formalized.
+* The dispersion of the judgments, which the paper reads as Strawson's squeamishness, is a property
+  of the measurement and is not formalized.
 
 ## TODO
 
-* The paper's reading of the falsity of *think* as falsity at every alternative needs a nonempty
-  set of alternatives, which the necessity of the neg-raising account makes explicit.
+* The paper's reading of the falsity of *think* as falsity at every alternative needs a nonempty set
+  of alternatives, which the necessity of the neg-raising account makes explicit.
 
 ## References
 

@@ -6,41 +6,37 @@ public import Studies.KratzerShimoyama2002
 /-!
 # Simons (2005): Dividing things up: the semantics of *or* and the modal/*or* interaction
 
-[simons-2005] takes an *or* coordination to denote the set `C` of its disjuncts' denotations and
-to divide up a set of worlds `S` by them: `C` super covers `S`, each disjunct meeting `S` and the
-disjuncts together covering it. With `R w` the worlds accessible from `w`, *Jane must sing or
-dance* is true at `w` when the disjuncts super cover `R w`, and *Jane may sing or dance* when they
-super cover some `S ⊆ R w`, which holds exactly when each disjunct is possible. Unembedded, *φ or
-ψ* is true at `w` when the disjuncts super cover some `S` containing `w`, and the pragmatic
-Genuineness constraint adds `S ⊆ R w` for the speaker's epistemic possibilities.
+Simons takes an *or* coordination to denote the set of its disjuncts' denotations and to divide up a
+set of worlds by them. The disjuncts *super cover* a set `S` if each of them meets `S` and together
+they cover it. With `R w` the worlds accessible from `w`, *Jane must sing or dance* is true at `w`
+if the disjuncts super cover `R w`, and *Jane may sing or dance* if they super cover some `S ⊆ R w`,
+which holds exactly when each disjunct is possible. Unembedded, *φ or ψ* is true at `w` when the
+disjuncts super cover some `S` containing `w`, and the pragmatic Genuineness constraint adds
+`S ⊆ R w` for the speaker's epistemic possibilities.
 
-The modals are compared with those of [kratzer-shimoyama-2002], which say that some alternative
-is possible, or that some alternative holds throughout the accessible worlds, and leave the
-requirement that every alternative be possible to an implicature. The possibility modal here is
-theirs together with its implicature. Their necessity modal with its implicature entails the one
-here, and not conversely.
+The modals are compared with those of Kratzer and Shimoyama, which say that some alternative is
+possible, or that some alternative holds throughout the accessible worlds, and leave the requirement
+that every alternative be possible to an implicature. The possibility modal here is theirs together
+with its implicature. Their necessity modal with its implicature entails the one here, and not
+conversely.
 
-A genuine *or* coordination entails the possibility modal over its disjuncts. Where what is
-possibly possible is possible, the genuine coordination *might φ or might ψ* therefore entails
-that `φ` and `ψ` are both possible, which is its free-choice reading ([zimmermann-2000]). With
-*might* relative to another agent the entailment fails.
+A genuine *or* coordination entails the possibility modal over its disjuncts. Where what is possibly
+possible is possible, the genuine coordination *might φ or might ψ* therefore entails that `φ` and
+`ψ` are both possible, which is its free-choice reading (Zimmermann). With *might* relative to
+another agent the entailment fails.
 
 Disjuncts are expected to be alternatives to one another, which three enhanced super covers make
-precise. The strongest, the Alternativeness constraint, asks that each disjunct contain a world of
-`S` that no other disjunct contains: these are the minimal covers of `S`. The other two, that no
+precise. The strongest, the *Alternativeness* constraint, asks that each disjunct contain a world of
+`S` that no other disjunct contains. These are the minimal covers of `S`. The other two, that no
 disjunct include another and that none include `S`, hold of every minimal cover with two members.
-A disjunct that entails another within a set `E` leaves no minimal cover of a part of `E`. Here `E`
-may be everything, the speaker's epistemic possibilities under Genuineness, or the accessible
-worlds of a modal. In the last case the modal sentence is true and its disjuncts fail to divide
-the accessible worlds minimally.
 
 ## Implementation notes
 
 * Propositions are sets of worlds and the accessible worlds are `R w`, read as a relation through
   `{x | x.2 ∈ R x.1}` for the modals of [kratzer-shimoyama-2002], whose alternatives are predicates:
   the comparison takes a set `A` of predicates and the disjuncts `Set.ofPred '' A`. In Kratzer's
-  ordering semantics the g-closest worlds take the place of the accessible worlds, which is a
-  choice of `R`.
+  ordering semantics the g-closest worlds take the place of the accessible worlds, which is a choice
+  of `R`.
 * The three enhanced super covers are stated without new definitions: the No Total Overlap
   constraint (107) is mathlib's `IsAntichain (· ⊆ ·)` on the disjuncts, the Non-Containment
   constraint (106) is `∀ X ∈ C, ¬ S ⊆ X`, and the Alternativeness constraint (109) is
@@ -50,8 +46,8 @@ the accessible worlds minimally.
 
 ## TODO
 
-* The syntax of §§3–4, ATB movement of the modal and the Rule of Independent Composition (51),
-  and the disjunctive readings of narrow *or* sentences (§5.2).
+* The syntax of §§3–4, ATB movement of the modal and the Rule of Independent Composition (51), and
+  the disjunctive readings of narrow *or* sentences (§5.2).
 * The truth conditions without the Limit Assumption (§8.3).
 * The judgments (98)–(104) and (110)–(113) as `Data/Examples` rows paired with models of their
   entailments.

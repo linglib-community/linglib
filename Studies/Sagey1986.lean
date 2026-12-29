@@ -9,72 +9,62 @@ public import Linglib.Phonology.Segmental.FeatureClass
 public import Studies.Clements1985
 
 /-!
-# Sagey (1986): the representation of features and relations in non-linear phonology
+# Sagey (1986): The representation of features and relations in non-linear phonology
 
-The feature geometry of Sagey's dissertation has a class node for each independently functioning
-articulator: the larynx, the soft palate, the lips, the tongue front and the tongue body. A
-laryngeal and a supralaryngeal node hang from the root, a soft palate and a place node from the
-supralaryngeal node, and the labial, coronal and dorsal nodes from the place node. Each terminal
-feature hangs from one class node, the degree-of-closure features `[continuant]` and
-`[consonantal]` from the root. The tree is an instance of `Phonology/FeatureGeometry.lean`, and
-spreading a class node gives the target the trigger's values for the features of its class. So
-place assimilation leaves the degree of closure, the nasality and the laryngeal features of its
-target (`spread_place`), and distinct articulators have disjoint classes
-(`disjoint_featureClass_of_articulators`), so that no feature of one depends on a feature of
-another.
+Sagey's feature geometry has a class node for each independently functioning articulator, the
+larynx, the soft palate, the lips, the tongue front and the tongue body. A laryngeal and a
+supralaryngeal node hang from the root, a soft palate and a place node from the supralaryngeal node,
+and the labial, coronal and dorsal nodes from the place node. Each terminal feature hangs from one
+class node, the degree-of-closure features `[continuant]` and `[consonantal]` from the root.
+Spreading a class node gives the target the trigger's values for the features of its class, so place
+assimilation leaves the degree of closure, the nasality and the laryngeal features of its target.
 
-A segment bears a class node when it specifies a feature at or below it, so a node is present
-or absent and has no minus value, and a terminal feature under an articulator node, whichever its
-value, brings that node with it. The articulators of a segment are the articulator nodes it
-bears, and a complex segment has more than one. So the articulators of a complex segment are one
-of the three pairs or the triple (`isComplex_iff`), a segment specified for `[round]` that has
-one articulator has the labial one (`articulators_eq_labial_of_round`), and place assimilation
-gives its target the articulators of its trigger, complex or not (`articulators_spread_place`).
+A segment *bears* a class node if it specifies a feature at or below it, so a node is present or
+absent and has no minus value. A *complex segment* bears more than one articulator node. Place
+assimilation gives its target the articulators of its trigger, complex or not. As a change of lines,
+spreading leaves one node shared by two segments. A segment that lacks the node is transparent to
+it, as the glottal stop of Acoma is to the supralaryngeal node of the vowels around it, and a
+segment that bears the node blocks.
 
-As a change of lines, `Phonology.FeatureGeometry.linkNode`, spreading leaves one node shared by
-two segments. A segment that lacks the node is transparent to it, as the glottal stop of Acoma
-is to the supralaryngeal node of the vowels around it, and a segment that bears the node blocks
-(`noCrossing_linkNode`).
+An association line joins positions of two tiers. Read as simultaneity, the lines between two tiers
+pair their positions one to one and in order, which excludes the contour segment, the geminate and
+the discontinuous link. Read as overlap of intervals, all three can be placed in time, and a
+representation that can be placed has no crossing lines, so the No-Crossing Constraint is not a
+separate condition. Lines of dominance, as in metrical structure, allow a node shared by two slots,
+as an ambisyllabic segment is, and exclude a shared node with two tokens below it, though none of
+its lines cross.
 
-An association line joins positions of two tiers. A reading sends the positions to events
-ordered by a precedence, `Autosegmental.AR.IsReading`, the order of each tier going to the
-precedence. A line may then be read as simultaneity, its two positions at one event, or, with
-intervals for events, as overlap, the two sharing an instant. Under simultaneity the lines
-between two tiers pair their positions one to one and in order (`lt_iff_lt_of_isReading_eq`),
-which excludes the contour segment, the geminate and the discontinuous link. Under overlap,
-`Autosegmental.AR.HasIntervalOrder`, all three can be placed, and by
-`Autosegmental.AR.HasIntervalOrder.noCrossing` a representation that can be placed has no
-crossing lines, so that the No-Crossing Constraint is not a separate condition.
+## Main results
 
-Lines of dominance, as in metrical structure, are another matter. Read as domination, by
-`Autosegmental.AR.toStructure`, a node shared by two slots is allowed, as an ambisyllabic
-segment is, and a shared node with two tokens below it is not, though none of its lines cross
-(`noCrossing_toStructure_shared`). Read as overlap, both can be placed in time
-(`hasIntervalOrder_shared`).
+* `Sagey1986.spread_place`: place assimilation leaves the other features of its target.
+* `Sagey1986.isComplex_iff`: the articulators of a complex segment.
+* `Sagey1986.articulators_spread_place`: place assimilation gives the target the articulators of its
+  trigger.
+* `Sagey1986.noCrossing_linkNode`: when spreading crosses no line.
+* `Sagey1986.lt_iff_lt_of_isReading_eq`: under simultaneity lines pair positions in order.
 
 ## Implementation notes
 
 The features `[labial]`, `[coronal]` and `[dorsal]` of the substrate's segments hang from the
 articulator nodes and stand for a node with no terminal feature under it; the segments here have
 them only as `+`. `IsComplex` counts the articulator nodes a segment bears, where the substrate's
-`Phonology.Segment.IsComplex` counts the major articulator features it has `+`, and the two
-differ on a rounded segment with no `[labial]`.
+`Phonology.Segment.IsComplex` counts the major articulator features it has `+`, and the two differ
+on a rounded segment with no `[labial]`.
 
-`[voice]` stands in for the laryngeal features of stiffness and slackness. `[lateral]` is placed
-at the supralaryngeal node, under which the Klamath evidence puts it; whether it hangs from that
-node or from the place node is left open. `[sonorant]` and `[strident]`, which the dissertation
-sets aside as acoustic, and the features it lacks are unplaced. The segments are specified as
-the dissertation draws them, for the nodes and features under discussion and nothing else.
+`[voice]` stands in for the laryngeal features of stiffness and slackness. `[lateral]` is placed at
+the supralaryngeal node, under which the Klamath evidence puts it; whether it hangs from that node
+or from the place node is left open. `[sonorant]` and `[strident]`, which the dissertation sets
+aside as acoustic, and the features it lacks are unplaced. The segments are specified as the
+dissertation draws them, for the nodes and features under discussion and nothing else.
 
-Spreading a node delinks the target's own values under it. The geometry keeps the root,
-laryngeal, supralaryngeal and place nodes of `Studies/Clements1985.lean` and has no manner node.
+Spreading a node delinks the target's own values under it. The geometry keeps the root, laryngeal,
+supralaryngeal and place nodes of `Studies/Clements1985.lean` and has no manner node.
 
 ## TODO
 
-* The major articulator of a segment, the articulator to which the degree-of-closure features at
-  the root apply, is a pointer from the root to an articulator node, carried only when the root
-  spreads; minor articulators take a predictable degree of closure. Segments here have no
-  pointer.
+* The major articulator of a segment, the articulator to which the degree-of-closure features at the
+  root apply, is a pointer from the root to an articulator node, carried only when the root spreads;
+  minor articulators take a predictable degree of closure. Segments here have no pointer.
 * Contour segments branch for terminal features only, never for class nodes.
 * Goldsmith's formal well-formedness condition, stated on an ordered sequence of lines, admits
   crossing lines between tiers of two elements; the comparison is not formalized.

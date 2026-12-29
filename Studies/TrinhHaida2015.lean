@@ -10,49 +10,52 @@ public import Linglib.Data.Examples.TrinhHaida2015
 /-!
 # Trinh and Haida (2015): Constraining the Derivation of Alternatives
 
-This file formalizes Trinh and Haida's Atomicity constraint on the derivation of formal
-alternatives and the argument from symmetry that motivates it. Exhaustification negates the
-innocently excludable members of a domain `A`, which on Fox and Katzir's theory is the set of
-relevant formal alternatives; relevance being closed under negation and conjunction, such a
-restriction is a set satisfying the three conditions of `Exhaustification.IsDomain`. A
-domain holding one of two symmetric alternatives holds the other whenever it is a formal
-alternative, so [no inference against either arises](##IsDomain.notMem_IE).
-The puzzle is that *Bill went for a run and didn't smoke; John only went for a run* does license
-the inference that John smoked, although successive substitution [derives the symmetric *run and
-smoked*](##ranAndSmoked_mem_substitutionAlternatives), while *Bill ate exactly three cookies;
-John only ate three* licenses no inference against *exactly three*. Atomicity resolves it:
-expressions of the substitution source are syntactically atomic, so a derivation [replaces
-disjoint constituents of the prejacent by whole source expressions](##mem_formalAlternatives_node)
-and [*run and smoked* is not derivable](##notMem_formalAlternatives_run). With it gone,
-[`{run, run ∧ ¬smoke}` is a domain](##run_smoke_isDomain) whenever running and smoking are
-independent among non-runners, and [exhaustification yields *run and
-smoked*](##exhIE_run_smoke); *four*, a lexical replacement, stays derivable, so [the domain
-`{three, exactly three}` does not exist](##not_isDomain_pair_of_isSymmetric). The same reasoning
-[removes the symmetric counterpart of *not some*](##formalAlternatives_pass) from the
-alternatives of *not all*.
+Exhaustification negates the innocently excludable members of a domain `A`, which on Fox and
+Katzir's theory is the set of relevant formal alternatives. Relevance is closed under negation and
+conjunction. A domain holding one of two symmetric alternatives holds the other whenever it is a
+formal alternative, so no inference against either arises. The puzzle is that *Bill went for a run
+and didn't smoke; John only went for a run* does license the inference that John smoked, although
+successive substitution derives the symmetric *run and smoked*, while *Bill ate exactly three
+cookies; John only ate three* licenses no inference against *exactly three*. Trinh and Haida's
+*Atomicity* constraint resolves it. Expressions of the substitution source are syntactically atomic,
+so a derivation replaces disjoint constituents of the prejacent by whole source expressions and *run
+and smoked* is not derivable. The set of *run* and *run and not smoke* is then a domain whenever
+running and smoking are independent among non-runners, and exhaustification yields *run and smoked*.
+*Four*, a lexical replacement, stays derivable, so there is no domain of just *three* and *exactly
+three*. The same reasoning removes the symmetric counterpart of *not some* from the alternatives of
+*not all*.
+
+## Main results
+
+* `TrinhHaida2015.ranAndSmoked_mem_substitutionAlternatives`: successive substitution derives *run
+  and smoked*.
+* `TrinhHaida2015.notMem_formalAlternatives_run`: under Atomicity it is not derivable.
+* `TrinhHaida2015.exhIE_run_smoke`: exhaustification yields *run and smoked*.
+* `TrinhHaida2015.not_isDomain_pair_of_isSymmetric`: there is no domain of just *three* and *exactly
+  three*.
+* `TrinhHaida2015.formalAlternatives_pass`: the alternatives of *not all*.
 
 ## Implementation notes
 
 * Sentences are propositions `Set W` in the conditions on domains, and labelled trees in the
   derivations. The sets of formal alternatives over which `run_smoke_isDomain` is stated are the
   paper's, as propositions; the trees are not interpreted.
-* Substitution is [fox-katzir-2011]'s, `Tree.Substitutes`: it replaces a constituent
-  by any expression of the source, of whatever category, as the paper's derivations do in
-  replacing a NegP by a VP.
-* A tree in a derivation under Atomicity carries each substituted expression as a leaf, so
-  that nothing inside it can be replaced; [Atomicity only removes
+* Substitution is [fox-katzir-2011]'s, `Tree.Substitutes`: it replaces a constituent by any
+  expression of the source, of whatever category, as the paper's derivations do in replacing a NegP
+  by a VP.
+* A tree in a derivation under Atomicity carries each substituted expression as a leaf, so that
+  nothing inside it can be replaced; [Atomicity only removes
   alternatives](##formalAlternatives_subset).
-* The substitution sources are `FoxKatzir2011.contextualSource`, the constituents of the
-  context sentence entering as the salient ones. The verb phrases of the first pair of trees are
-  unanalysed, as in the paper's, and the lexicon of its source is empty; the conjunction is a
-  daughter of the coordination.
+* The substitution sources are `FoxKatzir2011.contextualSource`, the constituents of the context
+  sentence entering as the salient ones. The verb phrases of the first pair of trees are unanalysed,
+  as in the paper's, and the lexicon of its source is empty; the conjunction is a daughter of the
+  coordination.
 
 ## TODO
 
 * The constraints on the switching problem, bottom-up and non-weakening replacement, are not
   formalized; the rows describe their examples.
-* The multiple-disjunction alternatives, derivable under Atomicity in two steps, are not
-  worked out.
+* The multiple-disjunction alternatives, derivable under Atomicity in two steps, are not worked out.
 
 ## References
 

@@ -9,24 +9,21 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Osborne (2019): A Dependency Grammar of English
 
-[osborne-2019] describes the words of a sentence by two orders, precedence and dominance. This file
-formalizes the units of structure that the two orders define and the conditions that the book's
-account of ellipsis states in terms of them.
+Osborne describes the words of a sentence by two orders, precedence and dominance.
 
 A *string* is a set of words continuous with respect to precedence, and a *catena* one continuous
 with respect to dominance. A *component* is both, and a *constituent* is a word together with all
-the words it dominates. The book sets the number of units of each kind in a sentence against the
-$2^n - 1$ combinations of its $n$ words. There are as many constituents as words. The number of
-catenae is a sum over the words, in which the catenae with root $v$ number $∏ (f(w) + 1)$ over the
-dependents $w$ of $v$, where $f(w)$ is the number with root $w$.
+the words it dominates. A sentence of $n$ words has $2^n - 1$ combinations of words and $n$
+constituents. The number of catenae is a sum over the words, in which the catenae with root $v$
+number $∏ (f(w) + 1)$ over the dependents $w$ of $v$, where $f(w)$ is the number with root $w$.
 
 In an instance of ellipsis some words of a full structure are elided. A *remnant* is overt material
-dominated by elided material. The book states two conditions: the elided words form a catena, and
-every remnant is a constituent. The remnants of a catena are the yields of the words outside it
+dominated by elided material. Osborne states two conditions, that the elided words form a catena and
+that every remnant is a constituent. The remnants of a catena are the yields of the words outside it
 whose heads are inside it, so the first condition implies the second. The second holds exactly when
 the elided words contain every word that lies between two of them in the order of dominance. The
-conditions therefore coincide for elided words that have a root among them, and differ for others:
-with *Insurance* and *possible* elided from *Insurance for everyone is possible*, the one remnant is
+conditions therefore coincide for elided words that have a root among them, and differ for others.
+With *Insurance* and *possible* elided from *Insurance for everyone is possible*, the one remnant is
 the constituent *for everyone*, and the elided words are not a catena.
 
 ## Implementation notes

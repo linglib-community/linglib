@@ -8,32 +8,37 @@ public import Linglib.Pragmatics.RSA.Literal
 # Rohde, Hoek, Keshev and Franke (2022): This better be interesting
 
 A listener guessing what a speaker reported weighs the prior of each situation by the likelihood
-that a speaker would report it: [posterior odds are prior odds times the likelihood
-ratio](##RSA.listener_real_singleton_div). Here the speaker knows the situation and reports it or
-stays silent, silence conveying only the prior, and [speaks with a probability logistic in its
-surprisal](##spoke_real_true). Told only that she spoke, the listener [expects more surprising
-content than the prior does](##measureEntropy_le_integral_surprisal) and [favours the rarer of the
-two values offered](##prior_cond_lt_L1_cond), [the more so the cheaper silence
-is](##L1_cond_strictAnti); [an answer to a question conveys only the
-prior](##listener_asked_eq_prior).
+that a speaker would report it. Posterior odds are prior odds times the likelihood ratio. Here the
+speaker knows the situation and reports it or stays silent, silence conveying only the prior, and
+speaks with a probability logistic in its surprisal. Told only that the speaker spoke, the listener
+expects more surprising content than the prior does and favours the rarer of the two values offered,
+the more so the cheaper silence is. An answer to a question conveys only the prior.
+
+## Main results
+
+* `RohdeEtAl2022.spoke_real_true`: the speaker speaks with a probability logistic in surprisal.
+* `RohdeEtAl2022.measureEntropy_le_integral_surprisal`: the listener expects more surprising content
+  than the prior does.
+* `RohdeEtAl2022.prior_cond_lt_L1_cond`: the listener favours the rarer of the two values offered.
+* `RohdeEtAl2022.L1_cond_strictAnti`: the more so the cheaper silence is.
+* `RohdeEtAl2022.listener_asked_eq_prior`: an answer to a question conveys only the prior.
 
 ## Implementation notes
 
-The situations are the values of the quantity guessed, any finite type, and the forced choice
-offers two of them, the higher less probable under the prior; the choice is the guess conditioned
-on the pair. A thought is not chosen for being worth saying, so the paper's THINK condition is the
-prior. Announcing and speaking out of the blue are the speaker who may stay silent, answering a
-question is one without that option, and a larger audience makes silence cheaper relative to
-speaking; only the difference of the two costs matters. Silence is the null utterance of
-[lassiter-goodman-2017], whom the paper cites for the decision to speak. The narrator through whom
-every passage is reported and the selection rates are not represented, and the model distinguishes
-any two costs of silence, where the fourth experiment found no difference between announcing and
-addressing a crowd.
+The situations are the values of the quantity guessed, any finite type, and the forced choice offers
+two of them, the higher less probable under the prior; the choice is the guess conditioned on the
+pair. A thought is not chosen for being worth saying, so the paper's THINK condition is the prior.
+Announcing and speaking out of the blue are the speaker who may stay silent, answering a question is
+one without that option, and a larger audience makes silence cheaper relative to speaking; only the
+difference of the two costs matters. Silence is the null utterance of [lassiter-goodman-2017], whom
+the paper cites for the decision to speak. The narrator through whom every passage is reported and
+the selection rates are not represented, and the model distinguishes any two costs of silence, where
+the fourth experiment found no difference between announcing and addressing a crowd.
 
 ## References
 
-* [H. Rohde, J. Hoek, M. Keshev, M. Franke, *This better be interesting: a speaker's decision
-  to speak cues listeners to expect informative content* (2022)][rohde-etal-2022]
+* [H. Rohde, J. Hoek, M. Keshev, M. Franke, *This better be interesting: a speaker's decision to
+  speak cues listeners to expect informative content* (2022)][rohde-etal-2022]
 * [D. Lassiter, N. D. Goodman, *Adjectival vagueness in a Bayesian model of interpretation*
   (2017)][lassiter-goodman-2017]
 -/

@@ -11,16 +11,25 @@ public import Linglib.Logic.MeasurementTheory.Homogeneity
 
 Van Rooij measures individual–adjective pairs on one scale, so that *x is P-er than y is Q* compares
 two values of a single measure, and asks which changes of scale such a statement survives. The
-changes that preserve every comparison of pairs are [exactly the strictly increasing maps applied to
-all adjectives alike](##forall_comparative_comp_iff), a co-ordinal scale; [a separate origin for
-each adjective](##not_comparative_cardinalUnit) already undoes the comparison. A differential across
-adjectives needs a common unit and origin, a co-interval scale, on which a factor across adjectives
-[survives only as the factor $1$](##factor_cardinalFull_iff). Bale's universal degrees normalize
-each adjective's ranking and so [make ratios across adjectives
-meaningful](##factor_universal_ordinal) from merely ordinal measures, a consequence van Rooij calls
-surprising. On a shared scale the dimensions of a multidimensional adjective combine into a weak
-order, by their minimum on a co-ordinal scale and [by a weighted sum on a co-interval
-one](##utilitarian_coInterval).
+changes that preserve every comparison of pairs are exactly the strictly increasing maps applied to
+all adjectives alike, a *co-ordinal* scale. A separate origin for each adjective already undoes the
+comparison. A differential across adjectives needs a common unit and origin, a *co-interval* scale,
+on which a factor across adjectives survives only as the factor $1$. Bale's universal degrees
+normalize each adjective's ranking and so make ratios across adjectives meaningful from merely
+ordinal measures. On a shared scale the dimensions of a multidimensional adjective combine into a
+weak order, by their minimum on a co-ordinal scale and by a weighted sum on a co-interval one.
+
+## Main results
+
+* `VanRooij2011.forall_comparative_comp_iff`: the changes of scale that preserve every comparison of
+  pairs.
+* `VanRooij2011.not_comparative_cardinalUnit`: a separate origin for each adjective undoes the
+  comparison.
+* `VanRooij2011.factor_cardinalFull_iff`: a factor across adjectives survives only as the factor
+  $1$.
+* `VanRooij2011.factor_universal_ordinal`: universal degrees make ratios meaningful from ordinal
+  measures.
+* `VanRooij2011.utilitarian_coInterval`: a weighted sum of dimensions on a co-interval scale.
 
 ## Implementation notes
 
@@ -35,10 +44,10 @@ one](##utilitarian_coInterval).
 
 ## TODO
 
-* Section 2's choice structures, after van Benthem, and section 4.3's constructions of a
-  co-ordinal scale from a choice function on pairs and from Klein's modifiers.
-* Section 5's ranking by the highest dimension and by a weighted product, and the derivation of
-  the minimum from invariance and the absence of a dictating dimension.
+* Section 2's choice structures, after van Benthem, and section 4.3's constructions of a co-ordinal
+  scale from a choice function on pairs and from Klein's modifiers.
+* Section 5's ranking by the highest dimension and by a weighted product, and the derivation of the
+  minimum from invariance and the absence of a dictating dimension.
 * The paper's example sentences as `Data/Examples` rows.
 
 ## References
