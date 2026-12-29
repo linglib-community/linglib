@@ -46,7 +46,8 @@ open Presupposition
 
 variable {E : Type*} [PartialOrder E] [OrderBot E] (x : E)
 
-/-- The domain of a number feature: the atoms for `[+atomic]`, and all entities otherwise. -/
+/-- The domain of a number feature consists of the atoms for `[+atomic]`, and all entities
+otherwise. -/
 def Feature.dom : Feature → Set E
   | .atomic => restrictAtomic true Set.univ
   | .minimal | .additive => Set.univ
@@ -67,7 +68,8 @@ theorem Bundle.region_subset_dom {E : Type*} [SemilatticeSup E] [OrderBot E] {cu
     · trivial
     · trivial
 
-/-- The domain of an optional number: the atoms for the singular, and all entities otherwise. -/
+/-- The domain of an optional number consists of the atoms for the singular, and all entities
+otherwise. -/
 def dom : Option Number → Set E
   | some .singular => {x | IsAtom x}
   | _ => Set.univ

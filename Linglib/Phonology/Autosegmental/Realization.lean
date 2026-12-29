@@ -45,7 +45,7 @@ namespace AR
 
 variable {S : Type*} (g₀ : S → AR τ)
 
-/-- The tier-`i` offset of the `k`-th symbol of `w`: the tier-`i` content of the symbols before
+/-- The tier-`i` offset of the `k`-th symbol of `w` is the tier-`i` content of the symbols before
 it. -/
 def tierOffset (i : ι) (w : List S) (k : ℕ) : ℕ :=
   ((w.take k).map fun s ↦ ((g₀ s).word i).length).sum

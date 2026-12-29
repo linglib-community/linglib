@@ -60,7 +60,7 @@ namespace WordOrder
 
 variable (α : Type*) [Preorder α] [Fintype α] [DecidableRel (α := α) (· ⋖ ·)]
 
-/-- The arcs of a dependency tree: the pairs of a head and one of its dependents. -/
+/-- The arcs of a dependency tree are the pairs of a head and one of its dependents. -/
 def arcs : Finset (α × α) := {p | p.1 ⋖ p.2}
 
 variable {α}

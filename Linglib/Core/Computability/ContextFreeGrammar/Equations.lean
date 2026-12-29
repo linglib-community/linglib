@@ -56,7 +56,7 @@ namespace Language
 variable {T N : Type*} {X : N → Language T}
 
 /-- The language of a sentential form `u` with the languages `X` substituted for its
-nonterminals: the product of the languages of its symbols. -/
+nonterminals is the product of the languages of its symbols. -/
 def subst (X : N → Language T) (u : List (Symbol T N)) : Language T :=
   (u.map (Symbol.elim (fun a ↦ {[a]}) X)).prod
 

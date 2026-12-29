@@ -46,8 +46,7 @@ is a type and not a set of integers, so that a paradigm is defined by matching o
 inductive Number where
   /-- The general is noncommittal to cardinality and lies outside the number system (Bayso
       *lúban* 'lion(s)', Japanese *inu* 'dog(s)'). It is a form of a noun that has number,
-      unlike a noncountable noun, which lacks the contrast ([grimm-2018],
-      `Studies/Grimm2018.lean`). -/
+      unlike a noncountable noun, which lacks the contrast ([grimm-2018]). -/
   | general
   /-- The singular is for exactly one individual. -/
   | singular

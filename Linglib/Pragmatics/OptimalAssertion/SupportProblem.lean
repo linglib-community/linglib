@@ -86,7 +86,7 @@ noncomputable def value (f : F) (a : A) : ℝ := ∫ w, S.utility w a ∂S.inqui
 after it. -/
 def IsResponse (r : F → A) : Prop := ∀ f a, S.value f a ≤ S.value f (r f)
 
-/-- The expert's expected utility of an answer against a response: the utility of the action it
+/-- The expert's expected utility of an answer against a response is the utility of the action it
 induces, in expectation under his prior, less its cost. -/
 noncomputable def expectedUtility (r : F → A) (f : F) : ℝ :=
   ∫ w, S.utility w (r f) ∂S.expert - S.cost f

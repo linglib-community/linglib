@@ -35,7 +35,7 @@ lexical-semantic root is a finset of `ArgumentStructure.EventStructure.Kind`.
 
 namespace Morphology
 
-/-- A consonantal root: an ordered list of segments. -/
+/-- A consonantal root is an ordered list of segments. -/
 structure ConsonantalRoot (α : Type*) where
   /-- The root segments, in order. -/
   segments : List α

@@ -64,7 +64,7 @@ section General
 
 variable {W : Type*} {F : Set (Set W)} {S q r : Set W}
 
-/-- The readings pruning derives: the results of exhaustifying over a weakening restriction of
+/-- The readings pruning derives are the results of exhaustifying over a weakening restriction of
 the formal alternatives. -/
 def prunedReadings (F : Set (Set W)) (S : Set W) : Set (Set W) :=
   (exhII · S) '' {A | IsWeakeningRestriction (exhII · S) F A}

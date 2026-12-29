@@ -48,7 +48,7 @@ accompaniment, and no separate comitative is recorded.
 
 namespace Hungarian
 
-/-- The cases with a comparative label: the three grammatical cases, the nine local cases, the
+/-- The cases with a comparative label are the three grammatical cases, the nine local cases, the
 instrumental, the causal, the essive, the translative, the terminative and the temporal. -/
 inductive Case where
   /-- The nominative. -/

@@ -40,7 +40,7 @@ def konjunktivI : Evidential :=
   { morphs := (Conjugation.konjunktivIEndings.realize (.personNumber .third .singular)).toList,
     covers := {.hearsay, .quotative} }
 
-/-- The evidentiality strategies: the evidential extensions of the modal verbs that have one,
+/-- The evidentiality strategies are the evidential extensions of the modal verbs that have one,
 *sollen* and *wollen*, and the Konjunktiv I. -/
 def strategies : List Evidential := ModalAuxiliary.strategies Modals.allModals ++ [konjunktivI]
 

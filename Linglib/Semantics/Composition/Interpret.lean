@@ -43,7 +43,7 @@ namespace Interpreter
 
 variable {B : Type}
 
-/-- The leaves of a derivation of a tree: a typed item of a word, or a trace, of the type of its
+/-- The leaves of a derivation of a tree are a typed item of a word, or a trace, of the type of its
 index. -/
 inductive Leaf (W : Ty B → Type) (Γ : ℕ → Ty B) : Ty B → Type
   /-- An item of a word. -/

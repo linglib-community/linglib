@@ -57,14 +57,14 @@ open Set Order
 
 variable {E T P : Type*} [LinearOrder T] (τ : E → NonemptyInterval T) (γ : T → P)
 
-/-- The source of the event `e` along the trajectory `γ`: where the trajectory is when `e`
+/-- The source of the event `e` along the trajectory `γ` is where the trajectory is when `e`
 starts. -/
 def source (e : E) : P := γ (τ e).fst
 
-/-- The goal of the event `e` along the trajectory `γ`: where the trajectory is when `e` ends. -/
+/-- The goal of the event `e` along the trajectory `γ` is where the trajectory is when `e` ends. -/
 def goal (e : E) : P := γ (τ e).snd
 
-/-- The path of the event `e` along the trajectory `γ`: the trajectory over the run time of
+/-- The path of the event `e` along the trajectory `γ` is the trajectory over the run time of
 `e`. -/
 def path (e : E) : Icc (τ e).fst (τ e).snd → P := fun i ↦ γ i
 

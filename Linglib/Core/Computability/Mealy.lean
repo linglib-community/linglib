@@ -191,8 +191,8 @@ section Comp
 
 variable {γ σ' : Type*} (T₂ : Mealy σ' β γ) (T₁ : Mealy σ α β)
 
-/-- `T₂.comp T₁` feeds the outputs of `T₁` to `T₂` — the cascade connection of
-[holcombe-1982] — computing `T₂.run ∘ T₁.run`. -/
+/-- `T₂.comp T₁` feeds the outputs of `T₁` to `T₂`, the cascade connection of
+[holcombe-1982], and computes `T₂.run ∘ T₁.run`. -/
 @[simps]
 def comp : Mealy (σ' × σ) α γ where
   start := (T₂.start, T₁.start)

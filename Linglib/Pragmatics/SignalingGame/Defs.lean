@@ -48,8 +48,8 @@ action is the state.
 
 open MeasureTheory ProbabilityTheory
 
-/-- A signaling game: a prior over the states, the sender's utility of a signal and an action at a
-state, and the receiver's utility of an action at a state. -/
+/-- A signaling game consists of a prior over the states, the sender's utility of a signal and an
+action at a state, and the receiver's utility of an action at a state. -/
 structure SignalingGame (S M A : Type*) [MeasurableSpace S] where
   /-- The prior over the states. -/
   prior : Measure S
@@ -63,13 +63,13 @@ namespace SignalingGame
 variable {S M A : Type*} [MeasurableSpace S] [MeasurableSpace M] [MeasurableSpace A]
   (G : SignalingGame S M A)
 
-/-- The value of the game to the sender: her expected utility when she plays `σ` and the receiver
-plays `ρ`. -/
+/-- The value of the game to the sender is the expected utility of the sender when the sender plays
+`σ` and the receiver plays `ρ`. -/
 noncomputable def senderValue (σ : Kernel S M) (ρ : Kernel M A) : ℝ :=
   ∫ s, ∫ m, ∫ a, G.senderUtility s m a ∂ρ m ∂σ s ∂G.prior
 
-/-- The value of the game to the receiver: his expected utility when the sender plays `σ` and he
-plays `ρ`. -/
+/-- The value of the game to the receiver is the expected utility of the receiver when the sender
+plays `σ` and the receiver plays `ρ`. -/
 noncomputable def receiverValue (σ : Kernel S M) (ρ : Kernel M A) : ℝ :=
   ∫ s, ∫ m, ∫ a, G.receiverUtility s m a ∂ρ m ∂σ s ∂G.prior
 

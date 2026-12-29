@@ -370,7 +370,7 @@ verb before its infinitive or predicative complement in *persuade him to leave* 
 sad*. -/
 def withObject : ArgumentFrame := { fr with complements := .nominal :: fr.complements }
 
-/-- A site of a frame, for a dependency between positions: one of its slots, or the subject of
+/-- A site of a frame, for a dependency between positions, is one of its slots, or the subject of
 the clause at one of its slots. -/
 inductive Site where
   | slot (s : Slot)

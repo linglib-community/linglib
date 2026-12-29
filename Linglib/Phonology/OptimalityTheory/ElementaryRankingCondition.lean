@@ -97,7 +97,7 @@ end ERCVal
 
 /-! ### Elementary ranking conditions -/
 
-/-- An *elementary ranking condition* over the constraints `ι`: a sign vector `ι → ERCVal`. -/
+/-- An *elementary ranking condition* over the constraints `ι` is a sign vector `ι → ERCVal`. -/
 abbrev ERC (ι : Type*) := ι → ERCVal
 
 namespace ERC

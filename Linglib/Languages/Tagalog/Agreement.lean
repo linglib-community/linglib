@@ -39,7 +39,7 @@ abbrev Value := Values SgPl (case := Case)
 
 /-! ### The *ma-* adjective -/
 
-/-- The forms of a *ma-* adjective: the plain form and the plural form with a duplicating
+/-- The forms of a *ma-* adjective are the plain form and the plural form with a duplicating
 syllable. -/
 inductive MaForm where
   /-- The plain form, *maganda*. -/

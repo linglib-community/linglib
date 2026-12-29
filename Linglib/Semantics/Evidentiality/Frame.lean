@@ -115,7 +115,7 @@ def Holds (c : Constraint) (f : Frame T) : Prop :=
 instance (c : Constraint) (f : Frame T) : Decidable (c.Holds f) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
-/-- The cell of the event relative to speech that a constraint leaves: the composition of the
+/-- The cell of the event relative to speech that a constraint leaves is the composition of the
 relations of the event to the acquisition and of the acquisition to speech, within the cell the
 constraint gives. -/
 def derived (c : Constraint) : PointAlgebra :=

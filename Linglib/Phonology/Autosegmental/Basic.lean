@@ -72,8 +72,8 @@ namespace Autosegmental
 
 variable {ι : Type*} {τ : ι → Type*}
 
-/-- An autosegmental representation: a word on each tier, and for each pair of tiers the finite
-set of association lines between their positions. -/
+/-- An autosegmental representation consists of a word on each tier, and for each pair of tiers the
+finite set of association lines between their positions. -/
 structure AR (τ : ι → Type*) where
   /-- The word on tier `i`. -/
   word : ∀ i, List (τ i)

@@ -34,8 +34,8 @@ that neither needs the other's definitions.
 
 universe v w
 
-/-- A constituent structure over node labels `N` and leaves `L`: a leaf, or a labelled node over one
-constituent or two. -/
+/-- A constituent structure over node labels `N` and leaves `L` is a leaf, or a labelled node over
+one constituent or two. -/
 inductive ConstituentStructure (N : Type v) (L : Type w) : Type (max v w)
   /-- A leaf. -/
   | leaf (x : L) : ConstituentStructure N L

@@ -34,7 +34,7 @@ An interval order is an irreflexive relation `r` in which `r a b` and `r c d` im
 
 @[expose] public section
 
-/-- An interval order: an irreflexive relation in which `r a b` and `r c d` imply `r a d` or
+/-- An interval order is an irreflexive relation in which `r a b` and `r c d` imply `r a d` or
 `r c b`. -/
 class IsIntervalOrder (α : Sort*) (r : α → α → Prop) : Prop extends Std.Irrefl r where
   /-- Two related pairs are related crosswise in one direction. -/

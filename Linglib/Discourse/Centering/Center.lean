@@ -75,7 +75,7 @@ section Cp
 
 variable [LinearOrder R] {u : Utterance E R F} {e : E}
 
-/-- The preferred center of `u`: the entity it realizes in the highest role, the first in surface
+/-- The preferred center of `u` is the entity it realizes in the highest role, the first in surface
 order if several are. -/
 def Utterance.cp (u : Utterance E R F) : Option E :=
   (u.realizations.argmax (·.role)).map (·.entity)
@@ -105,7 +105,7 @@ variable [DecidableEq E] [LinearOrder R] {prev : Utterance E R F} {s : Finset E}
 def backwardCenters (prev : Utterance E R F) (s : Finset E) : Finset E :=
   (prev.cf ∩ s).argmax prev.rank
 
-/-- The backward-looking center of `s` after `prev`: the entity in `s` that `prev` realizes in
+/-- The backward-looking center of `s` after `prev` is the entity in `s` that `prev` realizes in
 the highest role, the first in the surface order of `prev` if several are. -/
 def cb (prev : Utterance E R F) (s : Finset E) : Option E :=
   ((prev.realizations.filter (·.entity ∈ s)).argmax (·.role)).map (·.entity)

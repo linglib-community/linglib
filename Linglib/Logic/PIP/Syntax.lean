@@ -144,7 +144,7 @@ def Formula.some (s t : Term V L P) : Formula V L P := .neg (.eq (.inter s t) .e
 def Term.sgPronoun (x : V) (φ : Formula V L P) : Term V L P :=
   .presup (.sigma x φ) (.sg (.sigma x φ))
 
-/-- The modal base `Σu acc(w, u)` of the world `w`: the worlds accessible from it. -/
+/-- The modal base `Σu acc(w, u)` of the world `w` consists of the worlds accessible from it. -/
 def Term.modalBase (acc : P 1) (w u : V) : Term V L P := .sigma u (.atom acc (.var w) ![.var u])
 
 /-- Whether an expression is a variable, plain or bracketed. -/
