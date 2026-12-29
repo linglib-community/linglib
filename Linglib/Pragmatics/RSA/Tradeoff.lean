@@ -236,55 +236,33 @@ end Speaker
 
 section Listener
 
+/-- The expected utility averages, over the utterances, the utility to a speaker who believes what
+the Bayesian listener comes to believe. -/
+theorem expectedUtility_eq_sum_utility_listener [IsFiniteMeasure P] [IsMarkovKernel S] :
+    expectedUtility P C S L =
+      ∑ u, ((S ∘ₘ P).real {u} : EReal) * utility C L (listener P S u) u := by
+  rw [expectedUtility, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun u _ ↦ ?_
+  rw [Finset.sum_congr rfl fun m _ ↦ by
+      rw [← comp_real_mul_listener_real, EReal.coe_mul, mul_assoc],
+    ← EReal.mul_sum_of_nonneg_of_ne_top (EReal.coe_nonneg.2 measureReal_nonneg)
+      (EReal.coe_ne_top _)]
+  rcases eq_or_ne ((S ∘ₘ P) {u}) 0 with hu | hu
+  · rw [measureReal_def, hu, ENNReal.toReal_zero, EReal.coe_zero, zero_mul, zero_mul]
+  have := isProbabilityMeasure_listener P S hu
+  rw [utility_eq_sum_utility_dirac]
+
 /-- Against a fixed speaker, no listener has a greater expected utility than the Bayesian
 listener. -/
 theorem expectedUtility_le_listener [IsFiniteMeasure P] [IsMarkovKernel S] [IsMarkovKernel L] :
     expectedUtility P C S L ≤ expectedUtility P C S (listener P S) := by
-  by_cases hbot : ∃ m u, P.real {m} * (S m).real {u} ≠ 0 ∧ utility C L (Measure.dirac m) u = ⊥
-  · obtain ⟨m, u, hw, hV⟩ := hbot
-    rw [expectedUtility_eq_bot hw hV]
-    exact bot_le
-  simp only [not_exists, not_and] at hbot
-  have hne : ∀ {m u}, P.real {m} * (S m).real {u} ≠ 0 → P {m} ≠ 0 ∧ S m {u} ≠ 0 := fun h ↦
-    ⟨fun h0 ↦ left_ne_zero_of_mul h (by rw [measureReal_def, h0, ENNReal.toReal_zero]),
-      fun h0 ↦ right_ne_zero_of_mul h (by rw [measureReal_def, h0, ENNReal.toReal_zero])⟩
-  have hL0 : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → L u {m} ≠ 0 := fun m u hw ↦
-    mt utility_dirac_eq_bot_iff.2 (hbot m u hw)
-  have hstar0 : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → listener P S u {m} ≠ 0 :=
-    fun m u hw ↦ listener_apply_singleton_ne_zero (hne hw).1 (hne hw).2
-  rw [expectedUtility_eq hbot,
-    expectedUtility_eq fun m u hw ↦ mt utility_dirac_eq_bot_iff.1 (hstar0 m u hw),
-    EReal.coe_le_coe_iff, ← sub_nonneg, ← Finset.sum_sub_distrib]
-  simp_rw [← Finset.sum_sub_distrib, ← mul_sub]
-  have hterm : ∀ m u, P.real {m} * (S m).real {u} *
-      ((utility C (listener P S) (Measure.dirac m) u).toReal -
-        (utility C L (Measure.dirac m) u).toReal) =
-      (⇑S ∘ₘ P).real {u} * ((listener P S u).real {m} *
-        Real.log ((listener P S u).real {m} / (L u).real {m})) := by
-    intro m u
-    rw [← mul_assoc, comp_real_mul_listener_real]
-    rcases eq_or_ne (P.real {m} * (S m).real {u}) 0 with h | h
-    · rw [h, zero_mul, zero_mul]
-    · rw [toReal_utility_dirac (hstar0 m u h), toReal_utility_dirac (hL0 m u h),
-        sub_sub_sub_cancel_right,
-        Real.log_div ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hstar0 m u h))
-          ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hL0 m u h))]
-  simp_rw [hterm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_nonneg fun u _ ↦ ?_
-  rw [← Finset.mul_sum]
-  rcases eq_or_ne ((⇑S ∘ₘ P) {u}) 0 with hQ | hQ
-  · rw [measureReal_def, hQ, ENNReal.toReal_zero, zero_mul]
-  · have := isProbabilityMeasure_listener P S hQ
-    have hac : listener P S u ≪ L u := by
-      rw [Measure.absolutelyContinuous_iff_singleton]
-      intro m hm
-      by_contra h
-      obtain ⟨hP, hS⟩ := ne_zero_of_listener_apply_singleton_ne_zero h
-      exact hL0 m u (mul_ne_zero ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hP)
-        ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hS)) hm
-    rw [← toReal_klDiv_eq_sum_log_div hac]
-    exact mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg
+  simp only [expectedUtility_eq_sum_utility_listener]
+  refine Finset.sum_le_sum fun u _ ↦ ?_
+  rcases eq_or_ne ((S ∘ₘ P) {u}) 0 with hu | hu
+  · rw [measureReal_def, hu, ENNReal.toReal_zero, EReal.coe_zero, zero_mul, zero_mul]
+  have := isProbabilityMeasure_listener P S hu
+  exact mul_le_mul_of_nonneg_left (utility_le_utility_self C L (listener P S u) u)
+    (EReal.coe_nonneg.2 measureReal_nonneg)
 
 /-- Against a fixed speaker, no listener has a greater tradeoff than the Bayesian listener. -/
 theorem tradeoff_le_tradeoff_listener [IsFiniteMeasure P] [IsMarkovKernel S] [IsMarkovKernel L]
