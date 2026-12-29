@@ -15,18 +15,20 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Binary entropy
 
-The Bernoulli measure `Ber(x, y, p)` on two distinct points has entropy `binEntropy p`, the
-binary entropy function, so its zeros, its maximum `log 2` at `p = 1/2` and its monotonicity on
-either side of `1/2` are facts about the entropy of any two-point law. An event is such a law:
-its entropy is [the binary entropy of its probability](##InformationTheory.entropy_mem), and
-given a second event its entropy [averages the binary entropies of its two conditional
-probabilities](##InformationTheory.condEntropy_mem_mem).
+The entropy of a two-point law of parameter `p` is the binary entropy function `binEntropy p`, which
+is `0` at `0` and `1` and has its maximum `log 2` at `1 / 2`. An event is a two-point law, so its
+entropy is the binary entropy of its probability.
 
-An event of probability `p` inside an event of probability `q` has uncertainty coefficient
-`1 - q * binEntropy (p / q) / binEntropy p` given the larger event. For `0 < p`, the function
-`u ↦ u * binEntropy (p / u)` is strictly increasing on `[p, ∞)`, so among events of one probability
-the coefficient strictly decreases as the larger event grows, and is `0` exactly where the larger
-event has probability `1`.
+The *uncertainty coefficient* of an event given a larger event is the share of its entropy that the
+larger event removes. It decreases as the larger event grows.
+
+## Main results
+
+* `InformationTheory.entropy_mem`: the entropy of an event.
+* `InformationTheory.condEntropy_mem_mem`: the entropy of an event given another.
+* `InformationTheory.uncertaintyCoeff_mem_mem_of_subset`: the uncertainty coefficient of an event
+  given a larger event.
+* `InformationTheory.uncertaintyCoeff_mem_mem_lt_of_subset`: its strict monotonicity.
 
 ## References
 

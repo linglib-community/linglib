@@ -13,34 +13,32 @@ public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Tactic.Positivity
 
 /-!
-# Chebyshev's integral inequality and empirical covariance  `[UPSTREAM]`
+# Chebyshev's integral inequality and empirical covariance
 
-Two real random variables that monovary have nonnegative covariance, and two that antivary
-have nonpositive covariance. On a finite measure the statement is
-`(∫ X ∂μ) * ∫ Y ∂μ ≤ μ.real univ * ∫ X * Y ∂μ`, the integral form of Chebyshev's sum
-inequality (`MonovaryOn.sum_mul_sum_le_card_mul_sum`); on a probability measure it reads
-`0 ≤ cov[X, Y; μ]`.
+Two real random variables that monovary, such as height and arm span if the taller of two people
+always has the longer arms, have nonnegative covariance, and two that antivary have nonpositive
+covariance. On a finite measure this is *Chebyshev's integral inequality*
+`(∫ X ∂μ) * ∫ Y ∂μ ≤ μ.real univ * ∫ X * Y ∂μ`.
 
-Under the uniform measure on a finite type the covariance is the sample covariance, the mean of
-the products less the product of the means, and it is positive exactly when the sum of products
-exceeds the product of the sums divided by the sample size.
+Under the uniform measure on a finite type the covariance is the sample covariance.
 
-## Main declarations
+## Main results
 
 * `MonovaryOn.integral_mul_integral_le_measureReal_univ_mul_integral`,
   `AntivaryOn.measureReal_univ_mul_integral_le_integral_mul_integral`: Chebyshev's integral
   inequality on a finite measure and its dual, for variables that monovary on a set of full
   measure, with `Monovary` and `Antivary` forms.
 * `Monovary.covariance_nonneg`, `Antivary.covariance_nonpos`: the covariance forms.
-* `covariance_uniformOn_univ`, `covariance_uniformOn_univ_pos_iff`: the sample covariance under
+* `ProbabilityTheory.covariance_uniformOn_univ`,
+  `ProbabilityTheory.covariance_uniformOn_univ_pos_iff`: the sample covariance under
   the uniform measure on a finite type and the sign of its numerator.
 
 ## Implementation notes
 
-The proof integrates `0 ≤ (X ω - X ω') * (Y ω - Y ω')`, pointwise nonnegative by
-`MonovaryOn.sub_mul_sub_nonneg` wherever both coordinates lie in the set, so almost everywhere
-for the product measure `μ.prod μ`, where it expands to twice the covariance defect. The dual
-follows by negating `X`.
+The proof integrates `0 ≤ (X ω - X ω') * (Y ω - Y ω')` over the product measure `μ.prod μ`, where it
+expands to twice the covariance defect. The dual follows by negating `X`.
+
+`[UPSTREAM]` candidate.
 -/
 
 public section

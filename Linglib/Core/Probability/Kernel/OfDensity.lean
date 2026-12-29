@@ -14,37 +14,27 @@ public import Linglib.Core.Probability.Moments.Covariance
 /-!
 # Kernels from a density against a base measure
 
-This file defines `ProbabilityTheory.Kernel.ofDensity`, the kernel whose row at `a` reweights a
-base measure by the density `f a` and normalizes. It is Bayes' rule for a likelihood given as a
-function: with the prior as base and the likelihood of an observation as density, the row is the
-posterior. A row whose density has zero or infinite total mass collapses to the zero measure, so
-the kernel is always finite. On a finite target with measurable points the density kernel is the
-weight kernel `Kernel.ofWeights` of the density times the base mass of each point, so the
-weight-kernel API evaluates its rows. There a row's expectation of a statistic is the base
-expectation weighted by the density over the density's mean, so under a probability base it rises
-for a statistic that monovaries with the density, which is Chebyshev's integral inequality, and a
-point gains mass exactly when the density there exceeds its mean.
+The *density kernel* of `f` over a base measure `μ` has at `a` the measure that reweights `μ` by the
+density `f a` and normalizes. With the prior as base and the likelihood of an observation as
+density, this is Bayes' rule. A row whose density has zero or infinite total mass is the zero
+measure.
 
 ## Main definitions
 
-* `ProbabilityTheory.Kernel.ofDensity`: row `a` is proportional to `μ.withDensity (f a)`.
+* `ProbabilityTheory.Kernel.ofDensity`: the density kernel.
 
 ## Main results
 
-* `ProbabilityTheory.Kernel.ofDensity_eq_ofWeights`: on a finite target the density kernel is
-  the weight kernel of the density times the base mass.
-* `ProbabilityTheory.Kernel.ofDensity_indicator_one_apply`: at an indicator density the row is the
-  base measure conditioned on the set.
-* `ProbabilityTheory.Kernel.ofDensity_div_iSup`: a bounded density may be taken in the unit
-  interval, since dividing each row by its supremum leaves the kernel unchanged.
-* `ProbabilityTheory.Kernel.ofDensity_uniformOn_univ`: against the uniform prior the density
-  kernel is the weight kernel of the density.
-* `ProbabilityTheory.Kernel.integral_le_integral_ofDensity`: reweighting a probability measure by
-  a density raises the expectation of a statistic that monovaries with the density.
+* `ProbabilityTheory.Kernel.ofDensity_eq_ofWeights`: on a finite target the density kernel is a
+  weight kernel.
+* `ProbabilityTheory.Kernel.ofDensity_indicator_one_apply`: an indicator density conditions the base
+  measure.
+* `ProbabilityTheory.Kernel.integral_le_integral_ofDensity`: reweighting raises the expectation of a
+  statistic that monovaries with the density.
 * `ProbabilityTheory.Kernel.real_lt_ofDensity_real_singleton_iff`: reweighting raises the mass of a
-  point exactly when the density there exceeds its mean.
-* `ProbabilityTheory.Kernel.ofDensity_apply_eq_posterior`: with a kernel's likelihood as density
-  the row is the posterior, at every observation of positive marginal.
+  point if and only if the density there exceeds its mean.
+* `ProbabilityTheory.Kernel.ofDensity_apply_eq_posterior`: the density kernel of a likelihood is the
+  posterior.
 -/
 
 @[expose] public section

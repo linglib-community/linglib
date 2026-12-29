@@ -15,32 +15,37 @@ public import Mathlib.MeasureTheory.Integral.Marginal
 /-!
 # Random utility models
 
-In a random utility model the alternatives `j : ι` have real-valued utilities with a joint law `μ`
-on `ι → ℝ`, and the alternative with the highest utility is chosen. The choice probability of `i` is
-the mass `μ` gives to the event that coordinate `i` is the strict maximum. Most models take the
-utilities independent, `μ = Measure.pi ν`; noise on parameters shared by the alternatives
-correlates them, and such a law is [a pushforward](##ProbabilityTheory.choiceProb_map). The additive
-model, with utility `u j + ε j` for a systematic part `u j` and noise `ε j`, is the case where `ν`
-is a location family.
+In a *random utility model* the alternatives have real-valued utilities with a joint law, and the
+alternative of highest utility is chosen. In the additive model the utility of `j` is `u j + ε j`, a
+systematic part and a noise term. The choice probability of `i` is the mass of the event that
+coordinate `i` is the strict maximum.
 
-For independent utilities the theory is independent of the noise family. Splitting coordinate `i`
-off the product measure writes the choice probability as [the integral against `ν i` of the product
-of the other coordinates' distribution
-functions](##ProbabilityTheory.choiceProb_pi_eq_lintegral_cdf). For atomless noise ties are null, so
-[the choice probabilities of the alternatives sum to one](##ProbabilityTheory.sum_choiceProb_pi).
-[Independent Gumbel noise gives the softmax rule](##ProbabilityTheory.choiceProb_pi_gumbelMeasure).
-This direction is due to Marschak and, in constructive form, to Holman and Marley as reported by
-Luce and Suppes; McFadden proves it as his Lemma 1, and his Lemma 2 is the converse for choice sets
-of size at least three, since Yellott shows that binary logistic choice does not pin down Gumbel
-noise. With two alternatives [the difference of the Gumbel utilities is
-logistic](##ProbabilityTheory.map_sub_pi_gumbelMeasure). [Gaussian noise gives the probit
-rule](##ProbabilityTheory.choiceProb_pi_gaussianReal), whose binary case is computed here from the
-law of the difference of two independent Gaussians.
+Independent Gumbel noise gives the softmax rule, and independent Gaussian noise gives the probit
+rule.
+
+## Main definitions
+
+* `ProbabilityTheory.choiceProb`: the choice probability of an alternative.
+
+## Main results
+
+* `ProbabilityTheory.choiceProb_pi_eq_lintegral_cdf`: for independent utilities, the choice
+  probability as an integral of a product of distribution functions.
+* `ProbabilityTheory.sum_choiceProb_pi`: for atomless noise the choice probabilities sum to one.
+* `ProbabilityTheory.choiceProb_pi_gumbelMeasure`: Gumbel noise gives the softmax rule.
+* `ProbabilityTheory.choiceProb_pi_gaussianReal`: Gaussian noise gives the binary probit rule.
+
+## Implementation notes
+
+The Gumbel result is due to Marschak and, in constructive form, to Holman and Marley as reported by
+Luce and Suppes. McFadden proves it as Lemma 1. The converse, McFadden's Lemma 2, is for choice sets
+of size at least three, since Yellott shows that binary logistic choice does not determine Gumbel
+noise.
 
 ## References
 
-* [L. L. Thurstone, *A law of comparative judgment* (1927)][thurstone-1927]
-* [D. McFadden, *Conditional logit analysis of qualitative choice behavior* (1974)][mcfadden-1974]
+* [thurstone-1927]
+* [mcfadden-1974]
 * [marschak-1960]
 * [luce-suppes-1965]
 * [luce-1959]
@@ -60,7 +65,7 @@ section ChoiceProb
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The choice probability of alternative `i` in the random utility model whose utilities have
+/-- The **choice probability** of alternative `i` in the random utility model whose utilities have
 the joint law `μ` is the probability that coordinate `i` is the strict maximum. -/
 noncomputable def choiceProb (μ : Measure (ι → ℝ)) (i : ι) : ℝ≥0∞ :=
   μ {x | ∀ j, j ≠ i → x j < x i}
@@ -71,14 +76,12 @@ theorem measurableSet_setOf_forall_ne_lt (i : ι) :
   exact .iInter fun j ↦ .iInter fun _ ↦
     measurableSet_lt (measurable_pi_apply j) (measurable_pi_apply i)
 
-/-- The choice probabilities of a pushforward law are the masses of the preimage events. -/
 theorem choiceProb_map {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {U : Ω → ι → ℝ}
     (hU : Measurable U) (i : ι) :
     choiceProb (P.map U) i = P {ω | ∀ j, j ≠ i → U ω j < U ω i} := by
   rw [choiceProb, Measure.map_apply hU (measurableSet_setOf_forall_ne_lt i)]
   rfl
 
-/-- When ties have probability zero the choice probabilities of the alternatives sum to one. -/
 theorem sum_choiceProb [Nonempty ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]
     (hμ : ∀ j k, j ≠ k → μ {x | x j = x k} = 0) : ∑ i, choiceProb μ i = 1 := by
   have hdisj : Pairwise (Function.onFun Disjoint fun i ↦ {x : ι → ℝ | ∀ j, j ≠ i → x j < x i}) :=
@@ -96,8 +99,6 @@ theorem sum_choiceProb [Nonempty ι] (μ : Measure (ι → ℝ)) [IsProbabilityM
 
 variable [DecidableEq ι]
 
-/-- The choice probability of `i` is the integral, against the law of the `i`-th utility, of the
-probability that every other utility falls below it. -/
 theorem choiceProb_pi_eq_lintegral (ν : ι → Measure ℝ) [∀ j, SigmaFinite (ν j)] (i : ι) :
     choiceProb (Measure.pi ν) i = ∫⁻ x, ∏ j ∈ univ.erase i, ν j (Iio x) ∂ν i := by
   classical
@@ -114,8 +115,6 @@ theorem choiceProb_pi_eq_lintegral (ν : ι → Measure ℝ) [∀ j, SigmaFinite
   simp only [indicator_apply, Pi.one_apply]
   exact if_congr h rfl rfl
 
-/-- Independent utilities with atomless laws tie with probability zero, so the choice
-probabilities of the alternatives sum to one. -/
 theorem sum_choiceProb_pi [Nonempty ι] (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     [∀ j, NullSingletonClass (ν j)] : ∑ i, choiceProb (Measure.pi ν) i = 1 := by
   refine sum_choiceProb _ fun j k hjk ↦ ?_
@@ -140,9 +139,8 @@ end ChoiceProb
 
 /-! ### Gaussian noise: the probit rule -/
 
-/-- Two alternatives with independent Gaussian utilities of means `u 0`, `u 1` and variances `v 0`,
-`v 1` follow the binary probit rule, since the difference of the utilities is Gaussian with variance
-`v 0 + v 1`. -/
+/-- **The binary probit rule.** Two alternatives with independent Gaussian utilities are chosen with
+probabilities given by the Gaussian law of the difference of the utilities. -/
 theorem choiceProb_pi_gaussianReal (u : Fin 2 → ℝ) (v : Fin 2 → ℝ≥0) (hv : v 0 + v 1 ≠ 0) :
     choiceProb (Measure.pi fun j ↦ gaussianReal (u j) (v j)) 0 =
       ENNReal.ofReal (cdf (gaussianReal 0 1) ((u 0 - u 1) / √(v 0 + v 1))) := by
@@ -167,11 +165,8 @@ section GumbelRUM
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {β : ℝ≥0}
 
-/-- When the utilities are independent with `Gumbel(uⱼ, β)` laws, alternative `i` has the highest
-utility with probability `softmax (β⁻¹ • u) i`. The density of the `i`-th utility times the other
-utilities' cdfs is `softmax (β⁻¹ • u) i` times the density of the maximum utility, which is Gumbel
-with location `β * log (∑ j, exp (u j / β))` by max-stability. McFadden states the unit-scale case;
-the scale of the noise is not separately identified from that of `u`. -/
+/-- **The softmax rule.** If the utilities are independent with `Gumbel(uⱼ, β)` laws, alternative
+`i` has the highest utility with probability `softmax (β⁻¹ • u) i`. -/
 theorem choiceProb_pi_gumbelMeasure (u : ι → ℝ) (hβ : β ≠ 0) (i : ι) :
     choiceProb (Measure.pi fun j ↦ gumbelMeasure (u j) β) i =
       ENNReal.ofReal (softmax ((β : ℝ)⁻¹ • u) i) := by
@@ -205,8 +200,7 @@ theorem choiceProb_pi_gumbelMeasure_fin_two (u : Fin 2 → ℝ) (hβ : β ≠ 0)
   simp only [Pi.smul_apply, smul_eq_mul]
   congr 2; ring
 
-/-- The difference of two independent Gumbel utilities of a common scale `β` is logistic, with
-location the difference of their locations and scale `β`. -/
+/-- The difference of two independent Gumbel utilities of a common scale is logistic. -/
 theorem map_sub_pi_gumbelMeasure (u : Fin 2 → ℝ) (hβ : β ≠ 0) :
     (Measure.pi fun j ↦ gumbelMeasure (u j) β).map (fun η ↦ η 0 - η 1) =
       logisticMeasure.map (fun x ↦ x * β + (u 0 - u 1)) := by

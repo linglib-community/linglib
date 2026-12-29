@@ -11,16 +11,27 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Gumbel distributions over ℝ
 
-The Gumbel distribution with location `μ` and scale `β`, the type I extreme value distribution, has
-[distribution function `exp (-exp (-((x - μ) / β)))`](##ProbabilityTheory.cdf_gumbelMeasure_eq).
+The *Gumbel distribution* with location `μ` and scale `β`, the type I extreme value distribution,
+has distribution function `exp (-exp (-((x - μ) / β)))`. The maximum of independent Gumbel variables
+of a common scale is Gumbel with that scale.
+
+## Main definitions
+
+* `ProbabilityTheory.gumbelMeasure`: the Gumbel distribution.
+* `ProbabilityTheory.gumbelPDF`: its density.
+
+## Main results
+
+* `ProbabilityTheory.cdf_gumbelMeasure_eq`: the distribution function.
+* `ProbabilityTheory.gumbelMeasure_map_add_const`: a translate of a Gumbel distribution is Gumbel.
+* `ProbabilityTheory.prod_cdf_gumbelMeasure`: max-stability.
+
+## Implementation notes
+
 Like `gaussianReal` and `cauchyMeasure`, the measure takes its scale in `ℝ≥0` and is `dirac μ` at
-scale zero; otherwise it has the density `gumbelPDF μ β`, the derivative of the distribution
-function, which is [the distribution function times the reverse hazard rate
-`β⁻¹ * exp (-((x - μ) / β))`](##ProbabilityTheory.gumbelPDFReal_eq_mul_cdf). The family is [closed
-under translation](##ProbabilityTheory.gumbelMeasure_map_add_const) and
-[max-stable](##ProbabilityTheory.prod_cdf_gumbelMeasure): the maximum of independent Gumbel
-variables of a common scale is Gumbel with that scale. `[UPSTREAM]` candidate for
-`Mathlib/Probability/Distributions/Gumbel.lean`.
+scale zero.
+
+`[UPSTREAM]` candidate for `Mathlib/Probability/Distributions/Gumbel.lean`.
 -/
 
 @[expose] public section

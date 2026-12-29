@@ -18,37 +18,34 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 /-!
 # Channel capacity
 
-A channel from inputs `C` to outputs `W` is a Markov kernel `κ : Kernel C W`. An input distribution
-`μ` induces the joint law `μ ⊗ₘ κ` and the output marginal `κ ∘ₘ μ`, and the capacity
-`InformationTheory.channelCapacity` of the channel is the supremum over input distributions of the
-mutual information `Im[μ ⊗ₘ κ]`.
+A *channel* from inputs `C` to outputs `W` is a Markov kernel `κ : Kernel C W`. An input
+distribution `μ` induces the joint law `μ ⊗ₘ κ`, and the *capacity* of the channel is the supremum
+over input distributions of the mutual information of the joint law. A noiseless channel on `n`
+symbols has capacity `log n`.
 
-An input distribution [achieves
-capacity](##InformationTheory.measureMutualInfo_compProd_eq_channelCapacity) when no row lies
-farther from its output marginal than the information it conveys.
+The *Blahut–Arimoto update* gives each input a mass proportional to the geometric mean of its
+posterior under its row. Iterating it is the standard algorithm for computing the capacity.
 
-Each row's divergence is also the row's expected log posterior of its input less the input's log
-prior, and the Bayesian decoder [maximizes](##InformationTheory.sum_mul_integral_log_le) that
-expected log posterior. Hence, taking a fixed input distribution's expected log posteriors as the
-exponent, the expected exponent plus the entropy of every input distribution is at most its mutual
-information, with equality at the fixed distribution. The Blahut–Arimoto update
-`InformationTheory.blahutArimoto` gives each input mass proportional to the geometric mean of its
-posterior under its row, which on an input distribution of positive mass everywhere [is the counting
-measure tilted](##InformationTheory.blahutArimoto_eq_tilted) by that exponent. By the Gibbs
-variational principle the capacity-achieving input distributions of positive mass everywhere [are
-exactly](##InformationTheory.eq_channelCapacity_iff_eq_tilted) these tilts, that is, [the fixed
-points](##InformationTheory.eq_blahutArimoto_iff) of the update among them. On an input distribution
-of positive mass everywhere the update [does not
-lower](##InformationTheory.measureMutualInfo_compProd_le_blahutArimoto) the mutual information.
+## Main definitions
+
+* `InformationTheory.channelCapacity`: the capacity of a channel.
+* `InformationTheory.blahutArimoto`: the Blahut–Arimoto update of an input distribution.
+
+## Main results
+
+* `InformationTheory.measureMutualInfo_compProd_eq_channelCapacity`: a sufficient condition for an
+  input distribution to achieve capacity.
+* `InformationTheory.measureMutualInfo_compProd_le_blahutArimoto`: the update does not lower the
+  mutual information.
+* `InformationTheory.eq_blahutArimoto_iff`: the fixed points of positive mass everywhere are the
+  input distributions that achieve capacity.
 
 ## References
 
-* [C. E. Shannon, *A Mathematical Theory of Communication* (1948)][shannon-1948]
-* [R. E. Blahut, *Computation of channel capacity and rate-distortion functions*
-  (1972)][blahut-1972]
-* [S. Arimoto, *An algorithm for computing the capacity of arbitrary discrete memoryless
-  channels* (1972)][arimoto-1972]
-* [T. M. Cover and J. A. Thomas, *Elements of Information Theory* (2006)][cover-thomas-2006]
+* [shannon-1948]
+* [blahut-1972]
+* [arimoto-1972]
+* [cover-thomas-2006]
 -/
 
 @[expose] public section

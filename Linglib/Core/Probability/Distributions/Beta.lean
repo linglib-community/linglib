@@ -10,17 +10,19 @@ public import Mathlib.Probability.Distributions.Beta
 /-!
 # Moments of the beta distribution
 
-This file computes the mixed moments `∫ x ^ k (1 - x) ^ l` of the beta distribution with shape
-parameters `a` and `b`. Tilting the beta density by `x ^ k (1 - x) ^ l` gives the beta density
-with parameters `a + k` and `b + l` up to a constant, so the moment is the ratio of beta functions
-`Β(a + k, b + l) / Β(a, b)`.
+The *mixed moment* `∫ x ^ k (1 - x) ^ l` of the beta distribution with shape parameters `a` and `b`
+is the ratio `Β(a + k, b + l) / Β(a, b)` of beta functions. It is the probability of a given
+sequence of `k` successes and `l` failures whose success probability is drawn from the beta
+distribution.
 
-## Main statements
+## Main results
 
 * `ProbabilityTheory.ae_mem_Ioo_betaMeasure`: the beta distribution lives on `(0, 1)`.
 * `ProbabilityTheory.lintegral_pow_mul_one_sub_pow_betaMeasure`: the mixed moments.
 
-[UPSTREAM] candidate for `Mathlib.Probability.Distributions.Beta`.
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Probability/Distributions/Beta.lean`.
 -/
 
 @[expose] public section

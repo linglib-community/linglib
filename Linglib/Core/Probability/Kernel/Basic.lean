@@ -11,20 +11,23 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 /-!
 # Kernels out of countable spaces
 
-Out of a countable space with measurable singletons every family of measures is measurable, so
-every family `f` is the rows of a kernel, `ofFunOfCountable f`, whose classes are read off the
-rows. It is Markov when every row is a probability measure, and a kernel out of such a space is
-[s-finite exactly when every row is](##isSFiniteKernel_iff_of_countable), being
-[the sum of its rows](##sum_piecewise_singleton_const), each placed at its point. Every kernel
-between countable types is therefore s-finite. `[UPSTREAM]` candidate for
-`Mathlib/Probability/Kernel/Basic.lean`.
+Out of a countable space with measurable singletons every family of measures is measurable, and so
+is a kernel. It is Markov if every row is a probability measure, and it is s-finite if and only if
+every row is.
+
+## Main results
+
+* `ProbabilityTheory.Kernel.isSFiniteKernel_iff_of_countable`: the criterion for s-finiteness.
+* `ProbabilityTheory.Kernel.sum_piecewise_singleton_const`: a kernel is the sum of its rows, each
+  placed at its point.
 
 ## Implementation notes
 
-The criterion `isSFiniteKernel_iff_of_countable` is a theorem rather than an instance: read from
-right to left it would let instance search loop through `IsSFiniteKernel.sfinite`, which reads it
-from left to right. The instances are the ones for `ofFunOfCountable` with s-finite rows and for a
-countable target, where every row is s-finite outright.
+The criterion for s-finiteness is a theorem and not an instance, since as an instance it would loop
+with `IsSFiniteKernel.sfinite`. The instances are those for `ofFunOfCountable` with s-finite rows
+and for a countable target, where every row is s-finite.
+
+`[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Basic.lean`.
 -/
 
 @[expose] public section

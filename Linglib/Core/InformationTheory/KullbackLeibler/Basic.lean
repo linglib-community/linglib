@@ -8,10 +8,14 @@ module
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 /-!
-# Kullback-Leibler divergence on a finite type
+# Kullback–Leibler divergence on a finite type
 
-On a finite type, [the divergence is the textbook relative entropy](##toReal_klDiv_eq_sum_log_div),
-the expected logarithm of the ratio of the masses of the atoms.
+On a finite type the Kullback–Leibler divergence of `μ` from `ν` is the textbook relative entropy
+`∑ x, μ x * log (μ x / ν x)`.
+
+## Main results
+
+* `InformationTheory.toReal_klDiv_eq_sum_log_div`: the divergence as a sum over atoms.
 
 ## Implementation notes
 

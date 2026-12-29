@@ -18,17 +18,13 @@ public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 /-!
 # Sequences drawn from a prediction rule
 
-A *prediction rule* gives, after every finite sequence of draws, the distribution of the next
-draw: a family of kernels `κ n : Kernel (Fin n → α) α` ([pitman-2006] p. 45 and p. 58).
-`seqLaw κ n` is the law of the first `n` draws, built one draw at a time: the empty sequence,
-then the joint law `seqLaw κ n ⊗ₘ κ n` of the sequence so far and the next draw, appended with
-`Fin.snoc`. On a space with measurable singletons the mass of a sequence is the product, along
-the sequence, of the probability of each draw given the ones before it.
+A *prediction rule* gives, after every finite sequence of draws, the distribution of the next draw.
+It is a family of kernels `κ n : Kernel (Fin n → α) α`. In a Pólya urn, for example, the next colour
+is drawn with probability proportional to its initial weight plus the number of times it has been
+drawn.
 
-For Markov kernels the law of the whole sequence is mathlib's Ionescu-Tulcea trajectory measure
-`ProbabilityTheory.Kernel.trajMeasure`, started at the law of the first draw. Its first `n`
-terms have the law `seqLaw κ n`, the next term has the conditional law `κ n` given them, and it
-is the only measure on sequences with these laws of the first terms.
+The mass of a sequence is the product, along the sequence, of the probability of each draw given the
+ones before it.
 
 ## Main definitions
 
@@ -37,29 +33,22 @@ is the only measure on sequences with these laws of the first terms.
 
 ## Main results
 
-* `ProbabilityTheory.isProbabilityMeasure_seqLaw`: a Markov prediction rule gives probability
-  laws.
-* `ProbabilityTheory.seqLaw_succ_map_init`: forgetting the last draw leaves the law of the draws
-  before it.
-* `ProbabilityTheory.seqLaw_succ_singleton_snoc`, `ProbabilityTheory.seqLaw_singleton`: the chain
-  rule for the mass of a sequence.
+* `ProbabilityTheory.seqLaw_singleton`: the chain rule for the mass of a sequence.
 * `ProbabilityTheory.integral_seqLaw_succ`: the chain rule for expectations.
-* `ProbabilityTheory.seqTrajectory_map_fin`: the first draws of the whole sequence have the law
-  of the first draws.
-* `ProbabilityTheory.seqTrajectory_map_prodMk`: the joint law of the first draws and the next.
-* `ProbabilityTheory.eq_seqTrajectory`: the law of the whole sequence is determined by the laws
-  of its first draws.
+* `ProbabilityTheory.seqTrajectory_map_fin`: the law of the first draws of the whole sequence.
+* `ProbabilityTheory.eq_seqTrajectory`: the law of the whole sequence is determined by the laws of
+  its first draws.
 
 ## Implementation notes
 
-Mathlib indexes a trajectory up to time `n` by `Finset.Iic n`, starts it from a law on the state
-at time `0`, and allows the state space to vary with time. Here every draw lies in one space and
-a finite sequence is a function on `Fin n`, the form in which sequences are counted, permuted and
-extended by `Fin.snoc`; the rule at the empty sequence is the law of the first draw. The rule
-is carried to mathlib's indexing only to define `seqTrajectory`, and every result is stated on
-sequences. `seqLaw` is
-defined by its own recursion, not as a marginal of the trajectory measure, so that it and its
-chain rules need only s-finite kernels.
+Mathlib's `ProbabilityTheory.Kernel.trajMeasure` indexes a trajectory up to time `n` by
+`Finset.Iic n`, starts it from a law on the state at time `0`, and allows the state space to vary
+with time. Here every draw lies in one space and a finite sequence is a function on `Fin n`, the
+form in which sequences are counted, permuted and extended by `Fin.snoc`. The rule is carried to
+mathlib's indexing only to define `seqTrajectory`.
+
+`seqLaw` is defined by its own recursion, not as a marginal of the trajectory measure, so that it
+and its chain rules need only s-finite kernels.
 
 ## References
 

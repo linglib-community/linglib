@@ -13,19 +13,10 @@ public import Mathlib.Probability.Kernel.WithDensity
 /-!
 # Sub-Markov kernels
 
-A kernel is *sub-Markov* when every measure in its image has mass at most one. A sub-Markov kernel
-`κ` from a space to itself is one step of a chain that may stop: from the state `a` the chain moves
+A kernel is *sub-Markov* if every measure in its image has mass at most one. A sub-Markov kernel `κ`
+from a space to itself is one step of a chain that may stop. From the state `a` the chain moves
 according to `κ a`, and it stops at `a` with the remaining probability `1 - κ a univ`. The mass
-`(κ ^ n) a univ` is the probability that the chain started at `a` makes `n` steps. It decreases in
-`n`, and its limit is the probability that the chain never stops.
-
-The state at which the chain stops has as its law the sum of the powers of `κ`, weighted by the
-probability of stopping. The mass of that law and the probability of never stopping sum to one.
-
-A chain that almost surely stops does so from almost every state it visits. On a countable space, if
-the states accessible from `a` have finitely many of the functions `n ↦ (κ ^ n) b univ` among them,
-the chain started at `a` almost surely stops exactly when from every state accessible from `a` a
-state at which it can stop is accessible.
+`(κ ^ n) a univ` is the probability that the chain started at `a` makes `n` steps.
 
 ## Main definitions
 

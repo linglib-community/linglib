@@ -11,19 +11,26 @@ public import Linglib.Core.Probability.CDF
 /-!
 # The logistic distribution
 
-The standard logistic distribution is the probability measure on `ℝ` whose distribution function is
-the sigmoid `σ x = 1 / (1 + exp (-x))`. It is the Stieltjes measure of `Real.sigmoid`, so [its cdf
-is the sigmoid](##ProbabilityTheory.cdf_logisticMeasure_eq). Since the sigmoid is continuous,
-strictly monotone and satisfies `σ (-x) = 1 - σ x`, the distribution has no atoms, charges every
-nonempty open set and is symmetric about `0`. Its quantile function is the logit, which inverts the sigmoid on `(0, 1)` and
-is there [the log-odds `log (p / (1 - p))`](##ProbabilityTheory.logit_eq_log).
+The *standard logistic distribution* is the probability measure on `ℝ` whose distribution function
+is the sigmoid `1 / (1 + exp (-x))`. It is symmetric about `0`. Its quantile function is the
+*logit*, the log-odds `log (p / (1 - p))` of a probability.
+
+## Main definitions
+
+* `ProbabilityTheory.logisticMeasure`: the standard logistic distribution.
+* `ProbabilityTheory.logit`: its quantile function.
+
+## Main results
+
+* `ProbabilityTheory.cdf_logisticMeasure_eq`: the distribution function is the sigmoid.
+* `ProbabilityTheory.logisticMeasure_eq_withDensity`: the density.
+* `ProbabilityTheory.logit_eq_log`: the logit as log-odds.
 
 ## Implementation notes
 
 Mathlib's distributions on `ℝ` are families defined by a density with respect to the Lebesgue
-measure. This file has the standard member of the logistic family only, defined from its
-distribution function; [its density is
-`σ x * (1 - σ x)`](##ProbabilityTheory.logisticMeasure_eq_withDensity).
+measure. The standard logistic distribution is defined here as the Stieltjes measure of
+`Real.sigmoid`.
 -/
 
 @[expose] public section

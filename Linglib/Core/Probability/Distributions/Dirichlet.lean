@@ -12,17 +12,17 @@ public import Linglib.Core.Probability.Combinatorics.PolyaUrnProb
 /-!
 # The Dirichlet distribution
 
-This file defines the Dirichlet distribution with positive parameters `θ`, a probability measure
-on the standard simplex `Convexity.StdSimplex ℝ ι` of probability vectors on the finite type `ι`,
-and computes its moments. The moment `∫ ∏ i, p i ^ x i` is the probability that the Pólya urn with
-weights `θ` draws a given sequence with counts `x`.
+The *Dirichlet distribution* with positive parameters `θ` is a probability measure on the
+probability vectors on a finite type `ι`. On two points it is the beta distribution. Its moment
+`∫ ∏ i, p i ^ x i` is the probability that the Pólya urn with weights `θ` draws a given sequence
+with counts `x`.
 
 ## Main definitions
 
 * `ProbabilityTheory.dirichletFin n θ`: the Dirichlet distribution on `Fin n → ℝ`.
 * `ProbabilityTheory.dirichlet θ`: the Dirichlet distribution on `Convexity.StdSimplex ℝ ι`.
 
-## Main statements
+## Main results
 
 * `ProbabilityTheory.lintegral_prod_pow_dirichlet`: the moments are Pólya urn probabilities.
 * `ProbabilityTheory.isProbabilityMeasure_dirichlet`: the Dirichlet distribution is a probability
@@ -30,11 +30,10 @@ weights `θ` draws a given sequence with counts `x`.
 
 ## Implementation notes
 
-The distribution is built on `Fin n → ℝ` by
-stick-breaking: the first coordinate is beta-distributed with parameters `θ 0` and the sum of the
-other parameters, and the other coordinates are `1 - p 0` times an independent Dirichlet vector
-with the other parameters. It lives on the probability vectors, and is pulled back to the simplex
-along an enumeration `Fintype.equivFin ι`, on which the moments do not depend.
+The distribution is built on `Fin n → ℝ` by stick-breaking. The first coordinate is beta-distributed
+with parameters `θ 0` and the sum of the other parameters, and the other coordinates are `1 - p 0`
+times an independent Dirichlet vector with the other parameters. It is pulled back to the simplex
+along `Fintype.equivFin ι`, and the moments do not depend on this enumeration.
 
 ## References
 

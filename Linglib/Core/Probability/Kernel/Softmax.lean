@@ -11,29 +11,26 @@ public import Mathlib.Probability.Kernel.Composition.MapComap
 /-!
 # The softmax kernel of an extended-real score
 
-`ProbabilityTheory.Kernel.softmax` is the kernel whose row at `w` is proportional to the exponential
-of an extended-real score. A point of score `⊥` gets no mass, so the score both ranks the points and
-says which of them are available. Normalizing powers of weights [is the
-softmax](##ProbabilityTheory.Kernel.ofWeights_rpow_eq_softmax) of the scaled logarithms of the
-weights. Within a row, [preference is score
-comparison](##ProbabilityTheory.Kernel.softmax_real_singleton_lt_iff), and with two available points
-the share of one [is the logistic
-function](##ProbabilityTheory.Kernel.softmax_real_singleton_of_pair) of the score difference.
-Scaling the score by a growing rationality [concentrates the
-row](##ProbabilityTheory.Kernel.tendsto_softmax_mul_real_singleton_atTop) on the strict maximizer,
-and by a vanishing one [makes it
-uniform](##ProbabilityTheory.Kernel.tendsto_softmax_mul_real_singleton_nhdsGT_zero) on the available
-points.
+The *softmax kernel* of a score `f` has at `w` the measure proportional to `exp (f w b)`. The score
+is extended-real, and a point of score `⊥` gets no mass, so the score both ranks the points and says
+which of them are available. The *Gibbs kernel* weighs the exponential of the score by a reference
+measure.
 
-A row [is the counting measure](##ProbabilityTheory.Kernel.softmax_eq_tilted) on the available
-points tilted by the score, and for a real score it [is the counting
-measure](##ProbabilityTheory.Kernel.softmax_coe_eq_count_tilted) tilted by the score, whose atoms
-[are](##ProbabilityTheory.Kernel.softmax_coe_real_singleton) `Real.softmax` of the score.
+## Main definitions
 
-`ProbabilityTheory.Kernel.gibbs` weighs the exponential of the score by a reference measure, so its
-row is proportional to `ρ {s} * exp (score a s)`. It [is the softmax
-kernel](##ProbabilityTheory.Kernel.gibbs_count) over the counting measure, and for a real score its
-row [is the reference measure](##ProbabilityTheory.Kernel.gibbs_coe_eq_tilted) tilted by the score.
+* `ProbabilityTheory.Kernel.softmax`: the softmax kernel of a score.
+* `ProbabilityTheory.Kernel.gibbs`: the Gibbs kernel of a score over a reference measure.
+
+## Main results
+
+* `ProbabilityTheory.Kernel.ofWeights_rpow_eq_softmax`: normalizing powers of weights is a softmax.
+* `ProbabilityTheory.Kernel.softmax_real_singleton_of_pair`: with two available points the share of
+  one is the logistic function of the score difference.
+* `ProbabilityTheory.Kernel.tendsto_softmax_mul_real_singleton_atTop`,
+  `ProbabilityTheory.Kernel.tendsto_softmax_mul_real_singleton_nhdsGT_zero`: the limits as the
+  rationality grows and as it vanishes.
+* `ProbabilityTheory.Kernel.softmax_eq_tilted`, `ProbabilityTheory.Kernel.gibbs_coe_eq_tilted`: the
+  rows as tilted measures.
 -/
 
 @[expose] public section
@@ -43,7 +40,6 @@ open scoped ENNReal
 
 namespace EReal
 
-/-- Scaling by a real distributes over subtracting a real, at any sign and at `⊥` and `⊤`. -/
 theorem coe_mul_sub_coe (r c : ℝ) (x : EReal) :
     (r : EReal) * (x - c) = r * x - ((r * c : ℝ) : EReal) := by
   induction x with
@@ -59,7 +55,6 @@ theorem coe_mul_sub_coe (r c : ℝ) (x : EReal) :
     · rw [top_sub_coe, coe_mul_top_of_pos h, top_sub_coe]
   | coe x => norm_cast; ring_nf
 
-/-- The logarithm of the exponential is the real part, also at `⊥` and `⊤`, where both are `0`. -/
 theorem log_toReal_exp (x : EReal) : Real.log (exp x).toReal = x.toReal := by
   induction x with
   | bot => simp
@@ -76,8 +71,8 @@ section Softmax
 
 variable [Countable α] [MeasurableSingletonClass α] [Fintype β] {score : α → β → EReal}
 
-/-- The softmax kernel of an extended-real score has row `w` proportional to the exponential of the
-score, so a point of score `⊥` gets no mass. -/
+/-- The **softmax kernel** of an extended-real score has row `w` proportional to the exponential of
+the score. A point of score `⊥` gets no mass. -/
 noncomputable def softmax (score : α → β → EReal) : Kernel α β :=
   ofWeights fun w u ↦ EReal.exp (score w u)
 
@@ -96,8 +91,6 @@ theorem isMarkovKernel_softmax (h0 : ∀ w, ∃ u, score w u ≠ ⊥)
     (htop : ∀ w u, score w u ≠ ⊤) : IsMarkovKernel (softmax score) :=
   ⟨fun w ↦ isProbabilityMeasure_softmax (h0 w) (htop w)⟩
 
-/-- Normalizing powers of weights, each scaled by the exponential of a real offset, is the softmax
-of the scaled logarithms of the weights plus the offsets. -/
 theorem ofWeights_rpow_mul_eq_softmax (w : α → β → ℝ≥0∞) (r : ℝ) (c : α → β → ℝ) :
     ofWeights (fun a b ↦ w a b ^ r * ENNReal.ofReal (Real.exp (c a b))) =
       softmax fun a b ↦ r * ENNReal.log (w a b) + c a b := by
@@ -108,7 +101,6 @@ theorem ofWeights_rpow_eq_softmax (w : α → β → ℝ≥0∞) (r : ℝ) :
     ofWeights (fun a b ↦ w a b ^ r) = softmax fun a b ↦ r * ENNReal.log (w a b) := by
   simpa using ofWeights_rpow_mul_eq_softmax w r 0
 
-/-- Reindexing the source of a softmax kernel reindexes its score. -/
 theorem softmax_comap {γ : Type*} [MeasurableSpace γ] [Countable γ] [MeasurableSingletonClass γ]
     (score : α → β → EReal) (g : γ → α) (hg : Measurable g) :
     (softmax score).comap g hg = softmax fun c b ↦ score (g c) b :=
@@ -120,7 +112,6 @@ variable [MeasurableSingletonClass β]
     softmax score w {u} = EReal.exp (score w u) / ∑ u', EReal.exp (score w u') :=
   ofWeights_apply_singleton _ w u
 
-/-- Relabelling the target of a softmax kernel by a permutation relabels its score. -/
 theorem softmax_map_equiv {β' : Type*} [MeasurableSpace β'] [Fintype β']
     [MeasurableSingletonClass β'] (score : α → β → EReal) (π : β ≃ β') :
     (softmax score).map π = softmax fun a b' ↦ score a (π.symm b') := by
@@ -139,7 +130,6 @@ theorem softmax_apply_singleton_ne_zero {w : α} {u : β} (h : score w u ≠ ⊥
   ofWeights_apply_singleton_ne_zero (mt EReal.exp_eq_zero_iff.mp h)
     fun u' ↦ mt EReal.exp_eq_top_iff.mp (htop u')
 
-/-- When no score in the row is `⊤`, a point gets no mass exactly when its score is `⊥`. -/
 theorem softmax_apply_singleton_eq_zero_iff {w : α} (htop : ∀ u, score w u ≠ ⊤) {u : β} :
     softmax score w {u} = 0 ↔ score w u = ⊥ :=
   ⟨fun h ↦ by_contra fun hu ↦ softmax_apply_singleton_ne_zero hu htop h,
@@ -156,15 +146,14 @@ theorem softmax_eq_of_add {score' : α → β → EReal} {k : α → ℝ}
     (fun w ↦ mt EReal.exp_eq_top_iff.mp (EReal.coe_ne_top (k w))) fun w u ↦ by
       rw [h, EReal.exp_add]
 
-/-- Row preference of the softmax kernel is score comparison, since the normalization cancels. -/
 theorem softmax_real_singleton_lt_iff {w : α} (htop : ∀ u, score w u ≠ ⊤) {u u' : β} :
     (softmax score w).real {u} < (softmax score w).real {u'} ↔
       score w u < score w u' := by
   rw [softmax, ofWeights_real_singleton_lt_iff w fun u ↦ mt EReal.exp_eq_top_iff.mp (htop u),
     EReal.exp_lt_exp_iff]
 
-/-- When exactly two points of a row have score above `⊥`, the share of one is the logistic
-function of the score difference. -/
+/-- If exactly two points of a row have score above `⊥`, the share of one is the logistic function
+of the score difference. -/
 theorem softmax_real_singleton_of_pair {w : α} {u u' : β} (huu' : u ≠ u')
     (hu : score w u ≠ ⊥) (hu' : score w u' ≠ ⊥) (htop : ∀ v, score w v ≠ ⊤)
     (hsupp : ∀ v, score w v ≠ ⊥ → v = u ∨ v = u') :
@@ -223,7 +212,7 @@ private theorem softmax_mul_real_singleton {V : α → β → EReal} {w : α} (h
     hexp v ▸ ENNReal.rpow_ne_top_of_nonneg hr (mt EReal.exp_eq_top_iff.1 (hV v))]
   simp only [hexp, ENNReal.toReal_rpow]
 
-/-- As the rationality grows, the rule puts all its mass on the strict maximizer of the utility. -/
+/-- As the rationality grows, the softmax puts all its mass on the strict maximizer of the score. -/
 theorem tendsto_softmax_mul_real_singleton_atTop {V : α → β → EReal} {w : α} {u : β}
     (hu : V w u ≠ ⊥) (hutop : V w u ≠ ⊤) (hmax : ∀ v ≠ u, V w v < V w u) :
     Tendsto (fun r : ℝ ↦ (softmax (fun x a ↦ (r : EReal) * V x a) w).real {u}) atTop (𝓝 1) := by
@@ -239,7 +228,7 @@ theorem tendsto_softmax_mul_real_singleton_atTop {V : α → β → EReal} {w : 
   · filter_upwards [eventually_ge_atTop 0] with r hr
     rw [softmax_mul_real_singleton hV hr]
 
-/-- As the rationality vanishes, the rule spreads its mass evenly over the points of score above
+/-- As the rationality vanishes, the softmax spreads its mass evenly over the points of score above
 `⊥`. -/
 theorem tendsto_softmax_mul_real_singleton_nhdsGT_zero {V : α → β → EReal} {w : α}
     (hV : ∀ v, V w v ≠ ⊤) (u : β) :
@@ -286,8 +275,6 @@ section Gibbs
 variable [Countable α] [MeasurableSingletonClass α] [Fintype β] [MeasurableSingletonClass β]
   {score : α → β → EReal} {w : α}
 
-/-- On a finite type, the tilt of `ν` by `f` gives the point `a` the mass
-`ν {a} * exp (f a) / ∑ b, ν {b} * exp (f b)`. -/
 theorem _root_.MeasureTheory.tilted_real_singleton (ν : Measure β) [IsFiniteMeasure ν]
     (f : β → ℝ) (a : β) :
     (ν.tilted f).real {a} = ν.real {a} * Real.exp (f a) / ∑ b, ν.real {b} * Real.exp (f b) := by
@@ -301,8 +288,6 @@ theorem _root_.MeasureTheory.tilted_real_singleton (ν : Measure β) [IsFiniteMe
 instance [Nonempty β] (f : β → ℝ) : IsProbabilityMeasure (Measure.count.tilted f) :=
   isProbabilityMeasure_tilted .of_finite
 
-/-- On a finite type, normalizing the atoms of `ν` reweighted by the exponential of `f` gives the
-tilt of `ν` by `f`. -/
 theorem ofWeights_apply_eq_tilted (ν : Measure β) [IsFiniteMeasure ν] [NeZero ν]
     {w : α → β → ℝ≥0∞} {i : α} {f : β → ℝ}
     (hw : ∀ a, w i a = ν {a} * ENNReal.ofReal (Real.exp (f a))) :
@@ -316,8 +301,8 @@ theorem ofWeights_apply_eq_tilted (ν : Measure β) [IsFiniteMeasure ν] [NeZero
     ← measureReal_def, ofWeights_real_singleton _ _ hfin, tilted_real_singleton]
   simp only [hw, ENNReal.toReal_mul, ENNReal.toReal_ofReal, Real.exp_nonneg, ← measureReal_def]
 
-/-- A row of the softmax kernel is the counting measure on the points of score above `⊥`, tilted
-by the score. -/
+/-- A row of the softmax kernel is the counting measure on the points of score above `⊥`, tilted by
+the score. -/
 theorem softmax_eq_tilted (htop : ∀ u, score w u ≠ ⊤) (h0 : ∃ u, score w u ≠ ⊥) :
     softmax score w =
       (Measure.count.restrict {u | score w u ≠ ⊥}).tilted fun u ↦ (score w u).toReal := by
@@ -331,36 +316,31 @@ theorem softmax_eq_tilted (htop : ∀ u, score w u ≠ ⊤) (h0 : ∃ u, score w
   · rw [Set.inter_eq_left.2 (by simpa using hu), Measure.count_singleton, one_mul]
     conv_lhs => rw [← EReal.coe_toReal (htop u) hu, EReal.exp_coe]
 
-/-- A real-valued score gives each row the counting measure tilted by the score. -/
 theorem softmax_coe_eq_count_tilted [Nonempty β] (f : α → β → ℝ) (w : α) :
     softmax (fun w u ↦ (f w u : EReal)) w = Measure.count.tilted (f w) :=
   ofWeights_apply_eq_tilted Measure.count fun u ↦ by
     rw [Measure.count_singleton, one_mul, EReal.exp_coe]
 
-/-- A real-valued score gives each row the softmax of the score. -/
 theorem softmax_coe_real_singleton (f : α → β → ℝ) (w : α) (u : β) :
     (softmax (fun w u ↦ (f w u : EReal)) w).real {u} = Real.softmax (f w) u := by
   have : Nonempty β := ⟨u⟩
   rw [softmax_coe_eq_count_tilted]
   simp [tilted_real_singleton, Real.softmax_apply]
 
-/-- A real-valued score excludes no point, so row preference is comparison of reals. -/
 theorem softmax_coe_real_singleton_lt_iff (f : α → β → ℝ) (w : α) {u u' : β} :
     (softmax (fun w u ↦ (f w u : EReal)) w).real {u} <
         (softmax (fun w u ↦ (f w u : EReal)) w).real {u'} ↔ f w u < f w u' := by
   have : Nonempty β := ⟨u⟩
   rw [softmax_coe_real_singleton, softmax_coe_real_singleton, Real.softmax_lt_softmax_iff]
 
-/-- A real-valued score on two points gives one of them the logistic function of the score
-difference. -/
 theorem softmax_coe_real_singleton_of_pair (f : α → β → ℝ) (w : α) {u u' : β} (huu' : u ≠ u')
     (hall : ∀ v, v = u ∨ v = u') :
     (softmax (fun w u ↦ (f w u : EReal)) w).real {u} = Real.sigmoid (f w u - f w u') := by
   rw [softmax_real_singleton_of_pair huu' (EReal.coe_ne_bot _) (EReal.coe_ne_bot _)
     (fun _ ↦ EReal.coe_ne_top _) fun v _ ↦ hall v, EReal.toReal_coe, EReal.toReal_coe]
 
-/-- The Gibbs kernel of a score over a reference measure `ρ` has row `a` proportional to
-`ρ {s} * exp (score a s)`: a point gets no mass when `ρ` gives it none or its score is `⊥`. -/
+/-- The **Gibbs kernel** of a score over a reference measure `ρ` has row `a` proportional to
+`ρ {s} * exp (score a s)`. A point gets no mass if `ρ` gives it none or its score is `⊥`. -/
 noncomputable def gibbs (ρ : Measure β) (score : α → β → EReal) : Kernel α β :=
   ofWeights fun a s ↦ ρ {s} * EReal.exp (score a s)
 
@@ -373,7 +353,6 @@ instance (ρ : Measure β) (score : α → β → EReal) (a : α) :
 
 variable {ρ : Measure β} {s : β}
 
-/-- Over the counting measure the Gibbs kernel is the softmax kernel. -/
 theorem gibbs_count (score : α → β → EReal) : gibbs Measure.count score = softmax score := by
   simp only [gibbs, softmax, Measure.count_singleton, one_mul]
 
@@ -399,13 +378,13 @@ theorem gibbs_apply_singleton_ne_zero [IsFiniteMeasure ρ] (htop : ∀ s, score 
   ofWeights_apply_singleton_ne_zero (mul_ne_zero hρ (mt EReal.exp_eq_zero_iff.1 h))
     (gibbs_weight_ne_top htop)
 
-/-- A row of the Gibbs kernel that dominates a nonzero measure is a probability measure. -/
 theorem isProbabilityMeasure_gibbs_of_absolutelyContinuous [IsFiniteMeasure ρ] {μ : Measure β}
     [NeZero μ] (htop : ∀ s, score w s ≠ ⊤) (hμ : μ ≪ gibbs ρ score w) :
     IsProbabilityMeasure (gibbs ρ score w) :=
   isProbabilityMeasure_ofWeights_of_absolutelyContinuous (gibbs_weight_ne_top htop) hμ
 
-/-- A real-valued score gives each row the reference measure tilted by the score. -/
+/-- For a real-valued score, each row of the Gibbs kernel is the reference measure tilted by the
+score. -/
 theorem gibbs_coe_eq_tilted (ρ : Measure β) [IsFiniteMeasure ρ] [NeZero ρ] (f : α → β → ℝ)
     (w : α) : gibbs ρ (fun w s ↦ (f w s : EReal)) w = ρ.tilted (f w) :=
   ofWeights_apply_eq_tilted ρ fun s ↦ by rw [EReal.exp_coe]
