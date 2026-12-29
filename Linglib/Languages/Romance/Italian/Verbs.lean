@@ -10,37 +10,33 @@ public import Linglib.Syntax.Voice.Basic
 /-!
 # Italian verbs
 
-Italian introduces a finite complement clause with *che* and an infinitival one with the
-prepositional complementizers *di* and *a*, or with no complementizer at all, as after *volere*
-'want', *intendere* 'intend' and the causative *fare* 'make'. A verb chooses among *di* and
-*a*, and some take both with a difference in meaning: *Marco ha convinto Gianni di avere un
-figlio* 'Marco has convinced Gianni that he has a child' reports a belief, *Marco ha convinto
-Gianni a avere un figlio* 'Marco has convinced Gianni to have a child' an intention, and
-*pensare* 'think' alternates the same way. In its finite complement *volere* takes the
-subjunctive, *Gianni vuole che Maria sia contenta* 'Gianni wants Maria to be happy', with the
-indicative marginal for some speakers, and so does *sperare* 'hope'; *intendere* takes no finite
-complement, and *fare* embeds a finite clause only as *fare sì che* with the subjunctive. A
-verb's `clauseTypers` are the complementizers of the complements it takes, and its frames record
-the coding of each complement. Fusco and Sgrizzi's analysis of the *di* and *a* alternation is
-`Studies/FuscoSgrizzi2026.lean`; the twelve transitive verbs of Palmieri's Appendix A that also
-read reciprocally without *si* are ordinary entries here, and Palmieri's list of them is
-`Studies/Palmieri2024.lean`.
+Italian introduces a finite complement clause with *che*, and an infinitival one with *di*, with *a*
+or with no complementizer. Some verbs take both *di* and *a* with a difference in meaning. *Marco ha
+convinto Gianni di avere un figlio* 'Marco has convinced Gianni that he has a child' reports a
+belief, and *Marco ha convinto Gianni a avere un figlio* 'Marco has convinced Gianni to have a
+child' an intention.
 
-The perfect is formed with the auxiliary *avere* 'have' or *essere* 'be' and the past participle
-(`Italian.Verbs.auxiliary`). *Avere* is the auxiliary of every transitive verb. A verb formed with
-a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal, indefinite personal and
-passive uses alike (`Italian.Verbs.reflexiveAuxiliary`): *Si è tagliata* 'she cut herself', but
-*Ha disprezzato se stessa* 'she despised herself' with the stressed pronoun.
+The perfect is formed with *avere* 'have' or *essere* 'be'. Transitive verbs take *avere*, and verbs
+with a clitic reflexive pronoun take *essere*. An intransitive verb takes *essere* if it expresses a
+change of location, state or condition, or the continuation or existence of a state, as in *Maria è
+arrivata* 'Maria has arrived'. It takes *avere* if an activity is in the foreground, as in *Mario ha
+tossito* 'Mario has coughed'.
 
-An intransitive verb forms its perfect with *essere* when it expresses a change of location,
-state or condition, the continuation of a state or existence in a state, and with *avere* when an
-activity is in the foreground, whether or not its subject controls it
-(`Italian.Verbs.perfectAuxiliary`): *Maria è arrivata* 'Maria has arrived' but *Mario ha
-tossito* 'Mario has coughed'. *Correre* 'run' takes *essere* with a phrase that brings it to an
-endpoint, *È corso al campo sportivo in un'ora* 'he ran to the sports ground in an hour', and
-*nuotare* 'swim', which selects no such phrase, keeps *avere*.
+## Main definitions
+
+* `Italian.Verb`: a verb entry with the complementizers of the complements it takes.
+* `Italian.Verbs.perfectAuxiliary`: the auxiliary of an intransitive verb.
+* `Italian.Verbs.reflexiveAuxiliary`: the auxiliary of a verb with a clitic reflexive pronoun.
 
 ## Implementation notes
+
+*Volere* 'want' and *sperare* 'hope' take the subjunctive in a finite complement, with the
+indicative marginal for some speakers after *volere*. *Intendere* 'intend' takes no finite
+complement, and *fare* 'make' embeds a finite clause only as *fare sì che* with the subjunctive.
+
+*Correre* 'run' takes *essere* with a phrase that brings it to an endpoint, *È corso al campo
+sportivo in un'ora* 'he ran to the sports ground in an hour'. *Nuotare* 'swim' selects no such
+phrase and keeps *avere*.
 
 The mood and complementizer facts of the attitude and causative entries are Grano's and Fusco
 and Sgrizzi's. Grano treats *volere* 'want', *sperare* 'hope' and *intendere* 'intend' as desire
@@ -71,8 +67,8 @@ The entries state these facts in their docstrings and do not record them.
 
 namespace Italian
 
-/-- An Italian verb is a verb entry with the clause-typers of the complements it takes, which its
-frames cannot record, since *di* and *a* both introduce an infinitive. -/
+/-- An **Italian verb** is a verb entry with the complementizers of the complements it takes. Its
+frames cannot record these, since *di* and *a* both introduce an infinitive. -/
 structure Verb extends _root_.Verb where
   /-- The complementizers of the verb's complements; a bare infinitive contributes none. -/
   clauseTypers : List Complementizer := []
