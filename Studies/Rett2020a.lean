@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Examples.Rett2020a
 public import Linglib.Semantics.Degree.MaxComparative
 public import Linglib.Semantics.Tense.Before
 
@@ -13,11 +14,18 @@ time is the last, and the scale of *before* is the reverse order, on which it is
 define both as the max-quantified comparative, *before* on the order dual of the times.
 
 A sentence can have a further reading if the embedded clause is coerced. A process may denote its
-onset, by inchoative coercion, and a culmination may denote its telos, by completive coercion. We
-compute the readings that result. *John met Mary before she climbed the mountain* can place the
-meeting before the start or before the end of the climb, and *John met Mary after she was president*
-can place it after the end or after the start of the term. *Before* with a process and *after* with
-a culmination have one reading each.
+onset, by inchoative coercion, and a culmination may denote its telos, by completive coercion. Each
+reading then orders the main clause against one bound of the embedded eventuality. Without coercion
+the connective determines the bound, the start for *before* and the end for *after*. With coercion
+the class determines it, the start for a process and the end for a culmination. A sentence is
+ambiguous iff the two bounds differ, so that *John met Mary before she climbed the mountain* and
+*John met Mary after she was president* have two readings, and the same sentences with the
+connectives exchanged have one.
+
+Overt aspect can settle whether the clause is coerced. The Serbo-Croatian perfective and the Tagalog
+perfective of ability and involuntary action mark a culmination as coerced, and the forms they
+contrast with leave it uncoerced. The predicted readings are those reported for the English
+sentences and for the pairs that contrast in aspect.
 
 *Before* holds iff the embedded clause has a first time and Anscombe's *before ever* holds, so the
 two come apart on a clause that is never true. Without coercion both connectives are downward
@@ -31,8 +39,11 @@ clauses read against the end. The first is borne out and the second is not.
 * The paper draws on the comparative for the order of the scales and for maximality, and does not
   reduce *before* and *after* to the comparatives *earlier* and *later*. The definitions here share
   a relation between sets with the comparative and assume nothing about degrees.
-* A process that lasts through `i` holds at the subintervals of `i`, and a culmination over `i`
-  holds at `i` alone. The two cover the same times, and differ in the coercion they allow.
+* The class of an embedded clause enters only through the coercion it allows. The clause itself is
+  any interval property with a first and a last time.
+* Tagalog and German speakers report one reading for two sentences of the kinds that are ambiguous
+  in English. It is the uncoerced one. The paper leaves this variation open, and the two examples
+  are stated apart from the rest.
 * The paper derives the difference in veridicality between *before* and *after* from branching time,
   following Condoravdi. This is not formalized, and both connectives as defined here hold only if
   the embedded clause is true at some time.
@@ -51,6 +62,7 @@ clauses read against the end. The first is borne out and the second is not.
 namespace Rett2020a
 
 open Set Temporal Tense
+open Examples (Aspect Class Connective Example Reading)
 
 variable {T : Type*}
 
@@ -105,22 +117,20 @@ def inchoative (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :
 def completive (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
   fun i ↦ ∃ m, IsGreatest (timeTrace p) m ∧ i = .pure m
 
-/-- The aspectual classes of the embedded clause. -/
-inductive Class where
-  /-- The states and activities. -/
-  | process
-  /-- The accomplishments and achievements. -/
-  | culmination
+/-- The coercion that a class allows. -/
+def coerce : Class → (NonemptyInterval T → Prop) → NonemptyInterval T → Prop
+  | .process => inchoative
+  | .culmination => completive
 
-/-- The interval properties that an embedded clause of a class can denote. -/
-def readings : Class → (NonemptyInterval T → Prop) → Set (NonemptyInterval T → Prop)
-  | .process, p => {p, inchoative p}
-  | .culmination, p => {p, completive p}
+/-- The truth conditions of a connective. -/
+def Holds : Connective → (NonemptyInterval T → Prop) → (NonemptyInterval T → Prop) → Prop
+  | .before => before
+  | .after => after
 
 end Preorder
 
 section PartialOrder
-variable [PartialOrder T] {A B : NonemptyInterval T → Prop} {m : T} (i : NonemptyInterval T)
+variable [PartialOrder T] {A B : NonemptyInterval T → Prop} {m : T}
 
 theorem before_iff_of_isLeast (h : IsLeast (timeTrace B) m) :
     before A B ↔ ∃ t ∈ timeTrace A, t < m :=
@@ -136,55 +146,25 @@ theorem inchoative_eq (h : IsLeast (timeTrace B) m) : inchoative B = (· = .pure
 theorem completive_eq (h : IsGreatest (timeTrace B) m) : completive B = (· = .pure m) :=
   funext fun _ ↦ propext ⟨fun ⟨_, hm, hi⟩ ↦ hm.unique h ▸ hi, fun hi ↦ ⟨m, h, hi⟩⟩
 
-theorem before_eq : before A (· = i) ↔ ∃ t ∈ timeTrace A, t < i.fst :=
-  before_iff_of_isLeast (isLeast_timeTrace_eq i)
+theorem before_completive_iff (h : IsGreatest (timeTrace B) m) :
+    before A (completive B) ↔ ∃ t ∈ timeTrace A, t < m := by
+  rw [completive_eq h]
+  exact before_iff_of_isLeast (isLeast_timeTrace_eq _)
 
-theorem after_eq : after A (· = i) ↔ ∃ t ∈ timeTrace A, i.snd < t :=
-  after_iff_of_isGreatest (isGreatest_timeTrace_eq i)
+theorem after_completive_iff (h : IsGreatest (timeTrace B) m) :
+    after A (completive B) ↔ ∃ t ∈ timeTrace A, m < t := by
+  rw [completive_eq h]
+  exact after_iff_of_isGreatest (isGreatest_timeTrace_eq _)
 
-theorem before_le : before A (· ≤ i) ↔ ∃ t ∈ timeTrace A, t < i.fst :=
-  before_iff_of_isLeast (isLeast_timeTrace_subintervals i)
+theorem before_inchoative_iff (h : IsLeast (timeTrace B) m) :
+    before A (inchoative B) ↔ ∃ t ∈ timeTrace A, t < m := by
+  rw [inchoative_eq h]
+  exact before_iff_of_isLeast (isLeast_timeTrace_eq _)
 
-theorem after_le : after A (· ≤ i) ↔ ∃ t ∈ timeTrace A, i.snd < t :=
-  after_iff_of_isGreatest (isGreatest_timeTrace_subintervals i)
-
-theorem before_completive_eq :
-    before A (completive (· = i)) ↔ ∃ t ∈ timeTrace A, t < i.snd := by
-  rw [completive_eq (isGreatest_timeTrace_eq i), before_eq, NonemptyInterval.pure]
-
-theorem after_inchoative_le :
-    after A (inchoative (· ≤ i)) ↔ ∃ t ∈ timeTrace A, i.fst < t := by
-  rw [inchoative_eq (isLeast_timeTrace_subintervals i), after_eq, NonemptyInterval.pure]
-
-/-! ### The readings -/
-
-/-- Table 1: *before* with a process has one reading, precedence of its start. -/
-theorem before_process :
-    (fun B A ↦ before A B) '' readings .process (· ≤ i) =
-      {fun A ↦ ∃ t ∈ timeTrace A, t < i.fst} := by
-  simp only [readings, image_pair, inchoative_eq (isLeast_timeTrace_subintervals i), before_eq,
-    before_le, NonemptyInterval.pure, pair_eq_singleton]
-
-/-- Table 1: *before* with a culmination has two readings, precedence of its start and precedence of
-its end. -/
-theorem before_culmination :
-    (fun B A ↦ before A B) '' readings .culmination (· = i) =
-      {fun A ↦ ∃ t ∈ timeTrace A, t < i.fst, fun A ↦ ∃ t ∈ timeTrace A, t < i.snd} := by
-  simp only [readings, image_pair, before_completive_eq, before_eq]
-
-/-- Table 1: *after* with a process has two readings, succession to its end and succession to its
-start. -/
-theorem after_process :
-    (fun B A ↦ after A B) '' readings .process (· ≤ i) =
-      {fun A ↦ ∃ t ∈ timeTrace A, i.snd < t, fun A ↦ ∃ t ∈ timeTrace A, i.fst < t} := by
-  simp only [readings, image_pair, after_inchoative_le, after_le]
-
-/-- Table 1: *after* with a culmination has one reading, succession to its end. -/
-theorem after_culmination :
-    (fun B A ↦ after A B) '' readings .culmination (· = i) =
-      {fun A ↦ ∃ t ∈ timeTrace A, i.snd < t} := by
-  simp only [readings, image_pair, completive_eq (isGreatest_timeTrace_eq i), after_eq,
-    NonemptyInterval.pure, pair_eq_singleton]
+theorem after_inchoative_iff (h : IsLeast (timeTrace B) m) :
+    after A (inchoative B) ↔ ∃ t ∈ timeTrace A, m < t := by
+  rw [inchoative_eq h]
+  exact after_iff_of_isGreatest (isGreatest_timeTrace_eq _)
 
 -- A meeting at `b` precedes the end of a climb from `a` to `c`, and not that of a climb at `a`.
 theorem not_before_completive_anti_right {a b c : T} (hab : a < b) (hbc : b < c) :
@@ -196,8 +176,9 @@ theorem not_before_completive_anti_right {a b c : T} (hab : a < b) (hbc : b < c)
   · intro t ht
     rw [mem_timeTrace_eq_pure.1 ht]
     exact (isLeast_timeTrace_eq _).1
-  · exact (before_completive_eq _).2 ⟨b, mem_timeTrace_eq_pure.2 rfl, hbc⟩
-  · rw [before_completive_eq]
+  · exact (before_completive_iff (isGreatest_timeTrace_eq _)).2
+      ⟨b, mem_timeTrace_eq_pure.2 rfl, hbc⟩
+  · rw [before_completive_iff (isGreatest_timeTrace_eq _)]
     rintro ⟨t, ht, hlt⟩
     rw [mem_timeTrace_eq_pure.1 ht] at hlt
     exact hab.not_gt hlt
@@ -211,26 +192,84 @@ theorem not_after_inchoative_anti_right {a b c : T} (hab : a < b) (hbc : b < c) 
     ⟨c, isLeast_timeTrace_subintervals _⟩, ?_, ?_⟩
   · rw [timeTrace_subintervals, NonemptyInterval.coe_pure, singleton_subset_iff]
     exact timeTrace_subintervals (T := T) _ ▸ (isGreatest_timeTrace_subintervals _).1
-  · exact (after_inchoative_le _).2 ⟨b, mem_timeTrace_eq_pure.2 rfl, hab⟩
-  · rw [after_inchoative_le]
+  · exact (after_inchoative_iff (isLeast_timeTrace_subintervals _)).2
+      ⟨b, mem_timeTrace_eq_pure.2 rfl, hab⟩
+  · rw [after_inchoative_iff (isLeast_timeTrace_subintervals _)]
     rintro ⟨t, ht, hlt⟩
     rw [mem_timeTrace_eq_pure.1 ht] at hlt
     exact hbc.not_gt hlt
 
+/-! ### The readings -/
+
+/-- The bound of the embedded eventuality that the main clause is ordered against. The connective
+determines it if the clause is not coerced, and the class if it is. -/
+def bound : Connective → Class → Bool → Reading
+  | .before, _, false => .initial
+  | .after, _, false => .final
+  | _, .process, true => .initial
+  | _, .culmination, true => .final
+
+/-- The order in which a connective places the main clause and the bound. -/
+def Precedes : Connective → T → T → Prop
+  | .before, t, m => t < m
+  | .after, t, m => m < t
+
+/-- A sentence whose embedded clause lasts from `time .initial` to `time .final` holds, coerced or
+not, iff some time of the main clause is ordered against the bound. -/
+theorem holds_iff {time : Reading → T} (hi : IsLeast (timeTrace B) (time .initial))
+    (hf : IsGreatest (timeTrace B) (time .final)) (c : Connective) (k : Class) (coerced : Bool) :
+    Holds c A (if coerced then coerce k B else B) ↔
+      ∃ t ∈ timeTrace A, Precedes c t (time (bound c k coerced)) := by
+  cases c <;> cases k <;> cases coerced
+  exacts [before_iff_of_isLeast hi, before_inchoative_iff hi, before_iff_of_isLeast hi,
+    before_completive_iff hf, after_iff_of_isGreatest hf, after_inchoative_iff hi,
+    after_iff_of_isGreatest hf, after_completive_iff hf]
+
 end PartialOrder
 
-/-! ### Examples -/
+/-- Whether an overt aspect marks a culmination as coerced. -/
+def Aspect.coerced : Aspect → Bool
+  | .perfective | .aia => true
+  | .imperfective | .neutral => false
+
+/-- The readings of a sentence. Coercion is optional unless overt aspect settles it. -/
+def readings (c : Connective) (k : Class) : Option Aspect → Finset Reading
+  | none => {bound c k false, bound c k true}
+  | some a => {bound c k (Aspect.coerced a)}
+
+/-- Table 1: without overt aspect, *before* is ambiguous with a culmination and *after* with a
+process. -/
+theorem card_readings_eq_two_iff (c : Connective) (k : Class) :
+    (readings c k none).card = 2 ↔
+      c = .before ∧ k = .culmination ∨ c = .after ∧ k = .process := by
+  cases c <;> cases k <;> decide
+
+/-- An example has the readings predicted from its connective, class, and overt aspect. -/
+theorem acceptable_iff_mem_readings :
+    ∀ e : Example, e ∉ [.ex_9, .ex_10] → ∀ c ∈ e.construction, ∀ k ∈ e.embedded, ∀ r,
+      ∀ j ∈ e.reading r, (j = .acceptable ↔ r ∈ readings c k e.aspect) := by
+  decide
+
+/-- The Tagalog and German sentences reported to be unambiguous have the uncoerced reading. -/
+theorem acceptable_iff_eq_bound :
+    ∀ e ∈ [Example.ex_9, .ex_10], ∀ c ∈ e.construction, ∀ k ∈ e.embedded, ∀ r,
+      ∀ j ∈ e.reading r, (j = .acceptable ↔ r = bound c k false) := by
+  decide
+
+/-! ### Scenarios -/
 
 -- (23): a meeting at three and a climb from one to four
 example :
     ¬ before (· = .pure 3) (· = ⟨⟨1, 4⟩, by decide⟩) ∧
       before (· = .pure 3) (completive (· = ⟨⟨1, 4⟩, by decide⟩)) := by
-  simp [before_eq, before_completive_eq]
+  simp [before_iff_of_isLeast (isLeast_timeTrace_eq _),
+    before_completive_iff (isGreatest_timeTrace_eq _)]
 
 -- (24): a meeting in 2022 and a presidency from 2021 to 2028
 example :
     ¬ after (· = .pure 2022) (· ≤ ⟨⟨2021, 2028⟩, by decide⟩) ∧
       after (· = .pure 2022) (inchoative (· ≤ ⟨⟨2021, 2028⟩, by decide⟩)) := by
-  simp [after_le, after_inchoative_le]
+  simp [after_iff_of_isGreatest (isGreatest_timeTrace_subintervals _),
+    after_inchoative_iff (isLeast_timeTrace_subintervals _)]
 
 end Rett2020a
