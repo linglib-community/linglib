@@ -8,6 +8,7 @@ module
 public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.SearchCopy.Local
 public import Linglib.Languages.Finnish.Phonology
+public import Linglib.Languages.Karaja.Phonology
 public import Linglib.Languages.Turkish.Phonology
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Data.Examples.BurnessMcMullinNevins2024
@@ -41,15 +42,14 @@ search reads the output form of the closest visible segment. It does not cover r
 are ordered otherwise than by the pass, or that read underlying forms. The chapter considers an
 ordering of the searches and a disjunctive search, and sets both aside on other grounds.
 
-Karajá words are taken as strings of vowels, since every consonant is off the tier. The vowels have
-the values of the chapter's two charts for [high], [low], [ATR], [back], [round], and [nasal]. The
-vowel of the suffix -dĩ is printed without nasality in surface forms, so underlying and surface
-forms are compared on the other features. The vowel /õ/ is on the tier, being [+ATR], and triggers
-nothing, as the chapter says of the opaque vowels.
+Karajá words are taken as strings of vowels, since every consonant is off the tier. The vowel of the
+suffix -dĩ is printed without nasality in surface forms, so underlying and surface forms are
+compared on the other features. The vowel /õ/ is on the tier, being [+ATR], and triggers nothing, as
+the chapter says of the opaque vowels.
 
 Turkish and Finnish words run through the harmonies of the language files. The Turkish backness
-tier has the vowels and the palatal lateral, the one consonant with a value for [back] there, and
-the underlying form of an alternating suffix has the archiphonemes in place of its vowels.
+tier has the vowels and the palatal stops and lateral, the consonants with a value for [back] there,
+and the underlying form of an alternating suffix has the archiphonemes in place of its vowels.
 
 ## TODO
 
@@ -184,59 +184,7 @@ end Finnish
 
 namespace Karaja
 
-/-! #### The vowels -/
-
-/-- The vowel /i/. -/
-def i : Segment := [+high, −low, +atr, −back, −round, −nasal]
-
-/-- The vowel /ɨ̘/. -/
-def «ɨ̘» : Segment := [+high, −low, +atr, +back, −round, −nasal]
-
-/-- The vowel /u/. -/
-def u : Segment := [+high, −low, +atr, +back, +round, −nasal]
-
-/-- The vowel /ɪ/. -/
-def «ɪ» : Segment := [+high, −low, −atr, −back, −round, −nasal]
-
-/-- The vowel /ɨ/. -/
-def «ɨ» : Segment := [+high, −low, −atr, +back, −round, −nasal]
-
-/-- The vowel /ʊ/. -/
-def «ʊ» : Segment := [+high, −low, −atr, +back, +round, −nasal]
-
-/-- The vowel /e/. -/
-def e : Segment := [−high, −low, +atr, −back, −round, −nasal]
-
-/-- The vowel /ə/. -/
-def «ə» : Segment := [−high, −low, +atr, +back, −round, −nasal]
-
-/-- The vowel /o/. -/
-def o : Segment := [−high, −low, +atr, +back, +round, −nasal]
-
-/-- The vowel /ɛ/. -/
-def «ɛ» : Segment := [−high, −low, −atr, −back, −round, −nasal]
-
-/-- The vowel /ɔ/. -/
-def «ɔ» : Segment := [−high, −low, −atr, +back, +round, −nasal]
-
-/-- The vowel /a/. -/
-def a : Segment := [−high, +low, −atr, +back, −round, −nasal]
-
-/-- The vowel /ĩ/. -/
-def «ĩ» : Segment := [+high, −low, +atr, −back, −round, +nasal]
-
-/-- The vowel /õ/. -/
-def «õ» : Segment := [−high, −low, +atr, +back, +round, +nasal]
-
-/-- The vowel /ə̃/. -/
-def «ə̃» : Segment := [−high, −low, −atr, +back, −round, +nasal]
-
-/-- The vowel /ã/. -/
-def «ã» : Segment := [−high, +low, −atr, +back, −round, +nasal]
-
-/-- (20), (21): the oral and the nasal vowels, pairwise distinct. -/
-def vowels : Finset Segment :=
-  ⟨↑[i, «ɨ̘», u, «ɪ», «ɨ», «ʊ», e, «ə», o, «ɛ», «ɔ», a, «ĩ», «õ», «ə̃», «ã»], by decide⟩
+open _root_.Karaja.Phonology
 
 /-! #### The harmony -/
 
