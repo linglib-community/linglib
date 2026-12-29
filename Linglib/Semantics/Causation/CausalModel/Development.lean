@@ -26,12 +26,12 @@ an intervention settles, in every context under that intervention
 
 ## Main definitions
 
-* `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.ForcedBy`: the value of an equation in Kleene's strong three-valued reading
 * `CausalModel.Forced`: the Kleene development of an observation
 * `CausalModel.CausallyEntails`: the strict development of an observation
 * `CausalModel.IsConsistentSupersituation`: an extension of an observation that settles no
   variable against its strict development
+* `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.development`: the Kleene development as a map on situations
 * `CausalModel.IsConsistent`: an observation that does not contradict its own development
 * `CausalModel.developmentClosure`: the Kleene development as a closure operator on the
@@ -101,12 +101,6 @@ about `v`'s parents.
 namespace CausalModel
 
 variable {U V : Type*} {α : V → Type*} (M : CausalModel U V α)
-
-/-- The context reaches a model only at its roots when the equation of every variable with a
-parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
-inner variables are truth functions of their parents. -/
-class ContextAtRoots : Prop where
-  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
 /-- `M.ForcedBy P v x` says that what `P` settles about the parents of `v` forces `v` to `x`: the
 equation of `v` gives `x` in every context and on every assignment agreeing with it. This is the
@@ -314,6 +308,14 @@ theorem CausallyEntails.solve_intervene_eq (h : M.CausallyEntails s v x) (u : U)
   (Forced.of_causallyEntails h).solve_intervene_eq u
 
 end Intervention
+
+omit hM [∀ v, Nonempty (α v)] in
+variable (M) in
+/-- The context reaches a model only at its roots when the equation of every variable with a
+parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
+inner variables are truth functions of their parents. -/
+class ContextAtRoots : Prop where
+  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
 /-- When the context reaches the model only at its roots, a situation that settles what an
 intervention holds, and whose development settles every root, develops to the world the

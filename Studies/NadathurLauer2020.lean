@@ -78,7 +78,7 @@ variable {M}
 /-- *Make* entails that the effect occurs (footnote 20). -/
 theorem Make.solve_eq {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V} {y : α e}
     (h : Make M s u c x e y) (hu : u ∈ M.contexts s) : M.solve u e = y :=
-  h.1.entails (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
+  h.1.entails _ (mem_contexts_update (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2)
 
 /-- Where only the roots of the dynamics read the context, *cause* holds exactly when the cause is
 necessary and the effect occurs: the occurrence of the cause follows, as the occurrence of the
