@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Discourse.Bias
-public import Linglib.Discourse.Table.Basic
+public import Linglib.Semantics.Questions.Bias
+public import Linglib.Discourse.Table
 
 /-!
 # Farkas & Bruce (2010): On Reacting to Assertions and Polar Questions

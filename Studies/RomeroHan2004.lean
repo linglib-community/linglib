@@ -6,7 +6,7 @@ public import Mathlib.Order.Filter.Ker
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Logic.Modal.Defs
 public import Linglib.Semantics.Polarity.Basic
-public import Linglib.Discourse.Bias
+public import Linglib.Semantics.Questions.Bias
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss

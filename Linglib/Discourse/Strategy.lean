@@ -20,9 +20,9 @@ answer to the higher question.
 There are two ways for the subquestions of a question to settle it. They may be such that resolving
 all of them resolves the question, or such that completely answering all of them completely answers
 it. Both are relative to a context, whose information may be used along with the answers to the
-subquestions. With no information in the context the two agree on partition questions. On a question whose alternatives are only its positive
-answers, resolving the question takes one of them, and answering it completely takes a decision on
-each.
+subquestions. With no information in the context the two agree on partition questions. On a question
+whose alternatives are only its positive answers, resolving the question takes one of them, and
+answering it completely takes a decision on each.
 
 ## Main definitions
 

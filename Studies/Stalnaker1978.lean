@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Stalnaker1978
+public import Linglib.Discourse.CommonGround
 public import Linglib.Semantics.Dynamic.Update.ContextChange
 public import Linglib.Semantics.Reference.Character.Operator
 public import Linglib.Logic.Trivalent.Proposition
@@ -18,7 +19,8 @@ dagger says. No operation on propositions can match the dagger.
 
 A context is represented by its *context set*, the worlds compatible with what the speaker
 presupposes, and the essential effect of an assertion is to eliminate the worlds of the context set
-incompatible with what is said. Three principles constrain assertion. What is asserted is true in
+incompatible with what is said. Each participant has a context set, and the context is nondefective
+when these are all the same. Three principles constrain assertion. What is asserted is true in
 some but not all worlds of the context set. What is said at each world of the context set has a
 truth value at each of them, so that a semantic presupposition is presupposed by the speaker. And
 what is said is the same within the context set, which is exactly what makes the essential effect
@@ -35,6 +37,8 @@ wherever the actual world is known.
 
 ## Main results
 
+* `Stalnaker1978.isNondefective_iff`: a context is nondefective if and only if the context sets of
+  the participants are the same.
 * `Stalnaker1978.box_dagger_iff`: a sentence is a priori if and only if its diagonal is necessary.
 * `Stalnaker1978.isMonster_dagger`: no operation on propositions matches the dagger.
 * `Stalnaker1978.subset_of_secondPrinciple`: a semantic presupposition is presupposed by the
@@ -71,8 +75,8 @@ wherever the actual world is known.
   different from the way it was* (p. 331) needs no diagonalization, since every context appropriate
   to it presupposes that Aristotle exists. Stating this needs a conditional over propositional
   concepts.
-* Nondefective contexts, the effect of the fact that an utterance occurred, and rejection, which
-  blocks only the essential effect (pp. 322–324), are not formalized.
+* The effect of the fact that an utterance occurred, and rejection, which blocks only the essential
+  effect (pp. 322–324), are not formalized.
 
 ## References
 
@@ -84,6 +88,38 @@ wherever the actual world is known.
 namespace Stalnaker1978
 
 open DynamicSemantics Character
+
+/-! ### Nondefective contexts -/
+
+section Nondefective
+
+open CommonGround ModalLogic
+open scoped SetRel
+
+variable {ι W : Type*} (R : ι → SetRel W W) (a : ι) (w : W)
+
+/-- The **context set** of a participant is the set of worlds compatible with what the participant
+presupposes, that is, takes to be common ground. -/
+def contextSet : Set W := {v | w ~[presuppositionRel R a] v}
+
+variable {R w}
+
+/-- A context is nondefective if and only if the context sets of the participants are the same. -/
+theorem isNondefective_iff [∀ a, IsK45Frame (R a)] :
+    IsNondefective R w ↔ ∀ a b, contextSet R a w = contextSet R b w := by
+  rw [CommonGround.isNondefective_iff]
+  have h a b (h : ∀ φ, □[presuppositionRel R a] φ w → □[presuppositionRel R b] φ w) :
+      contextSet R b w ⊆ contextSet R a w := h (· ∈ contextSet R a w) fun _ ↦ id
+  exact ⟨fun hw a b ↦ (h b a (hw b a)).antisymm (h a b (hw a b)),
+    fun hw a b φ hφ v hv ↦ hφ v ((hw b a).subset hv)⟩
+
+variable {a} in
+-- the context set of the conversation, in a nondefective context
+theorem contextSet_eq_of_isNondefective (h : IsNondefective R w) :
+    contextSet R a w = {v | w ~[rel R] v} :=
+  Set.Subset.antisymm (fun _ hv ↦ presuppositionRel_subset a hv) (h a _ fun _ ↦ id)
+
+end Nondefective
 
 /-! ### Two-dimensional operators -/
 

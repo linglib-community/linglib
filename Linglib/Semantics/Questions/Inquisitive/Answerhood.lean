@@ -81,7 +81,7 @@ variable {σ : Set W} {Q : Proposition (Set W)}
 /-! ### Basic relationships -/
 
 theorem mem_of_exists_alt_subset (h : ∃ p ∈ alt Q, σ ⊆ p) : σ ∈ Q :=
-  let ⟨p, hp, hsub⟩ := h
+  let ⟨_, hp, hsub⟩ := h
   Q.isLowerSet hsub (alt_subset _ hp)
 
 theorem mem_iff_exists_alt_subset (hQ : Q.IsNormal) : σ ∈ Q ↔ ∃ p ∈ alt Q, σ ⊆ p :=

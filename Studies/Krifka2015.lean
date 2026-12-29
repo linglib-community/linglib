@@ -2,8 +2,8 @@ module
 
 public import Linglib.Discourse.Commitment.Proposition
 public import Linglib.Logic.Modal.Defs
-public import Linglib.Discourse.Commitment.Space.Basic
-public import Linglib.Discourse.Table.Basic
+public import Linglib.Discourse.Commitment.Space
+public import Linglib.Discourse.Table
 
 /-!
 # Krifka (2015): Bias in Commitment Space Semantics
