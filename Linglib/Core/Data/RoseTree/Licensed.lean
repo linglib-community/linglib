@@ -20,6 +20,7 @@ derivation trees of a context-free grammar are the trees its rules license.
 
 ## Main definitions
 
+* `RoseTree.localTrees`: the local trees of a tree.
 * `RoseTree.Licensed`: the trees a relation licenses.
 
 ## Main results
@@ -42,6 +43,20 @@ the daughters' subtrees and not only their labels is not of this form.
 namespace RoseTree
 
 variable {α : Type*} {R : α → List α → Prop}
+
+/-- The local trees of a tree pair each node's value with the values of its children, one entry
+per node in preorder. -/
+def localTrees (t : RoseTree α) : List (α × List α) :=
+  t.subtrees.map fun s ↦ (s.value, s.children.map value)
+
+@[simp] theorem localTrees_node (a : α) (cs : List (RoseTree α)) :
+    localTrees (node a cs) = (a, cs.map value) :: cs.flatMap localTrees := by
+  simp only [localTrees, subtrees_node, List.map_cons, value_node, children_node, List.map_flatMap]
+  rfl
+
+@[simp] theorem localTrees_map {β : Type*} (f : α → β) (t : RoseTree α) :
+    (map f t).localTrees = t.localTrees.map fun p ↦ (f p.1, p.2.map f) := by
+  simp [localTrees, subtrees_map, Function.comp_def]
 
 /-- `R` licenses `t` when every subtree of `t` satisfies it at its root, `R a ks` reading "a node
 labelled `a` may have daughters labelled `ks`, in order". -/
@@ -146,11 +161,6 @@ theorem Licensed.replaceAt {t s new : RoseTree α} (ht : t.Licensed R) {p : Gorn
 tree. -/
 @[simp] theorem licensed_map {β : Type*} {f : α → β} {R : β → List β → Prop} {t : RoseTree α} :
     (map f t).Licensed R ↔ t.Licensed fun a ks ↦ R (f a) (ks.map f) := by
-  induction t with
-  | node a cs ih =>
-    rw [map_node, licensed_node_iff, licensed_node_iff, List.map_map,
-      show value ∘ map f = f ∘ value from funext fun c ↦ value_map f c, ← List.map_map,
-      List.forall_mem_map]
-    exact and_congr_right fun _ ↦ forall₂_congr fun c hc ↦ ih c hc
+  simp [licensed_iff_forall_mem_localTrees]
 
 end RoseTree

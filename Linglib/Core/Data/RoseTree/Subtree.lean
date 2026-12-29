@@ -25,6 +25,7 @@ addresses of the tree, as `RoseTree/SubtreeAt.lean` shows.
 ## Main definitions
 
 * `RoseTree.IsSubtree`: the subtree relation.
+* `RoseTree.subtrees`: the subtrees in preorder, one per node.
 
 ## Main results
 
@@ -72,6 +73,45 @@ theorem isSubtree_node_iff {a : α} {cs : List (RoseTree α)} :
   simp [isSubtree_node_iff]
 
 /-! ### The list of subtrees -/
+
+mutual
+/-- `subtrees t` lists the subtrees of `t` in preorder, `t` first, one per node. -/
+def subtrees : RoseTree α → List (RoseTree α)
+  | t@(node _ cs) => t :: subtreesList cs
+/-- `subtreesList cs` lists the subtrees of the trees of `cs`. -/
+def subtreesList : List (RoseTree α) → List (RoseTree α)
+  | [] => []
+  | c :: cs => subtrees c ++ subtreesList cs
+end
+
+theorem subtreesList_eq (cs : List (RoseTree α)) : subtreesList cs = cs.flatMap subtrees := by
+  induction cs with
+  | nil => rfl
+  | cons c cs ih => rw [subtreesList, ih, List.flatMap_cons]
+
+@[simp] theorem subtrees_node (a : α) (cs : List (RoseTree α)) :
+    (node a cs).subtrees = node a cs :: cs.flatMap subtrees := by
+  rw [subtrees, subtreesList_eq]
+
+@[simp] theorem head?_subtrees (t : RoseTree α) : t.subtrees.head? = some t := by
+  cases t; simp
+
+theorem subtrees_injective : Function.Injective (subtrees : RoseTree α → List (RoseTree α)) :=
+  fun s t h ↦ by simpa using congrArg List.head? h
+
+@[simp] theorem length_subtrees (t : RoseTree α) : t.subtrees.length = t.numNodes := by
+  induction t with
+  | node a cs ih =>
+    rw [subtrees_node, List.length_cons, List.length_flatMap, numNodes_node,
+      List.map_congr_left ih]
+
+theorem subtrees_map (f : α → β) (t : RoseTree α) :
+    (map f t).subtrees = t.subtrees.map (map f) := by
+  induction t with
+  | node a cs ih =>
+    rw [map_node, subtrees_node, subtrees_node, List.map_cons, ← map_node, List.flatMap_map,
+      List.map_flatMap]
+    exact congrArg _ (List.flatMap_congr fun c hc ↦ ih c hc)
 
 /-- The listed subtrees are exactly the subtrees. -/
 @[simp] theorem mem_subtrees : s ∈ t.subtrees ↔ IsSubtree s t := by

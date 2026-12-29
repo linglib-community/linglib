@@ -123,7 +123,7 @@ theorem parent_mem_branching (ha : a ≠ ⊥) : a.val.parent ∈ t.toTree.branch
   generalize (Order.pred a).subtree = s at hc hso
   obtain ⟨v, cs⟩ := s
   rcases hso with h0 | h2 <;>
-    grind [arity, List.length_eq_zero_iff, children_node]
+    grind [List.length_eq_zero_iff, children_node]
 
 /-! ### Daughters -/
 
