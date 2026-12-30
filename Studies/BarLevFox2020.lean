@@ -67,24 +67,24 @@ structure FreeChoiceWitnesses : Prop where
 variable {R a b} (hF : FreeChoiceWitnesses R a b)
 include hF
 
-private theorem FreeChoiceWitnesses.exists_left :
-    ∃ w ∈ R.preimage (a ∪ b) ∩ R.preimage a, w ∉ R.preimage b ∪ R.preimage (a ∩ b) :=
-  hF.only_left.imp fun _ h ↦ ⟨⟨preimage_mono Set.subset_union_left h.1, h.1⟩,
-    fun h' ↦ h.2 (h'.elim id (fun h' ↦ (preimage_inter_subset _ h').2))⟩
+private theorem FreeChoiceWitnesses.nonempty_left :
+    (R.preimage (a ∪ b) \ (R.preimage b ∪ R.preimage (a ∩ b))).Nonempty :=
+  hF.only_left.imp fun _ h ↦ ⟨preimage_mono Set.subset_union_left h.1,
+    fun h' ↦ h.2 (h'.elim id fun h' ↦ (preimage_inter_subset _ h').2)⟩
 
-private theorem FreeChoiceWitnesses.exists_right :
-    ∃ w ∈ R.preimage (a ∪ b) ∩ R.preimage b, w ∉ R.preimage a ∪ R.preimage (a ∩ b) :=
-  hF.only_right.imp fun _ h ↦ ⟨⟨preimage_mono Set.subset_union_right h.1, h.1⟩,
-    fun h' ↦ h.2 (h'.elim id (fun h' ↦ (preimage_inter_subset _ h').1))⟩
+private theorem FreeChoiceWitnesses.nonempty_right :
+    (R.preimage (a ∪ b) \ (R.preimage a ∪ R.preimage (a ∩ b))).Nonempty :=
+  hF.only_right.imp fun _ h ↦ ⟨preimage_mono Set.subset_union_right h.1,
+    fun h' ↦ h.2 (h'.elim id fun h' ↦ (preimage_inter_subset _ h').1)⟩
 
-private theorem FreeChoiceWitnesses.exists_both :
-    ∃ w ∈ R.preimage (a ∪ b) ∩ R.preimage a ∩ R.preimage b, w ∉ R.preimage (a ∩ b) :=
+private theorem FreeChoiceWitnesses.nonempty_both :
+    ((R.preimage (a ∪ b) ∩ R.preimage a ∩ R.preimage b) \ R.preimage (a ∩ b)).Nonempty :=
   hF.not_both.imp fun _ h ↦ ⟨⟨⟨preimage_mono Set.subset_union_left h.1.1, h.1.1⟩, h.1.2⟩, h.2⟩
 
 /-- Given the witnesses, `◇(a ∨ b)` strengthens to `◇a ∧ ◇b ∧ ¬◇(a ∧ b)`, free choice. -/
 theorem freeChoice : exhᴵᴱ⁺ᴵᴵ (fcAlts R a b) (R.preimage (a ∪ b)) =
     (R.preimage a ∩ R.preimage b) \ R.preimage (a ∩ b) := by
-  rw [fcAlts, exhII_pair (preimage_union ..).le hF.exists_left hF.exists_right hF.exists_both,
+  rw [fcAlts, exhII_pair (preimage_union ..).le hF.nonempty_left hF.nonempty_right hF.nonempty_both,
     Set.inter_assoc,
     Set.inter_eq_right.2 (Set.inter_subset_left.trans (preimage_mono Set.subset_union_left))]
 
@@ -92,14 +92,15 @@ theorem freeChoice : exhᴵᴱ⁺ᴵᴵ (fcAlts R a b) (R.preimage (a ∪ b)) =
 alternatives. -/
 theorem mem_II_fcAlts_iff {q : Set W} :
     q ∈ II (fcAlts R a b) (R.preimage (a ∪ b)) ↔
-      q = R.preimage (a ∪ b) ∨ q = R.preimage a ∨ q = R.preimage b :=
-  mem_II_pair_iff (preimage_union ..).le hF.exists_left hF.exists_right
-    hF.exists_both
+      q = R.preimage (a ∪ b) ∨ q = R.preimage a ∨ q = R.preimage b := by
+  rw [fcAlts, II_pair (preimage_union ..).le hF.nonempty_left hF.nonempty_right hF.nonempty_both]
+  rfl
 
 /-- The only excludable alternative of `◇(a ∨ b)` is the conjunctive one. -/
 theorem mem_IE_fcAlts_iff {q : Set W} :
-    q ∈ IE (fcAlts R a b) (R.preimage (a ∪ b)) ↔ q = R.preimage (a ∩ b) :=
-  mem_IE_pair_iff (preimage_union ..).le hF.exists_left hF.exists_right
+    q ∈ IE (fcAlts R a b) (R.preimage (a ∪ b)) ↔ q = R.preimage (a ∩ b) := by
+  rw [fcAlts, IE_pair (preimage_union ..).le hF.nonempty_left hF.nonempty_right]
+  rfl
 
 end FreeChoice
 
@@ -111,13 +112,11 @@ variable {a b : Set W}
 alternatives, so exhaustification denies it and includes neither disjunct. -/
 theorem simpleDisjunction (h₁ : ∃ w ∈ a, w ∉ b) (h₂ : ∃ w ∈ b, w ∉ a) :
     exhᴵᴱ⁺ᴵᴵ {a ∪ b, a, b, a ∩ b} (a ∪ b) = (a ∪ b) \ (a ∩ b) :=
-  exhII_pair_inter le_rfl (h₁.imp fun _ h ↦ ⟨⟨Or.inl h.1, h.1⟩, h.2⟩)
-    (h₂.imp fun _ h ↦ ⟨⟨Or.inr h.1, h.1⟩, h.2⟩)
+  exhII_pair_inter le_rfl (h₂.imp fun _ h ↦ ⟨.inr h.1, h.2⟩) (h₁.imp fun _ h ↦ ⟨.inl h.1, h.2⟩)
 
 theorem simpleDisjunction_cell (h₁ : ∃ w ∈ a, w ∉ b) (h₂ : ∃ w ∈ b, w ∉ a) :
     cell {a ∪ b, a, b, a ∩ b} (a ∪ b) = ∅ :=
-  cell_pair_inter le_rfl (h₁.imp fun _ h ↦ ⟨⟨Or.inl h.1, h.1⟩, h.2⟩)
-    (h₂.imp fun _ h ↦ ⟨⟨Or.inr h.1, h.1⟩, h.2⟩)
+  cell_pair_inter le_rfl (h₂.imp fun _ h ↦ ⟨.inr h.1, h.2⟩) (h₁.imp fun _ h ↦ ⟨.inl h.1, h.2⟩)
 
 end SimpleDisjunction
 
@@ -184,12 +183,8 @@ theorem sda [∀ w, Std.Total (ord w).le]
       (closestImp ord p r ∩ closestImp ord q r) \ closestImp ord (p ∩ q) r := by
   have hsub : closestImp ord p r ∩ closestImp ord q r ⊆ closestImp ord (p ∪ q) r :=
     fun _ h ↦ mem_closestImp_union h.1 h.2
-  have hcov : closestImp ord (p ∪ q) r ⊆ closestImp ord p r ∪ closestImp ord q r :=
-    fun _ h ↦ mem_closestImp_or_of_mem_union h
-  rw [sdaAlts, exhII_pair hcov
-    (h₁.imp fun w h ↦ ⟨⟨h.1, (hcov h.1).resolve_right fun h' ↦ h.2 (Or.inl h')⟩, h.2⟩)
-    (h₂.imp fun w h ↦ ⟨⟨h.1, (hcov h.1).resolve_left fun h' ↦ h.2 (Or.inl h')⟩, h.2⟩)
-    (h.imp fun w h ↦ ⟨⟨⟨hsub h.1, h.1.1⟩, h.1.2⟩, h.2⟩), Set.inter_assoc, Set.inter_eq_right.2 hsub]
+  rw [sdaAlts, exhII_pair (fun _ h ↦ mem_closestImp_or_of_mem_union h) h₁ h₂
+    (h.imp fun _ h ↦ ⟨⟨⟨hsub h.1, h.1.1⟩, h.1.2⟩, h.2⟩), Set.inter_assoc, Set.inter_eq_right.2 hsub]
 
 /-- Simplification fails when the consequent is one of the disjuncts (71), since the other
 simplification is the only contingent alternative and so is excluded. -/
@@ -243,27 +238,17 @@ theorem orBoth [∀ w, Std.Total (ord w).le]
         closestImp ord (p ∩ q) r]) := by
     simp only [orBothAlts, Matrix.range_cons, Matrix.range_empty, Set.singleton_union,
       Set.union_empty]
-  rw [hA, exhII_insert_range hcov ?_ ?_]
-  · ext w
-    simp [Set.mem_iInter, Fin.forall_fin_succ, and_assoc]
+  have h' : (⋂ i, ![closestImp ord (p \ q) r, closestImp ord (q \ p) r,
+      closestImp ord (p ∩ q) r] i) = closestImp ord (p \ q) r ∩
+        (closestImp ord (q \ p) r ∩ closestImp ord (p ∩ q) r) := by
+    ext w; simp [Fin.forall_fin_succ]
+  rw [hA, exhII_insert_range hcov ?_ ?_, h', Set.inter_assoc, Set.inter_assoc]
   · intro i
     fin_cases i
-    · exact h₁.imp fun w h ↦ ⟨h.1, fun j hj hw ↦ by
-        fin_cases j
-        · exact hj rfl
-        · exact h.2 (Or.inl hw)
-        · exact h.2 (Or.inr hw)⟩
-    · exact h₂.imp fun w h ↦ ⟨h.1, fun j hj hw ↦ by
-        fin_cases j
-        · exact h.2 (Or.inl hw)
-        · exact hj rfl
-        · exact h.2 (Or.inr hw)⟩
-    · exact h₃.imp fun w h ↦ ⟨h.1, fun j hj hw ↦ by
-        fin_cases j
-        · exact h.2 (Or.inl hw)
-        · exact h.2 (Or.inr hw)
-        · exact hj rfl⟩
-  · exact h.imp fun w h ↦ ⟨h.1, fun i ↦ by fin_cases i <;> simp [h.2.1, h.2.2.1, h.2.2.2]⟩
+    · exact h₁.imp fun w h ↦ ⟨h.1.1, by simpa [Fin.forall_fin_succ, not_or] using h.2⟩
+    · exact h₂.imp fun w h ↦ ⟨h.1.1, by simpa [Fin.forall_fin_succ, not_or] using h.2⟩
+    · exact h₃.imp fun w h ↦ ⟨h.1.1, by simpa [Fin.forall_fin_succ, not_or] using h.2⟩
+  · exact h'.symm ▸ h
 
 end Simplification
 
@@ -338,53 +323,32 @@ variable {P Q B}
 Qx ∧ ¬∃x Bx` (44), of which (36) is the modal instance. -/
 theorem universalFreeChoice (hB : ∀ x, B x ⊆ P x ∩ Q x)
     (h₁ : ∃ w, (∀ x, w ∈ P x) ∧ ∀ x, w ∉ Q x) (h₂ : ∃ w, (∀ x, w ∈ Q x) ∧ ∀ x, w ∉ P x)
-    (h₃ : ∃ w, (∀ x, w ∈ P x ↔ w ∉ Q x) ∧ (∃ x, w ∈ P x) ∧ ∃ x, w ∈ Q x)
+    (h₃ : ∃ w, (∀ x, w ∈ P x ∪ Q x) ∧ (∀ x, w ∉ B x) ∧ (∃ x, w ∉ P x) ∧ ∃ x, w ∉ Q x)
     (h : ∃ w, (∀ x, w ∈ P x) ∧ (∀ x, w ∈ Q x) ∧ ∀ x, w ∉ B x) :
     exhᴵᴱ⁺ᴵᴵ (universalAlts P Q B) (⋂ x, P x ∪ Q x) = ((⋂ x, P x) ∩ ⋂ x, Q x) \ ⋃ x, B x := by
-  obtain ⟨x₀⟩ := ‹Nonempty D›
-  rw [universalAlts, exhII_quantified ?_ ?_ ?_ ?_ ?_]
-  · ext w
-    simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_iInter, Set.mem_iUnion, Set.mem_union,
-      not_or, not_exists]
-    constructor
-    · rintro ⟨⟨⟨⟨⟨⟨-, hP⟩, hQ⟩, -⟩, -⟩, -⟩, -, hB'⟩
-      exact ⟨⟨hP, hQ⟩, hB'⟩
-    · rintro ⟨⟨hP, hQ⟩, hB'⟩
-      exact ⟨⟨⟨⟨⟨⟨fun x ↦ Or.inl (hP x), hP⟩, hQ⟩, ⟨x₀, Or.inl (hP x₀)⟩⟩, ⟨x₀, hP x₀⟩⟩,
-        ⟨x₀, hQ x₀⟩⟩, fun hx ↦ hB' x₀ (hx x₀), hB'⟩
-  · intro w hw
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_union] at hw ⊢
-    by_cases hq : ∀ x, w ∉ Q x
-    · exact Or.inl ⟨fun x ↦ (hw x).resolve_right (hq x), ⟨x₀, hw x₀⟩,
-        ⟨x₀, (hw x₀).resolve_right (hq x₀)⟩⟩
-    push Not at hq
-    obtain ⟨y, hy⟩ := hq
-    by_cases hp : ∀ x, w ∉ P x
-    · exact Or.inr (Or.inl ⟨fun x ↦ (hw x).resolve_left (hp x), ⟨x₀, hw x₀⟩, ⟨y, hy⟩⟩)
-    push Not at hp
-    obtain ⟨z, hz⟩ := hp
-    exact Or.inr (Or.inr ⟨⟨x₀, hw x₀⟩, ⟨z, hz⟩, ⟨y, hy⟩⟩)
-  · obtain ⟨w, hP, hQ⟩ := h₁
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_union, not_forall, not_exists]
-    exact ⟨fun x ↦ Or.inl (hP x), hP, ⟨x₀, Or.inl (hP x₀)⟩, ⟨x₀, hP x₀⟩, ⟨x₀, hQ x₀⟩,
-      ⟨x₀, fun h ↦ hQ x₀ (hB x₀ h).2⟩, hQ, fun x h ↦ hQ x (hB x h).2⟩
-  · obtain ⟨w, hQ, hP⟩ := h₂
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_union, not_forall, not_exists]
-    exact ⟨fun x ↦ Or.inr (hQ x), hQ, ⟨x₀, Or.inr (hQ x₀)⟩, ⟨x₀, hQ x₀⟩, ⟨x₀, hP x₀⟩,
-      ⟨x₀, fun h ↦ hP x₀ (hB x₀ h).1⟩, hP, fun x h ↦ hP x (hB x h).1⟩
-  · obtain ⟨w, hPQ, ⟨y, hy⟩, ⟨z, hz⟩⟩ := h₃
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_union, not_forall, not_exists]
-    refine ⟨fun x ↦ by by_cases h : w ∈ P x; exacts [Or.inl h, Or.inr (not_not.1 (mt (hPQ x).2 h))],
-      ⟨y, Or.inl hy⟩, ⟨y, hy⟩, ⟨z, hz⟩, ⟨z, (hPQ z).not.2 (not_not.2 hz)⟩, ⟨y, (hPQ y).1 hy⟩,
-      ⟨y, fun h ↦ (hPQ y).1 hy (hB y h).2⟩, fun x h ↦ (hPQ x).1 (hB x h).1 (hB x h).2⟩
-  · obtain ⟨w, hP, hQ, hB'⟩ := h
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_union, not_forall, not_exists]
-    exact ⟨fun x ↦ Or.inl (hP x), hP, hQ, ⟨x₀, Or.inl (hP x₀)⟩, ⟨x₀, hP x₀⟩, ⟨x₀, hQ x₀⟩,
-      ⟨x₀, hB' x₀⟩, hB'⟩
+  rw [universalAlts, exhII_quantified]
+  · rw [Set.inter_assoc, Set.inter_eq_right.2]
+    exact fun w hw ↦ Set.mem_iInter.2 fun x ↦ .inl (Set.mem_iInter.1 hw.1 x)
+  · exact Set.iInter_subset_iUnion
+  · exact Set.iInter_subset_iUnion
+  · exact Set.iInter_subset_iUnion
+  · exact Set.iUnion_mono fun _ ↦ Set.subset_union_left
+  · exact Set.iUnion_mono fun _ ↦ Set.subset_union_right
+  · exact Set.subset_inter (Set.iUnion_mono fun x ↦ (hB x).trans Set.inter_subset_left)
+      (Set.iUnion_mono fun x ↦ (hB x).trans Set.inter_subset_right)
+  · exact fun w hw ↦ Set.mem_iInter.2 fun x ↦ (Set.mem_iInter.1 hw.1 x).resolve_right
+      fun h ↦ hw.2 (Set.mem_iUnion.2 ⟨x, h⟩)
+  · exact fun w hw ↦ Set.mem_iInter.2 fun x ↦ (Set.mem_iInter.1 hw.1 x).resolve_left
+      fun h ↦ hw.2 (Set.mem_iUnion.2 ⟨x, h⟩)
+  · exact h₁.imp fun w hw ↦ ⟨Set.mem_iInter.2 fun x ↦ .inl (hw.1 x), by simpa using hw.2⟩
+  · exact h₂.imp fun w hw ↦ ⟨Set.mem_iInter.2 fun x ↦ .inr (hw.1 x), by simpa using hw.2⟩
+  · obtain ⟨w, hPQ, hB', ⟨y, hy⟩, ⟨z, hz⟩⟩ := h₃
+    refine ⟨w, ⟨⟨Set.mem_iInter.2 hPQ, Set.mem_iUnion.2 ⟨z, (hPQ z).resolve_right hz⟩⟩,
+      Set.mem_iUnion.2 ⟨y, (hPQ y).resolve_left hy⟩⟩, ?_⟩
+    simp only [Set.mem_union, Set.mem_iInter, Set.mem_iUnion, not_or, not_forall, not_exists]
+    exact ⟨⟨⟨y, hy⟩, ⟨z, hz⟩⟩, hB'⟩
+  · exact h.imp fun w hw ↦ ⟨⟨⟨Set.mem_iInter.2 fun x ↦ .inl (hw.1 x), Set.mem_iInter.2 hw.1⟩,
+      Set.mem_iInter.2 hw.2.1⟩, by simpa using hw.2.2⟩
 
 section Negative
 
@@ -400,64 +364,31 @@ def negativeUniversalAlts : Set (Set W) :=
 variable {R p q}
 
 /-- Given the corresponding worlds, `¬∃x □(px ∧ qx)` strengthens to negative universal free choice
-`¬∃x □px ∧ ¬∃x □qx ∧ ∀x □(px ∨ qx)` (47). -/
+`¬∃x □px ∧ ¬∃x □qx ∧ ∀x □(px ∨ qx)` (47). It is universal free choice for `¬□px ∨ ¬□qx`. -/
 theorem negativeUniversalFreeChoice
     (h₁ : ∃ w, (∀ x, w ∉ R.core (p x)) ∧ ∀ x, w ∈ R.core (q x))
     (h₂ : ∃ w, (∀ x, w ∉ R.core (q x)) ∧ ∀ x, w ∈ R.core (p x))
     (h₃ : ∃ w, (∀ x, w ∈ R.core (p x ∪ q x)) ∧ (∀ x, w ∉ R.core (p x ∩ q x)) ∧
-      (∃ x, w ∈ R.core (p x)) ∧ (∃ x, w ∈ R.core (q x)) ∧ (∃ x, w ∉ R.core (p x)) ∧
-      ∃ x, w ∉ R.core (q x))
+      (∃ x, w ∈ R.core (p x)) ∧ ∃ x, w ∈ R.core (q x))
     (h : ∃ w, (∀ x, w ∉ R.core (p x)) ∧ (∀ x, w ∉ R.core (q x)) ∧ ∀ x, w ∈ R.core (p x ∪ q x)) :
     exhᴵᴱ⁺ᴵᴵ (negativeUniversalAlts R p q) (⋃ x, R.core (p x ∩ q x))ᶜ =
       ((⋃ x, R.core (p x))ᶜ ∩ (⋃ x, R.core (q x))ᶜ) ∩ ⋂ x, R.core (p x ∪ q x) := by
-  obtain ⟨x₀⟩ := ‹Nonempty D›
-  have hpq : ∀ {w : W} {x : D}, w ∉ R.core (p x) → w ∉ R.core (p x ∩ q x) :=
-    fun h h' ↦ h fun v hv ↦ (h' hv).1
-  have hqp : ∀ {w : W} {x : D}, w ∉ R.core (q x) → w ∉ R.core (p x ∩ q x) :=
-    fun h h' ↦ h fun v hv ↦ (h' hv).2
-  rw [negativeUniversalAlts, exhII_quantified ?_ ?_ ?_ ?_ ?_]
-  · ext w
-    simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_union, Set.mem_compl_iff,
-      Set.mem_iInter, Set.mem_iUnion, not_or, not_exists, not_forall, not_not]
-    constructor
-    · rintro ⟨⟨⟨⟨⟨⟨-, hP⟩, hQ⟩, -⟩, -⟩, -⟩, -, hPQ⟩
-      exact ⟨⟨hP, hQ⟩, hPQ⟩
-    · rintro ⟨⟨hP, hQ⟩, hPQ⟩
-      exact ⟨⟨⟨⟨⟨⟨fun x ↦ hpq (hP x), hP⟩, hQ⟩, ⟨x₀, hpq (hP x₀)⟩⟩, ⟨x₀, hP x₀⟩⟩, ⟨x₀, hQ x₀⟩⟩,
-        ⟨x₀, hPQ x₀⟩, hPQ⟩
-  · intro w hw
-    simp only [Set.mem_compl_iff, Set.mem_iInter, Set.mem_iUnion, not_exists, not_forall] at hw ⊢
-    by_cases hp : ∀ x, w ∉ R.core (p x)
-    · exact Or.inl ⟨hp, ⟨x₀, hw x₀⟩, ⟨x₀, hp x₀⟩⟩
-    push Not at hp
-    obtain ⟨y, hy⟩ := hp
-    by_cases hq : ∀ x, w ∉ R.core (q x)
-    · exact Or.inr (Or.inl ⟨hq, ⟨x₀, hw x₀⟩, ⟨x₀, hq x₀⟩⟩)
-    push Not at hq
-    obtain ⟨z, hz⟩ := hq
-    exact Or.inr (Or.inr ⟨⟨x₀, hw x₀⟩, ⟨z, fun h ↦ hw z fun v hv ↦ ⟨h hv, hz hv⟩⟩,
-      ⟨y, fun h ↦ hw y fun v hv ↦ ⟨hy hv, h hv⟩⟩⟩)
-  · obtain ⟨w, hP, hQ⟩ := h₁
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_compl_iff, Set.mem_iInter, Set.mem_iUnion, not_exists, not_forall, not_not]
-    exact ⟨fun x ↦ hpq (hP x), hP, ⟨x₀, hpq (hP x₀)⟩, ⟨x₀, hP x₀⟩, ⟨x₀, hQ x₀⟩,
-      ⟨x₀, core_mono Set.subset_union_right (hQ x₀)⟩, hQ,
-      fun x ↦ core_mono Set.subset_union_right (hQ x)⟩
-  · obtain ⟨w, hQ, hP⟩ := h₂
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_compl_iff, Set.mem_iInter, Set.mem_iUnion, not_exists, not_forall, not_not]
-    exact ⟨fun x ↦ hqp (hQ x), hQ, ⟨x₀, hqp (hQ x₀)⟩, ⟨x₀, hQ x₀⟩, ⟨x₀, hP x₀⟩,
-      ⟨x₀, core_mono Set.subset_union_left (hP x₀)⟩, hP,
-      fun x ↦ core_mono Set.subset_union_left (hP x)⟩
-  · obtain ⟨w, hPQ, hB, ⟨y, hy⟩, ⟨z, hz⟩, ⟨y', hy'⟩, ⟨z', hz'⟩⟩ := h₃
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_compl_iff, Set.mem_iInter, Set.mem_iUnion, not_exists, not_forall, not_not]
-    exact ⟨hB, ⟨x₀, hB x₀⟩, ⟨y', hy'⟩, ⟨z', hz'⟩, ⟨y, hy⟩, ⟨z, hz⟩, ⟨x₀, hPQ x₀⟩, hPQ⟩
-  · obtain ⟨w, hP, hQ, hPQ⟩ := h
-    refine ⟨w, ?_⟩
-    simp only [Set.mem_compl_iff, Set.mem_iInter, Set.mem_iUnion, not_exists, not_forall, not_not]
-    exact ⟨fun x ↦ hpq (hP x), hP, hQ, ⟨x₀, hpq (hP x₀)⟩, ⟨x₀, hP x₀⟩, ⟨x₀, hQ x₀⟩, ⟨x₀, hPQ x₀⟩,
-      hPQ⟩
+  have hA : negativeUniversalAlts R p q = universalAlts (fun x ↦ (R.core (p x))ᶜ)
+      (fun x ↦ (R.core (q x))ᶜ) fun x ↦ (R.core (p x ∪ q x))ᶜ := by
+    simp only [negativeUniversalAlts, universalAlts, core_inter, Set.compl_iUnion, Set.compl_iInter,
+      Set.compl_inter]
+  have hφ : (⋃ x, R.core (p x ∩ q x))ᶜ = ⋂ x, (R.core (p x))ᶜ ∪ (R.core (q x))ᶜ := by
+    simp only [core_inter, Set.compl_iUnion, Set.compl_inter]
+  rw [hA, hφ, universalFreeChoice]
+  · simp only [Set.compl_iUnion, ← Set.compl_iInter, sdiff_compl]
+  · exact fun x ↦ Set.subset_inter
+      (Set.compl_subset_compl.2 (core_mono Set.subset_union_left))
+      (Set.compl_subset_compl.2 (core_mono Set.subset_union_right))
+  · simpa only [Set.mem_compl_iff, not_not] using h₁
+  · simpa only [Set.mem_compl_iff, not_not] using h₂
+  · simpa only [core_inter, Set.mem_inter_iff, Set.mem_union, Set.mem_compl_iff, not_and_or,
+      not_not, and_left_comm] using h₃
+  · simpa only [Set.mem_compl_iff, not_not] using h
 
 end Negative
 
@@ -483,56 +414,29 @@ theorem freeChoiceOverUniversal
     (h : ∃ w ∈ R.preimage (⋂ x, p x) ∩ R.preimage (⋂ x, q x), w ∉ R.preimage (⋃ x, p x ∩ q x)) :
     exhᴵᴱ⁺ᴵᴵ (overUniversalAlts R p q) (R.preimage (⋂ x, p x ∪ q x)) =
       (R.preimage (⋂ x, p x) ∩ R.preimage (⋂ x, q x)) \ R.preimage (⋃ x, p x ∩ q x) := by
-  obtain ⟨x₀⟩ := ‹Nonempty D›
   have hφ : R.preimage (⋂ x, p x) ⊆ R.preimage (⋂ x, p x ∪ q x) :=
     preimage_mono (Set.iInter_mono fun x ↦ Set.subset_union_left)
   have hφ' : R.preimage (⋂ x, q x) ⊆ R.preimage (⋂ x, p x ∪ q x) :=
     preimage_mono (Set.iInter_mono fun x ↦ Set.subset_union_right)
-  have he : R.preimage (⋂ x, p x) ⊆ R.preimage (⋃ x, p x ∪ q x) :=
-    preimage_mono fun w h ↦ Set.mem_iUnion.2 ⟨x₀, Or.inl (Set.mem_iInter.1 h x₀)⟩
   have he₁ : R.preimage (⋂ x, p x) ⊆ R.preimage (⋃ x, p x) :=
-    preimage_mono fun w h ↦ Set.mem_iUnion.2 ⟨x₀, Set.mem_iInter.1 h x₀⟩
+    preimage_mono Set.iInter_subset_iUnion
   have he₂ : R.preimage (⋂ x, q x) ⊆ R.preimage (⋃ x, q x) :=
-    preimage_mono fun w h ↦ Set.mem_iUnion.2 ⟨x₀, Set.mem_iInter.1 h x₀⟩
-  have hsb : R.preimage (⋂ x, p x ∩ q x) ⊆ R.preimage (⋃ x, p x ∩ q x) :=
-    preimage_mono fun w h ↦ Set.mem_iUnion.2 ⟨x₀, Set.mem_iInter.1 h x₀⟩
-  have hbp : R.preimage (⋃ x, p x ∩ q x) ⊆ R.preimage (⋃ x, p x) :=
-    preimage_mono (Set.iUnion_mono fun x ↦ Set.inter_subset_left)
-  have hbq : R.preimage (⋃ x, p x ∩ q x) ⊆ R.preimage (⋃ x, q x) :=
-    preimage_mono (Set.iUnion_mono fun x ↦ Set.inter_subset_right)
-  rw [overUniversalAlts, exhII_quantified ?_ ?_ ?_ ?_ ?_]
-  · ext w
-    simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_union, not_or]
-    exact ⟨fun h ↦ ⟨⟨h.1.1.1.1.1.2, h.1.1.1.1.2⟩, h.2.2⟩,
-      fun h ↦ ⟨⟨⟨⟨⟨⟨hφ h.1.1, h.1.1⟩, h.1.2⟩, he h.1.1⟩, he₁ h.1.1⟩, he₂ h.1.2⟩,
-        fun h' ↦ h.2 (hsb h'), h.2⟩⟩
-  · rintro w ⟨v, hvpq, hv⟩
-    have hvpq' := fun x ↦ Set.mem_iInter.1 hvpq x
-    by_cases hq : ∀ x, v ∉ q x
-    · exact Or.inl ⟨⟨v, Set.mem_iInter.2 fun x ↦ (hvpq' x).resolve_right (hq x), hv⟩,
-        ⟨v, Set.mem_iUnion.2 ⟨x₀, hvpq' x₀⟩, hv⟩,
-        ⟨v, Set.mem_iUnion.2 ⟨x₀, (hvpq' x₀).resolve_right (hq x₀)⟩, hv⟩⟩
-    push Not at hq
-    obtain ⟨y, hy⟩ := hq
-    by_cases hp : ∀ x, v ∉ p x
-    · exact Or.inr (Or.inl ⟨⟨v, Set.mem_iInter.2 fun x ↦ (hvpq' x).resolve_left (hp x), hv⟩,
-        ⟨v, Set.mem_iUnion.2 ⟨x₀, hvpq' x₀⟩, hv⟩, ⟨v, Set.mem_iUnion.2 ⟨y, hy⟩, hv⟩⟩)
-    push Not at hp
-    obtain ⟨z, hz⟩ := hp
-    exact Or.inr (Or.inr ⟨⟨v, Set.mem_iUnion.2 ⟨x₀, hvpq' x₀⟩, hv⟩,
-      ⟨v, Set.mem_iUnion.2 ⟨z, hz⟩, hv⟩, ⟨v, Set.mem_iUnion.2 ⟨y, hy⟩, hv⟩⟩)
-  · obtain ⟨w, hP, hQ⟩ := h₁
-    exact ⟨w, hφ hP, hP, he hP, he₁ hP, fun h ↦ hQ (he₂ h), fun h ↦ hQ (hbq (hsb h)), hQ,
-      fun h ↦ hQ (hbq h)⟩
-  · obtain ⟨w, hQ, hP⟩ := h₂
-    exact ⟨w, hφ' hQ, hQ, preimage_mono (Set.iUnion_mono fun x ↦ Set.subset_union_right) (he₂ hQ),
-      he₂ hQ, fun h ↦ hP (he₁ h), fun h ↦ hP (hbp (hsb h)), hP, fun h ↦ hP (hbp h)⟩
-  · obtain ⟨w, ⟨⟨hPQ, hP⟩, hQ⟩, hn⟩ := h₃
-    simp only [Set.mem_union, not_or] at hn
-    exact ⟨w, hPQ, preimage_mono (Set.iUnion_mono fun x ↦ Set.subset_union_left) hP, hP, hQ, hn.1.1,
-      hn.1.2, fun h ↦ hn.2 (hsb h), hn.2⟩
-  · obtain ⟨w, ⟨hP, hQ⟩, hB⟩ := h
-    exact ⟨w, hφ hP, hP, hQ, he hP, he₁ hP, he₂ hQ, fun h ↦ hB (hsb h), hB⟩
+    preimage_mono Set.iInter_subset_iUnion
+  rw [overUniversalAlts, exhII_quantified he₁ he₂]
+  · rw [Set.inter_assoc, Set.inter_eq_right.2 (Set.inter_subset_left.trans hφ)]
+  · exact preimage_mono Set.iInter_subset_iUnion
+  · exact preimage_mono (Set.iUnion_mono fun _ ↦ Set.subset_union_left)
+  · exact preimage_mono (Set.iUnion_mono fun _ ↦ Set.subset_union_right)
+  · exact Set.subset_inter (preimage_mono (Set.iUnion_mono fun _ ↦ Set.inter_subset_left))
+      (preimage_mono (Set.iUnion_mono fun _ ↦ Set.inter_subset_right))
+  · exact fun w ⟨⟨v, hv, hwv⟩, hn⟩ ↦ ⟨v, Set.mem_iInter.2 fun x ↦
+      (Set.mem_iInter.1 hv x).resolve_right fun h ↦ hn ⟨v, Set.mem_iUnion.2 ⟨x, h⟩, hwv⟩, hwv⟩
+  · exact fun w ⟨⟨v, hv, hwv⟩, hn⟩ ↦ ⟨v, Set.mem_iInter.2 fun x ↦
+      (Set.mem_iInter.1 hv x).resolve_left fun h ↦ hn ⟨v, Set.mem_iUnion.2 ⟨x, h⟩, hwv⟩, hwv⟩
+  · exact h₁.imp fun _ h ↦ ⟨hφ h.1, h.2⟩
+  · exact h₂.imp fun _ h ↦ ⟨hφ' h.1, h.2⟩
+  · exact h₃
+  · exact h.imp fun _ h ↦ ⟨⟨⟨hφ h.1.1, h.1.1⟩, h.1.2⟩, h.2⟩
 
 end OverUniversal
 
@@ -599,31 +503,13 @@ theorem simplificationMost
     exhᴵᴱ⁺ᴵᴵ (mostAlts P Q S) {w | Most (P w ∪ Q w) (S w)} =
       ({w | Most (P w ∪ Q w) (S w)} ∩ {w | Most (P w) (S w)} ∩ {w | Most (Q w) (S w)}) \
         {w | Overlaps (P w ∩ Q w) (S w)} := by
-  rw [mostAlts, exhII_quantified ?_ ?_ ?_ ?_ ?_]
-  · ext w
-    simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq, not_or]
-    exact ⟨fun h ↦ ⟨⟨⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2⟩, h.1.1.1.1.2⟩, h.2.2⟩,
-      fun h ↦ ⟨⟨⟨⟨⟨⟨h.1.1.1, h.1.1.2⟩, h.1.2⟩, h.1.1.1.overlaps⟩, h.1.1.2.overlaps⟩,
-        h.1.2.overlaps⟩, fun h' ↦ h.2 h'.overlaps, h.2⟩⟩
-  · intro w hw
-    simp only [Set.mem_ofPred_eq] at hw ⊢
-    rcases overlaps_union_iff.1 hw.overlaps with hP | hQ
-    · by_cases hQ : Overlaps (Q w) (S w)
-      · exact Or.inr (Or.inr ⟨hw.overlaps, hP, hQ⟩)
-      · exact Or.inl ⟨hw.of_union hQ, hw.overlaps, hP⟩
-    · by_cases hP : Overlaps (P w) (S w)
-      · exact Or.inr (Or.inr ⟨hw.overlaps, hP, hQ⟩)
-      · exact Or.inr (Or.inl ⟨hw.of_union_right hP, hw.overlaps, hQ⟩)
-  · obtain ⟨w, hPQ, hP, hQ⟩ := h₁
-    exact ⟨w, hPQ, hP, hPQ.overlaps, hP.overlaps, fun h ↦ hQ h.overlaps,
-      fun h ↦ hQ h.overlaps.of_inter_right, hQ, fun h ↦ hQ h.of_inter_right⟩
-  · obtain ⟨w, hPQ, hQ, hP⟩ := h₂
-    exact ⟨w, hPQ, hQ, hPQ.overlaps, hQ.overlaps, fun h ↦ hP h.overlaps,
-      fun h ↦ hP h.overlaps.of_inter_left, hP, fun h ↦ hP h.of_inter_left⟩
-  · obtain ⟨w, hPQ, hP, hQ, hP', hQ', hB⟩ := h₃
-    exact ⟨w, hPQ, hPQ.overlaps, hP', hQ', hP, hQ, fun h ↦ hB h.overlaps, hB⟩
-  · obtain ⟨w, hPQ, hP, hQ, hB⟩ := h
-    exact ⟨w, hPQ, hP, hQ, hPQ.overlaps, hP.overlaps, hQ.overlaps, fun h ↦ hB h.overlaps, hB⟩
+  refine exhII_quantified (fun _ ↦ Most.overlaps) (fun _ ↦ Most.overlaps) (fun _ ↦ Most.overlaps)
+    (fun _ h ↦ overlaps_union_iff.2 (.inl h)) (fun _ h ↦ overlaps_union_iff.2 (.inr h))
+    (fun _ h ↦ ⟨h.of_inter_left, h.of_inter_right⟩) (fun _ h ↦ h.1.of_union h.2)
+    (fun _ h ↦ h.1.of_union_right h.2) (h₁.imp fun _ h ↦ ⟨h.1, h.2.2⟩)
+    (h₂.imp fun _ h ↦ ⟨h.1, h.2.2⟩) ?_ (h.imp fun _ h ↦ ⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2⟩)
+  obtain ⟨w, hPQ, hP, hQ, hP', hQ', hB⟩ := h₃
+  exact ⟨w, ⟨⟨hPQ, hP'⟩, hQ'⟩, fun h ↦ h.elim (·.elim hP hQ) hB⟩
 
 end Most
 

@@ -342,8 +342,8 @@ theorem exhII_like_sup_gen (h₁ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁) (h₂ 
     (fun w hw ↦ like_sup.2 ((hU w).gen_union hw.1 hw.2)) h₁ h₂ h
 
 -- fn. 29: the conjunctive alternative restricts GEN by an intersection and is denied
-theorem exhII_like_sup_inf_gen (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₁, w ∉ 𝓛 Q₂ ∪ 𝓛 (Q₁ ⊓ Q₂))
-    (h₂ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₂, w ∉ 𝓛 Q₁ ∪ 𝓛 (Q₁ ⊓ Q₂))
+theorem exhII_like_sup_inf_gen (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂), w ∉ 𝓛 Q₂ ∪ 𝓛 (Q₁ ⊓ Q₂))
+    (h₂ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂), w ∉ 𝓛 Q₁ ∪ 𝓛 (Q₁ ⊓ Q₂))
     (h : ∃ w ∈ 𝓛 Q₁ ∩ 𝓛 Q₂, w ∉ 𝓛 (Q₁ ⊓ Q₂)) :
     exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂, 𝓛 (Q₁ ⊓ Q₂)} (𝓛 (Q₁ ⊔ Q₂)) =
       (𝓛 Q₁ ∩ 𝓛 Q₂) \ 𝓛 (Q₁ ⊓ Q₂) := by
