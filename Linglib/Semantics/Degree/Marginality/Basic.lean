@@ -10,6 +10,7 @@ public import Mathlib.Order.Comparable
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.Quotient
+public import Linglib.Semantics.Degree.Sorites.Order
 
 /-!
 # Marginal and large differences
@@ -26,6 +27,10 @@ marginally smaller implies smaller, that marginal differences are irrelevant to 
 that large differences extend along the order hold on every marginal scale. Its two remaining
 axioms, that some difference is large and that a large difference decomposes into a marginal step
 and a large one on either side, are the predicate `MarginalScale.IsML`.
+
+At most marginal difference is transitive, so the premises of a soritical argument along it are
+satisfiable. A downward closed predicate satisfies them exactly from a degree to a largely greater
+one.
 
 ## Main definitions
 
@@ -49,6 +54,9 @@ and a large one on either side, are the predicate `MarginalScale.IsML`.
   and none has an endpoint facing another.
 * `MarginalScale.IsML.infinite_Ioo`: in a scale satisfying ML theory, infinitely many degrees lie
   between two that differ largely.
+* `MarginalScale.exists_isLowerSet_sorites_iff`: a downward closed predicate satisfies the premises
+  of a soritical argument along at most marginal differences exactly when its base case is largely
+  smaller than its counterexample.
 
 ## Implementation notes
 
@@ -386,5 +394,21 @@ theorem ofMarginallyLT_eq_self (ml : MarginalScale α) :
   ext fun _ _ ↦ (ofMarginallyLT_atMostMarginal_iff ..).trans atMostMarginal_iff.symm
 
 end OfMarginallyLT
+
+/-! ### Soritical arguments -/
+
+section Sorites
+
+variable {a b : α}
+
+/-- A downward closed predicate satisfies the premises of a soritical argument from `a` to `b`
+along at most marginal differences exactly when `a` is largely smaller than `b`. -/
+theorem exists_isLowerSet_sorites_iff :
+    (∃ P : α → Prop, IsLowerSet {x | P x} ∧ Sorites P ml.AtMostMarginal a b) ↔
+      ml.LargelyLT a b := by
+  simpa only [toBlock_eq_toBlock, toBlock_lt_toBlock] using
+    ml.toBlock_mono.exists_isLowerSet_sorites_iff (a := a) (b := b)
+
+end Sorites
 
 end MarginalScale

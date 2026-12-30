@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.Comparable
 public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Semantics.Vagueness.Sorites
+public import Linglib.Semantics.Degree.Sorites.Basic
 
 /-!
 # Soritical arguments on ordered sets

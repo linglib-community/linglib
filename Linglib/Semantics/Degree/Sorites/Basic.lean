@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Vagueness.Tolerance
+public import Mathlib.Logic.Relation
 
 /-!
 # Soritical arguments
@@ -27,7 +27,6 @@ relate and that a chain of two steps joins, and no predicate satisfies the premi
 
 ## Main results
 
-* `sorites_iff_subset_core`: the tolerance premise says that whatever is `P` is strictly `P`.
 * `exists_sorites_iff`: some predicate satisfies the premises from `a` to `b` exactly when `b` is
   not reachable from `a`.
 * `Sorites.reflTransGen`: tolerance along a relation is tolerance along its finite chains.
@@ -45,13 +44,12 @@ is the contradiction of the paradox.
 
 ## References
 
-* [cobreros-etal-2012]
 * [van-rooij-2011a]
 -/
 
 @[expose] public section
 
-open Relation SetRel
+open Relation
 
 /-- The premises of a soritical argument are a base case `a` with `P`, tolerance of `P` along `R`,
 and a counterexample `b` without `P`. -/
@@ -102,22 +100,12 @@ end Sorites
 
 section Relation
 
-variable {α : Type*} {P : α → Prop} {R : α → α → Prop} {a b : α}
-
-theorem sorites_swap_iff : Sorites (¬ P ·) (Function.swap R) b a ↔ Sorites P R a b :=
-  ⟨fun h ↦ by simpa using h.swap, Sorites.swap⟩
+variable {α : Type*} {R : α → α → Prop} {a b : α}
 
 /-- Some predicate satisfies the premises of a soritical argument from `a` to `b` exactly when no
 finite chain of steps leads from `a` to `b`. -/
 theorem exists_sorites_iff : (∃ P, Sorites P R a b) ↔ ¬ ReflTransGen R a b :=
   ⟨fun ⟨_, h⟩ ↦ h.not_reflTransGen, fun h ↦ ⟨ReflTransGen R a, .refl, fun _ _ ↦ .tail, h⟩⟩
-
-/-- The premises of a soritical argument say that the base case is a member, that the counterexample
-is not, and that every member is a strict member. -/
-theorem sorites_iff_subset_core {P : Set α} {R : SetRel α α} :
-    Sorites (· ∈ P) (· ~[R] ·) a b ↔ a ∈ P ∧ P ⊆ R.core P ∧ b ∉ P :=
-  ⟨fun h ↦ ⟨h.base, fun _ hx _ hxy ↦ h.tolerance hx hxy, h.counter⟩,
-    fun ⟨ha, hP, hb⟩ ↦ ⟨ha, fun _ _ hx hxy ↦ hP hx hxy, hb⟩⟩
 
 end Relation
 
@@ -126,12 +114,6 @@ end Relation
 section Transitive
 
 variable {α : Type*} {R : α → α → Prop} {a b : α}
-
-/-- Along a transitive relation, being strictly `P` satisfies the premises of a soritical argument
-between any strict case and any other thing. -/
-theorem sorites_core {R : SetRel α α} [R.IsTrans] {P : Set α} (ha : a ∈ R.core P)
-    (hb : b ∉ R.core P) : Sorites (· ∈ R.core P) (· ~[R] ·) a b :=
-  ⟨ha, fun _ _ hx hxy _ hyz ↦ hx (R.trans hxy hyz), hb⟩
 
 /-- Along a preorder relation, some predicate satisfies the premises of a soritical argument exactly
 when its base case is not related to its counterexample. -/
@@ -142,7 +124,7 @@ theorem exists_sorites_iff_not [Std.Refl R] [IsTrans α R] : (∃ P, Sorites P R
 soritical argument between any two things that it does not relate. -/
 theorem forall_exists_sorites_iff_isTrans [Std.Refl R] :
     (∀ a b, ¬ R a b → ∃ P, Sorites P R a b) ↔ IsTrans α R :=
-  ⟨fun h ↦ ⟨fun a _ c hab hbc ↦ by_contra fun hac ↦
+  ⟨fun h ↦ ⟨fun a _ c hab hbc ↦ Classical.byContradiction fun hac ↦
       exists_sorites_iff.1 (h a c hac) ((ReflTransGen.single hab).tail hbc)⟩,
     fun _ _ _ ↦ exists_sorites_iff_not.2⟩
 

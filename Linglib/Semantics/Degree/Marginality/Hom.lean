@@ -20,8 +20,6 @@ difference. These are the representations of the measurement theory of Dinis and
 
 ## Main results
 
-* `MarginalScale.isHom_iff_atMostMarginal`: a map is a homomorphism exactly when it is strictly
-  monotone and preserves and reflects at most marginal difference.
 * `MarginalScale.isHom_lex_iff`: a map into lexicographic pairs is a homomorphism exactly when its
   block coordinate pulls back largely smaller than and its location coordinate grows along
   marginal steps.
@@ -59,14 +57,6 @@ theorem IsHom.largelyLT_iff (hf : ml.IsHom ml' f) : ml'.LargelyLT (f x) (f y) �
 theorem IsHom.atMostMarginal_iff (hf : ml.IsHom ml' f) :
     ml'.AtMostMarginal (f x) (f y) ↔ ml.AtMostMarginal x y := by
   simp only [atMostMarginal_iff_incompRel, IncompRel, hf.largelyLT_iff]
-
-/-- A map is a homomorphism exactly when it is strictly monotone and preserves and reflects at
-most marginal difference. -/
-theorem isHom_iff_atMostMarginal : ml.IsHom ml' f ↔
-    StrictMono f ∧ ∀ x y, ml'.AtMostMarginal (f x) (f y) ↔ ml.AtMostMarginal x y :=
-  ⟨fun hf ↦ ⟨hf.strictMono, fun _ _ ↦ hf.atMostMarginal_iff⟩, fun ⟨hf, h⟩ ↦ ⟨hf, fun x y ↦ by
-    rw [marginallyLT_iff_lt_and_atMostMarginal, marginallyLT_iff_lt_and_atMostMarginal,
-      hf.lt_iff_lt, h]⟩⟩
 
 variable (ml) in
 protected theorem IsHom.id : ml.IsHom ml id := ⟨strictMono_id, fun _ _ ↦ Iff.rfl⟩

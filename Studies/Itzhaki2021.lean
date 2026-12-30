@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Vagueness.OrderedGroup
+public import Linglib.Semantics.Degree.Sorites.OrderedGroup
 public import Mathlib.Algebra.Order.Ring.StandardPart
 public import Mathlib.Analysis.Real.Hyperreal
 

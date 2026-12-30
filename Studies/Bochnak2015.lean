@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Algebra.Group.ReflTransGen
 public import Linglib.Core.Order.IntervalOrder.Basic
-public import Linglib.Semantics.Vagueness.Order
+public import Linglib.Semantics.Degree.Sorites.Order
 public import Linglib.Semantics.Delineation
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Basic.Real.Basic

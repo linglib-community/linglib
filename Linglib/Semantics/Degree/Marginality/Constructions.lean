@@ -33,8 +33,6 @@ the group.
   `ℚ ×ₗ ℤ`.
 * `MarginalScale.isML_ofAddSubgroup`: the scale of a subgroup satisfies ML theory when the
   subgroup is neither trivial nor everything.
-* `MarginalScale.not_ofArchimedeanClass_largelyLT`: in an archimedean group the scale of a class
-  has no large difference.
 
 ## References
 
@@ -144,13 +142,6 @@ theorem ofArchimedeanClass_atMostMarginal_iff {A : ArchimedeanClass G} :
 theorem ofArchimedeanClass_largelyLT_iff {A : ArchimedeanClass G} :
     (ofArchimedeanClass A).LargelyLT x y ↔ x < y ∧ ArchimedeanClass.mk (y - x) < A := by
   rw [largelyLT_iff_lt_and_not_atMostMarginal, ofArchimedeanClass_atMostMarginal_iff, not_le]
-
-/-- In an archimedean group no difference is large in the scale of the class of a nonzero
-element. -/
-theorem not_ofArchimedeanClass_largelyLT [Archimedean G] {d : G} (hd : d ≠ 0) :
-    ¬ (ofArchimedeanClass (ArchimedeanClass.mk d)).LargelyLT x y := fun h ↦
-  have ⟨hxy, hlt⟩ := ofArchimedeanClass_largelyLT_iff.1 h
-  hlt.ne (ArchimedeanClass.mk_eq_mk_of_archimedean (sub_pos.2 hxy).ne' hd)
 
 end AddSubgroup
 
