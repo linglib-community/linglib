@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.Conditional.Basic
 public import Linglib.Semantics.Conditionals.SelectionFunction
-public import Linglib.Semantics.Conditionals.VariablyStrict
+public import Linglib.Semantics.Conditionals.Correspondence
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 

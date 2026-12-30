@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Fin.VecNotation
 public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Core.Order.OfLowerSets.Filter

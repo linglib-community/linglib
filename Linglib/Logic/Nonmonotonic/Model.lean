@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Ordering
 public import Linglib.Logic.Nonmonotonic.Selection.Basic
 public import Mathlib.Data.Fin.VecNotation
 
@@ -30,6 +30,8 @@ preferential model and by none with an injective labelling.
 ## Main results
 
 * `Nonmonotonic.isSmooth_lt_iff`: for a preorder smoothness is the Limit Assumption.
+* `Nonmonotonic.not_forall_consequence_iff_mem_atBotOn`: without the Limit Assumption an ordering
+  can define a relation that is that of no preferential model.
 * `Nonmonotonic.PreferentialModel.isPreferential_consequence`: soundness of system P.
 * `Nonmonotonic.PreferentialModel.consequence_iff_select_selection_subset`: the consequences of
   a proposition in a model are the supersets of the worlds of its minimal states.
@@ -214,5 +216,28 @@ theorem exists_forall_injective_consequence_ne :
     · exact absurd ⟨s, h⟩ hc
 
 end PreferentialModel
+
+/-! ### Orderings without minimal worlds -/
+
+/-- The relation of the integers under their usual order is the consequence relation of no
+selection: every down-ray follows from the trivial premise and the empty set does not, so the
+selected cases would lie in every down-ray and be none. -/
+theorem not_exists_select_subset_iff_mem_atBotOn :
+    ¬ ∃ N : Selection ℤ, ∀ φ ψ, N.select φ ⊆ ψ ↔ ψ ∈ Filter.atBotOn id φ := by
+  rintro ⟨N, hN⟩
+  have h₀ : ∅ ∉ Filter.atBotOn (id : ℤ → ℤ) Set.univ := fun h ↦
+    let ⟨v, _, _, hv⟩ := h 0 trivial
+    hv v trivial le_rfl
+  refine h₀ ((hN _ _).1 fun x hx ↦ ?_)
+  have hx' : x ∈ Set.Iic (x - 1) := (hN Set.univ _).2 (fun u _ ↦ ⟨min u (x - 1), trivial,
+    min_le_left _ _, fun _ _ hw ↦ le_trans hw (min_le_right _ _)⟩) hx
+  exact absurd (Set.mem_Iic.1 hx') (by lia)
+
+/-- The relation of the integers under their usual order, which is rational, is the consequence
+relation of no preferential model. -/
+theorem not_forall_consequence_iff_mem_atBotOn {S : Type*} (M : PreferentialModel S ℤ) :
+    ¬ ∀ φ ψ, M.consequence φ ψ ↔ ψ ∈ Filter.atBotOn id φ :=
+  fun h ↦ not_exists_select_subset_iff_mem_atBotOn
+    ⟨M.selection, fun φ ψ ↦ M.consequence_iff_select_selection_subset.symm.trans (h φ ψ)⟩
 
 end Nonmonotonic

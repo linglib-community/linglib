@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.ComparativePossibility
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968
-public import Linglib.Semantics.Conditionals.VariablyStrict
+public import Linglib.Semantics.Conditionals.Correspondence
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
