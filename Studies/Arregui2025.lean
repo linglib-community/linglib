@@ -299,8 +299,8 @@ theorem mem_denote_atMost_of_singleton {w : W} {a : α} (h : amounts R μ w = {a
     simp [denote_can_atMost, denote_can_atMost_modalWide, denote_must_atMost,
       denote_must_atMost_modifierWide, h]
 
-/-- In a varied context, a sentence of the paper is judged to have an authoritative reading just in case
-some scope of it has one, for the question of the least or of the greatest amount. -/
+/-- In a varied context, a sentence of the paper is judged to have an authoritative reading just in
+case some scope of it has one, for the question of the least or of the greatest amount. -/
 theorem authoritative_judgment {R : W → Set V} {μ : W → V → ℕ} {lo hi : W → ℕ} {n : ℕ}
     (hlo : ∀ w, IsLeast (amounts R μ w) (lo w)) (hhi : ∀ w, IsGreatest (amounts R μ w) (hi w))
     (hC : IsVaried (amounts R μ) C) (hn : 0 < n) (x : Examples.Example) :
