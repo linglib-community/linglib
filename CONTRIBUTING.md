@@ -83,8 +83,6 @@ point downstream:
   `Phonology/`, `Processing/`, `Discourse/`, `Logic/`: reusable
   theory, shared by several studies. A theory file may import a coding
   scheme from `Data/` to say how its own types correspond to it.
-- `Linglib/Generalizations/`: statements about data that theories are
-  tested against. They mention no framework.
 - `Linglib/Languages/{Language}/`: lexical data for one language,
   typed by the theory layer.
 - `Studies/`: one paper per file, named `AuthorYear.lean`. The studies
@@ -101,30 +99,26 @@ the layering of the library is read from the import graph and is not
 declared anywhere. To place a file under `Linglib/Syntax/`, ask these
 questions in order. The first yes decides.
 
-1. **Is it a claim about data that names no construction, and that
-   other files need to refer to by name?**
-   `Linglib/Generalizations/<Name>.lean`, named as the field names it.
-   A claim nothing refers to yet is written out where it is used, in
-   mathlib's own terms, and needs no file.
-2. **Is it a type that descriptions are written in**, such as a
+1. **Is it a type that descriptions are written in**, such as a
    category, a feature or an order? `Syntax/<Object>/`.
-3. **Is it a structure any framework could build on**, such as a tree,
+2. **Is it a structure any framework could build on**, such as a tree,
    a spine or a graph? `Syntax/<Structure>/`.
-4. **Is it theory stated only on those shared types?** It lives with
-   the shared object it is about. One account's analysis is named for
-   the account.
-5. **Does it need a framework's own objects?** That framework's
+3. **Is it theory, or a claim about data, stated only on those shared
+   types?** It lives with the shared object it is about. One account's
+   analysis is named for the account. A claim about data that nothing
+   refers to yet is written out where it is used, in mathlib's own
+   terms, and needs no file.
+4. **Does it need a framework's own objects?** That framework's
    directory. A file that relates the framework's objects to a shared
    type `T` is named for `T`: `<Framework>/<T>.lean`.
-6. **Is it mathematics mathlib would accept?** `Linglib/Core/`.
+5. **Is it mathematics mathlib would accept?** `Linglib/Core/`.
 
 The directory follows what a file imports. Whose idea it is goes in
 the file's name and its references.
 
-Three rules are checked on every push: nothing in `Generalizations/`
-imports a framework, no shared file of `Syntax/` or `Morphology/`
-imports a framework, and no framework of syntax or of morphology
-imports another of its kind. Two frameworks are not
+Two rules are checked on every push: no shared file of `Syntax/` or
+`Morphology/` imports a framework, and no framework of syntax or of
+morphology imports another of its kind. Two frameworks are not
 related in one file. Each proves what its own construction amounts to
 in a shared form, and the two results have one right-hand side.
 
@@ -135,8 +129,8 @@ can be checked against data and against other theories.
 
 - **A generalization** is a statement about data: a predicate on a
   descriptive type, such as a pairing of two persons or an order of
-  words. It mentions no framework. Generalizations live in
-  `Linglib/Generalizations/`.
+  words. It mentions no framework, and it lives with the type it is
+  about.
 - **An account** is a framework's construction, stated in the
   framework's own vocabulary. It lives in the framework's directory or
   in a study.

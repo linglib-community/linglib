@@ -21,10 +21,10 @@ machine but were never `git add`ed (`ParasiticAttitudes`,
 file is on disk; CI fails because the file is not in the git index.
 This check closes that gap.
 
-The same pass checks the layering of imports: nothing in `Linglib/Generalizations/` and no
-shared file of `Linglib/Syntax/` or `Linglib/Morphology/` imports a framework, no framework of
-syntax imports another and no framework of morphology imports another, and nothing in
-`Linglib/Data/` imports outside `Linglib/Core/` and `Linglib/Data/`.
+The same pass checks the layering of imports: no shared file of `Linglib/Syntax/` or
+`Linglib/Morphology/` imports a framework, no framework of syntax imports another and no framework
+of morphology imports another, and nothing in `Linglib/Data/` imports outside `Linglib/Core/` and
+`Linglib/Data/`.
 
 Dependencies: pure stdlib + `git`.
 """
@@ -61,9 +61,8 @@ def framework_of(module: str) -> str | None:
 def layering_error(importer: str, imported: str) -> str | None:
     """Why `importer` may not import `imported`, or None when it may.
 
-    A generalization is stated before any framework, a file of `Linglib/Syntax/` or
-    `Linglib/Morphology/` outside the frameworks is shared by them, and one framework of syntax
-    or of morphology does not build on another of its kind.
+    A file of `Linglib/Syntax/` or `Linglib/Morphology/` outside the frameworks is shared by
+    them, and one framework of syntax or of morphology does not build on another of its kind.
     `Linglib/Data/` holds observations and coding schemes that theory files import, so it
     imports no theory itself."""
     if importer.startswith("Linglib.Data.") and not imported.startswith(
@@ -73,8 +72,6 @@ def layering_error(importer: str, imported: str) -> str | None:
     if target is None:
         return None
     source = framework_of(importer)
-    if importer.startswith("Linglib.Generalizations."):
-        return f"a generalization imports the framework {target}"
     if importer.startswith("Linglib.Syntax.") and source is None:
         return f"a shared file of Syntax imports the framework {target}"
     if importer.startswith("Linglib.Morphology.") and source is None:
