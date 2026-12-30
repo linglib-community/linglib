@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Order.Minimal
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.SchwarzWagner2026
 public import Linglib.Logic.Aristotelian.Square.Hom
@@ -9,7 +10,6 @@ public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Core.Data.RoseTree.Licensed
-public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Square
 public import Linglib.Semantics.Quantifier.Continuation
@@ -123,11 +123,13 @@ meaning. -/
 theorem minimalFor_iff_not_blocked {S : Type*} {alts : S → Set S} {content : S → Set W} {φ : S} :
     MinimalFor (· ∈ insert φ (alts φ) ∩ content ⁻¹' Ici s) content φ ↔
       s ⊆ content φ ∧ ¬ Blocked (content '' alts φ) s (content φ) := by
-  rw [Presupposition.minimalFor_preimage_Ici_iff, blocked_iff]
-  simp only [mem_image, not_exists, not_and, forall_exists_index, and_imp,
-    forall_apply_eq_imp_iff₂]
-  exact and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦
-    ⟨fun h hs hss ↦ h hss hs, fun h hss hs ↦ h hs hss⟩
+  rw [minimalFor_iff_forall_lt, blocked_iff]
+  constructor
+  · rintro ⟨⟨-, hs⟩, H⟩
+    exact ⟨hs, fun ⟨_, ⟨ψ, hψ, rfl⟩, h, hlt⟩ ↦ H hlt ⟨.inr hψ, h⟩⟩
+  · refine fun ⟨hs, H⟩ ↦ ⟨⟨.inl rfl, hs⟩, ?_⟩
+    rintro ψ hlt ⟨rfl | hψ, h⟩
+    exacts [hlt.ne rfl, H ⟨_, ⟨ψ, hψ, rfl⟩, h, hlt⟩]
 
 theorem exh_compl_singleton (hs : s.Nonempty) (h : s ⊆ p) : exh {sᶜ} p = s := by
   have hnot : ¬ p ⊆ sᶜ := fun hp ↦ let ⟨w, hw⟩ := hs; hp (h hw) hw

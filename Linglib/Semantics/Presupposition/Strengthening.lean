@@ -33,9 +33,9 @@ the set of worlds at which the sentence could be used if everything were known.
 
 ## Main results
 
-* `Presupposition.maximizesPresupposition_iff_minimalFor`: if every alternative agrees with the
-  sentence where it is defined, then Maximize Presupposition says that the presupposition of the
-  sentence is minimal among those that hold throughout the context.
+* `Presupposition.maximizesPresupposition_iff`: Maximize Presupposition holds of a sentence that is
+  defined throughout the context if every alternative with a strictly stronger presupposition that
+  holds there differs from it in assertion.
 * `Presupposition.subset_strengthen_iff`: in a context that settles the presuppositions of the
   alternatives, the strengthened presupposition holds throughout if and only if Maximize
   Presupposition does.
@@ -68,17 +68,25 @@ variable {S W : Type*} {alts : S → Set S} {content assertion : S → Set W} {�
 
 /-! ### The principle -/
 
-/-- **Maximize Presupposition** holds of a sentence `φ` in a context `c`, given the alternatives,
-the presupposition, and the assertion of each sentence. -/
-@[mk_iff]
-structure MaximizesPresupposition (alts : S → Set S) (content assertion : S → Set W) (c : Set W)
-    (φ : S) : Prop where
-  /-- The presupposition of `φ` holds throughout the context. -/
-  subset : c ⊆ content φ
-  /-- An alternative whose strictly stronger presupposition holds throughout the context differs
-  from `φ` in assertion there. -/
-  assertion_ne : ∀ ψ ∈ alts φ, content ψ ⊂ content φ → c ⊆ content ψ →
-    c ∩ assertion ψ ≠ c ∩ assertion φ
+/-- **Maximize Presupposition** holds of a sentence `φ` in a context `c` if the presupposition of
+`φ` is minimal among those of the alternatives that are defined throughout the context and agree
+with `φ` in assertion there. -/
+def MaximizesPresupposition (alts : S → Set S) (content assertion : S → Set W) (c : Set W)
+    (φ : S) : Prop :=
+  MinimalFor (fun ψ ↦ ψ ∈ insert φ (alts φ) ∧ c ⊆ content ψ ∧ c ∩ assertion ψ = c ∩ assertion φ)
+    content φ
+
+theorem maximizesPresupposition_iff :
+    MaximizesPresupposition alts content assertion c φ ↔ c ⊆ content φ ∧ ∀ ψ ∈ alts φ,
+      content ψ ⊂ content φ → c ⊆ content ψ → c ∩ assertion ψ ≠ c ∩ assertion φ := by
+  rw [MaximizesPresupposition, minimalFor_iff_forall_lt]
+  constructor
+  · rintro ⟨⟨-, hc, -⟩, H⟩
+    exact ⟨hc, fun ψ hψ hs hcψ he ↦ H hs ⟨.inr hψ, hcψ, he⟩⟩
+  · rintro ⟨hc, H⟩
+    refine ⟨⟨.inl rfl, hc, rfl⟩, ?_⟩
+    rintro ψ hs ⟨rfl | hψ, hcψ, he⟩
+    exacts [hs.ne rfl, H ψ hψ hs hcψ he]
 
 /-- If every alternative agrees with `φ` where it is defined, then Maximize Presupposition holds of
 `φ` in a context if and only if `φ` is defined throughout it and no strictly stronger alternative
@@ -87,7 +95,7 @@ theorem maximizesPresupposition_iff_of_eqOn
     (h : ∀ ψ ∈ alts φ, content ψ ∩ assertion ψ = content ψ ∩ assertion φ) :
     MaximizesPresupposition alts content assertion c φ ↔
       c ⊆ content φ ∧ ∀ ψ ∈ alts φ, content ψ ⊂ content φ → ¬ c ⊆ content ψ := by
-  refine (maximizesPresupposition_iff ..).trans (and_congr_right fun _ ↦
+  refine maximizesPresupposition_iff.trans (and_congr_right fun _ ↦
     forall₃_congr fun ψ hψ _ ↦ ⟨fun H hc ↦ H hc ?_, fun H hc ↦ (H hc).elim⟩)
   rw [← Set.inter_eq_left.2 hc, Set.inter_assoc, h ψ hψ, Set.inter_assoc]
 
@@ -104,15 +112,6 @@ theorem minimalFor_preimage_Ici_iff :
     · by_contra hn
       exact h ψ hψ ⟨hle, hn⟩ hcψ
 
-/-- If every alternative agrees with `φ` where it is defined, then Maximize Presupposition holds of
-`φ` in a context if and only if the presupposition of `φ` is minimal among those of `φ` and its
-alternatives that hold throughout the context. -/
-theorem maximizesPresupposition_iff_minimalFor
-    (h : ∀ ψ ∈ alts φ, content ψ ∩ assertion ψ = content ψ ∩ assertion φ) :
-    MaximizesPresupposition alts content assertion c φ ↔
-      MinimalFor (· ∈ insert φ (alts φ) ∩ content ⁻¹' Set.Ici c) content φ :=
-  (maximizesPresupposition_iff_of_eqOn h).trans minimalFor_preimage_Ici_iff.symm
-
 /-! ### Strengthened presuppositions -/
 
 /-- The **strengthening** of the presupposition of `φ` by its alternatives, which are taken to agree
@@ -124,7 +123,8 @@ def strengthen (alts : S → Set S) (content : S → Set W) (φ : S) : Set W :=
 theorem mem_strengthen_iff :
     w ∈ strengthen alts content φ ↔
       w ∈ content φ ∧ ∀ ψ ∈ alts φ, w ∈ content ψ → ¬ content ψ ⊂ content φ := by
-  refine (maximizesPresupposition_iff_of_eqOn fun _ _ ↦ rfl).trans ?_
+  refine (maximizesPresupposition_iff_of_eqOn (assertion := fun _ ↦ Set.univ)
+    fun _ _ ↦ rfl).trans ?_
   simp only [Set.singleton_subset_iff]
   exact and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦ imp_not_comm
 
@@ -138,7 +138,7 @@ theorem subset_strengthen_iff (hc : c.Nonempty)
     (h : ∀ ψ ∈ alts φ, c ⊆ content ψ ∨ Disjoint c (content ψ)) :
     c ⊆ strengthen alts content φ ↔
       MaximizesPresupposition alts content (fun _ ↦ Set.univ) c φ := by
-  rw [maximizesPresupposition_iff_of_eqOn fun _ _ ↦ rfl]
+  rw [maximizesPresupposition_iff_of_eqOn (assertion := fun _ ↦ Set.univ) fun _ _ ↦ rfl]
   refine ⟨fun H ↦ ⟨H.trans (strengthen_subset ..), fun ψ hψ hss hcψ ↦ ?_⟩, fun H w hw ↦
     mem_strengthen_iff.2 ⟨H.1 hw, fun ψ hψ hwψ hss ↦ ?_⟩⟩
   · obtain ⟨w, hw⟩ := hc

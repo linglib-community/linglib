@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Order.Minimal
 public import Linglib.Logic.Inquisitive.Declarative
 public import Linglib.Semantics.Conditionals.Counterfactual.Alternatives
 public import Linglib.Semantics.Questions.Inquisitive.Polar
@@ -215,22 +216,13 @@ def IsSatisfied (imp : Set W → Set W → Set W) (v : Atom → Set W) (c : Set 
     (φ : Sentence Atom) : Prop :=
   ∀ χ ∈ φ.presuppositions, c ∈ χ.interp imp v
 
-/-- (17): Maximize Presupposition requires `ψ` to be chosen over its competitor `φ` in the context
-`c`. -/
-structure IsPreferred (imp : Set W → Set W → Set W) (v : Atom → Set W) (c : Set W)
-    (ψ φ : Sentence Atom) : Prop where
-  /-- The two sentences are supported by the same substates of the context. -/
-  mem_iff : ∀ s ⊆ c, s ∈ φ.interp imp v ↔ s ∈ ψ.interp imp v
-  /-- The preferred sentence presupposes more. -/
-  ssubset : φ.presuppositions ⊂ ψ.presuppositions
-  /-- The presuppositions of the preferred sentence are supported by the context. -/
-  isSatisfied : ψ.IsSatisfied imp v c
-
-/-- A sentence `φ` with the competitor `ψ` is felicitous in a context that supports its
-presuppositions and in which `ψ` is not preferred. -/
+/-- (16), (17): a sentence `φ` with the competitor `ψ` is felicitous in a context if its
+presuppositions are a maximal set among those of the two sentences that are satisfied and are
+supported by the same substates of the context as `φ`. -/
 def IsFelicitous (imp : Set W → Set W → Set W) (v : Atom → Set W) (c : Set W)
     (φ ψ : Sentence Atom) : Prop :=
-  φ.IsSatisfied imp v c ∧ ¬ ψ.IsPreferred imp v c φ
+  MaximalFor (fun χ ↦ χ ∈ ({φ, ψ} : Set (Sentence Atom)) ∧ χ.IsSatisfied imp v c ∧
+    ∀ s ⊆ c, s ∈ χ.interp imp v ↔ s ∈ φ.interp imp v) presuppositions φ
 
 theorem isSatisfied_whether_cond (hφ : φ.presuppositions = ∅) (hψ : ψ.presuppositions = ∅) :
     (φ.whether.cond ψ).IsSatisfied imp v c ↔ c ⊆ ⋃₀ (φ.interp imp v).alt := by
@@ -242,17 +234,22 @@ theorem isSatisfied_whether_cond (hφ : φ.presuppositions = ∅) (hψ : ψ.pres
 alternatives of its antecedent. -/
 theorem isFelicitous_whether_cond (hφ : φ.presuppositions = ∅) (hψ : ψ.presuppositions = ∅) :
     (φ.whether.cond ψ).IsFelicitous imp v c (φ.cond ψ) ↔ c ⊆ ⋃₀ (φ.interp imp v).alt := by
-  refine (and_iff_left fun h ↦ ?_).trans (isSatisfied_whether_cond hφ hψ)
-  simpa [presuppositions, hφ, hψ] using h.ssubset.subset
+  rw [← isSatisfied_whether_cond hφ hψ]
+  refine ⟨fun h ↦ h.1.2.1, fun h ↦ ⟨⟨.inl rfl, h, fun _ _ ↦ Iff.rfl⟩, ?_⟩⟩
+  rintro _ ⟨rfl | rfl, -⟩ -
+  exacts [le_rfl, by simp [presuppositions, hφ, hψ]]
 
 /-- By **Zaefferer's rule**, an *if*-conditional is felicitous in the contexts not covered by the
 alternatives of its antecedent. -/
 theorem isFelicitous_cond (hφ : φ.presuppositions = ∅) (hψ : ψ.presuppositions = ∅) :
     (φ.cond ψ).IsFelicitous imp v c (φ.whether.cond ψ) ↔ ¬ c ⊆ ⋃₀ (φ.interp imp v).alt := by
   rw [← isSatisfied_whether_cond hφ hψ]
-  refine (and_iff_right (by simp [IsSatisfied, presuppositions, hφ, hψ])).trans
-    (not_congr ⟨fun h ↦ h.isSatisfied, fun h ↦ ⟨fun _ _ ↦ Iff.rfl, ?_, h⟩⟩)
-  simp [presuppositions, hφ, hψ, ssubset_iff_subset_ne]
+  refine ⟨fun h hs ↦ ?_, fun h ↦ ⟨⟨.inl rfl, ?_, fun _ _ ↦ Iff.rfl⟩, ?_⟩⟩
+  · simpa [presuppositions, hφ, hψ] using h.2 ⟨.inr rfl, hs, fun _ _ ↦ Iff.rfl⟩
+      (by simp [presuppositions, hφ, hψ])
+  · simp [IsSatisfied, presuppositions, hφ, hψ]
+  · rintro _ ⟨rfl | rfl, hs, -⟩ -
+    exacts [le_rfl, (h hs).elim]
 
 -- (18a)
 theorem not_isFelicitous_disj_neg_cond (hφ : φ.presuppositions = ∅) (hψ : ψ.presuppositions = ∅) :
