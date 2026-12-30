@@ -15,6 +15,10 @@ antecedent and consequent if and only if the ordering meets the requirement.
 * The Limit Assumption: the consequents of an antecedent are closed under arbitrary conjunction.
 * Stalnaker's Assumption: conditional excluded middle.
 * Comparability: rational monotonicity.
+* Local uniformity, that the worlds accessible from a world have the same accessible worlds as it
+  has: what is necessary or possible is necessarily so.
+* Local absoluteness, that they also have the same ordering: the conditionals that are true or false
+  are necessarily so.
 
 Every ordering validates the rules of system P.
 
@@ -34,16 +38,19 @@ Every ordering validates the rules of system P.
 * `stalnakerAssumption_iff`: Stalnaker's Assumption says that the preorder well-orders the
   accessible worlds.
 * `isPreferential_variablyStrictImp`: system P.
+* `forall_strictImp_persists_iff`: local uniformity.
+* `forall_variablyStrictImp_persists_iff`: local absoluteness.
 
 ## Implementation notes
 
 The centering classes are stated over all worlds, as Lewis states them with every world accessible.
 The correspondences restrict them to the accessible worlds.
 
-## TODO
-
-* Uniformity and absoluteness, which require the accessible worlds, or the ordering, to be the same
-  at every world, and the principles for nested conditionals that correspond to them.
+Lewis also considers uniformity and absoluteness proper, which compare every two worlds. They
+validate the same sentences as the local conditions, so no principle corresponds to them. He states
+absoluteness as identity of the systems of spheres and its principle with comparative possibility.
+Here the principle is stated with the conditional, and the condition with the strict ordering of the
+accessible worlds, which is all that the conditional depends on.
 
 ## References
 
@@ -248,6 +255,46 @@ theorem stalnakerAssumption_iff_forall_mem_or_compl :
     exact ⟨v, hv⟩
 
 end Limit
+
+/-! ### Uniformity and absoluteness
+
+The conditions so far concern the ordering at one world. [lewis-1973b] §6.1 also compares the worlds
+accessible from one another, and the principles are about necessities and conditionals within the
+scope of a necessity. -/
+
+section Uniformity
+
+variable {access : W → Set W} {ord : W → Preorder W}
+
+/-- Necessity and possibility over the accessible worlds are themselves necessary, [lewis-1973b]'s
+axioms (U), if and only if every world accessible from a world has the same accessible worlds as it
+has, his local uniformity. -/
+theorem forall_strictImp_persists_iff :
+    (∀ p, strictImp access Set.univ p ⊆ strictImp access Set.univ (strictImp access Set.univ p) ∧
+        (strictImp access Set.univ p)ᶜ ⊆
+          strictImp access Set.univ (strictImp access Set.univ p)ᶜ) ↔
+      ∀ w, ∀ v ∈ access w, access v = access w := by
+  simp only [subset_strictImp_and_compl_iff, mem_strictImp, Set.inter_univ]
+  exact ⟨fun h w v hv ↦ Set.Subset.antisymm ((h _ w v hv).2 subset_rfl) ((h _ w v hv).1 subset_rfl),
+    fun h p w v hv ↦ by rw [h w v hv]⟩
+
+/-- The truth and the falsity of a conditional are themselves necessary if and only if every world
+accessible from a world has the same accessible worlds as it has and orders them strictly in the
+same way. On total orderings this is [lewis-1973b]'s local absoluteness. -/
+theorem forall_variablyStrictImp_persists_iff :
+    (∀ p q, variablyStrictImp access ord p q ⊆
+          strictImp access Set.univ (variablyStrictImp access ord p q) ∧
+        (variablyStrictImp access ord p q)ᶜ ⊆
+          strictImp access Set.univ (variablyStrictImp access ord p q)ᶜ) ↔
+      ∀ w, ∀ v ∈ access w, access v = access w ∧
+        ∀ a ∈ access v, ∀ b ∈ access v, (ord v).lt a b ↔ (ord w).lt a b := by
+  simp only [subset_strictImp_and_compl_iff]
+  have key (w v : W) := @Filter.forall_atBotOn_inter_eq_iff W W (ord v) id (access v) W (ord w) id
+    (access w)
+  exact ⟨fun h w v hv ↦ (key w v).1 fun p ↦ Filter.ext fun q ↦ h p q w v hv,
+    fun h p q w v hv ↦ Filter.ext_iff.1 ((key w v).2 (h w v hv) p) q⟩
+
+end Uniformity
 
 /-! ### The consequence relation at a world
 

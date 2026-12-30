@@ -89,6 +89,16 @@ theorem mem_variablyStrictImp_iff_exists [Std.Total (ord i).le] :
   · rw [or_iff_right h.ne_empty]
     exact Filter.mem_atBotOn_iff_exists h
 
+/-- The conditional from the negation of a proposition to the proposition is its necessity over the
+accessible worlds, the outer necessity of [lewis-1973b] §1.5. -/
+theorem variablyStrictImp_compl_self :
+    variablyStrictImp access ord pᶜ p = strictImp access Set.univ p := by
+  ext i
+  let := ord i
+  refine ⟨fun h v hv ↦ by_contra fun hp ↦ ?_, fun h u hu ↦ absurd (h ⟨hu.1, trivial⟩) hu.2⟩
+  obtain ⟨u, hu, -, hall⟩ := h v ⟨hv.1, hp⟩
+  exact hu.2 (hall u hu le_rfl)
+
 /-! ### Best accessible worlds
 
 Under the Limit Assumption the variably strict conditional is truth at the best accessible

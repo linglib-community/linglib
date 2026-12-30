@@ -257,6 +257,15 @@ theorem strict_implies_material {R : W → Set W} (h_refl : w ∈ R w)
     (h : w ∈ strictImp R p q) : w ∈ materialImp p q :=
   fun hp ↦ h ⟨h_refl, hp⟩
 
+/-- A proposition is necessary wherever it is true and impossible wherever it is false if and only
+if its truth value at a world is its truth value at every world accessible from there. -/
+theorem subset_strictImp_and_compl_iff {access : W → Set W} :
+    p ⊆ strictImp access Set.univ p ∧ pᶜ ⊆ strictImp access Set.univ pᶜ ↔
+      ∀ w, ∀ v ∈ access w, (v ∈ p ↔ w ∈ p) :=
+  ⟨fun h _ _ hv ↦
+      ⟨fun hp ↦ by_contra fun hw ↦ h.2 hw ⟨hv, trivial⟩ hp, fun hw ↦ h.1 hw ⟨hv, trivial⟩⟩,
+    fun h ↦ ⟨fun w hw v hv ↦ (h w v hv.1).2 hw, fun w hw v hv hp ↦ hw ((h w v hv.1).1 hp)⟩⟩
+
 /-! ### *Might* -/
 
 /-- The ***might* counterfactual** of a *would* conditional `op` is *not (if p, would not q)*

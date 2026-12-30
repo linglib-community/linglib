@@ -17,7 +17,10 @@ accessible `p`-worlds come closer, `q` eventually holds at all of them. For acce
 similarity preorders the spheres are exactly Lewis's systems of spheres. The conditional verifies
 every stage of a Sobel sequence. For a line over an inch, with no closest length, it is truth near
 an inch on the right. Stalnaker's theory is the case in which similarity well-orders the accessible
-worlds, and Lewis's axiomatizations of the V-logics are sound.
+worlds, and Lewis's axiomatizations of the V-logics are sound. Two further conditions
+compare the spheres around different worlds: uniformity, that they cover the same worlds, and
+absoluteness, that they are the same spheres. Requiring them only of the worlds accessible from one
+another validates the same sentences.
 
 ## Main results
 
@@ -25,6 +28,10 @@ worlds, and Lewis's axiomatizations of the V-logics are sound.
 * `Lewis1973b.sobel`: the conditional verifies every stage of a Sobel sequence.
 * `Lewis1973b.atBotOn_line`: the conditional about a line over an inch.
 * `Lewis1973b.Provable.sound`: the axiomatizations of the V-logics are sound.
+* `Lewis1973b.forall_lewis_persists_iff`: the axioms (A) hold for all propositions exactly under
+  local absoluteness.
+* `Lewis1973b.forall_validOn_uniform_iff`, `Lewis1973b.forall_validOn_absolute_iff`: the local
+  conditions validate the same sentences as uniformity and absoluteness.
 
 ## Implementation notes
 
@@ -38,7 +45,9 @@ counterfactual, and provability takes the set of characteristic axioms as a para
 logic with fewer of them has fewer theorems by `Provable.mono`. The other operators are Lean
 definitions, so the axiom schema of definitions holds by definition, and Deduction within
 Conditionals takes the conjunction of its premises as a `List.foldr`. Centering is
-`Conditional.IsCentered`, stated over all worlds.
+`Conditional.IsCentered`, stated over all worlds. The axioms (U) and (A) are written with the
+corner, through Lewis's definitions of the outer modalities and of comparative possibility from the
+counterfactual, and more possible is the negation of the converse of at least as possible.
 
 ## TODO
 
@@ -58,6 +67,8 @@ namespace Lewis1973b
 
 open Conditional Filter Set Topology
 open scoped Preorder
+
+universe u
 
 variable {I W : Type*} {access : I → Set W} {ord : I → Preorder W} {i : I} {p q : Set W}
   {A S : Set W} {𝒮 : Set (Set W)} {j k : W}
@@ -153,6 +164,18 @@ theorem ofLowerSets_spheres_le_iff {r : Preorder W} [Std.Total r.le] (hj : j ∈
     ⟨fun h ↦ (h _ (setOf_le_mem_spheres k) ⟨hk, r.le_refl k⟩).2,
       fun h _ hS hkS ↦ mem_of_mem_spheres hS hkS hj h⟩
 
+theorem spheres_eq_iff {B : Set W} {r r' : Preorder W} [Std.Total r.le] [Std.Total r'.le] :
+    spheres A r = spheres B r' ↔ A = B ∧ ∀ a ∈ A, ∀ b ∈ A, r.le a b ↔ r'.le a b := by
+  constructor
+  · intro h
+    obtain rfl : A = B := by rw [← sUnion_spheres (A := A) (r := r), h, sUnion_spheres]
+    exact ⟨rfl, fun a ha b hb ↦ by
+      rw [← ofLowerSets_spheres_le_iff (r := r) ha hb, h, ofLowerSets_spheres_le_iff ha hb]⟩
+  · rintro ⟨rfl, h⟩
+    refine Set.ext fun S ↦ and_congr_right fun hS ↦ forall₂_congr fun j hj ↦
+      forall₂_congr fun k hk ↦ imp_congr_right fun _ ↦ ?_
+    rw [r.lt_iff_le_not_ge, r'.lt_iff_le_not_ge, h j (hS hj) k hk, h k hk j (hS hj)]
+
 /-! ### Truth conditions by spheres -/
 
 -- §1.3
@@ -215,6 +238,25 @@ theorem lewis_iff_might {access : W → Set W} {ord : W → Preorder W} {w : W}
   refine ⟨fun h hne ↦ ⟨⟨_, self_mem_spheres, hne⟩, fun S hS ⟨x, hxS, hx⟩ ↦
       hx.elim (fun hxp ↦ ⟨x, hxS, hxp⟩) fun hxq ↦ h S hS ⟨x, hxS, hxq⟩⟩,
     fun h S hS ⟨x, hxS, hxq⟩ ↦ (h ⟨x, hS.1 hxS, .inr hxq⟩).2 S hS ⟨x, hxS, .inr hxq⟩⟩
+
+/-- Being at least as possible and being more possible are themselves necessary, axioms (A), if and
+only if the spheres around a world are the spheres around every world accessible from it (§6.1). -/
+theorem forall_lewis_persists_iff {access : W → Set W} {ord : W → Preorder W}
+    [∀ w, Std.Total (ord w).le] :
+    (∀ p q, let r := {w | ComparativePossibility.Lewis (ord w).le (access w ∩ p) (access w ∩ q)}
+        r ⊆ strictImp access univ r ∧ rᶜ ⊆ strictImp access univ rᶜ) ↔
+      ∀ w, ∀ v ∈ access w, spheres (access v) (ord v) = spheres (access w) (ord w) := by
+  simp only [subset_strictImp_and_compl_iff, mem_ofPred_eq]
+  refine ⟨fun h w v hv ↦ ?_, fun h p q w v hv ↦ by
+    rw [← forall_spheres_iff_lewis, h w v hv, forall_spheres_iff_lewis]⟩
+  have hA : access v = access w := by
+    ext a
+    simpa [ComparativePossibility.lewis_empty_left_iff] using not_congr (h ∅ {a} w v hv)
+  refine spheres_eq_iff.2 ⟨hA, fun a ha b hb ↦ ?_⟩
+  have := h {a} {b} w v hv
+  simpa only [← hA, inter_eq_right.2 (singleton_subset_iff.2 ha),
+    inter_eq_right.2 (singleton_subset_iff.2 hb), ComparativePossibility.lewis_singleton_iff,
+    mem_singleton_iff, exists_eq_left] using this
 
 /-! ### Sobel sequences
 
@@ -354,6 +396,25 @@ def centeringSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.a
 /-- Axiom schema (8), conditional excluded middle, which holds under Stalnaker's Assumption. -/
 def cemSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.corner ψ).or (φ.corner ψ.neg)}
 
+/-- Axiom schemata (U), that what is possible or necessary is necessarily so, which hold under local
+uniformity. -/
+def uniformitySchema : Set (Formula α) :=
+  {A | ∃ φ : Formula α, A = φ.dia.imp φ.dia.box ∨ A = φ.box.imp φ.box.box}
+
+/-- `φ ≼ ψ`, that `φ` is at least as possible as `ψ`, defined from the counterfactual (§2.5): if
+`φ ∨ ψ` is possible, it is not so that if it were the case `φ` would be false. -/
+def atLeastAsPossible (φ ψ : Formula α) : Formula α :=
+  (φ.or ψ).dia.imp ((φ.or ψ).corner φ.neg).neg
+
+/-- `φ ≺ ψ`, that `φ` is more possible than `ψ`: `ψ` is not at least as possible as `φ` (§2.5). -/
+def morePossible (φ ψ : Formula α) : Formula α := (atLeastAsPossible ψ φ).neg
+
+/-- Axiom schemata (A), that comparisons of possibility are necessarily so, which hold under local
+absoluteness. -/
+def absolutenessSchema : Set (Formula α) :=
+  {A | ∃ φ ψ : Formula α, A = (atLeastAsPossible φ ψ).imp (atLeastAsPossible φ ψ).box ∨
+    A = (morePossible φ ψ).imp (morePossible φ ψ).box}
+
 /-- The characteristic axioms of VW: schema (6). -/
 abbrev VW : Set (Formula α) := weakCenteringSchema
 
@@ -423,6 +484,55 @@ theorem validOn_cemSchema (hS : ∀ w, StalnakerAssumption access ord w) (hA : A
   refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_
   simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
   exact (stalnakerAssumption_iff_forall_mem_or_compl.1 (hS w) _ _).resolve_left
+
+theorem eval_box_eq_strictImp :
+    A.box.eval (variablyStrictImp access ord) V =
+      strictImp access univ (A.eval (variablyStrictImp access ord) V) :=
+  eval_box.trans variablyStrictImp_compl_self
+
+theorem eval_dia_eq_compl :
+    A.dia.eval (variablyStrictImp access ord) V =
+      (strictImp access univ (A.eval (variablyStrictImp access ord) V)ᶜ)ᶜ := by
+  rw [← variablyStrictImp_compl_self (ord := ord), compl_compl]
+  rfl
+
+theorem mem_eval_atLeastAsPossible [∀ w, Std.Total (ord w).le] {φ ψ : Formula α} :
+    w ∈ (atLeastAsPossible φ ψ).eval (variablyStrictImp access ord) V ↔
+      ComparativePossibility.Lewis (ord w).le
+        (access w ∩ φ.eval (variablyStrictImp access ord) V)
+        (access w ∩ ψ.eval (variablyStrictImp access ord) V) := by
+  have hor : (φ.or ψ).eval (variablyStrictImp access ord) V =
+      φ.eval (variablyStrictImp access ord) V ∪ ψ.eval (variablyStrictImp access ord) V :=
+    Set.ext fun _ ↦ or_iff_not_imp_left.symm
+  rw [lewis_iff_might, atLeastAsPossible, mem_eval_imp, eval_dia_eq_compl, hor]
+  refine imp_congr ?_ (by rw [eval_neg, eval_corner, hor]; rfl)
+  rw [mem_compl_iff, mem_strictImp, inter_univ, subset_compl_iff_disjoint_right,
+    not_disjoint_iff_nonempty_inter]
+
+-- §6.1: (U) is valid under local uniformity
+theorem validOn_uniformitySchema (hU : ∀ w, ∀ v ∈ access w, access v = access w)
+    (hA : A ∈ uniformitySchema) : ValidOn access ord A := by
+  obtain ⟨φ, rfl | rfl⟩ := hA <;> refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_ <;>
+    simp only [mem_eval_imp, eval_box_eq_strictImp, eval_dia_eq_compl]
+  exacts [fun h ↦ (forall_strictImp_persists_iff.2 hU _).2 h,
+    fun h ↦ (forall_strictImp_persists_iff.2 hU _).1 h]
+
+-- §6.1: (A) is valid under local absoluteness
+theorem validOn_absolutenessSchema [∀ w, Std.Total (ord w).le]
+    (hS : ∀ w, ∀ v ∈ access w, spheres (access v) (ord v) = spheres (access w) (ord w))
+    (hA : A ∈ absolutenessSchema) : ValidOn access ord A := by
+  have key (φ ψ : Formula α) (V : α → Set W) :
+      (atLeastAsPossible φ ψ).eval (variablyStrictImp access ord) V =
+        {w | ComparativePossibility.Lewis (ord w).le
+          (access w ∩ φ.eval (variablyStrictImp access ord) V)
+          (access w ∩ ψ.eval (variablyStrictImp access ord) V)} :=
+    Set.ext fun _ ↦ mem_eval_atLeastAsPossible
+  obtain ⟨φ, ψ, rfl | rfl⟩ := hA <;> refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_ <;>
+    rw [mem_eval_imp, eval_box_eq_strictImp]
+  · rw [key]
+    exact fun h ↦ (forall_lewis_persists_iff.2 hS _ _).1 h
+  · rw [morePossible, eval_neg, key]
+    exact fun h ↦ (forall_lewis_persists_iff.2 hS _ _).2 h
 
 /-- Lewis's axiomatization over a set of characteristic axioms is sound for every total family of
 preorders on which those axioms are valid (§6.1). -/
@@ -509,7 +619,103 @@ theorem Provable.sound_VCS [IsCentered ord] (hr : ∀ w, w ∈ access w)
       (validOn_centeringSchema hr))
     (validOn_cemSchema hS)
 
+-- p. 133: adding (U) to the axioms of VW, VC, or VCS gives VWU, VCU, or VCSU
+theorem Provable.sound_union_uniformitySchema (hAx : ∀ B ∈ Ax, ValidOn access ord B)
+    (hU : ∀ w, ∀ v ∈ access w, access v = access w) (h : Provable (Ax ∪ uniformitySchema) A) :
+    ValidOn access ord A :=
+  h.sound fun B hB ↦ ((Set.mem_union ..).1 hB).elim (hAx B) (validOn_uniformitySchema hU)
+
 end Sound
+
+/-! ### Local and unrestricted conditions
+
+Lewis cuts the worlds down to a world and those accessible from it. When the accessible worlds of
+each remaining world remain, sentences keep their truth values, and a locally uniform or absolute
+assignment becomes uniform or absolute (p. 122). -/
+
+section Restrict
+
+variable {T : Set W}
+
+/-- The accessible worlds among the worlds in `T`. -/
+abbrev restrictAccess (access : W → Set W) (T : Set W) (t : T) : Set T := (↑) ⁻¹' access t
+
+/-- The similarity preorders on the worlds in `T`. -/
+abbrev restrictOrd (ord : W → Preorder W) (T : Set W) (t : T) : Preorder T := (ord t).lift (↑)
+
+theorem eval_restrict (hT : ∀ t ∈ T, access t ⊆ T) :
+    A.eval (variablyStrictImp (restrictAccess access T) (restrictOrd ord T)) (fun a ↦ (↑) ⁻¹' V a) =
+      ((↑) : T → W) ⁻¹' A.eval (variablyStrictImp access ord) V := by
+  induction A with
+  | atom a => rfl
+  | neg A ih => exact congrArg compl ih
+  | op e => exact e.elim
+  | bin c A B ihA ihB =>
+    ext t
+    cases c with
+    | imp => exact imp_congr (Set.ext_iff.1 ihA t) (Set.ext_iff.1 ihB t)
+    | corner =>
+      rw [mem_eval_corner, ihA, ihB]
+      refine Iff.trans ⟨fun h u hu ↦ ?_, fun h u hu ↦ ?_⟩ mem_eval_corner.symm
+      · obtain ⟨v, hv, hvu, hall⟩ := h ⟨u, hT t t.2 hu.1⟩ hu
+        exact ⟨v, hv, hvu, fun w hw hwv ↦ hall ⟨w, hT t t.2 hw.1⟩ hw hwv⟩
+      · obtain ⟨v, hv, hvu, hall⟩ := h u hu
+        exact ⟨⟨v, hT t t.2 hv.1⟩, hv, hvu, fun w hw hwv ↦ hall w hw hwv⟩
+
+/-- On a locally uniform assignment a sentence is valid if and only if it is valid on the worlds
+accessible from each world together with that world (p. 122). -/
+theorem validOn_iff_forall_restrict (hU : ∀ w, ∀ v ∈ access w, access v = access w) :
+    ValidOn access ord A ↔ ∀ w, ValidOn (restrictAccess access (insert w (access w)))
+      (restrictOrd ord (insert w (access w))) A := by
+  have hT (w : W) : ∀ t ∈ insert w (access w), access t ⊆ insert w (access w) := by
+    rintro t (rfl | ht)
+    exacts [subset_insert _ _, hU w t ht ▸ subset_insert _ _]
+  refine ⟨fun h w V ↦ ?_, fun h V ↦ Set.eq_univ_of_forall fun w ↦ ?_⟩
+  · have := (eval_restrict (V := fun a ↦ (↑) '' V a) (hT w)).trans (congrArg _ (h _))
+    simpa only [preimage_image_eq _ Subtype.val_injective, preimage_univ] using this
+  · have := (eval_restrict (ord := ord) (A := A) (V := V) (hT w)).symm.trans (h w _)
+    exact Set.eq_univ_iff_forall.1 this ⟨w, mem_insert _ _⟩
+
+theorem restrictAccess_eq (hU : ∀ w, ∀ v ∈ access w, access v = access w) (w : W)
+    (s t : ↥(insert w (access w))) :
+    restrictAccess access _ s = restrictAccess access _ t := by
+  have key : ∀ t ∈ insert w (access w), access t = access w := by
+    rintro t (rfl | ht)
+    exacts [rfl, hU w t ht]
+  rw [restrictAccess, key s s.2, restrictAccess, key t t.2]
+
+end Restrict
+
+-- p. 122: the same sentences are valid under local uniformity as under uniformity
+theorem forall_validOn_uniform_iff {A : Formula α} :
+    (∀ (W : Type u) (access : W → Set W) (ord : W → Preorder W), (∀ w, Std.Total (ord w).le) →
+        (∀ w, ∀ v ∈ access w, access v = access w) → ValidOn access ord A) ↔
+      ∀ (W : Type u) (access : W → Set W) (ord : W → Preorder W), (∀ w, Std.Total (ord w).le) →
+        (∀ w v, access v = access w) → ValidOn access ord A :=
+  ⟨fun h W access ord ht hU ↦ h W access ord ht fun w v _ ↦ hU w v,
+    fun h _ _ _ ht hU ↦ (validOn_iff_forall_restrict hU).2 fun w ↦
+      h _ _ _ (fun t ↦ ⟨fun a b ↦ (ht t).total a b⟩) fun _ _ ↦ restrictAccess_eq hU w _ _⟩
+
+-- p. 122: the same sentences are valid under local absoluteness as under absoluteness
+theorem forall_validOn_absolute_iff {A : Formula α} :
+    (∀ (W : Type u) (access : W → Set W) (ord : W → Preorder W), (∀ w, Std.Total (ord w).le) →
+        (∀ w, ∀ v ∈ access w, spheres (access v) (ord v) = spheres (access w) (ord w)) →
+          ValidOn access ord A) ↔
+      ∀ (W : Type u) (access : W → Set W) (ord : W → Preorder W), (∀ w, Std.Total (ord w).le) →
+        (∀ w v, spheres (access v) (ord v) = spheres (access w) (ord w)) →
+          ValidOn access ord A := by
+  refine ⟨fun h W access ord ht hS ↦ h W access ord ht fun w v _ ↦ hS w v,
+    fun h W access ord ht hS ↦ ?_⟩
+  have hU (w) (v) (hv : v ∈ access w) : access v = access w := (spheres_eq_iff.1 (hS w v hv)).1
+  refine (validOn_iff_forall_restrict hU).2 fun w ↦ ?_
+  have ht' (t : ↥(insert w (access w))) : Std.Total (restrictOrd ord _ t).le :=
+    ⟨fun a b ↦ (ht t).total a b⟩
+  have key : ∀ t ∈ insert w (access w),
+      spheres (access t) (ord t) = spheres (access w) (ord w) := by
+    rintro t (rfl | ht)
+    exacts [rfl, hS w t ht]
+  refine h _ _ _ ht' fun s t ↦ spheres_eq_iff.2 ⟨restrictAccess_eq hU w _ _, fun a ha b hb ↦ ?_⟩
+  exact (spheres_eq_iff.1 ((key t t.2).trans (key s s.2).symm)).2 a ha b hb
 
 -- Every theorem of Stalnaker's C2 is valid under centering and Stalnaker's Assumption, since the
 -- Assumption makes the closest world a selection function in Stalnaker's sense (p. 78).
