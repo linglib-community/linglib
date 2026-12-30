@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Possession.Relationalizer
+public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Individual
 public import Linglib.Semantics.Quantifier.QuantityInvariant
 
@@ -30,6 +31,7 @@ determine it.
   variants: the restrictor monotonicity of `Poss`, outright or among restrictors with the same
   possessors.
 * `Quantifier.Det.UpSEMon.poss`, `Quantifier.Det.Intersective.poss`: smoothness of `Poss`.
+* `Possession.not_upSEMon_poss_most_atLeast_two`: *at least two of most students'* is not smooth.
 * `Quantifier.Det.QuantityInvariant.poss`: for quantity-invariant `Q₁` and `Q₂`, permuting `C`, `R`,
   the restrictor, and the scope together does not change `Poss`.
 * `Possession.poss_eq_possNP_restrict`: `Poss Q₁ C = PossNP (Q₁ C)` for symmetric conservative `Q₁`.
@@ -245,7 +247,43 @@ theorem _root_.Quantifier.Det.Intersective.poss (h₁ : Q₁.Intersective) (h₂
     exact ⟨⟨hC, (hpos _ _ hx').mono Set.inter_subset_left⟩, hx'⟩
   exact fun _ _ _ _ h ↦ h₁ _ _ _ _ (subset_antisymm (sub h) (sub h.symm))
 
+/-- *Some of most students'* is ↑SE monotone: a student who possesses something only in the larger
+restrictor possesses a member of the scope there. -/
+theorem _root_.Quantifier.Det.UpSEMon.poss_some (h₁ : Q₁.UpSEMon) (h₁' : Q₁.ScopeMonotone) :
+    (Poss Q₁ C Det.some R).UpSEMon := fun A B A' hA hB h ↦ by
+  refine h₁ _ _ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) ?_ <|
+    h₁' _ (fun x ↦ restrictorMonotone_some B (π_mono hA le_rfl x)) h
+  rintro x ⟨⟨hC, y, hy, hR⟩, hx⟩
+  exact ⟨hC, y, hB ⟨hy, fun hyB ↦ hx ⟨y, ⟨hy, hR⟩, hyB⟩⟩, hR⟩
+
 end Smooth
+
+/-! ### Possessives of *most*
+
+*Some of most students'* is neither restrictor monotone nor restrictor antitone, and shrinking the
+restrictor may falsify it even if the possessors stay the same. *At least two of most students'* is
+not ↑SE monotone. -/
+
+theorem not_restrictorMonotone_poss_most_some :
+    ¬ (Poss (most (α := Bool)) Set.univ Det.some fun x ↦ {x}).RestrictorMonotone := fun h ↦
+  absurd (h {true} (Set.subset_univ {true}) (by unfold Poss; decide)) (by unfold Poss; decide)
+
+/-- Some of most students' red bikes may be stolen without some of most students' red racing bikes
+being stolen, even if every student with a red bike has a red racing bike. -/
+theorem exists_poss_most_some_and_not_of_dom_eq :
+    ∃ (R : Unit → Set Bool) (A A' B : Set Bool), A' ⊆ A ∧ dom A' R = dom A R ∧
+      Poss most Set.univ Det.some R A B ∧ ¬ Poss most Set.univ Det.some R A' B :=
+  ⟨fun _ ↦ Set.univ, Set.univ, {true}, {false}, Set.subset_univ _,
+    Set.ext fun _ ↦ iff_of_true ⟨true, rfl, trivial⟩ ⟨true, trivial, trivial⟩,
+    by unfold Poss; decide, by unfold Poss; decide⟩
+
+/-- *At least two of most students'* is not ↑SE monotone, since the larger restrictor may add a
+student who possesses a single member of it. -/
+theorem not_upSEMon_poss_most_atLeast_two :
+    ¬ (Poss (most (α := Bool)) Set.univ (atLeast 2)
+      fun x ↦ {y : Fin 3 | y = 2 ↔ x = false}).UpSEMon := fun h ↦
+  absurd (h {0, 1} Set.univ Set.univ (Set.subset_univ _) (by simp) (by unfold Poss; decide))
+    (by unfold Poss; decide)
 
 /-! ### Narrowing -/
 
