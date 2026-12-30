@@ -159,8 +159,6 @@ import Linglib.Semantics.Mood.Verbal
 import Linglib.Semantics.Plurality.Algebra
 import Linglib.Semantics.Plurality.Groups
 import Linglib.Semantics.Plurality.Reciprocal
-import Linglib.Semantics.Possession.Quantifier
-import Linglib.Semantics.Possession.Relationalizer
 import Linglib.Semantics.Questions.Bias
 import Linglib.Semantics.Questions.Partition.Basic
 import Linglib.Semantics.Reference.Context.Basic
