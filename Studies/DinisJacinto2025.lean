@@ -375,7 +375,7 @@ theorem heap_iff_bald {De : Type*} {heap known : De → Prop} [DecidablePred hea
   refine ⟨fun hx h ↦ h.not_atMostMarginal (Itzhaki2021.atMostMarginal_qualSize hx he),
     fun h ↦ by_contra fun hx ↦ h ?_⟩
   rw [Itzhaki2021.qualSize_of_not_heap hx, finiteScale_largelyLT_iff]
-  have hq := Itzhaki2021.mk_qualSize_neg (known := known) (size := size) hH he
+  have hq := (Itzhaki2021.mk_qualSize_neg_iff (known := known) (size := size) hH).2 he
   exact ⟨Itzhaki2021.natCast_lt_qualSize hH hpos he _,
     (mk_sub_eq_mk_left (hq.trans_le (mk_natCast_nonneg _))).symm ▸ hq⟩
 
