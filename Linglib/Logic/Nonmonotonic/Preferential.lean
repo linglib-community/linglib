@@ -14,6 +14,7 @@ in which a common consequence of two premises follows from their disjunction.
 ## Main definitions
 
 * `Nonmonotonic.IsPreferential`: the rules of system P.
+* `Nonmonotonic.IsPreferential.toPreorder`: the propositions ordered by how ordinary they are.
 
 ## Main results
 
@@ -23,8 +24,8 @@ in which a common consequence of two premises follows from their disjunction.
 
 ## Implementation notes
 
-* `IsPreferential` takes And in place of cut: And is derivable in the system of Kraus, Lehmann
- , and Magidor, and cut from the fields of `IsPreferential`.
+* `IsPreferential` takes And in place of cut: And is derivable in the system of Kraus, Lehmann,
+  and Magidor, and cut from the fields of `IsPreferential`.
 * Propositions are sets of worlds, so left logical equivalence holds by extensionality and is
   not a field.
 
@@ -74,6 +75,24 @@ theorem cut (h : IsPreferential r) (hψ : r φ ψ) (hχ : r (φ ∩ ψ) χ) : r 
 /-- A preferential relation is cumulative. -/
 theorem isCumulative (h : IsPreferential r) : IsCumulative r :=
   ⟨h.refl, h.rightWeakening, h.cut, h.cautiousMonotonicity⟩
+
+/-- The propositions preordered by a preferential relation: `φ` lies below `ψ` when `φ` follows
+from the disjunction of the two. Kraus, Lehmann, and Magidor say that `φ` is *not less ordinary*
+than `ψ`. -/
+@[reducible] def toPreorder (h : IsPreferential r) : Preorder (Set W) where
+  le φ ψ := r (φ ∪ ψ) φ
+  lt φ ψ := r (φ ∪ ψ) φ ∧ ¬ r (ψ ∪ φ) ψ
+  lt_iff_le_not_ge _ _ := Iff.rfl
+  le_refl φ := h.of_subset (Set.union_self φ).subset
+  le_trans φ ψ χ hφψ hψχ := by
+    have h₁ : r (φ ∪ (ψ ∪ χ)) (φ ∪ ψ) := h.or (h.of_subset Set.subset_union_left)
+      (h.rightWeakening hψχ Set.subset_union_right)
+    have h₂ : r (φ ∪ (ψ ∪ χ)) φ := h.cut h₁ <| by
+      rwa [Set.inter_eq_right.2 (Set.union_subset_union_right φ Set.subset_union_left)]
+    have h₃ := h.cautiousMonotonicity (h.rightWeakening h₂ (Set.subset_union_left (t := χ))) h₂
+    rwa [Set.inter_eq_right.2 (Set.union_subset_union_right φ Set.subset_union_right)] at h₃
+
+theorem toPreorder_le_iff (h : IsPreferential r) : h.toPreorder.le φ ψ ↔ r (φ ∪ ψ) φ := Iff.rfl
 
 /-- A preferential relation satisfies the family O. -/
 theorem isSystemO (h : IsPreferential r) : IsSystemO r where

@@ -28,6 +28,7 @@ filter.
 
 * `Filter.atBotOn_neBot_iff`: the filter is nontrivial if and only if `s` is nonempty.
 * `Filter.atBotOn_id_univ`: on a nonempty codirected order, `atBotOn id univ = atBot`.
+* `Filter.mem_atBotOn_iff_lt`: the filter depends only on the strict part of the ranking.
 * `Filter.atBotOn_eq_principal_iff`: the filter is the principal filter of the minimal points of
   `s` exactly when every point of `s` lies above a minimal point of `s`.
 * `Filter.ker_atBotOn`: the kernel of the filter is the set of minimal points of `s`.
@@ -105,6 +106,27 @@ theorem atBotOn_id_univ [IsCodirectedOrder β] [Nonempty β] : atBotOn (id : β 
     exact ⟨v, fun b hb ↦ hv b trivial hb⟩
   · obtain ⟨c, hcu, hca⟩ := exists_le_le u a
     exact ⟨c, trivial, hcu, fun w _ hwc ↦ ha w (hwc.trans hca)⟩
+
+/-- The filter depends only on the strict part of the ranking: a set holds toward the bottom of `s`
+exactly when every point of `s` not itself such a point has one strictly below it, a point of the
+set all of whose points of `s` strictly below are in the set. -/
+theorem mem_atBotOn_iff_lt :
+    t ∈ atBotOn f s ↔
+      ∀ u ∈ s, ∃ v ∈ s, (v = u ∨ f v < f u) ∧ v ∈ t ∧ ∀ w ∈ s, f w < f v → w ∈ t := by
+  refine ⟨fun h u hu ↦ ?_, fun h u hu ↦ ?_⟩
+  · obtain ⟨v, hv, hvu, hvt⟩ := h u hu
+    by_cases huv : f u ≤ f v
+    · exact ⟨u, hu, .inl rfl, hvt u hu huv, fun w hw hwu ↦ hvt w hw (hwu.le.trans huv)⟩
+    · exact ⟨v, hv, .inr (lt_of_le_not_ge hvu huv), hvt v hv le_rfl, fun w hw hwv ↦ hvt w hw hwv.le⟩
+  · obtain ⟨v, hv, hvu, hvt, hlt⟩ := h u hu
+    have hvu' : f v ≤ f u := hvu.elim (fun h ↦ h ▸ le_rfl) le_of_lt
+    by_cases hx : ∃ w ∈ s, f w ≤ f v ∧ w ∉ t
+    · obtain ⟨w, hw, hwv, hwt⟩ := hx
+      obtain ⟨y, hy, hyw, hyt, hylt⟩ := h w hw
+      have hyv : f y < f v :=
+        (hyw.resolve_left fun h ↦ hwt (h ▸ hyt)).trans_le hwv
+      exact ⟨y, hy, hyv.le.trans hvu', fun z hz hzy ↦ hlt z hz (hzy.trans_lt hyv)⟩
+    · exact ⟨v, hv, hvu', fun w hw hwv ↦ by_contra fun hwt ↦ hx ⟨w, hw, hwv, hwt⟩⟩
 
 /-- The order pulled back along a ranking is that ranking. -/
 @[simp] theorem atBotOn_lift (g : W → β) (s : Set W) :
