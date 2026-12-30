@@ -46,8 +46,8 @@ quantifier of the possessive. -/
 theorem Definite.possNP_individual_the_eq_quantifier_possessive {Ctx W E : Type*}
     (R : Ctx → W → Set E) (possessor : Ctx → W → E) (rel : Ctx → W → E → E → Prop) (c : Ctx)
     (s : W) :
-    Possession.PossNP (Quantifier.individual (possessor c s)) Quantifier.Det.the (rel c s)
-        (R c s) = (possessive R possessor rel).quantifier c s :=
+    Possession.PossNP (Quantifier.individual (possessor c s)) Quantifier.Det.the
+        (fun x ↦ {y | rel c s x y}) (R c s) = (possessive R possessor rel).quantifier c s :=
   funext fun _ ↦ propext <| by
     rw [Possession.possNP_individual_the, Quantifier.Det.the_iff_exists_mem_iota]
     rfl

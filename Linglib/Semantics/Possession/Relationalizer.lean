@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Fintype.Defs
-public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.Set.BooleanAlgebra
 
 /-!
 # Relational nouns and the relationalizer
@@ -17,9 +17,9 @@ relation, as in *my cloud*.
 ## Main definitions
 
 * `Possession.π`: the relationalizer, `π P R x = P ⊓ R x`.
-* `Possession.dom`: the possessors of `P` under `R`.
+* `Possession.dom`: the possessors of `A` under `R`.
 
-## Main statements
+## Main results
 
 * `Possession.gc_iSup_const`: `⨆ x, R x ≤ P ↔ R ≤ Function.const ι P`.
 * `Possession.π_mono`: the relationalizer is monotone in the noun and in the relation.
@@ -111,18 +111,16 @@ instance {P : Set κ} {R : ι → Set κ} [DecidablePred (· ∈ P)] [∀ x, Dec
 
 /-! ### Possessors -/
 
-/-- The possessors of `P` under `R` are the `x` that stand in `R` to some `P`. -/
-def dom (P : κ → Prop) (R : ι → κ → Prop) (x : ι) : Prop := ∃ y, P y ∧ R x y
+/-- The possessors of `A` under `R` are the `x` that stand in `R` to some `A`. -/
+def dom (A : Set κ) (R : ι → Set κ) : Set ι := {x | (π A R x).Nonempty}
 
-instance [Fintype κ] {P : κ → Prop} {R : ι → κ → Prop} [DecidablePred P]
-    [∀ x, DecidablePred (R x)] : DecidablePred (dom P R) :=
-  fun x ↦ inferInstanceAs (Decidable (∃ y, P y ∧ R x y))
+theorem mem_dom {A : Set κ} {R : ι → Set κ} {x : ι} : x ∈ dom A R ↔ (π A R x).Nonempty := Iff.rfl
 
-theorem dom_iff_exists_π (P : κ → Prop) (R : ι → κ → Prop) (x : ι) :
-    dom P R x ↔ ∃ y, π P R x y :=
-  Iff.rfl
+instance [Fintype κ] {A : Set κ} {R : ι → Set κ} [DecidablePred (· ∈ A)]
+    [∀ x, DecidablePred (· ∈ R x)] : DecidablePred (· ∈ dom A R) :=
+  fun x ↦ inferInstanceAs (Decidable (∃ y, y ∈ A ∧ y ∈ R x))
 
-theorem dom_iSup_self (R : ι → κ → Prop) (x : ι) : dom (⨆ x, R x) R x ↔ ∃ y, R x y :=
-  iff_of_eq (congrArg (fun S : ι → κ → Prop ↦ ∃ y, S x y) (π_iSup_self R))
+theorem mem_dom_iSup_self {R : ι → Set κ} {x : ι} : x ∈ dom (⨆ x, R x) R ↔ (R x).Nonempty := by
+  rw [mem_dom, congrFun (π_iSup_self R) x]
 
 end Possession
