@@ -21,15 +21,6 @@ member's on, so no finite series of marginal steps reaches them from the not bal
 along succession hold together in a series that satisfies the theory and are inconsistent in a
 finite one.
 
-## Main results
-
-* `DinisJacinto2025.not_isML`: the naturals and the reals carry no model.
-* `DinisJacinto2025.exists_isHom_lex_rat_int`: a countable model with finite intervals maps into
-  rational-indexed blocks of integers.
-* `DinisJacinto2025.IsHom.exists_cautiouslyMonotone`: the map is unique up to rescaling.
-* `DinisJacinto2025.not_transGen_marginallyLT`: no finite series of marginal steps reaches the bald
-  from the not bald.
-
 ## Implementation notes
 
 * A marginal scale is an equivalence with order-connected classes on a linear order, and the scales

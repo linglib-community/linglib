@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.Sorites.OrderedGroup
+public import Linglib.Semantics.Vagueness.OrderedGroup
 public import Mathlib.Algebra.Order.Ring.StandardPart
 public import Mathlib.Analysis.Real.Hyperreal
 
@@ -25,17 +25,6 @@ When a gradable adjective modifies a collective noun, as in *small heap*, sizes 
 to a finite difference. The premises then hold for some standard exactly when the two heaps are
 infinitely far apart.
 
-## Main results
-
-* `Itzhaki2021.sorites_not_heap`, `Itzhaki2021.sorites_heap`: the premises of the paradox of the
-  heap, in both directions, hold along finite differences in qualitative size.
-* `Itzhaki2021.sorites_le_stdPart`: the premises of the paradox for *tall* hold along infinitesimal
-  differences between degrees.
-* `Itzhaki2021.not_sorites_of_forall_exists`, `Itzhaki2021.not_sorites_tall`: the premises are
-  inconsistent under the quantitative maps.
-* `Itzhaki2021.merged_iff`: the premises of the merged paradox hold for some standard exactly when
-  one heap is infinitely smaller than the other.
-
 ## Implementation notes
 
 * A hyperreal `x` is infinite when `ArchimedeanClass.mk x < 0`, finite when
@@ -49,7 +38,7 @@ infinitely far apart.
   individual's height is another's less an infinitesimal. Its tolerance premise at the height of
   an individual is the induction premise as Itzhaki states it.
 * Closure of the infinite numbers under products with a finite number (9d) is stated for a number
-  that is not infinitesimal. Itzhaki asks only that it be nonzero, but `ω * ε = 1`.
+  that is not infinitesimal.
 * The merged paradox is stated for an arbitrary size map. Under the qualitative size with a single
   `H` any two heaps are finitely close, and the comparison of two heaps takes them to have
   qualitative sizes `H` and `G`.
@@ -75,7 +64,7 @@ theorem mk_add_neg {H a : ℝ*} (hH : mk H < 0) (ha : 0 ≤ mk a) : mk (H + a) <
 example {H a : ℝ*} (hH : mk H < 0) (ha : mk a = 0) : mk (H * a) < 0 := by
   rwa [mk_mul, ha, add_zero]
 
--- (9d): being nonzero is not enough
+-- the product of an infinite number and an infinitesimal may be finite
 example : ω * ε = 1 := by rw [mul_comm, epsilon_mul_omega]
 
 -- §2.2.2: every finite number is a difference of two infinite ones

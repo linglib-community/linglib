@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Core.Algebra.Group.ReflTransGen
 public import Linglib.Semantics.Degree.Marginality.Constructions
-public import Linglib.Semantics.Degree.Sorites
+public import Linglib.Semantics.Vagueness.Order
 
 /-!
 # Soritical arguments on marginal scales
