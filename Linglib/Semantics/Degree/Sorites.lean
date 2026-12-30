@@ -8,6 +8,7 @@ module
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Comparable
 public import Mathlib.Order.Interval.Finset.Basic
+public import Mathlib.Order.UpperLower.Basic
 
 /-!
 # Soritical arguments
@@ -41,6 +42,8 @@ are satisfiable between any two things of which one exceeds the other.
 * `Sorites.swap`: the contrapositive argument, for the negated predicate along the converse relation
   from `b` to `a`.
 * `Sorites.comap`: the premises pull back along a map that sends steps to steps.
+* `Monotone.exists_isLowerSet_sorites_iff`: along steps that a monotone map `f` does not tell apart,
+  the premises are satisfiable by a downward closed predicate exactly when `f a < f b`.
 * `exists_sorites_incompRel_iff`: on a strict weak order, the premises along indistinguishable
   things are satisfiable exactly between distinguishable ones.
 * `forall_exists_sorites_incompRel_iff`: a strict order is a strict weak order exactly when those
@@ -128,6 +131,20 @@ theorem not_sorites_covBy [PartialOrder α] [LocallyFiniteOrder α] (hab : a ≤
   fun h ↦ h.not_reflTransGen (le_iff_reflTransGen_covBy.1 hab)
 
 end Relation
+
+/-! ### Steps that a monotone map does not tell apart -/
+
+/-- Along steps between things of the same value under a monotone map `f` into a linear order, some
+downward closed predicate satisfies the premises of a soritical argument from `a` to `b` exactly
+when `f a < f b`. -/
+theorem Monotone.exists_isLowerSet_sorites_iff {α β : Type*} [LinearOrder α] [LinearOrder β]
+    {f : α → β} (hf : Monotone f) {a b : α} :
+    (∃ P : α → Prop, IsLowerSet {x | P x} ∧ Sorites P (f · = f ·) a b) ↔ f a < f b := by
+  refine ⟨fun ⟨P, hP, h⟩ ↦ lt_of_not_ge fun hba ↦ ?_, fun h ↦ ⟨(f · ≤ f a),
+    fun _ _ hyx hx ↦ (hf hyx).trans hx, le_rfl, fun _ _ hx hxy ↦ hxy ▸ hx, h.not_ge⟩⟩
+  rcases le_total b a with hle | hle
+  · exact h.counter (hP hle h.base)
+  · exact h.counter (h.tolerance h.base ((hf hle).antisymm hba))
 
 /-! ### Steps between indistinguishable things -/
 

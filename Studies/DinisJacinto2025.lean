@@ -372,7 +372,8 @@ theorem heap_iff_bald {De : Type*} {heap known : De → Prop} [DecidablePred hea
     [DecidablePred known] {size : De → ℕ} {H : ℝ*} (hH : mk H < 0) (hpos : 0 < H) {e x : De}
     (he : heap e) : heap x ↔ Bald finiteScale (Itzhaki2021.qualSize heap known size H e)
       (Itzhaki2021.qualSize heap known size H x) := by
-  refine ⟨fun hx h ↦ h.not_atMostMarginal (Itzhaki2021.atMostMarginal_qualSize hx he),
+  refine ⟨fun hx h ↦ h.not_atMostMarginal
+      (finiteScale_atMostMarginal_iff.2 (Itzhaki2021.atMostMarginal_qualSize hx he)),
     fun h ↦ by_contra fun hx ↦ h ?_⟩
   rw [Itzhaki2021.qualSize_of_not_heap hx, finiteScale_largelyLT_iff]
   have hq := (Itzhaki2021.mk_qualSize_neg_iff (known := known) (size := size) hH).2 he
