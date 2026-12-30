@@ -8,21 +8,21 @@ public import Linglib.Semantics.Alternatives.Supported
 /-!
 # Optimal assertions
 
-A speaker's information is a set of worlds `s`, and what she might have said a set of
-alternatives. An assertion `φ` is admissible when she is certain of it, `s ⊆ φ`, the Maxim of
-Quality, and optimal when it is admissible and she is certain of no alternative that
-asymmetrically entails it. The alternatives the speaker is certain of are those her information
-supports, `Alternatives.supported`. An optimal alternative is a minimal element of them, and their
-least element when the alternatives are closed under intersection.
+A speaker's information is a set of worlds `s`, and what the speaker might have said is a set of
+alternatives. An assertion `φ` is *admissible* if the speaker is certain of it, `s ⊆ φ`, as the
+Maxim of Quality asks. It is *optimal* if it is admissible and the speaker is certain of no
+alternative that asymmetrically entails it. The alternatives the speaker is certain of are those
+that the information supports. An optimal alternative is a minimal element of them, and their least
+element when the alternatives are closed under intersection.
 
-If *p or q* is optimal and `p` does not entail `q`, her information leaves open that `p` holds
+If *p or q* is optimal and `p` does not entail `q`, the information leaves open that `p` holds
 without `q`. Where `s` is what the speaker believes, this is an ignorance inference. Where `s` is
 the set of permitted worlds, it is a free choice inference.
 
 This is Spector's optimal answer at the question that separates every two worlds, and the states
 in which an assertion is optimal are those Sauerland's hearer infers from it. Benz and van Rooij's
-optimal answers maximize the expert's expected utility in a support problem,
-`SupportProblem.IsOptimal`; this predicate compares the alternatives by entailment alone.
+optimal answers instead maximize the expert's expected utility in a support problem. Here the
+alternatives are compared by entailment alone.
 
 ## Main definitions
 
@@ -58,8 +58,7 @@ variable {W : Type*} {s φ ψ : Set W} {alts : Set (Set W)}
 the speaker is certain of `φ` and of no alternative that asymmetrically entails it ([spector-2007]'s
 optimal answer, at the question that separates every two worlds). -/
 @[mk_iff] structure IsOptimal (alts : Set (Set W)) (φ s : Set W) : Prop where
-  /-- By Quality the assertion is admissible, in that the speaker is certain of it
-  ([benz-vanrooij-2007]). -/
+  /-- By Quality the speaker is certain of the assertion. -/
   admissible : s ⊆ φ
   /-- By Quantity the speaker is certain of no stronger alternative. -/
   not_ssubset : ∀ ψ ∈ alts, s ⊆ ψ → ¬ ψ ⊂ φ

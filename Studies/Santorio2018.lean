@@ -29,32 +29,21 @@ homogeneity presupposition fails. With the prejacent as its only alternative the
 itself as its only truthmaker and the distributive reading is true, so the reading depends on the
 alternatives and not only on the proposition.
 
-## Main results
-
-* `Santorio2018.minimalStable_iff_maximal_isConsistentExclusion`: minimal stable sets and innocent
-  exclusion.
-* `Santorio2018.sUnion_truthmakers`: the truthmakers cover the sentence.
-* `Santorio2018.distributiveImp_truthmakers_disjunction`: the distributive reading of a disjunctive
-  antecedent is the conjunction of its simplifications.
-* `Santorio2018.karenina_truthmakers`: the three truthmakers of the example with *every student*.
-* `Santorio2018.spain_collective`, `Santorio2018.spain_not_distributive`: the two readings of the
-  Spain sentence.
-
 ## Implementation notes
 
-The formalization follows the author's draft of August 2016. Stability is taken relative to the
-worlds of the prejacent: the paper's definition asks that `σ` be consistent with the negations of
-the alternatives outside it, and the stable sets it lists for its examples are those for which this
-holds at a world of the prejacent. Alternatives are propositions rather than sentences generated
-from a substitution source.
+The text followed is the draft of August 2016. Stability is taken relative to the worlds of the
+prejacent. As defined there, it asks that `σ` be consistent with the negations of the alternatives
+outside it, and the stable sets listed for the examples are those for which this holds at a world of
+the prejacent. Alternatives are propositions rather than sentences generated from a substitution
+source.
 
 ## TODO
 
-* The paper's pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A set
-  containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, by
-  `isAntichain_truthmakers`.
-* The infelicitous sequences of conditionals that the third truthmaker of `karenina_truthmakers`
-  accounts for are not formalized.
+* The pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A set
+  containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, since no
+  truthmaker is included in another.
+* The infelicitous sequences of conditionals that the third truthmaker of the example with *every
+  student* accounts for are not formalized.
 
 ## References
 
@@ -249,7 +238,7 @@ theorem distributiveImp_eq_transitionImp (T : Set (Set W)) :
     rw [Set.mem_singleton_iff.mp hx] at hle
     exact Set.singleton_subset_iff.mp hle
 
-/-! ### Every student read War and Peace or Anna Karenina (35) -/
+/-! ### *Every student read War and Peace or Anna Karenina* -/
 
 /-- The books a student read. -/
 inductive Shelf | neither | ak | wp | both
@@ -316,8 +305,7 @@ theorem karenina_truthmakers :
     rw [readingAlts, forall_mem_range, Prod.forall]
     rfl
   have hM : IsMinimalCover readingAlts (alt .every .either)
-      {⟨.ak, .ak⟩, ⟨.wp, .wp⟩, ⟨.ak, .wp⟩} :=
-    by
+      {⟨.ak, .ak⟩, ⟨.wp, .wp⟩, ⟨.ak, .wp⟩} := by
     refine ⟨by decide, by simp only [le]; decide, ?_⟩
     rintro v (rfl | rfl | rfl) u (rfl | rfl | rfl) <;>
       simp only [le] <;> decide
@@ -331,7 +319,7 @@ theorem karenina_truthmakers :
   rw [truthmakers_eq_image_of_isMinimalCover hM ⟨(.every, .either), rfl⟩, image_insert_eq,
     image_pair, h₁, h₂, h₃]
 
-/-! ### Spain (8), on [mckay-vaninwagen-1977] -/
+/-! ### *If Spain had fought with the Axis or the Allies* -/
 
 section Spain
 

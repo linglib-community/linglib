@@ -88,15 +88,12 @@ theorem freeChoice : exhᴵᴱ⁺ᴵᴵ (fcAlts R a b) (R.preimage (a ∪ b)) =
     Set.inter_assoc,
     Set.inter_eq_right.2 (Set.inter_subset_left.trans (preimage_mono Set.subset_union_left))]
 
-/-- The includable alternatives of `◇(a ∨ b)` are the prejacent and the disjunct
-alternatives. -/
 theorem mem_II_fcAlts_iff {q : Set W} :
     q ∈ II (fcAlts R a b) (R.preimage (a ∪ b)) ↔
       q = R.preimage (a ∪ b) ∨ q = R.preimage a ∨ q = R.preimage b := by
   rw [fcAlts, II_pair (preimage_union ..).le hF.nonempty_left hF.nonempty_right hF.nonempty_both]
   rfl
 
-/-- The only excludable alternative of `◇(a ∨ b)` is the conjunctive one. -/
 theorem mem_IE_fcAlts_iff {q : Set W} :
     q ∈ IE (fcAlts R a b) (R.preimage (a ∪ b)) ↔ q = R.preimage (a ∩ b) := by
   rw [fcAlts, IE_pair (preimage_union ..).le hF.nonempty_left hF.nonempty_right]
@@ -123,13 +120,12 @@ end SimpleDisjunction
 /-! ### `only` -/
 
 open Classical in
-/-- `only` presupposes the innocently includable alternatives and asserts that the innocently
-excludable ones are false (32). -/
+/-- (32): `only` presupposes the innocently includable alternatives and asserts that the innocently
+excludable ones are false. -/
 noncomputable def only (ALT : Set (Set W)) (φ : Set W) : W → Trivalent :=
   Trivalent.condEvent (fun w ↦ ∀ r, r ∈ II ALT φ → w ∈ r)
     (fun w ↦ ∀ q, q ∈ IE ALT φ → w ∉ q)
 
-/-- Free choice under `only` is presupposed, since `only ◇(a ∨ b)` presupposes `◇a` and `◇b`. -/
 theorem dom_only_fcAlts {R : SetRel W W} {a b : Set W}
     (hF : FreeChoiceWitnesses R a b) :
     Trivalent.dom (only (fcAlts R a b) (R.preimage (a ∪ b))) =
@@ -139,8 +135,7 @@ theorem dom_only_fcAlts {R : SetRel W W} {a b : Set W}
     mem_II_fcAlts_iff hF, forall_eq_or_imp, forall_eq]
   exact ⟨fun h ↦ ⟨h.2.1, h.2.2⟩, fun h ↦ ⟨preimage_mono Set.subset_union_left h.1, h.1, h.2⟩⟩
 
-/-- Where the prejacent is the only includable alternative and exactly the non-entailed ones are
-excludable, `only` agrees with the exclusive entry (29b) on the entailment scale. -/
+-- (29b)
 theorem posExt_only_eq {ALT : Set (Set W)} {φ : Set W} (hφ : φ ∈ ALT)
     (hIE : ∀ q, q ∈ IE ALT φ ↔ q ∈ ALT ∧ ¬ φ ⊆ q)
     (hII : ∀ r, r ∈ II ALT φ ↔ r = φ) :
@@ -186,8 +181,7 @@ theorem sda [∀ w, Std.Total (ord w).le]
   rw [sdaAlts, exhII_pair (fun _ h ↦ mem_closestImp_or_of_mem_union h) h₁ h₂
     (h.imp fun _ h ↦ ⟨⟨⟨hsub h.1, h.1.1⟩, h.1.2⟩, h.2⟩), Set.inter_assoc, Set.inter_eq_right.2 hsub]
 
-/-- Simplification fails when the consequent is one of the disjuncts (71), since the other
-simplification is the only contingent alternative and so is excluded. -/
+-- (71)
 theorem sda_consequent_disjunct
     (h : ∃ w ∈ closestImp ord (p ∪ q) p, w ∉ closestImp ord q p) :
     exhᴵᴱ⁺ᴵᴵ (sdaAlts ord p q p) (closestImp ord (p ∪ q) p) =
@@ -201,14 +195,13 @@ theorem sda_consequent_disjunct
   · exact fun _ _ ↦ by rw [closestImp_eq_univ_of_subset Set.inter_subset_left]; trivial
 
 variable (ord p q r) in
-/-- The alternatives of `(Exh(p ∨ q) ∨ (p ∧ q)) → r`, the *or both* antecedent parsed with an
-embedded exhaustifier by Hurford's constraint (80), are the antecedent's three cells. -/
+/-- (80): the alternatives of `(Exh(p ∨ q) ∨ (p ∧ q)) → r`, the *or both* antecedent parsed with an
+embedded exhaustifier by Hurford's constraint, are the antecedent's three cells. -/
 def orBothAlts : Set (Set W) :=
   {closestImp ord (p ∪ q) r, closestImp ord (p \ q) r,
     closestImp ord (q \ p) r, closestImp ord (p ∩ q) r}
 
-/-- With the antecedent's cells as alternatives, `(p ∨ q) → r` asserts the conjunctive conditional
-(82). -/
+-- (82)
 theorem orBoth [∀ w, Std.Total (ord w).le]
     (h₁ : ∃ w ∈ closestImp ord (p ∪ q) r ∩ closestImp ord (p \ q) r,
       w ∉ closestImp ord (q \ p) r ∪ closestImp ord (p ∩ q) r)
@@ -312,7 +305,7 @@ section Quantified
 
 variable {D : Type*} [Nonempty D] (P Q B : D → Set W)
 
-/-- The alternatives of `∀x(Px ∨ Qx)` (41) replace the disjunction by its disjuncts and by
+/-- (41): the alternatives of `∀x(Px ∨ Qx)` replace the disjunction by its disjuncts and by
 their conjunctive counterpart `B`, and the universal by the existential. -/
 def universalAlts : Set (Set W) :=
   {⋂ x, P x ∪ Q x, ⋂ x, P x, ⋂ x, Q x, ⋂ x, B x, ⋃ x, P x ∪ Q x, ⋃ x, P x, ⋃ x, Q x, ⋃ x, B x}
@@ -320,7 +313,7 @@ def universalAlts : Set (Set W) :=
 variable {P Q B}
 
 /-- Given the four witnessing worlds, `∀x(Px ∨ Qx)` strengthens to universal free choice `∀x Px ∧ ∀x
-Qx ∧ ¬∃x Bx` (44), of which (36) is the modal instance. -/
+Qx ∧ ¬∃x Bx`. -/
 theorem universalFreeChoice (hB : ∀ x, B x ⊆ P x ∩ Q x)
     (h₁ : ∃ w, (∀ x, w ∈ P x) ∧ ∀ x, w ∉ Q x) (h₂ : ∃ w, (∀ x, w ∈ Q x) ∧ ∀ x, w ∉ P x)
     (h₃ : ∃ w, (∀ x, w ∈ P x ∪ Q x) ∧ (∀ x, w ∉ B x) ∧ (∃ x, w ∉ P x) ∧ ∃ x, w ∉ Q x)
@@ -354,7 +347,7 @@ section Negative
 
 variable (R : SetRel W W) (p q : D → Set W)
 
-/-- The alternatives of `¬∃x □(px ∧ qx)`, *no student is required to solve both* (46), replace
+/-- (46): the alternatives of `¬∃x □(px ∧ qx)`, *no student is required to solve both*, replace
 the conjunction by its conjuncts and their disjunction, and *no* by *not every*. -/
 def negativeUniversalAlts : Set (Set W) :=
   {(⋃ x, R.core (p x ∩ q x))ᶜ, (⋃ x, R.core (p x))ᶜ, (⋃ x, R.core (q x))ᶜ,
@@ -363,8 +356,7 @@ def negativeUniversalAlts : Set (Set W) :=
 
 variable {R p q}
 
-/-- Given the corresponding worlds, `¬∃x □(px ∧ qx)` strengthens to negative universal free choice
-`¬∃x □px ∧ ¬∃x □qx ∧ ∀x □(px ∨ qx)` (47). It is universal free choice for `¬□px ∨ ¬□qx`. -/
+-- (47)
 theorem negativeUniversalFreeChoice
     (h₁ : ∃ w, (∀ x, w ∉ R.core (p x)) ∧ ∀ x, w ∈ R.core (q x))
     (h₂ : ∃ w, (∀ x, w ∉ R.core (q x)) ∧ ∀ x, w ∈ R.core (p x))
@@ -396,7 +388,7 @@ section OverUniversal
 
 variable (R : SetRel W W) (p q : D → Set W)
 
-/-- The alternatives of `◇∀x(px ∨ qx)` (55). -/
+/-- (55): the alternatives of `◇∀x(px ∨ qx)`. -/
 def overUniversalAlts : Set (Set W) :=
   {R.preimage (⋂ x, p x ∪ q x), R.preimage (⋂ x, p x), R.preimage (⋂ x, q x),
     R.preimage (⋂ x, p x ∩ q x), R.preimage (⋃ x, p x ∪ q x), R.preimage (⋃ x, p x),
@@ -404,8 +396,7 @@ def overUniversalAlts : Set (Set W) :=
 
 variable {R p q}
 
-/-- Given the corresponding worlds, `◇∀x(px ∨ qx)` strengthens to `◇∀x px ∧ ◇∀x qx ∧ ¬◇∃x(px ∧ qx)`
-(57), [nouwen-2017]'s case. -/
+-- (57), [nouwen-2017]'s case
 theorem freeChoiceOverUniversal
     (h₁ : ∃ w ∈ R.preimage (⋂ x, p x), w ∉ R.preimage (⋃ x, q x))
     (h₂ : ∃ w ∈ R.preimage (⋂ x, q x), w ∉ R.preimage (⋃ x, p x))
@@ -448,7 +439,7 @@ section Most
 
 variable {D : Type*} [DecidableEq D]
 
-/-- `Most P S` says that more than half of `P` lies in `S` (86). -/
+/-- (86): `Most P S` says that more than half of `P` lies in `S`. -/
 def Most (P S : Finset D) : Prop := P.card < 2 * (P ∩ S).card
 
 /-- `Overlaps P S` says that `P` and `S` meet. -/
@@ -482,7 +473,7 @@ theorem Most.of_union_right (h : Most (P ∪ Q) S) (hP : ¬ Overlaps P S) : Most
 
 variable (P Q S : W → Finset D)
 
-/-- The alternatives of `most(P ∪ Q)(S)` (87) replace the disjunctive restrictor by its
+/-- (87): the alternatives of `most(P ∪ Q)(S)` replace the disjunctive restrictor by its
 disjuncts and their intersection, and *most* by *some*. -/
 def mostAlts : Set (Set W) :=
   {{w | Most (P w ∪ Q w) (S w)}, {w | Most (P w) (S w)}, {w | Most (Q w) (S w)},
@@ -492,7 +483,7 @@ def mostAlts : Set (Set W) :=
 variable {P Q S}
 
 /-- Given the four witnessing worlds, `most(P ∪ Q)(S)` strengthens to `most(P)(S) ∧ most(Q)(S) ∧
-¬some(P ∩ Q)(S)` (89). -/
+¬some(P ∩ Q)(S)`. -/
 theorem simplificationMost
     (h₁ : ∃ w, Most (P w ∪ Q w) (S w) ∧ Most (P w) (S w) ∧ ¬ Overlaps (Q w) (S w))
     (h₂ : ∃ w, Most (P w ∪ Q w) (S w) ∧ Most (Q w) (S w) ∧ ¬ Overlaps (P w) (S w))

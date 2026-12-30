@@ -25,29 +25,16 @@ exhaustified below the belief operator, and conveys that the speaker believes *n
 and *some or all* have *symmetric* alternatives, which exclude one another and exhaust the
 assertion, and exhaustification above the belief operator gives ignorance about both.
 
-## Main results
-
-* `BuccolaHaida2019.quantity_iff_isOptimal`: when relevance is closed under conjunction, Quantity
-  for a relevant sentence is the pairwise maxim of [fox-2007].
-* `BuccolaHaida2019.Quantity.transparent`: a sentence that obeys Quantity settles, or entails
-  ignorance about, every relevant proposition.
-* `BuccolaHaida2019.obligatorilyIrrelevant_iff`: the obligatorily irrelevant propositions are those
-  a sentence neither settles nor entails ignorance about.
-* `BuccolaHaida2019.subset_ignorance_of_isSymmetric`: exhaustification over belief gives ignorance
-  about two symmetric alternatives of the assertion.
-* `BuccolaHaida2019.not_transparent_inter`: a sentence can entail ignorance about each of two
-  propositions and not be transparent about their conjunction.
-
 ## Implementation notes
 
 * Belief is necessity along an equivalence relation `Dox` on points, an S5 modality. For the
   logical forms a point is a world together with the set of worlds the speaker considers possible
   there.
-* The appendix claims that when a sentence settles, or entails ignorance about, every
-  member of a set, the same holds of the closure of the set under conjunction, negation, and belief.
-  `not_transparent_inter` is a counterexample to the case of conjunction. The closure result is
-  proved here for a single proposition, `isRelevanceClosed_settledBy`, which is enough for the
-  characterization of obligatory irrelevance and for the examples.
+* Closure is stated for a single proposition. If a sentence settles, or entails ignorance about,
+  `φ`, it does so for every proposition generated from `φ` by the Boolean operations and belief.
+  This is enough for the characterization of obligatory irrelevance and for the examples. It does
+  not extend to two propositions, since a sentence can entail ignorance about each of them and
+  neither settle nor entail ignorance about their conjunction.
 * Numbers of examples and definitions follow the final manuscript, not the journal pages.
 
 ## References
@@ -69,8 +56,8 @@ section Relevance
 
 variable {Ω : Type*} {Dox : SetRel Ω Ω} {R : Set (Set Ω)} {S φ ψ : Set Ω} {w : Ω}
 
-/-- The Maxim of Quantity, (5): the sentence `S` entails every relevant proposition that the speaker
-believes at `w`. -/
+/-- (5): the Maxim of Quantity, on which the sentence `S` entails every relevant proposition that
+the speaker believes at `w`. -/
 def Quantity (Dox : SetRel Ω Ω) (R : Set (Set Ω)) (S : Set Ω) (w : Ω) : Prop :=
   S ∈ lowerBounds (supported R {v | w ~[Dox] v})
 
@@ -81,18 +68,16 @@ theorem Quantity.isOptimal (h : Quantity Dox R S w) (hS : w ∈ Dox.core S) :
     IsOptimal R S {v | w ~[Dox] v} :=
   ⟨fun _ hv ↦ hS hv, fun _ hψ hw hlt ↦ hlt.2 (h ⟨hψ, hw⟩)⟩
 
-/-- The maxim generalizes that of [fox-2007], which asks only that no relevant proposition the
-speaker believes be stronger than the sentence. The two agree on a relevant sentence when relevance
-is closed under conjunction. -/
+-- the maxim of [fox-2007] asks only that no stronger relevant proposition be believed
 theorem quantity_iff_isOptimal (hR : InfClosed R) (hSR : S ∈ R) (hS : w ∈ Dox.core S) :
     Quantity Dox R S w ↔ IsOptimal R S {v | w ~[Dox] v} :=
   ⟨fun h ↦ h.isOptimal hS, fun h ↦ ((isOptimal_iff_isLeast hR hSR).1 h).2⟩
 
-/-- The speaker is ignorant about `φ` when she believes neither `φ` nor its negation, (7). -/
+/-- (7): the speaker is ignorant about `φ` when she believes neither `φ` nor its negation. -/
 def ignorance (Dox : SetRel Ω Ω) (φ : Set Ω) : Set Ω := (Dox.core φ)ᶜ ∩ (Dox.core φᶜ)ᶜ
 
-/-- Relevance is a Boolean subalgebra closed under belief, (16): if `φ` is relevant, so is whether
-the speaker believes it. -/
+/-- (16): relevance is a Boolean subalgebra closed under belief, so that if `φ` is relevant, so is
+whether the speaker believes it. -/
 def IsRelevanceClosed (Dox : SetRel Ω Ω) (R : BooleanSubalgebra (Set Ω)) : Prop :=
   ∀ φ ∈ R, Dox.core φ ∈ R
 
@@ -123,21 +108,18 @@ theorem Quantity.transparent [Dox.IsSymm] [Dox.IsTrans] {R : BooleanSubalgebra (
   · exact .inr (.inl h₂)
   · exact .inr (.inr (subset_inter h₁ h₂))
 
-/-- A true sentence that is transparent about every relevant proposition obeys Quantity. -/
 theorem quantity_of_forall_transparent [Dox.IsRefl] (hw : w ∈ S)
     (h : ∀ φ ∈ R, Transparent Dox S φ) : Quantity Dox R S w :=
   quantity_iff.2 fun φ hφ hwφ ↦ (h φ hφ).resolve_right fun h' ↦
     h'.elim (fun h' ↦ h' hw (hwφ Dox.rfl)) fun h' ↦ (h' hw).1 hwφ
 
-/-- Whether a true sentence obeys Quantity depends on what is relevant, and not on what the speaker
-believes. -/
 theorem quantity_iff_forall_transparent [Dox.IsRefl] [Dox.IsSymm] [Dox.IsTrans]
     {R : BooleanSubalgebra (Set Ω)} (hR : IsRelevanceClosed Dox R) (hw : w ∈ S) :
     Quantity Dox R S w ↔ ∀ φ ∈ R, Transparent Dox S φ :=
   ⟨fun h _ hφ ↦ h.transparent hR hφ, quantity_of_forall_transparent hw⟩
 
-/-- A proposition is obligatorily irrelevant to `S` when it is not relevant in any context in which
-`S` is true and obeys Quantity, (21), (22). -/
+/-- (21), (22): a proposition is obligatorily irrelevant to `S` when it is not relevant in any
+context in which `S` is true and obeys Quantity. -/
 def ObligatorilyIrrelevant (Dox : SetRel Ω Ω) (S φ : Set Ω) : Prop :=
   ∀ R, IsRelevanceClosed Dox R → ∀ w ∈ S, Quantity Dox R S w → φ ∉ R
 
@@ -151,8 +133,6 @@ def settledBy (S φ : Set Ω) : BooleanSubalgebra (Set Ω) where
 
 theorem self_mem_settledBy : φ ∈ settledBy S φ := fun _ _ _ _ ↦ polar_iff.1
 
-/-- A sentence is transparent about `φ` if and only if, wherever it is true, the speaker considers
-possible a point that agrees about `φ` with any given point where it is true. -/
 theorem transparent_iff_forall_exists [Dox.IsRefl] :
     Transparent Dox S φ ↔ ∀ w ∈ S, ∀ v ∈ S, ∃ u, w ~[Dox] u ∧ (u ∈ φ ↔ v ∈ φ) := by
   constructor
@@ -177,8 +157,6 @@ theorem Transparent.of_mem_settledBy (h : Transparent Dox S φ) (hψ : ψ ∈ se
     let ⟨u, hwu, hu⟩ := transparent_iff_forall_exists.1 h w hw v hv
     ⟨u, hwu, hψ (hS hw hwu) hv (polar_iff.2 hu)⟩
 
-/-- If a sentence is transparent about `φ`, what `φ` settles where the sentence is true is closed
-as relevance is. -/
 theorem isRelevanceClosed_settledBy (h : Transparent Dox S φ) :
     IsRelevanceClosed Dox (settledBy S φ) := fun ψ hψ ↦ by
   have key {w v} (hw : w ∈ S) (hv : v ∈ S) (hc : w ∈ Dox.core ψ) : v ∈ Dox.core ψ := fun u hu ↦
@@ -242,8 +220,6 @@ theorem mem_ignorance_fact {x : Point W} :
     x ∈ ignorance dox (fact p) ↔ ¬ x.info ⊆ p ∧ ¬ x.info ⊆ pᶜ :=
   and_congr (not_congr (core_dox_fact p ▸ .rfl)) (not_congr (core_dox_fact pᶜ ▸ .rfl))
 
-/-- What a sentence says when it depends only on the speaker's information is something she
-believes. -/
 theorem subset_core_dox {S : Set (Point W)} (h : ∀ x y : Point W, x.info = y.info → x ∈ S → y ∈ S) :
     S ⊆ dox.core S :=
   fun x hx y hy ↦ h x y hy hx
@@ -251,8 +227,6 @@ theorem subset_core_dox {S : Set (Point W)} (h : ∀ x y : Point W, x.info = y.i
 theorem core_bel_subset_core_dox : bel.core p ⊆ dox.core (bel.core p) :=
   subset_core_dox fun _ _ h hx ↦ mem_core_bel.2 (h ▸ mem_core_bel.1 hx)
 
-/-- Exhaustification above belief excludes every alternative that the assertion does not entail, and
-says that the assertion is the least alternative the speaker's information supports. -/
 theorem mem_exhIE_bel_iff (hp : p.Nonempty) (hpC : p ∈ C) {x : Point W} :
     x ∈ exhᴵᴱ (bel.core '' C) (bel.core p) ↔ IsLeast (supported C x.info) p := by
   obtain ⟨y, hy⟩ : ∃ y : Point W, ∀ v, y ~[bel] v ↔ v ∈ p := ⟨.mk hp.some_mem, fun _ ↦ .rfl⟩
@@ -265,14 +239,10 @@ theorem exhIE_bel_subset_core (hp : p.Nonempty) (hpC : p ∈ C) :
     rw [mem_exhIE_bel_iff hp hpC] at hx ⊢
     exact h ▸ hx
 
-/-- A world with an information state that contains it verifies the exhaustified belief that `p`
-when the state supports `p` and no alternative that `p` does not entail. -/
 theorem mk_mem_exhIE_bel {v : W} {s : Set W} (hpC : p ∈ C) (hv : v ∈ s) (hs : s ⊆ p)
     (h : ∀ q ∈ C, s ⊆ q → p ⊆ q) : Point.mk hv ∈ exhᴵᴱ (bel.core '' C) (bel.core p) :=
   (mem_exhIE_bel_iff ⟨v, hs hv⟩ hpC).2 ⟨⟨hpC, hs⟩, fun q hq ↦ h q hq.1 hq.2⟩
 
-/-- A sentence is not transparent about `q` if it is true at a point where the speaker believes that
-`q` is false, and at a point where `q` is true. -/
 theorem not_transparent_fact {S : Set (Point W)} {x y : Point W} (hx : x ∈ S)
     (hxq : Disjoint x.info q) (hy : y ∈ S) (hyq : y ∈ fact q) : ¬ Transparent dox S (fact q) := by
   rintro (h | h | h)
@@ -301,8 +271,6 @@ theorem subset_ignorance_of_isSymmetric (h : IsSymmetric r p q) (hp : p.Nonempty
   exact ⟨mem_ignorance_fact.2 ⟨hp', fun h' ↦ hq' fun _ hv ↦ (hx' hv).resolve_left (h' hv)⟩,
     mem_ignorance_fact.2 ⟨hq', fun h' ↦ hp' fun _ hv ↦ (hx' hv).resolve_right (h' hv)⟩⟩
 
-/-- Against the assertion and its two symmetric alternatives, the speaker believes the assertion and
-is ignorant about both. -/
 theorem exhIE_bel_eq_of_isSymmetric (h : IsSymmetric r p q) (hp : p.Nonempty) (hq : q.Nonempty) :
     exhᴵᴱ (bel.core '' {r, p, q}) (bel.core r) =
       bel.core r ∩ (ignorance dox (fact p) ∩ ignorance dox (fact q)) := by
@@ -321,8 +289,7 @@ section Some
 
 variable {W : Type*} {some all : Set W}
 
-/-- (27a), (27b): exhaustified above belief or not at all, *some* leaves *all* obligatorily
-irrelevant. -/
+-- (27a), (27b)
 theorem obligatorilyIrrelevant_all (h : all ⊂ some) (hall : all.Nonempty) :
     ObligatorilyIrrelevant dox (bel.core some) (fact all) ∧
       ObligatorilyIrrelevant dox (exhᴵᴱ (bel.core '' {some, all}) (bel.core some)) (fact all) := by
@@ -339,14 +306,14 @@ theorem obligatorilyIrrelevant_all (h : all ⊂ some) (hall : all.Nonempty) :
     (obligatorilyIrrelevant_iff (exhIE_bel_subset_core ⟨b, hb⟩ (by simp)) ⟨_, hx⟩).2 <|
       not_transparent_fact hx hd hy ha⟩
 
-/-- (27c): exhaustified below belief, *some* conveys that the speaker believes *not all*. -/
+-- (27c)
 theorem core_exhIE_some (h : all ⊂ some) :
     bel.core (exhᴵᴱ {some, all} some) = bel.core some ∩ dox.core (fact all)ᶜ := by
   rw [exhIE_pair_sdiff _ (sdiff_nonempty.2 h.2)]
   change _ = _ ∩ dox.core (fact allᶜ)
   rw [core_dox_fact, sdiff_eq, core_inter]
 
-/-- (27d): exhaustifying above belief as well adds nothing. -/
+-- (27d)
 theorem exhIE_core_exhIE_some (h : all ⊂ some) :
     exhᴵᴱ {bel.core (exhᴵᴱ {some, all} some), bel.core all} (bel.core (exhᴵᴱ {some, all} some)) =
       bel.core (exhᴵᴱ {some, all} some) := by
@@ -356,12 +323,11 @@ theorem exhIE_core_exhIE_some (h : all ⊂ some) :
   · rw [exhIE_pair_sdiff _ (sdiff_nonempty.2 h.2)] at hx
     exact ((hx x.2).2 (hx' x.2)).elim
 
-/-- (30), (33): *some or all* and *at least some*, with *only some* and *all* as alternatives,
-convey ignorance about *all*, which can therefore be relevant. -/
+-- (30), (33)
 theorem some_or_all (h : all ⊂ some) (hall : all.Nonempty) :
     exhᴵᴱ (bel.core '' {some, some \ all, all}) (bel.core some) =
-      bel.core some ∩ (ignorance dox (fact (some \ all)) ∩ ignorance dox (fact all)) := by
-  exact exhIE_bel_eq_of_isSymmetric (isSymmetric_sdiff h.1).symm (sdiff_nonempty.2 h.2) hall
+      bel.core some ∩ (ignorance dox (fact (some \ all)) ∩ ignorance dox (fact all)) :=
+  exhIE_bel_eq_of_isSymmetric (isSymmetric_sdiff h.1).symm (sdiff_nonempty.2 h.2) hall
 
 end Some
 
@@ -371,8 +337,8 @@ section Disjunction
 
 variable {W : Type*} {b c : Set W}
 
-/-- The logical form of *B or C*, exhaustified above and below belief, against the exhaustified
-alternatives (23). -/
+/-- (23): the logical form of *B or C*, exhaustified above and below belief, against the
+exhaustified alternatives. -/
 def orForm (b c : Set W) : Set (Point W) :=
   exhᴵᴱ (bel.core '' {b \ c ∪ c \ b, b \ c, c \ b, b ∩ c}) (bel.core (b \ c ∪ c \ b))
 
@@ -406,8 +372,6 @@ theorem orForm_eq (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty) :
   · exact ((h hv).resolve_left fun hv' ↦ h' hv hv'.1).1
   · exact ((h hv).resolve_right fun hv' ↦ h' hv hv'.1).1
 
-/-- Both disjuncts can be relevant to a disjunction exhaustified above and below belief: some
-relevance set contains them, and the sentence obeys Quantity for it wherever it is true. -/
 theorem exists_quantity_orForm (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty) :
     ∃ R, IsRelevanceClosed dox R ∧ fact b ∈ R ∧ fact c ∈ R ∧
       ∀ w ∈ orForm b c, Quantity dox R (orForm b c) w := by
@@ -424,7 +388,7 @@ theorem exists_quantity_orForm (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty) :
 
 /-- Exhaustified above belief only, against its disjuncts, a disjunction whose disjuncts can hold
 together entails ignorance about each, but is not transparent about their conjunction: the speaker
-may exclude that both hold or leave it open. The conjunction case of the appendix fails here. -/
+may exclude that both hold or leave it open. -/
 theorem not_transparent_inter (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty)
     (hbc : (b ∩ c).Nonempty) :
     let S := exhᴵᴱ (bel.core '' {b ∪ c, b, c}) (bel.core (b ∪ c))
@@ -459,8 +423,6 @@ theorem not_transparent_inter (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty)
       rintro _ (rfl | rfl) ht'
       exacts [hu.2 ht'.2, hv.2 ht'.1]
 
-/-- So on that logical form the two disjuncts are not both relevant where the sentence obeys
-Quantity. Exhaustification below belief, as in `orForm`, is what lets them be. -/
 theorem not_relevant_both (hb : (b \ c).Nonempty) (hc : (c \ b).Nonempty) (hbc : (b ∩ c).Nonempty)
     {R : BooleanSubalgebra (Set (Point W))} (hR : IsRelevanceClosed dox R) {w : Point W}
     (h : Quantity dox R (exhᴵᴱ (bel.core '' {b ∪ c, b, c}) (bel.core (b ∪ c))) w) :

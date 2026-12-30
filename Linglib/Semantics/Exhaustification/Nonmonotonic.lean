@@ -9,8 +9,8 @@ public import Mathlib.Order.SymmDiff
 /-!
 # Exhaustification as nonmonotonic consequence
 
-By `Exhaustification.exhMW_eq_minimals`, the minimal-world exhaustifier keeps the best worlds of the
-prejacent, with the negated alternatives as ordering source. Read as a relation between a prejacent
+The minimal-world exhaustifier keeps the best worlds of the prejacent, with the negated alternatives
+as ordering source. Read as a relation between a prejacent
 and what its exhaustification entails, `exhMW ALT φ ⊆ ψ`, minimal-world exhaustification is a
 preferential consequence relation exactly when the order of the alternatives is well-founded, as it
 is over finitely many alternatives.
@@ -82,13 +82,7 @@ theorem isPreferential_exhMW (hfin : ALT.Finite) :
   simp only [atBotOn_sep hfin, Filter.mem_principal] at h
   exact h
 
-/-! ### The orderings of a property
-
-A property `P : W → Set E` of individuals that varies with the world gives two families of
-propositions for a set `s` of individuals: that an individual of `s` lacks the property, and that
-it has it. As premises, the first family ranks a world lower when fewer individuals of `s` have
-the property, and the second when more do. The two families together rank worlds by both at
-once. -/
+/-! ### The orderings of a property -/
 
 section Property
 

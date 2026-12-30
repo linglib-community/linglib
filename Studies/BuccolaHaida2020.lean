@@ -26,22 +26,11 @@ than two dogs* the result is that the number lies strictly between two and three
 allows. For *more than 100 people*, with alternatives at multiples of 100, it is the inference to
 fewer than 200.
 
-## Main results
-
-* `BuccolaHaida2020.atLeast`: *at least `n`* entails ignorance about *exactly `n`* and *more than
-  `n`*.
-* `BuccolaHaida2020.obligatorilyIrrelevant_moreThan`: on a dense scale *more than `n`* leaves its
-  stronger alternatives obligatorily irrelevant.
-* `BuccolaHaida2020.moreThan_of_succOrder`: on a scale with a next value it entails ignorance.
-* `BuccolaHaida2020.exhIE_moreThan`, `BuccolaHaida2020.disjoint_exhIE_moreThan_count`:
-  exhaustification below belief places the amount strictly between the two values, which contradicts
-  a context where the amounts are whole numbers if the values are consecutive.
-
 ## Implementation notes
 
 * A measure `μ` gives the amount at each world, and is assumed to take every value of the scale.
-* The derivation of the alternatives from the structure of the sentence, (35)–(39), and the
-  hypothesis that relevance is closed under contextual equivalence, (41), are not formalized.
+* The derivation of the alternatives from the structure of the sentence, and the hypothesis that
+  relevance is closed under contextual equivalence, are not formalized.
 * Example numbers follow the manuscript.
 
 ## References
@@ -65,7 +54,6 @@ variable [LinearOrder α]
 
 /-! ### *At least* -/
 
-/-- *Exactly `n`* and *more than `n`* are symmetric alternatives of *at least `n`*. -/
 theorem isSymmetric_Ici (μ : W → α) (n : α) :
     IsSymmetric (μ ⁻¹' Ici n) (μ ⁻¹' {n}) (μ ⁻¹' Ioi n) where
   union := by rw [← Set.preimage_union, singleton_union, insert_Ioi]
@@ -80,8 +68,7 @@ theorem atLeast [NoMaxOrder α] (hμ : Function.Surjective μ) {C : Set (Set W)}
   subset_ignorance_of_isSymmetric (isSymmetric_Ici μ n) ((singleton_nonempty n).preimage hμ)
     (nonempty_Ioi.preimage hμ) h h₁ h₂
 
-/-- (51): below belief the two alternatives are not innocently excludable, and exhaustification adds
-nothing. -/
+-- (51)
 theorem exhIE_atLeast [NoMaxOrder α] (hμ : Function.Surjective μ) :
     exhᴵᴱ {μ ⁻¹' Ici n, μ ⁻¹' {n}, μ ⁻¹' Ioi n} (μ ⁻¹' Ici n) = μ ⁻¹' Ici n :=
   have h := isSymmetric_Ici μ n
@@ -171,7 +158,7 @@ theorem disjoint_exhIE_moreThan_count (hμ : Function.Surjective μ) :
   norm_cast at h₁ h₂
   omega
 
-/-- (54b): at values further apart, as for round numbers, it is consistent with such a context. -/
+-- (54b)
 theorem exhIE_moreThan_inter_count_nonempty (hμ : Function.Surjective μ) (hg : 1 < g) :
     (exhᴵᴱ (moreThanAlts μ n (n + g)) (μ ⁻¹' Ioi (n : ℚ)) ∩ μ ⁻¹' range Nat.cast).Nonempty := by
   obtain ⟨w, hw⟩ := hμ (n + 1 : ℕ)

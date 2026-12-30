@@ -64,7 +64,7 @@ variable {W : Type*}
 
 /-! ### The order of the alternatives -/
 
-/-- In the **order of the alternatives**, `u` lies below `v` if the alternatives true at `u` are
+/-- In the order of the alternatives, `u` lies below `v` if the alternatives true at `u` are
 among those true at `v`. It is the reverse of the order `≤[ALT]` that the alternatives induce as a
 family of sets. -/
 abbrev AltLE (ALT : Set (Set W)) (u v : W) : Prop :=
@@ -93,13 +93,13 @@ section Exh
 
 variable {C C' : Set (Set W)} {p q : Set W} {w : W}
 
-/-- The **exclusion** of `p` holds at the worlds where every true alternative in `C` is entailed by
+/-- The exclusion of `p` holds at the worlds where every true alternative in `C` is entailed by
 `p`. -/
 def excludes (C : Set (Set W)) (p : Set W) : Set W := {w | ∀ q ∈ C, w ∈ q → p ⊆ q}
 
 @[simp] theorem mem_excludes : w ∈ excludes C p ↔ ∀ q ∈ C, w ∈ q → p ⊆ q := Iff.rfl
 
-/-- The **exhaustification** of the prejacent `p` is `p` with every alternative it does not entail
+/-- The exhaustification of the prejacent `p` is `p` with every alternative it does not entail
 denied ([chierchia-2006]'s `O`). -/
 def exh (C : Set (Set W)) (p : Set W) : Set W := p ∩ excludes C p
 
@@ -291,7 +291,7 @@ section Irredundant
 
 variable {ι : Type*} {f : ι → Set W}
 
-/-- A family of alternatives is **irredundant** if each member can hold while every other member
+/-- A family of alternatives is irredundant if each member can hold while every other member
 fails. -/
 def Irredundant (f : ι → Set W) : Prop :=
   ∀ i, ∃ w ∈ f i, ∀ j, j ≠ i → w ∉ f j
@@ -366,7 +366,7 @@ section Dominated
 
 variable {C : Set (Set W)} {p q q₁ q₂ : Set W} {w : W}
 
-/-- A member is **dominated** if the members strictly stronger than it cover it ([enguehard-2025]'s
+/-- A member is dominated if the members strictly stronger than it cover it ([enguehard-2025]'s
 (25)). -/
 def Dominated (C : Set (Set W)) (p : Set W) : Prop := p ⊆ ⋃₀ (C ∩ Set.Iio p)
 

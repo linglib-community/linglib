@@ -36,7 +36,7 @@ open Alternatives (supported)
 
 variable {W : Type*} (H : Set (Set W)) (w : W)
 
-/-! ### Exhaustification ([fox-2018])
+/-! ### Exhaustification of a member
 
 Exhaustifying a member `p` against `H`, `Exhaustification.exh H p`, asserts `p` and denies every
 member `p` does not entail. On a member it holds exactly where `p` is the strongest true member,
