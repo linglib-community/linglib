@@ -10,7 +10,6 @@ public import Mathlib.Order.Comparable
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.Quotient
-public import Linglib.Semantics.Degree.Cresswell
 
 /-!
 # Marginal and large differences
@@ -46,8 +45,6 @@ and a large one on either side, are the predicate `MarginalScale.IsML`.
 * `MarginalScale.instIsStrictWeakOrderLargelyLT`,
   `MarginalScale.atMostMarginal_iff_incompRel`: largely smaller than is a strict weak order whose
   incomparability is at most marginal difference.
-* `MarginalScale.cresswellSetoid_largelyLT`: the blocks are the Cresswell degrees of largely
-  smaller than.
 * `MarginalScale.isML_iff`: a scale satisfies ML theory exactly when it has at least two blocks
   and none has an endpoint facing another.
 * `MarginalScale.IsML.infinite_Ioo`: in a scale satisfying ML theory, infinitely many degrees lie
@@ -259,12 +256,6 @@ instance instIsStrictWeakOrderLargelyLT : IsStrictWeakOrder α ml.LargelyLT :=
 theorem atMostMarginal_iff_incompRel : ml.AtMostMarginal x y ↔ IncompRel ml.LargelyLT x y := by
   rw [← toBlock_eq_toBlock, le_antisymm_iff, toBlock_le_toBlock, toBlock_le_toBlock, and_comm]
   rfl
-
-variable (ml) in
-/-- The blocks of a marginal scale are the Cresswell degrees of largely smaller than: two degrees
-differ at most marginally exactly when they are indistinguishable under it. -/
-theorem cresswellSetoid_largelyLT : cresswellSetoid ml.LargelyLT = ml.toSetoid :=
-  Setoid.ext fun _ _ ↦ cresswellSetoid_iff_incompRel.trans atMostMarginal_iff_incompRel.symm
 
 /-! ### Scales satisfying ML theory -/
 
