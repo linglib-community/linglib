@@ -48,6 +48,12 @@ Francescotti weakens the universal force of the presupposition of *even* to a ma
 The presupposition of an additive is existential and pointwise; Kripke, and Beaver and Clark, argue
 that *too* needs a salient antecedent in the discourse, which is not modelled here.
 
+The two halves of *only* are also the truth conditions Arregui gives the modifiers *at least* and
+*at most*. Where the ignorance that *at least* conveys comes from is disputed: Ciardelli, Coppock,
+and Roelofsen derive it from the alternatives the modifier raises, Cremers and colleagues and
+Arregui from pragmatics, and Aloni and van Ormondt from split disjunction. Only the truth conditions
+are defined here.
+
 ## References
 
 * [coppock-beaver-2014]
@@ -61,6 +67,10 @@ that *too* needs a salient antecedent in the discourse, which is not modelled he
 * [lahiri-1998]
 * [crnic-2014]
 * [francescotti-1995]
+* [arregui-2025]
+* [ciardelli-coppock-roelofsen-2018]
+* [cremers-coppock-dotlacil-roelofsen-2022]
+* [aloni-vanormondt-2023]
 -/
 
 @[expose] public section
