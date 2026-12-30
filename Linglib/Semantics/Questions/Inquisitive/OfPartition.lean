@@ -69,6 +69,12 @@ theorem mem_fromSetoid {r : Setoid W} {q : Set W} :
     · exact Or.inl rfl
     · exact Or.inr ⟨_, r.mem_classes y, fun x hx ↦ h x hx y hy⟩
 
+/-- A state resolves the question of the value of `f` if and only if it leaves at most one value
+open. -/
+theorem mem_fromSetoid_ker {α : Type*} {f : W → α} {q : Set W} :
+    q ∈ fromSetoid (Setoid.ker f) ↔ (f '' q).Subsingleton := by
+  simp only [mem_fromSetoid, Setoid.ker_def, Set.Subsingleton, Set.forall_mem_image]
+
 /-- The embedding preserves arbitrary meets: a state resolves the issue of a meet of setoids
 when it resolves the issue of each. -/
 theorem fromSetoid_sInf (S : Set (Setoid W)) : fromSetoid (sInf S) = ⨅ r ∈ S, fromSetoid r := by
