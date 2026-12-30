@@ -11,12 +11,14 @@ Hamblin set of *who came?* contains, for each person, the proposition that the p
 the cells of a partition, the members of a Hamblin set may overlap, and several of them may be true
 in the same world.
 
-There are three ways to say what the answer is at a world. The *Karttunen denotation* is the set of
-the members that are true there. The *weak answer* is their conjunction. The *strong answer* also
-says which members are false.
+A set of worlds `s`, such as what a speaker believes or what is permitted, *supports* the members
+that are true throughout it. There are three ways to say what the answer is at a world. The
+*Karttunen denotation* is the set of the members that are true there. The *weak answer* is their
+conjunction. The *strong answer* also says which members are false.
 
 ## Main definitions
 
+* `Question.supported`: the members of a Hamblin set that are true throughout a set of worlds.
 * `Question.karttunen`: the members of a Hamblin set that are true at a world.
 * `Question.weakAnswer`: the intersection of the true members.
 * `Question.strongAnswer`: the worlds that agree with a world on every member.
@@ -52,6 +54,16 @@ def karttunen : Set (Set W) := {p ∈ H | w ∈ p}
     p ∈ karttunen H w ↔ p ∈ H ∧ w ∈ p := Iff.rfl
 
 theorem karttunen_subset : karttunen H w ⊆ H := fun _ h => h.1
+
+/-- The members of `H` that an information state `s` supports, those true throughout `s`. -/
+def supported (s : Set W) : Set (Set W) := {p ∈ H | s ⊆ p}
+
+@[simp] theorem mem_supported {s p : Set W} : p ∈ supported H s ↔ p ∈ H ∧ s ⊆ p := Iff.rfl
+
+/-- A single world supports the members true there. -/
+@[simp] theorem supported_singleton : supported H {w} = karttunen H w := by
+  ext p
+  simp [supported, karttunen]
 
 /-- A question intension, a set of answers at each world, is veridical when each answer it gives at
 `w` holds at `w`. -/

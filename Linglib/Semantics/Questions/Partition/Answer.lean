@@ -122,6 +122,18 @@ theorem closerToAnswer_iff :
   exact ⟨fun ⟨_, ⟨⟨w, rfl⟩, hK⟩, hJ⟩ ↦ ⟨w, hK, fun h ↦ hJ ⟨Q.mem_classes w, h⟩⟩,
     fun ⟨w, hK, hJ⟩ ↦ ⟨_, ⟨Q.mem_classes w, hK⟩, fun h ↦ hJ h.2⟩⟩
 
+/-- Information is closer to an answer to the question of the value of `f` if and only if it leaves
+fewer values open. -/
+theorem closerToAnswer_ker {α : Type*} {f : W → α} :
+    (ker f).CloserToAnswer J K ↔ J ⊆ K ∧ f '' J ⊂ f '' K := by
+  rw [closerToAnswer_iff]
+  refine and_congr_right fun hJK ↦ ?_
+  rw [Set.ssubset_iff_of_subset (Set.image_mono hJK)]
+  have key (L : Set W) (w : W) : ((ker f).cell w ∩ L).Nonempty ↔ f w ∈ f '' L :=
+    ⟨fun ⟨v, hv, hvL⟩ ↦ ⟨v, hvL, hv⟩, fun ⟨v, hvL, hv⟩ ↦ ⟨v, hv, hvL⟩⟩
+  simp only [key]
+  exact ⟨fun ⟨w, hK, hJ⟩ ↦ ⟨f w, hK, hJ⟩, fun ⟨_, ⟨w, hw, rfl⟩, hJ⟩ ↦ ⟨w, ⟨w, hw, rfl⟩, hJ⟩⟩
+
 /-- Information updated with a proposition that the question determines and that the information
 does not entail is closer to an answer. -/
 theorem Determines.closerToAnswer_inter (hp : Q.Determines p) (hK : ¬ K ⊆ p) :

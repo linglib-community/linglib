@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Finite.Basic
 public import Linglib.Semantics.Questions.Hamblin.StrongestAnswer
 public import Linglib.Semantics.Exhaustification.Basic
@@ -15,6 +16,10 @@ came?*, exhaustified, says that Ann came and nobody else did.
 
 * `Question.mem_exh_iff_isStrongestTrueAnswer`: the exhaustified `p` holds at the worlds where `p`
   is the strongest true answer.
+* `Question.mem_exh_image_core_iff_isLeast`, `Question.mem_exh_image_core_iff_minimal`: the
+  exhaustified *it is necessary that `p`* holds where `p` is the least of the members supported by
+  the accessible worlds, and where only stronger members are alternatives, where `p` is a minimal
+  one.
 
 ## References
 
@@ -130,5 +135,42 @@ theorem isStrongestTrueAnswer_of_setOf_not_dominated (hH : H.Finite) {p : Set W}
   ⟨⟨h.1.1.1, h.1.2⟩, fun _ ⟨hq, hwq⟩ ↦
     let ⟨_, hm, hmd, hwm, hmq⟩ := Exhaustification.exists_mem_subset_not_dominated hH hq hwq
     (h.2 ⟨⟨hm, hmd⟩, hwm⟩).trans hmq⟩
+
+/-! ### Exhaustification over necessity
+
+Necessity along `R` embeds `p` as `R.core p`, which holds at `x` when the worlds accessible from `x`
+support `p`. For a speaker's doxastic alternatives it says that the speaker believes `p`. -/
+
+section Core
+
+open SetRel
+
+variable {H} {V : Type*} {R : SetRel V W} {p : Set W} {x : V}
+
+/-- If some point accesses exactly the worlds of `p`, exhaustifying the necessity of `p` against the
+necessity of each member says that `p` is the least member supported. -/
+theorem mem_exh_image_core_iff_isLeast (hR : ∃ y, ∀ v, y ~[R] v ↔ v ∈ p) (hp : p ∈ H) :
+    x ∈ Exhaustification.exh (R.core '' H) (R.core p) ↔
+      IsLeast (supported H {v | x ~[R] v}) p := by
+  obtain ⟨y, hy⟩ := hR
+  rw [Exhaustification.mem_exh_image_iff]
+  exact ⟨fun ⟨hx, h⟩ ↦ ⟨⟨hp, fun _ hv ↦ hx hv⟩, fun q ⟨hq, hxq⟩ v hv ↦
+      h q hq (fun _ hu ↦ hxq hu) (fun _ hu ↦ (hy _).1 hu) ((hy v).2 hv)⟩,
+    fun ⟨⟨_, hx⟩, h⟩ ↦ ⟨fun _ hv ↦ hx hv, fun q hq hxq ↦
+      core_subset_core (h ⟨hq, fun _ hv ↦ hxq hv⟩)⟩⟩
+
+/-- Exhaustifying the necessity of `p` against the necessity of each member stronger than `p` says
+that `p` is a minimal member among those supported. -/
+theorem mem_exh_image_core_iff_minimal (hR : ∃ y, ∀ v, y ~[R] v ↔ v ∈ p) (hp : p ∈ H) :
+    x ∈ Exhaustification.exh (R.core '' (H ∩ Set.Iio p)) (R.core p) ↔
+      Minimal (· ∈ supported H {v | x ~[R] v}) p := by
+  obtain ⟨y, hy⟩ := hR
+  rw [Exhaustification.mem_exh_image_iff, minimal_iff_forall_lt]
+  exact ⟨fun ⟨hx, h⟩ ↦ ⟨⟨hp, fun _ hv ↦ hx hv⟩, fun q hqp ⟨hq, hxq⟩ ↦ hqp.2 fun v hv ↦
+      h q ⟨hq, hqp⟩ (fun _ hu ↦ hxq hu) (fun _ hu ↦ (hy _).1 hu) ((hy v).2 hv)⟩,
+    fun ⟨⟨_, hx⟩, h⟩ ↦ ⟨fun _ hv ↦ hx hv, fun q hq hxq ↦
+      (h hq.2 ⟨hq.1, fun _ hv ↦ hxq hv⟩).elim⟩⟩
+
+end Core
 
 end Question
