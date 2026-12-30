@@ -41,6 +41,12 @@ structure IsRational (r : Set W → Set W → Prop) : Prop extends IsPreferentia
   consequences (rational monotonicity). -/
   rationalMonotonicity : ∀ {φ ψ χ}, r φ χ → ¬ r φ ψᶜ → r (φ ∩ ψ) χ
 
+/-- A rational relation stays rational when each premise is restricted to a fixed set. -/
+theorem IsRational.inter_left (h : IsRational r) (K : Set W) :
+    IsRational fun φ ψ ↦ r (K ∩ φ) ψ where
+  toIsPreferential := h.toIsPreferential.inter_left K
+  rationalMonotonicity h₁ h₂ := by rw [← Set.inter_assoc]; exact h.rationalMonotonicity h₁ h₂
+
 /-- Under a rational relation, a consequence of a disjunction is a consequence of one of the
 disjuncts (disjunctive rationality). -/
 theorem IsRational.disjunctiveRationality (h : IsRational r) (hχ : r (φ ∪ ψ) χ) :

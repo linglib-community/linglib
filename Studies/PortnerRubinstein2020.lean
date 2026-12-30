@@ -316,7 +316,7 @@ theorem goodPossibility_iff_exists_mem_bestSets {f g : ConversationalBackground 
     f.goodPossibility g w p ↔ ∃ X ∈ bestSets f g w, ∀ v ∈ X, v ∈ p := by
   let o := ≤[g w]
   refine ⟨fun ⟨u, hu, hp⟩ ↦ ?_, fun ⟨_, ⟨b, hb, hX⟩, hp⟩ ↦ ⟨b, hb.1, fun v hv hvb ↦ ?_⟩⟩
-  · obtain ⟨b, hb, hbu⟩ := hlim u hu
+  · obtain ⟨b, hb, hbu⟩ := hlim hu
     exact ⟨_, ⟨b, hb, rfl⟩, fun v ⟨hv, hvb⟩ ↦ hp v hv.1
       (o.le_trans _ _ _ (Preorder.antisymmRel_ofLowerSets_iff.2 hvb).1 hbu)⟩
   · exact hp v (hX ▸ ⟨⟨hv, fun ⦃z⦄ hz hzv ↦ o.le_trans _ _ _ hvb

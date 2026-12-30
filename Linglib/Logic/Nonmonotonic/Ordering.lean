@@ -28,10 +28,18 @@ The consequence relation is that of a ranking `f : W → β` into a preordered t
 ordering sources, ranking functions, and epistemic states each determine their own order on the
 same worlds; a preorder on the worlds is the ranking `id` under that order.
 
+## TODO
+
+* Ranking functions: a ranking function assigns each world an ordinal degree of surprise, zero for
+  some world, and each nonempty proposition the least degree of its worlds. Its consequence relation
+  is that of the degrees as a ranking, so it is rational. Conditionalization of a ranking function.
+
 ## References
 
 * [burgess-1981]
+* [goldszmidt-pearl-1996]
 * [kraus-lehmann-magidor-1990]
+* [spohn-1988]
 -/
 
 @[expose] public section

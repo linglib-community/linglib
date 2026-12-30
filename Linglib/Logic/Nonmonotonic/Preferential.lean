@@ -72,6 +72,15 @@ theorem compl_union (h : IsPreferential r) (hχ : r (φ ∩ ψ) χ) : r φ (ψ�
 theorem cut (h : IsPreferential r) (hψ : r φ ψ) (hχ : r (φ ∩ ψ) χ) : r φ χ :=
   h.rightWeakening (h.and hψ (h.compl_union hχ)) fun _ hw ↦ hw.2.resolve_left (not_not.2 hw.1)
 
+/-- A preferential relation stays preferential when each premise is restricted to a fixed set. -/
+theorem inter_left (h : IsPreferential r) (K : Set W) :
+    IsPreferential fun φ ψ ↦ r (K ∩ φ) ψ where
+  refl _ := h.of_subset Set.inter_subset_right
+  rightWeakening := h.rightWeakening
+  and := h.and
+  or h₁ h₂ := by rw [Set.inter_union_distrib_left]; exact h.or h₁ h₂
+  cautiousMonotonicity h₁ h₂ := by rw [← Set.inter_assoc]; exact h.cautiousMonotonicity h₁ h₂
+
 /-- A preferential relation is cumulative. -/
 theorem isCumulative (h : IsPreferential r) : IsCumulative r :=
   ⟨h.refl, h.rightWeakening, h.cut, h.cautiousMonotonicity⟩

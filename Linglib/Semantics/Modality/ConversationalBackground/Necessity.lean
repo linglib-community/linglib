@@ -210,7 +210,7 @@ theorem ConversationalBackground.principal_bestWorlds_le_necessity : 𝓟 (f.bes
 /-- The Limit Assumption holds at `a` when every accessible world has a best world at least as
 good as it. -/
 def ConversationalBackground.LimitAssumption (f g : ConversationalBackground α W) (a : α) : Prop :=
-  ∀ u ∈ f.accessibleWorlds a, ∃ v ∈ f.bestWorlds g a, (v ≤[g a] u)
+  @IsCoinitialFor W (≤[g a]).toLE (f.accessibleWorlds a) (f.bestWorlds g a)
 
 theorem ConversationalBackground.LimitAssumption.of_finite [Finite W]
     (f g : ConversationalBackground α W) (a : α) :

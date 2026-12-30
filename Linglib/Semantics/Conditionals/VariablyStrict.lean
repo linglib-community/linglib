@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Core.Order.WellFoundedSet
 public import Linglib.Core.Order.Filter.AtBotOn
-public import Linglib.Logic.Nonmonotonic.Rational
+public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Logic.Nonmonotonic.Model
 
 /-!
@@ -38,6 +38,10 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
 * `inter_subset_variablyStrictImp`: conjunctive sufficiency on a centered family.
 * `isPreferential_variablyStrictImp`, `isRational_variablyStrictImp`: at a world the conditional
   satisfies system P on every preorder, and rational monotonicity on every total one.
+* `isPreferential_closestImp`, `isRational_closestImp`: the same for the conditional of the closest
+  worlds, on a well-founded preorder.
+* `exists_not_isRational_closestImp`: rational monotonicity fails for it on some preorder that is
+  not total.
 * `not_exists_select_subset_iff_variablyStrictImp`, `not_forall_consequence_iff_variablyStrictImp`:
   on the integers it is the consequence relation of no selection, and so of no preferential model.
 * `forall_mem_variablyStrictImp_of_sInter_subset_iff`: an antecedent satisfies the Limit Assumption
@@ -54,6 +58,8 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
 * [kratzer-1981]
 * [kratzer-1986]
 * [burgess-1981]
+* [kraus-lehmann-magidor-1990]
+* [lehmann-magidor-1992]
 -/
 
 @[expose] public section
@@ -120,7 +126,7 @@ antecedent-worlds exactly when every accessible `p`-world has a closest accessib
 least as close, the Limit Assumption for `p` ([lewis-1973b] §1.4). -/
 theorem forall_mem_variablyStrictImp_iff_mem_orderingImp :
     (∀ q, i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q) ↔
-      ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u := by
+      @IsCoinitialFor W (ord i).toLE (access i ∩ p) ((ord i).minimals (access i ∩ p)) := by
   let := ord i
   refine Iff.trans ?_ (Filter.atBotOn_eq_principal_iff (f := id) (s := access i ∩ p))
   exact ⟨fun h ↦ Filter.ext fun q ↦ h q, fun h q ↦ by rw [mem_variablyStrictImp, h]; rfl⟩
@@ -131,7 +137,7 @@ that [stalnaker-1981] pairs with the assumption. -/
 theorem forall_mem_variablyStrictImp_of_sInter_subset_iff :
     (∀ (Γ : Set (Set W)) (q : Set W), ⋂₀ Γ ⊆ q →
         (∀ r ∈ Γ, i ∈ variablyStrictImp access ord p r) → i ∈ variablyStrictImp access ord p q) ↔
-      ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u :=
+      @IsCoinitialFor W (ord i).toLE (access i ∩ p) ((ord i).minimals (access i ∩ p)) :=
   Filter.forall_mem_atBotOn_of_sInter_subset_iff
 
 /-- *If p, it would not be v* is true exactly when `v` is not among the closest accessible
@@ -142,7 +148,7 @@ theorem mem_variablyStrictImp_compl_singleton {v : W} :
   Filter.compl_singleton_mem_atBotOn_iff
 
 theorem mem_variablyStrictImp_iff_mem_orderingImp
-    (hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u) :
+    (hlim : @IsCoinitialFor W (ord i).toLE (access i ∩ p) ((ord i).minimals (access i ∩ p))) :
     i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q :=
   forall_mem_variablyStrictImp_iff_mem_orderingImp.2 hlim q
 
@@ -205,7 +211,7 @@ theorem stalnakerAssumption_iff_forall_mem_or_compl :
   · rcases (access i ∩ p).eq_empty_or_nonempty with he | hne
     · exact .inl fun u hu ↦ absurd (he ▸ hu) (Set.notMem_empty u)
     · obtain ⟨v, hv⟩ := h p hne
-      have hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u :=
+      have hlim : @IsCoinitialFor W (ord i).toLE (access i ∩ p) ((ord i).minimals (access i ∩ p)) :=
         fun _ hu ↦ Preorder.exists_le_mem_minimals_of_wellFoundedOn h.wellFoundedOn
           Set.inter_subset_left hu
       simp only [mem_variablyStrictImp_iff_mem_orderingImp hlim]
@@ -299,33 +305,42 @@ end Universal
 
 At a world the variably strict conditional relates each antecedent to its consequents. The
 relation satisfies the rules of system P on every preorder, with no Limit Assumption, and
-rational monotonicity on every total one ([burgess-1981]). -/
+rational monotonicity on every total one ([burgess-1981]). The conditional of the closest worlds
+satisfies them when the preorder is also well-founded. -/
 
 section Consequence
 
 variable {ord : I → Preorder W}
 
-theorem isPreferential_variablyStrictImp {ord : I → Preorder W} :
-    Nonmonotonic.IsPreferential fun p q ↦ i ∈ variablyStrictImp access ord p q where
-  refl _ := Filter.mem_of_superset Filter.self_mem_atBotOn Set.inter_subset_right
-  rightWeakening h hψχ := Filter.mem_of_superset (f := atBotOn[ord i] _) h hψχ
-  and h h' := Filter.inter_mem (f := atBotOn[ord i] _) h h'
-  or h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, Set.inter_union_distrib_left]
-    exact Filter.atBotOn_union_le (Filter.mem_sup.2 ⟨h, h'⟩)
-  cautiousMonotonicity h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_mem h]
-    exact h'
+theorem isPreferential_variablyStrictImp :
+    Nonmonotonic.IsPreferential fun p q ↦ i ∈ variablyStrictImp access ord p q :=
+  let := ord i
+  (Nonmonotonic.isPreferential_atBotOn id).inter_left (access i)
 
-theorem isRational_variablyStrictImp {ord : I → Preorder W} [Std.Total (ord i).le] :
-    Nonmonotonic.IsRational fun p q ↦ i ∈ variablyStrictImp access ord p q where
-  toIsPreferential := isPreferential_variablyStrictImp
-  rationalMonotonicity h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_frequently h']
-    exact Filter.mem_inf_of_left h
+theorem isRational_variablyStrictImp [Std.Total (ord i).le] :
+    Nonmonotonic.IsRational fun p q ↦ i ∈ variablyStrictImp access ord p q :=
+  let := ord i
+  (Nonmonotonic.isRational_atBotOn id).inter_left (access i)
+
+/-- On a well-founded preorder the conditional of the closest worlds is preferential. -/
+theorem isPreferential_closestImp {ord : W → Preorder W} {w : W} (hwf : WellFounded (ord w).lt) :
+    Nonmonotonic.IsPreferential fun p q ↦ w ∈ closestImp ord p q :=
+  Nonmonotonic.isPreferential_minimals hwf
+
+/-- On a well-founded total preorder the conditional of the closest worlds is rational. -/
+theorem isRational_closestImp {ord : W → Preorder W} {w : W} (hwf : WellFounded (ord w).lt)
+    [Std.Total (ord w).le] : Nonmonotonic.IsRational fun p q ↦ w ∈ closestImp ord p q :=
+  Nonmonotonic.isRational_minimals hwf
+
+theorem exists_not_isRational_closestImp :
+    ∃ ord : Fin 3 → Preorder (Fin 3),
+      ¬ Nonmonotonic.IsRational fun p q ↦ (0 : Fin 3) ∈ closestImp ord p q := by
+  obtain ⟨p, hp⟩ := Nonmonotonic.exists_not_isRational_atBotOn
+  refine ⟨fun _ ↦ p, ?_⟩
+  let := p
+  simp only [Filter.atBotOn_eq_principal_of_wellFoundedLT, Filter.mem_principal,
+    minimalFor_id] at hp
+  exact hp
 
 end Consequence
 

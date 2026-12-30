@@ -151,7 +151,7 @@ theorem bestWorlds_atLeast (w : ℕ) : ConversationalBackground.bestWorlds ⊥ a
 
 theorem not_limitAssumption_atLeast (w : ℕ) : ¬ ConversationalBackground.LimitAssumption ⊥ atLeast w
     := fun h ↦ by
-  obtain ⟨v, hv, -⟩ := h 0 (by simp)
+  obtain ⟨v, hv, -⟩ := h (a := 0) (by simp)
   rwa [bestWorlds_atLeast] at hv
 
 /-- With no closest worlds, a proposition is a necessity when it is true at every world from some
@@ -195,7 +195,7 @@ theorem mem_necessity_iff_possibility {W : Type*} {f g : ConversationalBackgroun
       (u ≤[g w] v) → (v ≤[g w] u) → u = v) :
     s ∈ f.necessity g w ↔ f.possibility g w s := by
   obtain ⟨u, hu⟩ := hne
-  obtain ⟨v, hv, -⟩ := hlim u hu
+  obtain ⟨v, hv, -⟩ := hlim hu
   have hbest : ∀ x ∈ f.bestWorlds g w, x = v := fun x hx ↦
     (htot x hx.1 v hv.1).elim (fun h ↦ hanti x hx.1 v hv.1 h (hv.2 hx.1 h))
       (fun h ↦ hanti x hx.1 v hv.1 (hx.2 hv.1 h) h)
