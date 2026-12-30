@@ -100,6 +100,14 @@ theorem Intersective.downNEMon (h : d.Intersective) : d.DownNEMon :=
   fun A B _ h₁ h₂ ↦ (h A B _ B <| (Set.subset_inter h₂ Set.inter_subset_right).antisymm
     (Set.inter_subset_inter_left B h₁)).mp
 
+theorem CoIntersective.upSEMon (h : d.CoIntersective) : d.UpSEMon :=
+  fun A B _ h₁ h₂ ↦ (h A B _ B <| (Set.sdiff_subset_sdiff_left h₁).antisymm
+    fun _ hx ↦ ⟨h₂ hx, hx.2⟩).mp
+
+theorem CoIntersective.downNWMon (h : d.CoIntersective) : d.DownNWMon :=
+  fun A B _ h₁ h₂ ↦ (h A B _ B <| Set.Subset.antisymm (fun _ hx ↦ ⟨h₂ hx, hx.2⟩)
+    (Set.sdiff_subset_sdiff_left h₁)).mp
+
 /-- A conservative determiner denotation is symmetric if and only if it is ↑SW and ↓NE monotone. -/
 theorem Conservative.symm_iff_upSW_and_downNE (h : d.Conservative) :
     Std.Symm d ↔ d.UpSWMon ∧ d.DownNEMon := by

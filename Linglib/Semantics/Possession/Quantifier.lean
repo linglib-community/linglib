@@ -26,6 +26,10 @@ determine it.
 * `Quantifier.Det.Conservative.poss`: `Poss Q₁ C Q₂ R` is conservative if `Q₂` is.
 * `Quantifier.Det.ScopeMonotone.poss` and its variants: `Poss` is scope monotone in the product of
   the directions of `Q₁` and `Q₂`.
+* `Quantifier.Det.RestrictorAntitone.poss`, `Possession.poss_le_poss_of_scopeMonotone`, and their
+  variants: the restrictor monotonicity of `Poss`, outright or among restrictors with the same
+  possessors.
+* `Quantifier.Det.UpSEMon.poss`, `Quantifier.Det.Intersective.poss`: smoothness of `Poss`.
 * `Quantifier.Det.QuantityInvariant.poss`: for quantity-invariant `Q₁` and `Q₂`, permuting `C`, `R`,
   the restrictor, and the scope together does not change `Poss`.
 * `Possession.poss_eq_possNP_restrict`: `Poss Q₁ C = PossNP (Q₁ C)` for symmetric conservative `Q₁`.
@@ -123,6 +127,125 @@ theorem _root_.Quantifier.Det.ScopeAntitone.poss_scopeMonotone (h₁ : ScopeAnti
   fun _ _ _ hB ↦ h₁ _ fun _ ↦ h₂ _ hB
 
 end Monotone
+
+/-! ### Restrictor monotonicity
+
+Enlarging the restrictor adds possessors and enlarges what each of them possesses, so the
+restrictor monotonicity of `Poss Q₁ C Q₂ R` depends on `Q₁` in both arguments. If `Q₁` is monotone
+in its scope only, shrinking the restrictor preserves `Poss` as long as every `C` that possesses
+something still does. Peters and Westerståhl call this weak downward left monotonicity. -/
+
+section RestrictorMonotone
+
+variable {Q₁ : Det ι} {Q₂ : Det α} {C : Set ι} {R : ι → Set α} {A A' : Set α}
+
+/-- *Some of at least five students'* is restrictor monotone. -/
+theorem _root_.Quantifier.Det.RestrictorMonotone.poss (h₁ : Q₁.RestrictorMonotone)
+    (h₁' : Q₁.ScopeMonotone) (h₂ : Q₂.RestrictorMonotone) : (Poss Q₁ C Q₂ R).RestrictorMonotone :=
+  fun B _ _ hA h ↦ h₁ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) <|
+    h₁' _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+theorem _root_.Quantifier.Det.RestrictorMonotone.poss_restrictorAntitone
+    (h₁ : Q₁.RestrictorMonotone) (h₁' : Q₁.ScopeAntitone) (h₂ : Q₂.RestrictorAntitone) :
+    (Poss Q₁ C Q₂ R).RestrictorMonotone :=
+  fun B _ _ hA h ↦ h₁ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) <|
+    h₁' _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+/-- *All of every professor's* is restrictor antitone. -/
+theorem _root_.Quantifier.Det.RestrictorAntitone.poss (h₁ : Q₁.RestrictorAntitone)
+    (h₁' : Q₁.ScopeMonotone) (h₂ : Q₂.RestrictorAntitone) : (Poss Q₁ C Q₂ R).RestrictorAntitone :=
+  fun B _ _ hA h ↦ h₁ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) <|
+    h₁' _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+/-- *Some of at most three professors'* is restrictor antitone. -/
+theorem _root_.Quantifier.Det.RestrictorAntitone.poss_restrictorMonotone
+    (h₁ : Q₁.RestrictorAntitone) (h₁' : Q₁.ScopeAntitone) (h₂ : Q₂.RestrictorMonotone) :
+    (Poss Q₁ C Q₂ R).RestrictorAntitone :=
+  fun B _ _ hA h ↦ h₁ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) <|
+    h₁' _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+private theorem inter_dom_eq (hA : A' ⊆ A) (hdom : C ∩ dom A R ⊆ dom A' R) :
+    C ∩ dom A' R = C ∩ dom A R :=
+  (Set.inter_subset_inter_right C (dom_mono hA le_rfl)).antisymm
+    (Set.subset_inter Set.inter_subset_left hdom)
+
+/-- *All of most students'* is preserved by shrinking the restrictor if every student who
+possesses something in the larger one possesses something in the smaller one. -/
+theorem poss_le_poss_of_scopeMonotone (h₁ : Q₁.ScopeMonotone) (h₂ : Q₂.RestrictorAntitone)
+    (hA : A' ⊆ A) (hdom : C ∩ dom A R ⊆ dom A' R) :
+    Poss Q₁ C Q₂ R A ≤ Poss Q₁ C Q₂ R A' := fun B h ↦ by
+  rw [Poss, inter_dom_eq hA hdom]
+  exact h₁ _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+/-- *Some of less than half of the professors'* is preserved by shrinking the restrictor if every
+professor who possesses something in the larger one possesses something in the smaller one. -/
+theorem poss_le_poss_of_scopeAntitone (h₁ : Q₁.ScopeAntitone) (h₂ : Q₂.RestrictorMonotone)
+    (hA : A' ⊆ A) (hdom : C ∩ dom A R ⊆ dom A' R) :
+    Poss Q₁ C Q₂ R A ≤ Poss Q₁ C Q₂ R A' := fun B h ↦ by
+  rw [Poss, inter_dom_eq hA hdom]
+  exact h₁ _ (fun x ↦ h₂ B (π_mono hA le_rfl x)) h
+
+theorem _root_.Monotone.possNP {Q : Quantifier ι} (h : Monotone Q)
+    (h₂ : Q₂.RestrictorMonotone) : (PossNP Q Q₂ R).RestrictorMonotone :=
+  fun B _ _ hA ↦ h fun x hx ↦ ⟨dom_mono hA le_rfl hx.1, h₂ B (π_mono hA le_rfl x) hx.2⟩
+
+/-- If all of John's dogs bark and John has a black dog, all of his black dogs bark. -/
+theorem possNP_individual_le_of_mem_dom {a : ι} (h₂ : Q₂.RestrictorAntitone) (hA : A' ⊆ A)
+    (ha : a ∈ dom A' R) : PossNP (individual a) Q₂ R A ≤ PossNP (individual a) Q₂ R A' :=
+  fun B h ↦ ⟨ha, h₂ B (π_mono hA le_rfl a) h.2⟩
+
+end RestrictorMonotone
+
+/-! ### Smoothness
+
+The cases where `Q₂` is a negative quantifier such as *none of* follow from these by
+`innerNeg_poss`. -/
+
+section Smooth
+
+variable {Q₁ : Det ι} {Q₂ : Det α} {C : Set ι} {R : ι → Set α}
+
+theorem _root_.Quantifier.Det.UpSEMon.poss (h₁ : Q₁.RestrictorMonotone) (h₁' : Q₁.ScopeMonotone)
+    (h₂ : Q₂.UpSEMon) : (Poss Q₁ C Q₂ R).UpSEMon := fun _ B _ hA hB h ↦
+  h₁ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) <|
+    h₁' _ (fun x ↦ h₂ _ B _ (π_mono hA le_rfl x) fun _ hy ↦ ⟨hB ⟨hy.1.1, hy.2⟩, hy.1.2⟩) h
+
+/-- *All of most professors'* is ↑SE monotone: a professor who possesses nothing in the smaller
+restrictor possesses only members of the scope in the larger one. -/
+theorem _root_.Quantifier.Det.UpSEMon.poss_of_coIntersective (h₁ : Q₁.UpSEMon)
+    (hpos : Q₁ ≤ Det.some) (h₂ : Q₂.RestrictorAntitone) (h₂' : Q₂.CoIntersective) :
+    (Poss Q₁ C Q₂ R).UpSEMon := fun A B A' hA hB h ↦ by
+  have hS : {x | Q₂ (π A' R x) B} = {x | Q₂ (π A R x) B} := Set.ext fun x ↦ h₂' _ _ _ _ <|
+    subset_antisymm (fun _ hy ↦ ⟨⟨hB ⟨hy.1.1, hy.2⟩, hy.1.2⟩, hy.2⟩)
+      (Set.sdiff_subset_sdiff_left (π_mono hA le_rfl x))
+  obtain ⟨a, -, ha⟩ := hpos _ _ h
+  have h₀ : Q₂ ∅ B := h₂ B (Set.empty_subset _) ha
+  rw [Poss, hS]
+  refine h₁ _ _ _ (Set.inter_subset_inter_right C (dom_mono hA le_rfl)) ?_ h
+  rintro x ⟨⟨hC, -⟩, hx⟩
+  refine ⟨hC, Set.ne_empty_iff_nonempty.1 fun he ↦ hx ?_⟩
+  rwa [Set.mem_ofPred_eq, he]
+
+theorem _root_.Quantifier.Det.DownNEMon.poss_of_subset {A A' B : Set α} (h₂ : Q₂.DownNEMon)
+    (h₁ : Q₁.ScopeMonotone) (hA : A' ⊆ A) (hB : A ∩ B ⊆ A') (hdom : C ∩ dom A R ⊆ dom A' R)
+    (h : Poss Q₁ C Q₂ R A B) : Poss Q₁ C Q₂ R A' B := by
+  rw [Poss, inter_dom_eq hA hdom]
+  exact h₁ _ (fun x ↦ h₂ _ B _ (π_mono hA le_rfl x) fun _ hy ↦ ⟨hB ⟨hy.1.1, hy.2⟩, hy.1.2⟩) h
+
+/-- *Some of at most three teachers'* is intersective, hence ↑SW and ↓NE monotone. -/
+theorem _root_.Quantifier.Det.Intersective.poss (h₁ : Q₁.Intersective) (h₂ : Q₂.Intersective)
+    (hpos : Q₂ ≤ Det.some) : (Poss Q₁ C Q₂ R).Intersective := by
+  have key {A B A' B' : Set α} (h : A ∩ B = A' ∩ B') (x : ι) :
+      Q₂ (π A R x) B ↔ Q₂ (π A' R x) B' := h₂ _ _ _ _ <| by
+    simpa only [π_apply, Set.inter_right_comm] using congrArg (· ∩ R x) h
+  have sub {A B A' B' : Set α} (h : A ∩ B = A' ∩ B') :
+      C ∩ dom A R ∩ {x | Q₂ (π A R x) B} ⊆ C ∩ dom A' R ∩ {x | Q₂ (π A' R x) B'} := by
+    rintro x ⟨⟨hC, -⟩, hx⟩
+    have hx' := (key h x).1 hx
+    exact ⟨⟨hC, (hpos _ _ hx').mono Set.inter_subset_left⟩, hx'⟩
+  exact fun _ _ _ _ h ↦ h₁ _ _ _ _ (subset_antisymm (sub h) (sub h.symm))
+
+end Smooth
 
 /-! ### Narrowing -/
 

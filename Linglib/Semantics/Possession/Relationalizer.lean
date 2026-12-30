@@ -120,6 +120,11 @@ instance [Fintype κ] {A : Set κ} {R : ι → Set κ} [DecidablePred (· ∈ A)
     [∀ x, DecidablePred (· ∈ R x)] : DecidablePred (· ∈ dom A R) :=
   fun x ↦ inferInstanceAs (Decidable (∃ y, y ∈ A ∧ y ∈ R x))
 
+@[gcongr]
+theorem dom_mono {A A' : Set κ} {R R' : ι → Set κ} (hA : A ⊆ A') (hR : R ≤ R') :
+    dom A R ⊆ dom A' R' :=
+  fun x h ↦ h.mono (π_mono hA hR x)
+
 theorem mem_dom_iSup_self {R : ι → Set κ} {x : ι} : x ∈ dom (⨆ x, R x) R ↔ (R x).Nonempty := by
   rw [mem_dom, congrFun (π_iSup_self R) x]
 
