@@ -139,7 +139,7 @@ theorem karttunen_composition :
 -- (37b)
 theorem dayalAns_scopeMarked : dayalAns scopeMarked w₀ = some (think (isAt .london)) := by
   rw [dayalAns_eq_some_iff, IsStrongestTrueAnswer, karttunen_scopeMarked]
-  exact isLeast_singleton _
+  exact isLeast_singleton
 
 /-! ### Number -/
 

@@ -32,6 +32,8 @@ came?*, exhaustified, says that Ann came and nobody else did.
 
 namespace Question
 
+open Alternatives (supported)
+
 variable {W : Type*} (H : Set (Set W)) (w : W)
 
 /-! ### Exhaustification ([fox-2018])

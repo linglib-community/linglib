@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Studies.GeurtsPouscoulous2009
 public import Linglib.Logic.Modal.Semantics
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep

@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Pragmatics.OptimalAssertion.Basic
-public import Linglib.Semantics.Questions.Inquisitive.Polar
 
 /-!
 # The epistemic step: primary and secondary implicatures
@@ -11,8 +10,8 @@ implicatures and Geurts's Standard Recipe. A speaker's epistemic state is a set 
 W`, and an epistemic proposition, what an utterance implicates about the speaker, is a set of states
 `Set (Set W)`. Certainty `Kφ` is the principal down-set `Set.Iic φ`, so the primary implicature
 `¬Kψ` is `(Set.Iic ψ)ᶜ` and the secondary implicature `K¬ψ` is `Set.Iic ψᶜ`, and competence `Kψ ∨
-K¬ψ` is resolving the polar question `Inquisitive.Proposition.polar ψ`. The empty state, a member of
-every `Set.Iic`, is the inconsistent speaker.
+K¬ψ` is `Set.Iic ψ ∪ Set.Iic ψᶜ`. The empty state, a member of every `Set.Iic`, is the inconsistent
+speaker.
 
 Asserting `φ` implicates `Kφ` by Quality and the primary implicature `¬Kψ` of each alternative
 `ψ` that asymmetrically entails `φ`; for such a `ψ`, `K¬ψ` is a secondary implicature iff it is
@@ -27,9 +26,9 @@ implicatures are those in which `φ` is an optimal assertion, `OptimalAssertion.
 
 ## Main statements
 
-* `OptimalAssertion.isSecondaryImplicature_iff`: `K¬ψ` is a secondary implicature iff `φ \ ψ` entails
-  no stronger alternative.
-* `OptimalAssertion.compl_Iic_inter_polar`: the Standard Recipe.
+* `OptimalAssertion.isSecondaryImplicature_iff`: `K¬ψ` is a secondary implicature iff `φ \ ψ`
+  entails no stronger alternative.
+* `OptimalAssertion.compl_Iic_inter_Iic_union`: the Standard Recipe.
 
 ## Implementation notes
 
@@ -52,8 +51,6 @@ turns the speaker's commitment to the asserted `φ` into the belief `Kφ`.
 -/
 
 @[expose] public section
-
-open Inquisitive
 
 namespace OptimalAssertion
 
@@ -101,16 +98,14 @@ theorem isSecondaryImplicature_singleton : IsSecondaryImplicature {ψ} φ ψ ↔
 /-! ### Competence and the Standard Recipe -/
 
 /-- The Standard Recipe: on consistent states, the weak implicature `¬Kψ` together with
-competence about `ψ`, resolving the polar question whether `ψ`, is the strong implicature
-`K¬ψ`. -/
-theorem compl_Iic_inter_polar (ψ : Set W) :
-    (Iic ψ)ᶜ ∩ Inquisitive.Proposition.polar ψ = Iic ψᶜ \ {∅} := by
+competence about `ψ`, `Kψ ∨ K¬ψ`, is the strong implicature `K¬ψ`. -/
+theorem compl_Iic_inter_Iic_union (ψ : Set W) :
+    (Iic ψ)ᶜ ∩ (Iic ψ ∪ Iic ψᶜ) = Iic ψᶜ \ {∅} := by
   ext s
-  simp only [mem_inter_iff, mem_compl_iff, mem_Iic, SetLike.mem_coe, Proposition.mem_polar,
-    mem_sdiff, mem_singleton_iff]
+  simp only [mem_inter_iff, mem_compl_iff, mem_Iic, mem_union, mem_sdiff, mem_singleton_iff]
   refine ⟨fun ⟨h, hc⟩ ↦ ⟨hc.resolve_left h, fun he ↦ h (he ▸ empty_subset ψ)⟩,
     fun ⟨hψ, hs⟩ ↦ ⟨fun h ↦ ?_, Or.inr hψ⟩⟩
-  obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.2 hs
+  obtain ⟨w, hw⟩ := ne_empty_iff_nonempty.1 hs
   exact hψ hw (h hw)
 
 /-! ### The speaker's side -/

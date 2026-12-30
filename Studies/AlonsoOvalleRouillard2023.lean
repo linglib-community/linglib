@@ -71,6 +71,8 @@ it is defined in no context either, since the disjunction of two answers overlap
 
 namespace AlonsoOvalleRouillard2023
 
+open Alternatives (supported)
+
 open Examples (Phrase)
 
 open ElliottNicolaeSauerland2022 Question Set Presupposition Mereology Exhaustification

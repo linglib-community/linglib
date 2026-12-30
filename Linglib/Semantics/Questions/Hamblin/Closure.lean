@@ -41,6 +41,8 @@ open Preorder (latticeClosure_subset_lowerSets)
 
 namespace Question
 
+open Alternatives (supported)
+
 variable {W ι : Type*} {a : ι → Set W}
 
 @[simp] theorem mem_satisfied_iff {w : W} {i : ι} :

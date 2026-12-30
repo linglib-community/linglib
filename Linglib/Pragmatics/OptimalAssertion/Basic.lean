@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.SupClosed
-public import Linglib.Semantics.Questions.Hamblin.Basic
+public import Linglib.Semantics.Alternatives.Supported
 
 /-!
 # Optimal assertions
@@ -12,7 +12,7 @@ A speaker's information is a set of worlds `s`, and what she might have said a s
 alternatives. An assertion `φ` is admissible when she is certain of it, `s ⊆ φ`, the Maxim of
 Quality, and optimal when it is admissible and she is certain of no alternative that
 asymmetrically entails it. The alternatives the speaker is certain of are those her information
-supports, `Question.supported`. An optimal alternative is a minimal element of them, and their
+supports, `Alternatives.supported`. An optimal alternative is a minimal element of them, and their
 least element when the alternatives are closed under intersection.
 
 If *p or q* is optimal and `p` does not entail `q`, her information leaves open that `p` holds
@@ -67,7 +67,7 @@ optimal answer, at the question that separates every two worlds). -/
 /-- An alternative is optimal exactly when it is minimal among the alternatives the speaker is
 certain of. -/
 theorem isOptimal_iff_minimal (hφ : φ ∈ alts) :
-    IsOptimal alts φ s ↔ Minimal (· ∈ Question.supported alts s) φ :=
+    IsOptimal alts φ s ↔ Minimal (· ∈ Alternatives.supported alts s) φ :=
   ⟨fun h ↦ ⟨⟨hφ, h.admissible⟩, fun ψ hψ hle ↦
       by_contra fun hn ↦ h.not_ssubset ψ hψ.1 hψ.2 ⟨hle, hn⟩⟩,
     fun h ↦ ⟨h.1.2, fun _ hψ hsψ hlt ↦ hlt.2 (h.2 ⟨hψ, hsψ⟩ hlt.1)⟩⟩
@@ -75,7 +75,7 @@ theorem isOptimal_iff_minimal (hφ : φ ∈ alts) :
 /-- With the alternatives closed under intersection, an alternative is optimal exactly when it
 entails every alternative the speaker is certain of. -/
 theorem isOptimal_iff_isLeast (hinf : InfClosed alts) (hφ : φ ∈ alts) :
-    IsOptimal alts φ s ↔ IsLeast (Question.supported alts s) φ :=
+    IsOptimal alts φ s ↔ IsLeast (Alternatives.supported alts s) φ :=
   (isOptimal_iff_minimal hφ).trans <| DirectedOn.minimal_iff_isLeast fun _ ha _ hb ↦
     ⟨_, ⟨hinf ha.1 hb.1, subset_inter ha.2 hb.2⟩, inter_subset_left, inter_subset_right⟩
 

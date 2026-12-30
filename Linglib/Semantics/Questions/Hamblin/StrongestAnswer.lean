@@ -51,6 +51,8 @@ open scoped Preorder
 
 namespace Question
 
+open Alternatives (supported)
+
 variable {W : Type*} (H : Set (Set W)) (w : W)
 
 /-! ### Dayal's strongest true answer -/
@@ -304,9 +306,6 @@ end LinearOrder
 
 end Range
 
-theorem isLeast_singleton (p : Set W) : IsLeast {p} p :=
-  ⟨Set.mem_singleton p, fun _ hq => le_of_eq (Set.mem_singleton_iff.1 hq).symm⟩
-
 theorem isStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) {p : Set W} :
     IsStrongestTrueAnswer H w p ↔ karttunen H w = {p} := by
   constructor
@@ -316,7 +315,7 @@ theorem isStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) 
     exact hH h.1.1 hq.1 (Ne.symm hne) (h.2 hq)
   · intro h
     rw [IsStrongestTrueAnswer, h]
-    exact isLeast_singleton p
+    exact isLeast_singleton
 
 theorem hasStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) :
     HasStrongestTrueAnswer H w ↔ ∃ p, karttunen H w = {p} :=
