@@ -58,7 +58,7 @@ theorem isMinimalCover_insert_range_union (hcov : φ ⊆ ⋃ i, x i) {v : ι →
   · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ h
     obtain ⟨k, hk⟩ := Set.mem_iUnion.1 (hcov (hv j))
     obtain rfl := hvx j k hk
-    exact hvx i k (altLE_iff.1 h _ (.inr (.inl ⟨k, rfl⟩)) hk) ▸ le_rfl
+    exact hvx i k (altLE_iff.1 h _ (.inr (.inl ⟨k, rfl⟩)) hk) ▸ .refl _ _
 
 /-- When each member of a covering family can be the only true alternative, the innocently
 excludable alternatives are those outside the family. -/

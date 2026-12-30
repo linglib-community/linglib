@@ -463,6 +463,7 @@ theorem economy_but_some_iff (hF : ∀ a, {a} ∈ F) {a : α} (hag : a ≠ g) :
           (hvz ⟨⟨{z}, hF z, rfl⟩, mem_but_some_univ.2 ⟨u, huv, hu⟩⟩).2
         exact hy'' hy'
       rw [(Finset.subset_singleton_iff.1 hvsub).resolve_left (Finset.ne_empty_of_mem hyv)]
+      exact .refl _ _
     obtain ⟨y, hyw, hyX⟩ := mem_but_some_univ.1 hwX
     have hyg : y = g := by_contra fun hyg ↦
       hyX (hsub (Finset.mem_erase.2 ⟨hyg, Finset.mem_univ y⟩))

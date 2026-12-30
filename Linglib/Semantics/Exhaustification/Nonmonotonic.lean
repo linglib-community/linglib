@@ -9,14 +9,11 @@ public import Mathlib.Order.SymmDiff
 /-!
 # Exhaustification as nonmonotonic consequence
 
-Exhaustification and premise semantics describe the same structure. The order of the alternatives,
-`u ≤ₐ[ALT] v`, is the ordering `≤[ALT]` that the alternatives induce as a family of sets, read in
-the other direction, and the ordering that their negations induce as premises. The minimal-world
-exhaustifier therefore keeps the best worlds of the prejacent, with the prejacent as modal base
-and the negated alternatives as ordering source. Read as a relation between a prejacent and what
-its exhaustification entails, `exhMW ALT φ ⊆ ψ`, minimal-world exhaustification is a preferential
-consequence relation exactly when the order of the alternatives is well-founded, as it is over
-finitely many alternatives.
+By `Exhaustification.exhMW_eq_minimals`, the minimal-world exhaustifier keeps the best worlds of the
+prejacent, with the negated alternatives as ordering source. Read as a relation between a prejacent
+and what its exhaustification entails, `exhMW ALT φ ⊆ ψ`, minimal-world exhaustification is a
+preferential consequence relation exactly when the order of the alternatives is well-founded, as it
+is over finitely many alternatives.
 
 A property `P : W → Set E` of individuals that varies with the world gives two families of
 propositions for a set `s` of individuals: that an individual of `s` lacks the property, and that
@@ -25,8 +22,6 @@ the property, and the second when more do.
 
 ## Main results
 
-* `Exhaustification.exhMW_eq_minimals`: the minimal worlds are the best worlds of the prejacent
-  under the premise set of the negated alternatives.
 * `Exhaustification.atBotOn_sep_iff`: what holds toward the bottom of the prejacent
   is what holds at its minimal worlds exactly when every world of the prejacent lies above a
   minimal one.
@@ -50,21 +45,7 @@ open scoped Preorder
 
 namespace Exhaustification
 
-variable {W : Type*} {ALT : Set (Set W)} {φ : Set W} {u v w : W}
-
-/-! ### The two orderings -/
-
-/-- The order of the alternatives is the ordering they induce as a family of sets, reversed. -/
-theorem le_iff_ofLowerSets_le : (u ≤ₐ[ALT] v) ↔ (v ≤[ALT] u) := Iff.rfl
-
-variable (ALT φ) in
-/-- Minimal worlds are Kratzer's best worlds of the prejacent, with the negated alternatives as
-the premises. -/
-theorem exhMW_eq_minimals : exhᵐʷ ALT φ = (≤[compl '' ALT]).minimals φ := by
-  have key (u v : W) : (≤[compl '' ALT]).le u v ↔ (u ≤ₐ[ALT] v) :=
-    (Preorder.ofLowerSets_image_compl_le_iff ALT u v).trans Iff.rfl
-  ext u
-  simp only [mem_exhMW, MinimalFor, Preorder.mem_minimals_iff, key]
+variable {W : Type*} {ALT : Set (Set W)} {φ : Set W}
 
 /-! ### Exhaustification as a consequence relation -/
 

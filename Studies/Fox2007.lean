@@ -194,10 +194,10 @@ theorem notMem : w ∉ ({s, n, e} : Set (Set W)) := by
 theorem exhMW_eq : exhᵐʷ {w, s, n, e} w = symmDiff s n := by
   obtain ⟨rfl, hs, hn, ⟨a, has, han⟩, -⟩ := h
   ext u
-  simp only [mem_exhMW, MinimalFor, altLE_iff]
+  simp only [mem_exhMW_iff_forall_le, altLE_iff]
   simp only [mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.mem_symmDiff,
     mem_union]
-  refine ⟨fun ⟨hu, hmin⟩ ↦ by_contra fun hc ↦ han ((hmin (Or.inl has) ⟨fun _ ↦ hu,
+  refine ⟨fun ⟨hu, hmin⟩ ↦ by_contra fun hc ↦ han ((hmin _ (Or.inl has) ⟨fun _ ↦ hu,
     fun _ ↦ by tauto, fun h' ↦ (han h').elim, fun h' ↦ (han (hn h')).elim⟩).2.2.1 (by tauto)), ?_⟩
   rintro (⟨hus, hun⟩ | ⟨hun, hus⟩)
   · refine ⟨Or.inl hus, fun v hv hvu ↦ ⟨fun _ ↦ hv, fun _ ↦ ?_,

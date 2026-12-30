@@ -172,7 +172,7 @@ theorem isAntichain_truthmakers : IsAntichain (· ⊆ ·) (truthmakers ALT S) :=
   obtain ⟨⟨u, hu, rfl⟩, -⟩ := mem_truthmakers_iff.mp hp
   obtain ⟨⟨v, hv, rfl⟩, -⟩ := mem_truthmakers_iff.mp hq
   have hvu : (v ≤ₐ[ALT] u) :=
-    mem_sInter_sep.mp (hpq (mem_sInter_sep.mpr subset_rfl))
+    mem_sInter_sep.mp (hpq (mem_sInter_sep.mpr (.refl _ _)))
   exact hne (congrArg sInter (((mem_exhMW.mp hu).le_of_le (exhMW_subset hv) hvu).antisymm hvu))
 
 theorem sUnion_truthmakers_subset : ⋃₀ truthmakers ALT S ⊆ S :=
@@ -186,8 +186,7 @@ theorem sUnion_truthmakers (hfin : ALT.Finite) (hS : S ∈ ALT) : ⋃₀ truthma
 
 theorem truthmakers_singleton (hS : S.Nonempty) : truthmakers {S} S = {S} := by
   obtain ⟨s, hs⟩ := hS
-  have le (u v : W) : {a ∈ ({S} : Set (Set W)) | u ∈ a} ⊆ {a ∈ ({S} : Set (Set W)) | v ∈ a} ↔
-      (u ∈ S → v ∈ S) := by
+  have le (u v : W) : (u ≤ₐ[{S}] v) ↔ (u ∈ S → v ∈ S) := by
     rw [altLE_iff, forall_mem_singleton]
   have hM : IsMinimalCover {S} S {s} := .singleton hs fun _ hq _ ↦ hq ▸ subset_rfl
   have hs' : ⋂₀ {a ∈ ({S} : Set (Set W)) | s ∈ a} = S :=
@@ -200,8 +199,8 @@ theorem truthmakers_disjunction (hA : ¬ A ⊆ B) (hB : ¬ B ⊆ A) :
     truthmakers {A ∪ B, A, B, A ∩ B} (A ∪ B) = {A, B} := by
   obtain ⟨a, haA, haB⟩ := not_subset.mp hA
   obtain ⟨b, hbB, hbA⟩ := not_subset.mp hB
-  have le (u v : W) : {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | u ∈ a} ⊆
-      {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | v ∈ a} ↔ (u ∈ A → v ∈ A) ∧ (u ∈ B → v ∈ B) := by
+  have le (u v : W) :
+      (u ≤ₐ[{A ∪ B, A, B, A ∩ B}] v) ↔ (u ∈ A → v ∈ A) ∧ (u ∈ B → v ∈ B) := by
     rw [altLE_iff]
     simp only [forall_mem_insert, forall_mem_singleton, mem_union, mem_inter_iff]
     tauto
