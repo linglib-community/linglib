@@ -350,15 +350,6 @@ theorem dayalAns_eq_none_iff : dayalAns H w = none ↔ ¬ HasStrongestTrueAnswer
 
 /-! ### Resolvability on an information state -/
 
-/-- The members of `H` an information state `s` supports. -/
-def supported (s : Set W) : Set (Set W) := {p ∈ H | s ⊆ p}
-
-@[simp] theorem mem_supported {s p : Set W} : p ∈ supported H s ↔ p ∈ H ∧ s ⊆ p := Iff.rfl
-
-@[simp] theorem supported_singleton : supported H {w} = karttunen H w := by
-  ext p
-  simp [supported, karttunen]
-
 /-- Dayal's presupposition holds on an information state when the state supports a least member.
 On the singleton state `{w}` it is the presupposition at `w`. -/
 def HasStrongestAnswerOn (s : Set W) : Prop := ∃ p, IsLeast (supported H s) p

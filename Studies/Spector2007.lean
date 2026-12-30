@@ -72,9 +72,10 @@ def StronglyRelevant (α : Set W) : Prop :=
   Q.CloserToAnswer α Set.univ ∧ Q.Determines α
 
 /-- The answer `α` is optimal in state `i` with respect to the alternative set `S` when the
-relativized state entails `α` and no member of `S` it entails is stronger. -/
+relativized state entails `α` and no member of `S` it entails is stronger, that is, when `α` is an
+optimal assertion in that state. -/
 def IsOptimal (S : Set (Set W)) (α i : Set W) : Prop :=
-  Q.saturation i ⊆ α ∧ ∀ α' ∈ S, Q.saturation i ⊆ α' → ¬ α' ⊂ α
+  OptimalAssertion.IsOptimal S α (Q.saturation i)
 
 /-- The consistent states in which `α` is optimal. -/
 def optimalStates (S : Set (Set W)) (α : Set W) : Set (Set W) :=
@@ -220,7 +221,7 @@ omit [DecidableEq Atom] in
 assertion `OptimalAssertion.IsOptimal`. -/
 theorem isOptimal_bot_iff {W : Type*} {S : Set (Set W)} {α i : Set W} :
     IsOptimal ⊥ S α i ↔ OptimalAssertion.IsOptimal S α i := by
-  simp only [IsOptimal, Setoid.saturation_bot, OptimalAssertion.isOptimal_iff]
+  rw [IsOptimal, Setoid.saturation_bot]
 
 theorem IsPositive.empty_notMem {P : Proposition Atom} (hP : IsPositive P) : ∅ ∉ P := fun h ↦
   hP.ne_univ (Set.eq_univ_of_forall fun V ↦ hP.mem_of_subset h (Finset.empty_subset V))
@@ -269,7 +270,7 @@ theorem sUnion_mem_positives {A : Set (Proposition Atom)} (hA : A ⊆ positives)
 
 theorem isOptimal_iff {P i : Proposition Atom} (hP : IsPositive P) (hi : i.Nonempty) :
     IsOptimal ⊥ positives P i ↔ Pos i = P := by
-  simp only [IsOptimal, Setoid.saturation_bot, positives, Set.mem_ofPred_eq]
+  rw [isOptimal_bot_iff, OptimalAssertion.isOptimal_iff]
   constructor
   · rintro ⟨hiP, hopt⟩
     have hsub : Pos i ⊆ P := fun _ ⟨V', hV', hle⟩ ↦ hP.mem_of_subset (hiP hV') hle

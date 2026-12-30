@@ -1,6 +1,7 @@
 module
 
 public import Studies.ElliottNicolaeSauerland2022
+public import Linglib.Pragmatics.OptimalAssertion.Basic
 public import Linglib.Semantics.Questions.Hamblin.Matching
 public import Linglib.Data.Examples.AlonsoOvalleRouillard2023
 public import Linglib.Data.Examples.Readers
@@ -169,12 +170,8 @@ is permitted without the other. -/
 theorem free_choice {H : Set (Set W)} {s p q : Set W}
     (h : IsLeast (supported H s) (p ∪ q)) (hp : p ∈ H) (hq : q ∈ H) (hpq : ¬ p ⊆ q)
     (hqp : ¬ q ⊆ p) : (s ∩ (p \ q)).Nonempty ∧ (s ∩ (q \ p)).Nonempty := by
-  have key {p q : Set W} (hs : s ⊆ p ∪ q) (hsq : s ⊆ q → p ⊆ q) (hpq : ¬ p ⊆ q) :
-      (s ∩ (p \ q)).Nonempty :=
-    let ⟨v, hv, hvq⟩ := not_subset.1 (mt hsq hpq)
-    ⟨v, hv, (hs hv).resolve_right hvq, hvq⟩
-  exact ⟨key h.1.2 (fun hsq ↦ subset_union_left.trans (h.2 ⟨hq, hsq⟩)) hpq,
-    key (union_comm p q ▸ h.1.2) (fun hsp ↦ subset_union_right.trans (h.2 ⟨hp, hsp⟩)) hqp⟩
+  have hopt := (OptimalAssertion.isOptimal_iff_minimal h.1.1).2 h.minimal
+  exact ⟨hopt.nonempty_inter_sdiff hq hpq, (union_comm p q ▸ hopt).nonempty_inter_sdiff hp hqp⟩
 
 -- (27b), (28b): on every modal base where naming `u` or `v` is the complete answer
 theorem free_choice_hamblin [Preorder E] {D s : Set E} {u v : E} (hu : u ∈ D) (hv : v ∈ D)
