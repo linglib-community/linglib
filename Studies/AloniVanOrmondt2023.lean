@@ -20,8 +20,8 @@ a universal quantifier its disjuncts split over individuals, obviating the ignor
 ## Main results
 
 * `AloniVanOrmondt2023.support_translate_iff`: the split keeps the truth conditions.
-* `AloniVanOrmondt2023.exists_eq_and_exists_gt_of_support_enrich`: the enriched superlative leaves
-  the amount open.
+* `AloniVanOrmondt2023.support_enrich_translate_ge_iff`: the enriched *at least n* says that `n` is
+  the least of several amounts left open.
 * `AloniVanOrmondt2023.support_enrich_translate_iff_of_settled`: a speaker who knows the amount can
   assert only the comparative.
 * `AloniVanOrmondt2023.support_enrich_neg_translate_ge`: the negated superlative says what the
@@ -119,12 +119,35 @@ private theorem exists_mem_of_support_enrich_disj
     witnesses_of_enrich_disj _ (.predc A k) (.predc B k) h
   ⟨⟨i, hts hi, ht i hi⟩, j, hus hj, hu j hj⟩
 
-/-- A state supporting the enriched *at least n* has an index where the amount is exactly `n` and
-one where it exceeds `n`: the speaker does not know how many ((2a), (19), (56)). -/
-theorem exists_eq_and_exists_gt_of_support_enrich
-    (h : support (amountModel R κ μ) (translate .ge n k).enrich s) :
-    (∃ i ∈ s, μ i.world (κ i.world k) = n) ∧ ∃ i ∈ s, n < μ i.world (κ i.world k) :=
-  exists_mem_of_support_enrich_disj h
+/-- A state supports the enriched *at least n* just in case `n` is the least amount it leaves open
+and not the only one: the speaker does not know how many ((2a), (19), (56)). -/
+theorem support_enrich_translate_ge_iff :
+    support (amountModel R κ μ) (translate .ge n k).enrich s ↔
+      IsLeast ((fun i : Index W Var Domain ↦ μ i.world (κ i.world k)) '' s) n ∧
+        ((fun i : Index W Var Domain ↦ μ i.world (κ i.world k)) '' s).Nontrivial := by
+  constructor
+  · rintro ⟨⟨t, ⟨ht, hne⟩, u, ⟨hu, hne'⟩, rfl⟩, -⟩
+    obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hne
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.1 hne'
+    have hin := ht i hi
+    have hjn := hu j hj
+    have hi' := Finset.mem_union_left u hi
+    refine ⟨⟨⟨i, hi', hin⟩, Set.forall_mem_image.2 fun l hl ↦ ?_⟩,
+      ⟨_, Set.mem_image_of_mem _ hi', _, Set.mem_image_of_mem _ (Finset.mem_union_right t hj),
+        fun h ↦ hjn.ne (hin.symm.trans h)⟩⟩
+    exact (Finset.mem_union.1 hl).elim (fun h ↦ (ht l h).ge) fun h ↦ (hu l h).le
+  · rintro ⟨⟨⟨i, hi, hin⟩, hle⟩, hnt⟩
+    obtain ⟨_, ⟨j, hj, rfl⟩, hjn⟩ := hnt.exists_ne n
+    have hle {l} (hl : l ∈ s) : n ≤ μ l.world (κ l.world k) := hle (Set.mem_image_of_mem _ hl)
+    refine ⟨⟨{l ∈ s | μ l.world (κ l.world k) = n}, ⟨fun l hl ↦ (Finset.mem_filter.1 hl).2,
+        Finset.ne_empty_of_mem (Finset.mem_filter.2 ⟨hi, hin⟩)⟩,
+      {l ∈ s | n < μ l.world (κ l.world k)}, ⟨fun l hl ↦ (Finset.mem_filter.1 hl).2,
+        Finset.ne_empty_of_mem (Finset.mem_filter.2 ⟨hj, (hle hj).lt_of_ne' hjn⟩)⟩, ?_⟩,
+      Finset.ne_empty_of_mem hi⟩
+    ext l
+    simp only [Finset.mem_union, Finset.mem_filter, ← and_or_left,
+      and_iff_left_iff_imp]
+    exact fun hl ↦ (hle hl).eq_or_lt'.imp_left id
 
 /-- At a non-empty state where the amount is known to be `m`, the enriched translation of a modified
 numeral is supported exactly when the modifier is not a superlative and `m` satisfies it ((2)). -/

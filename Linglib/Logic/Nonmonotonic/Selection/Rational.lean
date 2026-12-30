@@ -237,13 +237,7 @@ end IsRational
 preorder. -/
 theorem isRational_minimals_inter {p : Preorder W} (hp : WellFounded p.lt) [Std.Total p.le]
     (K : Set W) : IsRational fun φ ψ ↦ p.minimals (K ∩ φ) ⊆ ψ :=
-  have h := isRational_minimals hp
-  { refl := fun _ ↦ (h.refl _).trans Set.inter_subset_right
-    rightWeakening := h.rightWeakening
-    and := h.and
-    or := fun h₁ h₂ ↦ Set.inter_union_distrib_left K _ _ ▸ h.or h₁ h₂
-    cautiousMonotonicity := fun h₁ h₂ ↦ Set.inter_assoc K _ _ ▸ h.cautiousMonotonicity h₁ h₂
-    rationalMonotonicity := fun h₁ h₂ ↦ Set.inter_assoc K _ _ ▸ h.rationalMonotonicity h₁ h₂ }
+  (isRational_minimals hp).inter_left K
 
 /-- A choice of worlds for each proposition is rational exactly when it is the choice of the most
 normal worlds, under a well-founded total preorder, among the worlds of a fixed set. -/

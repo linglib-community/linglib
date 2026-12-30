@@ -1,30 +1,45 @@
 module
 
-public import Mathlib.Data.Set.Basic
+public import Mathlib.Basic.Rel
+public import Mathlib.Order.Filter.Ker
+public import Mathlib.Order.Filter.Ultrafilter.Defs
 public import Linglib.Logic.Nonmonotonic.Selection.Basic
-public import Linglib.Logic.Modal.Definability
 
 /-!
 # Conditional operators
 
-A theory of the conditional selects some of the worlds where the antecedent holds, and *if p, q* is
-true if `q` holds at each world selected for `p`. The *strict* conditional selects the accessible
-antecedent-worlds, and Lewis's counterfactual the closest ones. The restrictor analysis selects the
-best accessible ones, given a modal base and an ordering source.
+At a point of evaluation a conditional with antecedent `p` has a set of true consequents. When the
+consequents are closed under weakening and conjunction they form a filter, and *if p, q* is true
+if `q` belongs to the filter of `p`. The principles about a single antecedent are conditions on
+that filter: conditional excluded middle says that it is trivial or an ultrafilter, and modus
+ponens that it converges to the point of evaluation when the antecedent is true there.
+
+A selection of antecedent-worlds gives the principal filter of the selected worlds, so that
+*if p, q* is true if `q` holds at each of them. The *strict* conditional selects the accessible
+antecedent-worlds.
 
 ## Main definitions
 
+* `filterImp`: the conditional of a family of filters, one for each antecedent.
 * `selectionImp`: the conditional of a family of selections of antecedent-worlds.
 * `materialImp`, `strictImp`: the material and strict conditionals.
-* `closestImp`: the conditional of the closest antecedent-worlds.
-* `orderingImp`: the conditional over the best accessible antecedent-worlds.
 * `might`: the *might* counterfactual of a *would* conditional.
 
 ## Main results
 
+* `forall_mem_filterImp_or_compl_iff`: conditional excluded middle for an antecedent.
+* `forall_filterImp_subset_materialImp_iff`, `forall_inter_subset_filterImp_iff`: modus ponens and
+  conjunctive sufficiency for an antecedent.
+* `forall_mem_filterImp_of_sInter_subset_iff`: the consequents of an antecedent are closed under
+  arbitrary conjunction if and only if its filter is principal.
 * `selectionImp_eq_core`: the conditional of a selection is necessity along the relation to the
   selected worlds.
-* `closestImp_subset_materialImp_iff`: the families of preorders for which modus ponens holds.
+
+## Implementation notes
+
+The filter of an antecedent is an encoding chosen here and not a definition of the works cited. It
+covers the conditionals that quantify over selected worlds and Lewis's conditional, which selects
+none.
 
 ## References
 
@@ -47,10 +62,9 @@ best accessible ones, given a modal base and an ordering source.
 
 @[expose] public section
 
-
 namespace Conditional
 
-open Nonmonotonic
+open Filter Nonmonotonic
 
 variable {I W : Type*} {access : I → Set W} {p p' q q' : Set W} {i : I} {w : W}
 
@@ -65,13 +79,66 @@ theorem mem_materialImp : w ∈ materialImp p q ↔ (w ∈ p → w ∈ q) := Iff
 theorem contraposition : materialImp p q ⊆ materialImp qᶜ pᶜ :=
   fun _ h hq hp ↦ hq (h hp)
 
+/-! ### Conditionals of a filter -/
+
+section Filter
+
+variable {F : I → Set W → Filter W} {r : Set W}
+
+/-- The **conditional of a family of filters** is true at `i` if `q` belongs to the filter `F i p`
+of the antecedent. -/
+def filterImp (F : I → Set W → Filter W) (p q : Set W) : Set I := {i | q ∈ F i p}
+
+@[simp]
+theorem mem_filterImp : i ∈ filterImp F p q ↔ q ∈ F i p := Iff.rfl
+
+theorem filterImp_mono_right (hq : q ⊆ q') : filterImp F p q ⊆ filterImp F p q' :=
+  fun _ h ↦ mem_of_superset h hq
+
+theorem filterImp_inter : filterImp F p (q ∩ r) = filterImp F p q ∩ filterImp F p r :=
+  Set.ext fun _ ↦ inter_mem_iff
+
+/-- Conditional excluded middle holds for an antecedent if and only if its filter is trivial or an
+ultrafilter. -/
+theorem forall_mem_filterImp_or_compl_iff :
+    (∀ q, i ∈ filterImp F p q ∨ i ∈ filterImp F p qᶜ) ↔ F i p = ⊥ ∨ IsAtom (F i p) := by
+  refine ⟨fun h ↦ or_iff_not_imp_left.2 fun h₀ ↦ ⟨h₀, fun G hG ↦ by_contra fun hne ↦ ?_⟩, ?_⟩
+  · refine hG.not_ge fun q hq ↦ (h q).resolve_right fun hc ↦ hne ?_
+    exact empty_mem_iff_bot.1 (Set.inter_compl_self q ▸ inter_mem hq (hG.le hc))
+  · rintro (h | h) q
+    · exact .inl (mem_filterImp.2 (h ▸ mem_bot))
+    · exact (Ultrafilter.ofAtom (F i p) h).mem_or_compl_mem q
+
+/-- The consequents of an antecedent are closed under arbitrary conjunction if and only if its
+filter is principal. -/
+theorem forall_mem_filterImp_of_sInter_subset_iff :
+    (∀ (Γ : Set (Set W)) (q : Set W), ⋂₀ Γ ⊆ q →
+        (∀ r ∈ Γ, i ∈ filterImp F p r) → i ∈ filterImp F p q) ↔ F i p = 𝓟 (F i p).ker := by
+  refine ⟨fun h ↦ le_antisymm (le_principal_iff.2 ?_) (giPrincipalKer.gc.l_u_le _),
+    fun h Γ q hq hΓ ↦ ?_⟩
+  · exact h {r | r ∈ F i p} _ subset_rfl fun _ ↦ id
+  · rw [mem_filterImp, h, mem_principal]
+    exact (Set.subset_sInter fun r hr _ hv ↦ mem_ker.1 hv r (hΓ r hr)).trans hq
+
+/-- Modus ponens holds for an antecedent if and only if its filter at each antecedent-world is
+coarser than the principal filter of that world. -/
+theorem forall_filterImp_subset_materialImp_iff {F : W → Set W → Filter W} :
+    (∀ q, filterImp F p q ⊆ materialImp p q) ↔ ∀ w ∈ p, pure w ≤ F w p :=
+  ⟨fun h _ hw q hq ↦ h q hq hw, fun h _ w hq hw ↦ h w hw hq⟩
+
+/-- Conjunctive sufficiency holds for an antecedent if and only if its filter at each
+antecedent-world is finer than the principal filter of that world. -/
+theorem forall_inter_subset_filterImp_iff {F : W → Set W → Filter W} :
+    (∀ q, p ∩ q ⊆ filterImp F p q) ↔ ∀ w ∈ p, F w p ≤ pure w :=
+  ⟨fun h _ hw q hq ↦ h q ⟨hw, hq⟩, fun h _ w hw ↦ h w hw.1 hw.2⟩
+
+end Filter
+
 /-! ### Conditionals of a selection
 
-The principles about a single antecedent depend on the worlds selected for it. Monotonicity in the
-consequent and agglomeration always hold. Conditional Excluded Middle holds if at most one world is
-selected, and modus ponens if an antecedent-world is among the worlds selected at it. The principles
-that relate antecedents, such as antecedent strengthening, depend on how the selection varies with
-the antecedent. -/
+Conditional excluded middle holds if at most one world is selected, and modus ponens if an
+antecedent-world is among the worlds selected at it. The principles that relate antecedents, such
+as antecedent strengthening, depend on how the selection varies with the antecedent. -/
 
 section Selection
 
@@ -80,7 +147,8 @@ variable {D : I → Selection W} {r : Set W}
 /-- The **conditional of a family of selections** is true at `i` if `q` holds at every world that
 the selection at `i` selects from `p`. With one world selected it is the conditional of
 [stalnaker-1968]. -/
-def selectionImp (D : I → Selection W) (p q : Set W) : Set I := {i | (D i).select p ⊆ q}
+def selectionImp (D : I → Selection W) (p q : Set W) : Set I :=
+  filterImp (fun i p ↦ 𝓟 ((D i).select p)) p q
 
 @[simp]
 theorem mem_selectionImp : i ∈ selectionImp D p q ↔ (D i).select p ⊆ q := Iff.rfl
@@ -91,10 +159,10 @@ theorem selectionImp_eq_core :
     selectionImp D p q = SetRel.core {x | x.2 ∈ (D x.1).select p} q := rfl
 
 theorem selectionImp_mono_right (hq : q ⊆ q') : selectionImp D p q ⊆ selectionImp D p q' :=
-  fun _ h ↦ h.trans hq
+  filterImp_mono_right hq
 
 theorem selectionImp_inter : selectionImp D p (q ∩ r) = selectionImp D p q ∩ selectionImp D p r :=
-  Set.ext fun _ ↦ Set.subset_inter_iff
+  filterImp_inter
 
 theorem selectionImp_eq_univ_of_subset (h : p ⊆ q) : selectionImp D p q = Set.univ :=
   Set.eq_univ_of_forall fun i ↦ ((D i).select_subset p).trans h
@@ -128,9 +196,12 @@ theorem not_mem_selectionImp_and_compl {v v' : W} (hv : v ∈ (D i).select p)
 
 theorem forall_mem_selectionImp_or_compl_iff :
     (∀ r : Set W, i ∈ selectionImp D p r ∨ i ∈ selectionImp D p rᶜ) ↔
-      ((D i).select p).Subsingleton :=
-  have key := ModalLogic.box_or_box_not_at_iff (R := {x | x.2 ∈ (D x.1).select p}) (w := i)
-  ⟨fun h ↦ key.1 fun q ↦ h {v | q v}, fun h r ↦ key.2 h (· ∈ r)⟩
+      ((D i).select p).Subsingleton := by
+  refine ⟨fun h v hv u hu ↦ ?_, fun h _ ↦ mem_selectionImp_or_compl h⟩
+  rcases forall_mem_filterImp_or_compl_iff.1 h with h | h
+  · exact absurd hv ((principal_eq_bot_iff.1 h) ▸ Set.notMem_empty v)
+  · exact pure_injective <| ((h.le_iff_eq (pure_neBot.ne)).1 (pure_le_principal v |>.2 hv)).trans
+      ((h.le_iff_eq (pure_neBot.ne)).1 (pure_le_principal u |>.2 hu)).symm
 
 theorem selectionImp_subset_materialImp {D : W → Selection W} (hD : ∀ w ∈ p, w ∈ (D w).select p) :
     selectionImp D p q ⊆ materialImp p q :=
@@ -186,13 +257,16 @@ theorem strict_implies_material {R : W → Set W} (h_refl : w ∈ R w)
     (h : w ∈ strictImp R p q) : w ∈ materialImp p q :=
   fun hp ↦ h ⟨h_refl, hp⟩
 
-/-! ### Closest worlds
+/-- A proposition is necessary wherever it is true and impossible wherever it is false if and only
+if its truth value at a world is its truth value at every world accessible from there. -/
+theorem subset_strictImp_and_compl_iff {access : W → Set W} :
+    p ⊆ strictImp access Set.univ p ∧ pᶜ ⊆ strictImp access Set.univ pᶜ ↔
+      ∀ w, ∀ v ∈ access w, (v ∈ p ↔ w ∈ p) :=
+  ⟨fun h _ _ hv ↦
+      ⟨fun hp ↦ by_contra fun hw ↦ h.2 hw ⟨hv, trivial⟩ hp, fun hw ↦ h.1 hw ⟨hv, trivial⟩⟩,
+    fun h ↦ ⟨fun w hw v hv ↦ (h w v hv.1).2 hw, fun w hw v hv hp ↦ hw ((h w v hv.1).1 hp)⟩⟩
 
-Lewis requires comparative similarity to be a total preorder of the worlds for each center, with
-each world closer to itself than any other is. The *Limit Assumption* says that closest
-antecedent-worlds exist whenever antecedent-worlds do. The operators here take any family of
-preorders indexed by the evaluation world, total or not, and the closest antecedent-worlds are the
-minimal ones. -/
+/-! ### *Might* -/
 
 /-- The ***might* counterfactual** of a *would* conditional `op` is *not (if p, would not q)*
 ([lewis-1973b] §1.5). -/
@@ -203,141 +277,5 @@ theorem mem_might {op : Set W → Set W → Set W} : w ∈ might op p q ↔ w �
 
 instance {op : Set W → Set W → Set W} [Decidable (w ∈ op p qᶜ)] : Decidable (w ∈ might op p q) :=
   inferInstanceAs (Decidable (w ∉ _))
-
-section Closest
-
-variable {ord : W → Preorder W} {r : Set W}
-
-/-- A family of preorders is **weakly centered** if every world is at least as close to itself as
-any world is. -/
-class IsWeaklyCentered (ord : W → Preorder W) : Prop where
-  le (ord) : ∀ w v : W, (ord w).le w v
-
-/-- A family of preorders is **centered** if every world is strictly closer to itself than any other
-world is. -/
-class IsCentered (ord : W → Preorder W) : Prop where
-  lt (ord) : ∀ w v : W, w ≠ v → (ord w).lt w v
-
-/-- A centered family is weakly centered. -/
-instance (priority := 100) [IsCentered ord] : IsWeaklyCentered ord where
-  le w v := by
-    let := ord w
-    rcases eq_or_ne w v with rfl | h
-    exacts [le_rfl, (IsCentered.lt ord w v h).le]
-
-theorem IsCentered.not_le (ord : W → Preorder W) [IsCentered ord] {w v : W} (h : w ≠ v) :
-    ¬ (ord w).le v w :=
-  let := ord w
-  (IsCentered.lt ord w v h).not_ge
-
-theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals p = {w} := by
-  refine Set.eq_singleton_iff_unique_mem.2
-    ⟨⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩, fun u hu ↦ ?_⟩
-  by_contra hne
-  exact IsCentered.not_le ord (Ne.symm hne) (hu.2 hw (IsWeaklyCentered.le ord w u))
-
-
-/-- The **conditional of the closest antecedent-worlds** is true if the consequent holds at every
-closest antecedent-world. It is Lewis's variably strict conditional under the Limit Assumption
-([lewis-1973b] §1.4). -/
-def closestImp (ord : W → Preorder W) (p q : Set W) : Set W :=
-  selectionImp (fun w ↦ .minimals (ord w)) p q
-
-@[simp]
-theorem mem_closestImp : w ∈ closestImp ord p q ↔ (ord w).minimals p ⊆ q := Iff.rfl
-
-theorem mem_closestImp_iff_forall_filter [Fintype W] [DecidablePred (· ∈ p)] :
-    w ∈ closestImp ord p q ↔ ∀ v ∈ Finset.univ.filter (· ∈ p),
-      (∀ u ∈ Finset.univ.filter (· ∈ p), (ord w).le u v → (ord w).le v u) → v ∈ q := by
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨fun h v hv hmin ↦ h ⟨hv, fun u hu ↦ hmin u hu⟩, fun h v hv ↦ h v hv.1 fun u hu ↦ hv.2 hu⟩
-
-instance [Fintype W] [DecidableRel (ord w).le] [DecidablePred (· ∈ p)] [DecidablePred (· ∈ q)] :
-    Decidable (w ∈ closestImp ord p q) :=
-  decidable_of_iff _ mem_closestImp_iff_forall_filter.symm
-
-theorem mem_closestImp_of_closest_eq_empty (h : (ord w).minimals p = ∅) :
-    w ∈ closestImp ord p q :=
-  (mem_closestImp.2 (h ▸ Set.empty_subset q))
-
-/-- Modus ponens holds for the conditional of the closest worlds on a weakly centered family. -/
-theorem closestImp_subset_materialImp [IsWeaklyCentered ord] :
-    closestImp ord p q ⊆ materialImp p q :=
-  selectionImp_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
-
-/-- Modus ponens holds for the conditional of the closest worlds if and only if no world is strictly
-closer to a world than the world itself. -/
-theorem closestImp_subset_materialImp_iff :
-    (∀ p q, closestImp ord p q ⊆ materialImp p q) ↔
-      ∀ w v, (ord w).le v w → (ord w).le w v := by
-  refine ⟨fun h w v hvw ↦ by_contra fun hwv ↦ ?_,
-    fun h p q w hw hp ↦ hw ⟨hp, fun u _ huw ↦ h w u huw⟩⟩
-  have hmin : (ord w).minimals {w, v} ⊆ {v} := by
-    rintro u ⟨rfl | rfl, hu⟩
-    exacts [absurd (hu (.inr rfl) hvw) hwv, rfl]
-  exact hwv (h {w, v} {v} hmin (Set.mem_insert w _) ▸ (ord w).le_refl w)
-
-theorem closestImp_eq_univ_of_subset (h : p ⊆ q) : closestImp ord p q = Set.univ :=
-  selectionImp_eq_univ_of_subset h
-
-theorem mem_closestImp_union (hp : w ∈ closestImp ord p r) (hq : w ∈ closestImp ord q r) :
-    w ∈ closestImp ord (p ∪ q) r :=
-  fun _ hu ↦ (Preorder.minimals_union_subset hu).elim (hp ·) (hq ·)
-
-theorem mem_closestImp_or_of_mem_union [Std.Total (ord w).le]
-    (h : w ∈ closestImp ord (p ∪ q) r) :
-    w ∈ closestImp ord p r ∨ w ∈ closestImp ord q r := by
-  by_contra hn
-  simp only [not_or, mem_closestImp, Set.not_subset] at hn
-  obtain ⟨⟨x, hx, hxr⟩, ⟨y, hy, hyr⟩⟩ := hn
-  rw [Preorder.mem_minimals_iff_forall_le] at hx hy
-  rcases total_of (ord w).le x y with hxy | hyx
-  · refine hxr (h (Preorder.mem_minimals_iff_forall_le.2 ⟨.inl hx.1, ?_⟩))
-    exact fun u hu ↦ hu.elim (hx.2 u) fun hu ↦ (ord w).le_trans x y u hxy (hy.2 u hu)
-  · refine hyr (h (Preorder.mem_minimals_iff_forall_le.2 ⟨.inr hy.1, ?_⟩))
-    exact fun u hu ↦ hu.elim (fun hu ↦ (ord w).le_trans y x u hyx (hx.2 u hu)) (hy.2 u)
-
-theorem mem_might_closestImp_iff_of_closest_eq_singleton {v : W} (h : (ord w).minimals p = {v}) :
-    w ∈ might (closestImp ord) p q ↔ w ∈ closestImp ord p q := by
-  simp [h]
-
-theorem mem_might_closestImp_iff_of_cem (h_nonempty : ((ord w).minimals p).Nonempty)
-    (h_cem : w ∈ closestImp ord p q ∨ w ∈ closestImp ord p qᶜ) :
-    w ∈ might (closestImp ord) p q ↔ w ∈ closestImp ord p q := by
-  obtain ⟨v, hv⟩ := h_nonempty
-  rcases h_cem with h | h
-  · exact ⟨fun _ ↦ h, fun _ hn ↦ hn hv (h hv)⟩
-  · exact ⟨fun hm ↦ absurd h hm, fun hq ↦ absurd (hq hv) (h hv)⟩
-
-end Closest
-
-/-! ### Best accessible worlds
-
-A modal base and an ordering source ([kratzer-1981]) give each evaluation point a set of
-accessible worlds and a preorder on them. The strict conditional is the case of the preorder
-relating every two worlds, and the conditional of the closest worlds the case in which every
-world is accessible. -/
-
-section Ordering
-
-variable {ord : I → Preorder W}
-
-/-- The **conditional over the best accessible antecedent-worlds** is true at `i` if the consequent
-holds at every minimal world of `access i ∩ p` under the preorder `ord i`. -/
-def orderingImp (access : I → Set W) (ord : I → Preorder W) (p q : Set W) : Set I :=
-  selectionImp (fun i ↦ (Selection.minimals (ord i)).comp (.restrict (access i))) p q
-
-@[simp]
-theorem mem_orderingImp :
-    i ∈ orderingImp access ord p q ↔ (ord i).minimals (access i ∩ p) ⊆ q := Iff.rfl
-
-theorem strictImp_eq_orderingImp : strictImp access p q = orderingImp access (fun _ ↦ ⊤) p q := by
-  ext; simp [strictImp]
-
-theorem closestImp_eq_orderingImp {ord : W → Preorder W} :
-    closestImp ord p q = orderingImp (fun _ ↦ Set.univ) ord p q := by
-  ext; simp
-
-end Ordering
 
 end Conditional

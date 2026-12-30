@@ -2,7 +2,7 @@ module
 
 public import Linglib.Morphology.Exponence.SpanRule
 public import Linglib.Morphology.Exponence.SupersetRule
-public import Linglib.Generalizations.ComparativeSuperlativeGeneralization
+public import Linglib.Morphology.Inflection.Paradigm.ComparativeSuperlative
 public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
 public import Mathlib.Logic.Relation
 public import Linglib.Languages.English.Adjectives
@@ -390,8 +390,9 @@ decides which contiguous pattern a vocabulary yields, not that the pattern is co
 /-- CSG1 holds of an antihomophonous vocabulary over the containment structure however its rules
 are ranked. -/
 theorem csg1_of_any_ranking {F α : Type*} [LinearOrder α] (f : SpanRule 3 F → α)
-    {v : RuleSet (SpanRule 3 F)} (hv : v.Antihomophonous) : CSG.Part1 (v.realize f) :=
-  CSG.part1_iff_isContiguous.2
+    {v : RuleSet (SpanRule 3 F)} (hv : v.Antihomophonous) :
+    ComparativeSuperlative.Part1 (v.realize f) :=
+  ComparativeSuperlative.part1_iff_isContiguous.2
     (RuleSet.isContiguous_realize_of_monotone hv fun _ _ _ _ hg hs ↦ le_trans hs hg)
 
 /-! ### The suppletive triples (Tables 4.1 and 4.2)
@@ -446,13 +447,13 @@ theorem abc_iff : ∀ r ∈ Wordlist.rootClasses,
 /-- CSG1 holds of every adjectival triple but the Basque doublet. -/
 theorem csg1_of_ne_basque {r : CLDF.Wordlist.RootClasses Wordlist.Cell}
     (hr : r ∈ Wordlist.rootClasses) (hq : ¬ Quantifier r)
-    (h : r.id ≠ Wordlist.eus_good_on.roots.id) : CSG.Part1 (rootPattern r) :=
-  CSG.part1_iff_isContiguous.2 ((isContiguous_iff_ne_basque r hr hq).2 h)
+    (h : r.id ≠ Wordlist.eus_good_on.roots.id) : ComparativeSuperlative.Part1 (rootPattern r) :=
+  ComparativeSuperlative.part1_iff_isContiguous.2 ((isContiguous_iff_ne_basque r hr hq).2 h)
 
 -- (2)
 theorem csg2 {r : CLDF.Wordlist.RootClasses Wordlist.Cell} (hr : r ∈ Wordlist.rootClasses) :
-    CSG.Part2 (rootPattern r) :=
-  CSG.part2_iff_ker_ne_ker_aab.2 (ne_aab r hr)
+    ComparativeSuperlative.Part2 (rootPattern r) :=
+  ComparativeSuperlative.part2_iff_ker_ne_ker_aab.2 (ne_aab r hr)
 
 /-- No antihomophonous vocabulary realizes the Basque triple *on – hobe – on-en* (143b), whose
 homophony Antihomophony (44) excludes, as section 4.1.2 leaves open. -/

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Possession.Quantifier
+public import Linglib.Semantics.Quantifier.Possessive
 
 /-!
 # Vikner and Jensen (2002): A semantic analysis of the English genitive
@@ -61,15 +61,15 @@ variable {E S : Type*}
 /-- (16): the genitive *'s* is the possessive quantifier of the possessor `Q` over the relational
 noun `R`, with the definite as the quantifier over the possessed. -/
 def clitic (Q : Quantifier E) (R : E → E → S → Prop) (s : S) : Quantifier E :=
-  PossNP Q the (fun u x ↦ R u x s) Set.univ
+  Q.possessive the (fun u ↦ {x | R u x s}) Set.univ
 
 -- (16)
 theorem clitic_apply (Q : Quantifier E) (R : E → E → S → Prop) (s : S) (P : Set E) :
     clitic Q R s P ↔ Q {u | ∃ x, (∀ y, R u y s ↔ y = x) ∧ x ∈ P} :=
-  possNP_the_univ
+  Quantifier.possessive_the_univ
 
 theorem clitic_π (Q : Quantifier E) (W : E → S → Prop) (R : E → E → S → Prop) (s : S) :
-    clitic Q (π W R) s = PossNP Q the (fun u x ↦ R u x s) {x | W x s} :=
+    clitic Q (π W R) s = Q.possessive the (fun u ↦ {x | R u x s}) {x | W x s} :=
   funext fun _ ↦ congrArg Q <| Set.ext fun _ ↦ and_congr
     ⟨fun ⟨y, _, hy⟩ ↦ ⟨y, hy⟩, fun ⟨y, hy⟩ ↦ ⟨y, trivial, hy⟩⟩
     (exists_congr fun _ ↦ and_congr_left' <| forall_congr' fun _ ↦
@@ -117,8 +117,8 @@ relation iff the possessor is an individual or holds of no set. -/
 theorem clitic_iff_wideDefinite_iff {Q : Quantifier E} (s : S) :
     (∀ (R : E → E → S → Prop) P, clitic Q R s P ↔ wideDefinite Q R s P) ↔
       (∀ P, ¬ Q P) ∨ ∃ a, Q = individual a := by
-  rw [← possNP_the_univ_iff_the_iff]
-  exact ⟨fun h R P ↦ h (fun u x _ ↦ R u x) P, fun h R P ↦ h (fun u x ↦ R u x s) P⟩
+  rw [← Quantifier.possessive_the_univ_iff_the_iff]
+  exact ⟨fun h R P ↦ h (fun u x _ ↦ x ∈ R u) P, fun h R P ↦ h (fun u ↦ {x | R u x s}) P⟩
 
 -- (11b): two girls with a teacher each, and no one who is the teacher of both
 theorem exists_clitic_and_not_wideDefinite :
@@ -147,7 +147,8 @@ theorem clitic_individual_π_iff_of_imp {W : E → S → Prop} {R R' : E → E �
     (h : clitic (individual a) (π W R) s P) :
     clitic (individual a) (π W R') s P ↔ ∀ x, W x s → R' a x s → R a x s := by
   rw [clitic_π] at h ⊢
-  exact possNP_individual_the_iff_of_imp hR h
+  refine (Quantifier.possessive_individual_the_iff_of_subset (fun x hx ↦ hR x hx) h).trans
+    ⟨fun h x hW hx ↦ h ⟨hW, hx⟩, fun h x hx ↦ h x hx.1 hx.2⟩
 
 /-! ### *Favourite* -/
 

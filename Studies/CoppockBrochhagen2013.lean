@@ -3,8 +3,9 @@ module
 public import Linglib.Data.Examples.CoppockBrochhagen2013
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.NumeralModifiers
-public import Linglib.Semantics.Focus.Inquisitive
+public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Questions.Hamblin.Degree
+public import Linglib.Semantics.Questions.Hamblin.Unrestricted
 
 /-!
 # Coppock and Brochhagen (2013): Raising and resolving issues with scalar modifiers
@@ -17,18 +18,16 @@ and *at most `i`* is `Focus.atMost`, what it asserts. For the question of how ma
 *at least `a`* is `μ ⁻¹' Ici a` and *at most `a`* is `μ ⁻¹' Iic a`, and the one-sided answers are
 *at least* of the two-sided ones.
 
-In unrestricted inquisitive semantics the modifiers raise the possibilities
-`Inquisitive.Unrestricted.atLeast` and `Inquisitive.Unrestricted.atMost`. Over two-sided answers
-*at least `a`* is inquisitive and not attentive, and over one-sided answers it is attentive and
-not inquisitive. On
-either reading *at least `a`* satisfies the Maxim of Interactive Sincerity just in case the
-speaker's information leaves open two numbers from `a` up, so a speaker who knows the number
-violates it, while the comparative *more than* raises one possibility with the same union.
-Exhaustified against the question of how many, `Question.degreeHamblin μ`, the one-sided numeral
-becomes two-sided, and the possibilities of *at least `a`* keep the one-sided answer as their
-union. In the model of who snores, exhaustifying *Ann snores* against
-the question excludes that Bill snores, and exhaustifying the possibilities of *at least Ann
-snores* does not.
+In unrestricted inquisitive semantics the modifiers raise the possibilities `inqAtLeast` and
+`inqAtMost`. Over two-sided answers *at least `a`* is inquisitive and not attentive, and over
+one-sided answers it is attentive and not inquisitive. On either reading *at least `a`* satisfies
+the Maxim of Interactive Sincerity just in case the speaker's information leaves open two numbers
+from `a` up, so a speaker who knows the number violates it, while the comparative *more than* raises
+one possibility with the same union. Exhaustified against the question of how many,
+`Question.degreeHamblin μ`, the one-sided numeral becomes two-sided, and the possibilities of *at
+least `a`* keep the one-sided answer as their union. In the model of who snores, exhaustifying *Ann
+snores* against the question excludes that Bill snores, and exhaustifying the possibilities of *at
+least Ann snores* does not.
 
 ## Implementation notes
 
@@ -51,7 +50,7 @@ paper derives with Hackl's *-many*.
 * [E. Coppock and T. Brochhagen, *Raising and resolving issues with scalar modifiers*
   (2013)][coppock-brochhagen-2013]
 * [E. Coppock and D. Beaver, *Principles of the exclusive muddle* (2014)][coppock-beaver-2014]
-* [I. Ciardelli, J. Groenendijk and F. Roelofsen, *Attention! 'Might' in Inquisitive Semantics*
+* [I. Ciardelli, J. Groenendijk, and F. Roelofsen, *Attention! 'Might' in Inquisitive Semantics*
   (2009)][ciardelli-groenendijk-roelofsen-2009]
 -/
 
@@ -60,7 +59,143 @@ paper derives with Hackl's *-many*.
 namespace CoppockBrochhagen2013
 
 open Focus Inquisitive Exhaustification Set Function
-open Inquisitive.Unrestricted hiding atLeast atMost atLeast_ge_univ atMost_ge_univ
+open Inquisitive.Unrestricted
+
+/-! ### The possibilities the modifiers raise -/
+
+section Possibilities
+
+variable {ι W : Type*}
+
+section Defs
+
+variable (S : ι → ι → Prop) (C : Set ι) (P : ι → Set W) (i : ι)
+
+/-- *At least `i`* raises the content of every alternative in `C` at least as strong as `i` on
+the scale `S` ([coppock-brochhagen-2013], (52)). -/
+def inqAtLeast : Set (Set W) := P '' {j ∈ C | S j i}
+
+/-- *At most `i`* raises the content of every alternative in `C` at most as strong as `i`, cut
+down to the worlds where no stronger alternative is true ([coppock-brochhagen-2013], (60)). -/
+def inqAtMost : Set (Set W) := (· ∩ Focus.atMost S C P i) '' (P '' {j ∈ C | S i j})
+
+end Defs
+
+variable {S : ι → ι → Prop} {C : Set ι} {P : ι → Set W} {i : ι} {k : Set W}
+
+/-! ### Informative content -/
+
+/-- The informative content of inquisitive *at least* is the classical *at least*. -/
+theorem sUnion_inqAtLeast : ⋃₀ inqAtLeast S C P i = Focus.atLeast S C P i := by
+  ext w
+  simp only [inqAtLeast, sUnion_image, mem_iUnion, mem_ofPred_eq, exists_prop, Focus.mem_atLeast]
+  exact ⟨fun ⟨j, ⟨hj, hs⟩, hw⟩ ↦ ⟨j, hj, hw, hs⟩, fun ⟨j, hj, hw, hs⟩ ↦ ⟨j, ⟨hj, hs⟩, hw⟩⟩
+
+/-- The informative content of inquisitive *at most* is the classical *at most* within the union
+of the alternatives. -/
+theorem sUnion_inqAtMost : ⋃₀ inqAtMost S C P i = Focus.atMost S C P i ∩ ⋃ j ∈ C, P j := by
+  ext w
+  simp only [inqAtMost, image_image, sUnion_image, mem_iUnion, mem_ofPred_eq, mem_inter_iff,
+    exists_prop]
+  constructor
+  · rintro ⟨j, ⟨hj, _⟩, hw, hmax⟩
+    exact ⟨hmax, j, hj, hw⟩
+  · rintro ⟨hmax, j, hj, hw⟩
+    exact ⟨j, ⟨hj, hmax j hj hw⟩, hw, hmax⟩
+
+/-- On pairwise disjoint alternatives, *at most `i`* raises the alternatives at most as strong as
+`i` unchanged. -/
+theorem inqAtMost_of_pairwiseDisjoint (h : C.PairwiseDisjoint P) :
+    inqAtMost S C P i = P '' {j ∈ C | S i j} := by
+  rw [inqAtMost, image_image]
+  refine image_congr fun j ⟨hj, hij⟩ ↦ inter_eq_left.2 fun w hw j' hj' hw' ↦ ?_
+  rwa [h.elim_set hj' hj w hw' hw]
+
+/-- When no alternative includes another, *at least* is not attentive. -/
+theorem not_isAttentive_inqAtLeast (h : IsAntichain (· ⊆ ·) (range P)) :
+    ¬ IsAttentive (inqAtLeast S C P i) :=
+  not_isAttentive_iff.2 (h.subset (image_subset_range _ _))
+
+/-! ### Ordered alternatives -/
+
+section Preorder
+
+variable [Preorder ι] {a b : ι}
+
+theorem inqAtLeast_ge_univ (a : ι) : inqAtLeast (· ≥ ·) univ P a = P '' Ici a := by
+  rw [inqAtLeast]; congr 1; ext; simp
+
+theorem inqAtMost_ge_univ (a : ι) :
+    inqAtMost (· ≥ ·) univ P a = (· ∩ Focus.atMost (· ≥ ·) univ P a) '' (P '' Iic a) := by
+  rw [inqAtMost]; congr 2; ext; simp
+
+/-- *At least `a`* is attentive when a stronger alternative strictly entails `a`. -/
+theorem isAttentive_inqAtLeast_ge (hab : a ≤ b) (h : P b ⊂ P a) :
+    IsAttentive (inqAtLeast (· ≥ ·) univ P a) := by
+  rw [inqAtLeast_ge_univ]
+  exact isAttentive_of_ssubset (mem_image_of_mem _ hab) (mem_image_of_mem _ self_mem_Ici) h
+
+end Preorder
+
+/-! ### Ignorance -/
+
+/-- A speaker who knows that no alternative stronger than `i` is true restricts *at least `i`* to
+at most one possibility. -/
+theorem subsingleton_restrict_inqAtLeast [Std.Antisymm S] (hk : k ⊆ Focus.atMost S C P i) :
+    (restrict (inqAtLeast S C P i) k).Subsingleton := by
+  have key : ∀ p ∈ inqAtLeast S C P i, (k ∩ p).Nonempty → p = P i := by
+    rintro _ ⟨j, ⟨hj, hji⟩, rfl⟩ ⟨w, hwk, hwj⟩
+    rw [antisymm hji (hk hwk j hj hwj)]
+  exact subsingleton_restrict_iff.2 fun p hp q hq hkp hkq ↦ by rw [key p hp hkp, key q hq hkq]
+
+/-- A speaker who knows *only `i`* cannot sincerely say *at least `i`* when that raises several
+possibilities. -/
+theorem not_interactiveSincerity_of_only [Std.Antisymm S]
+    (hk : ∀ w ∈ k, Focus.only S C P i w = .true) (hi : (inqAtLeast S C P i).Nontrivial) :
+    ¬ InteractiveSincerity (inqAtLeast S C P i) k :=
+  not_interactiveSincerity hi
+    (subsingleton_restrict_inqAtLeast fun w hw ↦ (Focus.only_eq_true_iff.1 (hk w hw)).2)
+
+/-- If a value `μ w` settles which alternatives are true at `w` and is the strongest of them, then
+*at least `a`* keeps several possibilities within an information set just in case the set leaves
+open two values from `a` up. -/
+theorem nontrivial_restrict_inqAtLeast_ge [PartialOrder ι] {μ : W → ι} {a : ι}
+    (h : ∀ w, IsGreatest {j ∈ C | w ∈ P j} (μ w)) (hP : ∀ j, (· ∈ P j).FactorsThrough μ) :
+    (restrict (inqAtLeast (· ≥ ·) C P a) k).Nontrivial ↔ (μ '' k ∩ Ici a).Nontrivial := by
+  rw [nontrivial_restrict_iff]
+  constructor
+  · rintro ⟨_, ⟨i, ⟨hi, hai⟩, rfl⟩, _, ⟨j, ⟨hj, haj⟩, rfl⟩, ⟨w, hwk, hw⟩, ⟨v, hvk, hv⟩, hne⟩
+    by_contra hs
+    have key {i j u v} (hi : i ∈ C) (hai : a ≤ i) (hu : u ∈ k ∩ P i) (hj : j ∈ C) (haj : a ≤ j)
+        (hv : v ∈ k ∩ P j) : u ∈ k ∩ P j :=
+      ⟨hu.1, (hP j (not_nontrivial_iff.1 hs
+        ⟨mem_image_of_mem μ hu.1, hai.trans ((h u).2 ⟨hi, hu.2⟩)⟩
+        ⟨mem_image_of_mem μ hv.1, haj.trans ((h v).2 ⟨hj, hv.2⟩)⟩)).mpr hv.2⟩
+    exact hne (Subset.antisymm (fun _ hu ↦ key hi hai hu hj haj ⟨hvk, hv⟩)
+      fun _ hu ↦ key hj haj hu hi hai ⟨hwk, hw⟩)
+  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hw⟩, _, ⟨⟨v, hvk, rfl⟩, hv⟩, hne⟩
+    refine ⟨_, ⟨_, ⟨(h w).1.1, hw⟩, rfl⟩, _, ⟨_, ⟨(h v).1.1, hv⟩, rfl⟩, ⟨w, hwk, (h w).1.2⟩,
+      ⟨v, hvk, (h v).1.2⟩, fun he ↦ hne (le_antisymm ?_ ?_)⟩
+    · exact (h v).2 ⟨(h w).1.1, (he.symm.subset ⟨hvk, (h v).1.2⟩).2⟩
+    · exact (h w).2 ⟨(h v).1.1, (he.subset ⟨hwk, (h w).1.2⟩).2⟩
+
+/-! ### Exhaustification -/
+
+/-- On a scale of entailment, exhaustifying each possibility that *at least `i`* raises against the
+alternatives leaves their union equal to the content of `i`, when each world of that content has a
+strongest true alternative. -/
+theorem sUnion_exh_inqAtLeast (hi : i ∈ C) (hS : ∀ j ∈ C, S j i ↔ P j ⊆ P i)
+    (h : ∀ w ∈ P i, ∃ q, IsLeast {q ∈ P '' C | w ∈ q} q) :
+    ⋃₀ (exh (P '' C) '' inqAtLeast S C P i) = P i := by
+  refine Subset.antisymm (sUnion_subset ?_) fun w hw ↦ ?_
+  · rintro _ ⟨_, ⟨j, ⟨hj, hji⟩, rfl⟩, rfl⟩
+    exact (exh_subset _ _).trans ((hS j hj).1 hji)
+  · obtain ⟨_, hq⟩ := h w hw
+    obtain ⟨j, hj, rfl⟩ := hq.1.1
+    exact ⟨_, ⟨P j, ⟨j, ⟨hj, (hS j hj).2 (hq.2 ⟨mem_image_of_mem P hi, hw⟩)⟩, rfl⟩, rfl⟩,
+      (mem_exh_iff_isLeast_of_mem hq.1.1).2 hq⟩
+
+end Possibilities
 
 /-! ### Truth conditions (§2.6) -/
 
@@ -170,49 +305,49 @@ theorem range_choice_apply {T : Set (Set W)} (hT : T.Nonempty) :
 
 -- (58)
 theorem isAttentive_atLeast_oneSided (hμ : Surjective μ) (hab : a < b) :
-    IsAttentive (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) :=
-  isAttentive_atLeast_ge hab.le (strictAnti_oneSided hμ hab)
+    IsAttentive (inqAtLeast (· ≥ ·) univ (oneSided μ) a) :=
+  isAttentive_inqAtLeast_ge hab.le (strictAnti_oneSided hμ hab)
 
 -- (58): over one-sided answers the possibilities are nested, so *at least* is not inquisitive.
 theorem not_isInquisitive_atLeast_oneSided (a : α) :
-    ¬ IsInquisitive (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) := by
-  rw [Unrestricted.atLeast_ge_univ]
+    ¬ IsInquisitive (inqAtLeast (· ≥ ·) univ (oneSided μ) a) := by
+  rw [inqAtLeast_ge_univ]
   refine not_isInquisitive_of_isChain ?_
   rintro _ ⟨i, -, rfl⟩ _ ⟨j, -, rfl⟩ -
   exact (le_total i j).symm.imp (fun h ↦ antitone_oneSided h) fun h ↦ antitone_oneSided h
 
 -- (59b)
 theorem not_isAttentive_atLeast_twoSided (hμ : Surjective μ) (a : α) :
-    ¬ IsAttentive (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) :=
-  not_isAttentive_atLeast (isAntichain_range_twoSided hμ)
+    ¬ IsAttentive (inqAtLeast (· ≥ ·) univ (twoSided μ) a) :=
+  not_isAttentive_inqAtLeast (isAntichain_range_twoSided hμ)
 
 -- (59b)
 theorem isInquisitive_atLeast_twoSided (hμ : Surjective μ) (hab : a < b) :
-    IsInquisitive (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) := by
-  rw [Unrestricted.atLeast_ge_univ,
+    IsInquisitive (inqAtLeast (· ≥ ·) univ (twoSided μ) a) := by
+  rw [inqAtLeast_ge_univ,
     isInquisitive_iff_nontrivial ((isAntichain_range_twoSided hμ).subset (image_subset_range _ _))]
   exact (nontrivial_of_lt self_mem_Ici hab.le hab).image (twoSided_injective hμ)
 
 -- (63)
 theorem possibilities_atMost_twoSided (a : α) :
-    Unrestricted.atMost (· ≥ ·) univ (twoSided μ) a = twoSided μ '' Iic a := by
-  rw [atMost_of_pairwiseDisjoint (pairwiseDisjoint_fiber μ univ)]; congr 1; ext; simp
+    inqAtMost (· ≥ ·) univ (twoSided μ) a = twoSided μ '' Iic a := by
+  rw [inqAtMost_of_pairwiseDisjoint (pairwiseDisjoint_fiber μ univ)]; congr 1; ext; simp
 
 -- (64)
 theorem possibilities_atMost_oneSided (a : α) :
-    Unrestricted.atMost (· ≥ ·) univ (oneSided μ) a = (fun i ↦ μ ⁻¹' Icc i a) '' Iic a := by
-  rw [Unrestricted.atMost_ge_univ, atMost_oneSided, image_image]
+    inqAtMost (· ≥ ·) univ (oneSided μ) a = (fun i ↦ μ ⁻¹' Icc i a) '' Iic a := by
+  rw [inqAtMost_ge_univ, atMost_oneSided, image_image]
   simp only [oneSided, ← preimage_inter, Ici_inter_Iic]
 
 -- (64)
 theorem possibilities_atMost_id (a : ℕ) :
-    Unrestricted.atMost (· ≥ ·) univ (oneSided (id : ℕ → ℕ)) a = (Icc · a) '' Iic a :=
+    inqAtMost (· ≥ ·) univ (oneSided (id : ℕ → ℕ)) a = (Icc · a) '' Iic a :=
   possibilities_atMost_oneSided a
 
 -- (73)
 theorem sUnion_atLeast_succ [SuccOrder α] [NoMaxOrder α] (a : α) :
-    ⋃₀ Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) (Order.succ a) = μ ⁻¹' Ioi a := by
-  rw [sUnion_atLeast, atLeast_twoSided]
+    ⋃₀ inqAtLeast (· ≥ ·) univ (twoSided μ) (Order.succ a) = μ ⁻¹' Ioi a := by
+  rw [sUnion_inqAtLeast, atLeast_twoSided]
   exact congrArg _ (Order.Ici_succ a)
 
 -- (74a): exhaustified against the question of how many, the one-sided numeral is two-sided.
@@ -223,10 +358,13 @@ theorem exh_oneSided (hμ : Surjective μ) (a : α) :
 /-- (74b): exhaustifying the possibilities of *at least `a`* against the question of how many
 leaves their union at the one-sided answer, with no upper bound. -/
 theorem sUnion_exh_atLeast_oneSided (hμ : Surjective μ) (a : α) :
-    ⋃₀ (exh (Question.degreeHamblin μ) '' Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) =
+    ⋃₀ (exh (Question.degreeHamblin μ) '' inqAtLeast (· ≥ ·) univ (oneSided μ) a) =
       oneSided μ a := by
-  rw [Unrestricted.atLeast_ge_univ, image_image, sUnion_image]
-  simp only [exh_oneSided hμ, twoSided, ← preimage_iUnion₂, biUnion_of_singleton]
+  rw [Question.degreeHamblin, ← image_univ]
+  refine sUnion_exh_inqAtLeast (mem_univ a)
+    (fun _ _ ↦ (strictAnti_oneSided hμ).le_iff_ge.symm) fun w _ ↦ ⟨oneSided μ (μ w), ?_⟩
+  rw [image_univ]
+  exact Question.isStrongestTrueAnswer_degreeHamblin w
 
 end Inquisitive
 
@@ -236,62 +374,28 @@ section Ignorance
 
 variable {W α : Type*} [LinearOrder α] {μ : W → α} {a b c : α} {k : Set W}
 
--- (67): on the two-sided reading *at least `a`* is interactive in an information set just in
--- case the set leaves open two numbers from `a` up.
+-- (67): on either reading *at least `a`* is interactive in an information set just in case the set
+-- leaves open two numbers from `a` up.
 theorem nontrivial_restrict_atLeast_twoSided :
-    (restrict (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) k).Nontrivial ↔
-      (μ '' k ∩ Ici a).Nontrivial := by
-  rw [nontrivial_restrict_iff, Unrestricted.atLeast_ge_univ]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, _, ⟨j, hj, rfl⟩, ⟨w, hwk, hwi⟩, ⟨v, hvk, hvj⟩, hne⟩
-    exact ⟨i, ⟨⟨w, hwk, hwi⟩, hi⟩, j, ⟨⟨v, hvk, hvj⟩, hj⟩, fun h ↦ hne (by rw [h])⟩
-  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hi⟩, _, ⟨⟨v, hvk, rfl⟩, hj⟩, hne⟩
-    exact ⟨_, mem_image_of_mem _ hi, _, mem_image_of_mem _ hj, ⟨w, hwk, rfl⟩, ⟨v, hvk, rfl⟩,
-      fun h ↦ hne (h.subset (⟨hwk, rfl⟩ : w ∈ k ∩ twoSided μ (μ w))).2⟩
+    (restrict (inqAtLeast (· ≥ ·) univ (twoSided μ) a) k).Nontrivial ↔
+      (μ '' k ∩ Ici a).Nontrivial :=
+  nontrivial_restrict_inqAtLeast_ge isGreatest_twoSided fun j _ _ h ↦ congrArg (· ∈ ({j} : Set α)) h
 
--- (67), with one-sided answers
 theorem nontrivial_restrict_atLeast_oneSided :
-    (restrict (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) k).Nontrivial ↔
-      (μ '' k ∩ Ici a).Nontrivial := by
-  rw [nontrivial_restrict_iff, Unrestricted.atLeast_ge_univ]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, _, ⟨j, hj, rfl⟩, ⟨w, hwk, hwi⟩, ⟨v, hvk, hvj⟩, hne⟩
-    have key : ∀ {i j : α} {v : W}, a ≤ i → a ≤ j → i ≤ j → v ∈ k → j ≤ μ v →
-        k ∩ oneSided μ i ≠ k ∩ oneSided μ j → (μ '' k ∩ Ici a).Nontrivial := by
-      intro i j v hi hj hij hvk hvj hne
-      obtain ⟨u, hu, hnu⟩ : ∃ u ∈ k ∩ oneSided μ i, u ∉ k ∩ oneSided μ j := by
-        by_contra hc
-        push_neg at hc
-        exact hne (Subset.antisymm hc (inter_subset_inter_right _ (antitone_oneSided hij)))
-      have hiu : i ≤ μ u := hu.2
-      exact ⟨μ u, ⟨⟨u, hu.1, rfl⟩, hi.trans hiu⟩, μ v, ⟨⟨v, hvk, rfl⟩, hj.trans hvj⟩,
-        fun h ↦ hnu ⟨hu.1, le_of_le_of_eq hvj h.symm⟩⟩
-    rcases le_total i j with hij | hji
-    · exact key hi hj hij hvk hvj hne
-    · exact key hj hi hji hwk hwi hne.symm
-  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hi⟩, _, ⟨⟨v, hvk, rfl⟩, hj⟩, hne⟩
-    have key : ∀ {w v : W}, w ∈ k → v ∈ k → a ≤ μ w → a ≤ μ v → μ w < μ v →
-        ∃ p ∈ oneSided μ '' Ici a, ∃ q ∈ oneSided μ '' Ici a,
-          (k ∩ p).Nonempty ∧ (k ∩ q).Nonempty ∧ k ∩ p ≠ k ∩ q := by
-      intro w v hwk hvk hi hj hlt
-      refine ⟨_, mem_image_of_mem _ self_mem_Ici, _, mem_image_of_mem _ hj, ⟨w, hwk, hi⟩,
-        ⟨v, hvk, le_rfl⟩, fun h ↦ ?_⟩
-      have hw : w ∈ k ∩ oneSided μ (μ v) := h.subset ⟨hwk, hi⟩
-      exact absurd hw.2 (not_le.2 hlt)
-    rcases hne.lt_or_gt with hlt | hlt
-    · exact key hwk hvk hi hj hlt
-    · exact key hvk hwk hj hi hlt
+    (restrict (inqAtLeast (· ≥ ·) univ (oneSided μ) a) k).Nontrivial ↔
+      (μ '' k ∩ Ici a).Nontrivial :=
+  nontrivial_restrict_inqAtLeast_ge isGreatest_oneSided fun j _ _ h ↦ congrArg (· ∈ Ici j) h
 
 /-- *At least `a`* satisfies the Maxim of Interactive Sincerity just in case the speaker's
 information leaves open two numbers from `a` up. -/
 theorem interactiveSincerity_atLeast_twoSided_iff (hμ : Surjective μ) (hac : a < c) :
-    InteractiveSincerity (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) k ↔
+    InteractiveSincerity (inqAtLeast (· ≥ ·) univ (twoSided μ) a) k ↔
       (μ '' k ∩ Ici a).Nontrivial :=
   (imp_iff_right (nontrivial_iff_isInquisitive_or_isAttentive.2
     (.inl (isInquisitive_atLeast_twoSided hμ hac)))).trans nontrivial_restrict_atLeast_twoSided
 
 theorem interactiveSincerity_atLeast_oneSided_iff (hμ : Surjective μ) (hac : a < c) :
-    InteractiveSincerity (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) k ↔
+    InteractiveSincerity (inqAtLeast (· ≥ ·) univ (oneSided μ) a) k ↔
       (μ '' k ∩ Ici a).Nontrivial :=
   (imp_iff_right (nontrivial_iff_isInquisitive_or_isAttentive.2
     (.inr (isAttentive_atLeast_oneSided hμ hac)))).trans nontrivial_restrict_atLeast_oneSided
@@ -303,14 +407,14 @@ theorem subsingleton_image_of_subset_twoSided (hk : k ⊆ twoSided μ b) : (μ '
 -- (70a): a speaker who knows how many cannot sincerely say *at least `a`*.
 theorem not_interactiveSincerity_atLeast_twoSided (hμ : Surjective μ) (hac : a < c)
     (hk : k ⊆ twoSided μ b) :
-    ¬ InteractiveSincerity (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) k :=
+    ¬ InteractiveSincerity (inqAtLeast (· ≥ ·) univ (twoSided μ) a) k :=
   fun h ↦ ((interactiveSincerity_atLeast_twoSided_iff hμ hac).1 h).not_subsingleton
     ((subsingleton_image_of_subset_twoSided hk).anti inter_subset_left)
 
 -- (70a), with one-sided answers
 theorem not_interactiveSincerity_atLeast_oneSided (hμ : Surjective μ) (hac : a < c)
     (hk : k ⊆ twoSided μ b) :
-    ¬ InteractiveSincerity (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) k :=
+    ¬ InteractiveSincerity (inqAtLeast (· ≥ ·) univ (oneSided μ) a) k :=
   fun h ↦ ((interactiveSincerity_atLeast_oneSided_iff hμ hac).1 h).not_subsingleton
     ((subsingleton_image_of_subset_twoSided hk).anti inter_subset_left)
 
@@ -325,7 +429,7 @@ variable {W : Type*}
 /-- The possibilities a modified numeral raises on the question of how many: *at least `n`* each
 answer from `n` up, and *more than `n`* the one possibility that the number exceeds `n` (72). -/
 def Examples.Modifier.raised (μ : W → ℕ) : Examples.Modifier → ℕ → Set (Set W)
-  | .atLeast, n => Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) n
+  | .atLeast, n => inqAtLeast (· ≥ ·) univ (twoSided μ) n
   | .moreThan, n => {μ ⁻¹' Ioi n}
 
 /-- Spoken by someone who knows the number, each sentence of (70) is felicitous exactly when it
@@ -367,8 +471,8 @@ theorem not_bill_subset_ann : ¬ bill ⊆ ann :=
   fun h ↦ by simpa [ann, bill] using h (show (false, true) ∈ bill from rfl)
 
 -- (58), Figure 2(b)
-theorem atLeast_ann : Unrestricted.atLeast (· ⊆ ·) whoSnores id ann = {ann, ann ∩ bill} := by
-  rw [Unrestricted.atLeast, image_id]
+theorem atLeast_ann : inqAtLeast (· ⊆ ·) whoSnores id ann = {ann, ann ∩ bill} := by
+  rw [inqAtLeast, image_id]
   ext p
   constructor
   · rintro ⟨rfl | rfl | rfl, h⟩
@@ -381,7 +485,7 @@ theorem atLeast_ann : Unrestricted.atLeast (· ⊆ ·) whoSnores id ann = {ann, 
 
 -- Figure 2(b)
 theorem isAttentive_atLeast_ann :
-    IsAttentive (Unrestricted.atLeast (· ⊆ ·) whoSnores id ann) := by
+    IsAttentive (inqAtLeast (· ⊆ ·) whoSnores id ann) := by
   rw [atLeast_ann]
   exact isAttentive_of_ssubset (p := ann ∩ bill) (q := ann) (by simp) (by simp)
     ⟨inter_subset_left, fun h ↦ not_ann_subset_bill (h.trans inter_subset_right)⟩
@@ -402,7 +506,7 @@ theorem exh_whoSnores_inter : exh whoSnores (ann ∩ bill) = {(true, true)} := b
 
 -- (69)
 theorem not_interactiveSincerity_ann :
-    ¬ InteractiveSincerity (Unrestricted.atLeast (· ⊆ ·) whoSnores id ann) {(true, false)} :=
+    ¬ InteractiveSincerity (inqAtLeast (· ⊆ ·) whoSnores id ann) {(true, false)} :=
   not_interactiveSincerity_of_only
     (fun w hw ↦ Trivalent.mem_posExt.1 <| by
       rw [posExt_only_subset (by simp [whoSnores]), exh_whoSnores_ann]; exact hw)
@@ -411,7 +515,7 @@ theorem not_interactiveSincerity_ann :
 /-- (77), Figure 4(b): exhaustifying the possibilities of *at least Ann snores* keeps the world
 where Bill snores too. -/
 theorem exh_whoSnores_atLeast_ann :
-    exh whoSnores '' Unrestricted.atLeast (· ⊆ ·) whoSnores id ann =
+    exh whoSnores '' inqAtLeast (· ⊆ ·) whoSnores id ann =
       {{(true, false)}, {(true, true)}} := by
   rw [atLeast_ann, image_pair, exh_whoSnores_ann, exh_whoSnores_inter]
 

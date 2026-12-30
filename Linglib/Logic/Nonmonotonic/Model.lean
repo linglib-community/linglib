@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Ordering
 public import Linglib.Logic.Nonmonotonic.Selection.Basic
 public import Mathlib.Data.Fin.VecNotation
 
@@ -29,6 +29,9 @@ preferential model and by none with an injective labelling.
 
 ## Main results
 
+* `Nonmonotonic.isSmooth_lt_iff`: for a preorder smoothness is the Limit Assumption.
+* `Nonmonotonic.not_forall_consequence_iff_mem_atBotOn`: without the Limit Assumption an ordering
+  can define a relation that is that of no preferential model.
 * `Nonmonotonic.PreferentialModel.isPreferential_consequence`: soundness of system P.
 * `Nonmonotonic.PreferentialModel.consequence_iff_select_selection_subset`: the consequences of
   a proposition in a model are the supersets of the worlds of its minimal states.
@@ -69,6 +72,23 @@ variable {S W : Type*}
 in it or has a minimal member preferred to it. -/
 def IsSmooth (lt : S → S → Prop) (P : Set S) : Prop :=
   ∀ t ∈ P, (∃ s ∈ P, (∀ u ∈ P, ¬ lt u s) ∧ lt s t) ∨ ∀ u ∈ P, ¬ lt u t
+
+/-- For the strict part of a preorder, a set is smooth exactly when each of its members lies above
+a minimal one, which is Lewis's Limit Assumption for the set. -/
+theorem isSmooth_lt_iff {p : Preorder S} {P : Set S} :
+    IsSmooth p.lt P ↔ @IsCoinitialFor S p.toLE P (p.minimals P) := by
+  let := p
+  have hm (v : S) : v ∈ p.minimals P ↔ v ∈ P ∧ ∀ u ∈ P, ¬ u < v :=
+    minimal_iff_forall_lt.trans
+      ⟨fun h ↦ ⟨h.1, fun _ hu hl ↦ h.2 hl hu⟩, fun h ↦ ⟨h.1, fun _ hl hu ↦ h.2 _ hu hl⟩⟩
+  refine ⟨fun h u hu ↦ ?_, fun h t ht ↦ ?_⟩
+  · rcases h u hu with ⟨v, hv, hmin, hlt⟩ | hmin
+    · exact ⟨v, (hm v).2 ⟨hv, hmin⟩, le_of_lt hlt⟩
+    · exact ⟨u, (hm u).2 ⟨hu, hmin⟩, le_refl u⟩
+  · obtain ⟨v, hv, hvt⟩ := h ht
+    by_cases htv : t ≤ v
+    · exact .inr fun u hu hut ↦ ((hm v).1 hv).2 u hu (lt_of_lt_of_le hut htv)
+    · exact .inl ⟨v, hv.1, ((hm v).1 hv).2, lt_of_le_not_ge hvt htv⟩
 
 /-- A *preferential model*: states labelled with worlds under a strict partial order of
 preference for which the states of every proposition are smooth. -/
@@ -196,5 +216,28 @@ theorem exists_forall_injective_consequence_ne :
     · exact absurd ⟨s, h⟩ hc
 
 end PreferentialModel
+
+/-! ### Orderings without minimal worlds -/
+
+/-- The relation of the integers under their usual order is the consequence relation of no
+selection: every down-ray follows from the trivial premise and the empty set does not, so the
+selected cases would lie in every down-ray and be none. -/
+theorem not_exists_select_subset_iff_mem_atBotOn :
+    ¬ ∃ N : Selection ℤ, ∀ φ ψ, N.select φ ⊆ ψ ↔ ψ ∈ Filter.atBotOn id φ := by
+  rintro ⟨N, hN⟩
+  have h₀ : ∅ ∉ Filter.atBotOn (id : ℤ → ℤ) Set.univ := fun h ↦
+    let ⟨v, _, _, hv⟩ := h 0 trivial
+    hv v trivial le_rfl
+  refine h₀ ((hN _ _).1 fun x hx ↦ ?_)
+  have hx' : x ∈ Set.Iic (x - 1) := (hN Set.univ _).2 (fun u _ ↦ ⟨min u (x - 1), trivial,
+    min_le_left _ _, fun _ _ hw ↦ le_trans hw (min_le_right _ _)⟩) hx
+  exact absurd (Set.mem_Iic.1 hx') (by lia)
+
+/-- The relation of the integers under their usual order, which is rational, is the consequence
+relation of no preferential model. -/
+theorem not_forall_consequence_iff_mem_atBotOn {S : Type*} (M : PreferentialModel S ℤ) :
+    ¬ ∀ φ ψ, M.consequence φ ψ ↔ ψ ∈ Filter.atBotOn id φ :=
+  fun h ↦ not_exists_select_subset_iff_mem_atBotOn
+    ⟨M.selection, fun φ ψ ↦ M.consequence_iff_select_selection_subset.symm.trans (h φ ψ)⟩
 
 end Nonmonotonic

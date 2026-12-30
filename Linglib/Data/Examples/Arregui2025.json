@@ -1,0 +1,121 @@
+{
+  "features": [
+    {
+      "key": "modal",
+      "lean": "modal",
+      "type": "Modal",
+      "doc": "The modals the paper compares.",
+      "levels": [
+        {
+          "name": "can",
+          "label": "can",
+          "doc": "the existential modal"
+        },
+        {
+          "name": "must",
+          "label": "must",
+          "doc": "the universal modal"
+        }
+      ]
+    },
+    {
+      "key": "modifier",
+      "lean": "modifier",
+      "type": "Modifier",
+      "doc": "The superlative modifiers.",
+      "levels": [
+        {
+          "name": "atLeast",
+          "label": "at least",
+          "doc": "*at least*"
+        },
+        {
+          "name": "atMost",
+          "label": "at most",
+          "doc": "*at most*"
+        }
+      ]
+    }
+  ],
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The readings the paper tests.",
+    "levels": [
+      {
+        "name": "authoritative",
+        "label": "authoritative",
+        "doc": "the sentence sets a bound on what is permitted, and the speaker knows it"
+      }
+    ]
+  },
+  "index": {
+    "type": "Example",
+    "doc": "The paper's modal sentences with a superlative numeral."
+  },
+  "examples": [
+    {
+      "id": "arregui2025_1b",
+      "source": {"bibkey": "arregui-2025", "paperLabel": "(1b)"},
+      "language": "stan1293",
+      "primaryText": "She can have at most two churros.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "How many churros is Alma allowed to have? (What is the maximum amount of churros that Alma is allowed to have?) Alma's parent has authority over her diet.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "authoritative", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["modal", "can"],
+        ["modifier", "at most"]
+      ],
+      "comment": "Conveys the upper bound of what is permitted.",
+      "verified": "page-image"
+    },
+    {
+      "id": "arregui2025_2b",
+      "source": {"bibkey": "arregui-2025", "paperLabel": "(2b)"},
+      "language": "stan1293",
+      "primaryText": "Alma must have at least two churros.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "How many churros is Alma obliged to have? (What is the minimum amount of churros that Alma is obliged to have?)",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "authoritative", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["modal", "must"],
+        ["modifier", "at least"]
+      ],
+      "comment": "Conveys the lower bound of what is required.",
+      "verified": "page-image"
+    },
+    {
+      "id": "arregui2025_6b",
+      "source": {"bibkey": "arregui-2025", "paperLabel": "(6b)"},
+      "language": "stan1293",
+      "primaryText": "She can have at least four churros.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "How many churros is Alma allowed to have? (What is the maximum amount of churros that Alma is allowed to have?)",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "authoritative", "judgment": "unacceptable"}
+      ],
+      "paperFeatures": [
+        ["modal", "can"],
+        ["modifier", "at least"]
+      ],
+      "comment": "Leads to the inference that the speaker does not know the maximum.",
+      "verified": "page-image"
+    }
+  ]
+}

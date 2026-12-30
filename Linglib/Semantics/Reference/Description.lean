@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Core.Data.Part.Iota
 public import Linglib.Semantics.Reference.Definite
-public import Linglib.Semantics.Possession.Relationalizer
+public import Linglib.Semantics.Possession
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Polarity.Strawson
 
@@ -179,7 +179,7 @@ section Possessive
 variable {possessor : Ctx → W → E} {rel : Ctx → W → E → E → Prop}
 
 /-- The possessive is the uniqueness definite over the satisfiers of the restrictor that stand in
-`rel` to the `possessor`. -/
+`rel` to the `possessor`. For possessors that are quantifiers, see `Quantifier.possessive`. -/
 noncomputable def possessive (R : Ctx → W → Set E) (possessor : Ctx → W → E)
     (rel : Ctx → W → E → E → Prop) : Definite Ctx W E :=
   unique fun c s ↦ Possession.π (R c s) (fun x ↦ {y | rel c s x y}) (possessor c s)

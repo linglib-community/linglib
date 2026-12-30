@@ -8,7 +8,7 @@ module
 public import Linglib.Morphology.Inflection.Paradigm.Contiguity
 
 /-!
-# The Comparative-Superlative Generalization
+# Suppletion in comparatives and superlatives
 
 The positive, comparative, and superlative of an adjective may be built on one root, as in
 *tall – taller – tallest*, or on several, as in *good – better – best* and Latin
@@ -18,23 +18,27 @@ exactly when its superlative is. It has two parts: if the comparative is supplet
 superlative, and if the superlative is suppletive then so is the comparative.
 
 The roots of the three grades are a paradigm of three cells, the positive, the comparative, and
-the superlative in that order, and the generalization is the predicate `CSG.Holds` on it. Of the
-five patterns of three cells it allows AAA, ABB, and ABC. Its first part excludes ABA and is the
-contiguity of the grades. Its second part excludes AAB, which is contiguous.
+the superlative in that order, and the generalization is the predicate
+`ComparativeSuperlative.Holds` on it. Of the five patterns of three cells it allows AAA, ABB, and
+ABC. Its first part excludes ABA and is the contiguity of the grades. Its second part excludes AAB,
+which is contiguous.
 
 ## Main definitions
 
-* `CSG.Part1`: if the comparative is suppletive, so is the superlative.
-* `CSG.Part2`: if the superlative is suppletive, so is the comparative.
-* `CSG.Holds`: both parts.
+* `ComparativeSuperlative.Part1`: if the comparative is suppletive, so is the superlative.
+* `ComparativeSuperlative.Part2`: if the superlative is suppletive, so is the comparative.
+* `ComparativeSuperlative.Holds`: both parts.
 
 ## Main results
 
-* `CSG.holds_iff_ne_iff_ne`: the generalization holds exactly when the comparative and the
-  superlative are suppletive together.
-* `CSG.part1_iff_isContiguous`: the first part holds exactly when the grades are contiguous.
-* `CSG.part1_iff_ker_ne_ker_aba`, `CSG.part2_iff_ker_ne_ker_aab`: the pattern each part excludes.
-* `CSG.holds_iff_ker`: the generalization holds of the AAA, ABB, and ABC patterns and of no other.
+* `ComparativeSuperlative.holds_iff_ne_iff_ne`: the generalization holds exactly when the
+  comparative and the superlative are suppletive together.
+* `ComparativeSuperlative.part1_iff_isContiguous`: the first part holds exactly when the
+  grades are contiguous.
+* `ComparativeSuperlative.part1_iff_ker_ne_ker_aba`,
+  `ComparativeSuperlative.part2_iff_ker_ne_ker_aab`: the pattern each part excludes.
+* `ComparativeSuperlative.holds_iff_ker`: the generalization holds of the AAA, ABB, and ABC
+  patterns and of no other.
 
 ## Implementation notes
 
@@ -51,9 +55,7 @@ generalization is a theorem about the account, stated with it.
 
 @[expose] public section
 
-namespace CSG
-
-open Morphology
+namespace Morphology.ComparativeSuperlative
 
 variable {F : Type*} {p : Paradigm 3 F}
 
@@ -126,4 +128,4 @@ theorem part1_aab : Part1 Paradigm.aab := by decide
 
 theorem not_part2_aab : ¬ Part2 Paradigm.aab := by decide
 
-end CSG
+end Morphology.ComparativeSuperlative

@@ -47,7 +47,6 @@ import Linglib.Core.Order.Argmax
 import Linglib.Core.Order.DeMorganAlgebra.Basic
 import Linglib.Core.Order.Monotone.Monovary
 import Linglib.Core.Order.PreorderLattice
-import Linglib.Core.Order.StrictBounds
 import Linglib.Core.Order.UpperLower.Finset
 import Linglib.Core.Order.WellFoundedSet
 import Linglib.Core.Probability.ConditionalProbability
@@ -160,8 +159,6 @@ import Linglib.Semantics.Mood.Verbal
 import Linglib.Semantics.Plurality.Algebra
 import Linglib.Semantics.Plurality.Groups
 import Linglib.Semantics.Plurality.Reciprocal
-import Linglib.Semantics.Possession.Quantifier
-import Linglib.Semantics.Possession.Relationalizer
 import Linglib.Semantics.Questions.Bias
 import Linglib.Semantics.Questions.Partition.Basic
 import Linglib.Semantics.Reference.Context.Basic

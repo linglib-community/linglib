@@ -1,162 +1,349 @@
-[
-  {
-    "id": "rett2020a_9",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(9)"},
-    "reportedIn": null,
-    "language": "taga1270",
-    "primaryText": "Nakilala ni-Mary si-John bago siya um-akyat sa bundok.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Nakilala", "PFV.TV-meet"], ["ni-Mary", "GEN-Mary"], ["si-John", "SUBJ-John"],
-      ["bago", "before"], ["siya", "SUBJ.3SG"], ["um-akyat", "PFV.AV-climb"], ["sa", "OBL"],
-      ["bundok", "mountain"]
-    ],
-    "translation": "Mary met John before he climbed to the top of the mountain.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "before-start", "judgment": "acceptable"},
-      {"name": "before-finish", "judgment": "unacceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "before"],
-      ["embedded", "culmination"]
-    ],
-    "comment": "Unambiguously read against the onset; Dutch, Hungarian and Italian consultants report the same.",
-    "verified": "page-image"
+{
+  "features": [
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Connective",
+      "doc": "The temporal connective of the sentence.",
+      "levels": [
+        {
+          "name": "before",
+          "label": "before",
+          "doc": "*before* and its counterparts"
+        },
+        {
+          "name": "after",
+          "label": "after",
+          "doc": "*after* and its counterparts"
+        }
+      ]
+    },
+    {
+      "key": "embedded",
+      "lean": "embedded",
+      "type": "Class",
+      "doc": "The aspectual class of the embedded clause.",
+      "levels": [
+        {
+          "name": "process",
+          "label": "process",
+          "doc": "a state or an activity"
+        },
+        {
+          "name": "culmination",
+          "label": "culmination",
+          "doc": "an accomplishment or an achievement"
+        }
+      ]
+    },
+    {
+      "key": "aspect",
+      "lean": "aspect",
+      "type": "Aspect",
+      "doc": "The overt aspect of the embedded verb, where the paper contrasts two forms.",
+      "levels": [
+        {
+          "name": "imperfective",
+          "label": "imperfective",
+          "doc": "the Serbo-Croatian imperfective"
+        },
+        {
+          "name": "perfective",
+          "label": "perfective",
+          "doc": "the Serbo-Croatian perfective"
+        },
+        {
+          "name": "neutral",
+          "label": "neutral",
+          "doc": "the Tagalog neutral perfective"
+        },
+        {
+          "name": "aia",
+          "label": "aia",
+          "doc": "the Tagalog perfective of ability and involuntary action"
+        }
+      ]
+    }
+  ],
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The bound of the embedded eventuality that the main clause is ordered against.",
+    "levels": [
+      {
+        "name": "initial",
+        "label": "initial",
+        "doc": "the start of the embedded eventuality"
+      },
+      {
+        "name": "final",
+        "label": "final",
+        "doc": "the end of the embedded eventuality"
+      }
+    ]
   },
-  {
-    "id": "rett2020a_10",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(10)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Mary hat John getroffen, nachdem er Single war.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Mary", "Mary"], ["hat", "had-3SG"], ["John", "John"], ["getroffen,", "met"],
-      ["nachdem", "after"], ["er", "he"], ["Single", "single"], ["war.", "was-3SG"]
-    ],
-    "translation": "Mary met John after he was single.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "after-finish", "judgment": "acceptable"},
-      {"name": "after-start", "judgment": "unacceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "after"],
-      ["embedded", "process"]
-    ],
-    "comment": "Unambiguously read against the end; Turkish consultants report the same.",
-    "verified": "page-image"
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
   },
-  {
-    "id": "rett2020a_11a",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(11a)"},
-    "reportedIn": null,
-    "language": "sout1528",
-    "primaryText": "Mary je srela Johna pre nego što se peo na vrh planine.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Mary", "Mary-NOM"], ["je", "is-PRES-3FS"], ["srela", "met-PP-3FS"], ["Johna", "John-ACC"],
-      ["pre", "before"], ["nego", "than"], ["što", "PTCL"], ["se", "REFL"],
-      ["peo", "climb-IMP-3MS"], ["na", "on"], ["vrh", "top-ACC"], ["planine.", "mountain-GEN"]
-    ],
-    "translation": "Mary met John before he climbed to the top of the mountain.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "before-start", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "before"],
-      ["embedded", "culmination"],
-      ["aspect", "imperfective"]
-    ],
-    "comment": "The paper prints ?to for što. Printed unmarked; the prose says the imperfective version receives the initial reading 'to the extent it's acceptable without an overt inchoative marker'.",
-    "verified": "page-image"
-  },
-  {
-    "id": "rett2020a_11b",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(11b)"},
-    "reportedIn": null,
-    "language": "sout1528",
-    "primaryText": "Mary je srela Johna pre nego što se popeo na vrh planine.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Mary", "Mary-NOM"], ["je", "is-PRES-3FS"], ["srela", "met-PP-3FS"], ["Johna", "John-ACC"],
-      ["pre", "before"], ["nego", "than"], ["što", "PTCL"], ["se", "REFL"],
-      ["popeo", "climb-PP-3MS"], ["na", "on"], ["vrh", "top-ACC"], ["planine.", "mountain-GEN"]
-    ],
-    "translation": "Mary met John before he climbed to the top of the mountain.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "before-finish", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "before"],
-      ["embedded", "culmination"],
-      ["aspect", "perfective"]
-    ],
-    "comment": "The paper prints ?to for što.",
-    "verified": "page-image"
-  },
-  {
-    "id": "rett2020a_12a",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(12a)"},
-    "reportedIn": null,
-    "language": "taga1270",
-    "primaryText": "Um-alis siya bago niya w<in>alis-an ang-sahig.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Um-alis", "AV.PFV.NEUT-leave"], ["siya", "SUBJ.3SG"], ["bago", "before"],
-      ["niya", "NON.SUBJ.3SG"], ["w<in>alis-an", "PFV.NEUT-sweep-LV"],
-      ["ang-sahig.", "SUBJ-floor"]
-    ],
-    "translation": "She left before he swept the floor.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "before-start", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "before"],
-      ["embedded", "culmination"],
-      ["aspect", "pfv.neut"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "rett2020a_12b",
-    "source": {"bibkey": "rett-2020a", "paperLabel": "(12b)"},
-    "reportedIn": null,
-    "language": "taga1270",
-    "primaryText": "Um-alis siya bago niya na-walis-an ang-sahig.",
-    "discourseSegments": [],
-    "glossedTokens": [
-      ["Um-alis", "AV.PFV.NEUT-leave"], ["siya", "SUBJ.3SG"], ["bago", "before"],
-      ["niya", "NON.SUBJ.3SG"], ["na-walis-an", "PFV.AIA-sweep-LV"], ["ang-sahig.", "SUBJ-floor"]
-    ],
-    "translation": "She left before he swept the floor.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "before-finish", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["construction", "before"],
-      ["embedded", "culmination"],
-      ["aspect", "aia"]
-    ],
-    "comment": "The ability-and-involuntary-action perfective is the culminating one (Dell 1983).",
-    "verified": "page-image"
-  }
-]
+  "examples": [
+    {
+      "id": "rett2020a_4a",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(4a)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John met Mary before she was president.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"},
+        {"name": "final", "judgment": "unacceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "process"]
+      ],
+      "comment": "The prose calls the sentence false if he meets her halfway through her term.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_4b",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(4b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John met Mary after she climbed the mountain.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "unacceptable"},
+        {"name": "final", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "after"],
+        ["embedded", "culmination"]
+      ],
+      "comment": "The prose calls the sentence false if he meets her halfway up the mountain.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_5a",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(5a)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John met Mary before she climbed the mountain.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"},
+        {"name": "final", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_5b",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(5b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John met Mary after she was president.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"},
+        {"name": "final", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "after"],
+        ["embedded", "process"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_9",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(9)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "taga1270",
+      "primaryText": "Nakilala ni-Mary si-John bago siya um-akyat sa bundok.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nakilala", "PFV.TV-meet"], ["ni-Mary", "GEN-Mary"], ["si-John", "SUBJ-John"],
+        ["bago", "before"], ["siya", "SUBJ.3SG"], ["um-akyat", "PFV.AV-climb"], ["sa", "OBL"],
+        ["bundok", "mountain"]
+      ],
+      "translation": "Mary met John before he climbed to the top of the mountain.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"},
+        {"name": "final", "judgment": "unacceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"]
+      ],
+      "comment": "Unambiguously read against the onset; Dutch, Hungarian and Italian consultants report the same.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_10",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(10)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "stan1295",
+      "primaryText": "Mary hat John getroffen, nachdem er Single war.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary", "Mary"], ["hat", "had-3SG"], ["John", "John"], ["getroffen,", "met"],
+        ["nachdem", "after"], ["er", "he"], ["Single", "single"], ["war.", "was-3SG"]
+      ],
+      "translation": "Mary met John after he was single.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "final", "judgment": "acceptable"},
+        {"name": "initial", "judgment": "unacceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "after"],
+        ["embedded", "process"]
+      ],
+      "comment": "Unambiguously read against the end; Turkish consultants report the same.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_11a",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(11a)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "sout1528",
+      "primaryText": "Mary je srela Johna pre nego što se peo na vrh planine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary", "Mary-NOM"], ["je", "is-PRES-3FS"], ["srela", "met-PP-3FS"], ["Johna", "John-ACC"],
+        ["pre", "before"], ["nego", "than"], ["što", "PTCL"], ["se", "REFL"],
+        ["peo", "climb-IMP-3MS"], ["na", "on"], ["vrh", "top-ACC"], ["planine.", "mountain-GEN"]
+      ],
+      "translation": "Mary met John before he climbed to the top of the mountain.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"],
+        ["aspect", "imperfective"]
+      ],
+      "comment": "The paper prints ?to for što. Printed unmarked; the prose says the imperfective version receives the initial reading 'to the extent it's acceptable without an overt inchoative marker'.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_11b",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(11b)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "sout1528",
+      "primaryText": "Mary je srela Johna pre nego što se popeo na vrh planine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary", "Mary-NOM"], ["je", "is-PRES-3FS"], ["srela", "met-PP-3FS"], ["Johna", "John-ACC"],
+        ["pre", "before"], ["nego", "than"], ["što", "PTCL"], ["se", "REFL"],
+        ["popeo", "climb-PP-3MS"], ["na", "on"], ["vrh", "top-ACC"], ["planine.", "mountain-GEN"]
+      ],
+      "translation": "Mary met John before he climbed to the top of the mountain.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "final", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"],
+        ["aspect", "perfective"]
+      ],
+      "comment": "The paper prints ?to for što.",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_12a",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(12a)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "taga1270",
+      "primaryText": "Um-alis siya bago niya w<in>alis-an ang-sahig.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Um-alis", "AV.PFV.NEUT-leave"], ["siya", "SUBJ.3SG"], ["bago", "before"],
+        ["niya", "NON.SUBJ.3SG"], ["w<in>alis-an", "PFV.NEUT-sweep-LV"],
+        ["ang-sahig.", "SUBJ-floor"]
+      ],
+      "translation": "She left before he swept the floor.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "initial", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"],
+        ["aspect", "neutral"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "rett2020a_12b",
+      "source": {"bibkey": "rett-2020a", "paperLabel": "(12b)"},
+      "reportedIn": null,
+      "method": "elicitation",
+      "language": "taga1270",
+      "primaryText": "Um-alis siya bago niya na-walis-an ang-sahig.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Um-alis", "AV.PFV.NEUT-leave"], ["siya", "SUBJ.3SG"], ["bago", "before"],
+        ["niya", "NON.SUBJ.3SG"], ["na-walis-an", "PFV.AIA-sweep-LV"], ["ang-sahig.", "SUBJ-floor"]
+      ],
+      "translation": "She left before he swept the floor.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "final", "judgment": "acceptable"}
+      ],
+      "paperFeatures": [
+        ["construction", "before"],
+        ["embedded", "culmination"],
+        ["aspect", "aia"]
+      ],
+      "comment": "The ability-and-involuntary-action perfective is the culminating one (Dell 1983).",
+      "verified": "page-image"
+    }
+  ]
+}

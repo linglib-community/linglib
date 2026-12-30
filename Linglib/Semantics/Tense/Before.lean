@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.StrictBounds
 public import Linglib.Logic.Temporal.IntervalProperty
+public import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Before ever
@@ -48,10 +48,6 @@ variable {T : Type*} [Preorder T] {A B : NonemptyInterval T → Prop}
 def beforeEver (A B : NonemptyInterval T → Prop) : Prop :=
   ∃ t ∈ timeTrace A, ∀ t' ∈ timeTrace B, t < t'
 
-theorem beforeEver_iff :
-    beforeEver A B ↔ (timeTrace A ∩ strictLowerBounds (timeTrace B)).Nonempty :=
-  .rfl
-
 theorem beforeEver.exists_notMem (h : beforeEver A B) : ∃ t ∈ timeTrace A, t ∉ timeTrace B :=
   let ⟨t, hA, ht⟩ := h
   ⟨t, hA, fun hB ↦ lt_irrefl t (ht t hB)⟩
@@ -66,9 +62,8 @@ theorem not_beforeEver_top : ¬ beforeEver A ⊤ := fun h ↦
   ht (timeTrace_top (T := T) ▸ trivial)
 
 theorem beforeEver_iff_of_isLeast {m : T} (h : IsLeast (timeTrace B) m) :
-    beforeEver A B ↔ ∃ t ∈ timeTrace A, t < m := by
-  rw [beforeEver_iff, h.strictLowerBounds_eq]
-  rfl
+    beforeEver A B ↔ ∃ t ∈ timeTrace A, t < m :=
+  exists_congr fun _ ↦ and_congr_right fun _ ↦ h.lt_iff.symm
 
 theorem beforeEver_eq_right {i : NonemptyInterval T} :
     beforeEver A (· = i) ↔ ∃ j, A j ∧ j.fst < i.fst := by
@@ -84,16 +79,15 @@ variable {T : Type*} [LinearOrder T] {A B C : NonemptyInterval T → Prop}
 held. -/
 theorem beforeEver_iff_not_subset_upperClosure :
     beforeEver A B ↔ ¬ timeTrace A ⊆ upperClosure (timeTrace B) := by
-  rw [beforeEver_iff, strictLowerBounds_eq_compl_upperClosure, Set.inter_compl_nonempty_iff]
+  simp [beforeEver, Set.not_subset]
 
 theorem beforeEver_sup_right : beforeEver A (B ⊔ C) ↔ beforeEver A B ∧ beforeEver A C := by
-  simp only [beforeEver_iff, timeTrace_sup, strictLowerBounds_union]
-  refine ⟨fun h ↦ ⟨h.mono (Set.inter_subset_inter_right _ Set.inter_subset_left),
-    h.mono (Set.inter_subset_inter_right _ Set.inter_subset_right)⟩, fun ⟨h₁, h₂⟩ ↦ ?_⟩
-  rcases (isLowerSet_strictLowerBounds (timeTrace B)).total
-    (isLowerSet_strictLowerBounds (timeTrace C)) with h | h
-  · rwa [Set.inter_eq_left.2 h]
-  · rwa [Set.inter_eq_right.2 h]
+  refine ⟨fun h ↦ ⟨h.anti_right ?_, h.anti_right ?_⟩, fun ⟨⟨t, ht, hB⟩, u, hu, hC⟩ ↦ ?_⟩
+  · simp [timeTrace_sup]
+  · simp [timeTrace_sup]
+  · refine ⟨min t u, by rcases min_choice t u with h | h <;> rwa [h], fun v hv ↦ ?_⟩
+    rw [timeTrace_sup] at hv
+    exact hv.elim (fun h ↦ min_lt_of_left_lt (hB v h)) fun h ↦ min_lt_of_right_lt (hC v h)
 
 /-- *Before ever* is anti-additive in its temporal clause. -/
 theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :

@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.ParteeBorschev2001
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Modification.Intensional
-public import Linglib.Semantics.Possession.Relationalizer
+public import Linglib.Semantics.Possession
 
 /-!
 # Partee and Borschev (2001): Some Puzzles of Predicate Possessives

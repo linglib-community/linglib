@@ -24,6 +24,9 @@ subquestions. With no information in the context the two agree on partition ques
 whose alternatives are only its positive answers, resolving the question takes one of them, and
 answering it completely takes a decision on each.
 
+A sentence with a contrastive topic evokes a set of questions, and it indicates a strategy when at
+least two of the subquestions pursued are among them.
+
 ## Main definitions
 
 * `Question.Strategy`: strategies of inquiry.
@@ -32,6 +35,7 @@ answering it completely takes a decision on each.
   context.
 * `Question.Strategy.AnswersCompletely`: completely answering the children of a node completely
   answers its question in the context.
+* `Question.Strategy.IsIndicatedBy`: at least two of the subquestions belong to a set of questions.
 
 ## Main results
 
@@ -209,6 +213,14 @@ theorem AnswersCompletely.mem_completeAnswers {C : Set W} :
     have := h'.1 (by simp) C fun d hd ↦ (h'.2 d hd).mem_completeAnswers fun s hs hc ↦
       hl s (RoseTree.isSubtree_node_iff.2 (.inr ⟨d, hd, hs⟩)) hc
     rwa [Set.inter_self] at this
+
+/-! ### Indicating a strategy -/
+
+/-- A set `T` of questions indicates a strategy when at least two of the questions directly below
+its root belong to `T`. A sentence that answers one of them and has a contrastive topic must
+indicate the strategy with its contrastive-topic value `T` ([buring-2003] (13), (14)). -/
+def IsIndicatedBy (t : Strategy W) (T : Set (Proposition (Set W))) : Prop :=
+  ({q | q ∈ t.children.map RoseTree.value} ∩ T).Nontrivial
 
 end Strategy
 

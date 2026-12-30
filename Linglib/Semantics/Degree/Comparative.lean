@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Basic
+public import Mathlib.Order.UpperLower.Closure
 
 /-!
 # The comparative
@@ -21,6 +21,8 @@ of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 * `Polarity.comparative_smul`: a polarity on both clauses moves into the degree phrase.
 * `Polarity.comparative_positive_lowerClosure`: the comparative with the degrees up to a set holds
   of the degrees above every degree in the set.
+* `Polarity.comparative_positive_lowerClosure_lowerClosure`: on a linear scale, some degree of the
+  matrix clause is above every degree of the than-clause.
 * `Polarity.eq_of_comparative_smul_Iic`: extents that stand in a comparative have one polarity.
 
 ## Implementation notes
@@ -62,14 +64,24 @@ variable {a b : D}
 /-- The positive comparative of the degrees up to some degree in `S` and the degrees up to `a` holds
 iff `a` is above every degree in `S`. -/
 theorem comparative_positive_lowerClosure [Preorder D] :
-    Comparative .positive (lowerClosure S : Set D) (Iic a) ↔ a ∈ strictUpperBounds S := by
+    Comparative .positive (lowerClosure S : Set D) (Iic a) ↔ ∀ s ∈ S, s < a := by
   refine comparative_positive.trans ⟨fun h s hs ↦ ?_, fun h ↦ ⟨?_, fun hle ↦ ?_⟩⟩
   · exact lt_iff_le_not_ge.2 ⟨h.1 (subset_lowerClosure hs),
       fun has ↦ h.2 fun _ hd ↦ ⟨s, hs, le_trans hd has⟩⟩
   · rintro _ ⟨s, hs, hd⟩
-    exact hd.trans (h hs).le
+    exact hd.trans (h s hs).le
   · obtain ⟨s, hs, has⟩ := hle (mem_Iic.2 le_rfl)
-    exact (h hs).not_ge has
+    exact (h s hs).not_ge has
+
+/-- On a linear scale, the positive comparative of the degrees up to some degree in `S` and the
+degrees up to some degree in `T` holds iff some degree in `T` is above every degree in `S`. -/
+theorem comparative_positive_lowerClosure_lowerClosure [LinearOrder D] :
+    Comparative .positive (lowerClosure S : Set D) (lowerClosure T) ↔ ∃ t ∈ T, ∀ s ∈ S, s < t := by
+  refine comparative_positive.trans ⟨fun h ↦ ?_, fun ⟨t, ht, h⟩ ↦
+    (comparative_positive_lowerClosure.2 h).trans_subset ?_⟩
+  · obtain ⟨d, ⟨t, ht, hdt⟩, hd⟩ := exists_of_ssubset h
+    exact ⟨t, ht, fun s hs ↦ lt_of_not_ge fun hts ↦ hd ⟨s, hs, hdt.trans hts⟩⟩
+  · exact fun _ hd ↦ (lowerClosure T).lower hd (subset_lowerClosure ht)
 
 /-- The positive comparative of the degrees up to `b` and the degrees up to `a` holds iff `b < a`.
 -/
