@@ -55,7 +55,7 @@ fewer than 200.
 
 namespace BuccolaHaida2020
 
-open Set SetRel Exhaustification BuccolaHaida2019
+open Set SetRel Exhaustification Alternatives BuccolaHaida2019
 
 variable {W α : Type*} {μ : W → α} {n m : α}
 
@@ -65,36 +65,29 @@ variable [LinearOrder α]
 
 /-! ### *At least* -/
 
+/-- *Exactly `n`* and *more than `n`* are symmetric alternatives of *at least `n`*. -/
+theorem isSymmetric_Ici (μ : W → α) (n : α) :
+    IsSymmetric (μ ⁻¹' Ici n) (μ ⁻¹' {n}) (μ ⁻¹' Ioi n) where
+  union := by rw [← Set.preimage_union, singleton_union, insert_Ioi]
+  disjoint := .preimage μ (by simp)
+
 /-- (11)–(13): *at least `n`*, exhaustified above belief against any alternatives that include
 *exactly `n`* and *more than `n`*, entails ignorance about both. -/
 theorem atLeast [NoMaxOrder α] (hμ : Function.Surjective μ) {C : Set (Set W)}
     (h : μ ⁻¹' Ici n ∈ C) (h₁ : μ ⁻¹' {n} ∈ C) (h₂ : μ ⁻¹' Ioi n ∈ C) :
     exhᴵᴱ (bel.core '' C) (bel.core (μ ⁻¹' Ici n)) ⊆
-      ignorance dox (fact (μ ⁻¹' {n})) ∩ ignorance dox (fact (μ ⁻¹' Ioi n)) := by
-  have hn : μ ⁻¹' Ici n = μ ⁻¹' {n} ∪ μ ⁻¹' Ioi n := by
-    rw [← Set.preimage_union, singleton_union, insert_Ioi]
-  rw [hn] at h ⊢
-  exact subset_ignorance_of_disjoint ((singleton_nonempty n).preimage hμ) (nonempty_Ioi.preimage hμ)
-    (Disjoint.preimage μ (by simp)) h h₁ h₂
+      ignorance dox (fact (μ ⁻¹' {n})) ∩ ignorance dox (fact (μ ⁻¹' Ioi n)) :=
+  subset_ignorance_of_isSymmetric (isSymmetric_Ici μ n) ((singleton_nonempty n).preimage hμ)
+    (nonempty_Ioi.preimage hμ) h h₁ h₂
 
 /-- (51): below belief the two alternatives are not innocently excludable, and exhaustification adds
 nothing. -/
 theorem exhIE_atLeast [NoMaxOrder α] (hμ : Function.Surjective μ) :
-    exhᴵᴱ {μ ⁻¹' Ici n, μ ⁻¹' {n}, μ ⁻¹' Ioi n} (μ ⁻¹' Ici n) = μ ⁻¹' Ici n := by
-  obtain ⟨a, ha⟩ := hμ n
-  obtain ⟨k, hk⟩ := exists_gt n
-  obtain ⟨b, rfl⟩ := hμ k
-  have hfin : ({μ ⁻¹' Ici n, μ ⁻¹' {n}, μ ⁻¹' Ioi n} : Set (Set W)).Finite := toFinite _
-  have hcov : μ ⁻¹' Ici n ⊆ μ ⁻¹' {n} ∪ μ ⁻¹' Ioi n := fun w hw ↦
-    (eq_or_lt_of_le (show n ≤ μ w from hw)).imp Eq.symm id
-  refine (exhIE_eq_self_iff _ _).2 ?_
-  rintro _ h
-  rcases id h.1 with rfl | rfl | rfl
-  · exact (notMem_IE_of_phi_subset hfin ⟨a, ha.ge⟩ subset_rfl h).elim
-  · exact (notMem_IE_of_subset_union _ _ hfin (by simp) (by simp) hcov
-      ⟨a, ha.ge, fun h' ↦ (ne_of_gt h') ha⟩ h).elim
-  · exact (notMem_IE_of_subset_union _ _ hfin (by simp) (by simp) (union_comm _ _ ▸ hcov)
-      ⟨b, hk.le, hk.ne'⟩ h).elim
+    exhᴵᴱ {μ ⁻¹' Ici n, μ ⁻¹' {n}, μ ⁻¹' Ioi n} (μ ⁻¹' Ici n) = μ ⁻¹' Ici n :=
+  have h := isSymmetric_Ici μ n
+  exhIE_eq_self_of_subset_union h.union.symm.subset
+    (sdiff_nonempty.2 (h.not_subset_left (nonempty_Ioi.preimage hμ)))
+    (sdiff_nonempty.2 (h.symm.not_subset_left ((singleton_nonempty n).preimage hμ)))
 
 /-! ### *More than* -/
 
@@ -112,27 +105,21 @@ theorem obligatorilyIrrelevant_moreThan [DenselyOrdered α] [NoMaxOrder α]
   intro S
   obtain ⟨k, hnk, hkm⟩ := exists_between hnm
   obtain ⟨a, rfl⟩ := hμ k
-  obtain ⟨b, rfl⟩ := hμ m
-  obtain ⟨l, hl⟩ := exists_gt (μ b)
-  obtain ⟨c, rfl⟩ := hμ l
-  have hne : (μ ⁻¹' Ioi n).Nonempty := ⟨a, hnk⟩
-  have hmem : μ ⁻¹' Ioi n ∈ moreThanAlts μ n (μ b) := .inl rfl
+  have hmem : μ ⁻¹' Ioi n ∈ moreThanAlts μ n m := .inl rfl
   have mem {w : W} {s : Set W} (hw : w ∈ s) (hs : s ⊆ μ ⁻¹' Ioi n) (has : a ∈ s) :
-      Point.mk hw ∈ S := by
-    refine (mem_exhIE_bel_iff hne hmem).2 ⟨⟨hmem, hs⟩, ?_⟩
-    rintro _ ⟨rfl | rfl | rfl, h⟩
+      Point.mk hw ∈ S := mk_mem_exhIE_bel hmem hw hs <| by
+    rintro _ (rfl | rfl | rfl) h
     exacts [subset_rfl, (hkm.ne (h has)).elim, (hkm.not_gt (h has)).elim]
-  have ha : Point.mk (v := a) (s := {a}) rfl ∈ S := mem rfl (singleton_subset_iff.2 hnk) rfl
-  have key {q : Set W} {d : W} (hd : n < μ d) (hdq : d ∈ q) (haq : a ∉ q) :
-      ObligatorilyIrrelevant dox S (fact q) := by
-    refine (obligatorilyIrrelevant_iff (exhIE_bel_subset_core hne hmem) ⟨_, ha⟩).2 ?_
-    rintro (h | h | h)
-    · exact haq (h ha)
-    · refine h (mem (w := d) (s := {a, d}) (.inr rfl) ?_ (.inl rfl)) hdq
-      rintro _ (rfl | rfl)
-      exacts [hnk, hd]
-    · exact (mem_ignorance_fact.1 (h ha)).2 (singleton_subset_iff.2 haq)
-  exact ⟨key hnm rfl hkm.ne, key (hnm.trans hl) hl hkm.not_gt⟩
+  have ha := mem (mem_singleton a) (singleton_subset_iff.2 hnk) rfl
+  have key {q : Set W} (hq : (μ ⁻¹' Ioi n ∩ q).Nonempty) (haq : a ∉ q) :
+      ObligatorilyIrrelevant dox S (fact q) :=
+    let ⟨_, hd, hdq⟩ := hq
+    (obligatorilyIrrelevant_iff (exhIE_bel_subset_core ⟨a, hnk⟩ hmem) ⟨_, ha⟩).2 <|
+      not_transparent_fact ha (disjoint_singleton_left.2 haq) (mem hd subset_rfl hnk) hdq
+  obtain ⟨b, hb⟩ := hμ m
+  obtain ⟨l, hl⟩ := exists_gt m
+  obtain ⟨c, rfl⟩ := hμ l
+  exact ⟨key ⟨b, hnm.trans_eq hb.symm, hb⟩ hkm.ne, key ⟨c, hnm.trans hl, hl⟩ hkm.not_gt⟩
 
 /-- (25)–(27): on a scale with a next value, the alternatives of *more than `n`* at that value are
 symmetric, and the sentence would entail ignorance about them. -/
@@ -165,32 +152,32 @@ theorem exhIE_moreThan [DenselyOrdered α] (hμ : Function.Surjective μ) (hnm :
 
 end LinearOrder
 
-/-! ### Counting -/
+/-! ### Counting
+
+In a context where `μ` counts dogs or people, the amount is a whole number: the context is the
+preimage under `μ` of the range of `Nat.cast`. -/
 
 section Count
 
 variable {μ : W → ℚ} {n g : ℕ}
 
-/-- The worlds where the amount is a whole number, as when it counts dogs or people. -/
-def counts (μ : W → ℚ) : Set W := {w | ∃ k : ℕ, μ w = k}
-
 /-- (49): at consecutive values the strengthened meaning contradicts a context in which the amount
 is a whole number. -/
 theorem disjoint_exhIE_moreThan_count (hμ : Function.Surjective μ) :
-    Disjoint (exhᴵᴱ (moreThanAlts μ n (n + 1)) (μ ⁻¹' Ioi (n : ℚ))) (counts μ) := by
+    Disjoint (exhᴵᴱ (moreThanAlts μ n (n + 1)) (μ ⁻¹' Ioi (n : ℚ))) (μ ⁻¹' range Nat.cast) := by
   rw [exhIE_moreThan hμ (lt_add_one _), disjoint_left]
   rintro w ⟨h₁, h₂⟩ ⟨k, hk⟩
-  rw [hk] at h₁ h₂
+  rw [← hk] at h₁ h₂
   norm_cast at h₁ h₂
   omega
 
 /-- (54b): at values further apart, as for round numbers, it is consistent with such a context. -/
-theorem exhIE_moreThan_inter_counts_nonempty (hμ : Function.Surjective μ) (hg : 1 < g) :
-    (exhᴵᴱ (moreThanAlts μ n (n + g)) (μ ⁻¹' Ioi (n : ℚ)) ∩ counts μ).Nonempty := by
+theorem exhIE_moreThan_inter_count_nonempty (hμ : Function.Surjective μ) (hg : 1 < g) :
+    (exhᴵᴱ (moreThanAlts μ n (n + g)) (μ ⁻¹' Ioi (n : ℚ)) ∩ μ ⁻¹' range Nat.cast).Nonempty := by
   obtain ⟨w, hw⟩ := hμ (n + 1 : ℕ)
   have hg' : (1 : ℚ) < g := by exact_mod_cast hg
   rw [exhIE_moreThan hμ (by linarith)]
-  refine ⟨w, ?_, n + 1, hw⟩
+  refine ⟨w, ?_, n + 1, hw.symm⟩
   rw [Set.mem_preimage, hw]
   constructor <;> push_cast <;> linarith
 
