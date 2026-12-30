@@ -82,14 +82,6 @@ theorem forall_setOf_ofLowerSets_le_mem_iff_exists_isTopologicalBasis [Finite α
 
 /-! ### Unions and intersections of members -/
 
-theorem sUnion_mem_lowerSets_ofLowerSets {S : Set (Set α)} (hS : S ⊆ A) :
-    ⋃₀ S ∈ (≤[A]).lowerSets :=
-  fun _ _ hba ⟨s, hs, ha⟩ ↦ ⟨s, hs, (ofLowerSets_le_iff A _ _).1 hba s (hS hs) ha⟩
-
-theorem sInter_mem_lowerSets_ofLowerSets {S : Set (Set α)} (hS : S ⊆ A) :
-    ⋂₀ S ∈ (≤[A]).lowerSets :=
-  fun _ _ hba ha s hs ↦ (ofLowerSets_le_iff A _ _).1 hba s (hS hs) (ha s hs)
-
 theorem setOf_ofLowerSets_le_mem_of_mem_image_sUnion
     (h : {b | b ≤[A] a} ∈ sUnion '' 𝒫 A) : {b | b ≤[A] a} ∈ A := by
   obtain ⟨S, hS, hSa⟩ := h

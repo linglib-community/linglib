@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Core.Order.OfLowerSets.Filter
-public import Linglib.Core.Order.OfLowerSets.Topology
+public import Linglib.Core.Order.SupClosed
 public import Linglib.Logic.Nonmonotonic.Ordering
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Setoid.Basic
@@ -38,6 +38,11 @@ counterfactual becomes true. The second case does not arise when `L` is finite. 
 compliant expressible order if and only if `L` separates every two worlds or there are at most two
 classes.
 
+An ordering source can also be made expressible directly. Each inexpressible proposition is dropped,
+or it is replaced by its *saturation*, the union of the classes it meets, and either may be done
+after closing the source under conjunction. Each procedure gives an expressible order, and each can
+fail to give a compliant one where a compliant expressible order exists.
+
 ## Main definitions
 
 * `Chemla2011.indistinguishable`: the equivalence of worlds no expressible proposition separates.
@@ -46,6 +51,7 @@ classes.
 * `Chemla2011.optimal`: the expressible order read off the expressible counterfactuals.
 * `Chemla2011.IsDivergent`, `Chemla2011.IsAlternating`: the two kinds of order with no compliant
   expressible order.
+* `Chemla2011.determinedBy`: the propositions that depend only on the value of a function.
 
 ## Implementation notes
 
@@ -64,12 +70,8 @@ classes.
   that no member of `Y` is below `x` in the optimal order, which quantifies over the whole class of
   each member and not only its part in `Y`. The last condition on an alternating order follows the
   paper's prose, on which the world has a member of `Y` below it.
-
-## TODO
-
-* The procedures that make an ordering source expressible by replacing or dropping its
-  propositions, and the examples in which the order they give is not compliant though a compliant
-  expressible order exists.
+* The languages of the examples are given by a function `f` whose fibres are the classes: their
+  propositions are the preimages of sets under `f`.
 
 ## References
 
@@ -596,74 +598,239 @@ theorem forall_exists_compliant_iff (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S �
           fun h' ↦ ha.not_indistinguishable x hx y' hy' (hs h')
       exact ha.not_indistinguishable x hx y' hy' (hs (hvx y' hy'y (le_of_lt hy'v)))
 
+/-! ### Languages of a function -/
+
+variable {β : Type*} {f : W → β}
+
+/-- The propositions that depend only on the value of `f`. -/
+def determinedBy (f : W → β) : Set (Set W) := Set.range (Set.preimage f)
+
+theorem compl_mem_determinedBy (hP : P ∈ determinedBy f) : Pᶜ ∈ determinedBy f := by
+  obtain ⟨s, rfl⟩ := hP
+  exact ⟨sᶜ, rfl⟩
+
+theorem sInter_mem_determinedBy {S : Set (Set W)} (hS : S ⊆ determinedBy f) :
+    ⋂₀ S ∈ determinedBy f := by
+  refine ⟨⋂₀ {s | f ⁻¹' s ∈ S}, Set.ext fun x ↦ ⟨fun h P hP ↦ ?_, fun h s hs ↦ h _ hs⟩⟩
+  obtain ⟨s, rfl⟩ := hS hP
+  exact h s hP
+
+@[simp] theorem indistinguishable_determinedBy_iff :
+    indistinguishable (determinedBy f) x y ↔ f x = f y := by
+  have hy : f ⁻¹' {f y} ∈ determinedBy f := ⟨_, rfl⟩
+  refine ⟨fun h ↦ (mem_congr hy h).2 rfl, fun h ↦ indistinguishable_iff.2 ?_⟩
+  rintro _ ⟨s, rfl⟩
+  simp only [Set.mem_preimage, h]
+
+theorem mem_iff_of_apply_eq (hP : P ∈ determinedBy f) (h : f x = f y) : x ∈ P ↔ y ∈ P :=
+  mem_congr hP (indistinguishable_determinedBy_iff.2 h)
+
+theorem saturation_determinedBy (Y : Set W) :
+    saturation (determinedBy f) Y = f ⁻¹' (f '' Y) := by
+  ext w
+  simp only [saturation, indistinguishable_determinedBy_iff, Set.mem_ofPred_eq, Set.mem_preimage,
+    Set.mem_image, eq_comm]
+
+/-! ### Other procedures (§3.3) -/
+
+-- (20): with every proposition replaced by its saturation, the order is expressible
+theorem le_ofLowerSets_image_saturation (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L)
+    (O : Set (Set W)) : ≤[L] ≤ ≤[saturation L '' O] :=
+  ofLowerSets_anti (Set.image_subset_iff.2 fun P _ ↦ saturation_mem hc hI P)
+
+-- (21): with the inexpressible propositions dropped, the order is expressible
+theorem le_ofLowerSets_inter (O : Set (Set W)) : ≤[L] ≤ ≤[O ∩ L] :=
+  ofLowerSets_anti Set.inter_subset_right
+
+theorem infClosure_pair (P Q : Set W) : infClosure {P, Q} = {P, Q, P ∩ Q} := by
+  rw [Set.insert_eq, infClosure_union]
+  ext R
+  simp only [infClosure_singleton, Set.image2_singleton, Set.mem_union, Set.mem_singleton_iff,
+    Set.mem_insert_iff, or_assoc]
+
+theorem image_saturation_le_iff {O : Set (Set W)} :
+    (x ≤[saturation (determinedBy f) '' O] y) ↔ ∀ P ∈ O, f y ∈ f '' P → f x ∈ f '' P := by
+  simp only [ofLowerSets_image_le_iff, saturation_determinedBy, Set.mem_preimage]
+
+theorem compliant_of_lt_iff {p q : Preorder W} (h : ∀ x y, p.lt x y ↔ q.lt x y) :
+    Compliant L p q :=
+  fun P _ Q _ ↦ forall_isTrue_iff_iff_lt.2 h P Q
+
+/-- Neither replacing the inexpressible propositions of an ordering source nor dropping them need
+give a compliant order, though replacing them after closing the source under conjunction does. -/
+-- Example (24), with `x`, `x'`, `y`, and `y'` as `0`, `1`, `2`, and `3`
+theorem not_compliant_image_saturation :
+    let f : Fin 4 → Fin 2 := ![0, 0, 1, 1]
+    let L := determinedBy f
+    let O : Set (Set (Fin 4)) := {{0, 1, 2}, {0, 1, 3}}
+    ¬ Compliant L (≤[O]) (≤[saturation L '' O]) ∧ ¬ Compliant L (≤[O]) (≤[O ∩ L]) ∧
+      Compliant L (≤[O]) (≤[saturation L '' infClosure O]) := by
+  intro f L O
+  have hO (a b : Fin 4) : (a <[O] b) ↔ (a = 0 ∨ a = 1) ∧ (b = 2 ∨ b = 3) := by
+    simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
+    revert a b; decide
+  have hC : infClosure O = {{0, 1, 2}, {0, 1, 3}, {0, 1}} := by
+    rw [infClosure_pair, show ({0, 1, 2} ∩ {0, 1, 3} : Set (Fin 4)) = {0, 1} by
+      ext a
+      simp only [Set.mem_inter_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+      revert a; decide]
+  have hS (a b : Fin 4) : ¬ (a <[saturation L '' O] b) := by
+    simp only [O, L, f, ofLowerSets_lt_iff, image_saturation_le_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.image_insert_eq, Set.image_singleton]
+    revert a b; decide
+  have hD : O ∩ L = ∅ := by
+    refine Set.eq_empty_of_forall_notMem ?_
+    rintro _ ⟨rfl | rfl, hL⟩
+    · have := (mem_iff_of_apply_eq hL (x := 2) (y := 3) rfl).1
+      simp at this
+    · have := (mem_iff_of_apply_eq hL (x := 3) (y := 2) rfl).1
+      simp at this
+  have hU : Set.univ ∈ L := ⟨Set.univ, rfl⟩
+  have h01 : ({0, 1} : Set (Fin 4)) ∈ L := ⟨{0}, by
+      ext a
+      simp only [f, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_insert_iff]
+      revert a; decide⟩
+  have hT : IsTrue (≤[O]) Set.univ {0, 1} := by
+    simp only [isTrue_iff_lt, hO, Set.mem_univ, true_and, forall_const, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+    decide
+  have hF (p : Preorder (Fin 4)) (hp : ∀ a b, ¬ p.lt a b) : ¬ IsTrue p Set.univ {0, 1} := by
+    simp only [isTrue_iff_lt, hp, Set.mem_univ, true_and, forall_const, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+    decide
+  refine ⟨fun h ↦ hF (≤[saturation L '' O]) hS ((h _ hU _ h01).1 hT),
+    fun h ↦ hF (≤[O ∩ L]) (fun a b ↦ ?_) ((h _ hU _ h01).1 hT),
+    compliant_of_lt_iff fun a b ↦ (hO a b).trans ?_⟩
+  · rw [hD, ofLowerSets_empty]
+    exact fun h ↦ h.2 trivial
+  · simp only [L, f, hC, ofLowerSets_lt_iff, image_saturation_le_iff,
+      Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq,
+      Set.image_insert_eq, Set.image_singleton]
+    revert a b; decide
+
+/-- Closing an ordering source under conjunction before replacing its inexpressible propositions
+need not give a compliant order, though the empty source does. -/
+-- Example (25), with `x`, `x'`, and `y` as `0`, `1`, and `2`
+theorem not_compliant_image_saturation_infClosure :
+    let f : Fin 3 → Fin 2 := ![0, 0, 1]
+    let L := determinedBy f
+    let O : Set (Set (Fin 3)) := {{0, 2}, {1}}
+    ¬ Compliant L (≤[O]) (≤[saturation L '' infClosure O]) ∧ Compliant L (≤[O]) (≤[∅]) := by
+  intro f L O
+  have hO (a b : Fin 3) : ¬ (a <[O] b) := by
+    simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
+    revert a b; decide
+  have hC : infClosure O = {{0, 2}, {1}, ∅} := by
+    rw [infClosure_pair, show ({0, 2} ∩ {1} : Set (Fin 3)) = ∅ by simp]
+  have hS (a b : Fin 3) :
+      (a <[saturation L '' infClosure O] b) ↔ (a = 0 ∨ a = 1) ∧ b = 2 := by
+    simp only [L, f, hC, ofLowerSets_lt_iff, image_saturation_le_iff,
+      Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq,
+      Set.image_insert_eq, Set.image_singleton, Set.image_empty, Set.mem_empty_iff_false]
+    revert a b; decide
+  refine ⟨fun h ↦ ?_, compliant_of_lt_iff fun a b ↦ iff_of_false (hO a b) ?_⟩
+  · have h01 : ({0, 1} : Set (Fin 3)) ∈ L := ⟨{0}, by
+      ext a
+      simp only [f, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_insert_iff]
+      revert a; decide⟩
+    have := h Set.univ ⟨Set.univ, rfl⟩ _ h01
+    simp only [isTrue_iff_lt, hO, hS, Set.mem_univ, true_and, forall_const, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at this
+    revert this; decide
+  · rw [ofLowerSets_empty]
+    exact fun h ↦ h.2 trivial
+
+-- closing under conjunction and then dropping, with `x`, `x'`, and `y` as `0`, `1`, and `2`
+theorem not_compliant_infClosure_inter :
+    let f : Fin 3 → Fin 2 := ![0, 0, 1]
+    let L := determinedBy f
+    let O : Set (Set (Fin 3)) := {{0}, {1}}
+    ¬ Compliant L (≤[O]) (≤[infClosure O ∩ L]) ∧ Compliant L (≤[O]) (≤[saturation L '' O]) := by
+  intro f L O
+  have hO (a b : Fin 3) : (a <[O] b) ↔ (a = 0 ∨ a = 1) ∧ b = 2 := by
+    simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
+    revert a b; decide
+  have hD : infClosure O ∩ L ⊆ {∅} := by
+    rw [infClosure_pair]
+    rintro _ ⟨rfl | rfl | rfl, hL⟩
+    · have := (mem_iff_of_apply_eq hL (x := 0) (y := 1) rfl).1
+      simp at this
+    · have := (mem_iff_of_apply_eq hL (x := 1) (y := 0) rfl).1
+      simp at this
+    · simp
+  have hS (a b : Fin 3) : ¬ (a <[infClosure O ∩ L] b) := fun h ↦
+    ((ofLowerSets_lt_iff _ _ _).1 h).2 <| (ofLowerSets_le_iff _ _ _).2 fun P hP ha ↦ by
+      rw [Set.mem_singleton_iff.1 (hD hP)] at ha
+      exact ha.elim
+  refine ⟨fun h ↦ ?_, compliant_of_lt_iff fun a b ↦ (hO a b).trans ?_⟩
+  · have h01 : ({0, 1} : Set (Fin 3)) ∈ L := ⟨{0}, by
+      ext a
+      simp only [f, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_insert_iff]
+      revert a; decide⟩
+    have := h Set.univ ⟨Set.univ, rfl⟩ _ h01
+    simp only [isTrue_iff_lt, hO, hS, Set.mem_univ, true_and, forall_const, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at this
+    revert this; decide
+  · simp only [O, L, f, ofLowerSets_lt_iff, image_saturation_le_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.image_singleton]
+    revert a b; decide
+
 /-! ### Examples (§4.1) -/
-
-/-- The propositions that do not separate the members of `X`. -/
-def notSeparating (X : Set W) : Set (Set W) := {P | ∀ x ∈ X, ∀ y ∈ X, x ∈ P → y ∈ P}
-
-theorem compl_mem_notSeparating (hP : P ∈ notSeparating X) : Pᶜ ∈ notSeparating X :=
-  fun x hx y hy hxP hyP ↦ hxP (hP y hy x hx hyP)
-
-theorem sInter_mem_notSeparating {S : Set (Set W)} (hS : S ⊆ notSeparating X) :
-    ⋂₀ S ∈ notSeparating X :=
-  fun x hx y hy h P hP ↦ hS hP x hx y hy (h P hP)
-
-theorem indistinguishable_notSeparating_iff :
-    indistinguishable (notSeparating X) x y ↔ x = y ∨ x ∈ X ∧ y ∈ X := by
-  refine ⟨fun h ↦ or_iff_not_imp_left.2 fun hne ↦ ?_, ?_⟩
-  · by_contra hX
-    rcases not_and_or.1 hX with hX | hX
-    · exact hne ((mem_congr (P := {x})
-        (fun a ha b _ (hax : a = x) ↦ absurd (hax ▸ ha) hX) h).1 rfl).symm
-    · exact hne ((mem_congr (P := {y}) (fun a ha b _ (hay : a = y) ↦ absurd (hay ▸ ha) hX) h).2 rfl)
-  · rintro (rfl | ⟨hx, hy⟩)
-    · exact (indistinguishable _).refl x
-    · exact indistinguishable_iff.2 fun P hP ↦ ⟨hP x hx y hy, hP y hy x hx⟩
 
 -- Example (26), with `x`, `x'`, `y₁`, and `y₂` as `0`, `1`, `2`, and `3`
 theorem not_exists_compliant_fin_four :
+    let f : Fin 4 → Fin 3 := ![0, 0, 1, 2]
     ∃ p : Preorder (Fin 4), (∀ a b, p.lt a b ↔ a = 2 ∧ b = 0 ∨ a = 3 ∧ b = 1) ∧
-      ¬ ∃ q, ≤[notSeparating {0, 1}] ≤ q ∧ Compliant (notSeparating {0, 1}) p q := by
-  have key (a b : Fin 4) : indistinguishable (notSeparating {0, 1}) a b ↔
-      a = b ∨ (a = 0 ∨ a = 1) ∧ (b = 0 ∨ b = 1) := indistinguishable_notSeparating_iff
-  have h₁ : ¬ indistinguishable (notSeparating {0, 1}) (2 : Fin 4) 0 := by rw [key]; decide
-  have h₂ : ¬ indistinguishable (notSeparating {0, 1}) (3 : Fin 4) 0 := by rw [key]; decide
+      ¬ ∃ q, ≤[determinedBy f] ≤ q ∧ Compliant (determinedBy f) p q := by
+  intro f
+  have key (a b : Fin 4) : indistinguishable (determinedBy f) a b ↔ f a = f b :=
+    indistinguishable_determinedBy_iff
+  have h₁ : ¬ indistinguishable (determinedBy f) 2 0 := by rw [key]; decide
+  have h₂ : ¬ indistinguishable (determinedBy f) 3 0 := by rw [key]; decide
   refine ⟨branching _ 0 2 3 h₁ h₂, fun a b ↦ ?_, fun h ↦ ?_⟩
   · refine ((branching _ 0 2 3 h₁ h₂).lt_iff_le_not_ge a b).trans ?_
     change (a = b ∨ a = 2 ∧ b = 0 ∨ a = 3 ∧ b ≠ 0 ∧ indistinguishable _ b 0) ∧
       ¬ (b = a ∨ b = 2 ∧ a = 0 ∨ b = 3 ∧ a ≠ 0 ∧ indistinguishable _ a 0) ↔ _
-    rw [key, key]
+    simp only [key, f]
     revert a b; decide
-  · exact ((exists_compliant_iff (fun _ ↦ compl_mem_notSeparating)
-      fun _ ↦ sInter_mem_notSeparating).1 h).1 ⟨0, _, isDivergent_branching (x' := 1) h₁ h₂
+  · exact ((exists_compliant_iff (fun _ ↦ compl_mem_determinedBy)
+      fun _ ↦ sInter_mem_determinedBy).1 h).1 ⟨0, _, isDivergent_branching (x' := 1) h₁ h₂
         (by rw [key]; decide) (by decide) (by rw [key]; decide)⟩
 
 -- Example (28): a descending sequence with every other world in one class
 theorem not_exists_compliant_nat :
-    ¬ ∃ q, ≤[notSeparating {n : ℕ | Even n}] ≤ q ∧
-      Compliant (notSeparating {n : ℕ | Even n}) (Preorder.lift OrderDual.toDual) q := by
-  refine fun h ↦ ((exists_compliant_iff (fun _ ↦ compl_mem_notSeparating)
-    fun _ ↦ sInter_mem_notSeparating).1 h).2 ⟨{n | Even n}, {n | Odd n}, ⟨0, .zero⟩,
+    let f : ℕ → ℕ := fun n ↦ if Even n then 0 else n
+    ¬ ∃ q, ≤[determinedBy f] ≤ q ∧
+      Compliant (determinedBy f) (Preorder.lift OrderDual.toDual) q := by
+  intro f
+  have key {a b : ℕ} : indistinguishable (determinedBy f) a b ↔ a = b ∨ Even a ∧ Even b := by
+    rw [indistinguishable_determinedBy_iff]
+    grind
+  refine fun h ↦ ((exists_compliant_iff (fun _ ↦ compl_mem_determinedBy)
+    fun _ ↦ sInter_mem_determinedBy).1 h).2 ⟨{n | Even n}, {n | Odd n}, ⟨0, .zero⟩,
       fun x hx y hy ↦ ?_, fun x hx ↦ ⟨x + 1, hx.add_one, x.lt_succ_self⟩, fun y hy ↦
       ⟨y + 1, hy.add_one, y.lt_succ_self, fun u _ ↦ ⟨2 * (u + y + 1), .inl ?_, ?_, ?_⟩⟩,
       fun x hx y hy hyx ↦ ?_, fun z ⟨x, hx, hzx⟩ _ ↦ ⟨z + 1, ?_, z.lt_succ_self⟩⟩
-  · rw [indistinguishable_notSeparating_iff]
+  · rw [key]
     rintro (rfl | ⟨-, h⟩) <;> exact Nat.not_even_iff_odd.2 hy ‹_›
-  · exact indistinguishable_notSeparating_iff.2 (.inr ⟨even_two_mul _, hy.add_one⟩)
+  · exact key.2 (.inr ⟨even_two_mul _, hy.add_one⟩)
   · change u ≤ 2 * (u + y + 1)
     omega
   · rintro w (hw | hw) (hwu : 2 * (u + y + 1) ≤ w)
     · exact hw
-    · rcases indistinguishable_notSeparating_iff.1 hw with rfl | ⟨-, h⟩
+    · rcases key.1 hw with rfl | ⟨-, h⟩
       · omega
       · exact absurd h (Nat.not_even_iff_odd.2 hy)
   · have hyO := Nat.not_even_iff_odd.2 hy
     obtain ⟨v, hv, (hvz : 2 * (y + 1) ≤ v), -⟩ := exists_le_of_optimal_le hyx
-      (z := 2 * (y + 1)) (indistinguishable_notSeparating_iff.2 (.inr ⟨even_two_mul _, hx⟩))
-    rcases indistinguishable_notSeparating_iff.1 hv with rfl | ⟨-, h⟩
+      (z := 2 * (y + 1)) (key.2 (.inr ⟨even_two_mul _, hx⟩))
+    rcases key.1 hv with rfl | ⟨-, h⟩
     · omega
     · exact hyO h
-  · rcases indistinguishable_notSeparating_iff.1 hzx with rfl | ⟨h, -⟩
+  · rcases key.1 hzx with rfl | ⟨h, -⟩
     exacts [Even.add_one hx, Even.add_one h]
 
 end Chemla2011

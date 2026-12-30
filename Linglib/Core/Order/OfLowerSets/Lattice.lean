@@ -84,6 +84,14 @@ theorem le_ofLowerSets_iff {p : Preorder α} : p ≤ ≤[A] ↔ A ⊆ p.lowerSet
 theorem subset_lowerSets_ofLowerSets (A : Set (Set α)) : A ⊆ (≤[A]).lowerSets :=
   le_ofLowerSets_iff.1 le_rfl
 
+theorem sUnion_mem_lowerSets_ofLowerSets {S : Set (Set α)} (hS : S ⊆ A) :
+    ⋃₀ S ∈ (≤[A]).lowerSets :=
+  fun _ _ hba ⟨s, hs, ha⟩ ↦ ⟨s, hs, (ofLowerSets_le_iff A _ _).1 hba s (hS hs) ha⟩
+
+theorem sInter_mem_lowerSets_ofLowerSets {S : Set (Set α)} (hS : S ⊆ A) :
+    ⋂₀ S ∈ (≤[A]).lowerSets :=
+  fun _ _ hba ha s hs ↦ (ofLowerSets_le_iff A _ _).1 hba s (hS hs) (ha s hs)
+
 /-- If every member of `A` is closed downward under a relation `r`, then at a point `b` related to
 itself, with `{a | r a b}` a member, the ordering of `A` is `r`. No transitivity is assumed. -/
 theorem ofLowerSets_le_iff_of_mem {r : α → α → Prop}
