@@ -395,25 +395,16 @@ include hab
 theorem isMinimalCover_hornAlt {x y : W} (hx : x ∈ O a \ (O b ∪ O' (a ⊔ b)))
     (hy : y ∈ O b \ (O a ∪ O' (a ⊔ b))) :
     IsMinimalCover (hornAlt O O' a b) (O (a ⊔ b)) {x, y} := by
-  have hxK : x ∉ O (a ⊓ b) ∪ O' (a ⊔ b) := fun h ↦
-    h.elim (fun h' ↦ hx.2 (Or.inl (hO inf_le_right h'))) fun h' ↦ hx.2 (Or.inr h')
-  have hyK : y ∉ O (a ⊓ b) ∪ O' (a ⊔ b) := fun h ↦
-    h.elim (fun h' ↦ hy.2 (Or.inl (hO inf_le_left h'))) fun h' ↦ hy.2 (Or.inr h')
-  refine ⟨?_, fun w hw ↦ ?_, ?_⟩
-  · rintro v (rfl | rfl)
-    exacts [hO le_sup_left hx.1, hO le_sup_right hy.1]
-  · rcases hab hw with hwa | hwb
-    · refine ⟨x, Or.inl rfl, altLE_iff.2 fun c hc hxc ↦ ?_⟩
-      rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-      exacts [hw, hwa, (hx.2 (Or.inl hxc)).elim, (hxK (hcK hxc)).elim]
-    · refine ⟨y, Or.inr rfl, altLE_iff.2 fun c hc hyc ↦ ?_⟩
-      rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-      exacts [hw, (hy.2 (Or.inl hyc)).elim, hwb, (hyK (hcK hyc)).elim]
-  · rintro v (rfl | rfl) u (rfl | rfl) huv
-    · exact huv
-    · exact (hx.2 (Or.inl (altLE_iff.1 huv _ (by simp [hornAlt]) hy.1))).elim
-    · exact (hy.2 (Or.inl (altLE_iff.1 huv _ (by simp [hornAlt]) hx.1))).elim
-    · exact huv
+  have hl := hO (le_sup_left : a ≤ a ⊔ b)
+  have hr := hO (le_sup_right : b ≤ a ⊔ b)
+  have hil := hO (inf_le_left : a ⊓ b ≤ a)
+  have hir := hO (inf_le_right : a ⊓ b ≤ b)
+  have hK : ∀ c ∈ hornAlt O O' a b, _ := fun c ↦ mem_hornAlt hO'
+  have ha : O a ∈ hornAlt O O' a b := by simp [hornAlt]
+  have hb : O b ∈ hornAlt O O' a b := by simp [hornAlt]
+  refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+    simp only [altLE_iff, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+      exists_eq_or_imp, exists_eq_left] <;> grind
 
 variable (ha : (O a \ (O b ∪ O' (a ⊔ b))).Nonempty) (hb : (O b \ (O a ∪ O' (a ⊔ b))).Nonempty)
 include ha hb
@@ -422,20 +413,16 @@ theorem exhIE_hornAlt :
     exhᴵᴱ (hornAlt O O' a b) (O (a ⊔ b)) = O (a ⊔ b) \ (O (a ⊓ b) ∪ O' (a ⊔ b)) := by
   obtain ⟨x, hx⟩ := ha
   obtain ⟨y, hy⟩ := hb
+  have hl := hO (le_sup_left : a ≤ a ⊔ b)
+  have hil := hO (inf_le_left : a ⊓ b ≤ a)
+  have hir := hO (inf_le_right : a ⊓ b ≤ b)
+  have hK : ∀ c ∈ hornAlt O O' a b, _ := fun c ↦ mem_hornAlt hO'
+  have hi : O (a ⊓ b) ∈ hornAlt O O' a b := by simp [hornAlt]
+  have hs : O' (a ⊔ b) ∈ hornAlt O O' a b := by simp [hornAlt]
   rw [(isMinimalCover_hornAlt hO hO' hab hx hy).exhIE_eq]
   ext u
-  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
-    mem_sdiff]
-  refine and_congr_right fun hu ↦ ⟨fun h huK ↦ ?_, fun huK c hc hc' ↦ ?_⟩
-  · rcases huK with huK | huK
-    · refine h _ (by simp [hornAlt]) ⟨fun h' ↦ hx.2 (Or.inl (hO inf_le_right h')),
-        fun h' ↦ hy.2 (Or.inl (hO inf_le_left h'))⟩ huK
-    · exact h _ (by simp [hornAlt]) ⟨fun h' ↦ hx.2 (Or.inr h'), fun h' ↦ hy.2 (Or.inr h')⟩ huK
-  · rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-    · exact (hc'.1 (hO le_sup_left hx.1)).elim
-    · exact (hc'.1 hx.1).elim
-    · exact (hc'.2 hy.1).elim
-    · exact fun huc ↦ huK (hcK huc)
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  grind
 
 theorem free_choice_hornAlt (hfc : ((O a ∩ O b) \ (O (a ⊓ b) ∪ O' (a ⊔ b))).Nonempty) :
     exhIter (hornAlt O O' a b) 2 (O (a ⊔ b)) = (O a ∩ O b) \ (O (a ⊓ b) ∪ O' (a ⊔ b)) := by
@@ -704,34 +691,13 @@ theorem embedded_scalar_implicature (hah : ah ⊆ sh) (hsh : (sh \ (r ∪ ah)).N
   obtain ⟨x, hxs, hx⟩ := hsh
   obtain ⟨y, hyr, hys⟩ := hr
   have hM : IsMinimalCover {r ∪ sh, r, sh, r ∩ sh, r ∪ ah, r, ah, r ∩ ah} (r ∪ sh) {x, y} := by
-    refine ⟨?_, fun w hw ↦ ?_, ?_⟩
-    · rintro v (rfl | rfl)
-      exacts [Or.inr hxs, Or.inl hyr]
-    · rcases hw with hwr | hws
-      · refine ⟨y, Or.inr rfl, altLE_iff.2 fun c hc hyc ↦ ?_⟩
-        rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        exacts [Or.inl hwr, hwr, (hys hyc).elim, (hys hyc.2).elim, Or.inl hwr, hwr,
-          (hys (hah hyc)).elim, (hys (hah hyc.2)).elim]
-      · refine ⟨x, Or.inl rfl, altLE_iff.2 fun c hc hxc ↦ ?_⟩
-        rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        exacts [Or.inr hws, (hx (Or.inl hxc)).elim, hws, (hx (Or.inl hxc.1)).elim,
-          (hx hxc).elim, (hx (Or.inl hxc)).elim, (hx (Or.inr hxc)).elim, (hx (Or.inl hxc.1)).elim]
-    · rintro v (rfl | rfl) u (rfl | rfl) huv
-      · exact huv
-      · exact (hx (Or.inl (altLE_iff.1 huv _ (by simp) hyr))).elim
-      · exact (hys (altLE_iff.1 huv _ (by simp) hxs)).elim
-      · exact huv
+    refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+      simp only [altLE_iff, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+        exists_eq_or_imp, exists_eq_left] <;> grind
   rw [hM.exhIE_eq]
   ext u
-  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
-    mem_sdiff, mem_union, mem_inter_iff]
-  refine and_congr_right fun hu ↦ ⟨fun h huK ↦ ?_, fun huK ↦ ?_⟩
-  · rcases huK with hua | hurs
-    · exact h.2.2.2.2.2.2.1 ⟨fun h' ↦ hx (Or.inr h'), fun h' ↦ hys (hah h')⟩ hua
-    · exact h.2.2.2.1 ⟨fun h' ↦ hx (Or.inl h'.1), fun h' ↦ hys h'.2⟩ hurs
-  · refine ⟨fun h' ↦ (h'.1 (Or.inr hxs)).elim, fun h' ↦ (h'.2 hyr).elim,
-      fun h' ↦ (h'.1 hxs).elim, fun _ h' ↦ huK (Or.inr h'), fun h' ↦ (h'.2 (Or.inl hyr)).elim,
-      fun h' ↦ (h'.2 hyr).elim, fun _ h' ↦ huK (Or.inl h'), fun _ h' ↦ huK (Or.inl h'.2)⟩
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  grind
 
 end Chierchia
 

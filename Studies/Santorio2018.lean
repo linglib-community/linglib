@@ -189,9 +189,7 @@ theorem truthmakers_singleton (hS : S.Nonempty) : truthmakers {S} S = {S} := by
   have le (u v : W) : {a ∈ ({S} : Set (Set W)) | u ∈ a} ⊆ {a ∈ ({S} : Set (Set W)) | v ∈ a} ↔
       (u ∈ S → v ∈ S) := by
     rw [altLE_iff, forall_mem_singleton]
-  have hM : IsMinimalCover {S} S {s} :=
-    ⟨fun _ hv ↦ hv ▸ hs, fun w hw ↦ ⟨s, rfl, (le s w).mpr fun _ ↦ hw⟩,
-      by rintro v rfl u rfl h; exact h⟩
+  have hM : IsMinimalCover {S} S {s} := .singleton hs fun _ hq _ ↦ hq ▸ subset_rfl
   have hs' : ⋂₀ {a ∈ ({S} : Set (Set W)) | s ∈ a} = S :=
     Set.ext fun v ↦ mem_sInter_sep.trans ((le s v).trans ⟨fun h ↦ h hs, fun h _ ↦ h⟩)
   rw [truthmakers_eq_image_of_isMinimalCover hM rfl, image_singleton, hs']
@@ -208,15 +206,9 @@ theorem truthmakers_disjunction (hA : ¬ A ⊆ B) (hB : ¬ B ⊆ A) :
     simp only [forall_mem_insert, forall_mem_singleton, mem_union, mem_inter_iff]
     tauto
   have hM : IsMinimalCover {A ∪ B, A, B, A ∩ B} (A ∪ B) {a, b} := by
-    refine ⟨?_, ?_, ?_⟩
-    · rintro v (rfl | rfl)
-      exacts [.inl haA, .inr hbB]
-    · rintro w (hw | hw)
-      exacts [⟨a, .inl rfl, (le a w).mpr ⟨fun _ ↦ hw, fun h ↦ (haB h).elim⟩⟩,
-        ⟨b, .inr rfl, (le b w).mpr ⟨fun h ↦ (hbA h).elim, fun _ ↦ hw⟩⟩]
-    · rintro v (rfl | rfl) u (rfl | rfl) h
-      exacts [h,
-        (haB (((le _ _).mp h).right hbB)).elim, (hbA (((le _ _).mp h).left haA)).elim, h]
+    refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+      simp only [le, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+        exists_eq_or_imp, exists_eq_left] <;> grind
   have ha : ⋂₀ {b ∈ {A ∪ B, A, B, A ∩ B} | a ∈ b} = A :=
     Set.ext fun v ↦ mem_sInter_sep.trans ((le a v).trans
       ⟨fun h ↦ h.left haA, fun h ↦ ⟨fun _ ↦ h, fun h' ↦ (haB h').elim⟩⟩)

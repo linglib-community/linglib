@@ -134,6 +134,11 @@ structure IsMinimalCover (M : Set W) : Prop where
 
 variable {M : Set W}
 
+theorem IsMinimalCover.singleton (hw : w ∈ φ) (h : ∀ q ∈ ALT, w ∈ q → φ ⊆ q) :
+    IsMinimalCover ALT φ {w} :=
+  ⟨fun _ hv ↦ hv ▸ hw, fun _ hv ↦ ⟨w, rfl, altLE_iff.2 fun q hq hwq ↦ h q hq hwq hv⟩,
+    by rintro _ rfl _ rfl h; exact h⟩
+
 theorem IsMinimalCover.exhMW_eq (hM : IsMinimalCover ALT φ M) :
     exhᵐʷ ALT φ = {u | u ∈ φ ∧ ∃ v ∈ M, {a ∈ ALT | v ∈ a} =
       {a ∈ ALT | u ∈ a}} := by
