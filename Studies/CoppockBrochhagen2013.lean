@@ -20,10 +20,9 @@ and *at most `i`* is `Focus.atMost`, what it asserts. For the question of how ma
 In unrestricted inquisitive semantics the modifiers raise the possibilities
 `Inquisitive.Unrestricted.atLeast` and `Inquisitive.Unrestricted.atMost`. Over two-sided answers
 *at least `a`* is inquisitive and not attentive, and over one-sided answers it is attentive and
-not inquisitive. On
-either reading *at least `a`* satisfies the Maxim of Interactive Sincerity just in case the
-speaker's information leaves open two numbers from `a` up, so a speaker who knows the number
-violates it, while the comparative *more than* raises one possibility with the same union.
+not inquisitive. On either reading *at least `a`* satisfies the Maxim of Interactive Sincerity just
+in case the speaker's information leaves open two numbers from `a` up, so a speaker who knows the
+number violates it, while the comparative *more than* raises one possibility with the same union.
 Exhaustified against the question of how many, `Question.degreeHamblin μ`, the one-sided numeral
 becomes two-sided, and the possibilities of *at least `a`* keep the one-sided answer as their
 union. In the model of who snores, exhaustifying *Ann snores* against
@@ -51,7 +50,7 @@ paper derives with Hackl's *-many*.
 * [E. Coppock and T. Brochhagen, *Raising and resolving issues with scalar modifiers*
   (2013)][coppock-brochhagen-2013]
 * [E. Coppock and D. Beaver, *Principles of the exclusive muddle* (2014)][coppock-beaver-2014]
-* [I. Ciardelli, J. Groenendijk and F. Roelofsen, *Attention! 'Might' in Inquisitive Semantics*
+* [I. Ciardelli, J. Groenendijk, and F. Roelofsen, *Attention! 'Might' in Inquisitive Semantics*
   (2009)][ciardelli-groenendijk-roelofsen-2009]
 -/
 
@@ -225,8 +224,11 @@ leaves their union at the one-sided answer, with no upper bound. -/
 theorem sUnion_exh_atLeast_oneSided (hμ : Surjective μ) (a : α) :
     ⋃₀ (exh (Question.degreeHamblin μ) '' Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) =
       oneSided μ a := by
-  rw [Unrestricted.atLeast_ge_univ, image_image, sUnion_image]
-  simp only [exh_oneSided hμ, twoSided, ← preimage_iUnion₂, biUnion_of_singleton]
+  rw [Question.degreeHamblin, ← image_univ]
+  refine sUnion_exh_atLeast (mem_univ a)
+    (fun _ _ ↦ (strictAnti_oneSided hμ).le_iff_ge.symm) fun w _ ↦ ⟨oneSided μ (μ w), ?_⟩
+  rw [image_univ]
+  exact Question.isStrongestTrueAnswer_degreeHamblin w
 
 end Inquisitive
 
@@ -236,51 +238,17 @@ section Ignorance
 
 variable {W α : Type*} [LinearOrder α] {μ : W → α} {a b c : α} {k : Set W}
 
--- (67): on the two-sided reading *at least `a`* is interactive in an information set just in
--- case the set leaves open two numbers from `a` up.
+-- (67): on either reading *at least `a`* is interactive in an information set just in case the set
+-- leaves open two numbers from `a` up.
 theorem nontrivial_restrict_atLeast_twoSided :
     (restrict (Unrestricted.atLeast (· ≥ ·) univ (twoSided μ) a) k).Nontrivial ↔
-      (μ '' k ∩ Ici a).Nontrivial := by
-  rw [nontrivial_restrict_iff, Unrestricted.atLeast_ge_univ]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, _, ⟨j, hj, rfl⟩, ⟨w, hwk, hwi⟩, ⟨v, hvk, hvj⟩, hne⟩
-    exact ⟨i, ⟨⟨w, hwk, hwi⟩, hi⟩, j, ⟨⟨v, hvk, hvj⟩, hj⟩, fun h ↦ hne (by rw [h])⟩
-  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hi⟩, _, ⟨⟨v, hvk, rfl⟩, hj⟩, hne⟩
-    exact ⟨_, mem_image_of_mem _ hi, _, mem_image_of_mem _ hj, ⟨w, hwk, rfl⟩, ⟨v, hvk, rfl⟩,
-      fun h ↦ hne (h.subset (⟨hwk, rfl⟩ : w ∈ k ∩ twoSided μ (μ w))).2⟩
+      (μ '' k ∩ Ici a).Nontrivial :=
+  nontrivial_restrict_atLeast_ge isGreatest_twoSided fun j _ _ h ↦ congrArg (· ∈ ({j} : Set α)) h
 
--- (67), with one-sided answers
 theorem nontrivial_restrict_atLeast_oneSided :
     (restrict (Unrestricted.atLeast (· ≥ ·) univ (oneSided μ) a) k).Nontrivial ↔
-      (μ '' k ∩ Ici a).Nontrivial := by
-  rw [nontrivial_restrict_iff, Unrestricted.atLeast_ge_univ]
-  constructor
-  · rintro ⟨_, ⟨i, hi, rfl⟩, _, ⟨j, hj, rfl⟩, ⟨w, hwk, hwi⟩, ⟨v, hvk, hvj⟩, hne⟩
-    have key : ∀ {i j : α} {v : W}, a ≤ i → a ≤ j → i ≤ j → v ∈ k → j ≤ μ v →
-        k ∩ oneSided μ i ≠ k ∩ oneSided μ j → (μ '' k ∩ Ici a).Nontrivial := by
-      intro i j v hi hj hij hvk hvj hne
-      obtain ⟨u, hu, hnu⟩ : ∃ u ∈ k ∩ oneSided μ i, u ∉ k ∩ oneSided μ j := by
-        by_contra hc
-        push_neg at hc
-        exact hne (Subset.antisymm hc (inter_subset_inter_right _ (antitone_oneSided hij)))
-      have hiu : i ≤ μ u := hu.2
-      exact ⟨μ u, ⟨⟨u, hu.1, rfl⟩, hi.trans hiu⟩, μ v, ⟨⟨v, hvk, rfl⟩, hj.trans hvj⟩,
-        fun h ↦ hnu ⟨hu.1, le_of_le_of_eq hvj h.symm⟩⟩
-    rcases le_total i j with hij | hji
-    · exact key hi hj hij hvk hvj hne
-    · exact key hj hi hji hwk hwi hne.symm
-  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hi⟩, _, ⟨⟨v, hvk, rfl⟩, hj⟩, hne⟩
-    have key : ∀ {w v : W}, w ∈ k → v ∈ k → a ≤ μ w → a ≤ μ v → μ w < μ v →
-        ∃ p ∈ oneSided μ '' Ici a, ∃ q ∈ oneSided μ '' Ici a,
-          (k ∩ p).Nonempty ∧ (k ∩ q).Nonempty ∧ k ∩ p ≠ k ∩ q := by
-      intro w v hwk hvk hi hj hlt
-      refine ⟨_, mem_image_of_mem _ self_mem_Ici, _, mem_image_of_mem _ hj, ⟨w, hwk, hi⟩,
-        ⟨v, hvk, le_rfl⟩, fun h ↦ ?_⟩
-      have hw : w ∈ k ∩ oneSided μ (μ v) := h.subset ⟨hwk, hi⟩
-      exact absurd hw.2 (not_le.2 hlt)
-    rcases hne.lt_or_gt with hlt | hlt
-    · exact key hwk hvk hi hj hlt
-    · exact key hvk hwk hj hi hlt
+      (μ '' k ∩ Ici a).Nontrivial :=
+  nontrivial_restrict_atLeast_ge isGreatest_oneSided fun j _ _ h ↦ congrArg (· ∈ Ici j) h
 
 /-- *At least `a`* satisfies the Maxim of Interactive Sincerity just in case the speaker's
 information leaves open two numbers from `a` up. -/

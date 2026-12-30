@@ -30,8 +30,10 @@ the inquisitive entries add only the possibilities they draw attention to.
   alternative is true restricts *at least* to at most one possibility.
 * `Inquisitive.Unrestricted.not_interactiveSincerity_of_only`: a speaker who knows *only `i`* cannot
   sincerely say *at least `i`*.
-* `Inquisitive.Unrestricted.sUnion_exh_atLeast`: exhaustifying the possibilities of *at least `p`*
-  leaves their union equal to `p`.
+* `Inquisitive.Unrestricted.nontrivial_restrict_atLeast_ge`: on ranked values, *at least `a`* keeps
+  several possibilities iff the speaker leaves open two values from `a` up.
+* `Inquisitive.Unrestricted.sUnion_exh_atLeast`: exhaustifying the possibilities of *at least `i`*
+  on a scale of entailment leaves their union equal to the content of `i`.
 
 ## Implementation notes
 
@@ -144,17 +146,43 @@ theorem not_interactiveSincerity_of_only [Std.Antisymm S]
   not_interactiveSincerity hi
     (subsingleton_restrict_atLeast fun w hw ↦ (Focus.only_eq_true_iff.1 (hk w hw)).2)
 
+/-- If a value `μ w` settles which alternatives are true at `w` and is the strongest of them, then
+*at least `a`* keeps several possibilities within an information set just in case the set leaves
+open two values from `a` up. -/
+theorem nontrivial_restrict_atLeast_ge [PartialOrder ι] {μ : W → ι} {a : ι}
+    (h : ∀ w, IsGreatest {j ∈ C | w ∈ P j} (μ w)) (hP : ∀ j, (· ∈ P j).FactorsThrough μ) :
+    (restrict (atLeast (· ≥ ·) C P a) k).Nontrivial ↔ (μ '' k ∩ Ici a).Nontrivial := by
+  rw [nontrivial_restrict_iff]
+  constructor
+  · rintro ⟨_, ⟨i, ⟨hi, hai⟩, rfl⟩, _, ⟨j, ⟨hj, haj⟩, rfl⟩, ⟨w, hwk, hw⟩, ⟨v, hvk, hv⟩, hne⟩
+    by_contra hs
+    have key {i j u v} (hi : i ∈ C) (hai : a ≤ i) (hu : u ∈ k ∩ P i) (hj : j ∈ C) (haj : a ≤ j)
+        (hv : v ∈ k ∩ P j) : u ∈ k ∩ P j :=
+      ⟨hu.1, (hP j (not_nontrivial_iff.1 hs
+        ⟨mem_image_of_mem μ hu.1, hai.trans ((h u).2 ⟨hi, hu.2⟩)⟩
+        ⟨mem_image_of_mem μ hv.1, haj.trans ((h v).2 ⟨hj, hv.2⟩)⟩)).mpr hv.2⟩
+    exact hne (Subset.antisymm (fun _ hu ↦ key hi hai hu hj haj ⟨hvk, hv⟩)
+      fun _ hu ↦ key hj haj hu hi hai ⟨hwk, hw⟩)
+  · rintro ⟨_, ⟨⟨w, hwk, rfl⟩, hw⟩, _, ⟨⟨v, hvk, rfl⟩, hv⟩, hne⟩
+    refine ⟨_, ⟨_, ⟨(h w).1.1, hw⟩, rfl⟩, _, ⟨_, ⟨(h v).1.1, hv⟩, rfl⟩, ⟨w, hwk, (h w).1.2⟩,
+      ⟨v, hvk, (h v).1.2⟩, fun he ↦ hne (le_antisymm ?_ ?_)⟩
+    · exact (h v).2 ⟨(h w).1.1, (he.symm.subset ⟨hvk, (h v).1.2⟩).2⟩
+    · exact (h w).2 ⟨(h v).1.1, (he.subset ⟨hwk, (h w).1.2⟩).2⟩
+
 /-! ### Exhaustification -/
 
-/-- Exhaustifying each possibility that *at least `p`* raises against the alternatives leaves
-their union equal to `p`, when each world of `p` has a strongest true alternative. -/
-theorem sUnion_exh_atLeast {C : Set (Set W)} {p : Set W} (hp : p ∈ C)
-    (h : ∀ w ∈ p, ∃ q, IsLeast {q ∈ C | w ∈ q} q) :
-    ⋃₀ (exh C '' atLeast (· ⊆ ·) C id p) = p := by
+/-- On a scale of entailment, exhaustifying each possibility that *at least `i`* raises against the
+alternatives leaves their union equal to the content of `i`, when each world of that content has a
+strongest true alternative. -/
+theorem sUnion_exh_atLeast (hi : i ∈ C) (hS : ∀ j ∈ C, S j i ↔ P j ⊆ P i)
+    (h : ∀ w ∈ P i, ∃ q, IsLeast {q ∈ P '' C | w ∈ q} q) :
+    ⋃₀ (exh (P '' C) '' atLeast S C P i) = P i := by
   refine Subset.antisymm (sUnion_subset ?_) fun w hw ↦ ?_
-  · rintro _ ⟨_, ⟨q, ⟨-, hqp⟩, rfl⟩, rfl⟩
-    exact (exh_subset C q).trans hqp
-  · obtain ⟨q, hq⟩ := h w hw
-    exact ⟨_, ⟨q, ⟨q, ⟨hq.1.1, hq.2 ⟨hp, hw⟩⟩, rfl⟩, rfl⟩, (mem_exh_iff_isLeast_of_mem hq.1.1).2 hq⟩
+  · rintro _ ⟨_, ⟨j, ⟨hj, hji⟩, rfl⟩, rfl⟩
+    exact (exh_subset _ _).trans ((hS j hj).1 hji)
+  · obtain ⟨_, hq⟩ := h w hw
+    obtain ⟨j, hj, rfl⟩ := hq.1.1
+    exact ⟨_, ⟨P j, ⟨j, ⟨hj, (hS j hj).2 (hq.2 ⟨mem_image_of_mem P hi, hw⟩)⟩, rfl⟩, rfl⟩,
+      (mem_exh_iff_isLeast_of_mem hq.1.1).2 hq⟩
 
 end Inquisitive.Unrestricted
