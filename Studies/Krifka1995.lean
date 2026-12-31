@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Exhaustification.Basic
 
 /-!
@@ -7,49 +8,56 @@ public import Linglib.Semantics.Exhaustification.Basic
 
 A polarity item introduces alternatives, and its distribution follows from how the proposition it
 yields is ordered with respect to the alternative propositions, together with the kind of assertion
-made.
+made. A sentence with a polarity item therefore has a meaning with alternatives, and an operator on
+the sentence applies to the proposition and to each alternative. A monotone operator keeps the order
+between the proposition and its alternatives, and an antitone one reverses it.
 
-A *BFA structure* is a triple of a background, a foreground, and a set of alternatives to the
-foreground. The background applied to the foreground is its proposition, and applied to the
-alternatives it gives the alternative propositions. A monotone operator keeps the order between the
-proposition and its alternatives, and an antitone one reverses it.
+The item *anything* denotes the most general property, that of being a thing, and its alternatives
+are all the stronger properties. The alternatives of its stressed variant leave out the properties
+that hold of minor things.
 
 A *scalar assertion* in a common ground keeps the worlds at which the proposition holds and no
 strictly stronger alternative does. It adds nothing to the proposition if the proposition entails
-its alternatives, as under negation. It is empty if and only if the alternatives that are strictly
-stronger cover the proposition. The alternatives of a weak polarity item together make up its
-foreground, so in a positive sentence they cover the proposition.
+its alternatives, as in *Mary didn't see anything*. It is empty if and only if the alternatives that
+are strictly stronger cover the proposition. For *Mary saw anything* it is empty unless there is
+exactly one world in the common ground at which Mary saw a thing.
 
 An *emphatic assertion* is defined if the proposition is less likely than each alternative
 proposition and less likely than their conjunction. The second condition implies the first if a
 proposition is at least as likely as those that entail it. The assertion is undefined where an
-alternative entails the proposition, and under negation it is undefined where the alternatives cover
-the proposition. A strong polarity item therefore has alternatives that do not make up its
-foreground.
+alternative entails the proposition, as in a positive sentence with a polarity item. Under negation
+it is defined if and only if the alternatives do not cover the proposition in the common ground. An
+item whose alternatives together make up its meaning is therefore excluded from emphatic assertions.
 
 ## Main results
 
-* `Krifka1995.BFA.scalAssert_eq_exh_inter_Iio`: scalar assertion is exhaustification against the
+* `Krifka1995.scalAssert_eq_exh_inter_Iio`: scalar assertion is exhaustification against the
   strictly stronger alternatives.
-* `Krifka1995.BFA.scalAssert_eq_of_forall_subset`: it is vacuous where the proposition entails its
-  alternatives.
-* `Krifka1995.BFA.scalAssert_eq_empty_iff`: it is empty where the strictly stronger alternatives
-  cover the proposition.
-* `Krifka1995.BFA.emphAssertable_iff`: an emphatic assertion is defined where the proposition is
-  less likely than the conjunction of its alternatives.
-* `Krifka1995.BFA.not_emphAssertable_map_compl`: under negation it is undefined where the
-  alternatives cover the proposition.
+* `Krifka1995.scalAssert_anything_eq_empty_iff`: the scalar assertion of a positive sentence with
+  *anything* is empty unless the sentence holds at exactly one world of the common ground.
+* `Krifka1995.emphAssertable_iff`: an emphatic assertion is defined where the proposition is less
+  likely than the conjunction of its alternatives.
+* `Krifka1995.emphAssertable_compl_iff`: under negation an emphatic assertion is defined where the
+  alternatives do not cover the proposition.
+* `Krifka1995.not_emphAssertable_compl_of_sSup_eq`: under negation it is undefined for an item whose
+  alternatives together make up its meaning.
 
 ## Implementation notes
 
-* The foreground and its alternatives have an arbitrary type `D`, and the background is a function
-  from `D` to propositions. The source requires that the foreground not be among the alternatives
-  and remarks that nothing of theoretical importance hinges on it; the requirement is not a field
-  here.
-* `BFA.map` is the rule for applying an operator to a BFA structure. The rule for applying a BFA
-  structure to an argument is not stated, since the background here already yields a proposition.
-* The likelihood `p <_c q` is a relation `lt` on propositions, and the common ground enters by
-  intersection.
+* The source works with triples of a background, a foreground, and a set of alternatives to the
+  foreground. Here the foreground and its alternatives are a `WithAlternatives`, and the background
+  is a function applied by the functorial map. The two rules of the source, for applying an operator
+  to a triple and a triple to an argument, compose the background with a function, so they are
+  further maps. Both kinds of assertion depend on the background only through the proposition and
+  the alternative propositions.
+* An expression that modifies the foreground, such as *at all* in *any present at all*, has to be
+  composed with it before the background is applied, since the map does not keep the two apart.
+* The source requires that the foreground not be among the alternatives and remarks that nothing of
+  theoretical importance hinges on it; the requirement is not imposed here.
+* A property is a function from worlds to sets of entities, and strength is the pointwise order.
+* Likelihood in a common ground is a map `μ` from propositions to a preorder, and the common ground
+  enters by intersection. With `μ` the identity, less likely means strictly stronger, which is the
+  form the source gives the conditions where the propositions are ordered by strength.
 * Strength is relative to the common ground, as in the definition of scalar assertion. An
   alternative that the common ground makes equivalent to the proposition is not strictly stronger
   there, so covering the proposition does not by itself make scalar assertion empty.
@@ -68,146 +76,215 @@ foreground.
 
 namespace Krifka1995
 
-open Exhaustification
+open Exhaustification Set
 
-variable {W D : Type*}
-
-/-- A BFA structure consists of a background, a foreground, and the alternatives to the
-foreground. -/
-structure BFA (W D : Type*) where
-  /-- The background, which applies to the foreground and to its alternatives. -/
-  background : D → Set W
-  /-- The foreground, the polarity item or the item in focus. -/
-  foreground : D
-  /-- The alternatives to the foreground. -/
-  alternatives : Set D
-
-namespace BFA
-
-variable {s : BFA W D} {c : Set W} {F' : D} {α : Set W → Set W}
-
-/-- The proposition of a BFA structure, the background applied to the foreground. -/
-def prop (s : BFA W D) : Set W := s.background s.foreground
-
-/-- (25a): An operator applies to the background of a BFA structure. -/
-@[simps] def map (α : Set W → Set W) (s : BFA W D) : BFA W D :=
-  ⟨α ∘ s.background, s.foreground, s.alternatives⟩
-
-@[simp] theorem prop_map (α : Set W → Set W) (s : BFA W D) : (s.map α).prop = α s.prop := rfl
-
-theorem map_map (α β : Set W → Set W) (s : BFA W D) : (s.map α).map β = s.map (β ∘ α) := rfl
-
-@[simp] theorem map_id (s : BFA W D) : s.map id = s := rfl
+universe u
 
 /-! ### Scalar assertion -/
 
-/-- (31b): The scalar assertion of a BFA structure restricts the common ground to the worlds of
-its proposition at which no alternative that is strictly stronger in the common ground holds. -/
-def scalAssert (s : BFA W D) (c : Set W) : Set W :=
-  {i | i ∈ c ∧ i ∈ s.prop ∧
-    ¬ ∃ F' ∈ s.alternatives, c ∩ s.background F' ⊂ c ∩ s.prop ∧ i ∈ s.background F'}
+section ScalAssert
 
-theorem scalAssert_subset (s : BFA W D) (c : Set W) : s.scalAssert c ⊆ c ∩ s.prop :=
-  fun _ h ↦ ⟨h.1, h.2.1⟩
+variable {W : Type*} {m : WithAlternatives (Set W)} {c : Set W}
 
-/-- (31a): The alternative propositions are informationally ordered with respect to the
-proposition in the common ground. -/
-def IsOrdered (s : BFA W D) (c : Set W) : Prop :=
-  ∀ F' ∈ s.alternatives, c ∩ s.background F' ⊆ c ∩ s.prop ∨ c ∩ s.prop ⊆ c ∩ s.background F'
+/-- (31b): The scalar assertion of a proposition with alternatives restricts the common ground to
+the worlds of the proposition at which no alternative that is strictly stronger in the common ground
+holds. -/
+def scalAssert (m : WithAlternatives (Set W)) (c : Set W) : Set W :=
+  {i | i ∈ c ∧ i ∈ m.ordinary ∧ ¬ ∃ q ∈ m.alternatives, c ∩ q ⊂ c ∩ m.ordinary ∧ i ∈ q}
 
 /-- Scalar assertion is the exhaustification of the proposition in the common ground against the
 strictly stronger alternatives. -/
-theorem scalAssert_eq_exh_inter_Iio (s : BFA W D) (c : Set W) : s.scalAssert c =
-    exh ((fun F' ↦ c ∩ s.background F') '' s.alternatives ∩ Set.Iio (c ∩ s.prop)) (c ∩ s.prop) := by
+theorem scalAssert_eq_exh_inter_Iio (m : WithAlternatives (Set W)) (c : Set W) : scalAssert m c =
+    exh ((c ∩ ·) '' m.alternatives ∩ Iio (c ∩ m.ordinary)) (c ∩ m.ordinary) := by
   ext i
-  simp only [mem_exh_inter_Iio, Set.forall_mem_image, scalAssert]
+  simp only [mem_exh_inter_Iio, forall_mem_image, scalAssert]
   grind
 
-theorem scalAssert_eq_exh (h : s.IsOrdered c) :
-    s.scalAssert c = exh ((fun F' ↦ c ∩ s.background F') '' s.alternatives) (c ∩ s.prop) :=
-  (scalAssert_eq_exh_inter_Iio s c).trans (exh_inter_Iio_eq_exh (Set.forall_mem_image.2 h))
+-- (31a): the alternatives are informationally ordered with respect to the proposition.
+theorem scalAssert_eq_exh
+    (h : ∀ q ∈ m.alternatives, c ∩ q ⊆ c ∩ m.ordinary ∨ c ∩ m.ordinary ⊆ c ∩ q) :
+    scalAssert m c = exh ((c ∩ ·) '' m.alternatives) (c ∩ m.ordinary) :=
+  (scalAssert_eq_exh_inter_Iio m c).trans (exh_inter_Iio_eq_exh (forall_mem_image.2 h))
 
-/-- (33): Where the proposition entails every alternative proposition in the common ground,
-scalar assertion adds the proposition and nothing else. -/
-theorem scalAssert_eq_of_forall_subset
-    (h : ∀ F' ∈ s.alternatives, c ∩ s.prop ⊆ c ∩ s.background F') :
-    s.scalAssert c = c ∩ s.prop :=
-  (scalAssert_subset s c).antisymm fun _ hi ↦
-    ⟨hi.1, hi.2, fun ⟨F', hF', hss, _⟩ ↦ hss.2 (h F' hF')⟩
-
-/-- (32): Scalar assertion yields the empty common ground if and only if the alternatives that are
-strictly stronger in the common ground cover the proposition. -/
-theorem scalAssert_eq_empty_iff : s.scalAssert c = ∅ ↔
-    Dominated ((fun F' ↦ c ∩ s.background F') '' s.alternatives) (c ∩ s.prop) := by
+theorem scalAssert_eq_empty_iff :
+    scalAssert m c = ∅ ↔ Dominated ((c ∩ ·) '' m.alternatives) (c ∩ m.ordinary) := by
   rw [scalAssert_eq_exh_inter_Iio, exh_inter_Iio_eq_empty_iff]
 
--- (27): Under negation the proposition entails the alternatives it was entailed by.
-theorem scalAssert_map_compl (h : ∀ F' ∈ s.alternatives, s.background F' ⊆ s.prop) :
-    (s.map compl).scalAssert c = c ∩ s.propᶜ :=
-  scalAssert_eq_of_forall_subset fun F' hF' ↦
-    Set.inter_subset_inter_right c (Set.compl_subset_compl.2 (h F' hF'))
+theorem scalAssert_eq_inter (h : ∀ q ∈ m.alternatives, c ∩ m.ordinary ⊆ c ∩ q) :
+    scalAssert m c = c ∩ m.ordinary := by
+  rw [scalAssert_eq_exh fun q hq ↦ .inr (h q hq), exh_eq_self (forall_mem_image.2 h)]
+
+end ScalAssert
 
 /-! ### Emphatic assertion -/
 
-/-- (40): The emphatic assertion of a BFA structure is defined when its proposition is less
-likely in the common ground than each alternative proposition and than their conjunction. -/
-structure EmphAssertable (lt : Set W → Set W → Prop) (s : BFA W D) (c : Set W) : Prop where
-  /-- (a): The proposition is less likely than each alternative proposition. -/
-  lt_of_mem : ∀ F' ∈ s.alternatives, lt (c ∩ s.prop) (c ∩ s.background F')
-  /-- (b): The proposition is less likely than the conjunction of the alternative
-  propositions. -/
-  lt_iInter : lt (c ∩ s.prop) (⋂ F' ∈ s.alternatives, c ∩ s.background F')
+section EmphAssertable
+
+variable {W α : Type*} [Preorder α] {μ : Set W → α} {m : WithAlternatives (Set W)} {c q : Set W}
+
+/-- (40): The emphatic assertion of a proposition with alternatives is defined when the proposition
+is less likely in the common ground than each alternative and than their conjunction. -/
+structure EmphAssertable (μ : Set W → α) (m : WithAlternatives (Set W)) (c : Set W) : Prop where
+  /-- (a): The proposition is less likely than each alternative. -/
+  lt_of_mem : ∀ q ∈ m.alternatives, μ (c ∩ m.ordinary) < μ (c ∩ q)
+  /-- (b): The proposition is less likely than the conjunction of the alternatives. -/
+  lt_iInter : μ (c ∩ m.ordinary) < μ (⋂ q ∈ m.alternatives, c ∩ q)
 
 /-- The second condition implies the first for a likelihood on which a proposition is at least as
 likely as those that entail it. -/
-theorem emphAssertable_iff {lt : Set W → Set W → Prop}
-    (hlt : ∀ ⦃p q r : Set W⦄, lt p q → q ⊆ r → lt p r) :
-    EmphAssertable lt s c ↔ lt (c ∩ s.prop) (⋂ F' ∈ s.alternatives, c ∩ s.background F') :=
-  ⟨fun h ↦ h.lt_iInter, fun h ↦ ⟨fun _ hF' ↦ hlt h (Set.biInter_subset_of_mem hF'), h⟩⟩
+theorem emphAssertable_iff (hμ : Monotone μ) :
+    EmphAssertable μ m c ↔ μ (c ∩ m.ordinary) < μ (⋂ q ∈ m.alternatives, c ∩ q) :=
+  ⟨fun h ↦ h.lt_iInter, fun h ↦ ⟨fun _ hq ↦ h.trans_le (hμ (biInter_subset_of_mem hq)), h⟩⟩
 
-namespace EmphAssertable
-
-variable {lt : Set W → Set W → Prop}
-  (hlt : ∀ p q : Set W, p ⊆ q ∨ q ⊆ p → lt p q → p ⊂ q)
-
-include hlt
-
--- (41a)
-theorem ssubset (h : EmphAssertable lt s c) (hF' : F' ∈ s.alternatives)
-    (hcomp : c ∩ s.prop ⊆ c ∩ s.background F' ∨ c ∩ s.background F' ⊆ c ∩ s.prop) :
-    c ∩ s.prop ⊂ c ∩ s.background F' :=
-  hlt _ _ hcomp (h.lt_of_mem F' hF')
-
--- (41b)
-theorem ssubset_iInter (h : EmphAssertable lt s c) (hord : s.IsOrdered c) :
-    c ∩ s.prop ⊂ ⋂ F' ∈ s.alternatives, c ∩ s.background F' :=
-  hlt _ _ (.inl (Set.subset_iInter₂ fun F' hF' ↦ (h.ssubset hlt hF' (hord F' hF').symm).1))
-    h.lt_iInter
-
--- (42b): not defined where an alternative proposition entails the proposition.
-theorem not_subset (h : EmphAssertable lt s c) (hF' : F' ∈ s.alternatives) :
-    ¬ c ∩ s.background F' ⊆ c ∩ s.prop :=
-  fun hle ↦ (h.ssubset hlt hF' (.inr hle)).2 hle
+theorem EmphAssertable.not_subset (h : EmphAssertable μ m c) (hμ : Monotone μ)
+    (hq : q ∈ m.alternatives) : ¬ c ∩ q ⊆ c ∩ m.ordinary :=
+  fun hle ↦ (h.lt_of_mem q hq).not_ge (hμ hle)
 
 end EmphAssertable
 
-/-- Under negation an emphatic assertion is not defined where the alternatives cover the
-proposition and each entails it, so the alternatives of a strong polarity item are not
-exhaustive. -/
-theorem not_emphAssertable_map_compl {lt : Set W → Set W → Prop}
-    (hlt : ∀ p q : Set W, p ⊆ q ∨ q ⊆ p → lt p q → p ⊂ q)
-    (hsub : ∀ F' ∈ s.alternatives, s.background F' ⊆ s.prop)
-    (hcover : s.prop ⊆ ⋃ F' ∈ s.alternatives, s.background F') (hne : s.alternatives.Nonempty) :
-    ¬ EmphAssertable lt (s.map compl) c := fun h ↦ by
-  have hord : (s.map compl).IsOrdered c := fun F' hF' ↦
-    .inr (Set.inter_subset_inter_right c (Set.compl_subset_compl.2 (hsub F' hF')))
-  refine (h.ssubset_iInter hlt hord).2 fun i hi ↦ ?_
-  obtain ⟨F₀, hF₀⟩ := hne
-  have hic : i ∈ c := (Set.mem_iInter₂.1 hi F₀ hF₀).1
-  refine ⟨hic, fun hip ↦ ?_⟩
-  obtain ⟨F', hF', hiF'⟩ := Set.mem_iUnion₂.1 (hcover hip)
-  exact (Set.mem_iInter₂.1 hi F' hF').2 hiF'
+/-! ### Negation -/
 
-end BFA
+section Negation
+
+variable {W : Type u} {α : Type*} [Preorder α] {μ : Set W → α} {m : WithAlternatives (Set W)}
+  {c : Set W}
+
+-- (27): Under negation the proposition entails the alternatives it was entailed by.
+theorem scalAssert_compl (h : ∀ q ∈ m.alternatives, q ⊆ m.ordinary) :
+    scalAssert (compl <$> m) c = c ∩ m.ordinaryᶜ :=
+  scalAssert_eq_inter fun q hq ↦ by
+    obtain ⟨r, hr, rfl⟩ := WithAlternatives.mem_alternatives_map.1 hq
+    exact inter_subset_inter_right c (compl_subset_compl.2 (h r hr))
+
+theorem iInter_compl_alternatives (hne : m.alternatives.Nonempty) :
+    ⋂ q ∈ (compl <$> m).alternatives, c ∩ q = c \ ⋃₀ m.alternatives := by
+  obtain ⟨r, hr⟩ := hne
+  ext i
+  simp only [mem_iInter, WithAlternatives.mem_alternatives_map, forall_exists_index, and_imp,
+    forall_apply_eq_imp_iff₂, mem_inter_iff, mem_compl_iff, mem_sdiff, mem_sUnion, not_exists,
+    not_and]
+  exact ⟨fun hi ↦ ⟨(hi r hr).1, fun q hq ↦ (hi q hq).2⟩, fun hi q hq ↦ ⟨hi.1, hi.2 q hq⟩⟩
+
+theorem not_emphAssertable_compl (hμ : Monotone μ) (hne : m.alternatives.Nonempty)
+    (hcover : c ∩ m.ordinary ⊆ ⋃₀ m.alternatives) : ¬ EmphAssertable μ (compl <$> m) c := by
+  rw [emphAssertable_iff hμ, iInter_compl_alternatives hne]
+  exact fun hlt ↦ hlt.not_ge (hμ fun i hi ↦ ⟨hi.1, fun hp ↦ hi.2 (hcover ⟨hi.1, hp⟩)⟩)
+
+/-- Under negation, where the alternatives entail the proposition, an emphatic assertion is defined
+if and only if the alternatives do not cover the proposition in the common ground. -/
+theorem emphAssertable_compl_iff (hμ : StrictMono μ) (hne : m.alternatives.Nonempty)
+    (h : ∀ q ∈ m.alternatives, q ⊆ m.ordinary) :
+    EmphAssertable μ (compl <$> m) c ↔ ¬ c ∩ m.ordinary ⊆ ⋃₀ m.alternatives := by
+  refine ⟨fun he hc ↦ not_emphAssertable_compl hμ.monotone hne hc he, fun hc ↦ ?_⟩
+  rw [emphAssertable_iff hμ.monotone, iInter_compl_alternatives hne]
+  refine hμ (ssubset_of_subset_not_subset
+    (fun i hi ↦ ⟨hi.1, fun ⟨q, hq, hiq⟩ ↦ hi.2 (h q hq hiq)⟩) fun hle ↦ hc fun i hi ↦ ?_)
+  by_contra hn
+  exact (hle ⟨hi.1, hn⟩).2 hi.2
+
+end Negation
+
+/-! ### *Anything* -/
+
+section Anything
+
+variable {W E : Type u} {α : Type*} [Preorder α] {μ : Set W → α} {thing P : W → Set E}
+  {R : W → Set E} {x : WithAlternatives (W → Set E)} {c : Set W}
+
+/-- (23): *Anything* denotes the most general property and has all the stronger properties as its
+alternatives. -/
+def anything (thing : W → Set E) : WithAlternatives (W → Set E) := ⟨thing, Iio thing⟩
+
+/-- (37): Stressed *anything* leaves out of its alternatives the properties of minor things. -/
+def stressedAnything (thing : W → Set E) (min : (W → Set E) → Prop) :
+    WithAlternatives (W → Set E) :=
+  ⟨thing, {P | P < thing ∧ ¬ min P}⟩
+
+/-- (26): The background of *Mary saw anything* maps a property to the worlds at which it holds of
+something in `R`, the entities that Mary saw. -/
+def background (R P : W → Set E) : Set W := {i | (P i ∩ R i).Nonempty}
+
+theorem monotone_background : Monotone (background R) :=
+  fun _ _ h i hi ↦ hi.mono (inter_subset_inter_left _ (h i))
+
+theorem background_sSup (A : Set (W → Set E)) :
+    background R (sSup A) = ⋃₀ (background R '' A) := by
+  ext i
+  simp only [background, sSup_apply, iSup_eq_iUnion, mem_ofPred_eq, Set.Nonempty, mem_inter_iff,
+    mem_iUnion, sUnion_image, Subtype.exists]
+  grind
+
+theorem subset_ordinary_of_mem (hx : ∀ P ∈ x.alternatives, P ≤ x.ordinary) :
+    ∀ q ∈ (background R <$> x).alternatives, q ⊆ (background R <$> x).ordinary := by
+  intro q hq
+  obtain ⟨P, hP, rfl⟩ := WithAlternatives.mem_alternatives_map.1 hq
+  exact monotone_background (hx P hP)
+
+/-- (32): The scalar assertion of *Mary saw anything* is empty unless there is exactly one world in
+the common ground at which Mary saw a thing. -/
+theorem scalAssert_anything_eq_empty_iff :
+    scalAssert (background R <$> anything thing) c = ∅ ↔ ∀ i, c ∩ background R thing ≠ {i} := by
+  classical
+  constructor
+  · intro h i hi
+    have hmem : i ∈ c ∩ background R thing := hi ▸ rfl
+    refine (h ▸ (⟨hmem.1, hmem.2, ?_⟩ : i ∈ scalAssert (background R <$> anything thing) c) :
+      i ∈ (∅ : Set W))
+    rintro ⟨q, -, hlt, hq⟩
+    refine hlt.2 ?_
+    change c ∩ background R thing ⊆ c ∩ q
+    rw [hi]
+    exact singleton_subset_iff.2 ⟨hmem.1, hq⟩
+  · refine fun h ↦ eq_empty_of_forall_notMem fun i ⟨hc, hi, hn⟩ ↦ hn ?_
+    obtain ⟨j, ⟨hjc, hj⟩, hji⟩ : ∃ j ∈ c ∩ background R thing, j ≠ i := by
+      by_contra! hall
+      exact h i (Subset.antisymm hall (singleton_subset_iff.2 ⟨hc, hi⟩))
+    let P : W → Set E := Function.update ⊥ i (thing i)
+    have hP : P ≤ thing := update_le_iff.2 ⟨le_rfl, fun _ _ ↦ bot_le⟩
+    have hjP : j ∉ background R P := by simp [background, P, Function.update_of_ne hji]
+    refine ⟨background R P, WithAlternatives.mem_alternatives_map.2 ⟨P, ?_, rfl⟩, ⟨?_, ?_⟩, ?_⟩
+    · exact lt_of_le_not_ge hP fun hle ↦ hjP (monotone_background hle hj)
+    · exact inter_subset_inter_right c (monotone_background hP)
+    · exact fun hle ↦ hjP (hle ⟨hjc, hj⟩).2
+    · change i ∈ background R thing at hi
+      simpa [background, P] using hi
+
+-- (33): *Mary didn't see anything*
+theorem scalAssert_compl_anything :
+    scalAssert (compl <$> background R <$> anything thing) c = c ∩ (background R thing)ᶜ :=
+  scalAssert_compl (subset_ordinary_of_mem fun _ hP ↦ le_of_lt hP)
+
+-- (42b): *Mary got ANYthing*
+theorem not_emphAssertable_stressedAnything {min : (W → Set E) → Prop} (hμ : Monotone μ)
+    (hP : P < thing) (hmin : ¬ min P) :
+    ¬ EmphAssertable μ (background R <$> stressedAnything thing min) c :=
+  fun h ↦ h.not_subset hμ (WithAlternatives.mem_alternatives_map.2 ⟨P, ⟨hP, hmin⟩, rfl⟩)
+    (inter_subset_inter_right c (monotone_background hP.le))
+
+-- (42a): *Mary didn't get ANYthing*, defined where Mary may have got only minor things.
+theorem emphAssertable_compl_stressedAnything_iff {min : (W → Set E) → Prop} (hμ : StrictMono μ)
+    (hP : P < thing) (hmin : ¬ min P) :
+    EmphAssertable μ (compl <$> background R <$> stressedAnything thing min) c ↔
+      ∃ i ∈ c ∩ background R thing, ∀ Q < thing, ¬ min Q → i ∉ background R Q := by
+  have hne : (background R <$> stressedAnything thing min).alternatives.Nonempty :=
+    ⟨_, WithAlternatives.mem_alternatives_map.2 ⟨P, ⟨hP, hmin⟩, rfl⟩⟩
+  rw [emphAssertable_compl_iff hμ hne (subset_ordinary_of_mem fun _ hQ ↦ le_of_lt hQ.1),
+    not_subset]
+  refine exists_congr fun i ↦ and_congr_right fun _ ↦ ?_
+  simp only [mem_sUnion, WithAlternatives.mem_alternatives_map, stressedAnything, mem_ofPred_eq]
+  grind
+
+/-- An item whose alternatives together make up its meaning, as (24) requires of *anything*, has no
+emphatic assertion under negation. -/
+theorem not_emphAssertable_compl_of_sSup_eq (hμ : Monotone μ) (hne : x.alternatives.Nonempty)
+    (hx : sSup x.alternatives = x.ordinary) :
+    ¬ EmphAssertable μ (compl <$> background R <$> x) c := by
+  have he : (background R <$> x).alternatives = background R '' x.alternatives := by
+    ext; simp only [WithAlternatives.mem_alternatives_map, mem_image]
+  refine not_emphAssertable_compl hμ (he ▸ hne.image _) ?_
+  rw [he, ← background_sSup, hx]
+  exact inter_subset_right
+
+end Anything
 
 end Krifka1995

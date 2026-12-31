@@ -65,10 +65,11 @@ there is an event of the description, so a clause with *pas* is true where the c
   longer a part of the reanalysed sentence is this difference of type: no viewpoint operator applies
   to the new entry.
 * `imm` is the one parameter of the new entry that the context supplies and the old entry lacks.
-* An entry with a sentence frame is a BFA structure of [krifka-1995a] (`FocusEntry.bfa`), and
-  licensing is the first of the two conditions of his emphatic assertion, taken in the common ground
-  of all worlds (`FocusEntry.licensed_of_emphAssertable`). His scalar assertion, which he uses for
-  the weak items, plays no part here: every item is licensed through emphatic assertion.
+* An entry is a value with its focus alternatives and the requirement of emphatic focus. Licensing
+  in a sentence frame is the first of the two conditions of [krifka-1995a]'s emphatic assertion of
+  the frame applied to the value and its alternatives, taken in the common ground of all worlds
+  (`FocusEntry.licensed_of_emphAssertable`). His scalar assertion, which he uses for the weak items,
+  plays no part here: every item is licensed through emphatic assertion.
 * The focus semantic value of a sentence is the image of the entry's alternatives under the sentence
   frame, the pointwise composition of focus semantics. The likelihood `μ` is any monotone map into a
   partial order, a ranking that respects entailment.
@@ -238,15 +239,13 @@ section Emphatic
 
 open Focus
 
+universe u
+
 variable {D α : Type*} [PartialOrder α] {μ : Set W → α} {Q : Set W → Set W} {S : D → Set W}
 
 /-- (5.88): A lexical entry has an ordinary value, focus alternatives of the same type, and may
 have to be used in emphatic focus. -/
-structure FocusEntry (D : Type*) where
-  /-- The ordinary semantic value. -/
-  value : D
-  /-- The focus alternatives. -/
-  alternatives : Set D
+structure FocusEntry (D : Type*) extends WithAlternatives D where
   /-- The entry must be used in emphatic focus. -/
   emphatic : Prop
 
@@ -257,37 +256,30 @@ variable {i : FocusEntry D} {a : D}
 /-- (5.72): An entry is licensed in a sentence frame when, if it requires emphatic focus, the
 sentence is less likely than each of its focus alternatives. -/
 def Licensed (μ : Set W → α) (S : D → Set W) (i : FocusEntry D) : Prop :=
-  i.emphatic → evenPresup μ (S i.value) (S '' i.alternatives)
-
-/-- The BFA structure of [krifka-1995a] that an entry forms with a sentence frame as its
-background. -/
-def bfa (S : D → Set W) (i : FocusEntry D) : Krifka1995.BFA W D := ⟨S, i.value, i.alternatives⟩
-
--- An operator on the sentence applies to the background, as in Krifka's rule.
-theorem bfa_comp (Q : Set W → Set W) (S : D → Set W) (i : FocusEntry D) :
-    i.bfa (Q ∘ S) = (i.bfa S).map Q := rfl
+  i.emphatic → evenPresup μ (S i.ordinary) (S '' i.alternatives)
 
 -- (5.72) asks for the first condition of Krifka's emphatic assertion, in the common ground of all
 -- worlds, and not for the second.
-theorem licensed_of_emphAssertable
-    (h : Krifka1995.BFA.EmphAssertable (fun p q ↦ μ p < μ q) (i.bfa S) Set.univ) :
+theorem licensed_of_emphAssertable {D W : Type u} {μ : Set W → α} {S : D → Set W}
+    {i : FocusEntry D}
+    (h : Krifka1995.EmphAssertable μ (S <$> i.toWithAlternatives) Set.univ) :
     i.Licensed μ S := fun _ ↦ by
   rintro _ ⟨a, ha, rfl⟩
-  simpa [Krifka1995.BFA.prop, bfa] using h.lt_of_mem a ha
+  simpa using h.lt_of_mem (S a) (WithAlternatives.mem_alternatives_map.2 ⟨a, ha, rfl⟩)
 
 -- The loss of emphasis: without the requirement an entry is licensed in every frame.
 theorem licensed_of_not_emphatic (h : ¬ i.emphatic) : i.Licensed μ S := fun he ↦ absurd he h
 
 -- (5.78)
 theorem not_licensed_of_monotone (hμ : Monotone μ) (hQ : Monotone Q) (he : i.emphatic)
-    (ha : a ∈ i.alternatives) (h : S a ⊆ S i.value) : ¬ i.Licensed μ (Q ∘ S) :=
+    (ha : a ∈ i.alternatives) (h : S a ⊆ S i.ordinary) : ¬ i.Licensed μ (Q ∘ S) :=
   fun hl ↦ not_evenPresup_image hμ ha (hQ h) (hl he)
 
 /-- (5.80): Under an antitone operator an emphatic entry whose alternatives all entail the
 sentence is licensed exactly when no alternative is as likely as the sentence. -/
 theorem licensed_iff_of_antitone (hμ : Monotone μ) (hQ : Antitone Q) (he : i.emphatic)
-    (h : ∀ a ∈ i.alternatives, S a ⊆ S i.value) :
-    i.Licensed μ (Q ∘ S) ↔ ∀ a ∈ i.alternatives, μ (Q (S i.value)) ≠ μ (Q (S a)) := by
+    (h : ∀ a ∈ i.alternatives, S a ⊆ S i.ordinary) :
+    i.Licensed μ (Q ∘ S) ↔ ∀ a ∈ i.alternatives, μ (Q (S i.ordinary)) ≠ μ (Q (S a)) := by
   rw [Licensed, imp_iff_right he]
   exact evenPresup_image_iff_ne hμ fun a ha ↦ hQ (h a ha)
 
@@ -326,7 +318,7 @@ theorem clause_subset_clause_mie (hA : ∀ U, A U ⊆ U)
 
 /-- (5.88): The entry of *mie*, with other degree adverbs as its alternatives and the requirement
 of emphatic focus. -/
-def mieEntry (alts : Set (Set Ev → Set Ev)) : FocusEntry (Set Ev → Set Ev) := ⟨mie, alts, True⟩
+def mieEntry (alts : Set (Set Ev → Set Ev)) : FocusEntry (Set Ev → Set Ev) := ⟨⟨mie, alts⟩, True⟩
 
 -- (5.77): *mie* in a positive sentence.
 theorem not_licensed_mieEntry (hμ : Monotone μ) (hQ : Monotone Q) (hA : A ∈ alts)
