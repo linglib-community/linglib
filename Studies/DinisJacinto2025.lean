@@ -213,8 +213,8 @@ theorem finitelyMarginal_iff (hml : ml.IsML) :
     FinitelyMarginal ml ↔ ∀ ⦃x y⦄, ml.AtMostMarginal x y → (Set.Icc x y).Finite := by
   have hs : MarginalSucc ml = (· ⋖ ·) := funext₂ fun _ _ ↦ propext (marginalSucc_iff_covBy hml)
   have hst ⦃x y : α⦄ (h : x < y) : Relation.TransGen (· ⋖ ·) x y ↔ (Set.Icc x y).Finite := by
-    rw [Set.finite_Icc_iff_reflTransGen_covBy h.le, Relation.reflTransGen_iff_eq_or_transGen,
-      or_iff_right h.ne']
+    rw [← Set.not_infinite, ← exists_sorites_covBy_iff h.le, exists_sorites_iff, not_not,
+      Relation.reflTransGen_iff_eq_or_transGen, or_iff_right h.ne']
   rw [FinitelyMarginal, hs]
   refine ⟨fun hf x y h ↦ ?_, fun hf x y h ↦ (hst h.lt).2 (hf h.atMostMarginal)⟩
   rcases atMostMarginal_iff.1 h with rfl | h | h

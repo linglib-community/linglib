@@ -6,8 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Comparable
+public import Mathlib.Order.Cover
+public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Core.Order.Cover
 public import Linglib.Semantics.Degree.Sorites.Basic
 
 /-!
@@ -44,15 +45,23 @@ other, and van Rooij takes the paradox to arise there.
 
 public section
 
-open Relation
+open Relation Set
 
 /-! ### Steps along a series -/
 
 /-- In a series, some predicate satisfies the premises of a soritical argument along succession from
-one member to a later one exactly when infinitely many members lie between them. -/
+`a` to a later member `b` exactly when infinitely many members lie between them. One such predicate
+is being only finitely many members after `a`. -/
 theorem exists_sorites_covBy_iff {α : Type*} [LinearOrder α] {a b : α} (hab : a ≤ b) :
-    (∃ P, Sorites P (· ⋖ ·) a b) ↔ (Set.Icc a b).Infinite :=
-  exists_sorites_iff.trans (not_congr (Set.finite_Icc_iff_reflTransGen_covBy hab).symm)
+    (∃ P, Sorites P (· ⋖ ·) a b) ↔ (Icc a b).Infinite := by
+  refine ⟨fun ⟨P, h⟩ hfin ↦ ?_, fun h ↦ ⟨fun x ↦ (Icc a x).Finite, by simp, fun x y hx hxy ↦
+    (hx.union (hxy.Icc_eq ▸ toFinite _)).subset Icc_subset_Icc_union_Icc, h⟩⟩
+  obtain ⟨m, ⟨hm, hPm⟩, hmax⟩ := (hfin.sep P).exists_maximal ⟨a, left_mem_Icc.2 hab, h.base⟩
+  have hmb : m < b := hm.2.lt_of_ne fun he ↦ h.counter (he ▸ hPm)
+  obtain ⟨c, hc, hmin⟩ := (hfin.subset (Ioc_subset_Icc_self.trans
+    (Icc_subset_Icc_left hm.1))).exists_minimal ⟨b, hmb, le_rfl⟩
+  have hmc : m ⋖ c := ⟨hc.1, fun z hz hzc ↦ (hmin ⟨hz, hzc.le.trans hc.2⟩ hzc.le).not_gt hzc⟩
+  exact (hmax ⟨⟨hm.1.trans hc.1.le, hc.2⟩, h.tolerance hPm hmc⟩ hc.1.le).not_gt hc.1
 
 /-! ### Steps that a monotone map does not tell apart -/
 
