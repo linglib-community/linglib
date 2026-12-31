@@ -1,12 +1,12 @@
 module
 
-public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
 public import Linglib.Semantics.Degree.Marginality.Hom
 public import Linglib.Semantics.Degree.Marginality.Hyperreal
 public import Studies.Itzhaki2021
 public import Mathlib.Analysis.Real.Hyperreal
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Order.CountableDenseLinearOrder
+public import Mathlib.Order.SuccPred.LinearLocallyFinite
 
 /-!
 # Dinis and Jacinto (2025): A Theory of Marginal and Large Difference
@@ -212,11 +212,14 @@ def FinitelyMarginal : Prop :=
 theorem finitelyMarginal_iff (hml : ml.IsML) :
     FinitelyMarginal ml ↔ ∀ ⦃x y⦄, ml.AtMostMarginal x y → (Set.Icc x y).Finite := by
   have hs : MarginalSucc ml = (· ⋖ ·) := funext₂ fun _ _ ↦ propext (marginalSucc_iff_covBy hml)
+  have hst ⦃x y : α⦄ (h : x < y) : Relation.TransGen (· ⋖ ·) x y ↔ (Set.Icc x y).Finite := by
+    rw [← Set.not_infinite, ← exists_sorites_covBy_iff h.le, exists_sorites_iff, not_not,
+      Relation.reflTransGen_iff_eq_or_transGen, or_iff_right h.ne']
   rw [FinitelyMarginal, hs]
-  refine ⟨fun hf x y h ↦ ?_, fun hf x y h ↦ (hf h.atMostMarginal).transGen_covBy h.lt⟩
+  refine ⟨fun hf x y h ↦ ?_, fun hf x y h ↦ (hst h.lt).2 (hf h.atMostMarginal)⟩
   rcases atMostMarginal_iff.1 h with rfl | h | h
   · simp
-  · exact (hf h).finite_Icc
+  · exact (hst h.lt).1 (hf h)
   · simp [h.lt]
 
 /-- The degrees of a block of a finitely marginal scale are a locally finite order. -/
@@ -233,9 +236,12 @@ degrees of each block, a locally finite linear order, embed in the integers. -/
 theorem exists_isHom_lex_rat_int [Countable α] (hml : ml.IsML) (hf : FinitelyMarginal ml) :
     ∃ f : α → ℚ ×ₗ ℤ, ml.IsHom (lex ℚ ℤ) f := by
   obtain ⟨e⟩ := Order.embedding_from_countable_to_dense ml.Block ℚ
-  have g (q : ml.Block) : Nonempty ({x // ml.toBlock x = q} ↪o ℤ) :=
+  have g (q : ml.Block) : Nonempty ({x // ml.toBlock x = q} ↪o ℤ) := by
     let := hf.locallyFiniteOrder hml q
-    nonempty_orderEmbedding_int _
+    let := LinearLocallyFiniteOrder.succOrder {x // ml.toBlock x = q}
+    let := LinearLocallyFiniteOrder.predOrder {x // ml.toBlock x = q}
+    obtain ⟨x, hx⟩ := toBlock_surjective ml q
+    exact ⟨.ofStrictMono (toZ ⟨x, hx⟩) toZ_strictMono⟩
   exact ⟨_, isHom_toLex e fun q ↦ (g q).some⟩
 
 -- §4.4
@@ -343,10 +349,13 @@ theorem sorites_covBy_not_bald (hml : ml.IsML) (hx : ¬ Bald ml e x) :
     Sorites (¬ Bald ml e ·) (· ⋖ ·) x e :=
   (sorites_not_bald hx).mono fun _ _ ↦ hml.atMostMarginal_of_covBy
 
--- They are inconsistent, for every predicate, in a series with finitely many members between any
--- two (§6).
-example [LocallyFiniteOrder α] {P : α → Prop} (h : x ≤ e) : ¬ Sorites P (· ⋖ ·) x e :=
-  not_sorites_covBy h
+-- §6: some predicate satisfies them exactly when infinitely many members lie between the two ends,
+-- and so none does in a finite series.
+example (h : x ≤ e) : (∃ P, Sorites P (· ⋖ ·) x e) ↔ (Set.Icc x e).Infinite :=
+  exists_sorites_covBy_iff h
+
+example [Finite α] {P : α → Prop} (h : x ≤ e) : ¬ Sorites P (· ⋖ ·) x e := fun hP ↦
+  (exists_sorites_covBy_iff h).1 ⟨P, hP⟩ (Set.toFinite _)
 
 example :
     ¬ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (0, 0)) ∧ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (1, 0)) :=

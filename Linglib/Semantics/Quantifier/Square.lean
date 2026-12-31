@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Logic.Aristotelian.Square
+public import Linglib.Logic.Aristotelian.Square.Basic
 
 /-!
 # The square of opposition of a quantifier

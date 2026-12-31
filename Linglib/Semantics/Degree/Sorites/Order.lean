@@ -6,7 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Comparable
-public import Mathlib.Order.Interval.Finset.Basic
+public import Mathlib.Order.Cover
+public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Semantics.Degree.Sorites.Basic
 
@@ -14,10 +15,10 @@ public import Linglib.Semantics.Degree.Sorites.Basic
 # Soritical arguments on ordered sets
 
 The steps of a soritical argument may come from an order in several ways. They may go from one
-member of a series to the next, and the premises are then inconsistent when only finitely many
-members lie between any two. They may join things to which a monotone map gives the same value. This
-relation is transitive, and a downward closed predicate satisfies the premises from `a` to `b`
-exactly when the value of `a` is below that of `b`.
+member of a series to the next, and the premises are then jointly satisfiable exactly when
+infinitely many members lie between the first and the last. They may join things to which a monotone
+map gives the same value. This relation is transitive, and a downward closed predicate satisfies the
+premises from `a` to `b` exactly when the value of `a` is below that of `b`.
 
 The steps may also join pairs that a comparison does not tell apart. Let `φ` be a strict order, with
 `φ a b` read as *`a` noticeably exceeds `b`*, and let two things be *indistinguishable* if neither
@@ -28,8 +29,8 @@ other, and van Rooij takes the paradox to arise there.
 
 ## Main results
 
-* `not_sorites_covBy`: no predicate satisfies the premises along succession in a series with
-  finitely many members between any two.
+* `exists_sorites_covBy_iff`: some predicate satisfies the premises along succession in a series
+  exactly when infinitely many members lie between the first and the last.
 * `Monotone.exists_isLowerSet_sorites_iff`: along steps that a monotone map `f` does not tell apart,
   the premises are satisfiable by a downward closed predicate exactly when `f a < f b`.
 * `exists_sorites_incompRel_iff`: on a strict weak order, the premises along indistinguishable
@@ -44,16 +45,23 @@ other, and van Rooij takes the paradox to arise there.
 
 public section
 
-open Relation
+open Relation Set
 
 /-! ### Steps along a series -/
 
-/-- The premises of a soritical argument from one member of a series to a later one, along
-succession in the series, are inconsistent when only finitely many members lie between any two. -/
-theorem not_sorites_covBy {α : Type*} [PartialOrder α] [LocallyFiniteOrder α] {P : α → Prop}
-    {a b : α} (hab : a ≤ b) :
-    ¬ Sorites P (· ⋖ ·) a b :=
-  fun h ↦ h.not_reflTransGen (le_iff_reflTransGen_covBy.1 hab)
+/-- In a series, some predicate satisfies the premises of a soritical argument along succession from
+`a` to a later member `b` exactly when infinitely many members lie between them. One such predicate
+is being only finitely many members after `a`. -/
+theorem exists_sorites_covBy_iff {α : Type*} [LinearOrder α] {a b : α} (hab : a ≤ b) :
+    (∃ P, Sorites P (· ⋖ ·) a b) ↔ (Icc a b).Infinite := by
+  refine ⟨fun ⟨P, h⟩ hfin ↦ ?_, fun h ↦ ⟨fun x ↦ (Icc a x).Finite, by simp, fun x y hx hxy ↦
+    (hx.union (hxy.Icc_eq ▸ toFinite _)).subset Icc_subset_Icc_union_Icc, h⟩⟩
+  obtain ⟨m, ⟨hm, hPm⟩, hmax⟩ := (hfin.sep P).exists_maximal ⟨a, left_mem_Icc.2 hab, h.base⟩
+  have hmb : m < b := hm.2.lt_of_ne fun he ↦ h.counter (he ▸ hPm)
+  obtain ⟨c, hc, hmin⟩ := (hfin.subset (Ioc_subset_Icc_self.trans
+    (Icc_subset_Icc_left hm.1))).exists_minimal ⟨b, hmb, le_rfl⟩
+  have hmc : m ⋖ c := ⟨hc.1, fun z hz hzc ↦ (hmin ⟨hz, hzc.le.trans hc.2⟩ hzc.le).not_gt hzc⟩
+  exact (hmax ⟨⟨hm.1.trans hc.1.le, hc.2⟩, h.tolerance hPm hmc⟩ hc.1.le).not_gt hc.1
 
 /-! ### Steps that a monotone map does not tell apart -/
 

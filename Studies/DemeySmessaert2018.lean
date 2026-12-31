@@ -1,8 +1,7 @@
 module
 
 public import Linglib.Core.Order.Hom.CompleteLattice
-public import Linglib.Logic.Aristotelian.Morphism
-public import Linglib.Logic.Aristotelian.Square.Hom
+public import Linglib.Logic.Aristotelian.Square.Diagram
 public import Linglib.Logic.Modal.Defs
 public import Linglib.Semantics.Quantifier.Basic
 public import Mathlib.Data.Fin.VecNotation
@@ -231,17 +230,19 @@ instance : DecidablePred IsFOLPattern := fun _ ↦ inferInstanceAs (Decidable (F
 
 instance : DecidablePred IsSYLPattern := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
-/-- The categorical statements *all*, *no*, *some*, and *not all* `S` are `P`, each the set of
-models of a logic where it holds, the models being the patterns satisfying `L`. -/
-def categorical (L : Finset (Bool × Bool) → Prop) [DecidablePred L] : Fin 4 → Finset {m // L m} :=
-  ![univ.filter fun m ↦ every (InS m.1) (InP m.1), univ.filter fun m ↦ no (InS m.1) (InP m.1),
-    univ.filter fun m ↦ Det.some (InS m.1) (InP m.1),
-    univ.filter fun m ↦ ¬ every (InS m.1) (InP m.1)]
-
-/-- The categorical statements as a square, with corners `A`, `E`, `I`, and `O`. -/
+/-- The square of the categorical statements *all*, *no*, *some*, and *not all* `S` are `P`, each
+the set of models of a logic where it holds, the models being the patterns satisfying `L`. -/
 def categoricalSquare (L : Finset (Bool × Bool) → Prop) [DecidablePred L] :
-    Square (Finset {m // L m}) :=
-  ⟨categorical L 0, categorical L 1, categorical L 2, categorical L 3⟩
+    Square (Finset {m // L m}) where
+  A := univ.filter fun m ↦ every (InS m.1) (InP m.1)
+  E := univ.filter fun m ↦ no (InS m.1) (InP m.1)
+  I := univ.filter fun m ↦ Det.some (InS m.1) (InP m.1)
+  O := univ.filter fun m ↦ ¬ every (InS m.1) (InP m.1)
+
+/-- The diagram of the categorical statements. -/
+abbrev categorical (L : Finset (Bool × Bool) → Prop) [DecidablePred L] :
+    Fin 4 → Finset {m // L m} :=
+  (categoricalSquare L).diagram
 
 -- Section 4: `A` and `E` split first-order models into four cells.
 theorem card_parts_minterms_fol :
@@ -255,8 +256,8 @@ theorem inf_categorical_fol :
     categorical IsFOLPattern 0 ⊓ categorical IsFOLPattern 1 =
       univ.filter fun m ↦ ¬ IsSYLPattern m.1 := by
   ext m
-  simp only [categorical, mem_inter, mem_filter, mem_univ, true_and, IsSYLPattern,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [categorical, Square.diagram, categoricalSquare, mem_inter, mem_filter, mem_univ,
+    true_and, IsSYLPattern, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact ⟨fun ⟨hA, hE⟩ ⟨r, hr, hS⟩ ↦
       Set.eq_empty_iff_forall_notMem.1 (eq_empty_of_every_of_no hA hE) ⟨r, hr⟩ hS,
     fun h ↦ ⟨fun r hr ↦ (h ⟨r.1, r.2, hr⟩).elim, fun r hr ↦ (h ⟨r.1, r.2, hr⟩).elim⟩⟩
@@ -265,12 +266,11 @@ theorem inf_categorical_fol :
 theorem squareRelations_syl : SquareRelations (categoricalSquare IsSYLPattern) := by
   refine .of_disjoint ?_ ?_ (disjoint_left.2 fun m hA hE ↦ ?_)
   · ext m
-    simp [categoricalSquare, categorical, no_iff_not_some]
+    simp [categoricalSquare, no_iff_not_some]
   · ext m
-    simp [categoricalSquare, categorical]
+    simp [categoricalSquare]
   · obtain ⟨r, hr, hS⟩ := m.2
-    simp only [categoricalSquare, categorical, mem_filter, mem_univ, true_and,
-      Matrix.cons_val_zero, Matrix.cons_val_one] at hA hE
+    simp only [categoricalSquare, mem_filter, mem_univ, true_and] at hA hE
     exact Set.eq_empty_iff_forall_notMem.1 (eq_empty_of_every_of_no hA hE) ⟨r, hr⟩ hS
 
 -- Section 4: the syllogistic cells are the vertices of the triangle of opposition.
@@ -287,6 +287,12 @@ theorem card_parts_minterms_syl :
   have hne : ∀ t, (categoricalSquare IsSYLPattern).triangle t ≠ ⊥ := by decide
   rw [parts_minterms_syl, card_image_of_injective _ (squareRelations_syl.triangle_injective hne)]
   decide
+
+/-- The syllogistic square is Boolean isomorphic to the square of sets of vertices of the triangle,
+the bitstrings of length three. -/
+noncomputable def categoricalSYLIso :
+    BooleanIso Triangle.corners.diagram (categorical IsSYLPattern) :=
+  squareRelations_syl.cornersIso (by decide)
 
 -- In first-order logic no two categorical statements are contrary.
 theorem not_isContrary_fol (i j : Fin 4) :
@@ -335,7 +341,7 @@ private theorem mem_categorical_iff {L : Finset (Bool × Bool) → Prop} [Decida
       n ∈ categorical (fun _ ↦ True) i ↔ ((region i).1 ∈ n.1 ↔ (region i).2 = true) := by
     decide
   refine Iff.trans ?_ (key i ⟨n.1, trivial⟩)
-  fin_cases i <;> simp [categorical]
+  fin_cases i <;> simp [categorical, Square.diagram, categoricalSquare]
 
 private theorem mem_categoricalModels_iff (i : Fin 4) (m : Set D × Set D) :
     m ∈ categoricalModels D i ↔ ((region i).1 ∈ regions m ↔ (region i).2 = true) := by

@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Defs
+public import Linglib.Logic.Modal.Square
 public import Linglib.Logic.Trivalent.Proposition
 
 /-!
@@ -20,6 +21,10 @@ the base or fails throughout it. Together with the negated universal it gives th
 On the presuppositional account the predicate presupposes the excluded middle, and on the scalar
 account the excluded middle is an alternative to the predicate.
 
+The predicate and its negations are the corners of a modal square of opposition, and the excluded
+middle says that one of the two universal corners holds. That a denied universal then amounts to the
+opposite universal is a property of every classical square of opposition.
+
 ## Main definitions
 
 * `NegRaising.excludedMiddle`: the excluded middle of a modal base about a proposition.
@@ -28,6 +33,7 @@ account the excluded middle is an alternative to the predicate.
 
 ## Main results
 
+* `NegRaising.compl_excludedMiddle`: the excluded middle fails in the middle of the modal square.
 * `NegRaising.compl_core_inter_excludedMiddle`: a failed universal, with the excluded middle, is the
   universal of the negation.
 * `NegRaising.posExt_negation_sup`: a negated neg-raising predicate is anti-additive in its
@@ -45,6 +51,7 @@ account the excluded middle is an alternative to the predicate.
 ## References
 
 * [bartsch-1973]
+* [horn-2001]
 * [karttunen-peters-1979]
 * [gajewski-2007]
 * [romoli-2013b]
@@ -71,14 +78,25 @@ theorem core_subset_excludedMiddle (R : SetRel W W) (p : Set W) :
     R.core p ⊆ excludedMiddle R p :=
   Set.subset_union_left
 
+/-- The excluded middle fails where the proposition and its negation are both possible, which is the
+middle of the modal square of opposition. -/
+theorem compl_excludedMiddle (R : SetRel W W) (p : Set W) :
+    (excludedMiddle R p)ᶜ = (square R p).I ∩ (square R p).O := by
+  rw [excludedMiddle, Set.compl_union, compl_core, compl_core_compl, Set.inter_comm]
+  rfl
+
 /-- A universal that fails, with the excluded middle, is the universal of the negation over a
 nonempty modal base. -/
 theorem compl_core_inter_excludedMiddle (R : SetRel W W) (p : Set W) :
     (R.core p)ᶜ ∩ excludedMiddle R p = R.dom ∩ R.core pᶜ := by
-  ext w
-  refine ⟨fun ⟨hn, h⟩ ↦ ⟨?_, h.resolve_left hn⟩, fun ⟨⟨u, hu⟩, h⟩ ↦ ⟨fun hp ↦ h hu (hp hu), .inr h⟩⟩
-  by_contra hd
-  exact hn fun u hu ↦ absurd ⟨u, hu⟩ hd
+  grind [excludedMiddle]
+
+/-- If no modal base is empty, then a universal that fails, with the excluded middle, is the
+universal of the negation. The inference is Bartsch's, and it holds in every square of
+opposition with the classical relations ([bartsch-1973], [horn-2001]). -/
+theorem compl_core_inter_excludedMiddle_of_leftTotal (hR : Relator.LeftTotal (· ~[R] ·))
+    (p : Set W) : (R.core p)ᶜ ∩ excludedMiddle R p = R.core pᶜ :=
+  compl_core R p ▸ (squareRelations_square_iff.2 hR).inf_O_sup_AE
 
 /-! ### The presuppositional account -/
 

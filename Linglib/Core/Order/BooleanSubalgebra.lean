@@ -25,8 +25,6 @@ subalgebra has `2 ^ n` elements if `n` minterms are nonzero.
 
 * `BooleanSubalgebra.toSetOfMinterms`: the order isomorphism from the subalgebra onto the powerset
   of the nonzero minterms.
-* `BooleanSubalgebra.closureOrderIsoOfMintermEqBot`: the isomorphism between the subalgebras of two
-  families whose minterms vanish at the same polarity assignments.
 
 ## Main results
 
@@ -97,9 +95,7 @@ theorem map_closure (f : BoundedLatticeHom α β) (s : Set α) :
 noncomputable def orderIsoMapOfInjective (L : BooleanSubalgebra α) (hf : Function.Injective f) :
     L ≃o L.map f where
   toEquiv := Equiv.Set.image f L hf
-  map_rel_iff' {a b} := by
-    change f a.1 ≤ f b.1 ↔ a.1 ≤ b.1
-    rw [← inf_eq_left, ← InfHomClass.map_inf, hf.eq_iff, inf_eq_left]
+  map_rel_iff' := (orderEmbeddingOfInjective f hf).le_iff_le
 
 end Map
 
@@ -234,30 +230,6 @@ theorem parts_minterms_eq_of_closure_eq (h : closure (Set.range φ) = closure (S
   Finset.ext fun _ ↦ by rw [mem_minterms_iff_isAtom, mem_minterms_iff_isAtom, h]
 
 end ClosureEq
-
-section MintermEqBot
-
-variable {β : Type*} [BooleanAlgebra β] [DecidableEq β] {ψ : ι → β}
-  (h : ∀ σ, minterm φ σ = ⊥ ↔ minterm ψ σ = ⊥)
-
-/-- Two families whose minterms vanish at the same polarity assignments have order-isomorphic
-closures, by the isomorphism matching the minterms at each polarity assignment. -/
-noncomputable def closureOrderIsoOfMintermEqBot : closure (Set.range φ) ≃o closure (Set.range ψ) :=
-  (toSetOfMinterms φ).trans <| (((Finpartition.equivPartsMinterms φ).symm.trans <|
-    (Equiv.subtypeEquivRight fun σ ↦ (h σ).not).trans
-      (Finpartition.equivPartsMinterms ψ)).toOrderIsoSet).trans (toSetOfMinterms ψ).symm
-
-theorem closureOrderIsoOfMintermEqBot_apply (i : ι) :
-    closureOrderIsoOfMintermEqBot h ⟨φ i, subset_closure ⟨i, rfl⟩⟩ =
-      ⟨ψ i, subset_closure ⟨i, rfl⟩⟩ := by
-  rw [closureOrderIsoOfMintermEqBot, OrderIso.trans_apply, OrderIso.trans_apply,
-    OrderIso.symm_apply_eq]
-  ext b
-  obtain ⟨σ, rfl⟩ := (Finpartition.equivPartsMinterms ψ).surjective b
-  rw [Equiv.toOrderIsoSet_apply, Equiv.image_eq_preimage_symm]
-  simp [minterm_le_iff σ.2, minterm_le_iff ((h σ).not.2 σ.2)]
-
-end MintermEqBot
 
 variable {ι' α' : Type*} [BooleanAlgebra α'] [Fintype ι'] [DecidableEq ι'] [DecidableEq α']
   (ψ : ι' → α')

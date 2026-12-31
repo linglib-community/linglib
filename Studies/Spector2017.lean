@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Logic.Aristotelian.Triangle
+public import Linglib.Logic.Aristotelian.Square.Triangle
 public import Linglib.Pragmatics.RSA.QUD
 public import Linglib.Pragmatics.RSA.Parse
 
