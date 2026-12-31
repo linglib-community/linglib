@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
 
 /-!

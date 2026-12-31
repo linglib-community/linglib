@@ -7,7 +7,7 @@ module
 
 public import Linglib.Semantics.Attitude.Basic
 public import Linglib.Semantics.Presupposition.Trigger
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Verb.ImplicationSignature
 
 /-!

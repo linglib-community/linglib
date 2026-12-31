@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Clause.Complementation
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Syntax.Category.Verb.Embedding
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic

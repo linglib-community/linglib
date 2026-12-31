@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 
 /-!
 # The English *to*-infinitive

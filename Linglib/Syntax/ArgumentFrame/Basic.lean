@@ -51,8 +51,9 @@ T of its core slots are computed from their number and order.
 * A predicative complement, as *sad* in *that makes me sad*, is not a clause of any of the
   complement types, so it is a position of its own and not a clausal position restricting nothing,
   which would be the schema of every clause.
-* The adposition is a lexical item of a type that is not finite, so the position records the item
-  selected, and a position selecting none admits every adposition.
+* The adposition selected is recorded as its lexical entry, so that a frame can be checked against
+  the functions the entry marks. The entry's type is not finite, so a position records at most one
+  adposition, and a position selecting none admits every adposition.
 * The type of case of an adpositional position is that of the value its use marks, not of every
   value the adposition marks, since a grammaticised preposition has no meaning independent of its
   construction.
