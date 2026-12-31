@@ -257,16 +257,10 @@ variable {α : Type*} [BooleanAlgebra α] {sq : Square α} {F : Set α} {s : α}
 
 theorem lt_I_iff (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) {q : α}
     (hq : q ∈ ({sq.A, sq.E, sq.I, sq.O} : Set α)) : q < sq.I ↔ q = sq.A := by
-  have hE : ¬ sq.E ≤ sq.I := fun hle ↦ hne .none (h.contradEI.disjoint.eq_bot_of_le hle)
-  have hIA : ¬ sq.I ≤ sq.A := fun hle ↦ hne .someNotAll <| le_bot_iff.1 <|
-    (inf_le_inf_right _ hle).trans h.contradAO.disjoint.le_bot
-  simp only [mem_insert_iff, mem_singleton_iff] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  · exact ⟨fun _ ↦ rfl, fun _ ↦ h.subalternAI.lt_of_not_ge hIA⟩
-  · exact ⟨fun hlt ↦ absurd hlt.le hE, fun heq ↦ absurd (heq.le.trans h.subalternAI) hE⟩
-  · exact ⟨fun hlt ↦ absurd hlt (lt_irrefl _), fun heq ↦ absurd heq.le hIA⟩
-  · exact ⟨fun hlt ↦ absurd (h.subalternEO.trans hlt.le) hE,
-      fun heq ↦ (hE ((h.subalternEO.trans heq.le).trans h.subalternAI)).elim⟩
+  obtain ⟨f, hf, rfl⟩ := h.exists_injective_hom hne
+  have hlt {s t} : f s < f t ↔ s < t := (orderEmbeddingOfInjective f hf).lt_iff_lt
+  simp only [mem_insert_iff, mem_singleton_iff, Square.map] at hq ⊢
+  rcases hq with rfl | rfl | rfl | rfl <;> rw [hlt, hf.eq_iff] <;> decide
 
 theorem blocked_I_iff (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥)
     (hF : F ⊆ {sq.A, sq.E, sq.I, sq.O}) : Blocked F s sq.I ↔ sq.A ∈ F ∧ s ≤ sq.A := by
@@ -296,18 +290,18 @@ theorem exhIE_I_eq_self {W : Type*} {sq : Square (Set W)} (h : SquareRelations s
     show w ∈ sq.A ⊔ sq.O from h.contradAO.sup_eq_top ▸ mem_univ w
   refine exhIE_eq_self_of_subset_union hcov ?_ ?_
   · have heq : sq.I \ sq.A = sq.I ⊓ sq.O := h.I_sdiff_A
-    exact heq ▸ nonempty_iff_ne_empty.2 (show sq.I ⊓ sq.O ≠ ∅ from hne .someNotAll)
+    exact heq ▸ ne_empty_iff_nonempty.1 (show sq.I ⊓ sq.O ≠ ∅ from hne .someNotAll)
   · have heq : sq.I \ sq.O = sq.A := h.I_sdiff_O
-    exact heq ▸ nonempty_iff_ne_empty.2 (show sq.A ≠ ∅ from hne .all)
+    exact heq ▸ ne_empty_iff_nonempty.1 (show sq.A ≠ ∅ from hne .all)
 
 -- Section 2.5: if *optional* is `I \ A`, blocking rules out both readings of (52).
 theorem blocked_of_sdiff_mem {W : Type*} {sq : Square (Set W)} {F : Set (Set W)}
     (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) (hA : sq.A ∈ F)
     (hO : sq.I \ sq.A ∈ F) : Blocked F (sq.I \ sq.A) sq.I ∧ Blocked F sq.A sq.I := by
   have hs : IsSymmetric sq.I sq.A (sq.I \ sq.A) := isSymmetric_sdiff h.subalternAI
-  refine ⟨IsSymmetric.blocked_sdiff hs hO (nonempty_iff_ne_empty.2 (hne .all)), ?_⟩
+  refine ⟨IsSymmetric.blocked_sdiff hs hO (ne_empty_iff_nonempty.1 (hne .all)), ?_⟩
   have hO' : (sq.I \ sq.A).Nonempty :=
-    h.I_sdiff_A ▸ nonempty_iff_ne_empty.2 (show sq.I ⊓ sq.O ≠ ∅ from hne .someNotAll)
+    h.I_sdiff_A ▸ ne_empty_iff_nonempty.1 (show sq.I ⊓ sq.O ≠ ∅ from hne .someNotAll)
   simpa only [hs.symm.sdiff_eq] using IsSymmetric.blocked_sdiff hs.symm hA hO'
 
 -- Section 4.1: at the O corner the partners of (52) are no longer strictly symmetric.
@@ -694,9 +688,9 @@ theorem squareOf_triangle_ne (hne : ∀ t, (sqAt A X).triangle t ≠ ⊥) (c : C
       · exact hne .none
 
 theorem O_ne_I (h : SquareRelations (sqAt A X)) (hne : ∀ t, (sqAt A X).triangle t ≠ ⊥) :
-    (sqAt A X).O ≠ (sqAt A X).I := fun heq ↦
-  hne .all (h.contraryAE.eq_bot_of_le (by
-    rw [← h.contradEI.symm.compl_eq, ← heq, ← h.contradAO.compl_eq, compl_compl]))
+    (sqAt A X).O ≠ (sqAt A X).I := by
+  obtain ⟨f, hf, hsq⟩ := h.exists_injective_hom hne
+  exact hsq ▸ hf.ne (by decide)
 
 theorem O_ne_A (h : SquareRelations (sqAt A X)) (hne : ∀ t, (sqAt A X).triangle t ≠ ⊥) :
     (sqAt A X).O ≠ (sqAt A X).A := fun heq ↦

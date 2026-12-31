@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.Aristotelian.Triangle
 public import Linglib.Core.Order.Partition.Finpartition
-public import Mathlib.Data.Finset.Lattice.Prod
+public import Mathlib.Order.SupIndep
 
 /-!
 # Squares of opposition as homomorphisms
@@ -17,6 +17,8 @@ The square of corners in `Finset Triangle` is therefore the generic one: the squ
 algebra `α` that satisfy the relations correspond to the bounded lattice homomorphisms
 `Finset Triangle → α`, the homomorphism of a square sending a set of vertices to the join of the
 square's elements at them, and each square is the image of the corners under its homomorphism.
+The homomorphism is injective exactly when no vertex of the square is `⊥`, and then an inequality
+between corners of the square can be checked on sets of vertices.
 
 ## Main definitions
 
@@ -29,6 +31,8 @@ square's elements at them, and each square is the image of the corners under its
 
 * `SquareRelations.parts_minterms`: the cells of the partition induced by the universals are the
   vertices other than `⊥`.
+* `SquareRelations.triangleHom_injective_iff`: the homomorphism of a square is injective exactly
+  when no vertex is `⊥`.
 * `SquareRelations.pairwise_isContrary_triangle`: vertices none of which is `⊥` are pairwise
   contrary.
 
@@ -90,12 +94,6 @@ theorem sup_triangle (h : SquareRelations sq) : univ.sup sq.triangle = ⊤ := by
   rw [Triangle.univ_eq, sup_insert, sup_insert, sup_singleton]
   exact (congrArg _ h.inf_IO_sup_A).trans h.contradEI.sup_eq_top
 
-/-- The vertices of a square none of which is `⊥` are distinct. -/
-theorem triangle_injective (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) :
-    Injective sq.triangle := fun s t hst ↦
-  by_contra fun hs ↦ hne s <| disjoint_self.1 <| by
-    simpa only [onFun, ← hst] using h.pairwise_disjoint_triangle hs
-
 /-- The cells of the partition that the universals of a square induce are its vertices other
 than `⊥`. -/
 theorem parts_minterms [DecidableEq α] (h : SquareRelations sq) :
@@ -128,19 +126,30 @@ theorem pairwise_isContrary_triangle (h : SquareRelations sq) (hne : ∀ t, sq.t
 def triangleHom (h : SquareRelations sq) : BoundedLatticeHom (Finset Triangle) α where
   toFun s := s.sup sq.triangle
   map_sup' _ _ := sup_union
-  map_inf' s t := by
-    refine le_antisymm (le_inf (sup_mono inter_subset_left) (sup_mono inter_subset_right)) ?_
-    rw [sup_inf_sup]
-    refine Finset.sup_le fun ⟨i, j⟩ hij ↦ ?_
-    obtain ⟨hi, hj⟩ := mem_product.1 hij
-    obtain rfl | hne := eq_or_ne i j
-    · exact inf_le_left.trans (le_sup (mem_inter.2 ⟨hi, hj⟩))
-    · exact (h.pairwise_disjoint_triangle hne).le_bot.trans bot_le
+  map_inf' s t :=
+    (supIndep_iff_pairwiseDisjoint.2 (h.pairwise_disjoint_triangle.set_pairwise _)).sup_inter
+      (subset_univ s) (subset_univ t)
   map_top' := h.sup_triangle
   map_bot' := sup_empty
 
 @[simp] theorem triangleHom_apply (h : SquareRelations sq) (s : Finset Triangle) :
     h.triangleHom s = s.sup sq.triangle := rfl
+
+/-- The homomorphism of a square is injective exactly when none of its vertices is `⊥`. -/
+theorem triangleHom_injective_iff (h : SquareRelations sq) :
+    Injective h.triangleHom ↔ ∀ t, sq.triangle t ≠ ⊥ := by
+  refine ⟨fun hi t ht ↦ (singleton_nonempty t).ne_empty (hi ?_), fun hne ↦ ?_⟩
+  · simp [ht]
+  have key {s t : Finset Triangle} (hst : h.triangleHom s = h.triangleHom t) : s ⊆ t :=
+    fun i hi ↦ by_contra fun hit ↦ hne i <| disjoint_self.1 <|
+      (Finset.disjoint_sup_right.2 fun j hj ↦ h.pairwise_disjoint_triangle
+        (ne_of_mem_of_not_mem hj hit).symm).mono_right ((le_sup hi).trans hst.le)
+  exact fun s t hst ↦ (key hst).antisymm (key hst.symm)
+
+/-- The vertices of a square none of which is `⊥` are distinct. -/
+theorem triangle_injective (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) :
+    Injective sq.triangle := fun s t hst ↦
+  singleton_injective <| h.triangleHom_injective_iff.2 hne <| by simpa using hst
 
 /-- A square with the relations is the image of the corners as sets of vertices. -/
 theorem map_triangleHom_corners (h : SquareRelations sq) :
@@ -160,6 +169,12 @@ theorem triangleHom_map_corners (f : BoundedLatticeHom (Finset Triangle) α) :
   conv_rhs => rw [← s.sup_singleton_eq_self, map_finset_sup]
   exact sup_congr rfl fun t _ ↦ by
     rw [Square.map_triangle, Triangle.triangle_corners, Function.comp_apply]
+
+/-- A square with the relations none of whose vertices is `⊥` is a copy of the corners, their image
+under an injective homomorphism. -/
+theorem exists_injective_hom (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) :
+    ∃ f : BoundedLatticeHom (Finset Triangle) α, Injective f ∧ Triangle.corners.map f = sq :=
+  ⟨h.triangleHom, h.triangleHom_injective_iff.2 hne, h.map_triangleHom_corners⟩
 
 end SquareRelations
 
