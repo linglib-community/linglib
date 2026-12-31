@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.SimpleGraph.BlockGraph
 public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
@@ -51,11 +52,22 @@ specificity and the scope of negation. The functions sharing a value of a featur
 area, and the features tell every function apart but question, conditional, and comparative. An
 original free-choice indefinite extended toward the specific end loses one feature at each step.
 
+These features explain why the functions are arranged as they are. They do not define the series:
+no combination of their values is the region of Modern Greek *-dhipote*, which has conditional and
+comparative and lacks question. Haspelmath argues separately against the structuralist analyses that
+do classify the series of a language by binary oppositions. One of his objections is that
+an added opposition predicts combinations that do not occur. We show that some such prediction
+cannot be avoided by a choice of features. If each attested region is a combination of feature
+values, then so are question with comparative alone and conditional with indirect negation alone.
+The map excludes both, and neither is attested. The cause is the loop of these four functions on the
+map, which lacks the lines across it.
+
 ## Main results
 
 * `Haspelmath1997.excluded_connected`: the two principles are independent of adjacency.
 * `Haspelmath1997.contiguous`: the functions sharing a value of a feature form a contiguous area.
 * `Haspelmath1997.features_eq_iff`: which functions the features tell apart.
+* `Haspelmath1997.mem_of_isPiSystem`: the two regions that features allow and the map excludes.
 * `Haspelmath1997.sample_connected`: the paradigms verify the adjacency requirement.
 * `Haspelmath1997.acceptable_covers`, `Haspelmath1997.ungrammatical_excludes`: the figures cover the
   acceptable examples and exclude the starred ones.
@@ -321,6 +333,66 @@ theorem isSupport_implicationalMap : implicationalMap.IsSupport attestedRegions 
   -- Reachability from one function of a region is much cheaper to decide than between all pairs.
   simp only [isSupport_attestedRegions_iff, SimpleGraph.connected_iff_exists_forall_reachable]
   decide +kernel
+
+/-! ### The loop of the map
+
+Question, conditional, comparative, and indirect negation form a loop on the map in which neither
+question and comparative nor conditional and indirect negation are joined. The regions that
+combinations of feature values pick out are closed under intersection, whatever the features, and
+the connected regions of a map with such a loop are not. The comparison is with features as a
+definition of the series, which is not the use the book makes of the features of the map. A
+disjunction of feature values or a rule with exceptions is not covered. -/
+
+section Loop
+
+open HaspelmathFunction
+
+/-- Any family of regions closed under nonempty intersection, such as the regions picked out by the
+combinations of values of some features, that has the attested combinations also has the region of
+question and comparative and the region of conditional and indirect negation. -/
+theorem mem_of_isPiSystem {F : Set (Set HaspelmathFunction)} (hF : IsPiSystem F)
+    (h : attestedRegions ⊆ F) : {question, comparative} ∈ F ∧ {conditional, indirectNeg} ∈ F := by
+  have key {a b c : Finset HaspelmathFunction} (ha : a ∈ attestedCombinations.map (·.2))
+      (hb : b ∈ attestedCombinations.map (·.2)) (hc : c.Nonempty) (habc : a ∩ b = c) :
+      (c : Set HaspelmathFunction) ∈ F := by
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.1 ha
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
+    subst habc
+    rw [Finset.coe_inter]
+    exact hF _ (h ⟨x, hx, rfl⟩) _ (h ⟨y, hy, rfl⟩) (mod_cast hc)
+  constructor
+  · simpa using key (a := region [4, 5, 8, 9]) (b := region [4, 6, 8])
+      (c := {question, comparative}) (by decide) (by decide) (by decide) (by decide)
+  · simpa using key (a := region [3, 4, 5, 6]) (b := region [5, 6, 8])
+      (c := {conditional, indirectNeg}) (by decide) (by decide) (by decide) (by decide)
+
+-- so a series with exactly one of these pairs would decide against the map, and none is attested
+theorem not_connected_loop :
+    ¬ (implicationalMap.induce {question, comparative}).Connected ∧
+      ¬ (implicationalMap.induce {conditional, indirectNeg}).Connected := by
+  constructor <;> rw [SimpleGraph.induce_pair_connected_iff (by decide)] <;> decide
+
+theorem not_isBlockGraph_implicationalMap : ¬ implicationalMap.IsBlockGraph := fun h ↦
+  not_connected_loop.1 (mem_of_isPiSystem (SimpleGraph.isPiSystem_induce_connected_iff.2 h)
+    isSupport_implicationalMap).1
+
+/-- A combination of values of the features behind the map has all three of question, conditional,
+and comparative or none. -/
+theorem undistinguished_of_mem_generatePiSystem {s : Set HaspelmathFunction}
+    (hs : s ∈ generatePiSystem {t | ∃ φ : Feature, t = ↑φ.marked ∨ t = ↑φ.unmarked}) :
+    ∀ f ∈ undistinguished, ∀ g ∈ undistinguished, f ∈ s → g ∈ s := by
+  induction hs using generatePiSystem_induction with
+  | base s hs =>
+    obtain ⟨φ, rfl | rfl⟩ := hs <;> simp only [Finset.mem_coe] <;> revert φ <;> decide
+  | inter s _ t _ _ ihs iht => exact fun f hf g hg h ↦ ⟨ihs f hf g hg h.1, iht f hf g hg h.2⟩
+
+-- Modern Greek *-dhipote* has conditional and comparative and lacks question
+theorem dhipote_notMem_generatePiSystem : (region [5, 8, 9] : Set HaspelmathFunction) ∉
+    generatePiSystem {t | ∃ φ : Feature, t = ↑φ.marked ∨ t = ↑φ.unmarked} := fun h ↦
+  absurd (undistinguished_of_mem_generatePiSystem h conditional (by decide) question (by decide)
+    (by decide)) (by decide)
+
+end Loop
 
 theorem attested_principles :
     ∀ c ∈ attestedCombinations, Principle1 c.2 ∧ Principle2 c.2 := by
