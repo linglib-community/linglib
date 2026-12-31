@@ -8,7 +8,8 @@ public import Studies.Haspelmath2003
 Malchukov and Narrog survey the semantic maps proposed for case functions and join them in a general
 map of the major roles, on which the cases of West Greenlandic and of Imbabura Quechua each cover a
 contiguous area. Its upper part, around the agent, and its lower part, around the objects, are
-joined by two routes only, through the material and through the beneficiary. Of Haspelmath's map of
+joined by two routes only, so that a case with a function of each part has the material or the
+beneficiary. Of Haspelmath's map of
 dative functions they take the chain of goal, recipient, and beneficiary, which English *to* and the
 Russian dative divide differently, and they note that the map may want a line from beneficiary to
 purpose. With that line the functions stated for the Latin dative are a contiguous area. On the map
@@ -108,14 +109,34 @@ theorem connected_systems :
     ∀ g ∈ westGreenlandic ++ imbaburaQuechua, (generalMap.induce ↑g).Connected := by
   decide +kernel
 
-/-- The upper part of the map, the agent with the comitative, the instrument, the possessor, and
-the source, has no line to the lower part, the theme, the patient, the recipient, and the goal:
-the two are joined through the material and through the beneficiary (p. 531). -/
-theorem routes :
-    (∀ a ∈ [Role.A, .COM, .INS, .POS, .SO], ∀ b ∈ [Role.T, .P, .R, .G], ¬ generalMap.Adj a b) ∧
-      generalMap.Adj .INS .MAT ∧ generalMap.Adj .MAT .T ∧
-      generalMap.Adj .POS .BEN ∧ generalMap.Adj .BEN .R := by
+section Routes
+
+open Role
+
+variable {t : Set Role}
+
+/-- The upper part of the map, around the agent. -/
+def upper : Finset Role := {A, COM, INS, POS, SO}
+
+/-- The lower part of the map, around the objects. -/
+def lower : Finset Role := {T, P, R, G}
+
+/-- A contiguous area with a role of the upper part and a role of the lower part has the material or
+the beneficiary (p. 531). -/
+theorem material_or_beneficiary_mem (h : (generalMap.induce t).Connected) {a b : Role}
+    (ha : a ∈ t) (hau : a ∈ upper) (hb : b ∈ t) (hbl : b ∈ lower) : MAT ∈ t ∨ BEN ∈ t := by
+  have hdisj : ∀ b ∈ lower, b ∉ upper := by decide
+  obtain ⟨x, -, y, hy, hx, hyu, hxy⟩ :=
+    exists_adj_of_induce_preconnected h.preconnected (t := ↑upper) ha hau hb (hdisj b hbl)
+  have key : ∀ x ∈ upper, ∀ y ∉ upper, generalMap.Adj x y → y = MAT ∨ y = BEN := by decide
+  rcases key x hx y hyu hxy with rfl | rfl <;> simp [hy]
+
+-- each of the two routes joins the parts without the other
+theorem routes : (generalMap.induce {INS, MAT, T}).Connected ∧
+    (generalMap.induce {POS, BEN, R}).Connected := by
   decide
+
+end Routes
 
 /-! ### The dative functions -/
 
