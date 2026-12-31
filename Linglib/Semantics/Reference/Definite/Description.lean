@@ -3,7 +3,7 @@ module
 public import Linglib.Core.Data.Part.Iota
 public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Possession
-public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Possessive
 public import Linglib.Semantics.Polarity.Strawson
 
 /-!
@@ -33,6 +33,8 @@ index.
   member of the restrictor is part of another.
 * `Definite.quantifier_unique`: the quantifier of the uniqueness definite is Russell's
   `Quantifier.Det.the`.
+* `Definite.possessive_individual_the_eq_quantifier_possessive`: the possessive definite is the
+  quantifier of the possessive at an individual possessor.
 * `Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent`,
   `Definite.strawsonAntitone_maximal_toTrivalent`: Strawson monotonicity in the restrictor.
 
@@ -270,5 +272,16 @@ theorem quantifier_injective :
   (Det.the_eq_ofPart_iota _).symm
 
 end Quantifier
+
+/-- The possessive noun phrase of an individual possessor with the definite article is the
+quantifier of the possessive. -/
+theorem possessive_individual_the_eq_quantifier_possessive {Ctx W E : Type*}
+    (R : Ctx → W → Set E) (possessor : Ctx → W → E) (rel : Ctx → W → E → E → Prop) (c : Ctx)
+    (s : W) :
+    (Quantifier.individual (possessor c s)).possessive Quantifier.Det.the
+        (fun x ↦ {y | rel c s x y}) (R c s) = (possessive R possessor rel).quantifier c s :=
+  funext fun _ ↦ propext <| by
+    rw [Quantifier.possessive_individual_the, Quantifier.Det.the_iff_exists_mem_iota]
+    rfl
 
 end Definite

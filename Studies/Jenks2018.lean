@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Languages
 public import Linglib.Semantics.Reference.Definite.Description
-public import Linglib.Semantics.Reference.CovertShift
+public import Linglib.Syntax.Category.Determiner.Blocking
 public import Linglib.Languages.English.Determiners
 public import Linglib.Languages.Mandarin.Determiners
 public import Linglib.Languages.Mandarin.Pinyin

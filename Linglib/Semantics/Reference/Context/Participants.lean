@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Reference.Context.Basic
 public import Mathlib.Order.Hom.Lattice
+public import Mathlib.Basic.Rel
 public import Linglib.Semantics.Mereology.Atomic
 
 /-!
@@ -15,25 +16,35 @@ Forming a group from two referents is their sum. If each holder is an individual
 of a sum are those of its summands, so the person of a coordination is a function of the persons of
 its conjuncts.
 
+Harbour's spatial head locates a referent in the vicinity of another. It relates a set of
+participants to the referents near one with those participants.
+
 ## Main definitions
 
 * `SpeechAct.Context.participants`: the participants of a referent.
 * `SpeechAct.Context.participantsHom`: the participants as a map that preserves sums.
+* `SpeechAct.Context.near`: the relation locating a referent at a participant set when it is in the
+  vicinity of a referent with those participants.
 
 ## Main results
 
 * `SpeechAct.Context.participants_sup_iff`: the participants of a sum are those of its summands if
   and only if a holder is part of a sum only by being part of a summand.
 
+## Implementation notes
+
+Harbour leaves the referent that anchors a vicinity free. `SpeechAct.Context.near` closes it
+existentially, his reading of English *here* as the vicinity of any group containing the speaker.
+
 ## References
 
 * [dalrymple-kaplan-2000]
+* [harbour-2016]
 -/
 
 @[expose] public section
 
 namespace SpeechAct.Context
-
 
 variable {W E P T : Type*} [PartialOrder E] (c : Context W E P T) (x : E)
 
@@ -86,5 +97,28 @@ noncomputable def participantsHom : SupHom E (Finset SpeechAct.Role) where
 @[simp] theorem participantsHom_apply (x : E) : c.participantsHom h x = c.participants x := rfl
 
 end SemilatticeSup
+
+/-! ### Vicinity -/
+
+section Vicinity
+
+open scoped SetRel
+
+/-- The referents whose participants form one of the sets `S` are the image of `S` under the
+relation of a referent to its participants. -/
+theorem image_inv_graph_participants (S : Set (Finset SpeechAct.Role)) :
+    (Function.graph c.participants).inv.image S = c.participants ⁻¹' S := by
+  rw [SetRel.image_inv, Set.preimage_eq]
+
+/-- At a context, a referent is near a participant set when it is in the vicinity `χ` of a
+referent with those participants: Harbour's spatial head applied to a person. -/
+noncomputable def near (χ : SetRel E E) : SetRel (Finset SpeechAct.Role) E :=
+  (Function.graph c.participants).inv ○ χ
+
+@[simp] theorem image_near (χ : SetRel E E) (S : Set (Finset SpeechAct.Role)) :
+    (c.near χ).image S = χ.image (c.participants ⁻¹' S) := by
+  rw [SpeechAct.Context.near, SetRel.image_comp, c.image_inv_graph_participants]
+
+end Vicinity
 
 end SpeechAct.Context

@@ -310,8 +310,8 @@ noncomputable def lex (N N' V : Set E) (R S : Set (Set E)) : Word →
       fun A ↦ toCont (Det.no {x : σ.Dom (domains E).Dom | A x})⟩
   | .every σ => some ⟨(σ ⇒ .t) ⇒ (σ ⇒ .t) ⇒ .t,
       fun A ↦ toCont (Det.every {x : σ.Dom (domains E).Dom | A x})⟩
-  | .and τ => if h : τ.Conjoinable then some (and_.reading τ h) else none
-  | .or τ => if h : τ.Conjoinable then some (or_.reading τ h) else none
+  | .and τ => if h : τ.Conjoinable then some (and_.role.reading τ h) else none
+  | .or τ => if h : τ.Conjoinable then some (or_.role.reading τ h) else none
   | .dfit => some ⟨(et ⇒ ett) ⇒ ett ⇒ ett ⇒ .t, fun D A B ↦
       determinerFitting (fun X ↦ toCont.symm (D (· ∈ X))) {P | A (· ∈ P)} {P | B (· ∈ P)}⟩
   | .min => some ⟨ett ⇒ ett, fun Q ↦ toCont (Minimal (toCont.symm Q))⟩
@@ -342,7 +342,7 @@ def Holds (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (doma
       | .inr n => [⟨indexTy n, fun g ↦ g n⟩]) s = [⟨.t, p⟩] ∧ p g
 
 attribute [local simp] Holds Tree.toConstituentStructure? lex indexTy Ty.Conjoinable
-  Coordinator.reading_of_conjunctive Coordinator.reading_of_disjunctive and_ or_
+  Coordinator.Role.reading_conjunctive Coordinator.Role.reading_disjunctive and_ or_
   Interpreter.withAbstraction typeDriven ManySorted.Language.LocallyFinite.unaryRules
   ManySorted.Language.LocallyFinite.binaryRules Assignments.total
 

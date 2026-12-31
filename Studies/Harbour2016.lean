@@ -14,7 +14,7 @@ public import Mathlib.Order.Disjointed
 public import Linglib.Syntax.Category.Pronoun.Reference
 public import Linglib.Languages.Tamil.Pronouns
 public import Linglib.Languages.English.Pronouns
-public import Linglib.Semantics.Reference.Demonstrative
+public import Linglib.Syntax.Category.Pronoun.Denotation
 public import Linglib.Semantics.Reference.Presupposition.Basic
 
 /-!

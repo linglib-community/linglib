@@ -268,8 +268,8 @@ inductive Word
 def lexicon (B : Set (Denotation (domains E))) : Word → Set (Denotation (domains E))
   | .john => {⟨Ty.e, j⟩}
   | .needed => {⟨Ty.ett ⇒ Ty.e ⇒ .t, need⟩}
-  | .and => English.Coordination.and_.readings
-  | .but => English.Coordination.but_.readings
+  | .and => English.Coordination.and_.role.readings
+  | .but => English.Coordination.but_.role.readings
   | .didnt => negation
   | .buy => B
   | .aNewCoat => {⟨Ty.ett, Quantifier.toCont (Det.some newCoat)⟩}
@@ -297,7 +297,7 @@ theorem readings_neededAndBought_unlifted :
   refine Set.eq_empty_iff_forall_notMem.2 fun d ↦ ?_
   simp only [readings, neededAndBought, mem_readings_typeDriven_binary,
     readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
-    Coordinator.readings, Set.mem_range]
+    Coordinator.Role.readings, Set.mem_range]
   rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ, h⟩, rfl⟩, _, rfl, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩,
     _, rfl, u₃, m₃, rfl⟩, u₄, m₄, rfl⟩
   cases m₁
@@ -310,18 +310,18 @@ theorem readings_neededAndBought :
   ext d
   simp only [readings, neededAndBought, mem_readings_typeDriven_binary,
     readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
-    Coordinator.readings, Set.mem_range, buyReadings, Set.mem_insert_iff]
+    Coordinator.Role.readings, Set.mem_range, buyReadings, Set.mem_insert_iff]
   constructor
   · rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ, h⟩, rfl⟩, _, hb, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩,
       _, rfl, u₃, m₃, rfl⟩, u₄, m₄, rfl⟩
     rcases hb with rfl | rfl <;> cases m₁ <;> cases m₂
     cases m₃
     cases m₄
-    simp [Coordinator.reading, Coordinator.denote, English.Coordination.and_]
+    simp [Coordinator.Role.reading, English.Coordination.and_]
   · rintro rfl
     refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl,
       _, .fa, rfl⟩, _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
-    simp [Coordinator.reading, Coordinator.denote, English.Coordination.and_]
+    simp [Coordinator.Role.reading, English.Coordination.and_]
 
 /-- *John needed but didn't buy a new coat* has only the reading with negation over the lifted
 verb. -/
@@ -331,19 +331,19 @@ theorem readings_neededButDidntBuy :
   ext d
   simp only [readings, neededButDidntBuy, mem_readings_typeDriven_binary,
     readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
-    Coordinator.readings, Set.mem_range, buyReadings, Set.mem_insert_iff, negation]
+    Coordinator.Role.readings, Set.mem_range, buyReadings, Set.mem_insert_iff, negation]
   constructor
   · rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ₂, h₂⟩, rfl⟩, _, ⟨_, ⟨⟨τ₁, h₁⟩, rfl⟩, _, hb,
       u₁, m₁, rfl⟩, u₂, m₂, rfl⟩, u₃, m₃, rfl⟩, _, rfl, u₄, m₄, rfl⟩, u₅, m₅, rfl⟩
     rcases hb with rfl | rfl <;> cases m₁ <;> cases m₂ <;> cases m₃
     cases m₄
     cases m₅
-    simp [Coordinator.reading, Coordinator.denote, English.Coordination.but_]
+    simp [Coordinator.Role.reading, English.Coordination.but_]
   · rintro rfl
     refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _,
       ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl, _, .fa, rfl⟩, _, .fa, rfl⟩,
       _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
-    simp [Coordinator.reading, Coordinator.denote, English.Coordination.but_]
+    simp [Coordinator.Role.reading, English.Coordination.but_]
 
 
 -- (25)

@@ -5,47 +5,35 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Semantics.Reference.Definite.Use
-public import Linglib.Syntax.Category.Determiner.Basic
+public import Linglib.Semantics.Reference.Definite.Description
 
 /-!
-# The strengths of an article
+# The strengths of a definite
 
 A definite article has one of two *strengths*. The weak article presupposes uniqueness and the
 strong article familiarity. German contracts the weak article with a preposition, as in *vom*, and
 not the strong one, as in *von dem*.
 
-Each use of a definite calls for one of the two strengths, and an article *marks* a strength if it
-has a use that calls for the strength. The weak article of German and Fering has the situational
-uses and part-whole bridging, and the strong article has the anaphoric use and relational bridging.
-English *the* marks both strengths and is *syncretic*.
+Each use of a definite calls for one of the two strengths. The situational uses and part-whole
+bridging call for the weak article, and the anaphoric use and relational bridging for the strong
+one.
 
 ## Main definitions
 
 * `Definite.Strength`: the strength of a definite article.
 * `Definite.Use.strength`: the strength that a use calls for.
-* `Article.strengths`: the strengths an article marks.
-* `Determiner.Entry.strengths`, `Determiner.Entry.IsSyncretic`: the strengths of an entry, and an
-  entry that marks both.
-* `Determiner.Inventory.strengths`, `Determiner.Inventory.IsSyncretic`: the strengths the entries
-  of an inventory mark, and an inventory with a syncretic entry.
+* `Definite.ofStrength`: the definite that an article of a given strength denotes.
 
 ## Implementation notes
 
 Uniqueness is ordered below familiarity, since the strong article narrows the weak one.
 
-Whether an article has every use that its strengths call for is an empirical question about the
-article. A demonstrative marks no strength, since whether a language's demonstrative is obligatory
-in a definite use follows from a theory of competition between forms, as in Jenks's account of
-Mandarin.
-
 ## References
 
 * [schwarz-2009]
 * [schwarz-2013]
-* [jenks-2018]
 * [moroney-2021]
 * [patel-grosz-grosz-2017]
 -/
@@ -88,58 +76,25 @@ def Use.strength : Use → Strength
 
 end Definite
 
-/-! ### The strengths that a determiner marks -/
+/-! ### The definite of a strength -/
 
-/-- The strengths an article marks are those its uses call for. A syncretic article such as
-English *the* marks both, and a weak or strong article marks one. -/
-def Article.strengths (a : Article) : Finset Definite.Strength :=
-  a.uses.image Definite.Use.strength
+namespace Definite
 
-namespace Determiner
+variable {ι E W : Type*} {R : (ι → E) → W → Set E}
 
-namespace Entry
+/-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
+a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
+`idx` being the anaphoric index. -/
+noncomputable def ofStrength [PartialOrder E] (p : Strength) (R : (ι → E) → W → Set E)
+    (idx : ι) : Definite (ι → E) W E :=
+  match p with
+  | .uniqueness => maximal R
+  | .familiarity => anaphoric R idx
 
-variable (e : Entry)
+@[simp] theorem ofStrength_uniqueness [PartialOrder E] (idx : ι) :
+    ofStrength .uniqueness R idx = maximal R := rfl
 
-/-- The strengths an entry marks are an article's; a demonstrative, quantifier, or possessive
-marks none by its lexicon. -/
-def strengths : Finset Definite.Strength := e.uses.image Definite.Use.strength
+@[simp] theorem ofStrength_familiarity [PartialOrder E] (idx : ι) :
+    ofStrength .familiarity R idx = anaphoric R idx := rfl
 
-@[simp] theorem strengths_article (a : Article) : (article a).strengths = a.strengths := rfl
-
-@[simp] theorem strengths_demonstrative (d : DemonstrativePronoun) :
-    (demonstrative d).strengths = ∅ := rfl
-
-@[simp] theorem strengths_quantifier (q : QuantificationalDeterminer) :
-    (quantifier q).strengths = ∅ := rfl
-
-@[simp] theorem strengths_possessive (p : PossessiveDeterminer) :
-    (possessive p).strengths = ∅ := rfl
-
-/-- An entry is syncretic when it marks both strengths, as English *the* does. -/
-def IsSyncretic : Prop := e.strengths = Finset.univ
-
-instance : Decidable e.IsSyncretic := inferInstanceAs (Decidable (_ = _))
-
-end Entry
-
-namespace Inventory
-
-variable (ds : Inventory)
-
-/-- The strengths an inventory marks are those its entries mark. -/
-def strengths : Finset Definite.Strength := (ds.map Entry.strengths).toFinset.biUnion id
-
-variable {ds} in
-theorem mem_strengths {p : Definite.Strength} :
-    p ∈ ds.strengths ↔ ∃ e ∈ ds, p ∈ e.strengths := by
-  simp [strengths]
-
-/-- An inventory is syncretic when a single entry marks both strengths. -/
-def IsSyncretic : Prop := ∃ e ∈ ds, e.IsSyncretic
-
-instance : Decidable ds.IsSyncretic := inferInstanceAs (Decidable (∃ e ∈ ds, e.IsSyncretic))
-
-end Inventory
-
-end Determiner
+end Definite

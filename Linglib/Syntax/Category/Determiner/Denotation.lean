@@ -1,13 +1,8 @@
 module
 
-public import Mathlib.Basic.Rel
-public import Linglib.Semantics.Reference.Definite.Description
-public import Linglib.Semantics.Quantifier.Possessive
-public import Linglib.Semantics.Denotation
-public import Linglib.Semantics.Reference.Definite.Strength
-public import Linglib.Semantics.Reference.Definite.Basic
-public import Linglib.Semantics.Reference.Demonstrative
-public import Linglib.Syntax.Person.Deixis
+public import Linglib.Semantics.Quantifier.Global
+public import Linglib.Syntax.Category.Determiner.Strength
+public import Linglib.Syntax.Category.Pronoun.Denotation
 
 /-!
 # The denotation of a determiner
@@ -17,12 +12,22 @@ both strengths, such as English *the*, has two denotations, the uniqueness defin
 anaphoric one. A possessive determiner denotes the only member of its restrictor that stands in the
 possession relation to the possessor.
 
+A quantificational determiner records a finite set of determiner symbols, its *readings*, and it
+denotes the set of their global determiner denotations. A determiner whose standard is left to
+context, such as *many*, records no symbol and denotes the empty set.
+
 ## Main definitions
 
-* `Definite.ofStrength`: the definite that an article of a given strength denotes.
 * `Article.denotations`: the definites that an article can denote, one for each strength.
 * `PossessiveDeterminer.denote`: the definite of a possessive determiner.
 * `Determiner.Entry.DenotesQuantifier`: a determiner denotes a given quantifier.
+
+## Main results
+
+* `QuantificationalDeterminer.ncard_denote`: a quantificational determiner has as many denotations
+  as it records symbols.
+* `QuantificationalDeterminer.conservative_ext_isom_of_mem_denote`: every denotation of a
+  quantificational determiner is conservative, satisfies extension, and is closed under isomorphism.
 
 ## Implementation notes
 
@@ -32,52 +37,73 @@ definite.
 
 ## References
 
+* [barwise-cooper-1981]
+* [keenan-stavi-1986]
+* [van-benthem-1984]
+* [peters-westerstahl-2006]
 * [schwarz-2009]
 * [coppock-beaver-2015]
 -/
 
 @[expose] public section
 
+/-! ### Quantificational determiners -/
+
+section Quantificational
+
+universe u
+
+open Quantifier
+open scoped Denotes
+
+namespace QuantificationalDeterminer
+
+/-- A quantificational determiner denotes the denotations of its readings. -/
+noncomputable instance : Denotes QuantificationalDeterminer (Set Det.Family.{u}) where
+  denote d := (fun s : Det.Symbol ↦ s.denote) '' (d.readings : Set Det.Symbol)
+
+variable {d : QuantificationalDeterminer} {Q : Det.Family.{u}}
+
+theorem denote_def (d : QuantificationalDeterminer) :
+    (⟦d⟧ : Set Det.Family.{u}) =
+      (fun s : Det.Symbol ↦ s.denote) '' (d.readings : Set Det.Symbol) :=
+  rfl
+
+@[simp] theorem mem_denote_iff : Q ∈ ⟦d⟧ ↔ ∃ s ∈ d.readings, s.denote = Q := Iff.rfl
+
+theorem denote_mem_denote {s : Det.Symbol} (hs : s ∈ d.readings) :
+    (s.denote : Det.Family.{u}) ∈ ⟦d⟧ :=
+  ⟨s, hs, rfl⟩
+
+theorem denote_eq_singleton {s : Det.Symbol} (h : d.readings = {s}) :
+    (⟦d⟧ : Set Det.Family.{u}) = {s.denote} := by
+  rw [denote_def, h, Finset.coe_singleton, Set.image_singleton]
+
+/-- A quantificational determiner has as many readings as the symbols its entry records. -/
+theorem ncard_denote (d : QuantificationalDeterminer) :
+    (⟦d⟧ : Set Det.Family.{u}).ncard = d.readings.card := by
+  rw [denote_def, Set.ncard_image_of_injective _ Det.Symbol.denote_injective,
+    Set.ncard_coe_finset]
+
+/-- Every reading of a quantificational determiner is conservative, satisfies extension, and is
+closed under isomorphism. -/
+theorem conservative_ext_isom_of_mem_denote (hQ : Q ∈ ⟦d⟧) :
+    Q.Conservative ∧ Q.Ext ∧ Q.Isom := by
+  obtain ⟨s, -, rfl⟩ := mem_denote_iff.1 hQ
+  exact ⟨s.conservative_denote, s.ext_denote, s.isom_denote⟩
+
+end QuantificationalDeterminer
+
+end Quantificational
+
 open SpeechAct Definite
 open scoped Denotes
 open scoped SetRel
-
-/-- The possessive noun phrase of an individual possessor with the definite article is the
-quantifier of the possessive. -/
-theorem Definite.possessive_individual_the_eq_quantifier_possessive {Ctx W E : Type*}
-    (R : Ctx → W → Set E) (possessor : Ctx → W → E) (rel : Ctx → W → E → E → Prop) (c : Ctx)
-    (s : W) :
-    (Quantifier.individual (possessor c s)).possessive Quantifier.Det.the
-        (fun x ↦ {y | rel c s x y}) (R c s) = (possessive R possessor rel).quantifier c s :=
-  funext fun _ ↦ propext <| by
-    rw [Quantifier.possessive_individual_the, Quantifier.Det.the_iff_exists_mem_iota]
-    rfl
 
 variable {E W : Type} (R : (ℕ → E) → W → Set E) (d : ℕ) (possessor : (ℕ → E) → W → E)
   (rel : (ℕ → E) → W → E → E → Prop)
 
 /-! ### The article's denotations -/
-
-namespace Definite
-
-variable {ι E W : Type*} {R : (ι → E) → W → Set E}
-
-/-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
-a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
-`idx` being the anaphoric index. -/
-noncomputable def ofStrength [PartialOrder E] (p : Strength) (R : (ι → E) → W → Set E)
-    (idx : ι) : Definite (ι → E) W E :=
-  match p with
-  | .uniqueness => maximal R
-  | .familiarity => anaphoric R idx
-
-@[simp] theorem ofStrength_uniqueness [PartialOrder E] (idx : ι) :
-    ofStrength .uniqueness R idx = maximal R := rfl
-
-@[simp] theorem ofStrength_familiarity [PartialOrder E] (idx : ι) :
-    ofStrength .familiarity R idx = anaphoric R idx := rfl
-
-end Definite
 
 /-- The `Definite`s an article can denote are the images of its admissible [schwarz-2009]
 strengths under `Definite.ofStrength`. A syncretic article such as English *the* denotes both the

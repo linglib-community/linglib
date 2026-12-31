@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Reference.Gender
+public import Linglib.Syntax.Gender.Referent
 
 /-!
 # French gender

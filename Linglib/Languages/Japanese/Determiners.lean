@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Japanese.Morphs
-public import Linglib.Semantics.Quantifier.Determiner
+public import Linglib.Syntax.Category.Determiner.Denotation
 public import Linglib.Syntax.Category.Determiner.Basic
 public import Linglib.Syntax.Category.Determiner.IndeterminateQuantifier
 public import Linglib.Semantics.Quantifier.Global

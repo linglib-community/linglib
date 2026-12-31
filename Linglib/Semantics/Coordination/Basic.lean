@@ -1,14 +1,13 @@
 module
 
 public import Linglib.Core.Order.Hom.CompleteLattice
-public import Linglib.Syntax.Category.Coordinator
 public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
-# The denotation of a coordinator
+# Coordination
 
-A coordinator denotes an operation on the set of its coordinands, an element of a complete
-Boolean algebra, and its semantic type fixes the operation: the infimum of the set for
+A coordinator has a *semantic type*, which fixes what it denotes, an operation on the set of its
+coordinands in a complete Boolean algebra. The operation is the infimum of the set for
 conjunction and for adversative coordination, the supremum for disjunction, and the complement
 of the supremum for negative coordination, which is the infimum of the complements. Coordinating
 two constituents is the case of a two-element set.
@@ -22,8 +21,8 @@ gives in `Semantics/Coordination/Individual.lean`.
 
 ## Main definitions
 
+* `Coordinator.Role`: the semantic type of a coordinator.
 * `Coordinator.Role.denote`: the operation a semantic type denotes on a set of coordinands.
-* `Coordinator.denote`: what a coordinator denotes, the operation of its semantic type.
 
 ## Main results
 
@@ -46,6 +45,19 @@ which the domain of every conjoinable type is, since such a type ends in `t`.
 @[expose] public section
 
 namespace Coordinator
+
+/-- A coordinator's semantic type is conjunction, disjunction, adversative, or negative
+coordination. -/
+inductive Role where
+  /-- Conjunction, English *and*. -/
+  | conjunctive
+  /-- Disjunction, English *or*. -/
+  | disjunctive
+  /-- Adversative coordination, English *but*. -/
+  | adversative
+  /-- Negative coordination, English *nor*, Latin *neque*. -/
+  | negative
+  deriving DecidableEq, Repr
 
 variable {F ι α β : Type*} [CompleteBooleanAlgebra α] [CompleteBooleanAlgebra β]
 
@@ -87,8 +99,5 @@ theorem denote_singleton {r : Role} (hr : r ≠ negative) (p : α) : r.denote {p
   cases r <;> simp_all
 
 end Role
-
-/-- A coordinator denotes the operation of its semantic type. -/
-abbrev denote (c : Coordinator) : Set α → α := c.role.denote
 
 end Coordinator

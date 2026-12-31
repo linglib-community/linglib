@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.Order
-public import Linglib.Semantics.Reference.Determiner
+public import Linglib.Syntax.Category.Determiner.Denotation
 public import Linglib.Data.Wordlist.Terenghi2023
 public import Linglib.Data.Languages
 public import Linglib.Languages.Romance.Spanish.Pronouns

@@ -113,6 +113,10 @@ questions in order. The first yes decides.
    type `T` is named for `T`: `<Framework>/<T>.lean`.
 5. **Is it mathematics mathlib would accept?** `Linglib/Core/`.
 
+A word entry reads after the meanings it mentions, so no file of
+`Semantics/` imports `Syntax/Category/`. What an entry denotes is
+stated beside the entry, as in `Syntax/Category/Determiner/Denotation.lean`.
+
 The directory follows what a file imports. Whose idea it is goes in
 the file's name and its references.
 

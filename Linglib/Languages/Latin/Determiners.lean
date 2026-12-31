@@ -3,7 +3,7 @@ module
 public import Linglib.Languages.Latin.Morphs
 public import Linglib.Languages.Latin.Pronouns
 public import Linglib.Syntax.Category.Determiner.IndeterminateQuantifier
-public import Linglib.Semantics.Quantifier.Determiner
+public import Linglib.Syntax.Category.Determiner.Denotation
 public import Linglib.Semantics.Quantifier.Global
 
 /-!
