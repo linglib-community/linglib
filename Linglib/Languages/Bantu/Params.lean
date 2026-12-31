@@ -6,14 +6,11 @@ public import Mathlib.Tactic.DeriveFintype
 # Bantu noun classes
 
 The noun classes of the Bantu languages have a comparative numbering, and a language pairs its
-singular and plural classes into genders (Carstens). A gender may bear a semantic core, [human],
-[animal], or [inanimate], or the [non-human] of a two-way system. A gender that bears a core is
-*interpretable*, and one that is purely formal is *uninterpretable*.
+singular and plural classes into genders (Carstens).
 
 ## References
 
 * [carstens-1991]
-* [carstens-2026]
 -/
 
 @[expose] public section
@@ -31,21 +28,5 @@ def NounClass.ofNumeral? (s : String) : Option NounClass :=
   [("1", cl1), ("2", cl2), ("3", cl3), ("4", cl4), ("5", cl5), ("6", cl6), ("7", cl7), ("8", cl8),
     ("9", cl9), ("10", cl10), ("11", cl11), ("12", cl12), ("13", cl13), ("14", cl14),
     ("15", cl15), ("16", cl16), ("17", cl17), ("18", cl18)].lookup s
-
-/-- A semantic core is the salient class of entities a gender is associated with. Xhosa has
-[human], [animal], and [inanimate], Shona [human] and [non-human]. -/
-inductive SemanticCore where
-  | human
-  | animal
-  | inanimate
-  | nonhuman
-  deriving DecidableEq, Repr
-
-/-- A gender is interpretable, bearing a semantic core, or uninterpretable, with no association
-to a class of entities. -/
-inductive GenderStatus where
-  | interpretable : SemanticCore → GenderStatus
-  | uninterpretable : GenderStatus
-  deriving DecidableEq, Repr
 
 end Bantu
