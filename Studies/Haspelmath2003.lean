@@ -263,12 +263,10 @@ abbrev chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=
 
 theorem isLeast_chain {a b c : DativeFunction} (hab : a ≠ b) (hbc : b ≠ c) :
     IsLeast {G : SimpleGraph DativeFunction | G.IsSupport {{a, b}, {b, c}}} (chain a b c) := by
-  refine isLeast_isSupport_iff.2 ⟨?_, fun x y hxy ↦ ?_⟩
-  · simp [IsSupport, induce_pair_connected_iff, hab, hbc]
-  · have h := (fromEdgeSet_adj _).1 hxy
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
-      Sym2.eq_iff] at h
-    rcases h.1 with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [Set.pair_comm]
+  have h : ((↑) '' (chain a b c).edgeSet : Set (Set DativeFunction)) = {{a, b}, {b, c}} := by
+    rw [edgeSet_fromEdgeSet, sdiff_eq_left.2 (by simp [Set.disjoint_left, hab, hbc])]
+    simp
+  exact h ▸ isLeast_isSupport_image_edgeSet _
 
 /-- Among purpose, direction, and recipient, *zu* has purpose and direction and *à* has direction
 and recipient. The chain with direction in the middle is the least map on which both are contiguous

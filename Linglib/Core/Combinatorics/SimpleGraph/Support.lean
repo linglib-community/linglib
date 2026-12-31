@@ -37,6 +37,7 @@ map exactly when the map is contiguous.
   family.
 * `SimpleGraph.isLeast_isSupport_iff`: a support is the least one exactly when its edges are in the
   family.
+* `SimpleGraph.isLeast_isSupport_image_edgeSet`: a graph is the least support of its edges.
 * `SimpleGraph.isLeast_isSupport_hasse_iff`: the families whose least support is the Hasse diagram
   of a linear order.
 * `SimpleGraph.isSupport_hasse_range_preimage_iff`: the maps whose fibres the Hasse diagram of a
@@ -115,6 +116,14 @@ theorem isLeast_isSupport_iff : IsLeast {H : SimpleGraph V | H.IsSupport A} G �
   and_congr_right fun h ↦
     ⟨fun hl _ _ hab ↦ (forall_isSupport_adj_iff (fun _ ↦ h.nonempty) hab.ne).1
       fun _ hH ↦ hl hH hab, fun hp _ hH _ _ hab ↦ hH.adj hab.ne (hp hab)⟩
+
+/-- A graph is the least support of the family of its edges. -/
+theorem isLeast_isSupport_image_edgeSet (G : SimpleGraph V) :
+    IsLeast {H : SimpleGraph V | H.IsSupport ((↑) '' G.edgeSet : Set (Set V))} G := by
+  refine isLeast_isSupport_iff.2 ⟨?_, fun a b h ↦ ⟨s(a, b), h, Sym2.coe_mk⟩⟩
+  rintro _ ⟨⟨a, b⟩, h, rfl⟩
+  have h : G.Adj a b := h
+  exact Sym2.coe_mk (α := V) ▸ (induce_pair_connected_iff h.ne).2 h
 
 section Hasse
 
