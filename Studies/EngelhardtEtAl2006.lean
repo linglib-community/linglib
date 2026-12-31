@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.EngelhardtEtAl2006
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Statistics.EngelhardtEtAl2006
 public import Linglib.Languages.English.Adpositions
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 public import Linglib.Semantics.Reference.ReferentialSupport
 public import Linglib.Syntax.Case.Function
 public import Mathlib.Data.Fin.VecNotation

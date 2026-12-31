@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Assignment
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Logic.Temporal.PointAlgebra.Tense
 
 /-!

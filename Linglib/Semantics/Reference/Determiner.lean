@@ -1,11 +1,11 @@
 module
 
 public import Mathlib.Basic.Rel
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 public import Linglib.Semantics.Quantifier.Possessive
 public import Linglib.Semantics.Denotation
-public import Linglib.Semantics.Reference.Strength
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Strength
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Reference.Demonstrative
 public import Linglib.Syntax.Person.Deixis
 

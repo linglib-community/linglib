@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Data.Part.Iota
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Possession
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Polarity.Strawson

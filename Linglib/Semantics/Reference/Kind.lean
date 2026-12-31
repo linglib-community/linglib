@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 public import Linglib.Core.Data.Part.Iota
 public import Mathlib.Order.SupClosed
 public import Mathlib.Order.UpperLower.Closure

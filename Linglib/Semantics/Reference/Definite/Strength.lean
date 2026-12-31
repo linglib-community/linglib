@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Semantics.Reference.Use
+public import Linglib.Semantics.Reference.Definite.Use
 public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!

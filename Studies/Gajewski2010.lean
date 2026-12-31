@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Gajewski2010
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 public import Studies.Hackl2009
 
 /-!

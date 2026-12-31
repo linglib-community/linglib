@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.DavidsonGagne2022
 public import Linglib.Languages.ASL.Determiners
 public import Linglib.Semantics.Plurality.Presupposition
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Data.Examples.Readers
 
 /-!

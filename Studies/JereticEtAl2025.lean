@@ -7,7 +7,7 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Core.Data.Part.Iota
 
