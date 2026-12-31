@@ -17,9 +17,10 @@ The entry of a German verb gives its case frame and its stem, the infinitive, th
 present and past and past participle that its conjugation is built from. The stem of a weak verb is
 built from its infinitive and that of a verb with a prefix from the verb it is formed on, so that
 *bestraft* comes from *strafen* and *zeigt an* from *zeigen*. A strong verb gives its own principal
-parts. A verb whose only object is in the dative, as *danken* 'thank' and *gratulieren*
-'congratulate' are, records the dative in its case frame. A verb of motion records the direction of
-its theme's path, from which, with its frame, the auxiliary of its perfect follows.
+parts. The objects of a verb are accusative unless its entry says otherwise, as for *danken*
+'thank' and *gratulieren* 'congratulate', whose only object is dative. A verb of motion records
+the direction of its theme's path, from which, with its frame, the auxiliary of its perfect
+follows.
 
 The verbs include a few causative and attitude verbs, *bauen* 'build', the simple, change-of-state,
 and prefixed verbs of Benz's resultatives and nominalizations, the sixteen occasion verbs whose
@@ -58,9 +59,13 @@ structure Verb extends _root_.Verb, CaseFrame Case where
   stem : Conjugation.Stem
   deriving BEq
 
-/-- `Verb.ofStem s` is the entry cited by the infinitive of `s`, with its forms and no further
-lexical information. -/
-def Verb.ofStem (s : Conjugation.Stem) : Verb := { morphs := [.root s.infinitive], stem := s }
+/-- `Verb.ofStem s V` is the entry cited by the infinitive of `s` with the valency `V` and the forms
+of `s`. Its objects are accusative, as the direct object of a transitive verb is, unless other cases
+are given ([durrell-2011] §18.3.1, §18.4.1). -/
+def Verb.ofStem (s : Conjugation.Stem) (V : _root_.Verb.Valency := .of [])
+    (objects : List Case := (V.basic?.map (·.coreObjects)).toList.flatten.map fun _ ↦ .acc) :
+    Verb :=
+  { morphs := [.root s.infinitive], valency := V, objects, stem := s }
 
 /-- The token of the past participle, which does not agree as part of the perfect. -/
 def Verb.participleWords (v : Verb) : List Word :=
@@ -89,152 +94,117 @@ def werdenPassive (fr : ArgumentFrame := .np) : Voice :=
 /-- *lassen* 'let' is a permissive causative with a bare infinitive, as in *Sie ließ ihn gehen* 'she
 let him go'. -/
 def lassen : Verb :=
-  { Verb.ofStem (strong "lassen" "lässt" "ließ" "gelassen") with
-    valency := .ofFrame ArgumentFrame.infinitival.withObject (controller := some 1)
-    objects := [.acc] }
+  .ofStem (strong "lassen" "lässt" "ließ" "gelassen")
+    (.ofFrame ArgumentFrame.infinitival.withObject.bare (controller := some 1))
 
 /-- *machen* 'make' is the productive causative, with a predicative complement in *Das macht mich
 traurig* 'that makes me sad'. -/
-def machen : Verb :=
-  { Verb.ofStem (weak "machen") with
-    valency := .ofFrame ArgumentFrame.predicative.withObject
-    objects := [.acc] }
+def machen : Verb := .ofStem (weak "machen") (.ofFrame ArgumentFrame.predicative.withObject)
 
 /-- *töten* 'kill' is a lexical causative formed on the adjective *tot* 'dead'. -/
-def toeten : Verb :=
-  { Verb.ofStem (weak "töten") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def toeten : Verb := .ofStem (weak "töten") (.ofFrame .np)
 
 /-- *bauen* 'build' is a transitive verb of creation, as in *Borromini baute diese Kirche*
 'Borromini built this church'. -/
-def bauen : Verb :=
-  { Verb.ofStem (weak "bauen") with valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def bauen : Verb := .ofStem (weak "bauen") (.ofFrame .np)
 
 /-! ### Verbs of Benz's resultatives and nominalizations -/
 
 /-- *hämmern* 'hammer' is a transitive verb. -/
-def haemmern : Verb :=
-  { Verb.ofStem (weak "hämmern") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def haemmern : Verb := .ofStem (weak "hämmern") (.ofFrame .np)
 
 /-- *malen* 'paint' is a transitive verb. -/
-def malen : Verb :=
-  { Verb.ofStem (weak "malen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def malen : Verb := .ofStem (weak "malen") (.ofFrame .np)
 
 /-- *bemalen* 'paint over' is formed on *malen* with the inseparable *be-*, and its object
 undergoes a change of state. -/
 def bemalen : Verb :=
-  { Verb.ofStem (malen.stem.inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np [none, some accomplishmentObjectProfile],
-    objects := [.acc] }
+  .ofStem (malen.stem.inseparable "be")
+    (.ofFrame .np [none, some accomplishmentObjectProfile])
 
 /-- *küssen* 'kiss' is a transitive verb. -/
-def kuessen : Verb :=
-  { Verb.ofStem (weak "küssen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def kuessen : Verb := .ofStem (weak "küssen") (.ofFrame .np)
 
 /-- *führen* 'lead' is a transitive verb. -/
-def fuehren : Verb :=
-  { Verb.ofStem (weak "führen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def fuehren : Verb := .ofStem (weak "führen") (.ofFrame .np)
 
 /-- *einführen* 'introduce' is formed on *führen* with the separable *ein-*, and its object
 undergoes a change of state. -/
 def einfuehren : Verb :=
-  { Verb.ofStem (fuehren.stem.separable "ein") with
-    valency := .ofFrame ArgumentFrame.np [none, some accomplishmentObjectProfile],
-    objects := [.acc] }
+  .ofStem (fuehren.stem.separable "ein")
+    (.ofFrame .np [none, some accomplishmentObjectProfile])
 
 /-- *rauben* 'rob' is a transitive verb. -/
-def rauben : Verb :=
-  { Verb.ofStem (weak "rauben") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def rauben : Verb := .ofStem (weak "rauben") (.ofFrame .np)
 
 /-- *verkaufen* 'sell' is formed on *kaufen* with the inseparable *ver-*. -/
-def verkaufen : Verb :=
-  { Verb.ofStem ((weak "kaufen").inseparable "ver") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def verkaufen : Verb := .ofStem ((weak "kaufen").inseparable "ver") (.ofFrame .np)
 
 /-- *rennen* 'run' is an irregular weak verb and a verb of manner of motion, which displaces its
 subject with no direction. -/
 def rennen : Verb :=
-  { Verb.ofStem (strong "rennen" "rennt" "rannte" "gerannt") with
+  { Verb.ofStem (strong "rennen" "rennt" "rannte" "gerannt")
+      (.ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]) with
     perfectAuxiliaries := {.be},
-    valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP],
     direction := some .place }
 
 /-- *brechen* 'break' is a transitive verb. -/
 def brechen : Verb :=
-  { Verb.ofStem (strong "brechen" "bricht" "brach" "gebrochen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+  .ofStem (strong "brechen" "bricht" "brach" "gebrochen") (.ofFrame .np)
 
 /-- *zerbrechen* 'break' is a lexical causative formed on *brechen* with the inseparable *zer-*. -/
-def zerbrechen : Verb :=
-  { Verb.ofStem (brechen.stem.inseparable "zer") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def zerbrechen : Verb := .ofStem (brechen.stem.inseparable "zer") (.ofFrame .np)
 
 /-- *frieren* 'freeze' expresses a change of state its subject undergoes, *der See ist gefroren*
 'the lake has frozen', and is also an impersonal verb, *es hat in der Nacht gefroren* 'there was
 a frost in the night' ([durrell-2011] §12.3.2c). -/
 def frieren : Verb :=
-  { Verb.ofStem (strong "frieren" "friert" "fror" "gefroren") with
-    perfectAuxiliaries := {.be, .have},
-    valency := .of [(ArgumentFrame.intransitive, [0]), (ArgumentFrame.impersonal, [])]
-      [some {.changeOfState, .causallyAffected}] }
+  { Verb.ofStem (strong "frieren" "friert" "fror" "gefroren")
+      (.of [(ArgumentFrame.intransitive, [0]), (ArgumentFrame.impersonal, [])]
+        [some {.changeOfState, .causallyAffected}]) with
+    perfectAuxiliaries := {.be, .have} }
 
 /-- *schießen* 'shoot' is a transitive verb. -/
 def schiessen : Verb :=
-  { Verb.ofStem (strong "schießen" "schießt" "schoss" "geschossen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+  .ofStem (strong "schießen" "schießt" "schoss" "geschossen") (.ofFrame .np)
 
 /-- *schämen* 'be ashamed' is inherently reflexive, *sich schämen*. -/
-def schaemen : Verb :=
-  { Verb.ofStem (weak "schämen") with valency := .ofFrame ArgumentFrame.intransitive }
+def schaemen : Verb := .ofStem (weak "schämen") (.ofFrame .intransitive)
 
 /-- *beobachten* 'observe' is formed with the inseparable *be-*. -/
-def beobachten : Verb :=
-  { Verb.ofStem ((weak "obachten").inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np,
-    objects := [.acc] }
+def beobachten : Verb := .ofStem ((weak "obachten").inseparable "be") (.ofFrame .np)
 
 /-- *verbinden* 'connect' is formed on *binden* with the inseparable *ver-*. -/
 def verbinden : Verb :=
-  { Verb.ofStem ((strong "binden" "bindet" "band" "gebunden").inseparable "ver") with
-    valency := .ofFrame ArgumentFrame.np,
-    objects := [.acc] }
+  .ofStem ((strong "binden" "bindet" "band" "gebunden").inseparable "ver")
+    (.ofFrame .np)
 
 /-! ### Attitude verbs -/
 
 /-- *hoffen* 'hope' is a positive preferential attitude verb. -/
 def hoffen : Verb :=
-  { Verb.ofStem (weak "hoffen") with
-    valency := .ofFrame ArgumentFrame.finiteClause
+  { Verb.ofStem (weak "hoffen") (.ofFrame .finiteClause) with
     attitude := some (.preferential .positive) }
 
 /-- *wünschen* 'wish' is a positive preferential attitude verb. -/
 def wuenschen : Verb :=
-  { Verb.ofStem (weak "wünschen") with
-    valency := .ofFrame ArgumentFrame.finiteClause
+  { Verb.ofStem (weak "wünschen") (.ofFrame .finiteClause) with
     attitude := some (.preferential .positive) }
 
 /-- *fürchten* 'fear' is a negative preferential attitude verb. -/
 def fuerchten : Verb :=
-  { Verb.ofStem (weak "fürchten") with
-    valency := .ofFrame ArgumentFrame.finiteClause
+  { Verb.ofStem (weak "fürchten") (.ofFrame .finiteClause) with
     attitude := some (.preferential .negative) }
 
 /-- *befürchten* 'be afraid of' is formed on *fürchten* with the inseparable *be-*. -/
 def befuerchten : Verb :=
-  { Verb.ofStem (fuerchten.stem.inseparable "be") with
-    valency := .ofFrame ArgumentFrame.finiteClause
+  { Verb.ofStem (fuerchten.stem.inseparable "be") (.ofFrame .finiteClause) with
     attitude := some (.preferential .negative) }
 
 /-- *sorgen* 'worry' is used reflexively, *sich sorgen*, and is based on uncertainty. A reflexive
 verb, it forms no passive ([durrell-2011] §15.2). -/
 def sorgen : Verb :=
-  { Verb.ofStem (weak "sorgen") with
-    valency := .ofFrame ArgumentFrame.finiteClause
+  { Verb.ofStem (weak "sorgen") (.ofFrame .finiteClause) with
     attitude := some (.preferential .negative) }
 
 /-! ### Occasion verbs
@@ -243,81 +213,54 @@ An occasion verb presupposes an earlier eventuality of its object's that occasio
 *bestrafen* 'punish' presupposes a wrong, *belohnen* 'reward' a merit. -/
 
 /-- *bestrafen* 'punish' is formed on *strafen* with the inseparable *be-*. -/
-def bestrafen : Verb :=
-  { Verb.ofStem ((weak "strafen").inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def bestrafen : Verb := .ofStem ((weak "strafen").inseparable "be") (.ofFrame .np)
 
 /-- *belohnen* 'reward' is formed on *lohnen* with the inseparable *be-*. -/
-def belohnen : Verb :=
-  { Verb.ofStem ((weak "lohnen").inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def belohnen : Verb := .ofStem ((weak "lohnen").inseparable "be") (.ofFrame .np)
 
 /-- *loben* 'praise' is a weak verb. -/
-def loben : Verb :=
-  { Verb.ofStem (weak "loben") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def loben : Verb := .ofStem (weak "loben") (.ofFrame .np)
 
 /-- *kritisieren* 'criticize' is a verb in *-ieren*. -/
-def kritisieren : Verb :=
-  { Verb.ofStem (weak "kritisieren") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def kritisieren : Verb := .ofStem (weak "kritisieren") (.ofFrame .np)
 
 /-- *danken* 'thank' takes its object in the dative. -/
-def danken : Verb :=
-  { Verb.ofStem (weak "danken") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.dat] }
+def danken : Verb := .ofStem (weak "danken") (.ofFrame .np) (objects := [.dat])
 
 /-- *verklagen* 'sue' is formed on *klagen* with the inseparable *ver-*. -/
-def verklagen : Verb :=
-  { Verb.ofStem ((weak "klagen").inseparable "ver") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def verklagen : Verb := .ofStem ((weak "klagen").inseparable "ver") (.ofFrame .np)
 
 /-- *gratulieren* 'congratulate' takes its object in the dative. -/
 def gratulieren : Verb :=
-  { Verb.ofStem (weak "gratulieren") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.dat] }
+  .ofStem (weak "gratulieren") (.ofFrame .np) (objects := [.dat])
 
 /-- *zurechtweisen* 'reprimand' is formed on *weisen* with the separable *zurecht-*. -/
 def zurechtweisen : Verb :=
-  { Verb.ofStem ((strong "weisen" "weist" "wies" "gewiesen").separable "zurecht") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+  .ofStem ((strong "weisen" "weist" "wies" "gewiesen").separable "zurecht")
+    (.ofFrame .np)
 
 /-- *anzeigen* 'report (to the authorities)' is formed on *zeigen* with the separable *an-*. -/
-def anzeigen : Verb :=
-  { Verb.ofStem ((weak "zeigen").separable "an") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def anzeigen : Verb := .ofStem ((weak "zeigen").separable "an") (.ofFrame .np)
 
 /-- *auszeichnen* 'honour (with an award)' is formed on *zeichnen* with the separable *aus-*. -/
-def auszeichnen : Verb :=
-  { Verb.ofStem ((weak "zeichnen").separable "aus") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def auszeichnen : Verb := .ofStem ((weak "zeichnen").separable "aus") (.ofFrame .np)
 
 /-- *belangen* 'prosecute' is formed on *langen* with the inseparable *be-*. -/
-def belangen : Verb :=
-  { Verb.ofStem ((weak "langen").inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def belangen : Verb := .ofStem ((weak "langen").inseparable "be") (.ofFrame .np)
 
 /-- *ehren* 'honour' is a weak verb. -/
-def ehren : Verb :=
-  { Verb.ofStem (weak "ehren") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def ehren : Verb := .ofStem (weak "ehren") (.ofFrame .np)
 
 /-- *entlassen* 'dismiss' is formed on *lassen* with the inseparable *ent-*. -/
-def entlassen : Verb :=
-  { Verb.ofStem (lassen.stem.inseparable "ent") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def entlassen : Verb := .ofStem (lassen.stem.inseparable "ent") (.ofFrame .np)
 
 /-- *rächen* 'avenge' is used reflexively with *an*, *sich rächen an* 'take revenge on', the
 reflexive its accusative object. -/
-def raechen : Verb :=
-  { Verb.ofStem (weak "rächen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def raechen : Verb := .ofStem (weak "rächen") (.ofFrame .np)
 
 /-- *revanchieren* 'return the favour' is used reflexively with *bei*, *sich revanchieren bei*,
 the reflexive its accusative object. -/
-def revanchieren : Verb :=
-  { Verb.ofStem (weak "revanchieren") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def revanchieren : Verb := .ofStem (weak "revanchieren") (.ofFrame .np)
 
 /-- *zur Verantwortung ziehen* 'hold accountable' is a phrase whose noun phrase stands where a
 separable particle would. -/
@@ -332,36 +275,25 @@ def zurVerantwortungZiehen : Verb :=
 
 /-- *beenden* 'end' is formed on *enden* with the inseparable *be-*, and takes a noun phrase and no
 *dass*-clause. -/
-def beenden : Verb :=
-  { Verb.ofStem ((weak "enden").inseparable "be") with
-    valency := .ofFrame ArgumentFrame.np,
-    objects := [.acc] }
+def beenden : Verb := .ofStem ((weak "enden").inseparable "be") (.ofFrame .np)
 
 /-- *streichen* 'cancel' takes a noun phrase and no *dass*-clause. -/
 def streichen : Verb :=
-  { Verb.ofStem (strong "streichen" "streicht" "strich" "gestrichen") with
-    valency := .ofFrame ArgumentFrame.np,
-    objects := [.acc] }
+  .ofStem (strong "streichen" "streicht" "strich" "gestrichen") (.ofFrame .np)
 
 /-- *übereilen* 'rush' is formed on *eilen* with the inseparable *über-*, and takes a noun phrase
 and no *dass*-clause. -/
-def uebereilen : Verb :=
-  { Verb.ofStem ((weak "eilen").inseparable "über") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.acc] }
+def uebereilen : Verb := .ofStem ((weak "eilen").inseparable "über") (.ofFrame .np)
 
 /-- *entwickeln* 'develop' is formed on *wickeln* with the inseparable *ent-*, and takes a noun
 phrase and no *dass*-clause. -/
-def entwickeln : Verb :=
-  { Verb.ofStem ((weak "wickeln").inseparable "ent") with
-    valency := .ofFrame ArgumentFrame.np,
-    objects := [.acc] }
+def entwickeln : Verb := .ofStem ((weak "wickeln").inseparable "ent") (.ofFrame .np)
 
 /-- *veranlassen* 'induce' is a weak verb formed with *ver-* on the noun *Anlass* 'occasion', and
 takes a noun phrase or a *dass*-clause. -/
 def veranlassen : Verb :=
-  { Verb.ofStem ((weak "anlassen").inseparable "ver") with
-    valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause],
-      objects := [.acc] }
+  .ofStem ((weak "anlassen").inseparable "ver")
+    (.ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause])
 
 /-- *vergessen* 'forget' takes a noun phrase or a *dass*-clause; its *ver-* is not separable from
 a simple verb of today. -/
@@ -375,24 +307,22 @@ def vergessen : Verb :=
 /-- *erwarten* 'expect' is formed on *warten* with the inseparable *er-*, and takes a noun phrase
 or a *dass*-clause. -/
 def erwarten : Verb :=
-  { Verb.ofStem ((weak "warten").inseparable "er") with
-    valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause],
-    objects := [.acc] }
+  .ofStem ((weak "warten").inseparable "er")
+    (.ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause])
 
 /-- *beschließen* 'decide' is formed on *schließen* with the inseparable *be-*, and takes a noun
 phrase or a *dass*-clause. -/
 def beschliessen : Verb :=
-  { Verb.ofStem ((strong "schließen" "schließt" "schloss" "geschlossen").inseparable "be") with
-    valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause],
-      objects := [.acc] }
+  .ofStem ((strong "schließen" "schließt" "schloss" "geschlossen").inseparable "be")
+    (.ofFrames [ArgumentFrame.np, ArgumentFrame.finiteClause])
 
 /-! ### Verbs with a dative object -/
 
 /-- *helfen* 'help' takes its object in the dative, which stays dative in the passive *Ihm wurde
 geholfen* 'he was helped' ([zaenen-maling-thrainsson-1985] (78)). -/
 def helfen : Verb :=
-  { Verb.ofStem (strong "helfen" "hilft" "half" "geholfen") with
-    valency := .ofFrame ArgumentFrame.np, objects := [.dat] }
+  .ofStem (strong "helfen" "hilft" "half" "geholfen")
+    (.ofFrame .np) (objects := [.dat])
 
 /-! ### The entries -/
 
@@ -404,47 +334,44 @@ perfect, with the principal parts of Table 12.12. -/
 /-- *laufen* 'run' is a strong verb of manner of motion, which displaces its subject with no
 direction. -/
 def laufen : Verb :=
-  { Verb.ofStem (strong "laufen" "läuft" "lief" "gelaufen") with
+  { Verb.ofStem (strong "laufen" "läuft" "lief" "gelaufen")
+      (.ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]) with
     perfectAuxiliaries := {.be},
-    valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP],
     direction := some .place }
 
 /-- *ankommen* 'arrive' is formed on *kommen* with the separable *an-*, a verb of motion to a goal:
 *Um die Zeit werden wir schon angekommen sein*. -/
 def ankommen : Verb :=
-  { Verb.ofStem ((strong "kommen" "kommt" "kam" "gekommen").separable "an") with
+  { Verb.ofStem ((strong "kommen" "kommt" "kam" "gekommen").separable "an")
+      (.ofFrame .intransitive) with
     perfectAuxiliaries := {.be},
-    valency := .ofFrame ArgumentFrame.intransitive,
     direction := some .goal }
 
 /-- *tanzen* 'dance' names the activity as such, *Ich habe als junger Mann viel getanzt*, and
 expresses movement from one place to another only with a directional phrase, *Er ist aus dem
 Zimmer getanzt* (§12.3.2c). -/
 def tanzen : Verb :=
-  { Verb.ofStem (weak "tanzen") with
-    perfectAuxiliaries := {.be, .have},
-    valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]
-      [some activitySubjectProfile, none]}
+  { Verb.ofStem (weak "tanzen")
+      (.ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]
+        [some activitySubjectProfile, none]) with
+    perfectAuxiliaries := {.be, .have} }
 
 /-- *arbeiten* 'work' denotes a continuous action, *Ich habe gestern lange gearbeitet*. -/
 def arbeiten : Verb :=
-  { Verb.ofStem (weak "arbeiten") with
-    perfectAuxiliaries := {.have},
-    valency := .ofFrame ArgumentFrame.intransitive [some activitySubjectProfile] }
+  { Verb.ofStem (weak "arbeiten") (.ofFrame .intransitive [some activitySubjectProfile]) with
+    perfectAuxiliaries := {.have} }
 
 /-- *bleiben* 'stay, remain' denotes the continuation of a state, *Wir sind in Dessau geblieben*. -/
 def bleiben : Verb :=
-  { Verb.ofStem (strong "bleiben" "bleibt" "blieb" "geblieben") with
+  { Verb.ofStem (strong "bleiben" "bleibt" "blieb" "geblieben") (.ofFrame .intransitive) with
     perfectAuxiliaries := {.be},
-    valency := .ofFrame ArgumentFrame.intransitive,
     phasal := some .continuation }
 
 /-- *liegen* 'lie' denotes a state, *ich habe gelegen* in standard German in Germany, where South
 German commonly has *ich bin gelegen*. -/
 def liegen : Verb :=
-  { Verb.ofStem (strong "liegen" "liegt" "lag" "gelegen") with
-    perfectAuxiliaries := {.have},
-    valency := .ofFrame ArgumentFrame.intransitive }
+  { Verb.ofStem (strong "liegen" "liegt" "lag" "gelegen") (.ofFrame .intransitive) with
+    perfectAuxiliaries := {.have} }
 
 /-- `allVerbs` lists the entries. -/
 def allVerbs : List Verb :=
