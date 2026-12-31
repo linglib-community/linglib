@@ -38,6 +38,8 @@ does not break a position.
   INTEGRITY and UNIFORMITY are satisfied when $ℜ$ is right-unique and left-unique.
 * `Correspondence.exists_rel_eq_graph`: a correspondence that satisfies MAX and INTEGRITY is the
   graph of a map.
+* `Correspondence.maxViol_ofRel_get`, `Correspondence.depViol_ofRel_get`: MAX and DEP on the
+  correspondence of a relation between two lists are counts over the lists.
 * `Correspondence.maxViol_comp_le`: the triangle inequality for MAX.
 * `Correspondence.maxViol_comp_eq`, `Correspondence.integrityViol_comp_le`,
   `Correspondence.depViol_comp_le`, `Correspondence.uniformityViol_comp_le`: a composite violates a
@@ -205,6 +207,59 @@ theorem uniformityViol_eq_zero_of_graph (hf : R.rel = Function.graph f)
   R.uniformityViol_eq_zero_iff.2 <| hf ▸ fun _ _ _ h h' ↦ hinj (h.trans h'.symm)
 
 end Range
+
+/-! ### The correspondence of a relation between two families -/
+
+section OfRel
+
+variable {β γ : Type*} {R : β → γ → Prop} [DecidableRel R]
+
+/-- MAX is satisfied on the correspondence of `R` exactly when every member of the first family
+bears `R` to some member of the second. -/
+theorem maxViol_ofRel_eq_zero_iff [Fintype ι] [DecidableEq ι] [Fintype κ] {a : ι → β}
+    {b : κ → γ} :
+    (ofRel R a b).maxViol = 0 ↔ ∀ i, ∃ j, R (a i) (b j) := by
+  rw [maxViol_eq_zero_iff, Set.eq_univ_iff_forall]
+  exact forall_congr' fun i ↦
+    ⟨fun ⟨j, h⟩ ↦ ⟨j, mem_ofRel.1 h⟩, fun ⟨j, h⟩ ↦ ⟨j, mem_ofRel.2 h⟩⟩
+
+variable (R) (l : List β) (m : List γ)
+
+/-- MAX on the correspondence of `R` between the positions of two lists counts the members of the
+first bearing `R` to no member of the second. -/
+theorem maxViol_ofRel_get :
+    (ofRel R l.get m.get).maxViol = l.countP fun a ↦ ∀ b ∈ m, ¬R a b := by
+  have hset : Finset.univ \ (ofRel R l.get m.get).image Prod.fst =
+      Finset.univ.filter fun i : Fin l.length ↦ ∀ b ∈ m, ¬R (l.get i) b := by
+    ext i
+    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image, mem_ofRel,
+      Prod.exists, exists_and_right, exists_eq_right, not_exists, Finset.mem_filter]
+    exact ⟨fun h b hb ↦ by obtain ⟨j, rfl⟩ := List.mem_iff_get.1 hb; exact h j,
+      fun h j ↦ h _ (List.get_mem ..)⟩
+  have hcount : l.countP (fun a ↦ ∀ b ∈ m, ¬R a b) =
+      ((List.finRange l.length).filter fun i ↦ ∀ b ∈ m, ¬R (l.get i) b).length := by
+    calc l.countP (fun a ↦ ∀ b ∈ m, ¬R a b)
+        = ((List.finRange l.length).map l.get).countP fun a ↦ ∀ b ∈ m, ¬R a b := by
+          rw [List.map_get_finRange]
+      _ = _ := by rw [List.countP_map, List.countP_eq_length_filter]; rfl
+  rw [maxViol, hset, hcount, ← List.toFinset_card_of_nodup ((List.nodup_finRange _).filter _)]
+  congr 1
+  ext i
+  simp
+
+/-- DEP on the correspondence of `R` between the positions of two lists counts the members of the
+second to which no member of the first bears `R`. -/
+theorem depViol_ofRel_get :
+    (ofRel R l.get m.get).depViol = m.countP fun b ↦ ∀ a ∈ l, ¬R a b := by
+  rw [depViol, inv_ofRel, maxViol_ofRel_get]
+
+variable {R l m}
+
+theorem maxViol_ofRel_get_eq_zero_iff :
+    (ofRel R l.get m.get).maxViol = 0 ↔ ∀ a ∈ l, ∃ b ∈ m, R a b := by
+  simp [maxViol_ofRel_get, List.countP_eq_zero]
+
+end OfRel
 
 /-! ### Composition -/
 

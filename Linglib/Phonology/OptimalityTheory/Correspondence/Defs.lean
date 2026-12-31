@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Correspondences
@@ -16,7 +16,8 @@ A correspondence between two structures is a finite relation between their posit
 surfaces as [pt], the first and the third segments of the input correspond to the two segments of
 the output, and the second corresponds to none. Reading a correspondence from the output to the
 input gives its converse. Following one from an input to an output, and then another from that
-output to a third form, gives their composite.
+output to a third form, gives their composite. A relation between segments gives a correspondence
+between any two strings, in which two positions correspond when their segments bear the relation.
 
 ## Main definitions
 
@@ -24,6 +25,8 @@ output to a third form, gives their composite.
 * `Correspondence.rel R`: the correspondence `R` as a `SetRel`.
 * `Correspondence.inv R`: the converse of `R`.
 * `Correspondence.comp R S`: the composite of `R` and `S`.
+* `Correspondence.ofRel R a b`: the correspondence of a relation `R` between the members of two
+  families `a` and `b`.
 
 ## Implementation notes
 
@@ -136,6 +139,33 @@ theorem comp_assoc {ν : Type*} [DecidableEq ν] (R : Correspondence ι κ) (S :
   ext ⟨i, j⟩; simp
 
 end comp
+
+/-! ### The correspondence of a relation between two families -/
+
+section OfRel
+
+variable {β γ : Type*} [Fintype ι] [Fintype κ] (R S : β → γ → Prop) [DecidableRel R]
+  [DecidableRel S] (a : ι → β) (b : κ → γ)
+
+/-- The correspondence of all pairs of positions of two families whose members bear `R`. -/
+def ofRel : Correspondence ι κ := Finset.univ.filter fun p ↦ R (a p.1) (b p.2)
+
+variable {R S a b}
+
+@[simp] theorem mem_ofRel {i : ι} {j : κ} : (i, j) ∈ ofRel R a b ↔ R (a i) (b j) := by
+  simp [ofRel]
+
+theorem inv_ofRel : (ofRel R a b).inv = ofRel (fun y x ↦ R x y) b a := by
+  ext ⟨j, i⟩; simp
+
+theorem ofRel_mono (h : ∀ i j, R (a i) (b j) → S (a i) (b j)) : ofRel R a b ⊆ ofRel S a b :=
+  fun ⟨i, j⟩ hp ↦ mem_ofRel.2 (h i j (mem_ofRel.1 hp))
+
+theorem ofRel_and [DecidableEq ι] [DecidableEq κ] :
+    ofRel (fun x y ↦ R x y ∧ S x y) a b = ofRel R a b ∩ ofRel S a b := by
+  ext ⟨i, j⟩; simp
+
+end OfRel
 
 theorem mem_iff_of_graph {R : Correspondence ι κ} {f : ι → κ} (hf : R.rel = Function.graph f)
     {i : ι} {j : κ} : (i, j) ∈ R ↔ f i = j := by

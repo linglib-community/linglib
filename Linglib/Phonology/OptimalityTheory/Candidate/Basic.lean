@@ -8,7 +8,6 @@ module
 public import Linglib.Phonology.OptimalityTheory.Candidate.Indices
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Ident
-public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Order
 
 /-!

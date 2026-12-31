@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Prosody.Foot
-public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Basic
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 public import Linglib.Core.Data.RoseTree.PositionsWhere
 public import Linglib.Core.Data.RoseTree.Span
