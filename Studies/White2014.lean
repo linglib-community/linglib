@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Order.SupClosed
-public import Linglib.Semantics.Modality.Actuality
+public import Linglib.Semantics.Aspect.Actuality
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Data.Examples.White2014
 

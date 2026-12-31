@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modification.Basic
+public import Mathlib.Data.Set.Basic
 public import Linglib.Core.Data.Part.Iota
 
 /-!
@@ -34,7 +34,7 @@ variable {E : Type*} {N M : Set E}
 when it refers and, if modified, the definite with the bare head does not. -/
 def ReferentiallySupported (N : Set E) : Option (Set E) → Prop
   | none => (iota N).Dom
-  | some M => (iota (Modifier.intersective M N)).Dom ∧ ¬ (iota N).Dom
+  | some M => (iota (M ∩ N)).Dom ∧ ¬ (iota N).Dom
 
 @[simp]
 theorem referentiallySupported_none : ReferentiallySupported N none ↔ (iota N).Dom :=
@@ -44,7 +44,7 @@ theorem referentiallySupported_none : ReferentiallySupported N none ↔ (iota N)
 and not the bare head's. -/
 theorem referentiallySupported_some_iff :
     ReferentiallySupported N (some M) ↔
-      ∃ e ∈ iota (Modifier.intersective M N), e ∉ iota N := by
+      ∃ e ∈ iota (M ∩ N), e ∉ iota N := by
   refine ⟨fun ⟨h, hN⟩ ↦ ?_, fun ⟨e, he, hN⟩ ↦ ⟨Part.dom_iff_mem.2 ⟨e, he⟩, fun hd ↦ hN ?_⟩⟩
   · obtain ⟨e, he⟩ := Part.dom_iff_mem.1 h
     exact ⟨e, he, fun h' ↦ hN (Part.dom_iff_mem.2 ⟨e, h'⟩)⟩
