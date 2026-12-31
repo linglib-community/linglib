@@ -41,9 +41,16 @@ is submodular and the bound is that of the greedy algorithm for submodular cover
   support.
 * `SimpleGraph.length_le_ncard_edgeSet_mul_harmonic`: the bound on the number of edges.
 
+## Implementation notes
+
+[angluin-aspnes-reyzin-2010] state that the number of edges is within a factor `O(log r)` of the
+least for a family of `r` sets. The harmonic number is the factor in their proof, which they take
+from [wolsey-1982], and `n` is the number of components that the first edge joins, so `n ≤ r`.
+
 ## References
 
 * [angluin-aspnes-reyzin-2010]
+* [wolsey-1982]
 -/
 
 public section

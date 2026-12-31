@@ -21,22 +21,38 @@ the smallest maps there are. The combinations do not choose between them, since 
 irrealis non-specific has either both question and conditional or neither, and no map is contained
 in every other.
 
-The paper infers a map by a greedy procedure. It starts from no lines and adds, one at a time, the
-line that joins separate parts of as many markers as possible, until every marker is connected. The
-map it returns fits the markers and has at most `1 + 1/2 + ⋯ + 1/n` times as many lines as the
-smallest, where no two functions share more than `n` markers. On the attested combinations it
-returns one of the two smallest maps, and the order in which it considers the lines decides which.
+The paper infers a map by a greedy procedure due to Angluin, Aspnes, and Reyzin. It starts from no
+lines and adds, one at a time, the line that joins separate parts of as many markers as possible,
+until every marker is connected. The map it returns fits the markers and has at most
+`1 + 1/2 + ⋯ + 1/n` times as many lines as the smallest, where no two functions share more than `n`
+markers. From Haspelmath's database the paper obtains his map without the line from irrealis
+non-specific to conditional, and the attested combinations give the same map here. That line and the
+one to question join the same combinations, so with another order of the lines the procedure leaves
+out the other.
+
+The paper also infers a map of 71 spatial scenes from the terms of nine languages, on which all but
+one of the English terms are connected. Many of its connected regions seem implausible as meanings,
+such as long chains of scenes, and the paper concludes that connectedness appears to be too loose a
+constraint on categories. This part is not formalized.
 
 ## Implementation notes
 
-The sets of functions are those of the table of attested combinations, which lists each combination
-once, and not the forty languages' series one by one. Whether a map fits depends only on the sets,
-but the number of times a set is listed can change the order in which the procedure adds lines.
+The paper runs the procedure on the 140 categories of the forty languages, in a file that Haspelmath
+supplied. The input here is his table of attested combinations, which lists each of 37 combinations
+once. The maps that fit, and the smallest of them, depend only on which combinations occur. What the
+procedure returns also depends on how often each does: with three copies of the combination of
+conditional, indirect negation, and comparative it returns a map of ten lines, one of them not on
+Haspelmath's map.
 
 The paper maximizes the sum, over the markers, of one less the number of components. The sum used
 here has the number of functions of each marker in place of one, which adds a constant. The paper
 leaves ties to the order in which lines are considered. Here the first line in the order of a list
 of the functions is taken.
+
+The paper says that the procedure comes nearly as close to the smallest map as is possible, and
+gives no figure. [angluin-aspnes-reyzin-2010] prove a bound that grows as the logarithm of the
+number of markers. The sum `1 + 1/2 + ⋯ + 1/n` is the factor in their proof, where `n` is the number
+of markers that the first line joins, and they take it from [wolsey-1982].
 
 [haspelmath-1997]'s map rests on languages outside the sample as well, so that a line the
 combinations do not require may be required by those.
@@ -47,6 +63,7 @@ combinations do not require may be required by those.
 * [haspelmath-1997]
 * [croft-poole-2008]
 * [angluin-aspnes-reyzin-2010]
+* [wolsey-1982]
 -/
 
 @[expose] public section
@@ -395,6 +412,15 @@ theorem inferredMap_functions_reverse :
     inferredMap functions.reverse (attestedCombinations.map (·.2)) =
       implicationalMap.deleteEdges {s(irrealis, question)} := by
   rw [deleteEdges_implicationalMap, inferredMap]
+  congr 2
+  decide +kernel
+
+-- repeating a combination changes what the procedure returns, though not which maps fit
+theorem inferredMap_append_replicate :
+    inferredMap functions (attestedCombinations.map (·.2) ++ .replicate 2 (region [5, 6, 8])) =
+      fromEdgeSet ↑(insert s(conditional, indirectNeg)
+        (mapEdges.erase s(irrealis, conditional))) := by
+  rw [inferredMap]
   congr 2
   decide +kernel
 
