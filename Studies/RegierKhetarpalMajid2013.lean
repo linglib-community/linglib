@@ -7,8 +7,8 @@ public import Studies.Haspelmath1997
 
 A *semantic map* is a graph on grammatical functions in which the functions of each form of each
 language are connected. The semantic map inference problem takes the sets of functions as given and
-asks for a map with as few lines as possible, that is, for a support of the family of sets whose
-number of edges is least.
+asks for a semantic map with as few lines as possible, that is, for a support of the family of sets
+whose number of edges is least.
 
 For the combinations of indefinite functions in Haspelmath's sample of forty languages, Haspelmath's
 own map has ten lines, and on the combinations alone one of them can be dropped, as Croft and Poole
@@ -48,7 +48,7 @@ theorem question_mem_iff_conditional_mem : ∀ c ∈ attestedCombinations, irrea
     (question ∈ c.2 ↔ conditional ∈ c.2) := by
   decide
 
-/-! ### The lines a map must have -/
+/-! ### The lines a semantic map must have -/
 
 /-- `Links S` says that the lines `S` link each function of an attested combination to another
 function of the combination, if it has one. -/
@@ -91,7 +91,7 @@ theorem isSupport_deleteEdges_iff {e : Sym2 HaspelmathFunction} (he : e ∈ mapE
       simp only [isSupport_attestedRegions_iff, connected_iff_exists_forall_reachable] <;>
       decide +kernel
 
-/-! ### The smallest maps -/
+/-! ### The smallest semantic maps -/
 
 /-- The four lines that a combination of two functions forces, and a line from each of the functions
 of three combinations of three. -/
@@ -140,7 +140,7 @@ theorem ncard_edgeSet_deleteEdges {e : Sym2 HaspelmathFunction} (he : e ∈ mapE
   rw [this, Set.ncard_coe_finset, Finset.card_erase_of_mem he]
   rfl
 
-/-- The smallest maps on which every attested combination is connected are the map of
+/-- The smallest semantic maps on which every attested combination is connected are the map of
 [haspelmath-1997] without the line from irrealis non-specific to question and the same map without
 the line from irrealis non-specific to conditional. -/
 theorem minimalFor_isSupport_iff :
@@ -164,7 +164,8 @@ theorem minimalFor_isSupport_iff :
     all_goals exact ⟨(isSupport_deleteEdges_iff (by decide)).2 (by simp), fun H hH _ ↦
       (ncard_edgeSet_deleteEdges (by decide)).trans_le (nine_le_ncard_edgeSet hH)⟩
 
-/-- No map on which every attested combination is connected has its lines in all the others. -/
+/-- No semantic map on which every attested combination is connected has its lines in all the
+others. -/
 theorem not_exists_isLeast_isSupport :
     ¬ ∃ G : SimpleGraph HaspelmathFunction, IsLeast {G | G.IsSupport attestedRegions} G := by
   intro h

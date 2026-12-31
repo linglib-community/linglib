@@ -538,44 +538,38 @@ theorem mo_comparative_with_negation :
 
 /-! ### The book's examples -/
 
-/-- The paradigm of a language of the sample, by Glottocode; Latin, Yakut, and Kannada have no
-example rows. -/
-def paradigm? (l : Glottocode) : Option (List Series) :=
-  List.lookup l [(.english, english), (.russian, russian), (.latvian, latvian),
+/-- The paradigms of the sample by Glottocode; Latin, Yakut, and Kannada have no example rows. -/
+def paradigms : List (Glottocode × List Series) :=
+  [(.english, english), (.russian, russian), (.latvian, latvian),
     (.german, german), (.japanese, japanese), (.mandarinChinese, mandarin),
     (.turkish, turkish), (.hindi, hindi), (.french, french), (.italian, italian),
     (.finnish, finnish), (.korean, korean), (.hungarian, hungarian), (.georgian, georgian),
     (.huaylasAncashQuechua, quechua), (.swahili, swahili)]
 
-/-- The region the figure of an example's language draws for a series. -/
-def region? (e : Datum) (label : String) : Option (Finset HaspelmathFunction) :=
-  (paradigm? e.language).bind fun p ↦ (p.find? (·.name = label)).map (·.functions)
+/-- The region the figure of a language draws for a series. -/
+def region? (l : Glottocode) (label : String) : Option (Finset HaspelmathFunction) :=
+  (paradigms.lookup l).bind fun p ↦ (p.find? (·.name = label)).map (·.functions)
+
+/-- The function an example illustrates. -/
+def function? (e : Datum) : Option HaspelmathFunction :=
+  (Examples.function e).map fun
+    | .specificKnown => .specificKnown
+    | .specificUnknown => .specificUnknown
+    | .irrealis => .irrealis
+    | .question => .question
+    | .conditional => .conditional
+    | .indirectNeg => .indirectNeg
+    | .directNeg => .directNeg
+    | .comparative => .comparative
+    | .freeChoice => .freeChoice
 
 /-- The figure draws the series over the function the example illustrates. -/
 def Covers (e : Datum) (label : String) : Prop :=
-  ∃ f ∈ (Examples.function e).map fun
-    | .specificKnown => .specificKnown
-    | .specificUnknown => .specificUnknown
-    | .irrealis => .irrealis
-    | .question => .question
-    | .conditional => .conditional
-    | .indirectNeg => .indirectNeg
-    | .directNeg => .directNeg
-    | .comparative => .comparative
-    | .freeChoice => .freeChoice, ∃ r ∈ region? e label, f ∈ r
+  ∃ f ∈ function? e, ∃ r ∈ region? e.language label, f ∈ r
 
 /-- The figure leaves the function the example illustrates outside the series. -/
 def Excludes (e : Datum) (label : String) : Prop :=
-  ∃ f ∈ (Examples.function e).map fun
-    | .specificKnown => .specificKnown
-    | .specificUnknown => .specificUnknown
-    | .irrealis => .irrealis
-    | .question => .question
-    | .conditional => .conditional
-    | .indirectNeg => .indirectNeg
-    | .directNeg => .directNeg
-    | .comparative => .comparative
-    | .freeChoice => .freeChoice, ∃ r ∈ region? e label, f ∉ r
+  ∃ f ∈ function? e, ∃ r ∈ region? e.language label, f ∉ r
 
 instance (e : Datum) (label : String) : Decidable (Covers e label) :=
   inferInstanceAs (Decidable (∃ f ∈ _, ∃ r ∈ _, _))
@@ -595,5 +589,37 @@ theorem ungrammatical_excludes :
     ∀ e ∈ Examples.all, e.judgment = .ungrammatical → e.context = "" →
       ∀ l ∈ e.features "series", Excludes e l := by
   decide +kernel
+
+/-- The sets of functions a series may have by the examples alone: those with the function of every
+acceptable example and without that of every example ungrammatical out of context. -/
+def exampleCandidates (l : Glottocode) (label : String) : Set (Set HaspelmathFunction) :=
+  {s | ∀ e ∈ Examples.all, e.language = l → label ∈ e.features "series" → ∀ f ∈ function? e,
+    (e.judgment = .acceptable → f ∈ s) ∧ (e.judgment = .ungrammatical → e.context = "" → f ∉ s)}
+
+theorem region?_mem_exampleCandidates {l : Glottocode} {label : String}
+    {r : Finset HaspelmathFunction} (hr : r ∈ region? l label) :
+    (r : Set HaspelmathFunction) ∈ exampleCandidates l label := by
+  rintro e he rfl hl f hf
+  refine ⟨fun ha ↦ ?_, fun hu hc ↦ ?_⟩
+  · obtain ⟨f', hf', r', hr', h⟩ := acceptable_covers e he ha label hl
+    cases Option.mem_unique hf hf'; cases Option.mem_unique hr hr'
+    exact h
+  · obtain ⟨f', hf', r', hr', h⟩ := ungrammatical_excludes e he hu hc label hl
+    cases Option.mem_unique hf hf'; cases Option.mem_unique hr hr'
+    exact h
+
+/-- The examples alone do not refute the map: on the functions they leave open, every series can be
+completed to a connected region. -/
+theorem isPartialSupport_exampleCandidates :
+    implicationalMap.IsPartialSupport
+      {c | ∃ l label, (region? l label).isSome ∧ c = exampleCandidates l label} := by
+  rintro _ ⟨l, label, h, rfl⟩
+  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.1 h
+  refine ⟨r, region?_mem_exampleCandidates hr, ?_⟩
+  obtain ⟨p, hp, hr⟩ := Option.bind_eq_some_iff.1 hr
+  obtain ⟨e, he, rfl⟩ := Option.map_eq_some_iff.1 hr
+  have hsample : ∀ x ∈ paradigms, x.2 ∈ sample := by simp [paradigms, sample]
+  obtain ⟨_, _, hp, -⟩ := List.lookup_eq_some_iff.1 hp
+  exact sample_connected p (hsample (l, p) (by simp [hp])) e (List.mem_of_find?_eq_some he)
 
 end Haspelmath1997
