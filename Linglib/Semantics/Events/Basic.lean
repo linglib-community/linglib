@@ -28,6 +28,9 @@ makes precedence of events an interval order.
 * Run times are `NonemptyInterval T`, and the sum of two intervals is their convex hull, so the
   sum of two events runs from the start of the earlier to the end of the later, where Krifka's
   and Champollion's sums of times keep the gap between them.
+* Events are not assumed to be situations. Kratzer identifies an event of a kind with a situation
+  that exemplifies a proposition (`Semantics/Situation/Exemplification.lean`), while Ramchand and
+  Svenonius take events and situations to be two sorts, with an event a part of a situation.
 * τ is total, where Champollion lets trace functions be partial. Krifka's richness, that every
   time is the run time of some event, is the hypothesis `Function.Surjective τ`.
 * Bach divides eventualities into states and non-states; here the division is a property of
@@ -43,6 +46,8 @@ makes precedence of events an interval order.
 * [krifka-1998]
 * [champollion-2017]
 * [fishburn-1970]
+* [kratzer-2023]
+* [ramchand-svenonius-2014]
 -/
 
 @[expose] public section

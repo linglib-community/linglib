@@ -34,11 +34,17 @@ world is the join of the order where it has one. A state space of truthmaker sem
 of situations whose possible states form a lower set, and the propositions that its states inexactly
 verify are the persistent ones.
 
+Whether events are situations is left open. Kratzer takes an event of a kind to be a situation that
+exemplifies a proposition, and Ramchand and Svenonius take events to be a sort of their own, whose
+members are parts of situations. The event domains of `Semantics/Events/Basic.lean` have no worlds.
+
 ## References
 
 * [kratzer-1989]
 * [kratzer-2012]
 * [elbourne-2005]
+* [kratzer-2023]
+* [ramchand-svenonius-2014]
 -/
 
 @[expose] public section
