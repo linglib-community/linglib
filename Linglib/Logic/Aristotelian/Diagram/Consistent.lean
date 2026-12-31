@@ -80,7 +80,8 @@ variable [Fintype ι]
 
 /-- A nonzero minterm is at a consistent assignment ([demey-2018] Section 4). -/
 theorem consistent_of_minterm_ne_bot (h : minterm φ σ ≠ ⊥) : Consistent φ σ :=
-  consistent_iff.2 fun i j hd ↦ h <| le_bot_iff.1 <| (le_inf (minterm_le_literal σ i) (minterm_le_literal σ j)).trans hd.le_bot
+  consistent_iff.2 fun i j hd ↦ h <| le_bot_iff.1 <|
+    (le_inf (minterm_le_literal σ i) (minterm_le_literal σ j)).trans hd.le_bot
 
 /-- A consistent assignment whose literals all lie above one of two of them has a nonzero
 minterm: the minterm is the meet of those two literals, which are not disjoint
