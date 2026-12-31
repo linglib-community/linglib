@@ -7,7 +7,8 @@ module
 
 public import Linglib.Data.Examples.Park2026
 public import Linglib.Semantics.Degree.Comparative
-public import Studies.Stockwell2026
+public import Linglib.Syntax.Ellipsis
+public import Linglib.Syntax.Minimalist.Ellipsis
 
 /-!
 # Park (2026): Korean predicate phrase ellipsis
@@ -83,7 +84,7 @@ inside the than-clause, where it settles whether the than-clause has a negation 
 namespace Park2026
 
 open Minimalist Spine Set
-open Stockwell2026 (Recoverable recoverable_eq_iff)
+open Ellipsis (Recoverable recoverable_eq_iff)
 open Examples (Example Adjective Noun)
 
 /-! ### The comparative -/

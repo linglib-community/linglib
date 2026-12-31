@@ -2,6 +2,7 @@ module
 
 public import Linglib.Data.Examples.Stockwell2026
 public import Linglib.Data.Examples.Readers
+public import Linglib.Syntax.Ellipsis
 public import Linglib.Syntax.Minimalist.Ellipsis
 public import Mathlib.Algebra.Ring.Parity
 
@@ -29,7 +30,6 @@ where it is silent. After *I thought she would arrive on time* only the first is
 
 ## Main definitions
 
-* `Stockwell2026.Recoverable`: silence recoverable from an antecedent.
 * `Stockwell2026.Remnant.Licensed`: an elliptical clause with a recoverable silent part, negative
   concord, and a remnant that has left no island.
 
@@ -78,45 +78,8 @@ where it is silent. After *I thought she would arrive on time* only the first is
 namespace Stockwell2026
 
 open Minimalist Spine
+open Ellipsis (Recoverable recoverable_update_iff)
 open Examples (Example Predicate)
-
-/-! ### Recoverability -/
-
-section Recoverable
-
-variable {α α' β β' : Type*} {c : α' → α → Prop} {r : β' → β → Prop} {a : α' → β'} {t : α → β}
-  {s s' : Set α}
-
-/-- The silent positions `s` of a structure with content `t` are *recoverable* from an antecedent
-with content `a` if each corresponds under `c` to a position of the antecedent whose content
-matches under `r`. -/
-def Recoverable (c : α' → α → Prop) (r : β' → β → Prop) (a : α' → β') (t : α → β) (s : Set α) :
-    Prop :=
-  ∀ x ∈ s, ∃ y, c y x ∧ r (a y) (t x)
-
-theorem Recoverable.mono (h : Recoverable c r a t s) (hs : s' ⊆ s) : Recoverable c r a t s' :=
-  fun x hx ↦ h x (hs hx)
-
-theorem recoverable_eq_iff {a : α → β'} : Recoverable Eq r a t s ↔ ∀ x ∈ s, r (a x) (t x) := by
-  simp [Recoverable]
-
-/-- Where antecedent and target differ at one position, the silent positions are recoverable exactly
-when the two contents match there or the position is pronounced. -/
-theorem recoverable_update_iff [DecidableEq α] (r : β → β → Prop) [Std.Refl r] (a : α → β) (x : α)
-    (v : β) : Recoverable Eq r a (Function.update a x v) s ↔ r (a x) v ∨ x ∉ s :=
-  recoverable_eq_iff.trans (Set.forall_mem_rel_update_iff r a x v)
-
-/-- Merchant's identity condition is recoverability under equality of content. -/
-theorem identical_iff_recoverable {s : Spine Cat} (e : Ellipsis s) (a t : Site → β) :
-    e.Identical a t ↔ Recoverable Eq Eq a t e.domain :=
-  recoverable_eq_iff.symm
-
-/-- Nondistinctness is recoverability of the argument domain under the absence of a clash. -/
-theorem nondistinct_iff_recoverable [Preorder β] {s : Spine Cat} (e : Ellipsis s) (a t : Site → β) :
-    e.Nondistinct a t ↔ Recoverable Eq Compat a t e.argumentDomain :=
-  recoverable_eq_iff.symm
-
-end Recoverable
 
 /-! ### Clauses -/
 

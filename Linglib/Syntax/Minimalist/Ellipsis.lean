@@ -8,6 +8,7 @@ module
 public import Linglib.Core.Data.Part
 public import Linglib.Core.Data.Set.Function
 public import Linglib.Core.Order.BoundedComplete
+public import Linglib.Syntax.Ellipsis
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Complement
 public import Mathlib.Data.Fintype.Defs
@@ -30,7 +31,8 @@ itself and the adjuncts of its complement survive.
 The *identity condition* requires the elided phrase to agree with its antecedent at every deleted
 site. A mismatch, as of voice, is therefore tolerated if and only if the ellipsis spares its site.
 Ranero's *nondistinctness* condition weakens agreement to the absence of a clash and compares the
-two phrases only in the argument domain, the deleted sites up to Voice.
+two phrases only in the argument domain, the deleted sites up to Voice. Both say that a set of
+silent sites is recoverable from the antecedent.
 
 Hankamer and Sag divide anaphoric processes into two kinds. A *surface* anaphor is derived by
 deletion under identity with a linguistic antecedent, so its site keeps the structure of the elided
@@ -239,6 +241,11 @@ theorem Identical.of_le {α : Type*} {a t : Site → α} (h : e.Identical a t) (
     e'.Identical a t :=
   h.mono (domain_mono hle)
 
+/-- Merchant's identity condition is recoverability under equality of content. -/
+theorem identical_iff_recoverable {α : Type*} (a t : Site → α) :
+    e.Identical a t ↔ _root_.Ellipsis.Recoverable Eq Eq a t e.domain :=
+  _root_.Ellipsis.recoverable_eq_iff.symm
+
 /-- A mismatch at a single site is tolerated exactly when the ellipsis spares that site. -/
 theorem identical_update_iff {α : Type*} (a : Site → α) (x : Site) (v : α) :
     e.Identical a (Function.update a x v) ↔ a x = v ∨ e.Spares x :=
@@ -269,6 +276,11 @@ assignment of a feature bundle to the sites of the spine, do not clash anywhere 
 domain. A feature one of them lacks is no clash. -/
 def Nondistinct (e : Ellipsis s) (a t : Site → α) : Prop :=
   ∀ ⦃x⦄, x ∈ e.argumentDomain → Compat (a x) (t x)
+
+/-- Nondistinctness is recoverability of the argument domain under the absence of a clash. -/
+theorem nondistinct_iff_recoverable (a t : Site → α) :
+    e.Nondistinct a t ↔ _root_.Ellipsis.Recoverable Eq Compat a t e.argumentDomain :=
+  _root_.Ellipsis.recoverable_eq_iff.symm
 
 theorem Identical.nondistinct (h : e.Identical a t) : e.Nondistinct a t := fun _ hx ↦
   h hx.1 ▸ compat_self _
