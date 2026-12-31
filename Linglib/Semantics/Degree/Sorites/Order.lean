@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.Comparable
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
+public import Linglib.Core.Order.Cover
 public import Linglib.Semantics.Degree.Sorites.Basic
 
 /-!

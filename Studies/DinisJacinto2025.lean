@@ -1,12 +1,12 @@
 module
 
-public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
 public import Linglib.Semantics.Degree.Marginality.Hom
 public import Linglib.Semantics.Degree.Marginality.Hyperreal
 public import Studies.Itzhaki2021
 public import Mathlib.Analysis.Real.Hyperreal
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Order.CountableDenseLinearOrder
+public import Mathlib.Order.SuccPred.LinearLocallyFinite
 
 /-!
 # Dinis and Jacinto (2025): A Theory of Marginal and Large Difference
@@ -236,9 +236,12 @@ degrees of each block, a locally finite linear order, embed in the integers. -/
 theorem exists_isHom_lex_rat_int [Countable α] (hml : ml.IsML) (hf : FinitelyMarginal ml) :
     ∃ f : α → ℚ ×ₗ ℤ, ml.IsHom (lex ℚ ℤ) f := by
   obtain ⟨e⟩ := Order.embedding_from_countable_to_dense ml.Block ℚ
-  have g (q : ml.Block) : Nonempty ({x // ml.toBlock x = q} ↪o ℤ) :=
+  have g (q : ml.Block) : Nonempty ({x // ml.toBlock x = q} ↪o ℤ) := by
     let := hf.locallyFiniteOrder hml q
-    nonempty_orderEmbedding_int _
+    let := LinearLocallyFiniteOrder.succOrder {x // ml.toBlock x = q}
+    let := LinearLocallyFiniteOrder.predOrder {x // ml.toBlock x = q}
+    obtain ⟨x, hx⟩ := toBlock_surjective ml q
+    exact ⟨.ofStrictMono (toZ ⟨x, hx⟩) toZ_strictMono⟩
   exact ⟨_, isHom_toLex e fun q ↦ (g q).some⟩
 
 -- §4.4
