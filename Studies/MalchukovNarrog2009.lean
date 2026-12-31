@@ -10,24 +10,33 @@ Malchukov and Narrog survey the semantic maps proposed for case functions and jo
 map of the major roles, on which the cases of West Greenlandic and of Imbabura Quechua each cover a
 contiguous area. Its upper part, around the agent, and its lower part, around the objects, are
 joined by two routes only, so that a case with a function of each part has the material or the
-beneficiary. Two markers the chapter mentions do not fit the map, and it explains them by other
+beneficiary. Of thirteen paths of grammaticalization between roles of the map, seven follow a line
+and six pass through one role.
+
+Two markers the chapter mentions do not cover a contiguous area, and it explains them by other
 factors: the Greek dative by a merger of cases in form, and the Manam preposition *lo* by the
-functions of location, which the map leaves out. Of Haspelmath's map of
-dative functions they take the chain of goal, recipient, and beneficiary, which English *to* and the
-Russian dative divide differently, and they note that the map may want a line from beneficiary to
-purpose, since the dative of many Australian languages has these functions without the recipient.
-With that line the two are a contiguous area, and on Haspelmath's map they are not.
+functions of location, which the map leaves out.
+
+Of Haspelmath's map of dative functions they take the chain of goal, recipient, and beneficiary,
+which English *to* and the Russian dative divide differently. They note that the map may want a line
+from beneficiary to purpose, on the evidence of Australian languages whose dative does not mark the
+recipient. With that line the two functions are a contiguous area, and on Haspelmath's map they are
+not.
 
 ## Implementation notes
 
 The chapter takes a map to state what is probable, since a gram may come to violate it when another
 gram replaces it in some of its functions; the theorems here state contiguity on the maps as drawn.
+The two case systems are given as the chapter gives them, a simplified picture of selected markers.
+The general map has no S, which the chapter does not take for a single role, and leaves out the
+experiencer and the spatial functions but goal and source.
+
+The paths are those the chapter lists from Heine and Kuteva. The path from source to agent passes
+through the instrument or the possessor on the map, and the chapter also cites work on which the
+development from ablative to agentive is direct.
+
 The functions of the Greek dative are those of the language file, which gives the source to the
 genitive; the chapter speaks of a syncretism of dative, ablative, and instrumental.
-
-The two case systems are given as the chapter gives them, a
-simplified picture of selected markers. The general map has no S, which the chapter does not take
-for a single role, and leaves out the experiencer and the spatial functions but goal and source.
 
 ## TODO
 
@@ -159,6 +168,36 @@ theorem routes : (generalMap.induce {INS, MAT, T}).Connected ∧
 
 end Routes
 
+/-! ### Paths of grammaticalization -/
+
+section Paths
+
+open Role
+
+/-- The paths from one case function to another listed in (4), after Heine and Kuteva, that begin
+and end with a role of the map: the ablative begins at the source, the allative at the goal, and the
+dative at the recipient, and the ergative ends at the agent. -/
+def paths : List (Role × Role) :=
+  [(SO, A), (SO, MAT), (SO, POS), (G, R), (G, P), (G, BEN), (BEN, R), (BEN, POS), (COM, A),
+    (COM, INS), (R, P), (R, POS), (INS, A)]
+
+/-- The paths that follow a line of the map. -/
+theorem filter_adj_paths : paths.filter (fun p ↦ generalMap.Adj p.1 p.2) =
+    [(SO, POS), (G, R), (BEN, R), (BEN, POS), (COM, INS), (R, P), (INS, A)] := by
+  decide +kernel
+
+/-- Each path follows a line of the map or passes through one role between its ends. -/
+theorem adj_or_exists_adj_adj_of_mem_paths : ∀ p ∈ paths,
+    generalMap.Adj p.1 p.2 ∨ ∃ r, generalMap.Adj p.1 r ∧ generalMap.Adj r p.2 := by
+  decide +kernel
+
+-- the comitative and the goal are further apart
+theorem not_adj_adj_COM_G : ¬ generalMap.Adj COM G ∧
+    ¬ ∃ r, generalMap.Adj COM r ∧ generalMap.Adj r G := by
+  decide
+
+end Paths
+
 /-! ### Markers the map excludes
 
 The chapter names two markers that do not cover a contiguous area, and gives a reason for each that
@@ -229,9 +268,8 @@ suggests might be posited (p. 528, n. 14). -/
 abbrev dativeMapWithPurpose : SimpleGraph DativeFunction :=
   .fromEdgeSet ↑(insert s(beneficiary, purpose) dativeEdges)
 
-/-- With a line from beneficiary to purpose, a marker of the two that does not mark the recipient, as
-the chapter reports of the dative in many Australian languages, covers a contiguous area. On
-Haspelmath's map it does not. -/
+/-- With a line from beneficiary to purpose, a marker of these two functions covers a contiguous
+area without the recipient, and on Haspelmath's map it does not. -/
 theorem beneficiary_purpose :
     ¬ (dativeMap.induce {beneficiary, purpose}).Connected ∧
       (dativeMapWithPurpose.induce {beneficiary, purpose}).Connected := by
