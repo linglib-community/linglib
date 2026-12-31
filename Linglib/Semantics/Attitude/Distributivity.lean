@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Order.SetNotation
 import Linglib.Core.Data.Set.Lattice.Order
 
@@ -12,6 +13,12 @@ questions if relating an entity to a question relates it to some answer, and *P-
 relating it to an answer relates it to the question. It is *clausally distributive* if it is both,
 as *know* is and *wonder* is not.
 
+Each entailment carries veridicality between declaratives and questions, in opposite directions. A
+Q-to-P entailing predicate that is veridical with declaratives, so that whatever proposition it
+relates an entity to is true, is veridical with questions whose answers do not overlap: it relates
+the entity to the true answer. A P-to-Q entailing predicate that is veridical with polar questions
+is veridical with declaratives, if it never relates an entity to a proposition and its negation.
+
 ## Main definitions
 
 * `IsQToPEntailing`, `IsPToQEntailing`: the two entailments.
@@ -22,12 +29,18 @@ as *know* is and *wonder* is not.
 * `isClausallyDistributive_univ_iff_exists`: on all sets of propositions, a predicate is clausally
   distributive if and only if it quantifies existentially over answers.
 * `isClausallyDistributive_univ_iff_sUnion`: equivalently, it distributes over unions of questions.
+* `IsQToPEntailing.singleton_of_mem`: veridicality with declaratives gives veridicality with
+  questions.
+* `IsPToQEntailing.mem_of_singleton`: veridicality with questions gives veridicality with
+  declaratives.
+* `isClausallyDistributive_singleton_iff_pairwiseDisjoint`: false-answer-sensitive *know* is
+  clausally distributive on a question if and only if the answers do not overlap.
 
 ## Implementation notes
 
 The class of questions is an argument because the definitions in the literature differ in it, and
-the difference matters: false-answer-sensitive *know* is clausally distributive only on questions
-whose answers do not overlap.
+the difference matters for false-answer-sensitive *know*. That predicate is stated for consistent
+belief states, with knowledge as true belief.
 
 ## TODO
 
@@ -102,3 +115,52 @@ theorem isClausallyDistributive_univ_iff_sUnion :
   simp only [Set.sSup_eq_sUnion, iSup_Prop_eq, eq_iff_iff, exists_prop] at h
   exact ⟨fun hV x w ↦ (h x w).2 fun Q ↦ hV Q trivial x w,
     fun hV Q _ x w ↦ (h x w).1 (hV x w) Q⟩
+
+/-! ### Veridicality -/
+
+/-- A Q-to-P entailing predicate that is veridical with declaratives is veridical with questions
+whose answers do not overlap, [theiler-etal-2018]'s Fact 5 and [spector-egre-2015]'s
+generalization. -/
+theorem IsQToPEntailing.singleton_of_mem (h : IsQToPEntailing 𝒬 V)
+    (h𝒬 : ∀ Q ∈ 𝒬, Q.PairwiseDisjoint id) (hV : ∀ x p w, V x {p} w → w ∈ p)
+    {Q : Set (Set W)} (hQ : Q ∈ 𝒬) {x : E} {w : W} (hx : V x Q w) {p : Set W} (hp : p ∈ Q)
+    (hw : w ∈ p) : V x {p} w := by
+  obtain ⟨q, hq, hxq⟩ := h Q hQ x w hx
+  obtain rfl : q = p := (h𝒬 Q hQ).elim_set hq hp w (hV x q w hxq) hw
+  exact hxq
+
+/-- A P-to-Q entailing predicate that is veridical with polar questions is veridical with
+declaratives, if it never relates an entity to a proposition and its negation. This is
+[theiler-etal-2018]'s Fact 6, whose choice property excludes any two inconsistent propositions. -/
+theorem IsPToQEntailing.mem_of_singleton (h : IsPToQEntailing 𝒬 V)
+    (h𝒬 : ∀ p : Set W, {p, pᶜ} ∈ 𝒬) (hc : ∀ x p w, V x {p} w → ¬ V x {pᶜ} w)
+    (hV : ∀ Q ∈ 𝒬, ∀ x w, V x Q w → ∀ p ∈ Q, w ∈ p → V x {p} w)
+    {x : E} {p : Set W} {w : W} (hx : V x {p} w) : w ∈ p := by
+  by_contra hw
+  exact hc x p w hx <|
+    hV _ (h𝒬 p) x w (h _ (h𝒬 p) x w p (.inl rfl) hx) pᶜ (.inr rfl) hw
+
+/-! ### False-answer sensitivity -/
+
+/-- False-answer-sensitive *know*, which requires believing a true answer and no false one, is
+clausally distributive on a question exactly when the answers do not overlap. [uegaki-2022] argues
+in chapter 8 that it is P-to-Q entailing when they do not, and [theiler-etal-2018] note that it is
+not clausally distributive in general when they do. -/
+theorem isClausallyDistributive_singleton_iff_pairwiseDisjoint {Q : Set (Set W)} :
+    IsClausallyDistributive {Q} (fun (s : {s : Set W // s.Nonempty}) Q w ↦
+      (∃ p ∈ Q, w ∈ p ∧ s.1 ⊆ p) ∧ ∀ p ∈ Q, w ∉ p → ¬ s.1 ⊆ p) ↔ Q.PairwiseDisjoint id := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have key : ∀ p ∈ Q, ∀ q ∈ Q, (p ∩ q).Nonempty → p ⊆ q := fun p hp q hq hne w hw ↦ by
+      by_contra hwq
+      exact ((h Q rfl ⟨p ∩ q, hne⟩ w).2 ⟨p, hp, ⟨p, rfl, hw, Set.inter_subset_left⟩,
+        fun _ hr hwr ↦ absurd (hr ▸ hw) hwr⟩).2 q hq hwq Set.inter_subset_right
+    exact fun p hp q hq hne ↦ by_contra fun hd ↦
+      have hpq := Set.not_disjoint_iff_nonempty_inter.1 hd
+      hne <| (key p hp q hq hpq).antisymm (key q hq p hp (Set.inter_comm p q ▸ hpq))
+  · rintro h _ rfl ⟨s, v, hv⟩ w
+    constructor
+    · rintro ⟨⟨p, hp, hw, hs⟩, -⟩
+      exact ⟨p, hp, ⟨p, rfl, hw, hs⟩, fun _ hr hwr ↦ absurd (hr ▸ hw) hwr⟩
+    · rintro ⟨p, hp, ⟨p', hp', hw, hs⟩, -⟩
+      rw [Set.mem_singleton_iff.1 hp'] at hw hs
+      exact ⟨⟨p, hp, hw, hs⟩, fun q hq hwq hsq ↦ hwq (h.elim_set hp hq v (hs hv) (hsq hv) ▸ hw)⟩
