@@ -2,7 +2,7 @@ module
 
 public import Linglib.Morphology.Exponence.SpanRule
 public import Linglib.Morphology.Exponence.SupersetRule
-public import Linglib.Morphology.Inflection.Paradigm.ComparativeSuperlative
+public import Linglib.Morphology.Inflection.Paradigm.Contiguity
 public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
 public import Mathlib.Logic.Relation
 public import Linglib.Languages.English.Adjectives
@@ -35,6 +35,9 @@ plox-oj*, whose superlative embeds the positive, is ABA without any homophony.
 
 ## Main definitions
 
+* `Bobaljik2012.ComparativeSuperlative.Part1`, `Bobaljik2012.ComparativeSuperlative.Part2`,
+  `Bobaljik2012.ComparativeSuperlative.Holds`: the two parts of the first generalization, the first
+  of which is the contiguity of the grades, and their conjunction.
 * `Bobaljik2012.czechBad`, `Bobaljik2012.englishGood`, `Bobaljik2012.englishBad`,
   `Bobaljik2012.welshGood`, `Bobaljik2012.latinBonus`: the book's vocabularies (39), (203), (194),
   (198), (204) as `SpanRule`s.
@@ -57,6 +60,8 @@ plox-oj*, whose superlative embeds the positive, is ABA without any homophony.
 
 ## Main results
 
+* `Bobaljik2012.ComparativeSuperlative.holds_iff_ker`: the first generalization holds of the AAA,
+  ABB, and ABC patterns and of no other.
 * `Bobaljik2012.mayCondition_spine_iff`: a root sees the comparative only when Merger has brought it
   into the root's word.
 * `Bobaljik2012.csg1_of_any_ranking`: under any ranking of an antihomophonous vocabulary no ABA
@@ -89,6 +94,85 @@ open Morphology.SpanRule (realize Terminal Adjacent Markedness Grounded isContig
   exists_portmanteau_of_ne realize_const_of_markedness)
 open Morphology.SupersetRule (spellout)
 open English.Adjectives
+
+/-! ### The Comparative-Superlative Generalization
+
+A grade is suppletive when its root is not the root of the positive. The roots of the positive, the
+comparative, and the superlative are a paradigm of three cells, and the generalization is a
+condition on it, stated without an account of how a grade is built or its root chosen. -/
+
+namespace ComparativeSuperlative
+
+variable {F : Type*} {p : Paradigm 3 F}
+
+/-- The first part of the generalization: if the comparative is suppletive, so is the
+superlative. -/
+def Part1 (p : Paradigm 3 F) : Prop := p 1 ≠ p 0 → p 2 ≠ p 0
+
+/-- The second part of the generalization: if the superlative is suppletive, so is the
+comparative. -/
+def Part2 (p : Paradigm 3 F) : Prop := p 2 ≠ p 0 → p 1 ≠ p 0
+
+/-- The Comparative-Superlative Generalization holds of the roots of an adjective's grades when
+both of its parts do. -/
+@[mk_iff]
+structure Holds (p : Paradigm 3 F) : Prop where
+  /-- If the comparative is suppletive, so is the superlative. -/
+  part1 : Part1 p
+  /-- If the superlative is suppletive, so is the comparative. -/
+  part2 : Part2 p
+
+instance [DecidableEq F] : DecidablePred (Part1 : Paradigm 3 F → Prop) :=
+  fun _ ↦ inferInstanceAs (Decidable (_ → _))
+
+instance [DecidableEq F] : DecidablePred (Part2 : Paradigm 3 F → Prop) :=
+  fun _ ↦ inferInstanceAs (Decidable (_ → _))
+
+instance [DecidableEq F] : DecidablePred (Holds : Paradigm 3 F → Prop) :=
+  fun _ ↦ decidable_of_iff' _ (holds_iff _)
+
+/-- The generalization holds exactly when the comparative and the superlative are suppletive
+together. -/
+theorem holds_iff_ne_iff_ne : Holds p ↔ (p 1 ≠ p 0 ↔ p 2 ≠ p 0) :=
+  ⟨fun h ↦ ⟨h.part1, h.part2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
+/-- The first part holds exactly when the grades are contiguous. -/
+theorem part1_iff_isContiguous : Part1 p ↔ IsContiguous p := by
+  rw [isContiguous_fin_three_iff, Part1, not_imp_not]
+  exact ⟨fun h e ↦ (h e.symm).symm, fun h e ↦ (h e.symm).symm⟩
+
+/-- The first part excludes exactly the ABA pattern. -/
+theorem part1_iff_ker_ne_ker_aba : Part1 p ↔ Setoid.ker p ≠ Setoid.ker Paradigm.aba :=
+  part1_iff_isContiguous.trans (isContiguous_iff_ker_ne_ker_aba p)
+
+/-- The second part excludes exactly the AAB pattern. -/
+theorem part2_iff_ker_ne_ker_aab : Part2 p ↔ Setoid.ker p ≠ Setoid.ker Paradigm.aab := by
+  rw [ne_eq, ker_eq_ker_aab_iff, Part2, not_imp_not, not_and, not_not]
+  exact ⟨fun h h01 ↦ h01.symm.trans (h h01.symm).symm, fun h h10 ↦ (h h10.symm).symm.trans h10⟩
+
+/-- The generalization holds of the AAA, ABB, and ABC patterns and of no other. -/
+theorem holds_iff_ker : Holds p ↔ Setoid.ker p = Setoid.ker Paradigm.aaa ∨
+    Setoid.ker p = Setoid.ker Paradigm.abb ∨ Setoid.ker p = Setoid.ker Paradigm.abc := by
+  simp only [holds_iff_ne_iff_ne, ker_eq_ker_iff_fin_three, Paradigm.aaa, Paradigm.abb,
+    Paradigm.abc, Fin.isValue, ne_eq, Matrix.cons_val_zero, Matrix.cons_val_one, iff_true,
+    Matrix.cons_val, zero_ne_one, iff_false]
+  grind
+
+theorem holds_aaa : Holds Paradigm.aaa := by decide
+
+theorem holds_abb : Holds Paradigm.abb := by decide
+
+theorem holds_abc : Holds Paradigm.abc := by decide
+
+theorem not_part1_aba : ¬ Part1 Paradigm.aba := by decide
+
+theorem part2_aba : Part2 Paradigm.aba := by decide
+
+theorem part1_aab : Part1 Paradigm.aab := by decide
+
+theorem not_part2_aab : ¬ Part2 Paradigm.aab := by decide
+
+end ComparativeSuperlative
 
 /-! ### Merger -/
 
