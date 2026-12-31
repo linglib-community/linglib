@@ -1,0 +1,1554 @@
+{
+  "features": [
+    {
+      "key": "negation",
+      "lean": "negation",
+      "type": "Negation",
+      "doc": "How the antecedent clause is negative.",
+      "levels": [
+        {
+          "name": "not",
+          "label": "not",
+          "doc": "*not* or its contraction"
+        },
+        {
+          "name": "negativeWord",
+          "label": "negative word",
+          "doc": "*nobody*, *no students*, or *never*"
+        },
+        {
+          "name": "disjunction",
+          "label": "disjunction",
+          "doc": "the first disjunct of an exclusive disjunction, false where the second is considered"
+        },
+        {
+          "name": "downwardEntailing",
+          "label": "downward entailing",
+          "doc": "the downward-entailing quantifiers *at most two* and *few*"
+        },
+        {
+          "name": "lexical",
+          "label": "lexical",
+          "doc": "the lexical negations *unhappy* and *lack*"
+        }
+      ]
+    },
+    {
+      "key": "tag",
+      "lean": "tag",
+      "type": "Tag",
+      "doc": "The tag that can continue the antecedent, Klima's test for sentential negation.",
+      "levels": [
+        {
+          "name": "neither",
+          "label": "neither",
+          "doc": "*neither did Sam*"
+        },
+        {
+          "name": "so",
+          "label": "so",
+          "doc": "*so did Sam*"
+        }
+      ]
+    },
+    {
+      "key": "remnant",
+      "lean": "remnant",
+      "type": "Remnant",
+      "doc": "What is left of the elliptical clause.",
+      "levels": [
+        {
+          "name": "whyNot",
+          "label": "why not",
+          "doc": "*why not*"
+        },
+        {
+          "name": "wh",
+          "label": "wh",
+          "doc": "a wh-phrase, such as *why*"
+        },
+        {
+          "name": "whyVPE",
+          "label": "why VPE",
+          "doc": "*why* and a clause with VP-ellipsis, *why she didn't*"
+        },
+        {
+          "name": "no",
+          "label": "no",
+          "doc": "the response particle *no*"
+        },
+        {
+          "name": "notXP",
+          "label": "not XP",
+          "doc": "*not* and a focused phrase, negative stripping"
+        }
+      ]
+    },
+    {
+      "key": "reading",
+      "lean": "reading",
+      "type": "Polarity",
+      "doc": "The polarity of that clause in the reading.",
+      "levels": [
+        {
+          "name": "positive",
+          "label": "positive",
+          "doc": "the clause is positive"
+        },
+        {
+          "name": "negative",
+          "label": "negative",
+          "doc": "the clause is negative"
+        }
+      ]
+    }
+  ],
+  "spans": {
+    "labels": {
+      "type": "Mark",
+      "doc": "The marks on the predicates of the antecedent sentence.",
+      "levels": [
+        {
+          "name": "clause",
+          "label": "clause",
+          "doc": "the predicate of a clause of the antecedent sentence"
+        },
+        {
+          "name": "negated",
+          "label": "negated",
+          "doc": "the predicate of a clause that is negated or downward entailing"
+        },
+        {
+          "name": "island",
+          "label": "island",
+          "doc": "the predicate of a clause that is an island"
+        },
+        {
+          "name": "source",
+          "label": "source",
+          "doc": "the predicate of the highest clause in the ellipsis site, where that is not the highest clause of the antecedent sentence"
+        },
+        {
+          "name": "questioned",
+          "label": "questioned",
+          "doc": "the predicate of the clause that the reading questions, or that the response asserts"
+        }
+      ]
+    },
+    "lexemes": {
+      "type": "Predicate",
+      "doc": "The predicates of the clauses of the antecedent sentences.",
+      "levels": [
+        {
+          "name": "leave",
+          "label": "leave",
+          "doc": "*leave*"
+        },
+        {
+          "name": "like",
+          "label": "like",
+          "doc": "*like*"
+        },
+        {
+          "name": "suspect",
+          "label": "suspect",
+          "doc": "*suspect*"
+        },
+        {
+          "name": "come",
+          "label": "come",
+          "doc": "*come*"
+        },
+        {
+          "name": "handIn",
+          "label": "handIn",
+          "doc": "*hand in*"
+        },
+        {
+          "name": "think",
+          "label": "think",
+          "doc": "*think*"
+        },
+        {
+          "name": "arrive",
+          "label": "arrive",
+          "doc": "*arrive*"
+        },
+        {
+          "name": "tell",
+          "label": "tell",
+          "doc": "*tell*"
+        },
+        {
+          "name": "go",
+          "label": "go",
+          "doc": "*go*"
+        },
+        {
+          "name": "say",
+          "label": "say",
+          "doc": "*say*"
+        },
+        {
+          "name": "want",
+          "label": "want",
+          "doc": "*want*"
+        },
+        {
+          "name": "cook",
+          "label": "cook",
+          "doc": "*cook*"
+        },
+        {
+          "name": "makeOf",
+          "label": "makeOf",
+          "doc": "*made of*"
+        },
+        {
+          "name": "grant",
+          "label": "grant",
+          "doc": "*grant*"
+        },
+        {
+          "name": "happy",
+          "label": "happy",
+          "doc": "*happy*"
+        },
+        {
+          "name": "lack",
+          "label": "lack",
+          "doc": "*lack*"
+        }
+      ]
+    }
+  },
+  "index": {
+    "type": "Example",
+    "doc": "The examples with a reading of an elliptical clause, in sections 1 to 5."
+  },
+  "examples": [
+    {
+      "id": "stockwell2026_1a",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(1a)"},
+      "language": "stan1293",
+      "primaryText": "Chris didn't come, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Chris", ""], ["didn't", ""], ["come,", ""], ["but", ""], ["I", ""], ["don't", ""],
+        ["know", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "come"},
+        {"start": 2, "label": "negated", "lexeme": "come"},
+        {"start": 2, "label": "questioned", "lexeme": "come"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_1b",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(1b)"},
+      "language": "stan1293",
+      "primaryText": "I don't like beans. Why not?",
+      "discourseSegments": [
+        "I don't like beans.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["I", ""], ["don't", ""], ["like", ""], ["beans.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "like"},
+        {"start": 2, "label": "negated", "lexeme": "like"},
+        {"start": 2, "label": "questioned", "lexeme": "like"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_1c",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(1c)"},
+      "language": "stan1293",
+      "primaryText": "I suspected Sam wouldn't come, but I can't recall why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["suspected", ""], ["Sam", ""], ["wouldn't", ""], ["come,", ""], ["but", ""],
+        ["I", ""], ["can't", ""], ["recall", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "suspect"},
+        {"start": 4, "label": "clause", "lexeme": "come"},
+        {"start": 4, "label": "negated", "lexeme": "come"},
+        {"start": 4, "label": "source", "lexeme": "come"},
+        {"start": 4, "label": "questioned", "lexeme": "come"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "comment": "The article gives no paraphrase; the ellipsis site is taken to be the embedded clause.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_1d",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(1d)"},
+      "language": "stan1293",
+      "primaryText": "Either hand in your homework on time, or explain why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Either", ""], ["hand", ""], ["in", ""], ["your", ""], ["homework", ""], ["on", ""],
+        ["time,", ""], ["or", ""], ["explain", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "length": 2, "label": "clause", "lexeme": "handIn"},
+        {"start": 1, "length": 2, "label": "negated", "lexeme": "handIn"},
+        {"start": 1, "length": 2, "label": "questioned", "lexeme": "handIn"}
+      ],
+      "paperFeatures": [
+        ["negation", "disjunction"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_8",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(8)"},
+      "language": "stan1293",
+      "primaryText": "John didn't leave, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["leave,", ""], ["but", ""], ["I", ""], ["don't", ""],
+        ["know", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_9",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(9)"},
+      "language": "stan1293",
+      "primaryText": "John left, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["left,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""],
+        ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "leave"},
+        {"start": 1, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_10b",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(10b)"},
+      "language": "stan1293",
+      "primaryText": "I thought she would arrive on time. Do you know why she didn't?",
+      "discourseSegments": [
+        "I thought she would arrive on time.",
+        "Do you know why she didn't?"
+      ],
+      "glossedTokens": [
+        ["I", ""], ["thought", ""], ["she", ""], ["would", ""], ["arrive", ""], ["on", ""],
+        ["time.", ""], ["Do", ""], ["you", ""], ["know", ""], ["why", ""], ["she", ""],
+        ["didn't?", ""]
+      ],
+      "translation": "",
+      "context": "I'm very disappointed by Mary.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "think"},
+        {"start": 4, "label": "clause", "lexeme": "arrive"},
+        {"start": 4, "label": "source", "lexeme": "arrive"},
+        {"start": 4, "label": "questioned", "lexeme": "arrive"}
+      ],
+      "paperFeatures": [
+        ["remnant", "why VPE"],
+        ["reading", "negative"]
+      ],
+      "comment": "Repeated as (25b).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_10c",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(10c)"},
+      "language": "stan1293",
+      "primaryText": "I thought she would arrive on time. Do you know why not?",
+      "discourseSegments": [
+        "I thought she would arrive on time.",
+        "Do you know why not?"
+      ],
+      "glossedTokens": [
+        ["I", ""], ["thought", ""], ["she", ""], ["would", ""], ["arrive", ""], ["on", ""],
+        ["time.", ""], ["Do", ""], ["you", ""], ["know", ""], ["why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "I'm very disappointed by Mary.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "think"},
+        {"start": 4, "label": "clause", "lexeme": "arrive"},
+        {"start": 4, "label": "source", "lexeme": "arrive"},
+        {"start": 4, "label": "questioned", "lexeme": "arrive"}
+      ],
+      "paperFeatures": [
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "comment": "Repeated as (25c).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn2_who",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 2 (i)"},
+      "language": "stan1293",
+      "primaryText": "I thought Mary would arrive on time. Do you know who with?",
+      "discourseSegments": [
+        "I thought Mary would arrive on time.",
+        "Do you know who with?"
+      ],
+      "glossedTokens": [
+        ["I", ""], ["thought", ""], ["Mary", ""], ["would", ""], ["arrive", ""], ["on", ""],
+        ["time.", ""], ["Do", ""], ["you", ""], ["know", ""], ["who", ""], ["with?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "think"},
+        {"start": 4, "label": "clause", "lexeme": "arrive"},
+        {"start": 4, "label": "source", "lexeme": "arrive"},
+        {"start": 4, "label": "questioned", "lexeme": "arrive"}
+      ],
+      "paperFeatures": [
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn2_when",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 2 (i)"},
+      "language": "stan1293",
+      "primaryText": "I thought Mary would arrive on time. Do you know when exactly?",
+      "discourseSegments": [
+        "I thought Mary would arrive on time.",
+        "Do you know when exactly?"
+      ],
+      "glossedTokens": [
+        ["I", ""], ["thought", ""], ["Mary", ""], ["would", ""], ["arrive", ""], ["on", ""],
+        ["time.", ""], ["Do", ""], ["you", ""], ["know", ""], ["when", ""], ["exactly?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "think"},
+        {"start": 4, "label": "clause", "lexeme": "arrive"},
+        {"start": 4, "label": "source", "lexeme": "arrive"},
+        {"start": 4, "label": "questioned", "lexeme": "arrive"}
+      ],
+      "paperFeatures": [
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_11",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(11)"},
+      "language": "stan1293",
+      "primaryText": "John didn't leave. Why not?",
+      "discourseSegments": [
+        "John didn't leave.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["leave.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_11_double",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(11)"},
+      "language": "stan1293",
+      "primaryText": "John didn't leave. Why not?",
+      "discourseSegments": [
+        "John didn't leave.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["leave.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "positive"]
+      ],
+      "comment": "The article says that the response is not interpreted with double negation.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_12",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(12)"},
+      "language": "stan1293",
+      "primaryText": "John didn't leave. Why?",
+      "discourseSegments": [
+        "John didn't leave.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["leave.", ""], ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_13R",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(13) R"},
+      "language": "stan1293",
+      "primaryText": "John didn't tell Mary he was going. Why?",
+      "discourseSegments": [
+        "John didn't tell Mary he was going.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["tell", ""], ["Mary", ""], ["he", ""], ["was", ""],
+        ["going.", ""], ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "tell"},
+        {"start": 6, "label": "clause", "lexeme": "go"},
+        {"start": 2, "label": "negated", "lexeme": "tell"},
+        {"start": 2, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_13Rp",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(13) R′"},
+      "language": "stan1293",
+      "primaryText": "John didn't tell Mary he was going. Why not?",
+      "discourseSegments": [
+        "John didn't tell Mary he was going.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["tell", ""], ["Mary", ""], ["he", ""], ["was", ""],
+        ["going.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "tell"},
+        {"start": 6, "label": "clause", "lexeme": "go"},
+        {"start": 2, "label": "negated", "lexeme": "tell"},
+        {"start": 2, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_14R_tell",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(14) R"},
+      "language": "stan1293",
+      "primaryText": "John told Mary he didn't go. Why?",
+      "discourseSegments": [
+        "John told Mary he didn't go.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["he", ""], ["didn't", ""], ["go.", ""],
+        ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "In truth, John went to the party.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 1, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_14R_go",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(14) R"},
+      "language": "stan1293",
+      "primaryText": "John told Mary he didn't go. Why?",
+      "discourseSegments": [
+        "John told Mary he didn't go.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["he", ""], ["didn't", ""], ["go.", ""],
+        ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "In truth, John went to the party.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "questioned", "lexeme": "go"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_14Rp_tell",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(14) R′"},
+      "language": "stan1293",
+      "primaryText": "John told Mary he didn't go. Why not?",
+      "discourseSegments": [
+        "John told Mary he didn't go.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["he", ""], ["didn't", ""], ["go.", ""],
+        ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "In truth, John went to the party.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 1, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "positive"]
+      ],
+      "comment": "Repeated as (27).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_14Rp_go",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(14) R′"},
+      "language": "stan1293",
+      "primaryText": "John told Mary he didn't go. Why not?",
+      "discourseSegments": [
+        "John told Mary he didn't go.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["he", ""], ["didn't", ""], ["go.", ""],
+        ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "In truth, John went to the party.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "questioned", "lexeme": "go"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "comment": "Repeated as (27).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_15R_tell",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(15) R"},
+      "language": "stan1293",
+      "primaryText": "John told Mary who didn't go. Why?",
+      "discourseSegments": [
+        "John told Mary who didn't go.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["who", ""], ["didn't", ""], ["go.", ""],
+        ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "island", "lexeme": "go"},
+        {"start": 1, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_15R_go",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(15) R"},
+      "language": "stan1293",
+      "primaryText": "John told Mary who didn't go. Why?",
+      "discourseSegments": [
+        "John told Mary who didn't go.",
+        "Why?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["who", ""], ["didn't", ""], ["go.", ""],
+        ["Why?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "island", "lexeme": "go"},
+        {"start": 5, "label": "questioned", "lexeme": "go"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "wh"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_15Rp_tell",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(15) R′"},
+      "language": "stan1293",
+      "primaryText": "John told Mary who didn't go. Why not?",
+      "discourseSegments": [
+        "John told Mary who didn't go.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["who", ""], ["didn't", ""], ["go.", ""],
+        ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "island", "lexeme": "go"},
+        {"start": 1, "label": "questioned", "lexeme": "tell"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_15Rp_go",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(15) R′"},
+      "language": "stan1293",
+      "primaryText": "John told Mary who didn't go. Why not?",
+      "discourseSegments": [
+        "John told Mary who didn't go.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["told", ""], ["Mary", ""], ["who", ""], ["didn't", ""], ["go.", ""],
+        ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "tell"},
+        {"start": 5, "label": "clause", "lexeme": "go"},
+        {"start": 5, "label": "negated", "lexeme": "go"},
+        {"start": 5, "label": "island", "lexeme": "go"},
+        {"start": 5, "label": "questioned", "lexeme": "go"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_16",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(16)"},
+      "language": "stan1293",
+      "primaryText": "Is Alfonso not coming to the party? No.",
+      "discourseSegments": [
+        "Is Alfonso not coming to the party?",
+        "No."
+      ],
+      "glossedTokens": [
+        ["Is", ""], ["Alfonso", ""], ["not", ""], ["coming", ""], ["to", ""], ["the", ""],
+        ["party?", ""], ["No.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "clause", "lexeme": "come"},
+        {"start": 3, "label": "negated", "lexeme": "come"},
+        {"start": 3, "label": "questioned", "lexeme": "come"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "no"],
+        ["reading", "negative"]
+      ],
+      "comment": "Repeated in (21).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_21_double",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(21)"},
+      "language": "stan1293",
+      "primaryText": "Is Alfonso not coming to the party? No.",
+      "discourseSegments": [
+        "Is Alfonso not coming to the party?",
+        "No."
+      ],
+      "glossedTokens": [
+        ["Is", ""], ["Alfonso", ""], ["not", ""], ["coming", ""], ["to", ""], ["the", ""],
+        ["party?", ""], ["No.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "clause", "lexeme": "come"},
+        {"start": 3, "label": "negated", "lexeme": "come"},
+        {"start": 3, "label": "questioned", "lexeme": "come"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "no"],
+        ["reading", "positive"]
+      ],
+      "comment": "The article says that the response is not interpreted with double negation.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_23",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(23)"},
+      "language": "stan1293",
+      "primaryText": "Is Alfonso coming to the party? No.",
+      "discourseSegments": [
+        "Is Alfonso coming to the party?",
+        "No."
+      ],
+      "glossedTokens": [
+        ["Is", ""], ["Alfonso", ""], ["coming", ""], ["to", ""], ["the", ""], ["party?", ""],
+        ["No.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "come"},
+        {"start": 2, "label": "questioned", "lexeme": "come"}
+      ],
+      "paperFeatures": [
+        ["remnant", "no"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_26b",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(26b)"},
+      "language": "stan1293",
+      "primaryText": "I know why Mary wants to move to LA, but I don't know why she doesn't.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["know", ""], ["why", ""], ["Mary", ""], ["wants", ""], ["to", ""], ["move", ""],
+        ["to", ""], ["LA,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["why", ""],
+        ["she", ""], ["doesn't.", ""]
+      ],
+      "translation": "",
+      "context": "Mary is undecided about moving to LA. She's drawn up a list of pros and cons. I've seen her pros list but not her cons list.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "want"},
+        {"start": 4, "label": "questioned", "lexeme": "want"}
+      ],
+      "paperFeatures": [
+        ["remnant", "why VPE"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_26c",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(26c)"},
+      "language": "stan1293",
+      "primaryText": "I know why Mary wants to move to LA, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["know", ""], ["why", ""], ["Mary", ""], ["wants", ""], ["to", ""], ["move", ""],
+        ["to", ""], ["LA,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["why", ""],
+        ["not.", ""]
+      ],
+      "translation": "",
+      "context": "Mary is undecided about moving to LA. She's drawn up a list of pros and cons. I've seen her pros list but not her cons list.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "want"},
+        {"start": 4, "label": "questioned", "lexeme": "want"}
+      ],
+      "paperFeatures": [
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn7_when",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 7 (i)"},
+      "language": "stan1293",
+      "primaryText": "I know why Mary wants to move to LA, but I don't know when.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["know", ""], ["why", ""], ["Mary", ""], ["wants", ""], ["to", ""], ["move", ""],
+        ["to", ""], ["LA,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["when.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "want"},
+        {"start": 4, "label": "questioned", "lexeme": "want"}
+      ],
+      "paperFeatures": [
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn7_who",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 7 (i)"},
+      "language": "stan1293",
+      "primaryText": "I know why Mary wants to move to LA, but I don't know who with.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["know", ""], ["why", ""], ["Mary", ""], ["wants", ""], ["to", ""], ["move", ""],
+        ["to", ""], ["LA,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["who", ""],
+        ["with.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "want"},
+        {"start": 4, "label": "questioned", "lexeme": "want"}
+      ],
+      "paperFeatures": [
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn7_long",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 7 (i)"},
+      "language": "stan1293",
+      "primaryText": "I know why Mary wants to move to LA, but I don't know for how long.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["know", ""], ["why", ""], ["Mary", ""], ["wants", ""], ["to", ""], ["move", ""],
+        ["to", ""], ["LA,", ""], ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["for", ""],
+        ["how", ""], ["long.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "want"},
+        {"start": 4, "label": "questioned", "lexeme": "want"}
+      ],
+      "paperFeatures": [
+        ["remnant", "wh"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn8",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 8 (i)"},
+      "language": "stan1293",
+      "primaryText": "John said Mary wasn't coming. No John said Mary wasn't coming. But he was lying, she is coming.",
+      "discourseSegments": [
+        "John said Mary wasn't coming.",
+        "No John said Mary wasn't coming. But he was lying, she is coming."
+      ],
+      "glossedTokens": [
+        ["John", ""], ["said", ""], ["Mary", ""], ["wasn't", ""], ["coming.", ""], ["No", ""],
+        ["John", ""], ["said", ""], ["Mary", ""], ["wasn't", ""], ["coming.", ""], ["But", ""],
+        ["he", ""], ["was", ""], ["lying,", ""], ["she", ""], ["is", ""], ["coming.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "say"},
+        {"start": 4, "label": "clause", "lexeme": "come"},
+        {"start": 4, "label": "negated", "lexeme": "come"},
+        {"start": 1, "label": "questioned", "lexeme": "say"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "no"],
+        ["reading", "positive"]
+      ],
+      "comment": "The elided clause is John said Mary wasn't coming.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_31",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(31)"},
+      "language": "stan1293",
+      "primaryText": "John cooked beans for dinner, not lentils!",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["cooked", ""], ["beans", ""], ["for", ""], ["dinner,", ""], ["not", ""],
+        ["lentils!", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "cook"},
+        {"start": 1, "label": "questioned", "lexeme": "cook"}
+      ],
+      "paperFeatures": [
+        ["remnant", "not XP"],
+        ["reading", "negative"]
+      ],
+      "comment": "Also (3).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_32",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(32)"},
+      "language": "stan1293",
+      "primaryText": "John didn't cook lentils for dinner. No, John didn't cook chicken for dinner, not lentils!",
+      "discourseSegments": [
+        "John didn't cook lentils for dinner.",
+        "No, John didn't cook chicken for dinner, not lentils!"
+      ],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["cook", ""], ["lentils", ""], ["for", ""], ["dinner.", ""],
+        ["No,", ""], ["John", ""], ["didn't", ""], ["cook", ""], ["chicken", ""], ["for", ""],
+        ["dinner,", ""], ["not", ""], ["lentils!", ""]
+      ],
+      "translation": "",
+      "context": "John almost always cooks both chicken and lentils for dinner. But last night he was feeling lazy and only cooked one.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "cook"},
+        {"start": 2, "label": "negated", "lexeme": "cook"},
+        {"start": 2, "label": "questioned", "lexeme": "cook"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "not XP"],
+        ["reading", "positive"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_33",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(33)"},
+      "language": "stan1293",
+      "primaryText": "You said John cooked beans for dinner (but) not lentils.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["You", ""], ["said", ""], ["John", ""], ["cooked", ""], ["beans", ""], ["for", ""],
+        ["dinner", ""], ["(but)", ""], ["not", ""], ["lentils.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "say"},
+        {"start": 3, "label": "clause", "lexeme": "cook"},
+        {"start": 1, "label": "questioned", "lexeme": "say"}
+      ],
+      "paperFeatures": [
+        ["remnant", "not XP"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_36",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(36)"},
+      "language": "stan1293",
+      "primaryText": "John didn't cook beans for dinner, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["didn't", ""], ["cook", ""], ["beans", ""], ["for", ""], ["dinner,", ""],
+        ["but", ""], ["I", ""], ["don't", ""], ["know", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "cook"},
+        {"start": 2, "label": "negated", "lexeme": "cook"},
+        {"start": 2, "label": "questioned", "lexeme": "cook"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_38",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(38)"},
+      "language": "stan1293",
+      "primaryText": "John cooked a dish that wasn't made of beans for dinner, but I don't know why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["cooked", ""], ["a", ""], ["dish", ""], ["that", ""], ["wasn't", ""],
+        ["made", ""], ["of", ""], ["beans", ""], ["for", ""], ["dinner,", ""], ["but", ""],
+        ["I", ""], ["don't", ""], ["know", ""], ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "John's cooking makes heavy use of beans.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "cook"},
+        {"start": 6, "length": 2, "label": "clause", "lexeme": "makeOf"},
+        {"start": 6, "length": 2, "label": "negated", "lexeme": "makeOf"},
+        {"start": 6, "length": 2, "label": "island", "lexeme": "makeOf"},
+        {"start": 6, "length": 2, "label": "questioned", "lexeme": "makeOf"}
+      ],
+      "paperFeatures": [
+        ["negation", "not"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_39_nobody",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(39)"},
+      "language": "stan1293",
+      "primaryText": "Nobody left. Why not?",
+      "discourseSegments": [
+        "Nobody left.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["Nobody", ""], ["left.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "leave"},
+        {"start": 1, "label": "negated", "lexeme": "leave"},
+        {"start": 1, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "negative word"],
+        ["tag", "neither"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_39_no",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(39)"},
+      "language": "stan1293",
+      "primaryText": "No students left. Why not?",
+      "discourseSegments": [
+        "No students left.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["No", ""], ["students", ""], ["left.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "negative word"],
+        ["tag", "neither"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_39_never",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(39)"},
+      "language": "stan1293",
+      "primaryText": "Chris never left. Why not?",
+      "discourseSegments": [
+        "Chris never left.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["Chris", ""], ["never", ""], ["left.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "negative word"],
+        ["tag", "neither"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_40b",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "(40b)"},
+      "language": "stan1293",
+      "primaryText": "Either the board grants the license by December 15, or it explains why not.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Either", ""], ["the", ""], ["board", ""], ["grants", ""], ["the", ""], ["license", ""],
+        ["by", ""], ["December", ""], ["15,", ""], ["or", ""], ["it", ""], ["explains", ""],
+        ["why", ""], ["not.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "clause", "lexeme": "grant"},
+        {"start": 3, "label": "negated", "lexeme": "grant"},
+        {"start": 3, "label": "questioned", "lexeme": "grant"}
+      ],
+      "paperFeatures": [
+        ["negation", "disjunction"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn12_atMostTwo",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 12 (i)"},
+      "language": "stan1293",
+      "primaryText": "At most two students left. Why not?",
+      "discourseSegments": [
+        "At most two students left.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["At", ""], ["most", ""], ["two", ""], ["students", ""], ["left.", ""], ["Why", ""],
+        ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "clause", "lexeme": "leave"},
+        {"start": 4, "label": "negated", "lexeme": "leave"},
+        {"start": 4, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "downward entailing"],
+        ["tag", "so"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn12_few",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 12 (i)"},
+      "language": "stan1293",
+      "primaryText": "Few students left. Why not?",
+      "discourseSegments": [
+        "Few students left.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["Few", ""], ["students", ""], ["left.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "leave"},
+        {"start": 2, "label": "negated", "lexeme": "leave"},
+        {"start": 2, "label": "questioned", "lexeme": "leave"}
+      ],
+      "paperFeatures": [
+        ["negation", "downward entailing"],
+        ["tag", "so"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn12_unhappy",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 12 (iia)"},
+      "language": "stan1293",
+      "primaryText": "Sarah is unhappy. Why not?",
+      "discourseSegments": [
+        "Sarah is unhappy.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["Sarah", ""], ["is", ""], ["unhappy.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "clause", "lexeme": "happy"},
+        {"start": 2, "label": "negated", "lexeme": "happy"},
+        {"start": 2, "label": "questioned", "lexeme": "happy"}
+      ],
+      "paperFeatures": [
+        ["negation", "lexical"],
+        ["tag", "so"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "stockwell2026_fn12_lacks",
+      "source": {"bibkey": "stockwell-2026", "paperLabel": "fn. 12 (iib)"},
+      "language": "stan1293",
+      "primaryText": "Elliot lacks an excuse. Why not?",
+      "discourseSegments": [
+        "Elliot lacks an excuse.",
+        "Why not?"
+      ],
+      "glossedTokens": [
+        ["Elliot", ""], ["lacks", ""], ["an", ""], ["excuse.", ""], ["Why", ""], ["not?", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "clause", "lexeme": "lack"},
+        {"start": 1, "label": "negated", "lexeme": "lack"},
+        {"start": 1, "label": "questioned", "lexeme": "lack"}
+      ],
+      "paperFeatures": [
+        ["negation", "lexical"],
+        ["tag", "so"],
+        ["remnant", "why not"],
+        ["reading", "negative"]
+      ],
+      "verified": "text-layer"
+    }
+  ]
+}
