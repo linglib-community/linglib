@@ -34,11 +34,18 @@ a locally finite linear order is a support of the families of nonempty intervals
 support of those that contain every pair `{a, b}` with `a ⋖ b`. It is a support of the fibres of a
 map exactly when the map is contiguous.
 
+A member of the family may be known only in part, by the vertices it is known to contain and those
+it is known to lack. A graph is a partial support when some way of completing each member makes it
+connected. Such a graph can cease to be one as more becomes known, and one that is not never
+becomes one.
+
 `[UPSTREAM]` candidate for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 
 ## Main definitions
 
 * `SimpleGraph.IsSupport`: every member of a family of vertex sets induces a connected graph.
+* `SimpleGraph.IsPartialSupport`: every member of a family of partially known vertex sets can be
+  completed to one that induces a connected graph.
 
 ## Main results
 
@@ -54,6 +61,8 @@ map exactly when the map is contiguous.
 * `SimpleGraph.isLeast_isSupport_image_edgeSet`: a graph is the least support of its edges.
 * `SimpleGraph.isLeast_isSupport_hasse_iff`: the families whose least support is the Hasse diagram
   of a linear order.
+* `SimpleGraph.exists_mem_Icc_induce_connected_iff`: when a partially known set can be completed.
+* `SimpleGraph.forall_isPartialSupport_adj_iff`: the edges that every partial support has.
 * `SimpleGraph.isSupport_hasse_range_preimage_iff`: the maps whose fibres the Hasse diagram of a
   linear order supports are the contiguous ones.
 
@@ -190,6 +199,63 @@ theorem isSupport_singleton_univ : G.IsSupport {Set.univ} ↔ G.Connected := by
 trees. -/
 theorem minimal_isSupport_singleton_univ_iff : Minimal (IsSupport · {Set.univ}) G ↔ G.IsTree := by
   simp only [isSupport_singleton_univ, isTree_iff_minimal_connected]
+
+/-! ### Partially known families -/
+
+/-- Some set between `s` and `t` induces a connected graph exactly when one connected component of
+the graph on `t` contains `s`. -/
+theorem exists_mem_Icc_induce_connected_iff {s t : Set V} :
+    (∃ u ∈ Set.Icc s t, (G.induce u).Connected) ↔
+      ∃ C : (G.induce t).ConnectedComponent, s ⊆ (↑) '' C.supp := by
+  refine ⟨fun ⟨u, ⟨hsu, hut⟩, hu⟩ ↦ ?_, fun ⟨C, hC⟩ ↦ ⟨_, ⟨hC, Subtype.coe_image_subset t _⟩, ?_⟩⟩
+  · obtain ⟨v, hv⟩ := hu.nonempty
+    exact ⟨connectedComponentMk _ ⟨v, hut hv⟩, fun a ha ↦ ⟨⟨a, hut (hsu ha)⟩,
+      ConnectedComponent.sound ((hu.preconnected ⟨a, hsu ha⟩ ⟨v, hv⟩).map
+        (induceHomOfLE G hut).toHom), rfl⟩⟩
+  · let f : (G.induce t).induce C.supp →g G.induce ((↑) '' C.supp : Set V) :=
+      ⟨fun x ↦ ⟨x, x, x.2, rfl⟩, fun h ↦ h⟩
+    exact C.connected_toSimpleGraph.map f fun ⟨_, x, hx, rfl⟩ ↦ ⟨⟨x, hx⟩, rfl⟩
+
+variable {P Q : Set (Set (Set V))}
+
+/-- A graph is a partial support of a family of partially known vertex sets when it induces a
+connected graph on some candidate for each. A partially known set is given by its candidates, for
+example those in `Set.Icc s tᶜ` when it is known to contain `s` and to be disjoint from `t`. -/
+@[expose] def IsPartialSupport (G : SimpleGraph V) (P : Set (Set (Set V))) : Prop :=
+  ∀ c ∈ P, ∃ s ∈ c, (G.induce s).Connected
+
+theorem IsPartialSupport.mono (hGH : G ≤ H) (h : G.IsPartialSupport P) : H.IsPartialSupport P :=
+  fun c hc ↦ (h c hc).imp fun _ hs ↦ ⟨hs.1, hs.2.mono fun _ _ hab ↦ hGH hab⟩
+
+/-- A partial support remains one when less is known, that is, when members are dropped or
+candidates added. A graph that is not a partial support is therefore none when more is known. -/
+theorem IsPartialSupport.anti (hPQ : ∀ c ∈ P, ∃ d ∈ Q, d ⊆ c) (h : G.IsPartialSupport Q) :
+    G.IsPartialSupport P := fun c hc ↦
+  let ⟨d, hd, hdc⟩ := hPQ c hc
+  (h d hd).imp fun _ hs ↦ ⟨hdc hs.1, hs.2⟩
+
+/-- On fully known sets the partial supports are the supports. -/
+@[simp]
+theorem isPartialSupport_image_singleton :
+    G.IsPartialSupport ((fun s ↦ {s}) '' A) ↔ G.IsSupport A := by
+  simp [IsPartialSupport, IsSupport]
+
+/-- A connected graph is a partial support of every family that rules no vertex out. -/
+theorem Connected.isPartialSupport (hG : G.Connected) (hP : ∀ c ∈ P, Set.univ ∈ c) :
+    G.IsPartialSupport P :=
+  fun c hc ↦ ⟨_, hP c hc, isSupport_singleton_univ.2 hG _ rfl⟩
+
+/-- Two distinct vertices are adjacent in every partial support exactly when the pair of them is the
+only nonempty candidate for some member of the family. -/
+theorem forall_isPartialSupport_adj_iff (hab : a ≠ b) :
+    (∀ G : SimpleGraph V, G.IsPartialSupport P → G.Adj a b) ↔
+      ∃ c ∈ P, ∀ s ∈ c, s.Nonempty → s = {a, b} := by
+  refine ⟨fun h ↦ ?_, fun ⟨c, hc, h⟩ G hG ↦ ?_⟩
+  · by_contra! hn
+    simpa using h _ fun c hc ↦ (hn c hc).imp fun s hs ↦
+      ⟨hs.1, induce_top_deleteEdges_connected hs.2.1 hs.2.2⟩
+  · obtain ⟨s, hs, hG⟩ := hG c hc
+    exact (induce_pair_connected_iff hab).1 (h s hs (Set.nonempty_coe_sort.1 hG.nonempty) ▸ hG)
 
 section Hasse
 
