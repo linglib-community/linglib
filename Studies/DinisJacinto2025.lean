@@ -212,11 +212,14 @@ def FinitelyMarginal : Prop :=
 theorem finitelyMarginal_iff (hml : ml.IsML) :
     FinitelyMarginal ml ↔ ∀ ⦃x y⦄, ml.AtMostMarginal x y → (Set.Icc x y).Finite := by
   have hs : MarginalSucc ml = (· ⋖ ·) := funext₂ fun _ _ ↦ propext (marginalSucc_iff_covBy hml)
+  have hst ⦃x y : α⦄ (h : x < y) : Relation.TransGen (· ⋖ ·) x y ↔ (Set.Icc x y).Finite := by
+    rw [Set.finite_Icc_iff_reflTransGen_covBy h.le, Relation.reflTransGen_iff_eq_or_transGen,
+      or_iff_right h.ne']
   rw [FinitelyMarginal, hs]
-  refine ⟨fun hf x y h ↦ ?_, fun hf x y h ↦ (hf h.atMostMarginal).transGen_covBy h.lt⟩
+  refine ⟨fun hf x y h ↦ ?_, fun hf x y h ↦ (hst h.lt).2 (hf h.atMostMarginal)⟩
   rcases atMostMarginal_iff.1 h with rfl | h | h
   · simp
-  · exact (hf h).finite_Icc
+  · exact (hst h.lt).1 (hf h)
   · simp [h.lt]
 
 /-- The degrees of a block of a finitely marginal scale are a locally finite order. -/
@@ -343,10 +346,13 @@ theorem sorites_covBy_not_bald (hml : ml.IsML) (hx : ¬ Bald ml e x) :
     Sorites (¬ Bald ml e ·) (· ⋖ ·) x e :=
   (sorites_not_bald hx).mono fun _ _ ↦ hml.atMostMarginal_of_covBy
 
--- They are inconsistent, for every predicate, in a series with finitely many members between any
--- two (§6).
-example [LocallyFiniteOrder α] {P : α → Prop} (h : x ≤ e) : ¬ Sorites P (· ⋖ ·) x e :=
-  not_sorites_covBy h
+-- §6: some predicate satisfies them exactly when infinitely many members lie between the two ends,
+-- and so none does in a finite series.
+example (h : x ≤ e) : (∃ P, Sorites P (· ⋖ ·) x e) ↔ (Set.Icc x e).Infinite :=
+  exists_sorites_covBy_iff h
+
+example [Finite α] {P : α → Prop} (h : x ≤ e) : ¬ Sorites P (· ⋖ ·) x e := fun hP ↦
+  (exists_sorites_covBy_iff h).1 ⟨P, hP⟩ (Set.toFinite _)
 
 example :
     ¬ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (0, 0)) ∧ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (1, 0)) :=

@@ -6,18 +6,18 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Comparable
-public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Basic
+public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
 public import Linglib.Semantics.Degree.Sorites.Basic
 
 /-!
 # Soritical arguments on ordered sets
 
 The steps of a soritical argument may come from an order in several ways. They may go from one
-member of a series to the next, and the premises are then inconsistent when only finitely many
-members lie between any two. They may join things to which a monotone map gives the same value. This
-relation is transitive, and a downward closed predicate satisfies the premises from `a` to `b`
-exactly when the value of `a` is below that of `b`.
+member of a series to the next, and the premises are then jointly satisfiable exactly when
+infinitely many members lie between the first and the last. They may join things to which a monotone
+map gives the same value. This relation is transitive, and a downward closed predicate satisfies the
+premises from `a` to `b` exactly when the value of `a` is below that of `b`.
 
 The steps may also join pairs that a comparison does not tell apart. Let `φ` be a strict order, with
 `φ a b` read as *`a` noticeably exceeds `b`*, and let two things be *indistinguishable* if neither
@@ -28,8 +28,8 @@ other, and van Rooij takes the paradox to arise there.
 
 ## Main results
 
-* `not_sorites_covBy`: no predicate satisfies the premises along succession in a series with
-  finitely many members between any two.
+* `exists_sorites_covBy_iff`: some predicate satisfies the premises along succession in a series
+  exactly when infinitely many members lie between the first and the last.
 * `Monotone.exists_isLowerSet_sorites_iff`: along steps that a monotone map `f` does not tell apart,
   the premises are satisfiable by a downward closed predicate exactly when `f a < f b`.
 * `exists_sorites_incompRel_iff`: on a strict weak order, the premises along indistinguishable
@@ -48,12 +48,11 @@ open Relation
 
 /-! ### Steps along a series -/
 
-/-- The premises of a soritical argument from one member of a series to a later one, along
-succession in the series, are inconsistent when only finitely many members lie between any two. -/
-theorem not_sorites_covBy {α : Type*} [PartialOrder α] [LocallyFiniteOrder α] {P : α → Prop}
-    {a b : α} (hab : a ≤ b) :
-    ¬ Sorites P (· ⋖ ·) a b :=
-  fun h ↦ h.not_reflTransGen (le_iff_reflTransGen_covBy.1 hab)
+/-- In a series, some predicate satisfies the premises of a soritical argument along succession from
+one member to a later one exactly when infinitely many members lie between them. -/
+theorem exists_sorites_covBy_iff {α : Type*} [LinearOrder α] {a b : α} (hab : a ≤ b) :
+    (∃ P, Sorites P (· ⋖ ·) a b) ↔ (Set.Icc a b).Infinite :=
+  exists_sorites_iff.trans (not_congr (Set.finite_Icc_iff_reflTransGen_covBy hab).symm)
 
 /-! ### Steps that a monotone map does not tell apart -/
 
