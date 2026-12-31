@@ -16,9 +16,9 @@ connected subgraph. Haspelmath gives one map of the functions datives typically 
 the instrumental and its neighbours.
 
 A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area with
-purpose and another function has direction. Of the three orders of purpose, direction and recipient,
-French *à* is a contiguous area on two and German *zu* on two, and the map has the one order on
-which both are. Its two lines are in every map on which both are, since each is the pair of
+purpose and another function has direction. Of the three orders of purpose, direction, and
+recipient, French *à* is a contiguous area on two and German *zu* on two, and the map has the one
+order on which both are. Its two lines are in every map on which both are, since each is the pair of
 functions one of them has. The passive agent is linked to the instrumental, the cause, and the
 source only, so a contiguous area with the passive agent and another function has one of them.
 
@@ -93,7 +93,7 @@ def ofFunction : Case.Function → Option DativeFunction
 
 /-- The functions of the map among the functions of a case or adposition. -/
 def area (fs : Finset Case.Function) : Finset DativeFunction :=
-  Finset.univ.filter fun n ↦ ∃ f ∈ fs, ofFunction f = some n
+  (fs.image ofFunction).eraseNone
 
 end DativeFunction
 
@@ -136,7 +136,7 @@ def germanZu : Finset DativeFunction := {purpose, direction}
 
 end
 
-/-- English *to*, French *à*, the French dative clitics and German *zu* each cover a contiguous
+/-- English *to*, French *à*, the French dative clitics, and German *zu* each cover a contiguous
 area of the map of dative functions. -/
 theorem connected_dativeGrams :
     ∀ g ∈ [englishTo, frenchÀ, frenchDative, germanZu], (dativeMap.induce ↑g).Connected := by
@@ -174,7 +174,7 @@ def ofFunction : Case.Function → Option InstrumentalFunction
 
 /-- The functions of the map among the functions of a case or adposition. -/
 def area (fs : Finset Case.Function) : Finset InstrumentalFunction :=
-  Finset.univ.filter fun n ↦ ∃ f ∈ fs, ofFunction f = some n
+  (fs.image ofFunction).eraseNone
 
 end InstrumentalFunction
 
@@ -270,8 +270,8 @@ theorem isLeast_chain {a b c : DativeFunction} (hab : a ≠ b) (hbc : b ≠ c) :
       Sym2.eq_iff] at h
     rcases h.1 with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [Set.pair_comm]
 
-/-- Among purpose, direction and recipient, *zu* has purpose and direction and *à* has direction and
-recipient. The chain with direction in the middle is the least map on which both are contiguous
+/-- Among purpose, direction, and recipient, *zu* has purpose and direction and *à* has direction
+and recipient. The chain with direction in the middle is the least map on which both are contiguous
 areas: every such map has its two lines. -/
 theorem isLeast_chain_purpose_direction_recipient :
     IsLeast {G : SimpleGraph DativeFunction | G.IsSupport
