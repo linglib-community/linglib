@@ -144,9 +144,3 @@ inductive ModalFlavor where
 ([agha-jeretic-2026]) and teleological and bouletic flavor ([kuhn-ramdani-2026]) extend the space
 to fifteen points. -/
 abbrev ForceFlavor := ModalForce × ModalFlavor
-
-/-- The force of a force-flavor pair. -/
-abbrev ForceFlavor.force : ForceFlavor → ModalForce := Prod.fst
-
-/-- The flavor of a force-flavor pair. -/
-abbrev ForceFlavor.flavor : ForceFlavor → ModalFlavor := Prod.snd

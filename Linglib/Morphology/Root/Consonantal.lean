@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.OCP
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Consonantal roots
@@ -24,7 +24,6 @@ lexical-semantic root is a finset of `ArgumentStructure.EventStructure.Kind`.
 ## Main definitions
 
 * `Morphology.ConsonantalRoot`: a root, as the list of its segments.
-* `Morphology.ConsonantalRoot.IsOCPClean`: no two adjacent segments of the root are identical.
 
 ## References
 
@@ -59,15 +58,6 @@ def IsNonfinal (r : ConsonantalRoot α) (i : ℕ) : Prop := i + 1 < r.arity
 
 instance (r : ConsonantalRoot α) (i : ℕ) : Decidable (r.IsNonfinal i) :=
   inferInstanceAs (Decidable (_ < _))
-
-/-- A root is OCP-clean when no two adjacent segments are identical, which is the segment tier
-being `OCP.IsClean`; tier-relative variants go through `OCP.IsCleanOn`. -/
-def IsOCPClean [DecidableEq α] (r : ConsonantalRoot α) : Prop :=
-  OCP.IsClean r.segments
-
-instance instDecidablePredIsOCPClean [DecidableEq α] :
-    DecidablePred (IsOCPClean (α := α)) :=
-  fun r ↦ inferInstanceAs (Decidable (OCP.IsClean r.segments))
 
 end ConsonantalRoot
 end Morphology
