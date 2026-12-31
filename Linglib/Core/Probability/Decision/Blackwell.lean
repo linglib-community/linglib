@@ -35,8 +35,8 @@ spaces.
 
 * `ProbabilityTheory.blackwellDominates_of_isGarblingOf`: a garbling is dominated (the
   data-processing direction).
-* `ProbabilityTheory.isGarblingOf_of_blackwellDominates`: the converse, for finite nonempty `Θ` and
-  Markov `P`, `P'` (the Blackwell–Sherman–Stein direction).
+* `ProbabilityTheory.isGarblingOf_of_blackwellDominates`: the converse, for Markov `P` and `P'`
+  on finite spaces (the Blackwell–Sherman–Stein direction).
 * `ProbabilityTheory.isGarblingOf_iff_blackwellDominates`: the two directions combined.
 
 ## Implementation notes
@@ -381,26 +381,31 @@ theorem isGarblingOf_of_bayesRisk_uniform_le
       gcongr
     exact absurd (h ℓ hℓ_ne_top) (not_le.mpr ((hP'_le.trans_lt hlt).trans_le hP_ge))
 
-/-- On finite spaces with `Θ` nonempty, if `P` Blackwell-dominates `P'` and both are Markov
-kernels, then `P'` is a garbling of `P`.
+/-- On finite spaces, if `P` Blackwell-dominates `P'` and both are Markov kernels, then `P'` is a
+garbling of `P`.
 
-Each hypothesis is needed. With `Θ` empty every Bayes risk is `0`, yet no Markov kernel maps a
-nonempty `𝓧` to an empty `𝓧'`. The zero kernel has Bayes risk `0` for every loss and so
-dominates every `P'`, yet `η ∘ₖ 0 = 0`. Over a one-point sample space `P' = 2 • P` has twice the
-Bayes risk of `P` for every loss, yet is no Markov garbling of `P`. Dominance in a single
-decision problem does not force garbling either. -/
-theorem isGarblingOf_of_blackwellDominates
-    [Fintype Θ] [Fintype 𝓧] [Fintype 𝓧'] [Nonempty Θ]
+Both kernels have to be Markov. The zero kernel dominates every `P'` into a nonempty space, since
+its Bayes risk is `0` whenever there is an action, yet `η ∘ₖ 0 = 0`. Over a one-point sample space
+`P' = 2 • P` has twice the Bayes risk of `P` for every loss, yet is no Markov garbling of `P`. -/
+theorem isGarblingOf_of_blackwellDominates [Fintype Θ] [Fintype 𝓧] [Fintype 𝓧']
     [MeasurableSingletonClass Θ] [MeasurableSingletonClass 𝓧] [MeasurableSingletonClass 𝓧']
     {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'} [IsMarkovKernel P] [IsMarkovKernel P']
     (h : P.BlackwellDominates P') :
-    P'.IsGarblingOf P :=
-  isGarblingOf_of_bayesRisk_uniform_le fun ℓ _ ↦ h ℓ _
+    P'.IsGarblingOf P := by
+  cases isEmpty_or_nonempty Θ
+  · -- Without parameters any Markov kernel `𝓧 → 𝓧'` will do, and dominance at the action space
+    -- `𝓧'` provides one.
+    cases isEmpty_or_nonempty 𝓧'
+    · cases isEmpty_or_nonempty 𝓧
+      · exact ⟨0, ⟨isEmptyElim⟩, Subsingleton.elim _ _⟩
+      · simpa using h (𝓨 := 𝓧') 0 0
+    · exact ⟨Kernel.const 𝓧 (.dirac (Classical.arbitrary 𝓧')), inferInstance,
+        Kernel.ext isEmptyElim⟩
+  · exact isGarblingOf_of_bayesRisk_uniform_le fun ℓ _ ↦ h ℓ _
 
-/-- On finite spaces with `Θ` nonempty and Markov `P` and `P'`, `P'` is a garbling of `P`
-exactly when `P` Blackwell-dominates `P'`. -/
-theorem isGarblingOf_iff_blackwellDominates
-    [Fintype Θ] [Fintype 𝓧] [Fintype 𝓧'] [Nonempty Θ]
+/-- On finite spaces with Markov `P` and `P'`, `P'` is a garbling of `P` exactly when `P`
+Blackwell-dominates `P'`. -/
+theorem isGarblingOf_iff_blackwellDominates [Fintype Θ] [Fintype 𝓧] [Fintype 𝓧']
     [MeasurableSingletonClass Θ] [MeasurableSingletonClass 𝓧] [MeasurableSingletonClass 𝓧']
     {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'} [IsMarkovKernel P] [IsMarkovKernel P'] :
     P'.IsGarblingOf P ↔ P.BlackwellDominates P' :=
