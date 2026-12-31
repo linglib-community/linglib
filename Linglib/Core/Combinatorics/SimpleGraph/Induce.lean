@@ -42,6 +42,7 @@ connected graph are the nonempty intervals.
   element that induces a preconnected graph, every vertex has a neighbour in the set.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
+* `SimpleGraph.induce_triple_connected_of_adj`: three vertices on a path induce a connected graph.
 * `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a forest, the sets that
   induce a connected graph are the nonempty, order-connected, codirected sets.
 * `SimpleGraph.induce_hasse_connected_iff_exists_isLeast`: when `<` is well-founded, they are the
@@ -124,6 +125,13 @@ theorem induce_pair_connected_iff {u v : V} (h : u ≠ v) :
   obtain ⟨a, -, b, hb, rfl, hba, hab⟩ := exists_adj_of_induce_preconnected hc.preconnected
     (t := {u}) (Set.mem_insert _ _) rfl (by simp) h.symm
   exact hb.resolve_left hba ▸ hab
+
+/-- Three vertices on a path induce a connected graph. -/
+theorem induce_triple_connected_of_adj {u v w : V} (huv : G.Adj u v) (hvw : G.Adj v w) :
+    (G.induce {u, v, w}).Connected := by
+  have := induce_union_connected (induce_pair_connected_of_adj huv).preconnected
+    (induce_pair_connected_of_adj hvw).preconnected ⟨v, by simp⟩
+  rwa [Set.insert_union, Set.singleton_union, Set.insert_eq_of_mem (Set.mem_insert v _)] at this
 
 /-! ### Hasse diagrams -/
 

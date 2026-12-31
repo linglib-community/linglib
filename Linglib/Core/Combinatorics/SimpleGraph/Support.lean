@@ -7,8 +7,11 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.OrdConnected
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Order.Minimal
 
 /-!
 # Supports of a family of vertex sets
@@ -17,10 +20,16 @@ A support of a hypergraph is a graph on its vertices in which every hyperedge in
 subgraph. We define when a graph `G` on `V` is a support of a family `A : Set (Set V)`, the
 hyperedges, and study which edges the family requires.
 
-A graph with more edges than a support is a support, and the complete graph is one when no member
-of the family is empty. Two distinct vertices are adjacent in every support exactly when the pair of
-them is a member of the family: when it is not, the complete graph without that edge is a support. A
-support is therefore the least one exactly when each of its edges is a member. The Hasse diagram of
+A graph with more edges than a support is a support, so the supports are an upper set in the lattice
+of graphs, and the complete graph is one when no member of the family is empty. Two distinct
+vertices are adjacent in every support exactly when the pair of them is a member of the family: when
+it is not, the complete graph without that edge is a support. The infimum of the supports is
+therefore the graph whose edges are the pairs in the family, and there is a least support exactly
+when this graph is one.
+
+On finitely many vertices every support contains a minimal one, a support that stops being one when
+any edge is deleted. A family may have several. For example, the minimal supports of the family
+whose only member is the set of all vertices are the trees. The Hasse diagram of
 a locally finite linear order is a support of the families of nonempty intervals, and the least
 support of those that contain every pair `{a, b}` with `a ⋖ b`. It is a support of the fibres of a
 map exactly when the map is contiguous.
@@ -35,6 +44,11 @@ map exactly when the map is contiguous.
 
 * `SimpleGraph.forall_isSupport_adj_iff`: the edges that every support has are the pairs in the
   family.
+* `SimpleGraph.sInf_setOf_isSupport`: the infimum of the supports.
+* `SimpleGraph.exists_isLeast_isSupport_iff`: when there is a least support.
+* `SimpleGraph.minimal_isSupport_iff`: a support is minimal exactly when no edge can be deleted.
+* `SimpleGraph.minimal_isSupport_singleton_univ_iff`: the minimal supports of the set of all
+  vertices are the trees.
 * `SimpleGraph.isLeast_isSupport_iff`: a support is the least one exactly when its edges are in the
   family.
 * `SimpleGraph.isLeast_isSupport_image_edgeSet`: a graph is the least support of its edges.
@@ -46,8 +60,8 @@ map exactly when the map is contiguous.
 ## Implementation notes
 
 The family is a set of sets and not a `Hypergraph`, whose vertex set would play no part: the
-vertices are the type. The support of a graph in the sense of `SimpleGraph.support`, the vertices that have a
-neighbour, is unrelated.
+vertices are the type. The support of a graph in the sense of `SimpleGraph.support`, the vertices
+that have a neighbour, is unrelated.
 -/
 
 public section
@@ -63,6 +77,9 @@ connected graph. -/
 
 theorem IsSupport.mono (hGH : G ≤ H) (h : G.IsSupport A) : H.IsSupport A :=
   fun s hs ↦ (h s hs).mono fun _ _ hab ↦ hGH hab
+
+theorem isUpperSet_setOf_isSupport : IsUpperSet {G : SimpleGraph V | G.IsSupport A} :=
+  fun _ _ hGH hG ↦ hG.mono hGH
 
 theorem IsSupport.anti (hBA : B ⊆ A) (h : G.IsSupport A) : G.IsSupport B :=
   fun s hs ↦ h s (hBA hs)
@@ -109,6 +126,13 @@ theorem forall_isSupport_adj_iff (hA : ∀ s ∈ A, s.Nonempty) (hab : a ≠ b) 
   simpa using h _ fun s hs ↦
     induce_top_deleteEdges_connected (hA s hs) (ne_of_mem_of_not_mem hs hn)
 
+/-- The infimum of the supports of a family is the graph whose edges are the pairs in it. -/
+theorem sInf_setOf_isSupport (hA : ∀ s ∈ A, s.Nonempty) :
+    sInf {G : SimpleGraph V | G.IsSupport A} = fromEdgeSet {e | (e : Set V) ∈ A} := by
+  ext a b
+  rw [sInf_adj, fromEdgeSet_adj]
+  exact and_congr_left fun hab ↦ by simpa using forall_isSupport_adj_iff hA hab
+
 /-- A support of a family is the least one exactly when each of its edges is a member of the
 family. -/
 theorem isLeast_isSupport_iff : IsLeast {H : SimpleGraph V | H.IsSupport A} G ↔
@@ -124,6 +148,48 @@ theorem isLeast_isSupport_image_edgeSet (G : SimpleGraph V) :
   rintro _ ⟨⟨a, b⟩, h, rfl⟩
   have h : G.Adj a b := h
   exact Sym2.coe_mk (α := V) ▸ (induce_pair_connected_iff h.ne).2 h
+
+/-- A family has a least support exactly when the graph whose edges are the pairs in it is a
+support. -/
+theorem exists_isLeast_isSupport_iff : (∃ G : SimpleGraph V, IsLeast {G | G.IsSupport A} G) ↔
+    (fromEdgeSet {e : Sym2 V | (e : Set V) ∈ A}).IsSupport A := by
+  refine ⟨fun ⟨G, hG⟩ ↦ ?_, fun h ↦ ⟨_, isLeast_isSupport_iff.2 ⟨h, fun a b hab ↦ ?_⟩⟩⟩
+  · rw [← sInf_setOf_isSupport fun _ ↦ hG.1.nonempty, hG.isGLB.sInf_eq]
+    exact hG.1
+  · simpa using ((fromEdgeSet_adj _).1 hab).1
+
+theorem isLeast_isSupport_edge_sup_edge {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) :
+    IsLeast {G : SimpleGraph V | G.IsSupport {{a, b}, {b, c}}} (edge a b ⊔ edge b c) := by
+  refine isLeast_isSupport_iff.2 ⟨?_, fun x y h ↦ ?_⟩
+  · simp [IsSupport, induce_pair_connected_iff, hab, hbc, edge_adj]
+  · simp only [sup_adj, edge_adj] at h
+    obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩ | ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩ := h <;>
+      simp [Set.pair_comm]
+
+/-! ### Minimal supports -/
+
+/-- On finitely many vertices every support contains a minimal one. -/
+theorem IsSupport.exists_minimal_le [Finite V] (h : G.IsSupport A) :
+    ∃ H ≤ G, Minimal (IsSupport · A) H :=
+  exists_minimal_le_of_wellFoundedLT (IsSupport · A) G h
+
+/-- A support is minimal exactly when deleting any of its edges leaves no support. -/
+theorem minimal_isSupport_iff : Minimal (IsSupport · A) G ↔
+    G.IsSupport A ∧ ∀ e ∈ G.edgeSet, ¬ (G.deleteEdges {e}).IsSupport A := by
+  refine ⟨fun h ↦ ⟨h.prop, fun e he hs ↦ ?_⟩, fun ⟨h, hd⟩ ↦ ⟨h, fun H hH hle a b hab ↦ ?_⟩⟩
+  · simpa using edgeSet_mono (h.le_of_le hs (deleteEdges_le _)) he
+  · by_contra hn
+    refine hd s(a, b) hab (hH.mono fun x y hxy ↦ deleteEdges_adj.2 ⟨hle hxy, fun he ↦ hn ?_⟩)
+    rw [← mem_edgeSet, ← Set.mem_singleton_iff.1 he]
+    exact hxy
+
+theorem isSupport_singleton_univ : G.IsSupport {Set.univ} ↔ G.Connected := by
+  simpa [IsSupport] using (induceUnivIso G).connected_iff
+
+/-- The minimal supports of the family whose only member is the set of all vertices are the
+trees. -/
+theorem minimal_isSupport_singleton_univ_iff : Minimal (IsSupport · {Set.univ}) G ↔ G.IsTree := by
+  simp only [isSupport_singleton_univ, isTree_iff_minimal_connected]
 
 section Hasse
 
