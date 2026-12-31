@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Order.Chain
 public import Linglib.Semantics.Degree.Quantifier
 public import Linglib.Semantics.Polarity.Strawson
+import Mathlib.Order.Interval.Set.Monotone
 
 /-!
 # Superlatives
@@ -198,6 +199,12 @@ theorem strawsonAntitone_trivalentSuperlative : StrawsonAntitone (trivalentSuper
 theorem strawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ ·) (range (P w))) :
     StrawsonAntiAdditive (trivalentSuperlative P · x) :=
   .condEvent fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w))
+
+/-- The superlative of a measure is Strawson anti-additive in its comparison class. -/
+theorem strawsonAntiAdditive_trivalentSuperlative_Iic [LinearOrder D] (μ : α → D) :
+    StrawsonAntiAdditive (trivalentSuperlative (fun _ : W ↦ Iic ∘ μ) · x) :=
+  strawsonAntiAdditive_trivalentSuperlative _ x fun _ ↦
+    .mono (range_comp_subset_range μ Iic) monotone_Iic.isChain_range
 
 variable {P x}
 

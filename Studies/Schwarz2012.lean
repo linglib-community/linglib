@@ -77,7 +77,7 @@ on *no* does not help, because it leaves the situation of the verb as it was.
 
 namespace Schwarz2012
 
-open Interpreter ManySorted Situation Quantifier
+open Interpreter ManySorted ConstituentStructure Situation Quantifier
 
 /-! ### The grammar -/
 
@@ -109,23 +109,6 @@ abbrev Assignment (E S : Type) : Type := ∀ n, (index n).Dom (Dom E S)
 def meanings (t : LF E S) : List (Σ a : Ty Base, Assignment E S → a.Dom (Dom E S)) :=
   t.interpret grammar (Dom E S) index (fun x _ ↦ x) fun w ↦ [w]
 
-theorem meanings_word (w : Word E S) : meanings (.word w) = [⟨w.1, fun _ ↦ w.2⟩] := rfl
-theorem meanings_tr (n : ℕ) : meanings (E := E) (S := S) (.tr n) = [⟨index n, fun g ↦ g n⟩] := rfl
-
-theorem meanings_fa {t₁ t₂ : LF E S} {a b : Ty Base}
-    {f : Assignment E S → (a ⇒ b).Dom (Dom E S)} {x : Assignment E S → a.Dom (Dom E S)}
-    (h₁ : meanings t₁ = [⟨a ⇒ b, f⟩]) (h₂ : meanings t₂ = [⟨a, x⟩]) :
-    meanings (.bin t₁ t₂) = [⟨b, fun g ↦ f g (x g)⟩] := by
-  simp only [meanings] at h₁ h₂ ⊢
-  simp [h₁, h₂]
-
-theorem meanings_ba {t₁ t₂ : LF E S} {a b : Ty Base}
-    {f : Assignment E S → (a ⇒ b).Dom (Dom E S)} {x : Assignment E S → a.Dom (Dom E S)}
-    (h₁ : meanings t₁ = [⟨a, x⟩]) (h₂ : meanings t₂ = [⟨a ⇒ b, f⟩]) :
-    meanings (.bin t₁ t₂) = [⟨b, fun g ↦ f g (x g)⟩] := by
-  simp only [meanings] at h₁ h₂ ⊢
-  simp [h₁, h₂]
-
 theorem meanings_pm {t₁ t₂ : LF E S} {f f' : Assignment E S → E → S → Prop}
     (h₁ : meanings t₁ = [⟨.e ⇒ .s ⇒ .t, f⟩]) (h₂ : meanings t₂ = [⟨.e ⇒ .s ⇒ .t, f'⟩]) :
     meanings (.bin t₁ t₂) = [⟨.e ⇒ .s ⇒ .t, fun g x s ↦ f g x s ∧ f' g x s⟩] := by
@@ -133,12 +116,6 @@ theorem meanings_pm {t₁ t₂ : LF E S} {f f' : Assignment E S → E → S → 
   have h : (Ty.s ⇒ .t : Ty Base).Conjoinable := trivial
   simp [h₁, h₂, h, Application.rules_fn_self]
   rfl
-
-theorem meanings_binder (n : ℕ) {t : LF E S} {a : Ty Base}
-    {f : Assignment E S → a.Dom (Dom E S)} (h : meanings t = [⟨a, f⟩]) :
-    meanings (.binder n t) = [⟨index n ⇒ a, fun g v ↦ f (Function.update g n v)⟩] := by
-  simp only [meanings] at h ⊢
-  simp [h]
 
 /-! ### The lexicon -/
 
@@ -189,15 +166,16 @@ theorem meanings_quantified :
 theorem meanings_transparent :
     meanings (tree% [⟨sigma⟩ [λ 0 [⟨⟨.e, m⟩⟩ [⟨attitude acc⟩ (quantified Q N V)]]]]) =
       [⟨.s ⇒ .t, fun _ s ↦ ∀ t ∈ acc m s, t ∈ Q s N V⟩] :=
-  Eq.trans (meanings_fa (meanings_word _) <| meanings_binder 0 <| meanings_ba (meanings_word _) <|
-    meanings_fa (meanings_word _) <| meanings_quantified Q N V) rfl
+  Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 0 <|
+    interpret_ba (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+      meanings_quantified Q N V) rfl
 
 -- (36b): bound below the attitude verb, the pronoun makes the noun opaque
 theorem meanings_opaque :
     meanings (tree% [⟨⟨.e, m⟩⟩ [⟨attitude acc⟩ [⟨sigma⟩ [λ 0 (quantified Q N V)]]]]) =
       [⟨.s ⇒ .t, fun _ s ↦ ∀ t ∈ acc m s, t ∈ Q t N V⟩] :=
-  Eq.trans (meanings_ba (meanings_word _) <| meanings_fa (meanings_word _) <|
-    meanings_fa (meanings_word _) <| meanings_binder 0 <| meanings_quantified Q N V) rfl
+  Eq.trans (interpret_ba (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 0 <| meanings_quantified Q N V) rfl
 
 /-! ### The restrictions on transparent interpretations -/
 
@@ -211,8 +189,9 @@ theorem meanings_modified :
 theorem meanings_weak :
     meanings (tree% [⟨⟨.e, m⟩⟩ [⟨attitude acc⟩ [[⟨weak D⟩ ⟨pred N⟩] ⟨pred V⟩]]]) =
       [⟨.s ⇒ .t, fun _ s ↦ ∀ t ∈ acc m s, D {x | t ∈ N x} {x | t ∈ V x}⟩] :=
-  Eq.trans (meanings_ba (meanings_word _) <| meanings_fa (meanings_word _) <|
-    meanings_fa (meanings_fa (meanings_word _) (meanings_word _)) (meanings_word _)) rfl
+  Eq.trans (interpret_ba (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_word_eq rfl)) (interpret_word_eq
+      rfl)) rfl
 
 -- §3.3: no predicate and no weak determiner combines with a situation pronoun
 theorem meanings_pred_pronoun : meanings (tree% [⟨pred V⟩ (.tr 0)]) = [] := rfl
@@ -226,8 +205,9 @@ that the attitude verb selects. -/
 theorem meanings_clause_pronoun :
     meanings (tree% [⟨⟨.e, m⟩⟩ [⟨attitude acc⟩ [λ 1 [[(.tr 2) ⟨pred V⟩] (.tr 0)]]]]) =
       [⟨.s ⇒ .t, fun g s ↦ ∀ t ∈ acc m s, g 0 ∈ V (g 2)⟩] :=
-  Eq.trans (meanings_ba (meanings_word _) <| meanings_fa (meanings_word _) <| meanings_binder 1 <|
-    meanings_fa (meanings_ba (meanings_tr 2) (meanings_word _)) (meanings_tr 0)) rfl
+  Eq.trans (interpret_ba (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_binder_eq 1 <| interpret_fa (interpret_ba (interpret_tr ..) (interpret_word_eq rfl))
+      (interpret_tr ..)) rfl
 
 /-! ### Donkey sentences -/
 
@@ -249,15 +229,15 @@ theorem meanings_donkey {t : LF E S} {M : S → E → Set S}
     (h : meanings t = [⟨.e ⇒ .s ⇒ .t, fun g y s ↦ s ∈ M (g 0) y⟩]) :
     meanings (donkey Q N N' R R' t) =
       [⟨.s ⇒ .t, fun _ s ↦ s ∈ donkeyProp Q N N' R R' M⟩] := by
-  refine Eq.trans (meanings_fa (meanings_word _) <| meanings_binder 0 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0)) <|
-      meanings_pm (meanings_word _) <| meanings_binder 2 <|
-      meanings_fa (meanings_fa (meanings_word _) h) <| meanings_binder 3 <|
-      meanings_ba (meanings_tr 2) <| meanings_fa (meanings_word _) (meanings_tr 3)) <|
-    meanings_binder 2 <| meanings_fa (meanings_word _) <| meanings_binder 1 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 1)) (meanings_word _)) <|
-    meanings_binder 3 <| meanings_ba (meanings_tr 2) <|
-    meanings_fa (meanings_word _) (meanings_tr 3)) ?_
+  refine Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 0 <|
+    interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+      meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 2 <|
+      interpret_fa (interpret_fa (interpret_word_eq rfl) h) <| interpret_binder_eq 3 <|
+      interpret_ba (interpret_tr ..) <| interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+    interpret_binder_eq 2 <| interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 1 <|
+    interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..))
+    (interpret_word_eq rfl)) <| interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 /-- *donkey which has no fleas*, in Zweig's (9). -/
@@ -267,9 +247,10 @@ def withNo (F : E → Set S) (H : E → E → Set S) (no : LF E S) : LF E S :=
 theorem meanings_withNo_weak (F : E → Set S) (H : E → E → Set S) :
     meanings (withNo N F H (tree% ⟨weak Det.no⟩)) = [⟨.e ⇒ .s ⇒ .t, fun _ y s ↦
       s ∈ N y ∩ {t | Det.no {z | t ∈ F z} {z | t ∈ H y z}}⟩] := by
-  refine Eq.trans (meanings_pm (meanings_word _) <| meanings_binder 4 <|
-    meanings_fa (meanings_fa (meanings_word _) (meanings_word _)) <| meanings_binder 5 <|
-    meanings_ba (meanings_tr 4) <| meanings_fa (meanings_word _) (meanings_tr 5)) ?_
+  refine Eq.trans (meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 4 <|
+    interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_word_eq rfl)) <|
+    interpret_binder_eq 5 <| interpret_ba (interpret_tr ..) <|
+      interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 -- A situation pronoun on *no* moves the evaluation of *fleas* and leaves that of *has*
@@ -277,10 +258,10 @@ theorem meanings_withNo_strong (F : E → Set S) (H : E → E → Set S) :
     meanings (withNo N F H (tree% [⟨strong (ofDet Det.no)⟩ (.tr 0)])) =
       [⟨.e ⇒ .s ⇒ .t, fun g y s ↦
         s ∈ N y ∩ {t | Det.no {z | g 0 ∈ F z} {z | t ∈ H y z}}⟩] := by
-  refine Eq.trans (meanings_pm (meanings_word _) <| meanings_binder 4 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0)) (meanings_word _)) <|
-    meanings_binder 5 <| meanings_ba (meanings_tr 4) <|
-    meanings_fa (meanings_word _) (meanings_tr 5)) ?_
+  refine Eq.trans (meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 4 <|
+    interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..))
+    (interpret_word_eq rfl)) <| interpret_binder_eq 5 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 /-- Zweig's (10): *every man who owns a farm beats every donkey in it*, where `i` is the index of
@@ -303,37 +284,37 @@ def nestedProp (F : E → Set S) (I : E → E → Set S) (k : S → S → S) : S
 theorem meanings_nested_topic (F : E → Set S) (I : E → E → Set S) :
     meanings (nested Q N N' R R' F I 0) =
       [⟨.s ⇒ .t, fun _ s ↦ s ∈ nestedProp Q N N' R R' F I fun s _ ↦ s⟩] := by
-  refine Eq.trans (meanings_fa (meanings_word _) <| meanings_binder 0 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0)) <|
-      meanings_pm (meanings_word _) <| meanings_binder 2 <|
-      meanings_fa (meanings_fa (meanings_word _) (meanings_word _)) <| meanings_binder 3 <|
-      meanings_ba (meanings_tr 2) <| meanings_fa (meanings_word _) (meanings_tr 3)) <|
-    meanings_binder 2 <| meanings_fa (meanings_word _) <| meanings_binder 1 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0)) <|
-      meanings_pm (meanings_word _) <| meanings_binder 4 <|
-      meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 1)) (meanings_word _)) <|
-      meanings_binder 3 <| meanings_ba (meanings_tr 4) <|
-      meanings_fa (meanings_word _) (meanings_tr 3)) <|
-    meanings_binder 3 <| meanings_ba (meanings_tr 2) <|
-    meanings_fa (meanings_word _) (meanings_tr 3)) ?_
+  refine Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 0 <|
+    interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+      meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 2 <|
+      interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_word_eq rfl)) <|
+      interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <| interpret_binder_eq 2 <|
+    interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 1 <|
+      interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+      meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 4 <|
+      interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..))
+      (interpret_word_eq rfl)) <| interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <| interpret_binder_eq 3 <|
+    interpret_ba (interpret_tr ..) <| interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 theorem meanings_nested_local (F : E → Set S) (I : E → E → Set S) :
     meanings (nested Q N N' R R' F I 1) =
       [⟨.s ⇒ .t, fun _ s ↦ s ∈ nestedProp Q N N' R R' F I fun _ t ↦ t⟩] := by
-  refine Eq.trans (meanings_fa (meanings_word _) <| meanings_binder 0 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0)) <|
-      meanings_pm (meanings_word _) <| meanings_binder 2 <|
-      meanings_fa (meanings_fa (meanings_word _) (meanings_word _)) <| meanings_binder 3 <|
-      meanings_ba (meanings_tr 2) <| meanings_fa (meanings_word _) (meanings_tr 3)) <|
-    meanings_binder 2 <| meanings_fa (meanings_word _) <| meanings_binder 1 <|
-    meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 1)) <|
-      meanings_pm (meanings_word _) <| meanings_binder 4 <|
-      meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 1)) (meanings_word _)) <|
-      meanings_binder 3 <| meanings_ba (meanings_tr 4) <|
-      meanings_fa (meanings_word _) (meanings_tr 3)) <|
-    meanings_binder 3 <| meanings_ba (meanings_tr 2) <|
-    meanings_fa (meanings_word _) (meanings_tr 3)) ?_
+  refine Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 0 <|
+    interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+      meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 2 <|
+      interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_word_eq rfl)) <|
+      interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <| interpret_binder_eq 2 <|
+    interpret_fa (interpret_word_eq rfl) <| interpret_binder_eq 1 <|
+      interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <|
+      meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 4 <|
+      interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr ..))
+      (interpret_word_eq rfl)) <| interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+    interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) <| interpret_binder_eq 3 <|
+    interpret_ba (interpret_tr ..) <| interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 /-! ### Domain restriction -/
@@ -344,10 +325,11 @@ theorem meanings_monitored :
       [⟨pred V⟩ [λ 2 [[⟨weak Det.some⟩ ⟨pred N'⟩] [λ 3 [(.tr 3) [⟨rel R⟩ (.tr 2)]]]]]]]) =
       [⟨.s ⇒ .t, fun g s ↦ s ∈ Q (g 0) N fun x ↦
         V x ∩ {t | Det.some {y | t ∈ N' y} {y | t ∈ R y x}}⟩] := by
-  refine Eq.trans (meanings_fa (meanings_fa (meanings_fa (meanings_word _) (meanings_tr 0))
-    (meanings_word _)) <| meanings_pm (meanings_word _) <| meanings_binder 2 <|
-    meanings_fa (meanings_fa (meanings_word _) (meanings_word _)) <| meanings_binder 3 <|
-    meanings_ba (meanings_tr 3) <| meanings_fa (meanings_word _) (meanings_tr 2)) ?_
+  refine Eq.trans (interpret_fa (interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_tr
+    ..)) (interpret_word_eq rfl)) <| meanings_pm (interpret_word_eq rfl) <| interpret_binder_eq 2 <|
+    interpret_fa (interpret_fa (interpret_word_eq rfl) (interpret_word_eq rfl)) <|
+    interpret_binder_eq 3 <| interpret_ba (interpret_tr ..) <|
+      interpret_fa (interpret_word_eq rfl) (interpret_tr ..)) ?_
   rfl
 
 end Composition

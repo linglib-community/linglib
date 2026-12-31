@@ -6,9 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Clause.Complementation
-public import Linglib.Semantics.Embedding.Defs
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Verb.Diathesis.Basic
+public import Linglib.Syntax.Category.Verb.Embedding
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 public import Linglib.Semantics.Space.Defs
@@ -22,9 +22,9 @@ public import Linglib.Morphology.Morph.Basic
 
 A verb entry records what a grammar and a dictionary say of one verb: the morphs of its citation
 form, its valency, the auxiliaries of its perfect, the viewpoint, scale, direction of motion, and
-phase it lexicalizes, and what it does with a clausal complement. A language with verbal inflection extends `Verb` with its paradigm. The
-classifications of an entry, unaccusative, factive, control verb, and so on, are not recorded:
-they are predicates the theories define on these fields.
+phase it lexicalizes, and what it does with a clausal complement. A language with verbal inflection
+extends `Verb` with its paradigm. The classifications of an entry, unaccusative, factive, control
+verb, and so on, are not recorded: they are predicates the theories define on these fields.
 
 ## Main definitions
 
@@ -35,7 +35,7 @@ they are predicates the theories define on these fields.
 
 ## Implementation notes
 
-* `Verb` extends `Clause.Embedding`, which adjectives extend too and which has lemmas of its own.
+* `Verb` extends `Clause.Embedding`, which has lemmas of its own.
   Its other fields are flat: a group of fields with no declaration stated about the group is
   not a parent structure.
 * The degree semantics of a verb is one optional `Gradability` and not a dimension with a pole

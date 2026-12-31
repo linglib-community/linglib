@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.OfLowerSets.Defs
 public import Linglib.Core.Order.PreorderLattice
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Minimal
@@ -22,6 +23,10 @@ play, as with the orderings of worlds in the semantics of modals and conditional
 
 * `Preorder.exists_le_mem_minimals`: under a well-founded strict order every element of a set lies
   above a minimal one.
+* `Preorder.minimals_eq_of_forall_le`: the minimal elements of a set with a least element are the
+  elements below that one.
+* `Preorder.minimals_ofLowerSets`: under the ordering a family of sets induces, the minimal elements
+  of `s` are those in every member of the family, when there are any.
 * `Preorder.mem_minimals_iff_forall_le`: under a total preorder the minimal elements are the least
   elements.
 * `Preorder.eq_of_minimals_eq`: the minimal elements of the sets determine a total preorder.
@@ -40,6 +45,14 @@ decides it on a finite type with decidable order and predicate.
 -/
 
 @[expose] public section
+
+/-- When the value of `f` at `j` is least, the points of minimal value are those whose value lies
+below it. -/
+theorem minimalFor_iff_of_forall_le {ι α : Type*} [Preorder α] {P : ι → Prop} {f : ι → α} {i j : ι}
+    (hj : P j) (h : ∀ k, P k → f j ≤ f k) : MinimalFor P f i ↔ P i ∧ f i ≤ f j :=
+  ⟨fun hi ↦ ⟨hi.1, hi.2 hj (h i hi.1)⟩, fun ⟨hi, hij⟩ ↦ ⟨hi, fun k hk _ ↦ hij.trans (h k hk)⟩⟩
+
+open scoped Preorder
 
 namespace Preorder
 
@@ -81,6 +94,19 @@ theorem minimals_eq_of_lt_iff {q : Preorder α} (h : ∀ a b, p.lt a b ↔ q.lt 
 /-- Under the preorder that relates every two elements, every element of a set is minimal. -/
 @[simp] theorem minimals_top (s : Set α) : (⊤ : Preorder α).minimals s = s :=
   Set.ext fun _ ↦ ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ _ _ ↦ trivial⟩⟩
+
+/-- The minimal elements of a set with a least element are the elements below that one. -/
+theorem minimals_eq_of_forall_le {b : α} (hb : b ∈ s) (h : ∀ a ∈ s, p.le b a) :
+    p.minimals s = {a ∈ s | p.le a b} :=
+  Set.ext fun _ ↦ minimalFor_iff_of_forall_le (f := id) hb h
+
+/-- Under the ordering a family `A` of sets induces, the minimal elements of `s` are those in every
+member of `A`, when there are any. -/
+theorem minimals_ofLowerSets {A : Set (Set α)} (h : (s ∩ ⋂₀ A).Nonempty) :
+    (≤[A]).minimals s = s ∩ ⋂₀ A :=
+  let ⟨_, hb, hbA⟩ := h
+  (minimals_eq_of_forall_le hb fun a _ ↦ ofLowerSets_le_of_mem_sInter hbA a).trans <|
+    Set.ext fun _ ↦ and_congr_right' (mem_sInter_iff_ofLowerSets_le hbA).symm
 
 /-- Under a well-founded strict order every element of a set lies above a minimal element of
 the set. -/

@@ -15,9 +15,9 @@ public import Linglib.Languages.English.Verbs.Basic
 public import Linglib.Languages.English.Verbs.Communication
 public import Linglib.Languages.English.Verbs.Psych
 public import Linglib.Semantics.Exhaustification.Determiner
-public import Linglib.Semantics.Polarity.Context.Attitude
-public import Linglib.Semantics.Polarity.Context.Clause
-public import Linglib.Semantics.Polarity.Context.Focus
+public import Linglib.Semantics.Attitude.Preference.BestWorlds
+public import Linglib.Semantics.Conditionals.Horizon
+public import Linglib.Semantics.Focus.Particles
 public import Studies.Zwarts1998
 
 /-!
@@ -220,9 +220,9 @@ noncomputable def eval (F : Frame) (D : Quant → Det F.ι) :
     Operator → (F.ι → Set F.W) → F.W → Trivalent
   | negation => fun P w ↦ ofProp (w ∉ P F.bill)
   | quant q a _ => fun P w ↦ ofProp (D q (F.noun a) {x | w ∈ P x})
-  | only => Context.onlyFocus ⟨F.ι, F.W, F.john⟩
-  | conditional => fun P ↦ Context.conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩ (P F.bill)
-  | adversative => fun P ↦ Context.adversative ⟨F.W, F.dox, F.base, F.g⟩ (P F.mary)
+  | only => fun P ↦ Focus.only (· = ·) Set.univ P F.john
+  | conditional => fun P ↦ Conditional.horizonCounterfactual F.horizon (P F.bill) F.secret
+  | adversative => fun P ↦ Desire.BestWorlds.regret F.dox F.base F.g (P F.mary)
 
 /-- The plain meaning of an operator. -/
 noncomputable abbrev denote (o : Operator) (F : Frame) : (F.ι → Set F.W) → F.W → Trivalent :=
@@ -275,16 +275,17 @@ theorem licenses_weak_negation : negation.Licenses .weak := fun F ↦
     exact fun hw ↦ h (hPQ F.bill hw)
 
 theorem licenses_weak_only : only.Licenses .weak :=
-  fun F ↦ Context.strawsonAntitone_onlyFocus ⟨F.ι, F.W, F.john⟩
+  fun F ↦ Focus.strawsonAntitone_only_eq F.john
 
 theorem licenses_weak_conditional : conditional.Licenses .weak := fun F ↦
   StrawsonAntitone.comp_monotone (g := fun P : F.ι → Set F.W ↦ P F.bill)
-    (Context.strawsonAntitone_conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩)
+    (Conditional.strawsonAntiAdditive_horizonCounterfactual F.horizon F.secret).strawsonAntitone
     fun _ _ h ↦ h F.bill
 
 theorem licenses_weak_adversative : adversative.Licenses .weak := fun F ↦
   StrawsonAntitone.comp_monotone (g := fun P : F.ι → Set F.W ↦ P F.mary)
-    (Context.strawsonAntitone_adversative ⟨F.W, F.dox, F.base, F.g⟩) fun _ _ h ↦ h F.mary
+    (Desire.BestWorlds.strawsonAntiAdditive_regret F.dox F.base F.g).strawsonAntitone
+    fun _ _ h ↦ h F.mary
 
 theorem licenses_weak_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} :
     (quant q a n).Licenses .weak ↔ q ∈ [Quant.no, .few, .atMostFive] := by
@@ -401,12 +402,14 @@ theorem enriched_bot_conditional {F : Frame} {w : F.W} : conditional.enriched F 
   fun h ↦ let ⟨⟨_, _, h⟩, _⟩ := Conditional.horizonCounterfactual_eq_true_iff.1 h; h
 
 theorem enriched_bot_adversative {F : Frame} {w : F.W} : adversative.enriched F ⊥ w ≠ .true := by
-  simp [enriched, eval, Context.adversative, Desire.BestWorlds.regret, Desire.IsContingent]
+  simp [enriched, eval, Desire.BestWorlds.regret, Desire.IsContingent]
 
 theorem not_licenses_strong_adversative : ¬ adversative.Licenses .strong := fun h ↦
-  Context.not_hasStrength_adversative fun p x y hxy ↦
-    have := h.2 ⟨Unit, p.W, fun _ ↦ ∅, (), (), (), fun _ ↦ ∅, ∅, p.dox, p.base, p.g⟩
+  have hr (W : Type) (dox base : W → Set W) (g : W → Set (Set W)) :
+      Antitone fun p ↦ posExt (Desire.BestWorlds.regret dox base g p) := fun x y hxy ↦
+    have := h.2 ⟨Unit, W, fun _ ↦ ∅, (), (), (), fun _ ↦ ∅, ∅, dox, base, g⟩
     @this (fun _ ↦ x) (fun _ ↦ y) fun _ ↦ hxy
+  Desire.BestWorlds.not_antitone_posExt_regret (hr Bool _ _ _)
 
 theorem licenses_strong_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} :
     (quant q a n).Licenses .strong ↔ q = .no := by

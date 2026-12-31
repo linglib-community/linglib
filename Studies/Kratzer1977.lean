@@ -89,9 +89,8 @@ the modal case of [lewis-1981]'s equivalence of premise and ordering semantics. 
 theorem mustInView_iff_mem_necessity : MustInView f φ i ↔ φ ∈ ConversationalBackground.necessity ⊥ f
     i := by
   rw [ConversationalBackground.necessity, ConversationalBackground.accessibleWorlds_bot,
-      Filter.atBotOn_ofLowerSets,
-    Filter.mem_atBotOn_satisfied_iff]
-  simp [MustInView, consistentSubsets, Set.Nonempty, Set.subset_def, and_assoc]
+    Filter.mem_atBotOn_ofLowerSets_iff]
+  simp [MustInView, consistentSubsets, and_assoc]
 
 theorem canInView_iff_not_mustInView_compl : CanInView f φ i ↔ ¬ MustInView f φᶜ i := by
   simp only [CanInView, MustInView, ← Set.subset_compl_iff_disjoint_right, not_forall, not_exists,

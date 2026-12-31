@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Assignment
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 public import Linglib.Semantics.Tense.Pronoun
 public import Linglib.Semantics.Tense.Quantificational
 public import Linglib.Semantics.Aspect.Viewpoint.Basic

@@ -201,7 +201,10 @@ theorem isFixedPt_presumablyTest_iff :
 optimal worlds are the `φ`-worlds of the information, so *presumably φ* passes. -/
 theorem optimal_promote_of_order_eq_top (h : σ.order = ⊤) (hex : ∃ w ∈ σ.info, φ w) :
     (σ.promote φ).optimal = {w ∈ σ.info | φ w} := by
-  rw [optimal, promote_order, promote_info, h, top_inf_eq, Preorder.minimals_ofCriterion hex]
+  rw [optimal, promote_order, promote_info, h, top_inf_eq,
+    ← Preorder.ofLowerSets_singleton {w | φ w},
+    Preorder.minimals_ofLowerSets (by rwa [Set.sInter_singleton]), Set.sInter_singleton]
+  rfl
 
 /-! ### Texts of facts and of rules -/
 

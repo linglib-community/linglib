@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Category.Determiner.Basic
+public import Linglib.Syntax.Category.Determiner.Quantificational
 public import Linglib.Semantics.Quantifier.Global
 public import Linglib.Semantics.Denotation
 

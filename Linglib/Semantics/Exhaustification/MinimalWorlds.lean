@@ -85,11 +85,10 @@ variable (ALT φ) in
 minimal-world exhaustification denies them all too ([spector-2016]). -/
 theorem exhMW_eq_exh_of_nonempty (h : (exh ALT φ).Nonempty) : exhᵐʷ ALT φ = exh ALT φ := by
   obtain ⟨w, hw⟩ := h
-  refine (exh_subset_exhMW ALT φ).antisymm' fun u hu ↦ ?_
-  obtain ⟨huφ, hmax⟩ := mem_exhMW_iff_forall_le.1 hu
-  obtain ⟨hwφ, hgreatest⟩ := mem_exh_iff_forall_le.1 hw
-  have hwu : u ≤ₐ[ALT] w := hmax w hwφ (hgreatest u huφ)
-  exact mem_exh_iff_forall_le.2 ⟨huφ, fun v hv ↦ hwu.trans (hgreatest v hv)⟩
+  obtain ⟨hwφ, hle⟩ := mem_exh_iff_forall_le.1 hw
+  ext u
+  rw [mem_exhMW, minimalFor_iff_of_forall_le hwφ hle, mem_exh_iff_forall_le]
+  exact and_congr_right fun _ ↦ ⟨fun h v hv ↦ AltLE.trans h (hle v hv), fun h ↦ h w hwφ⟩
 
 theorem mem_exhMW_iff_minimal : u ∈ exhᵐʷ ALT φ ↔ u ∈ φ ∧
     Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) {a ∈ ALT | u ∈ a} := by

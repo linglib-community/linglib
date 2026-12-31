@@ -3,7 +3,7 @@ module
 public import Linglib.Languages.Dutch.PolarityItems
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
@@ -53,21 +53,23 @@ def required : Item → Negation.Strength
   | .ookMaarIets | .bijster | .auchNurIrgendetwas | .sonderlich => .antiAdditive
   | .oneBit | .mals => .antimorphic
 
-open Context Quantifier in
+open Quantifier in
 /-- The negative expression of an example has a strength of negation: a quantified subject as a
 function of its scope, and the negative adverb as complement. -/
 def Holds : Expression → Negation.Strength → Prop
-  | .atMost, s => ∀ p : BoundedPredicate, Negation.HasStrength (Det.atMost p.n p.A) s
-  | .few, s => ∀ p : FinitePredicate, Negation.HasStrength (Det.few p.A) s
+  | .atMost, s =>
+    ∀ (ι : Type) [Finite ι] (n : ℕ) (A : Set ι), Negation.HasStrength (Det.atMost n A) s
+  | .few, s => ∀ (ι : Type) [Finite ι] (A : Set ι), Negation.HasStrength (Det.few A) s
   | .noOne, s | .noneOf, s | .no, s | .notOne, s =>
-    ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
+    ∀ (ι : Type) (A : Set ι), Negation.HasStrength (Det.no A) s
   | .not, s => ∀ α : Type, Negation.HasStrength (compl : Set α → Set α) s
 
-open Context in
+open Quantifier in
 instance : ∀ q s, Decidable (Holds q s)
-  | .atMost, _ => decidable_of_iff _ hasStrength_atMost_iff.symm
-  | .few, _ => decidable_of_iff _ hasStrength_few_iff.symm
-  | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ hasStrength_nobody_iff.symm
+  | .atMost, _ => decidable_of_iff _ Det.hasStrength_atMost_iff.symm
+  | .few, _ => decidable_of_iff _ Det.hasStrength_few_iff.symm
+  | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ =>
+    decidable_of_iff _ Det.hasStrength_no_iff.symm
   | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 
 /-- The laws are necessary conditions, (23): an item is acceptable only where the negative

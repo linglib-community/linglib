@@ -3,7 +3,8 @@ module
 public import Linglib.Data.Examples.Borer2005
 public import Linglib.Languages.English.Determiners
 public import Linglib.Syntax.Minimalist.Category
-public import Linglib.Syntax.Spine.Label
+public import Linglib.Syntax.Projection.Extended
+public import Linglib.Syntax.Spine.Complement
 public import Mathlib.Order.Partition.Finpartition
 
 /-!
@@ -255,9 +256,20 @@ end Reticules
 
 /-! ### The nominal spine -/
 
-/-- The spine of a nominal expression such as *three cats* (27): the noun, the dividing head, the
-quantity head, and the determiner. -/
-def spine : Spine Cat := ⟨[.N, .Q, .Num, .D]⟩
+open PhraseStructure in
+/-- (27): the structure of *three cats*, with the dividing head `Q` and the quantity head `Num`. The
+figure names no category for the specifiers *three* and *cat.⟨div⟩*, which are given that of the
+noun. -/
+def threeCats : Tree Cat String :=
+  ltree% [D [D "⟨e⟩d"] [Num [N "three"] [Num [Num "⟨e⟩#"]
+    [Q [N "cat.⟨div⟩"] [Q [Q "⟨e⟩DIV"] [N "cat"]]]]]]
+
+/-- The spine of a nominal expression such as *three cats*. -/
+def spine : Spine Cat := threeCats.spine Cat.lexical
+
+/-- The heads of *three cats* are the noun, the dividing head, the quantity head, and the
+determiner, without the specifiers. -/
+theorem spine_eq : spine = ⟨[.N, .Q, .Num, .D]⟩ := by decide
 
 -- (27): the dividing head is in the complement of the quantity head.
 theorem Q_mem_below_Num : Cat.Q ∈ spine.below .Num := by decide

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Aristotelian.Basic
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.DeriveFintype
 

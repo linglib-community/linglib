@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 
 /-!
 # Temporal connectives

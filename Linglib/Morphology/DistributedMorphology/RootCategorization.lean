@@ -256,6 +256,16 @@ merged with none. -/
 def selector (t : Tree Cat W) (β : GornAddress) : Option Cat :=
   if β = ⊥ then none else t[β.parent]?.map Tree.cat
 
+/-- The complements of a head are merged with it. -/
+theorem exists_selector_eq_of_mem_complements {t s u : Tree Cat W} {p : GornAddress}
+    (hp : t[p]? = some u) (hs : s ∈ u.complements) :
+    ∃ i, t[p * .of i]? = some s ∧ selector t (p * .of i) = some u.cat := by
+  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 (Tree.mem_children_of_mem_complements hs)
+  refine ⟨i, by simp [RoseTree.getElem?_mul, hp, RoseTree.getElem?_of, hi], ?_⟩
+  have h : p * GornAddress.of i ≠ ⊥ := fun e ↦ by simpa using congrArg GornAddress.toList e
+  rw [selector, ite_eq_right h]
+  simp [hp]
+
 /-- Within a context a node of a phrase other than its root is merged with the head it was. -/
 theorem selector_plug (c : RoseTree.Context (Tree.Label Cat W)) (t : Tree Cat W) {β : GornAddress}
     (hβ : β ≠ ⊥) : selector (c.plug t) (c.embed β) = selector t β := by

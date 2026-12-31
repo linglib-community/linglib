@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 
 /-!
 # Scale boundedness

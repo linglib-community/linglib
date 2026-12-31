@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Max
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.UpperLower.CompleteLattice
 
 /-!
 # Situations
@@ -26,13 +28,19 @@ true, and is *consistent* if some world makes all of them true.
 * `Situation.Follows`, `Situation.IsConsistent`, `Situation.IsCompatible`: logical consequence,
   consistency, and compatibility.
 
+## Main results
+
+* `Situation.mem_worlds_coe`: the worlds of the possible states of a state space are the maximal
+  possible states.
+
 ## Implementation notes
 
 The situations are any preorder, and a persistent proposition is an `IsUpperSet`. That every
 situation is part of a world, or of exactly one, is not assumed here; the sum of two situations of a
-world is the join of the order where it has one. A state space of truthmaker semantics is an order
-of situations whose possible states form a lower set, and the propositions that its states inexactly
-verify are the persistent ones.
+world is the join of the order where it has one. A state space of truthmaker semantics also has
+impossible states. Its possible states form a lower set, and they are the situations. The
+propositions that they inexactly verify are the persistent ones, whose algebra is in
+`Semantics/Situation/Persistent.lean`.
 
 Whether events are situations is left open. Kratzer takes an event of a kind to be a situation that
 exemplifies a proposition, and Ramchand and Svenonius take events to be a sort of their own, whose
@@ -60,6 +68,11 @@ variable (S) in
 def worlds : Set S := {s | IsMax s}
 
 @[simp] theorem mem_worlds {s : S} : s ∈ worlds S ↔ IsMax s := Iff.rfl
+
+/-- Where the situations are the possible states of a state space, the worlds are the maximal
+possible states. -/
+theorem mem_worlds_coe {P : LowerSet S} {w : P} : w ∈ worlds P ↔ Maximal (· ∈ P) (w : S) :=
+  ⟨fun h ↦ ⟨w.2, fun s hs hle ↦ h (b := ⟨s, hs⟩) hle⟩, fun h s hle ↦ h.2 s.2 hle⟩
 
 /-- `A` logically implies `q` when `q` is true in every world in which all of `A` is. -/
 def Follows (A : Set (Set S)) (q : Set S) : Prop := worlds S ∩ ⋂₀ A ⊆ q

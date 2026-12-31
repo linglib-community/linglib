@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Filter.Basic
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 
 /-!
 # Polar question bias

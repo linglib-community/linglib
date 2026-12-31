@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Semantics.Aspect.Phasal.Basic
 public import Linglib.Semantics.Presupposition.Trigger
-public import Linglib.Semantics.Embedding.NegRaising.Basic
+public import Linglib.Semantics.Attitude.NegRaising.Basic
 
 /-!
 # Thalmann & Matticchio (2026): Kleene'ing up your attitude

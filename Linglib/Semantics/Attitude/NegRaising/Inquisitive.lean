@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Inquisitive.Modal
-public import Linglib.Semantics.Embedding.NegRaising.Basic
+public import Linglib.Semantics.Attitude.NegRaising.Basic
 public import Linglib.Semantics.Polarity.Strawson
 
 /-!

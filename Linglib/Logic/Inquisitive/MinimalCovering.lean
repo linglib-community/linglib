@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.DeMorganAlgebra.Kalman
 public import Linglib.Core.Data.Set.Cover
-public import Linglib.Logic.Inquisitive.Declarative
+public import Linglib.Logic.Inquisitive.Generate
 public import Mathlib.Order.Comparable
 
 /-!

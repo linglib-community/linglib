@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.MeasureTheory.Measure.Prod
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 
@@ -28,6 +29,8 @@ composition of the support relations.
 
 * `MeasureTheory.Measure.fst_parallelComp_id_comp`,
   `MeasureTheory.Measure.snd_parallelComp_id_comp`: the marginals of a joint pushed through a
+  kernel.
+* `MeasureTheory.Measure.integral_comp`: the integral against the composition of a measure and a
   kernel.
 * `MeasureTheory.Measure.fst_cond_compProd`: the first marginal of a conditioned joint.
 * `ProbabilityTheory.Kernel.supportRel_comp`: the support relation of a composition.
@@ -69,6 +72,23 @@ theorem map_compProd_comap (μ : Measure α) [SFinite μ] (η : Kernel β γ) [I
 theorem comp_map_eq_comap_comp (μ : Measure α) (η : Kernel β γ) {f : α → β} (hf : Measurable f) :
     η ∘ₘ μ.map f = η.comap f hf ∘ₘ μ := by
   rw [← Kernel.comp_deterministic_eq_comap, ← comp_assoc, deterministic_comp_eq_map]
+
+section Integral
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure α} {κ : Kernel α β}
+  {f : β → E}
+
+theorem integrable_integral_comp (hf : Integrable f (κ ∘ₘ μ)) :
+    Integrable (fun a ↦ ∫ b, f b ∂κ a) μ := by
+  rw [Measure.comp_eq_comp_const_apply] at hf
+  simpa using hf.integral_comp
+
+theorem integral_comp (hf : Integrable f (κ ∘ₘ μ)) :
+    ∫ b, f b ∂(κ ∘ₘ μ) = ∫ a, ∫ b, f b ∂κ a ∂μ := by
+  rw [Measure.comp_eq_comp_const_apply] at hf ⊢
+  rw [Kernel.integral_comp hf, Kernel.const_apply]
+
+end Integral
 
 section Marginals
 

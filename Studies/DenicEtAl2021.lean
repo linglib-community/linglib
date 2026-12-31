@@ -8,7 +8,7 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Languages.English.NumeralModifiers
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.English.Verbs.Basic
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Mathlib.Basic.Rel
 
 /-!
@@ -60,7 +60,7 @@ entails *Exactly 12 aliens saw some birds* on the wide parses of both and not on
 
 namespace DenicEtAl2021
 
-open English Examples PolarityItem.Context Quantifier Set
+open English Examples Quantifier Set
 open scoped Denotes
 
 /-! ### Environments -/
@@ -92,8 +92,8 @@ def Examples.Environment.denote (s : Scene) : Environment → Set s.ι → Prop
   | .few => Det.atMost s.standard s.alien
   | .exactly12 => Det.exactly 12 s.alien
   | .only12 => Det.atLeast 12 s.alien ⊓ Det.atMost 12 s.alien
-  | .everyNot => universalRestrictor ⟨s.ι, s.main⟩ ∘ withoutClause ⟨s.ι, s.alien⟩
-  | .noWithout => nobody ⟨s.ι, s.alien⟩ ∘ withoutClause ⟨s.ι, s.main⟩
+  | .everyNot => fun V ↦ Det.every (s.alien \ V) s.main
+  | .noWithout => fun V ↦ Det.no s.alien (s.main \ V)
 
 /-- An environment is upward entailing. -/
 def UE (e : Environment) : Prop := ∀ s, Monotone (e.denote s)
@@ -530,8 +530,8 @@ theorem npi_parsed :
 
 /-- The relative clause of *every alien who did not see any doves* is a downward entailing
 constituent of a sentence that is upward and not downward entailing, (22b). -/
-theorem antitone_withoutClause_and_ue_everyNot :
-    (∀ p, Antitone (withoutClause p)) ∧ UE .everyNot ∧ ¬ DE .everyNot :=
-  ⟨fun _ _ _ ↦ sdiff_subset_sdiff_right, by decide, by decide⟩
+theorem antitone_sdiff_and_ue_everyNot :
+    (∀ (ι : Type) (A : Set ι), Antitone (A \ ·)) ∧ UE .everyNot ∧ ¬ DE .everyNot :=
+  ⟨fun _ _ _ _ ↦ sdiff_subset_sdiff_right, by decide, by decide⟩
 
 end DenicEtAl2021

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.Actuality
+public import Linglib.Semantics.Aspect.Actuality
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.Counterpart
 public import Linglib.Data.Examples.AlonsoOvallePalucci2026

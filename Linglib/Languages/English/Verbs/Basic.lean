@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Category.Verb.Basic
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 public import Linglib.Syntax.Voice.Basic
 public import Linglib.Data.VerbClasses.Levin1993.Index
 public import Linglib.Syntax.Clause.Complementation

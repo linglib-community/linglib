@@ -71,34 +71,41 @@ abbrev World := Person → Food → Prop
 def ate (x : Person) (y : Food) : Set World := {w | w x y}
 
 /-- *Who ate what?* -/
-def whoWhat : Proposition (Set World) := ⨆ p : Person × Food, ofSet (ate p.1 p.2)
+def whoWhat : Proposition (Set World) :=
+  generate (Set.range fun p : Person × Food ↦ ate p.1 p.2)
 
 /-- *What did `x` eat?* -/
-def what (x : Person) : Proposition (Set World) := ⨆ y, ofSet (ate x y)
+def what (x : Person) : Proposition (Set World) := generate (Set.range (ate x))
 
 theorem eq_of_ate_subset {x x' : Person} {y y' : Food} (h : ate x y ⊆ ate x' y') :
     x = x' ∧ y = y' :=
   have h := @h (fun a b ↦ a = x ∧ b = y) ⟨rfl, rfl⟩
   ⟨h.1.symm, h.2.symm⟩
 
+theorem isAntichain_whoWhat :
+    IsAntichain (· ⊆ ·) (Set.range fun p : Person × Food ↦ ate p.1 p.2) := by
+  rintro _ ⟨p, rfl⟩ _ ⟨q, rfl⟩ hne h
+  exact hne (congrArg (fun p : Person × Food ↦ ate p.1 p.2) (Prod.ext_iff.2 (eq_of_ate_subset h)))
+
+theorem isAntichain_what (x : Person) : IsAntichain (· ⊆ ·) (Set.range (ate x)) :=
+  isAntichain_whoWhat.subset (by rintro _ ⟨y, rfl⟩; exact ⟨(x, y), rfl⟩)
+
 theorem alt_whoWhat : alt whoWhat = Set.range fun p : Person × Food ↦ ate p.1 p.2 :=
-  alt_iSup_ofSet fun _ _ h ↦ by rw [(eq_of_ate_subset h).1, (eq_of_ate_subset h).2]
+  alt_generate_of_isAntichain (Set.range_nonempty _) isAntichain_whoWhat
 
 theorem alt_what (x : Person) : alt (what x) = Set.range (ate x) :=
-  alt_iSup_ofSet fun _ _ h ↦ by rw [(eq_of_ate_subset h).2]
+  alt_generate_of_isAntichain (Set.range_nonempty _) (isAntichain_what x)
 
 -- (11a), (11b)
 theorem completeAnswers_what (x : Person) :
-    (what x).completeAnswers = ⋂ y, (ofSet (ate x y)).completeAnswers :=
-  completeAnswers_iSup_ofSet fun _ _ h ↦ by rw [(eq_of_ate_subset h).2]
+    (what x).completeAnswers = ⋂ y, (ofSet (ate x y)).completeAnswers := by
+  rw [what, completeAnswers_generate (isAntichain_what x), Set.biInter_range]
 
 -- (11c)
 theorem completeAnswers_whoWhat : whoWhat.completeAnswers = ⋂ x, (what x).completeAnswers := by
-  rw [whoWhat, completeAnswers_iSup_ofSet fun _ _ h ↦ by
-    rw [(eq_of_ate_subset h).1, (eq_of_ate_subset h).2]]
-  simp only [completeAnswers_what]
-  ext
-  simp [Prod.forall]
+  simp only [whoWhat, completeAnswers_generate isAntichain_whoWhat, Set.biInter_range,
+    completeAnswers_what]
+  exact iInf_prod
 
 /-- The strategy that asks what `x` ate by asking about each food. -/
 def whatStrategy (x : Person) : Strategy World :=
@@ -143,7 +150,7 @@ theorem isComplete_and_not_answersCompletely (x : Person) :
     Strategy.IsComplete Set.univ (.node (what x) [.leaf (ofSet (ate x .bagels))]) ∧
       ¬ Strategy.AnswersCompletely Set.univ (.node (what x) [.leaf (ofSet (ate x .bagels))]) := by
   refine ⟨Strategy.isComplete_node_iff.2 ⟨fun _ ↦ ?_, by simp⟩, fun h ↦ ?_⟩
-  · simpa [RoseTree.leaf, what] using le_iSup (fun y ↦ ofSet (ate x y)) Food.bagels
+  · simpa [RoseTree.leaf, what, ← mem_iff_ofSet_le] using .inr ⟨.bagels, subset_rfl⟩
   · have h := (Strategy.answersCompletely_node_iff.1 h).1 (by simp) (ate x .bagels)
       (by simp [RoseTree.leaf, CompletelyAnsweredBy])
     rw [Set.univ_inter] at h

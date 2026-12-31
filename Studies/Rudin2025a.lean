@@ -263,10 +263,7 @@ def toOrderedInformationState (i : OrdState W) : OrderedInformationState W :=
   ⟨i.base, ≤[i.ordering]⟩
 
 theorem best_singleton {d p : Set W} (h : (d ∩ p).Nonempty) : best ⟨d, {p}⟩ = d ∩ p := by
-  obtain ⟨w, hwd, hwp⟩ := h
-  simpa [best, Set.sep_mem_eq] using
-    Preorder.minimals_ofLowerSets_eq (A := {p}) (s := d)
-      ⟨w, hwd, by simpa using hwp⟩
+  simpa [best] using Preorder.minimals_ofLowerSets (A := {p}) (by simpa using h)
 
 end OrdState
 

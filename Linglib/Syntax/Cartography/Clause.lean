@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.OrdConnected
-public import Linglib.Syntax.Spine.Label
+public import Linglib.Syntax.Spine.Complement
 public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Tactic.DeriveFintype
 
@@ -152,9 +152,7 @@ theorem pairwise_hierarchy : hierarchy.heads.Pairwise (· < ·) := by decide
 
 /-- The heads below a head on the hierarchy are the heads lower in the order. -/
 theorem mem_below_hierarchy_iff {c h : Head} : c ∈ hierarchy.below h ↔ c < h :=
-  ⟨Spine.rel_of_mem_below pairwise_hierarchy (mem_hierarchy h), fun hc ↦
-    (Spine.mem_below_or_rel (r := (· ≤ ·)) (pairwise_hierarchy.imp le_of_lt) (mem_hierarchy h)
-      (mem_hierarchy c)).resolve_right hc.not_ge⟩
+  (Spine.mem_below_iff pairwise_hierarchy (mem_hierarchy h)).trans (and_iff_right (mem_hierarchy c))
 
 /-- No order on the kinds of head is coarsened by the hierarchy
 (`isContiguous_iff_exists_monotone`): the anterior tense and the volitional modality sit among the

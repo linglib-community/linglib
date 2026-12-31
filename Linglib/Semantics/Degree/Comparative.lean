@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Degree.Basic
+public import Linglib.Semantics.Negation.Strength.Hom
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -15,6 +16,7 @@ of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 ## Main definitions
 
 * `Polarity.Comparative`: the comparative of a polarity.
+* `Degree.exceeds`: an individual measures above every degree of a clause.
 
 ## Main results
 
@@ -24,6 +26,8 @@ of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 * `Polarity.comparative_positive_lowerClosure_lowerClosure`: on a linear scale, some degree of the
   matrix clause is above every degree of the than-clause.
 * `Polarity.eq_of_comparative_smul_Iic`: extents that stand in a comparative have one polarity.
+* `Degree.hasStrength_exceeds_iff`: the clausal comparative is anti-additive in its clause and no
+  stronger.
 
 ## Implementation notes
 
@@ -31,10 +35,15 @@ The comparative is stated of arbitrary sets of degrees and does not ask that eit
 element. The comparative of the greatest degree of the than-clause is the stronger
 max-quantified comparative.
 
+`Degree.exceeds` also serves for *too … to*, which places an individual above every degree of its
+clause.
+
 ## References
 
 * [heim-2006]
 * [buring-2007]
+* [hoeksema-1983]
+* [meier-2003]
 -/
 
 @[expose] public section
@@ -102,3 +111,33 @@ theorem eq_of_comparative_smul_Iic [LinearOrder D] [NoMaxOrder D] {m p q : Polar
   · exact eq_of_smul_Iic_subset (comparative_negative.1 h).subset
 
 end Polarity
+
+/-! ### Strength of negation -/
+
+namespace Degree
+
+open Negation
+
+variable {E D : Type*} [LinearOrder D]
+
+/-- The individual `x` measures above every degree of a clause, as a function of the degrees. -/
+abbrev exceeds (μ : E → D) (x : E) : Set D → Prop := fun Δ ↦ ∀ d ∈ Δ, d < μ x
+
+theorem exceeds_sup (μ : E → D) (x : E) (Δ Δ' : Set D) :
+    exceeds μ x (Δ ⊔ Δ') = (exceeds μ x Δ ⊓ exceeds μ x Δ') :=
+  propext Set.forall_mem_union
+
+/-- The clausal comparative is anti-additive in its clause and no stronger. -/
+theorem hasStrength_exceeds_iff {s : Negation.Strength} :
+    (∀ (E D : Type) [LinearOrder D] (μ : E → D) (x : E), HasStrength (exceeds μ x) s) ↔
+      s ≤ .antiAdditive := by
+  refine ⟨fun h ↦ by_contra fun hs ↦ ?_, fun hs _ _ _ μ x ↦
+    HasStrength.of_le (t := .antiAdditive) (exceeds_sup μ x) hs⟩
+  obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
+  exact Nat.not_lt_zero 1 ((eq_iff_iff.1 ((h ℕ ℕ id 0).2 {0})).2
+    (fun h ↦ lt_irrefl 0 (h 0 rfl)) 1 one_ne_zero)
+
+theorem not_monotone_exceeds (μ : E → D) (x : E) : ¬ Monotone (exceeds μ x) := fun h ↦
+  lt_irrefl _ (h (Set.empty_subset Set.univ) (fun _ hd ↦ hd.elim) (μ x) (Set.mem_univ _))
+
+end Degree

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Japanese.Morph
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 
 /-!
 # Japanese tense endings

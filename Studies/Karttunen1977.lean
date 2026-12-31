@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Questions.Inquisitive.Polar
-public import Linglib.Semantics.Questions.Inquisitive.Constituent
 public import Linglib.Semantics.Questions.Hamblin.Modal
 public import Linglib.Semantics.Questions.Hamblin.Exhaustification
 public import Linglib.Semantics.Questions.Hamblin.StrongestAnswer
@@ -37,10 +36,10 @@ Knowing *whether p* is knowing `p` where it holds and its negation elsewhere.
 
 The substrate's `Inquisitive.Proposition` is a downward-closed set of propositions whose
 alternatives `Inquisitive.Proposition.alt` are its maximal members, so
-`Inquisitive.Proposition.polar` and `Inquisitive.Proposition.which` reproduce the paper's
+`Inquisitive.Proposition.polar` and `Inquisitive.Proposition.generate` reproduce the paper's
 alternative sets only up to maximality: the polar identification holds for a non-trivial proposition
 (`karttunen_alt_polar`) and the wh one when the domain is fixed across worlds and the answers form
-an antichain (`karttunen_alt_which`). The paper's syntax, the proto-questions and the rules building
+an antichain (`karttunen_alt_generate`). The paper's syntax, the proto-questions and the rules building
 questions from them, is not represented, nor are the multiple-wh and scope ambiguities of its later
 sections.
 
@@ -115,11 +114,12 @@ theorem wh_eq_empty_iff : wh S P w = ∅ ↔ ∀ x, w ∈ S x → w ∉ P x := b
   simp only [Set.eq_empty_iff_forall_notMem, mem_wh_iff, not_exists, not_and]
   exact ⟨fun h x hx hw ↦ h (P x) x hx hw rfl, fun h _ x hx hw _ ↦ h x hx hw⟩
 
-variable (D : Set E)
-
-theorem karttunen_alt_which (hD : D.Nonempty) (hA : IsAntichain (· ⊆ ·) (P '' D)) :
-    karttunen (alt (which D P)) w = karttunen (P '' D) w := by
-  rw [alt_which_of_antichain hD hA]
+theorem karttunen_alt_generate {H : Set (Set W)} (hH : IsAntichain (· ⊆ ·) H) :
+    karttunen (alt (generate H)) w = karttunen H w := by
+  rcases H.eq_empty_or_nonempty with rfl | hne
+  · ext
+    simp +contextual [mem_karttunen]
+  · rw [alt_generate_of_isAntichain hne hH]
 
 /-- (19): what is told with an indirect question is true, as what is told with a
 *that*-clause need not be. -/

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
+public import Linglib.Syntax.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
 
 /-!
@@ -14,7 +14,8 @@ public import Linglib.Syntax.Category.Complementizer.Basic
 Which complementizers a clausal position takes. A clausal position and a complementizer each have
 a selection, the complement types, sentence types, and subject realizations of a clause, and a
 position takes a complementizer when the two selections are compatible: some clause is admitted by
-both. A frame takes a complementizer when some complement does. A complement whose subject is
+both. If the position records what introduces its clause, the complementizer must be that marker.
+A frame takes a complementizer when some complement does. A complement whose subject is
 unpronounced takes no complementizer requiring a pronounced one, as *for* requires an overt
 accusative subject. The selection of a valency is in `Syntax/Category/Verb/Takes.lean`.
 
@@ -22,9 +23,9 @@ Taking is monotone in the position and in the frame, so a predicate recorded mor
 takes no more complementizers than before. That a position takes a complementizer says that no
 recorded property of either rules the pair out, and that it does not says that one does.
 
-Selection is by these three respects alone, so two complementizers with the same selection are
-taken by the same positions; a lexical restriction beyond them, as of Bulgarian *deto* to some
-emotive factives, is a list the language file records.
+Two complementizers with the same selection are taken by the same positions, unless a position
+records its marker. Italian *di* and *a* both introduce an infinitive, and the verbs that take one
+and not the other record which.
 
 ## Main definitions
 
@@ -49,21 +50,23 @@ namespace ArgumentFrame.Position
 
 variable {p q : Position} {z : Complementizer}
 
-/-- The position takes the complementizer `z` when it is clausal and some clause is admitted by
-both its selection and `z`'s. -/
+/-- The position takes the complementizer `z` when it is clausal, some clause is admitted by both
+its selection and `z`'s, and `z` is the marker it records, if it records one. -/
 def Takes (p : Position) (z : Complementizer) : Prop :=
-  p.IsClausal ∧ p.selection.Compatible z.toSelection
+  p.IsClausal ∧ p.selection.Compatible z.toSelection ∧ ∀ m ∈ p.marker?, m = some z.toMarker
 
 instance : Decidable (p.Takes z) := inferInstanceAs (Decidable (_ ∧ _))
 
 /-- A position takes whatever a more specific position takes. -/
 theorem Takes.mono (hpq : p ≤ q) (h : p.Takes z) : q.Takes z :=
-  ⟨(kind_eq_of_le hpq).symm.trans h.1, h.2.mono (selection_mono hpq) le_rfl⟩
+  ⟨(kind_eq_of_le hpq).symm.trans h.1, h.2.1.mono (selection_mono hpq) le_rfl,
+    fun m hm ↦ h.2.2 m (hpq.2.2.2.2.1 m hm)⟩
 
 /-- Some position takes a complementizer exactly when its selection admits a clause. -/
 theorem exists_takes_iff : (∃ p : Position, p.Takes z) ↔ z.toSelection.admits.Nonempty := by
   rw [← Clause.Selection.top_compatible_iff]
-  exact ⟨fun ⟨_, h⟩ ↦ h.2.mono le_top le_rfl, fun h ↦ ⟨.clausal, rfl, h⟩⟩
+  exact ⟨fun ⟨_, h⟩ ↦ h.2.1.mono le_top le_rfl,
+    fun h ↦ ⟨.clausal, rfl, h, by simp [marker?]⟩⟩
 
 end ArgumentFrame.Position
 

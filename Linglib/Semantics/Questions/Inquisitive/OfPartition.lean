@@ -1,8 +1,10 @@
 module
 
-public import Linglib.Semantics.Questions.Inquisitive.Polar
-public import Linglib.Semantics.Questions.Partition.OfProps
+public import Linglib.Semantics.Questions.Inquisitive.Answerhood
+public import Linglib.Semantics.Questions.Partition.Answer
 public import Linglib.Semantics.Questions.Partition.Basic
+public import Linglib.Semantics.Questions.Partition.OfProps
+public import Mathlib.Order.BooleanSubalgebra
 
 /-!
 # Partition questions as inquisitive contents
@@ -12,12 +14,22 @@ It is the inquisitive content whose alternatives are its cells. Not every conten
 way. Mention-some, intermediate-exhaustive, and conditional questions have alternatives that overlap
 or fail to cover the worlds, and are not the classes of any equivalence relation.
 
+Every content nevertheless has a partition, which identifies two worlds if no proposition that the
+content determines tells them apart.
+
+Groenendijk and Stokhof say that one question entails another if every complete answer to the first
+is a complete answer to the second. For partition questions this agrees with the order on contents.
+For Hamblin alternative sets the two go in opposite directions, because adding alternatives makes a
+question weaker in the order but harder to answer completely.
+
 ## Main definitions
 
 * `Inquisitive.Proposition.fromSetoid r`: the content whose alternatives are the cells of `r`,
   bundled as an order embedding by `Inquisitive.Proposition.fromSetoidEmbedding`.
 * `Inquisitive.Proposition.IsPartition P`: the alternatives of `P` partition the worlds.
 * `Inquisitive.Proposition.toSetoid h`: the equivalence relation of a partition content.
+* `Inquisitive.Proposition.determined Q`: the Boolean algebra of propositions that `Q` determines.
+* `Inquisitive.Proposition.partition Q`: the equivalence relation of agreeing on all of them.
 
 ## Main results
 
@@ -26,8 +38,8 @@ or fail to cover the worlds, and are not the classes of any equivalence relation
 * `Inquisitive.Proposition.fromSetoid_le_iff`: refinement of partitions is entailment.
 * `Inquisitive.Proposition.le_fromSetoid_iff`: a content entails a partition content if and only if
   any two worlds that one of its states holds together lie in one cell.
-* `Inquisitive.Proposition.fromSetoid_ofProps_le_generate`: the exhaustive reading of a family of
-  propositions that covers the worlds entails its mention-some reading.
+* `Inquisitive.Proposition.fromSetoid_ofProps_le_query_generate`: the exhaustive reading of a family
+  of propositions entails the non-informative projection of its mention-some reading.
 * `Inquisitive.Proposition.fromSetoid_sInf`: the embedding preserves arbitrary meets, so the content
   of a family's partition is the meet of its polar questions
   (`Inquisitive.Proposition.fromSetoid_polar`).
@@ -35,11 +47,22 @@ or fail to cover the worlds, and are not the classes of any equivalence relation
   alternatives are the cells, and partition contents are not informative.
 * `Inquisitive.Proposition.toSetoid_fromSetoid`, `Inquisitive.Proposition.fromSetoid_toSetoid`: the
   correspondence between partition contents and setoids.
+* `Inquisitive.Proposition.gi_partition_fromSetoid`: taking the partition of a content is left
+  adjoint to the embedding of setoids.
+* `Inquisitive.Proposition.IsPartition.completeAnswers_subset_iff_le`: between partition contents,
+  inclusion of complete answers is entailment.
+
+## Implementation notes
+
+Information `K ∩ m` that is closer to an answer than `K` in the sense of Groenendijk and Stokhof
+excludes an alternative, and the converse holds if every cell is compatible with `K`. Exclusion
+counts an alternative that `K` has already ruled out, and closeness to an answer does not.
 
 ## References
 
 * [groenendijk-stokhof-1984]
 * [ciardelli-groenendijk-roelofsen-2018]
+* [roberts-2012]
 -/
 
 @[expose] public section
@@ -216,15 +239,23 @@ theorem fromSetoid_ofProps (A : Set (Set W)) :
     fromSetoid (Setoid.ofProps A) = ⨅ p ∈ A, polar p := by
   simp only [Setoid.ofProps, fromSetoid_iInf, fromSetoid_polar]
 
+/-- The exhaustive reading of a family of propositions entails the non-informative projection of
+its mention-some reading: saying which of them hold says of one that it holds, or that none does. -/
+theorem fromSetoid_ofProps_le_query_generate (A : Set (Set W)) :
+    fromSetoid (Setoid.ofProps A) ≤ (generate A).query := fun s hs ↦ by
+  have h {p} (hp : p ∈ A) {w} (hw : w ∈ s) (hwp : w ∈ p) : s ⊆ p := fun v hv ↦
+    (Setoid.ofProps_iff.1 (mem_fromSetoid.1 hs w hw v hv) p hp).1 hwp
+  rw [SetLike.mem_coe, mem_query, info_generate, or_iff_not_imp_right, Set.not_subset]
+  rintro ⟨w, hw, hwA⟩
+  obtain ⟨p, hp, hwp⟩ := Set.mem_sUnion.1 (not_not.1 hwA)
+  exact mem_generate.2 (.inr ⟨p, hp, h hp hw hwp⟩)
+
 /-- The exhaustive reading of a family of propositions that covers the worlds entails its
-mention-some reading: saying which of them hold says of one that it holds. -/
+mention-some reading. -/
 theorem fromSetoid_ofProps_le_generate {A : Set (Set W)} (hA : ⋃₀ A = Set.univ) :
-    fromSetoid (Setoid.ofProps A) ≤ generate A := fun s hs ↦ by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨w, hw⟩
-  · exact (generate A).empty_mem
-  · obtain ⟨p, hp, hwp⟩ := Set.mem_sUnion.1 (hA ▸ Set.mem_univ w)
-    exact mem_generate.2 (.inr ⟨p, hp, fun v hv ↦
-      (Setoid.ofProps_iff.1 (mem_fromSetoid.1 hs w hw v hv) p hp).1 hwp⟩)
+    fromSetoid (Setoid.ofProps A) ≤ generate A :=
+  (fromSetoid_ofProps_le_query_generate A).trans_eq <|
+    query_eq_self_of_info_eq_univ (info_generate A ▸ hA)
 
 theorem determines_iff_fromSetoid_le (r : Setoid W) (p : Set W) :
     r.Determines p ↔ fromSetoid r ≤ polar p := by
@@ -333,4 +364,143 @@ theorem isPartition_polar {p : Set W} (hne : p ≠ ∅) (hnu : p ≠ Set.univ) :
     · exact hne h.symm
     · exact hnu (Set.compl_empty_iff.mp h.symm)
 
+section Entailment
+
+variable {P Q : Proposition (Set W)}
+
+/-- The propositions a question determines, those whose polar question it entails, form a Boolean
+subalgebra of the propositions. -/
+def determined (Q : Proposition (Set W)) : BooleanSubalgebra (Set W) where
+  carrier := {p | Q ≤ polar p}
+  supClosed' _ hp _ hq := le_polar_union hp hq
+  infClosed' _ hp _ hq := le_polar_inter hp hq
+  compl_mem' hp := by rwa [Set.mem_ofPred_eq, polar_compl]
+  bot_mem' := by
+    change Q ≤ polar ∅
+    rw [polar_empty]
+    exact le_top
+
+@[simp] theorem mem_determined {p : Set W} : p ∈ Q.determined ↔ Q ≤ polar p := Iff.rfl
+
+/-- A partition question determines, as an inquisitive question, the propositions it determines
+as a partition. -/
+theorem determined_fromSetoid (r : Setoid W) : (fromSetoid r).determined = r.determined :=
+  SetLike.ext fun p ↦ (determines_iff_fromSetoid_le r p).symm
+
+/-! ### The partition of a question -/
+
+/-- The partition of a question identifies two worlds when no proposition that the question
+determines tells them apart. -/
+def partition (Q : Proposition (Set W)) : Setoid W := Setoid.ofProps (Q.determined : Set (Set W))
+
+/-- The partition of a question and the question of a partition are adjoint: the partition of
+`P` is the finest one whose question `P` entails. -/
+theorem gc_partition_fromSetoid :
+    GaloisConnection (partition : Proposition (Set W) → Setoid W) fromSetoid := by
+  intro Q r
+  constructor
+  · intro h s hs
+    refine mem_fromSetoid.2 fun x hx y hy ↦ h (Setoid.ofProps_iff.2 fun p hp ↦ ?_)
+    rcases mem_polar.1 (mem_determined.1 hp hs) with hsp | hsp
+    · exact iff_of_true (hsp hx) (hsp hy)
+    · exact iff_of_false (hsp hx) (hsp hy)
+  · intro h
+    rw [← Setoid.ofProps_determined r, ← determined_fromSetoid]
+    exact Setoid.ofProps_anti fun p hp ↦ h.trans hp
+
+@[simp] theorem partition_fromSetoid (r : Setoid W) : (fromSetoid r).partition = r := by
+  rw [partition, determined_fromSetoid, Setoid.ofProps_determined]
+
+/-- The adjunction is a Galois insertion: a partition is the partition of its question. -/
+def gi_partition_fromSetoid :
+    GaloisInsertion (partition : Proposition (Set W) → Setoid W) fromSetoid :=
+  gc_partition_fromSetoid.toGaloisInsertion fun r ↦ (partition_fromSetoid r).ge
+
+/-- The normal partition questions are the questions of partitions. -/
+theorem isPartition_and_isNormal_iff_mem_range [Nonempty W] :
+    P.IsPartition ∧ P.IsNormal ↔ P ∈ Set.range fromSetoid :=
+  ⟨fun ⟨h, hN⟩ ↦ ⟨toSetoid h, fromSetoid_toSetoid h hN⟩, by
+    rintro ⟨r, rfl⟩
+    exact ⟨isPartition_fromSetoid r, isNormal_fromSetoid r⟩⟩
+
+/-! ### Complete-answer entailment -/
+
+theorem IsPartition.completeAnswers_eq (hP : P.IsPartition) (hN : P.IsNormal) :
+    completeAnswers P = P := by
+  ext σ
+  refine ⟨fun h ↦ ?_, fun hσ p hp ↦ ?_⟩
+  · rcases σ.eq_empty_or_nonempty with rfl | ⟨w, hw⟩
+    · exact P.empty_mem
+    obtain ⟨c, hc, hwc⟩ := Set.mem_sUnion.mp (hP.sUnion_alt_eq_univ ▸ Set.mem_univ w)
+    exact mem_of_exists_alt_subset ⟨c, hc, (h c hc).resolve_right fun h' ↦ h' hw hwc⟩
+  · obtain ⟨c, hc, hσc⟩ := hN hσ
+    rcases eq_or_ne p c with rfl | hpc
+    · exact Or.inl hσc
+    · exact Or.inr (hσc.trans (hP.pairwiseDisjoint hc hp hpc.symm).le_compl_right)
+
+/-- A partition question is a contextual subquestion of every normal question it entails, since its
+complete answers are the states resolving it. -/
+theorem IsPartition.isSubquestionOf_of_le (C : Set W) (hP : P.IsPartition) (hP' : P.IsNormal)
+    (hQ : Q.IsNormal) (h : P ≤ Q) : IsSubquestionOf C P Q := fun σ hσ ↦ by
+  rw [hP.completeAnswers_eq hP'] at hσ
+  obtain ⟨q, hq, hσq⟩ := hQ (le_def.mp h hσ)
+  exact ⟨q, hq, .inl (Set.inter_subset_right.trans hσq)⟩
+
+theorem IsPartition.completeAnswers_subset_iff_le (hP : P.IsPartition) (hP' : P.IsNormal)
+    (hQ : Q.IsPartition) (hQ' : Q.IsNormal) :
+    completeAnswers P ⊆ completeAnswers Q ↔ P ≤ Q := by
+  rw [hP.completeAnswers_eq hP', hQ.completeAnswers_eq hQ', SetLike.coe_subset_coe]
+
+/-- For partition questions, completely answering each of a list of questions completely answers `Q`
+if and only if the meet of the list entails `Q`. -/
+theorem forall_mem_completeAnswers_iff_inf_le {q : Proposition (Set W)}
+    {qs : List (Proposition (Set W))}
+    (hq : q.IsPartition) (hq' : q.IsNormal) (hqs : ∀ q' ∈ qs, q'.IsPartition ∧ q'.IsNormal) :
+    (∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) → σ ∈ q.completeAnswers) ↔
+      (qs : Multiset (Proposition (Set W))).inf ≤ q := by
+  have hmem : ∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) ↔
+      σ ∈ (qs : Multiset (Proposition (Set W))).inf :=
+    fun σ ↦ by
+      rw [mem_iff_ofSet_le, Multiset.le_inf]
+      refine forall₂_congr fun q' hq'qs ↦ ?_
+      rw [(hqs q' hq'qs).1.completeAnswers_eq (hqs q' hq'qs).2, SetLike.mem_coe,
+        mem_iff_ofSet_le]
+  simp only [hmem, hq.completeAnswers_eq hq', SetLike.mem_coe]
+  exact le_def.symm
+
+theorem completeAnswers_fromSetoid_subset_iff {r₁ r₂ : Setoid W} :
+    completeAnswers (fromSetoid r₁) ⊆ completeAnswers (fromSetoid r₂) ↔ r₁ ≤ r₂ := by
+  rcases isEmpty_or_nonempty W with _ | _
+  · refine iff_of_true (fun σ _ p _ ↦ Or.inl ?_) fun x ↦ isEmptyElim x
+    rw [σ.eq_empty_of_isEmpty]
+    exact Set.empty_subset p
+  · rw [(isPartition_fromSetoid r₁).completeAnswers_subset_iff_le (isNormal_fromSetoid r₁)
+      (isPartition_fromSetoid r₂) (isNormal_fromSetoid r₂), fromSetoid_le_iff]
+
+end Entailment
+
 end Inquisitive.Proposition
+
+/-! ### Closeness to an answer -/
+
+namespace Setoid
+
+open Inquisitive.Proposition
+
+variable {W : Type*} {r : Setoid W} {J K m : Set W}
+
+theorem CloserToAnswer.excludes (h : r.CloserToAnswer J K) : Excludes J (fromSetoid r) :=
+  let ⟨_, w, _, hw⟩ := closerToAnswer_iff.1 h
+  ⟨_, mem_alt_fromSetoid_of_mem_classes r (r.mem_classes w), fun v hvJ hvw ↦ hw ⟨v, hvw, hvJ⟩⟩
+
+/-- When every cell of a partition is compatible with `K`, information `K ∩ m` is closer to an
+answer than `K` exactly when it excludes an alternative of the partition's question. -/
+theorem closerToAnswer_inter_iff_excludes [Nonempty W] (hK : ∀ q ∈ r.classes, (q ∩ K).Nonempty) :
+    r.CloserToAnswer (K ∩ m) K ↔ Excludes (K ∩ m) (fromSetoid r) := by
+  refine ⟨CloserToAnswer.excludes, fun ⟨q, hq, h⟩ ↦ closerToAnswer_iff.2
+    ⟨Set.inter_subset_left, ?_⟩⟩
+  rw [alt_fromSetoid] at hq
+  obtain ⟨w, rfl⟩ := hq
+  exact ⟨w, hK _ (r.mem_classes w), fun ⟨v, hvw, hv⟩ ↦ h hv hvw⟩
+
+end Setoid

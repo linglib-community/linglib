@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Modification.Basic
-public import Linglib.Semantics.Reference.Rigidity
 public import Mathlib.Order.PropInstances
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Tactic.Common

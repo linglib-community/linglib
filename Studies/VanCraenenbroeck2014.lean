@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Harley2014
 public import Linglib.Morphology.DistributedMorphology.RootCategorization
 public import Studies.Harley2014
 public import Linglib.Data.Examples.Readers
-public import Linglib.Syntax.Spine.Label
+public import Linglib.Syntax.Spine.Complement
 
 /-!
 # van Craenenbroeck (2014): On diagnosing complement-taking roots

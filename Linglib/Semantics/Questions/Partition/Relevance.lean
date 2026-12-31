@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Alternatives.Symmetric
+public import Linglib.Semantics.Exhaustification.Domain
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Semantics.Questions.Partition.OfProps
 
@@ -18,13 +18,8 @@ therefore exhaustively relevant, and an allowable restriction contains every rel
 alternative. A sentence `p` is exhaustively relevant exactly when the question determines `p` among
 the worlds where every member of `A` that `p` does not entail is false.
 
-Before that strengthening, Fox and Katzir take the restriction to be the formal alternatives that
-are relevant. In Trinh and Haida's formulation `A` is then a domain of exhaustification: a set of
-formal alternatives containing the assertion and every formal alternative in the Boolean subalgebra
-it generates. An allowable restriction is a domain, and a domain holding one of two symmetric
-alternatives holds the other whenever it is a formal alternative.
-
-
+An allowable restriction is also a domain of exhaustification, a set of formal alternatives that
+contains the assertion and every formal alternative in the Boolean subalgebra it generates.
 
 ## Main definitions
 
@@ -32,8 +27,6 @@ alternatives holds the other whenever it is a formal alternative.
   question the restriction raises.
 * `Exhaustification.IsAllowableRestriction`: a restriction that keeps the assertion and prunes
   nothing exhaustively relevant.
-* `Exhaustification.IsDomain`: a restriction that keeps the assertion and every formal alternative
-  in its Boolean closure.
 
 ## Main results
 
@@ -46,8 +39,6 @@ alternatives holds the other whenever it is a formal alternative.
 * `Exhaustification.IsAllowableRestriction.inter_determined_subset`: an allowable restriction
   contains every relevant formal alternative.
 * `Exhaustification.determines_exhIE`: innocent exclusion keeps an alternative relevant.
-* `Exhaustification.isDomain_iff_exists`: the domains are the traces of the Boolean subalgebras
-  containing the assertion on the formal alternatives.
 * `Exhaustification.IsAllowableRestriction.isDomain`: an allowable restriction is a domain.
 
 ## Implementation notes
@@ -60,7 +51,6 @@ each result below would need `A` to be finite, to form the union of the excluded
 ## References
 
 * [fox-katzir-2011]
-* [trinh-haida-2015]
 -/
 
 @[expose] public section
@@ -69,7 +59,7 @@ namespace Exhaustification
 
 open BooleanSubalgebra Setoid
 
-variable {W : Type*} {F A : Set (Set W)} {S S₁ S₂ p : Set W} {u v : W}
+variable {W : Type*} {F A : Set (Set W)} {S p : Set W} {u v : W}
 
 /-- A sentence is exhaustively relevant given a restriction when the question the restriction
 raises determines its *only*-meaning. -/
@@ -147,46 +137,8 @@ set. -/
 theorem exhIE_mem_closure (hA : A.Finite) (hS : S ∈ A) : exhᴵᴱ A S ∈ closure A :=
   determined_ofProps hA ▸ determines_exhIE hS
 
-/-! ### Domains of exhaustification -/
-
-/-- `A` is a domain of exhaustification for the prejacent `S` with formal alternatives `F` when it
-is a subset of `F` containing `S` and every member of `F` in its Boolean closure
-([trinh-haida-2015]). -/
-structure IsDomain (F : Set (Set W)) (S : Set W) (A : Set (Set W)) : Prop where
-  /-- The domain is a set of formal alternatives. -/
-  subset : A ⊆ F
-  /-- The domain contains the prejacent. -/
-  self_mem : S ∈ A
-  /-- The domain contains every formal alternative in its Boolean closure. -/
-  closed : ∀ S' ∈ F, S' ∈ closure A → S' ∈ A
-
-theorem isDomain_self (hS : S ∈ F) : IsDomain F S F := ⟨subset_rfl, hS, fun _ h _ ↦ h⟩
-
-theorem isDomain_inter (C : BooleanSubalgebra (Set W)) (hS : S ∈ F) (hC : S ∈ C) :
-    IsDomain F S (F ∩ C) :=
-  ⟨Set.inter_subset_left, ⟨hS, hC⟩, fun _ hS' hc ↦
-    ⟨hS', closure_le.2 Set.inter_subset_right hc⟩⟩
-
-theorem IsDomain.inter_closure (hA : IsDomain F S A) : F ∩ closure A = A :=
-  Set.Subset.antisymm (fun S' h ↦ hA.closed S' h.1 h.2) fun _ h ↦ ⟨hA.subset h, subset_closure h⟩
-
-/-- The domains are the sets of formal alternatives lying in a Boolean subalgebra that contains
-the prejacent. -/
-theorem isDomain_iff_exists (hS : S ∈ F) :
-    IsDomain F S A ↔ ∃ C : BooleanSubalgebra (Set W), S ∈ C ∧ F ∩ C = A :=
-  ⟨fun hA ↦ ⟨_, subset_closure hA.self_mem, hA.inter_closure⟩, by
-    rintro ⟨C, hC, rfl⟩
-    exact isDomain_inter C hS hC⟩
-
 /-- An allowable restriction is a domain of exhaustification. -/
 theorem IsAllowableRestriction.isDomain (h : IsAllowableRestriction F A S) : IsDomain F S A :=
   ⟨h.subset, h.self_mem, fun _ hS' hc ↦ h.inter_closure_subset ⟨hS', hc⟩⟩
-
-theorem IsDomain.compl_mem (hA : IsDomain F S A) (h₁ : S₁ ∈ A) (h₂ : S₁ᶜ ∈ F) : S₁ᶜ ∈ A :=
-  hA.closed _ h₂ (BooleanSubalgebra.compl_mem (subset_closure h₁))
-
-theorem IsDomain.mem_of_isSymmetric (hA : IsDomain F S A) (h : Alternatives.IsSymmetric S S₁ S₂)
-    (h₁ : S₁ ∈ A) (h₂ : S₂ ∈ F) : S₂ ∈ A :=
-  hA.closed S₂ h₂ (h.mem_of_mem (subset_closure hA.self_mem) (subset_closure h₁))
 
 end Exhaustification

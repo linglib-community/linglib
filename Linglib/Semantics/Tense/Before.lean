@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Temporal.IntervalProperty
+public import Linglib.Semantics.Negation.Strength.Hom
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -26,6 +27,7 @@ property of being a subinterval of `i`, and an accomplishment over `i` the prope
 
 * `Tense.beforeEver_iff_not_subset_upperClosure`: *before* is *not yet*.
 * `Tense.beforeEver_sup`: *before ever* is anti-additive in its temporal clause.
+* `Tense.hasStrength_beforeEver_iff`: it is no stronger than anti-additive.
 
 ## References
 
@@ -93,5 +95,25 @@ theorem beforeEver_sup_right : beforeEver A (B ⊔ C) ↔ beforeEver A B ∧ bef
 theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :
     beforeEver A (p ⊔ q) = (beforeEver A p ⊓ beforeEver A q) :=
   propext beforeEver_sup_right
+
+/-! ### Strength of negation -/
+
+open Negation
+
+/-- *Before ever* is anti-additive in its temporal clause and no stronger. -/
+theorem hasStrength_beforeEver_iff {s : Negation.Strength} :
+    (∀ (T : Type) [LinearOrder T] (A : NonemptyInterval T → Prop), HasStrength (beforeEver A) s) ↔
+      s ≤ .antiAdditive := by
+  refine ⟨fun h ↦ by_contra fun hs ↦ ?_, fun hs _ _ A ↦
+    HasStrength.of_le (t := .antiAdditive) (beforeEver_sup A) hs⟩
+  obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
+  have := (h ℕ ⊥).map_bot
+  simp [beforeEver] at this
+
+theorem not_monotone_beforeEver : ¬ Monotone (beforeEver (· = NonemptyInterval.pure (0 : ℕ))) :=
+  fun h ↦
+    let ⟨t, _, ht⟩ := h (bot_le (a := ⊤))
+      ⟨0, ⟨_, rfl, by simp⟩, fun _ ⟨_, hi, _⟩ ↦ hi.elim⟩
+    lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)
 
 end Tense

@@ -4,6 +4,7 @@ public import Linglib.Morphology.Inflection.Paradigm.Word
 public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
+public import Linglib.Syntax.Category.Verb.Takes
 public import Linglib.Syntax.Category.Complementizer.Basic
 public import Linglib.Syntax.Voice.Basic
 
@@ -24,7 +25,7 @@ tossito* 'Mario has coughed'.
 
 ## Main definitions
 
-* `Italian.Verb`: a verb entry with the complementizers of the complements it takes.
+* `Italian.Verb`: a verb entry with its past participle, where that is irregular.
 * `Italian.Verbs.perfectAuxiliary`: the auxiliary of an intransitive verb.
 * `Italian.Verbs.reflexiveAuxiliary`: the auxiliary of a verb with a clitic reflexive pronoun.
 
@@ -67,14 +68,11 @@ The entries state these facts in their docstrings and do not record them.
 
 namespace Italian
 
-/-- An **Italian verb** is a verb entry with the complementizers of the complements it takes. Its
-frames cannot record these, since *di* and *a* both introduce an infinitive. -/
+/-- An Italian verb is a verb entry with its past participle, where that is irregular. -/
 structure Verb extends _root_.Verb where
-  /-- The complementizers of the verb's complements; a bare infinitive contributes none. -/
-  clauseTypers : List Complementizer := []
   /-- The masculine singular past participle, where it is not the root of the infinitive with
   *-ato* or *-ito*: that of a verb in *-ere*, which no other form predicts, and of the exceptions
-  in *-ire*, as *venuto* ([maiden-robustelli-2007]). -/
+  in *-are* and *-ire*, as *fatto* and *venuto* ([maiden-robustelli-2007] §14.3). -/
   participle : Option String := none
 
 /-- The masculine singular past participle: the listed one, or the root of an infinitive in *-are*
@@ -145,29 +143,32 @@ def a : Complementizer where
 /-! ### Attitude and causative verbs -/
 
 /-- *convincere* 'convince' takes an infinitive with *di*, which reports a belief and allows
-subject or object control, and one with *a*, which reports an intention and allows object
-control only. -/
+subject or object control, so that its controller is left open, and one with *a*, which reports an
+intention and allows object control only ([fusco-sgrizzi-2026] (4), [maiden-robustelli-2007]
+§17.13). -/
 def convincere : Verb where
   morphs := [.root "convincere"]
-  valency := .ofFrame ArgumentFrame.infinitival.withObject (controller := some 1)
-  clauseTypers := [di, a]
+  valency := .ofFrames
+    [ArgumentFrame.infinitival.withObject.markedBy di.toMarker,
+     ArgumentFrame.infinitival.withObject.markedBy a.toMarker]
+    (controllers := [none, some 1])
 
-/-- *pensare* 'think' takes an infinitive with *di* or with *a*, with the same difference in
-meaning as *convincere*. -/
+/-- *pensare* 'think' takes an infinitive with *di*, 'believe that', or with *a*, 'have in mind',
+under subject control ([maiden-robustelli-2007] §17.10, §17.13). -/
 def pensare : Verb where
   morphs := [.root "pensare"]
-  valency := .ofFrame ArgumentFrame.infinitival (controller := some 0)
-  clauseTypers := [di, a]
+  valency := .ofFrames
+    [ArgumentFrame.infinitival.markedBy di.toMarker, ArgumentFrame.infinitival.markedBy a.toMarker]
+    (controllers := [some 0, some 0])
 
 /-- *volere* 'want' takes a *che* clause in the subjunctive, the indicative being marginal for
-some speakers, and a bare infinitive under subject control, with which it is a modal verb and
-does not itself take the passive form ([renzi-1988] ch. I §4.2.3). -/
+some speakers, and a bare infinitive under subject control ([maiden-robustelli-2007] §17.9), with
+which it is a modal verb and does not itself take the passive form ([renzi-1988] ch. I §4.2.3). -/
 def volere : Verb where
   morphs := [.root "volere"]
-  valency := .ofFrames [ArgumentFrame.subjunctiveClause, ArgumentFrame.infinitival]
+  valency := .ofFrames [ArgumentFrame.subjunctiveClause, ArgumentFrame.infinitival.bare]
     (controllers := [none, some 0])
   attitude := some (.preferential .positive)
-  clauseTypers := [che]
 
 /-- *sperare* 'hope' takes a *che* clause in the subjunctive, the indicative being marginal for
 some speakers. -/
@@ -175,13 +176,12 @@ def sperare : Verb where
   morphs := [.root "sperare"]
   valency := .ofFrame ArgumentFrame.subjunctiveClause
   attitude := some (.preferential .positive)
-  clauseTypers := [che]
 
 /-- *intendere* 'intend' takes a bare infinitive under subject control and no finite complement,
 in either mood; the periphrasis *avere intenzione di* takes the infinitive with *di*. -/
 def intendere : Verb where
   morphs := [.root "intendere"]
-  valency := .ofFrame ArgumentFrame.infinitival (controller := some 0)
+  valency := .ofFrame ArgumentFrame.infinitival.bare (controller := some 0)
   attitude := some (.preferential .positive)
 
 /-- The causative *fare* 'make' takes a bare infinitive under object control, and a finite clause
@@ -191,9 +191,10 @@ construction is always possible, *Questi libri erano fatti leggere a tutti* ([re
 def fare : Verb where
   morphs := [.root "fare"]
   valency := .of
-    [(ArgumentFrame.infinitival.withObject, [0, 2, 1]), (ArgumentFrame.subjunctiveClause, [0, 1])]
+    [(ArgumentFrame.infinitival.withObject.bare, [0, 2, 1]),
+     (ArgumentFrame.subjunctiveClause, [0, 1])]
     (controllers := [some 2])
-  clauseTypers := [che]
+  participle := "fatto"
 
 /-! ### Transitive verbs with a lexical reciprocal use -/
 
@@ -510,5 +511,11 @@ example : (perfect .be).words.filterMap
     (fun w ↦ if w.form = "sono" then some (w.features .person, w.features .number) else none) =
       [(some .first, some .singular), (some .third, some .plural)] := by
   decide
+
+example : convincere.valency.typers [che, di, a] = [di, a] ∧
+    volere.valency.typers [che, di, a] = [che] ∧ intendere.valency.typers [che, di, a] = [] := by
+  decide
+
+example : fare.pastParticiple = some "fatto" := rfl
 
 end Italian.Verbs

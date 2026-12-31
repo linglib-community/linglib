@@ -10,7 +10,7 @@ public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Clause.Marker
 public import Linglib.Syntax.Clause.Complementation
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Category.Verb.Form
+public import Linglib.Morphology.Word.VerbForm
 
 /-!
 # Complementizer

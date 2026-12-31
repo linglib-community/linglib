@@ -139,6 +139,52 @@ daughters, at the meanings of its daughters. -/
   simp [interpret, Interpreter.withAbstraction, typeDriven, Language.withAbstraction.structure,
     Function.comp_def]
 
+/-! ### Structures with one meaning -/
+
+section Singleton
+
+variable {L Γ ρ lex} {s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)} {a b : Ty B}
+
+theorem interpret_word_eq {w : Lx} {x : W a} (h : lex w = [⟨a, x⟩]) :
+    (word w).interpret L D Γ ρ lex = [⟨a, ρ x⟩] := by
+  simp [h]
+
+theorem interpret_binder_eq (n : ℕ) {f : (∀ n, (Γ n).Dom D) → a.Dom D}
+    (h : s₁.interpret L D Γ ρ lex = [⟨a, f⟩]) :
+    (binder n s₁).interpret L D Γ ρ lex =
+      [⟨Γ n ⇒ a, fun g v ↦ f (Function.update g n v)⟩] := by
+  simp [h]
+
+/-- If one rule applies to two structures with one meaning each, then so does their combination. -/
+theorem interpret_bin_eq {u : Ty B} {f : L.Binary a b u} {x : (∀ n, (Γ n).Dom D) → a.Dom D}
+    {y : (∀ n, (Γ n).Dom D) → b.Dom D} (h₁ : s₁.interpret L D Γ ρ lex = [⟨a, x⟩])
+    (h₂ : s₂.interpret L D Γ ρ lex = [⟨b, y⟩])
+    (h : Language.LocallyFinite.binaryRules (L := L) a b = [⟨u, f⟩]) :
+    (bin s₁ s₂).interpret L D Γ ρ lex = [⟨u, fun g ↦ M.funMap f (x g, y g)⟩] := by
+  simp [h₁, h₂, h]
+
+variable [DecidableEq B] {L' : Language.{0, 0} (Ty B)} [L'.LocallyFinite]
+  [L'.Structure (Ty.Dom D)] {f : (∀ n, (Γ n).Dom D) → (a ⇒ b).Dom D}
+  {x : (∀ n, (Γ n).Dom D) → a.Dom D}
+
+/-- Functional Application, where no other rule applies. -/
+theorem interpret_fa
+    (h₁ : s₁.interpret (application.sum L') D Γ ρ lex = [⟨a ⇒ b, f⟩])
+    (h₂ : s₂.interpret (application.sum L') D Γ ρ lex = [⟨a, x⟩])
+    (h : Language.LocallyFinite.binaryRules (L := L') (a ⇒ b) a = [] := by first | rfl | simp) :
+    (bin s₁ s₂).interpret (application.sum L') D Γ ρ lex = [⟨b, fun g ↦ f g (x g)⟩] := by
+  simp_all
+
+/-- Functional Application with the function on the right, where no other rule applies. -/
+theorem interpret_ba
+    (h₁ : s₁.interpret (application.sum L') D Γ ρ lex = [⟨a, x⟩])
+    (h₂ : s₂.interpret (application.sum L') D Γ ρ lex = [⟨a ⇒ b, f⟩])
+    (h : Language.LocallyFinite.binaryRules (L := L') a (a ⇒ b) = [] := by first | rfl | simp) :
+    (bin s₁ s₂).interpret (application.sum L') D Γ ρ lex = [⟨b, fun g ↦ f g (x g)⟩] := by
+  simp_all
+
+end Singleton
+
 end Lists
 
 /-! ### A lexicon of sets -/

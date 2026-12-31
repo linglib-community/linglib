@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Minimal
-public import Linglib.Logic.Inquisitive.Declarative
+public import Linglib.Logic.Inquisitive.Generate
 public import Linglib.Semantics.Conditionals.Counterfactual.Alternatives
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 

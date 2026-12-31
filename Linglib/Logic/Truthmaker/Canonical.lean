@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Truthmaker.Containment
-public import Linglib.Logic.Truthmaker.Exclusion
+public import Linglib.Logic.Truthmaker.Negation
 
 /-!
 # The canonical state space
@@ -18,6 +18,7 @@ literal excludes its mirror image.
 * `Truthmaker.Canonical.atom`: the proposition verified by the assertion of an atom and falsified
   by its denial.
 * `Truthmaker.Canonical.excl`: the exclusion relation between a literal and its mirror image.
+* `Truthmaker.Canonical.worldEquiv`: the worlds are the valuations.
 
 ## Main results
 
@@ -29,6 +30,7 @@ literal excludes its mirror image.
 * `Truthmaker.Canonical.possible_excl`: the states possible under canonical exclusion are the
   consistent sets of literals.
 * `Truthmaker.Canonical.possibleFusion_excl`: canonical exclusion satisfies Possible Fusion.
+* `Truthmaker.Canonical.isEFrame_excl`: the canonical space is an E-frame.
 
 ## References
 
@@ -36,6 +38,8 @@ literal excludes its mirror image.
   (2017)][fine-2017a]
 * [M. Plebani, G. Rosella and V. Saitta, *Truthmakers, Incompatibility, and Modality*
   (2022)][plebani-rosella-saitta-2022]
+* [L. Champollion and T. Bernard, *Negation and modality in unilateral truthmaker semantics*
+  (2024)][champollion-bernard-2024]
 -/
 
 @[expose] public section
@@ -193,5 +197,58 @@ theorem possibleFusion_excl : PossibleFusion (excl (α := α)) := by
   · exact hc ⟨x, hx, hx'⟩
   · exact hc ⟨mirror x, hx', by rwa [mirror_mirror]⟩
   · exact ht x hx hx'
+
+/-! ### Negation -/
+
+/-- The negation of an atom is verified by its denial. -/
+theorem neg_pro_atom (a : α) : neg Canonical.excl (atom a).pro = (atom a).con := by
+  rw [pro_atom, con_atom, neg_singleton]
+  ext e
+  constructor
+  · rintro ⟨_, hg, x, rfl, rfl⟩
+    obtain rfl : x = (a, false) := by
+      simpa using congrArg mirror (Set.singleton_subset_singleton.1 hg)
+    rfl
+  · rintro rfl
+    exact ⟨{(a, true)}, le_rfl, (a, false), rfl, rfl⟩
+
+theorem mk_neg_pro_atom (a : α) :
+    Bilattice.Product.mk (atom a).pro (neg Canonical.excl (atom a).pro) = atom a := by
+  rw [neg_pro_atom, Bilattice.Product.mk_pro_con]
+
+theorem harmony_excl : Harmony (Canonical.excl (α := α)) := by
+  intro w e hw hc
+  rw [possible_excl] at hw ⊢
+  intro x hx hx'
+  rcases mem_or_mirror_mem_of_maximal hw x with hxw | hxw
+  · exact hc (conflict_excl_iff.2 ⟨x, hxw, hx'⟩)
+  · exact hc (conflict_excl_iff.2 ⟨mirror x, hxw, by rwa [mirror_mirror]⟩)
+
+theorem cosmopolitan_excl : Cosmopolitan (Canonical.excl (α := α)) := by
+  rw [cosmopolitan_iff, possible_excl]
+  exact fun _ ↦ exists_le_maximal_possible
+
+/-- The canonical space is an E-frame. -/
+theorem isEFrame_excl : IsEFrame (Canonical.excl (α := α)) :=
+  ⟨inferInstance, cosmopolitan_excl, harmony_excl, possibleFusion_excl⟩
+
+/-- The worlds of the canonical space are the valuations: a valuation `v` corresponds to the world
+containing the literal `(a, true)` when `v a` holds and `(a, false)` otherwise. -/
+def worldEquiv : (α → Prop) ≃ {w : Set (α × Bool) // Maximal (· ∈ Canonical.possible) w} where
+  toFun v := ⟨{x | x.2 = true ↔ v x.1}, maximal_possible_iff.2 fun ⟨a, b⟩ ↦ by cases b <;> simp⟩
+  invFun w a := (a, true) ∈ w.1
+  left_inv v := by ext a; simp
+  right_inv w := Subtype.ext <| Set.ext fun ⟨a, b⟩ ↦ by
+    cases b
+    · simpa using (maximal_possible_iff.1 w.2 (a, false)).symm
+    · simp
+
+theorem mem_worldEquiv {v : α → Prop} {a : α} {b : Bool} :
+    (a, b) ∈ (worldEquiv v).1 ↔ (b = true ↔ v a) :=
+  Iff.rfl
+
+theorem worldEquiv_symm_apply (w : {w : Set (α × Bool) // Maximal (· ∈ Canonical.possible) w})
+    (a : α) : worldEquiv.symm w a ↔ (a, true) ∈ w.1 :=
+  Iff.rfl
 
 end Truthmaker.Canonical

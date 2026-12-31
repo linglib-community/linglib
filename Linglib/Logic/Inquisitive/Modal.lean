@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Inquisitive.Declarative
+public import Linglib.Logic.Inquisitive.Generate
 public import Mathlib.Order.Hom.Lattice
 
 /-!

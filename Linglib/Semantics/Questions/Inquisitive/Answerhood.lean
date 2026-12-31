@@ -1,9 +1,6 @@
 module
 
 public import Linglib.Semantics.Questions.Inquisitive.Polar
-public import Linglib.Semantics.Questions.Inquisitive.Constituent
-public import Linglib.Semantics.Questions.Inquisitive.OfPartition
-public import Linglib.Semantics.Questions.Partition.Answer
 public import Mathlib.Order.Filter.Ker
 
 /-!
@@ -41,11 +38,6 @@ form is Groenendijk and Stokhof's strong exhaustivity on partition questions.
 Mention-some answerhood is resolution itself. A further conjunct "and not all alternatives" would
 rule out a state with a single world as a mention-some answer. The empty state answers every
 question vacuously, as in Roberts.
-
-On a partition question, information `K ∩ m` that is closer to an answer than `K` in the sense of
-Groenendijk and Stokhof excludes an alternative, and the converse holds if every cell is compatible
-with `K`. Exclusion counts an alternative that `K` has already ruled out, and closeness to an answer
-does not.
 
 ## References
 
@@ -136,13 +128,6 @@ theorem completeAnswers_anti {P Q : Proposition (Set W)} (h : alt Q ⊆ alt P) :
     completeAnswers P ⊆ completeAnswers Q :=
   fun _ hσ => CompletelyAnsweredBy.mono hσ h
 
-theorem completelyAnsweredBy_iff_of_alt_eq_range {ι : Type*} {P : ι → Set W}
-    (h : alt Q = Set.range P) :
-    CompletelyAnsweredBy Q σ ↔ ∀ i, σ ⊆ P i ∨ σ ⊆ (P i)ᶜ := by
-  unfold CompletelyAnsweredBy
-  rw [h]
-  exact Set.forall_mem_range
-
 @[simp] theorem completeAnswers_top :
     completeAnswers (⊤ : Proposition (Set W)) = Set.univ := by
   ext σ; simp [completeAnswers, CompletelyAnsweredBy, alt_top]
@@ -165,15 +150,14 @@ theorem completeAnswers_ofSet (p : Set W) :
     completeAnswers (ofSet p) = {σ | σ ⊆ p ∨ σ ⊆ pᶜ} := by
   ext σ; simp [completeAnswers, completelyAnsweredBy_ofSet_iff]
 
-/-- The complete answers to a join of point-questions are the joint
-complete answers to each ([roberts-2012]'s (11) in general form). -/
-theorem completeAnswers_iSup_ofSet {ι : Type*} [Nonempty ι] {P : ι → Set W}
-    (hP : ∀ i j, P i ⊆ P j → P i = P j) :
-    completeAnswers (⨆ i, ofSet (P i)) =
-      ⋂ i, completeAnswers (ofSet (P i)) := by
-  ext σ
-  simp [completelyAnsweredBy_iff_of_alt_eq_range (alt_iSup_ofSet hP),
-    completelyAnsweredBy_ofSet_iff]
+/-- The complete answers to the question an antichain generates are the joint complete answers to
+its members ([roberts-2012]'s (11) in general form). -/
+theorem completeAnswers_generate {S : Set (Set W)} (hS : IsAntichain (· ⊆ ·) S) :
+    completeAnswers (generate S) = ⋂ p ∈ S, completeAnswers (ofSet p) := by
+  rcases S.eq_empty_or_nonempty with rfl | hne
+  · simp
+  · ext σ
+    simp [CompletelyAnsweredBy, alt_generate_of_isAntichain hne hS]
 
 /-! ### Contextual subquestions -/
 
@@ -281,27 +265,3 @@ theorem decidedBy_alt_principal {σ : Set W} (hP : P.IsNormal) :
   · simp [DecidedBy, mem_alt_polar_of_nontrivial (not_or.1 h).1 (not_or.1 h).2]
 
 end Inquisitive
-
-/-! ### Partition questions -/
-
-namespace Setoid
-
-open Inquisitive.Proposition
-
-variable {W : Type*} {r : Setoid W} {J K m : Set W}
-
-theorem CloserToAnswer.excludes (h : r.CloserToAnswer J K) : Excludes J (fromSetoid r) :=
-  let ⟨_, w, _, hw⟩ := closerToAnswer_iff.1 h
-  ⟨_, mem_alt_fromSetoid_of_mem_classes r (r.mem_classes w), fun v hvJ hvw ↦ hw ⟨v, hvw, hvJ⟩⟩
-
-/-- When every cell of a partition is compatible with `K`, information `K ∩ m` is closer to an
-answer than `K` exactly when it excludes an alternative of the partition's question. -/
-theorem closerToAnswer_inter_iff_excludes [Nonempty W] (hK : ∀ q ∈ r.classes, (q ∩ K).Nonempty) :
-    r.CloserToAnswer (K ∩ m) K ↔ Excludes (K ∩ m) (fromSetoid r) := by
-  refine ⟨CloserToAnswer.excludes, fun ⟨q, hq, h⟩ ↦ closerToAnswer_iff.2
-    ⟨Set.inter_subset_left, ?_⟩⟩
-  rw [alt_fromSetoid] at hq
-  obtain ⟨w, rfl⟩ := hq
-  exact ⟨w, hK _ (r.mem_classes w), fun ⟨v, hvw, hv⟩ ↦ h hv hvw⟩
-
-end Setoid

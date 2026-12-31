@@ -6,16 +6,17 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
 # Conditional probability
 
-Lemmas on mathlib's conditional measure `μ[|s]` that mathlib does not state: the real-valued
-form of `cond_apply`, pushforwards and products, invariance under scaling with the composition
-of two Bayesian updates, nested events (ratios, the chain rule, and conditioning up to null
-sets), thresholds on a conditional probability, and the almost-everywhere filter of a
-conditioned measure.
+Lemmas on mathlib's conditional measure `μ[|s]` that mathlib does not state: the real-valued form
+of `cond_apply`, pushforwards and products, invariance under scaling with the composition of two
+Bayesian updates, nested events (ratios, the chain rule, and conditioning up to null sets),
+thresholds on a conditional probability, the law of total expectation, and the almost-everywhere
+filter of a conditioned measure.
 
 ## Implementation notes
 
@@ -233,5 +234,44 @@ theorem cond_apply_eq_one_iff (hs : MeasurableSet s) (ht : MeasurableSet t) (hcs
     μ[t | s] = 1 ↔ s ≤ᵐ[μ] t :=
   have := cond_isProbabilityMeasure (μ := μ) hcs
   (mem_ae_iff_prob_eq_one ht).symm.trans (ae_cond_mem_iff hs)
+
+/-! ### The law of total expectation -/
+
+section TotalExpectation
+
+variable {β : Type*} [Fintype β] {μ : Measure Ω} [IsFiniteMeasure μ]
+
+/-- The integral of a function of the fibre of `X` through a point is its sum over the fibres of
+`X`, weighted by their probabilities. -/
+theorem integral_preimage_singleton [MeasurableSpace β] [MeasurableSingletonClass β]
+    (F : Set Ω → ℝ) {X : Ω → β} (hX : Measurable X) (μ : Measure Ω) [IsFiniteMeasure μ] :
+    ∫ ω, F (X ⁻¹' {X ω}) ∂μ = ∑ b, μ.real (X ⁻¹' {b}) * F (X ⁻¹' {b}) := by
+  rw [← integral_map hX.aemeasurable (f := fun b ↦ F (X ⁻¹' {b}))
+      Integrable.of_finite.aestronglyMeasurable, integral_fintype .of_finite]
+  exact Finset.sum_congr rfl fun b _ ↦ by
+    rw [smul_eq_mul, map_measureReal_apply hX (measurableSet_singleton b)]
+
+/-- The **law of total expectation** over the values of a variable with finitely many values. -/
+theorem sum_measureReal_mul_integral_cond {X : Ω → β} (hX : ∀ b, MeasurableSet (X ⁻¹' {b}))
+    {g : Ω → ℝ} (hg : Integrable g μ) :
+    ∑ b, μ.real (X ⁻¹' {b}) * ∫ ω, g ω ∂μ[|X ⁻¹' {b}] = ∫ ω, g ω ∂μ := by
+  have h b : μ.real (X ⁻¹' {b}) * ∫ ω, g ω ∂μ[|X ⁻¹' {b}] = ∫ ω in X ⁻¹' {b}, g ω ∂μ := by
+    rcases eq_or_ne (μ (X ⁻¹' {b})) 0 with h0 | h0
+    · rw [measureReal_def, h0, Measure.restrict_eq_zero.2 h0]
+      simp
+    · rw [cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul, measureReal_def,
+        mul_inv_cancel_left₀ (ENNReal.toReal_ne_zero.2 ⟨h0, measure_ne_top _ _⟩)]
+  simp_rw [h]
+  rw [← integral_iUnion_fintype hX (pairwise_disjoint_fiber X) fun _ ↦ hg.integrableOn,
+    ← Set.preimage_iUnion, Set.iUnion_of_singleton, Set.preimage_univ, setIntegral_univ]
+
+/-- The law of total expectation as an integral over the fibre through each point. -/
+theorem integral_integral_cond_preimage [MeasurableSpace β] [MeasurableSingletonClass β]
+    {X : Ω → β} (hX : Measurable X) {g : Ω → ℝ} (hg : Integrable g μ) :
+    ∫ ω, ∫ ω', g ω' ∂μ[|X ⁻¹' {X ω}] ∂μ = ∫ ω, g ω ∂μ := by
+  rw [integral_preimage_singleton (fun s ↦ ∫ ω', g ω' ∂μ[|s]) hX,
+    sum_measureReal_mul_integral_cond (fun b ↦ hX (.singleton b)) hg]
+
+end TotalExpectation
 
 end ProbabilityTheory

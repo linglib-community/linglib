@@ -2,10 +2,10 @@ module
 
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Discourse.Table
-public import Linglib.Semantics.Reference.Context.Role
+public import Linglib.Syntax.Person.Role
 public import Linglib.Data.Examples.Rudin2025b
 public import Linglib.Data.Examples.Readers
-public import Linglib.Logic.Inquisitive.Declarative
+public import Linglib.Logic.Inquisitive.Generate
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 
 /-!

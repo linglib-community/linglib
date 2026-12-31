@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.Order.Minimals
 public import Linglib.Core.Order.OfLowerSets.Lattice
-public import Linglib.Core.Order.OfLowerSets.Minimals
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.CompleteLattice.Basic
@@ -154,26 +153,6 @@ theorem accessibleWorlds_restrict_mono {p₁ p₂ : Set W} (h : p₂ ⊆ p₁) :
 
 end ConversationalBackground
 
-/-! ### The ordering -/
-
-section Accessible
-
-variable {g : ConversationalBackground α W} {a : α} {b v : W}
-
-theorem ConversationalBackground.le_of_mem_accessibleWorlds (hb : b ∈ g.accessibleWorlds a)
-    (v : W) : b ≤[g a] v :=
-  (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ hr _ ↦ ConversationalBackground.mem_accessibleWorlds.1
-      hb _ hr
-
-theorem ConversationalBackground.mem_accessibleWorlds_iff_le (hb : b ∈ g.accessibleWorlds a) :
-    v ∈ g.accessibleWorlds a ↔ (v ≤[g a] b) :=
-  ⟨fun hv ↦ le_of_mem_accessibleWorlds hv b, fun hvb ↦
-      ConversationalBackground.mem_accessibleWorlds.2
-    fun _ hr ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hvb _ hr
-      (ConversationalBackground.mem_accessibleWorlds.1 hb _ hr)⟩
-
-end Accessible
-
 /-! ### Best worlds -/
 
 /-- The **best** accessible worlds from `a` are the minimal accessible worlds under the ordering
@@ -195,10 +174,7 @@ theorem ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup
     (h : ((f ⊔ g).accessibleWorlds a).Nonempty) :
     f.bestWorlds g a = (f ⊔ g).accessibleWorlds a := by
   rw [ConversationalBackground.accessibleWorlds_sup] at h ⊢
-  obtain ⟨b, hbf, hbg⟩ := h
-  rw [ConversationalBackground.bestWorlds, Preorder.minimals_ofLowerSets_eq ⟨b, hbf,
-    ConversationalBackground.mem_accessibleWorlds.1 hbg⟩]
-  exact Set.ext fun _ ↦ and_congr_right' ConversationalBackground.mem_accessibleWorlds.symm
+  exact Preorder.minimals_ofLowerSets h
 
 theorem ConversationalBackground.mem_bestWorlds_insert {f g : ConversationalBackground α W}
     {p q : Set W} {a : α} {u : W}

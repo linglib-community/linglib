@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Data.UD.Features
-public import Linglib.Syntax.Category.Verb.Form
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.VerbForm
+public import Linglib.Morphology.Word.Tense
 public import Linglib.Syntax.Case.Basic
 public import Linglib.Syntax.Number.Basic
 public import Linglib.Syntax.Person.Defs

@@ -23,7 +23,7 @@ Extensions are topical properties `E → Set W` and attitudes are `SetRel W W` r
 (`Setoid.le_iff_forall_classes`), whose dual atoms are the bipartitions (`Setoid.isCoatom_iff`). The
 domain of individuals is fixed across indices, as the dissertation assumes in accepting (X); the
 update of information is classical, and giving an answer leaves out chapter IV's presupposition that
-the question is open. The mention-some question is `Inquisitive.Proposition.which`. Two printed
+the question is open. The mention-some question is the one the set of its answers generates. Two printed
 claims are corrected, the equation for the answers compatible with a conjunction
 (`TwoCells.determined_inter_ne`) and the cells that *(at least) an M G's* rules out in figure 15
 (`Figure15.indefinite_partial_false`). Page numbers are the dissertation's printed ones.
@@ -845,9 +845,10 @@ theorem not_knowsSomeAnswer {P : E → Set W} (h : ∀ x, w ∉ P x) :
   fun ⟨_, ⟨⟨x, rfl⟩, hx⟩, _⟩ ↦ h x hx
 
 -- p. 538
-theorem mem_which_of_mem_fromSetoid {P : E → Set W} {s : Set W} {x : E}
-    (hs : s ∈ fromSetoid (who P)) (hw : w ∈ s) (hx : w ∈ P x) : s ∈ which Set.univ P :=
-  mem_which.2 (Or.inr ⟨x, trivial, fun v hv ↦ (who_iff.1 ((mem_fromSetoid.1 hs) v hv w hw) x).2 hx⟩)
+theorem mem_generate_of_mem_fromSetoid {P : E → Set W} {s : Set W} {x : E}
+    (hs : s ∈ fromSetoid (who P)) (hw : w ∈ s) (hx : w ∈ P x) : s ∈ generate (Set.range P) :=
+  (fromSetoid_ofProps_le_query_generate _ (who_eq_ofProps P ▸ hs)).resolve_right fun h ↦
+    h hw (info_generate (Set.range P) ▸ ⟨P x, ⟨x, rfl⟩, hx⟩)
 
 -- p. 538
 theorem givesPartialSemanticAnswer_of_subset {P : E → Set W} {s : Set W} {x : E} {v : W}

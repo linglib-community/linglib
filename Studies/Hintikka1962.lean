@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Epistemic.Basic
 public import Linglib.Logic.Modal.Definability
 public import Linglib.Data.Examples.Hintikka1962
-public import Linglib.Semantics.Reference.Context.Role
+public import Linglib.Syntax.Person.Role
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Logic.Relation
 
