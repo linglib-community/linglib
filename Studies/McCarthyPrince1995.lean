@@ -114,7 +114,7 @@ def paukta : List Char := ['p', 'a', 'u', 'k', 't', 'a']
 correspondent of *k*, and no segment of *blurk* has a correspondent. -/
 theorem violations_paukta :
     let violations (c : Coindexation BinaryRole Char) :=
-      ((c.rel .lhs .rhs).maxViol, (c.rel .lhs .rhs).depViol, c.identViolFeature id .lhs .rhs)
+      ((c.rel .lhs .rhs).maxViol, (c.rel .lhs .rhs).depViol, c.identViol (· = ·) .lhs .rhs)
     violations (identity paukta) = (0, 0, 0) ∧
       violations (insertIdx paukta 2 'ʔ') = (0, 1, 0) ∧
       violations (eraseIdx paukta ⟨1, by decide⟩) = (1, 0, 0) ∧
@@ -549,11 +549,11 @@ def system : ConstraintSystem Examples.Input (Form Segment) Con where
     | i => Finset.univ.image (word i)
   marks i c
     | .ocp => ocpCoronal (c.reduplicant ++ c.base)
-    | .identBR => (c.correspondence (stem i)).maxViolFeature
-        (fun s : Segment ↦ s .coronal = false) .base .reduplicant
+    | .identBR => (c.correspondence (stem i)).identViol
+        (fun x y : Segment ↦ x .coronal = false → y .coronal = false) .base .reduplicant
     | .pal => pal (c.reduplicant ++ c.base)
-    | .identIO => (c.correspondence (stem i)).maxViolFeature
-        (fun s : Segment ↦ s .coronal = false) .input .base
+    | .identIO => (c.correspondence (stem i)).identViol
+        (fun x y : Segment ↦ x .coronal = false → y .coronal = false) .input .base
 
 /-- The attested output of each input: *tɕɛ*, *kɛsɪ*, *kita*, and *kɪ–ka*. -/
 def attested : Examples.Input → Form Segment

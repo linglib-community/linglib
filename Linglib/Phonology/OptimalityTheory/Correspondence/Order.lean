@@ -171,9 +171,9 @@ variable [Fintype ι] [LinearOrder ι] [Fintype κ] [LinearOrder κ] {R : Corres
 def anchorLViol (R : Correspondence ι κ) : ℕ :=
   if ∀ i j, (∀ k, i ≤ k) → (∀ k, j ≤ k) → (i, j) ∈ R then 0 else 1
 
-/-- R-ANCHOR is violated once unless the rightmost positions of the two strings correspond. -/
-def anchorRViol (R : Correspondence ι κ) : ℕ :=
-  if ∀ i j, (∀ k, k ≤ i) → (∀ k, k ≤ j) → (i, j) ∈ R then 0 else 1
+/-- R-ANCHOR is violated once unless the rightmost positions of the two strings correspond. It is
+L-ANCHOR for the reverse orders. -/
+def anchorRViol (R : Correspondence ι κ) : ℕ := anchorLViol (ι := ιᵒᵈ) (κ := κᵒᵈ) R
 
 variable (R) in
 theorem anchorLViol_eq_zero_iff :
@@ -184,10 +184,8 @@ theorem anchorLViol_eq_zero_iff :
 
 variable (R) in
 theorem anchorRViol_eq_zero_iff :
-    R.anchorRViol = 0 ↔ ∀ ⦃i j⦄, IsTop i → IsTop j → i ~[R.rel] j := by
-  rw [anchorRViol, ite_eq_left_iff]
-  simp only [one_ne_zero, imp_false, not_not]
-  exact ⟨fun h i j ↦ h i j, fun h i j ↦ @h i j⟩
+    R.anchorRViol = 0 ↔ ∀ ⦃i j⦄, IsTop i → IsTop j → i ~[R.rel] j :=
+  anchorLViol_eq_zero_iff (ι := ιᵒᵈ) (κ := κᵒᵈ) R
 
 /-! ### Faithfulness as order isomorphism -/
 

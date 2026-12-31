@@ -118,11 +118,11 @@ def uniformity : Constraint Cand := fun c ↦ (c.rel .lhs .rhs).uniformityViol
 
 /-- IDENT[PHAREXP]: corresponding segments that differ in [Pharyngeal Expansion]. -/
 def identPharExp : Constraint Cand := fun c ↦
-  c.identViolFeature (fun s ↦ decide (PharExp s)) .lhs .rhs
+  c.identViol (fun x y ↦ (PharExp x ↔ PharExp y)) .lhs .rhs
 
 /-- IDENT[PLACE]: corresponding segments that differ in place. -/
 def identPlace : Constraint Cand := fun c ↦
-  c.identViolFeature (Segment.restrict FeatureClass.place) .lhs .rhs
+  c.identViol (fun x y ↦ x.restrict FeatureClass.place = y.restrict FeatureClass.place) .lhs .rhs
 
 /-! ### The Prosodic Word
 

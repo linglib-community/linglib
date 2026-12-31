@@ -92,8 +92,9 @@ def aerSigma : List Seg → ℕ
 
 /-- The ranking (15), `OO-IDENT[BK] >> *ær]σ >> IO-IDENT[BK]`. -/
 def ranking : List (ParadigmConstraint Seg) :=
-  [ooIdentity (Correspondence.Coindexation.identViolFeature back), markedness aerSigma,
-   ioFaith (Correspondence.Coindexation.identViolFeature back)]
+  [ooIdentity (Correspondence.Coindexation.identViol
+      fun x y ↦ back x = back y), markedness aerSigma,
+   ioFaith (Correspondence.Coindexation.identViol fun x y ↦ back x = back y)]
 
 /-- The paradigms of (16) pair the base *L[a]rry* or *L[æ]rry* with the diminutive *L[a]r* or
 *L[æ]r*, from the inputs `/læri/` and `/læri + TRUNC/`. -/
@@ -205,9 +206,9 @@ theorem nvOral_filter (w : List Segment) :
 /-- The ranking (51), `*NVORAL >> OO-IDENT[NAS] >> *VNAS >> IO-IDENT[NAS]`. -/
 def ranking : List (ParadigmConstraint Segment) :=
   [markedness nvOral,
-   ooIdentity (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal),
+   ooIdentity (Correspondence.Coindexation.identViol fun x y : Segment ↦ x .nasal = y .nasal),
    markedness vNas,
-   ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]
+   ioFaith (Correspondence.Coindexation.identViol fun x y : Segment ↦ x .nasal = y .nasal)]
 
 /-- The four rich inputs of (43) for *ŋãtur* 'arrange', `/ŋatur/`, `/ŋãtur/`, `/ŋatũr/`, and
 `/ŋãtũr/`. -/
@@ -225,8 +226,8 @@ def word : Cand4 → List Segment
 theorem allophony : ∀ input ∈ inputs,
     Constraint.eval {.a, .b, .c, .d}
       [Constraint.comap word nvOral, Constraint.comap word vNas,
-       fun w ↦ (Correspondence.Coindexation.parallel input (word w)).identViolFeature
-         (fun x : Segment ↦ x .nasal) .lhs .rhs] =
+       fun w ↦ (Correspondence.Coindexation.parallel input (word w)).identViol
+         (fun x y : Segment ↦ x .nasal = y .nasal) .lhs .rhs] =
       {Cand4.d} := by
   decide +kernel
 
@@ -292,10 +293,10 @@ theorem base_priority :
 -- p. 72: the base does not misapply wherever OO-IDENT[NAS] is ranked among the constraints of (44)
 theorem base_priority_of_rank {top rest : List (ParadigmConstraint Segment)}
     (h : top ++ rest = [markedness nvOral, markedness vNas,
-      ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]) :
+      ioFaith (Correspondence.Coindexation.identViol fun x y : Segment ↦ x .nasal = y .nasal)]) :
     Cand2.a ∉ Constraint.evalOn baseChoice {.a, .b} (Constraint.recursions [.base, .derived]
-      (top ++ ooIdentity (Correspondence.Coindexation.identViolFeature
-        fun x : Segment ↦ x .nasal) :: rest)) := fun ha ↦ by
+      (top ++ ooIdentity (Correspondence.Coindexation.identViol
+        fun x y : Segment ↦ x .nasal = y .nasal) :: rest)) := fun ha ↦ by
   have := Constraint.evalOn_recursions_cons_subset ha
   rw [List.map_append, List.map_cons,
     Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl, ← List.map_append, h] at this
@@ -416,10 +417,12 @@ def epenthesis (r : Relation) : List (ParadigmConstraint Seg) :=
 
 /-- The spirantization hierarchy of (136). -/
 def spirantization (r : Relation) : List (ParadigmConstraint Seg) :=
-  [ooIdentityOf .jussive (Correspondence.Coindexation.identViolFeature continuant) r,
+  [ooIdentityOf .jussive (Correspondence.Coindexation.identViol
+      fun x y ↦ continuant x = continuant y) r,
    markedness vStop, markedness spir,
-   ooIdentityOf .imperative (Correspondence.Coindexation.identViolFeature continuant) r,
-   ioFaith (Correspondence.Coindexation.identViolFeature continuant)]
+   ooIdentityOf .imperative (Correspondence.Coindexation.identViol
+       fun x y ↦ continuant x = continuant y) r,
+   ioFaith (Correspondence.Coindexation.identViol fun x y ↦ continuant x = continuant y)]
 
 /-- The jussive paradigms of (82), from `/ya-šbē/` and `/ya-šbē-TRUNC/`, pair the base
 *yi.šə.bē* or *yiš.bē* with the jussive *yi.šeb* or *yišb*. -/

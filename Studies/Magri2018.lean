@@ -198,7 +198,7 @@ def inputAdjacency : Constraint (Candidate α) := fun c ↦
 
 /-- IDENT of a total feature `f`. -/
 def ident {F : Type*} [DecidableEq F] (f : α → F) : Constraint (Candidate α) := fun c ↦
-  c.corr.identViol (fun i ↦ f c.input[i]) fun j ↦ f c.output[j]
+  c.corr.identViol fun i j ↦ f c.input[i] = f c.output[j]
 
 variable (P Q : ∀ a : List α, Fin a.length → Prop) [∀ a, DecidablePred (P a)]
   [∀ a, DecidablePred (Q a)]
@@ -264,7 +264,7 @@ theorem IsBasic.isFaithfulness {F : Constraint (Candidate α)} (hF : IsBasic F) 
     IsFaithfulness F := fun b ↦ by
   cases hF with
   | ident f =>
-    simp +contextual [Magri2018.ident, identViol, Candidate.id, Finset.filter_eq_empty_iff]
+    simp +contextual [Magri2018.ident, identViol_eq_zero_iff, Candidate.id]
   | max => exact (isFaithful_id b).max
   | dep => exact (isFaithful_id b).dep
   | maxFeature p =>
@@ -283,7 +283,7 @@ theorem IsBasic.ficComp {F : Constraint (Candidate α)} (hF : IsBasic F)
   have hb' : ∀ c ∈ G, ∀ i j j', (i, j) ∈ c.corr → (i, j') ∈ c.corr → j = j' := fun c hc i j j' ↦
     fun h h' ↦ (integrityViol_eq_zero_iff _).1 (hb c hc) h h'
   cases hF with
-  | ident f => exact fun a b c R S _ hS h0 ↦ identViol_comp_le _ h0 (hb _ hS)
+  | ident f => exact fun a b c R S _ hS h0 ↦ identViol_comp_le (fun _ _ _ ↦ .trans) h0 (hb _ hS)
   | max => exact fun a b c R S _ _ h0 ↦ (maxViol_comp_eq h0).le
   | dep => exact fun a b c R S _ hS h0 ↦ depViol_comp_le h0 (hb _ hS)
   | maxFeature p => exact ficComp_maxOn fun _ _ _ _ _ _ h ↦ h
@@ -430,15 +430,15 @@ end Failures
 
 section Lena
 
-/-- The conjunction of IDENT of two features counts the corresponding pairs that differ in both. -/
+/-- The conjunction of IDENT of two features counts the corresponding pairs that differ in both. It
+is IDENT for the relation of agreeing in one of the two features, which is not transitive. -/
 def identAnd {α F F' : Type*} [DecidableEq F] [DecidableEq F'] (f : α → F) (f' : α → F') :
     Constraint (Candidate α) := fun c ↦
-  (c.corr.filter fun x ↦ f c.input[x.1] ≠ f c.output[x.2] ∧
-    f' c.input[x.1] ≠ f' c.output[x.2]).card
+  c.corr.identViol fun i j ↦ f c.input[i] = f c.output[j] ∨ f' c.input[i] = f' c.output[j]
 
 theorem isFaithfulness_identAnd {α F F' : Type*} [DecidableEq F] [DecidableEq F'] (f : α → F)
     (f' : α → F') : IsFaithfulness (identAnd f f') := fun b ↦ by
-  simp +contextual [identAnd, Candidate.id, Finset.filter_eq_empty_iff]
+  simp +contextual [identAnd, identViol_eq_zero_iff, Candidate.id]
 
 /-- RAISE counts the steps by which the vowels before a high vowel fall short of a high vowel, two
 for a low vowel and one for a mid vowel. -/

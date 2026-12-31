@@ -137,7 +137,7 @@ def candidates : Finset Candidate :=
 /-- `dep c f val k` counts the corresponding pairs whose output has the value `val` of the feature
 `f` and whose input lacks it, the epenthesis of that value. -/
 def dep (f : Feature) (val : Bool) (k : Candidate) : ℕ :=
-  (corr c k).depViolFeature (fun s : Segment ↦ s f = some val) .lhs .rhs
+  (corr c k).identViol (fun x y : Segment ↦ y f = some val → x f = some val) .lhs .rhs
 
 /-- The constraints of the analysis, the paper's with \*CC and DEP[+high]. -/
 inductive Con where

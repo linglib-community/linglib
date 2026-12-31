@@ -44,7 +44,7 @@ constraints are read off them.
 * The positions of a role are those of its string, whichever role it is related to, so that the
   relations of a candidate compose.
 * MAX, DEP, and the other constraints that read positions alone are applied to `c.rel r₁ r₂`. Only
-  the constraints that read segments, IDENT and the MAX and DEP of a property, are defined here.
+  the constraint that reads segments, IDENT, is defined here.
 * A constraint over binary candidates is faithfulness when the fully faithful candidate
   satisfies it, and markedness when it reads only the output string.
 
@@ -91,7 +91,7 @@ structure Coindexation (Role α : Type*) where
 
 namespace Coindexation
 
-variable {Role α F : Type*} (c : Coindexation Role α) (r₁ r₂ : Role)
+variable {Role α : Type*} (c : Coindexation Role α) (r₁ r₂ : Role)
 
 /-- The string of the role `r`. -/
 def string (r : Role) : List α := (c.form r).map Prod.fst
@@ -115,21 +115,11 @@ theorem mem_rel {i : Fin (c.form r₁).length} {j : Fin (c.form r₂).length} :
   ext ⟨j, i⟩
   simp only [mem_inv, mem_rel, and_comm]
 
-/-- IDENT(F) for the feature `f` counts the corresponding pairs that differ under `f`. -/
-def identViolFeature [DecidableEq F] (f : α → F) (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  (c.rel r₁ r₂).identViol (fun i ↦ f (c.form r₁)[i].1) fun j ↦ f (c.form r₂)[j].1
-
-/-- MAX of a privative property counts the corresponding pairs whose first member has `P` and
-whose second lacks it, the autosegment being lost. -/
-def maxViolFeature (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) :
-    ℕ :=
-  (c.rel r₁ r₂).maxViolFeature (fun i ↦ P (c.form r₁)[i].1) fun j ↦ P (c.form r₂)[j].1
-
-/-- DEP of a privative property counts the corresponding pairs whose second member has `P` and
-whose first lacks it, the autosegment being inserted. -/
-def depViolFeature (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) :
-    ℕ :=
-  (c.rel r₁ r₂).depViolFeature (fun i ↦ P (c.form r₁)[i].1) fun j ↦ P (c.form r₂)[j].1
+/-- IDENT for the relation `r` between segments counts the corresponding pairs that do not bear it.
+IDENT(F) is the case of having the same value of a feature, and MAX and DEP of a privative property
+are the cases of the implication from the one segment to the other and its converse. -/
+def identViol (r : α → α → Prop) [DecidableRel r] (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
+  (c.rel r₁ r₂).identViol fun i j ↦ r (c.form r₁)[i].1 (c.form r₂)[j].1
 
 /-! ### A string indexed by position
 
@@ -363,12 +353,13 @@ theorem isFaithfulness_depViol :
   rintro _ ⟨k, hk, rfl⟩
   simpa using hk
 
-theorem isFaithfulness_identViolFeature [DecidableEq F] (f : α → F) :
-    IsFaithfulness (α := α) (identViolFeature f · .lhs .rhs) := fun s ↦ by
-  simp only [identViolFeature, identViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff,
-    Prod.forall, mem_rel_identity, not_not, Fin.getElem_fin]
-  intro i j hij
-  simp only [identity, parallel, ofOutput, List.getElem_map, hij]
+theorem isFaithfulness_identViol {r : α → α → Prop} [DecidableRel r] (hr : ∀ x, r x x) :
+    IsFaithfulness (α := α) (identViol r · .lhs .rhs) := fun s ↦ by
+  refine identViol_eq_zero_iff.2 fun i j hij ↦ ?_
+  have h : ((identity s).form .lhs)[i].1 = ((identity s).form .rhs)[j].1 := by
+    simp only [Fin.getElem_fin, mem_rel_identity.1 hij]
+    simp only [identity, parallel, ofOutput, List.getElem_map]
+  exact h ▸ hr _
 
 @[simp] theorem maxViol_identity (s : List α) : ((identity s).rel .lhs .rhs).maxViol = 0 :=
   isFaithfulness_maxViol s

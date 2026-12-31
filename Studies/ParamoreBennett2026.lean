@@ -615,7 +615,8 @@ def ntPlace : List Segment → ℕ
 
 /-- (7c): the ranking OO-IDENT-PLACE ≫ NT PLACE ASSIMILATION. -/
 def ranking : List (ParadigmConstraint Segment) :=
-  [ooIdentity (Correspondence.Coindexation.identViolFeature place), markedness ntPlace]
+  [ooIdentity (Correspondence.Coindexation.identViol
+      fun x y ↦ place x = place y), markedness ntPlace]
 
 /-- The candidates of (7c). -/
 inductive Candidate
@@ -649,7 +650,8 @@ theorem assimilation_simplex :
     Constraint.evalOn simplex {.assimilated, .unassimilated} (ranking.map (· .base)) =
       {.assimilated} := by
   rw [show ranking.map (· .base) = [] ++ ooIdentity
-    (Correspondence.Coindexation.identViolFeature place) .base :: [markedness ntPlace .base]
+    (Correspondence.Coindexation.identViol
+        fun x y ↦ place x = place y) .base :: [markedness ntPlace .base]
       from rfl, Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl]
   decide +kernel
 
