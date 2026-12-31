@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Aristotelian.Triangle
+public import Linglib.Logic.Aristotelian.Square.Triangle
 public import Linglib.Pragmatics.RSA.Decision
 public import Linglib.Pragmatics.SignalingGame.Basic
 public import Linglib.Pragmatics.SignalingGame.Dynamics.Replicator

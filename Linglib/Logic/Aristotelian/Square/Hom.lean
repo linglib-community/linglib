@@ -1,17 +1,15 @@
 module
 
-public import Linglib.Logic.Aristotelian.Triangle
+public import Linglib.Logic.Aristotelian.Square.Triangle
 public import Linglib.Core.Order.Partition.Finpartition
 public import Mathlib.Order.SupIndep
 
 /-!
 # Squares of opposition as homomorphisms
 
-A square of opposition has an element at each vertex of the triangle of opposition: `E`, the
-conjunction `I ⊓ O` of the particulars, and `A`. In a square with the relations these three are
-pairwise disjoint and join to `⊤`, so those other than `⊥` are the cells of the partition that
-the universals `A` and `E` induce. When none is `⊥` they are pairwise contrary, the triangle whose
-vertices are all linked by contrariety.
+The elements of a square of opposition at the vertices of its triangle are pairwise disjoint and
+join to `⊤`, so those other than `⊥` are the cells of the partition that the universals `A` and `E`
+induce.
 
 The square of corners in `Finset Triangle` is therefore the generic one: the squares of a Boolean
 algebra `α` that satisfy the relations correspond to the bounded lattice homomorphisms
@@ -22,7 +20,6 @@ between corners of the square can be checked on sets of vertices.
 
 ## Main definitions
 
-* `Square.triangle sq t`: the element of the square `sq` at the vertex `t`.
 * `SquareRelations.triangleHom`: the bounded lattice homomorphism `s ↦ s.sup sq.triangle`.
 * `squareRelationsEquivHom`: the squares with the relations as the bounded lattice homomorphisms
   from `Finset Triangle`.
@@ -33,8 +30,6 @@ between corners of the square can be checked on sets of vertices.
   vertices other than `⊥`.
 * `SquareRelations.triangleHom_injective_iff`: the homomorphism of a square is injective exactly
   when no vertex is `⊥`.
-* `SquareRelations.pairwise_isContrary_triangle`: vertices none of which is `⊥` are pairwise
-  contrary.
 
 ## References
 
@@ -48,51 +43,11 @@ namespace Aristotelian
 
 variable {F α β : Type*}
 
-/-! ### The vertices of a square -/
-
-namespace Square
-
-/-- The element of a square at a vertex of its triangle. -/
-def triangle [Min α] (sq : Square α) : Triangle → α
-  | .none => sq.E
-  | .someNotAll => sq.I ⊓ sq.O
-  | .all => sq.A
-
-theorem map_triangle [Min α] [Min β] [FunLike F α β] [InfHomClass F α β] (f : F) (sq : Square α)
-    (t : Triangle) : (sq.map f).triangle t = f (sq.triangle t) := by
-  cases t <;> simp [triangle]
-
-end Square
-
-/-- The element of `corners` at each vertex is that vertex's singleton. -/
-theorem Triangle.triangle_corners (t : Triangle) :
-    Triangle.corners.triangle t = {t} := by
-  cases t <;> decide
-
 variable [BooleanAlgebra α] {sq : Square α}
-
-/-! ### The triangle -/
 
 namespace SquareRelations
 
 open Function Finset
-
-/-- The vertices of a square are pairwise disjoint. -/
-theorem pairwise_disjoint_triangle (h : SquareRelations sq) :
-    Pairwise (Disjoint on sq.triangle) := by
-  have hA : Disjoint sq.A (sq.I ⊓ sq.O) := by
-    rw [h.inf_IO_eq]; exact disjoint_compl_right.mono_right (compl_le_compl le_sup_left)
-  have hE : Disjoint sq.E (sq.I ⊓ sq.O) := by
-    rw [h.inf_IO_eq]; exact disjoint_compl_right.mono_right (compl_le_compl le_sup_right)
-  rintro (_ | _ | _) (_ | _ | _) hne <;> first
-    | exact absurd rfl hne
-    | simp only [onFun, Square.triangle]
-  exacts [hE, h.contraryAE.symm, hE.symm, hA.symm, h.contraryAE, hA]
-
-/-- The vertices of a square join to `⊤`. -/
-theorem sup_triangle (h : SquareRelations sq) : univ.sup sq.triangle = ⊤ := by
-  rw [Triangle.univ_eq, sup_insert, sup_insert, sup_singleton]
-  exact (congrArg _ h.inf_IO_sup_A).trans h.contradEI.sup_eq_top
 
 /-- The cells of the partition that the universals of a square induce are its vertices other
 than `⊥`. -/
@@ -113,22 +68,14 @@ theorem parts_minterms [DecidableEq α] (h : SquareRelations sq) :
   simp only [mem_insert, mem_singleton, Square.triangle]
   tauto
 
-/-- The vertices of a square none of which is `⊥` are pairwise contrary: any two leave room for
-the third. -/
-theorem pairwise_isContrary_triangle (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) :
-    Pairwise (IsContrary on sq.triangle) := fun s t hst ↦ by
-  obtain ⟨r, hrs, hrt⟩ : ∃ r, r ≠ s ∧ r ≠ t := by decide +revert
-  refine ⟨h.pairwise_disjoint_triangle hst, fun hc ↦ hne r <| disjoint_top.1 ?_⟩
-  rw [← hc.eq_top]
-  exact (h.pairwise_disjoint_triangle hrs).sup_right (h.pairwise_disjoint_triangle hrt)
+theorem supIndep_triangle (h : SquareRelations sq) : univ.SupIndep sq.triangle :=
+  supIndep_iff_pairwiseDisjoint.2 (h.pairwise_disjoint_triangle.set_pairwise _)
 
 /-- The homomorphism of a square sends a set of vertices to the join of its elements there. -/
 def triangleHom (h : SquareRelations sq) : BoundedLatticeHom (Finset Triangle) α where
   toFun s := s.sup sq.triangle
   map_sup' _ _ := sup_union
-  map_inf' s t :=
-    (supIndep_iff_pairwiseDisjoint.2 (h.pairwise_disjoint_triangle.set_pairwise _)).sup_inter
-      (subset_univ s) (subset_univ t)
+  map_inf' s t := h.supIndep_triangle.sup_inter (subset_univ s) (subset_univ t)
   map_top' := h.sup_triangle
   map_bot' := sup_empty
 
@@ -140,11 +87,9 @@ theorem triangleHom_injective_iff (h : SquareRelations sq) :
     Injective h.triangleHom ↔ ∀ t, sq.triangle t ≠ ⊥ := by
   refine ⟨fun hi t ht ↦ (singleton_nonempty t).ne_empty (hi ?_), fun hne ↦ ?_⟩
   · simp [ht]
-  have key {s t : Finset Triangle} (hst : h.triangleHom s = h.triangleHom t) : s ⊆ t :=
-    fun i hi ↦ by_contra fun hit ↦ hne i <| disjoint_self.1 <|
-      (Finset.disjoint_sup_right.2 fun j hj ↦ h.pairwise_disjoint_triangle
-        (ne_of_mem_of_not_mem hj hit).symm).mono_right ((le_sup hi).trans hst.le)
-  exact fun s t hst ↦ (key hst).antisymm (key hst.symm)
+  have key (s : Finset Triangle) (t : Triangle) : sq.triangle t ≤ h.triangleHom s ↔ t ∈ s :=
+    h.supIndep_triangle.le_sup_iff (subset_univ s) (mem_univ t) hne
+  exact fun s t hst ↦ Finset.ext fun i ↦ by rw [← key, hst, key]
 
 /-- The vertices of a square none of which is `⊥` are distinct. -/
 theorem triangle_injective (h : SquareRelations sq) (hne : ∀ t, sq.triangle t ≠ ⊥) :

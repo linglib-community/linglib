@@ -9,8 +9,8 @@ public import Mathlib.Order.Hom.BoundedLattice
 The square of opposition, in the form Horn surveys, has four corners `A`, `E`, `I`, `O` in a
 Boolean algebra, with contradictory diagonals and universals `A`, `E` that cannot both hold. A
 square with these relations is determined by its two universals, as `⟨A, E, Eᶜ, Aᶜ⟩`, and in it
-`A` entails `I`, `E` entails `O`, and `I` and `O` cannot both fail. Its instances for generalized
-quantifiers and for modals live with those theories.
+`A` entails `I`, `E` entails `O`, and `I` and `O` cannot both fail. The square of generalized
+quantifiers lives with their theory.
 
 Between the universals lies the conjunction `I ⊓ O = (A ⊔ E)ᶜ` of the two particulars,
 Jespersen's *some but not all* and the modal contingent. It decides how much of the square is
@@ -112,19 +112,16 @@ theorem eq_ofUniversals (h : SquareRelations sq) : sq = .ofUniversals sq.A sq.E 
   Square.ext rfl rfl h.contradEI.compl_eq.symm h.contradAO.compl_eq.symm
 
 /-- `A` entails `I`. -/
-theorem subalternAI (h : SquareRelations sq) : sq.A ≤ sq.I := by
-  rw [h.contradEI.symm.eq_compl]
-  exact le_compl_iff_disjoint_right.mpr h.contraryAE
+theorem subalternAI (h : SquareRelations sq) : sq.A ≤ sq.I :=
+  h.contradEI.le_right_iff.2 h.contraryAE
 
 /-- `E` entails `O`. -/
-theorem subalternEO (h : SquareRelations sq) : sq.E ≤ sq.O := by
-  rw [h.contradAO.symm.eq_compl]
-  exact le_compl_iff_disjoint_right.mpr h.contraryAE.symm
+theorem subalternEO (h : SquareRelations sq) : sq.E ≤ sq.O :=
+  h.contradAO.le_right_iff.2 h.contraryAE.symm
 
 /-- `I` and `O` cannot both fail. -/
-theorem subcontrIO (h : SquareRelations sq) : Codisjoint sq.I sq.O := by
-  rw [h.contradEI.symm.eq_compl, h.contradAO.symm.eq_compl, codisjoint_iff, ← compl_inf,
-    disjoint_iff.mp h.contraryAE.symm, compl_bot]
+theorem subcontrIO (h : SquareRelations sq) : Codisjoint sq.I sq.O :=
+  h.contradAO.codisjoint.mono_left h.subalternAI
 
 /-- The relations of the square survive inner negation. -/
 protected theorem inner (h : SquareRelations sq) : SquareRelations sq.inner :=
@@ -171,8 +168,7 @@ theorem inf_IO_sup_E (h : SquareRelations sq) : sq.I ⊓ sq.O ⊔ sq.E = sq.O :=
 
 /-- `A` entails `I` strictly exactly when the two particulars can hold together. -/
 theorem lt_AI_iff (h : SquareRelations sq) : sq.A < sq.I ↔ sq.I ⊓ sq.O ≠ ⊥ := by
-  rw [lt_iff_le_not_ge, and_iff_right h.subalternAI, ne_eq, ← disjoint_iff,
-    ← le_compl_iff_disjoint_right, h.contradAO.symm.compl_eq]
+  rw [lt_iff_le_not_ge, and_iff_right h.subalternAI, h.contradAO.le_left_iff, disjoint_iff]
 
 /-- `E` entails `O` strictly exactly when the two particulars can hold together. -/
 theorem lt_EO_iff (h : SquareRelations sq) : sq.E < sq.O ↔ sq.I ⊓ sq.O ≠ ⊥ := by
