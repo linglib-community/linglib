@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Category.Verb.Form
+public import Linglib.Morphology.Word.VerbForm
 public import Linglib.Languages.Turkish.Morphotactics
 public import Linglib.Syntax.Clause.Chaining
 

@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.List.Sublists
 public import Linglib.Morphology.Inflection.Paradigm.Word
 public import Linglib.Morphology.Word.Features
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 
 /-!
 # Auxiliaries

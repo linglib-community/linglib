@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Reference.Context.Role
+public import Linglib.Syntax.Person.Role
 public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Finset.Sups
 public import Mathlib.Data.Fintype.Powerset

@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.Temporal.PointAlgebra.Basic
 public import Linglib.Semantics.Denotation
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 
 /-!
 # Grammatical tense

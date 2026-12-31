@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Languages.English.Verbs.Basic
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 
 /-!
 # English tense forms

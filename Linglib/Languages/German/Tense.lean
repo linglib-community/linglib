@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.German.Modals
 public import Linglib.Languages.German.Verbs
-public import Linglib.Syntax.Category.Verb.Tense
+public import Linglib.Morphology.Word.Tense
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 

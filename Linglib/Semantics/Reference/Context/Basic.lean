@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Reference.Context.Role
+public import Linglib.Syntax.Person.Role
 
 /-!
 # The context of utterance

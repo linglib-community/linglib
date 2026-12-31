@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Data.Finset.Lattice.Fold
 public import Linglib.Core.Order.UpperLower.Finset
-public import Linglib.Semantics.Reference.Context.Role
+public import Linglib.Syntax.Person.Role
 public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Concept
