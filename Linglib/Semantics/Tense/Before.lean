@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Temporal.IntervalProperty
+public import Linglib.Semantics.Negation.Strength.Hom
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -26,6 +27,7 @@ property of being a subinterval of `i`, and an accomplishment over `i` the prope
 
 * `Tense.beforeEver_iff_not_subset_upperClosure`: *before* is *not yet*.
 * `Tense.beforeEver_sup`: *before ever* is anti-additive in its temporal clause.
+* `Tense.hasStrength_beforeClause_iff`: it is no stronger than anti-additive.
 
 ## References
 
@@ -93,5 +95,38 @@ theorem beforeEver_sup_right : beforeEver A (B ⊔ C) ↔ beforeEver A B ∧ bef
 theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :
     beforeEver A (p ⊔ q) = (beforeEver A p ⊓ beforeEver A q) :=
   propext beforeEver_sup_right
+
+/-! ### Strength of negation -/
+
+open Negation
+
+/-- A time line and the run times of a main clause. -/
+structure MainClause where
+  /-- The times. -/
+  T : Type
+  /-- The times are linearly ordered. -/
+  [ord : LinearOrder T]
+  /-- The run times of the main clause. -/
+  A : NonemptyInterval T → Prop
+
+attribute [instance] MainClause.ord
+
+/-- A *before*-clause, as a function of the clause. -/
+abbrev beforeClause (p : MainClause) : (NonemptyInterval p.T → Prop) → Prop :=
+  beforeEver p.A
+
+/-- A *before*-clause is anti-additive and no stronger. -/
+theorem hasStrength_beforeClause_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (beforeClause p) s) ↔ s ≤ .antiAdditive := by
+  refine forall_hasStrength_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
+  obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
+  have := (h ⟨ℕ, ⊥⟩).map_bot
+  simp [beforeEver] at this
+
+theorem not_monotone_beforeClause : ¬ ∀ p, Monotone (beforeClause p) :=
+  not_forall.2 ⟨⟨ℕ, (· = NonemptyInterval.pure 0)⟩, fun h ↦
+    let ⟨t, _, ht⟩ := h (bot_le (a := ⊤))
+      ⟨0, ⟨_, rfl, by simp⟩, fun _ ⟨_, hi, _⟩ ↦ hi.elim⟩
+    lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)⟩
 
 end Tense

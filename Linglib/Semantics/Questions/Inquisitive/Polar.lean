@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Inquisitive.Generate
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 
 /-!
 # Polar questions

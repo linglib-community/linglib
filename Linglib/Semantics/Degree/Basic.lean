@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.UpperLower.Basic
 

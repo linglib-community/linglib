@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 public import Linglib.Semantics.Quantifier.NumberTree.Det
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.GroupTheory.GroupAction.Basic

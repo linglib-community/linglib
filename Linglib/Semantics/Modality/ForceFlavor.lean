@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.BoundedOrder.Basic

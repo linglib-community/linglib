@@ -5,23 +5,59 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Context.Boolean
+public import Linglib.Semantics.Polarity.Boolean
 public import Linglib.Semantics.Quantifier.Counting
 
 /-!
-# Contexts from determiners
+# Strengths of negation of determiners
+
+A determiner is right anti-additive if it distributes over unions in its scope, turning them into
+intersections, and left anti-additive if it does so in its restrictor. These are the anti-additive
+strength of negation in each argument.
 
 The scope of *nobody* and the restrictors of *every* and *no* are anti-additive and no stronger.
 The scopes of *few* and *at most n* are monotone decreasing and no stronger.
 
+## Main results
+
+* `Quantifier.Det.rightAntiAdditive_iff_hasStrength`
+* `Quantifier.Det.leftAntiAdditive_iff_hasStrength`
+* `Quantifier.hasStrength_nobody_iff`, `Quantifier.hasStrength_fewScope_iff`,
+  `Quantifier.hasStrength_atMostScope_iff`: the strengths of negation in the scope.
+* `Quantifier.hasStrength_universalRestrictor_iff`, `Quantifier.hasStrength_noRestrictor_iff`: the
+  strengths of negation in the restrictor.
+
 ## References
 
+* [peters-westerstahl-2006]
 * [zwarts-1998]
 -/
 
 @[expose] public section
 
-namespace PolarityItem.Context
+namespace Quantifier.Det
+
+open Negation
+
+variable {α : Type*} {d : Det α}
+
+/-- A determiner is right anti-additive iff its scope is an anti-additive context at every
+restrictor. -/
+theorem rightAntiAdditive_iff_hasStrength :
+    d.RightAntiAdditive ↔ ∀ A, HasStrength (d A) .antiAdditive :=
+  ⟨fun h A B B' ↦ propext (h A B B'), fun h A B B' ↦ Iff.of_eq (h A B B')⟩
+
+/-- A determiner is left anti-additive iff its restrictor is an anti-additive context at every
+scope. -/
+theorem leftAntiAdditive_iff_hasStrength :
+    d.LeftAntiAdditive ↔ ∀ B, HasStrength (d · B) .antiAdditive :=
+  ⟨fun h B A A' ↦ propext (h A A' B), fun h A A' B ↦ Iff.of_eq (h B A A')⟩
+
+end Quantifier.Det
+
+namespace Quantifier
+
+open Negation PolarityItem.Context
 
 open Negation Presupposition Quantifier
 
@@ -41,10 +77,10 @@ structure BoundedPredicate extends FinitePredicate where
 abbrev nobody (p : Predicate) : Set p.ι → Prop := Det.no p.A
 
 /-- *Few*, as a function of its scope. -/
-abbrev few (p : FinitePredicate) : Set p.ι → Prop := Det.few p.A
+abbrev fewScope (p : FinitePredicate) : Set p.ι → Prop := Det.few p.A
 
 /-- *At most n*, as a function of its scope. -/
-abbrev atMost (p : BoundedPredicate) : Set p.ι → Prop := Det.atMost p.n p.A
+abbrev atMostScope (p : BoundedPredicate) : Set p.ι → Prop := Det.atMost p.n p.A
 
 /-- A universal, as a function of its restrictor. -/
 abbrev universalRestrictor (p : Predicate) : Set p.ι → Prop := fun R ↦ Det.every R p.A
@@ -61,8 +97,8 @@ theorem hasStrength_nobody_iff {s : Negation.Strength} :
       Det.not_forall_every_sup (a := true) (b := false) trivial trivial (by decide)⟩
 
 /-- The scope of *few* is monotone decreasing and no stronger. -/
-theorem hasStrength_few_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (few p) s) ↔ s ≤ .monotoneDecreasing := by
+theorem hasStrength_fewScope_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (fewScope p) s) ↔ s ≤ .monotoneDecreasing := by
   refine forall_hasStrength_iff_le (fun p ↦ Det.scopeAntitone_few p.A) fun s hs h ↦ ?_
   have := ((h ⟨⟨Fin 3, Set.univ⟩⟩).of_le (s := .antiAdditive)
     (by revert hs; cases s <;> decide)) {0} {1}
@@ -72,8 +108,8 @@ theorem hasStrength_few_iff {s : Negation.Strength} :
   decide
 
 /-- The scope of *at most n* is monotone decreasing and no stronger. -/
-theorem hasStrength_atMost_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (atMost p) s) ↔ s ≤ .monotoneDecreasing := by
+theorem hasStrength_atMostScope_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (atMostScope p) s) ↔ s ≤ .monotoneDecreasing := by
   refine forall_hasStrength_iff_le (fun p ↦ Det.scopeAntitone_atMost p.n p.A) fun s hs h ↦ ?_
   have := ((h ⟨⟨⟨Bool, Set.univ⟩⟩, 1⟩).of_le (s := .antiAdditive)
     (by revert hs; cases s <;> decide)) {true} {false}
@@ -104,11 +140,11 @@ theorem not_monotone_nobody : ¬ ∀ p, Monotone (nobody p) :=
   not_forall.2 ⟨⟨Unit, Set.univ⟩,
     fun h ↦ h (bot_le (a := ⊤)) (fun _ _ hx ↦ hx) (Set.mem_univ ()) trivial⟩
 
-theorem not_monotone_few : ¬ ∀ p, Monotone (few p) :=
+theorem not_monotone_fewScope : ¬ ∀ p, Monotone (fewScope p) :=
   not_forall.2 ⟨⟨⟨Unit, Set.univ⟩⟩, fun h ↦ absurd
     (h (a := ∅) (b := Set.univ) (Set.empty_subset _) (by decide)) (by decide)⟩
 
-theorem not_monotone_atMost : ¬ ∀ p, Monotone (atMost p) :=
+theorem not_monotone_atMostScope : ¬ ∀ p, Monotone (atMostScope p) :=
   not_forall.2 ⟨⟨⟨⟨Unit, Set.univ⟩⟩, 0⟩, fun h ↦ absurd
     (h (a := ∅) (b := Set.univ) (Set.empty_subset _) (by decide)) (by decide)⟩
 
@@ -120,4 +156,4 @@ theorem not_monotone_noRestrictor : ¬ ∀ p, Monotone (noRestrictor p) :=
   not_forall.2 ⟨⟨Unit, Set.univ⟩,
     fun h ↦ h (bot_le (a := ⊤)) (Set.empty_subset _) (Set.mem_univ ()) (Set.mem_univ ())⟩
 
-end PolarityItem.Context
+end Quantifier

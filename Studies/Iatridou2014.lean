@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Iatridou2014
 public import Linglib.Semantics.Aspect.Perfect
-public import Linglib.Semantics.Polarity.Context.Clause
+public import Linglib.Semantics.Tense.Since
 public import Linglib.Semantics.Reference.Definite.Description
 
 /-!
@@ -38,7 +38,7 @@ times and not events, and its restrictor may vary with the evaluation time.
 
 namespace Iatridou2014
 
-open Aspect Definite Presupposition PolarityItem Tense
+open Aspect Definite Presupposition Tense
 
 section Construction
 
@@ -111,7 +111,7 @@ end Construction
 /-! ### Licensing -/
 
 /-- The construction with the clause a uniqueness definite, as a function of the clause. -/
-noncomputable abbrev sinceUnique (m : Context.Ago) : Set m.T → m.T → Trivalent :=
+noncomputable abbrev sinceUnique (m : Ago) : Set m.T → m.T → Trivalent :=
   fun p ↦ sinceConstruction m.ago (unique fun (_ : Unit) _ ↦ p) ()
 
 -- (129)
@@ -126,13 +126,13 @@ entailing in the clause, where von Fintel's meaning is Strawson downward entaili
 time line not Strawson upward entailing. -/
 theorem strawsonAntitone_and_strawsonMonotone_sinceUnique :
     ((∀ m, StrawsonAntitone (sinceUnique m)) ∧ ∀ m, StrawsonMonotone (sinceUnique m)) ∧
-      (∀ m, StrawsonAntitone (Context.sinceTemporal m)) ∧
-        ¬ ∀ m, StrawsonMonotone (Context.sinceTemporal m) :=
-  have h (m : Context.Ago) :=
+      (∀ m, StrawsonAntitone (sinceTemporal m)) ∧
+        ¬ ∀ m, StrawsonMonotone (sinceTemporal m) :=
+  have h (m : Ago) :=
     strawsonMonotone_and_strawsonAntitone_sinceConstruction_unique m.ago ()
   have hm (T : Type) : Monotone fun (p : Set T) (_ : Unit) (_ : T) ↦ p := fun _ _ h _ _ ↦ h
   ⟨⟨fun m ↦ (h m).2.comp_monotone (hm _), fun m ↦ (h m).1.comp_monotone (hm _)⟩,
-    Context.strawsonAntitone_sinceTemporal, Context.not_strawsonMonotone_sinceTemporal⟩
+    strawsonAntitone_sinceTemporal, not_strawsonMonotone_sinceTemporal⟩
 
 /-! ### The examples -/
 

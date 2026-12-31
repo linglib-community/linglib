@@ -8,7 +8,7 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Languages.English.NumeralModifiers
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.English.Verbs.Basic
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Mathlib.Basic.Rel
 
 /-!

@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Semantics.Degree.Basic
+public import Linglib.Semantics.Negation.Strength.Hom
+public import Linglib.Semantics.Quantifier.Basic
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -15,6 +17,7 @@ of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 ## Main definitions
 
 * `Polarity.Comparative`: the comparative of a polarity.
+* `Degree.exceeds`: an individual measures above every degree of a clause.
 
 ## Main results
 
@@ -24,6 +27,8 @@ of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 * `Polarity.comparative_positive_lowerClosure_lowerClosure`: on a linear scale, some degree of the
   matrix clause is above every degree of the than-clause.
 * `Polarity.eq_of_comparative_smul_Iic`: extents that stand in a comparative have one polarity.
+* `Degree.hasStrength_exceeds_iff`: the clausal comparative is anti-additive in its clause and no
+  stronger.
 
 ## Implementation notes
 
@@ -31,10 +36,15 @@ The comparative is stated of arbitrary sets of degrees and does not ask that eit
 element. The comparative of the greatest degree of the than-clause is the stronger
 max-quantified comparative.
 
+`Degree.exceeds` also serves for *too … to*, which places an individual above every degree of its
+clause.
+
 ## References
 
 * [heim-2006]
 * [buring-2007]
+* [hoeksema-1983]
+* [meier-2003]
 -/
 
 @[expose] public section
@@ -102,3 +112,46 @@ theorem eq_of_comparative_smul_Iic [LinearOrder D] [NoMaxOrder D] {m p q : Polar
   · exact eq_of_smul_Iic_subset (comparative_negative.1 h).subset
 
 end Polarity
+
+/-! ### Strength of negation -/
+
+namespace Degree
+
+open Negation Quantifier
+
+/-- A measure of individuals on a linearly ordered scale, and the individual compared. -/
+structure Measured where
+  /-- The individuals. -/
+  E : Type
+  /-- The degrees. -/
+  D : Type
+  /-- The degrees are linearly ordered. -/
+  [ord : LinearOrder D]
+  /-- The measure. -/
+  μ : E → D
+  /-- The individual compared. -/
+  x : E
+
+attribute [instance] Measured.ord
+
+/-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
+abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ ∀ d ∈ Δ, d < p.μ p.x
+
+/-- The clausal comparative is anti-additive and no stronger. -/
+theorem hasStrength_exceeds_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
+  have hfg (p : Measured) : exceeds p =
+      Det.every (Set.Ici (p.μ p.x)) ∘ compl :=
+    funext fun _ ↦ propext ⟨fun h _ hd hd' ↦ (h _ hd').not_ge hd,
+      fun h _ hd ↦ not_le.1 fun hd' ↦ h hd' hd⟩
+  forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
+    (g := fun p : Measured ↦ Det.every (Set.Ici (p.μ p.x))) hfg
+    (fun p ↦ Det.every_inf (Set.Ici (p.μ p.x)))
+    ⟨⟨ℕ, ℕ, id, 0⟩, Det.not_forall_every_sup (a := 0) (b := 1) (Set.mem_Ici.2 le_rfl)
+      (Set.mem_Ici.2 zero_le_one) zero_ne_one⟩
+
+theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
+  not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
+    lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) 1 (Set.mem_univ 1))⟩
+
+end Degree

@@ -281,9 +281,10 @@ implicature that exhaustification against its alternative gives it: the excluded
 *think*, the existential dual for *be certain*. -/
 def Environment.EnrichedDE : Environment → Prop
   | .negation => ∀ α, Antitone (Context.negation α)
-  | .everyRestrictor => ∀ p, Antitone (Context.universalRestrictor p)
-  | .notThink => ∀ p : Accessibility, Antitone fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ
-  | .notCertain => ∀ p : Accessibility,
+  | .everyRestrictor => ∀ p, Antitone (Quantifier.universalRestrictor p)
+  | .notThink => ∀ p : Clause.Embedding.Accessibility,
+      Antitone fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ
+  | .notCertain => ∀ p : Clause.Embedding.Accessibility,
       Antitone fun P : Set p.W ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P
   | .noOneThinks => ∀ p : Gajewski2007.People,
       Antitone fun P : Set p.W ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)
@@ -306,7 +307,7 @@ instance (e : Environment) : Decidable e.EnrichedDE :=
   match e with
   | .negation => isTrue (Context.hasStrength_negation .monotoneDecreasing)
   | .everyRestrictor => isTrue
-      (Context.hasStrength_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
+      (Quantifier.hasStrength_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
   | .notThink => isTrue enrichedDE_notThink
   | .notCertain => isFalse not_enrichedDE_notCertain
   | .noOneThinks => isTrue enrichedDE_noOneThinks

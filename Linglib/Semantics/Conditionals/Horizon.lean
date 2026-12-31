@@ -130,4 +130,43 @@ theorem strawsonMonotone_horizonCounterfactual_iff :
   exact horizonCounterfactual_eq_true_iff.2
     ⟨⟨w, hw.1, hpp' hw.2⟩, Set.inter_subset_left.trans hsub⟩
 
+/-! ### Strength of negation -/
+
+open Negation
+
+/-- The modal horizon and the consequent of a counterfactual. -/
+structure Horizon where
+  /-- The evaluation indices. -/
+  I : Type
+  /-- The worlds. -/
+  W : Type
+  /-- The modal horizon. -/
+  horizon : I → Set W
+  /-- The consequent. -/
+  q : Set W
+
+/-- A conditional, as a function of its antecedent. -/
+noncomputable abbrev antecedent (p : Horizon) : Set p.W → p.I → Trivalent :=
+  fun P ↦ horizonCounterfactual p.horizon P p.q
+
+theorem not_strawsonMonotone_antecedent :
+    ¬ ∀ p, StrawsonMonotone (antecedent p) :=
+  not_forall.2 ⟨⟨Unit, Bool, fun _ ↦ .univ, {Bool.true}⟩,
+    not_strawsonMonotone_horizonCounterfactual (i := ()) ⟨Bool.true, by simp⟩ (by simp)⟩
+
+/-- The antecedent of a conditional is anti-additive if its presupposition is granted. -/
+theorem strawsonAntiAdditive_antecedent :
+    ∀ p, StrawsonAntiAdditive (antecedent p) :=
+  fun p ↦ strawsonAntiAdditive_horizonCounterfactual p.horizon p.q
+
+theorem strawsonAntitone_antecedent : ∀ p, StrawsonAntitone (antecedent p) :=
+  fun p ↦ (strawsonAntiAdditive_antecedent p).strawsonAntitone
+
+/-- The antecedent of a conditional is not monotone decreasing if its presupposition is counted. -/
+theorem not_hasStrength_antecedent :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (antecedent p x))
+      .monotoneDecreasing := fun h ↦
+  not_antitone_posExt_horizonCounterfactual (i := ()) ⟨(), by simp⟩
+    (h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩)
+
 end Conditional

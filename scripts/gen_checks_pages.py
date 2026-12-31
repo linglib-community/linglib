@@ -92,7 +92,7 @@ TOPICS = {
         "polarity-items": "Semantics/Polarity/Item",
         "the-strengths-of-negation": "Semantics/Negation/Strength/Basic",
         "strength-as-order-theory": "Semantics/Negation/Strength/Hom",
-        "the-strength-of-each-construction": "Semantics/Polarity/Context/Boolean",
+        "the-strength-of-each-construction": "Semantics/Polarity/Boolean",
         "domains": "Semantics/Polarity/Environment",
     }),
 }

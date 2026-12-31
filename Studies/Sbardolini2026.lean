@@ -3,10 +3,11 @@ module
 public import Linglib.Data.Examples.Sbardolini2026
 public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Logic.Trivalent.Supervaluation
-public import Linglib.Semantics.Polarity.Context.Attitude
-public import Linglib.Semantics.Polarity.Context.Clause
-public import Linglib.Semantics.Polarity.Context.Focus
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Embedding.Doubt
+public import Linglib.Semantics.Embedding.Preference.BestWorlds
+public import Linglib.Semantics.Conditionals.Horizon
+public import Linglib.Semantics.Focus.Particles
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Core.Data.Part.Iota
@@ -317,8 +318,8 @@ one premise or with any number, its judgment follows. -/
 section Table
 
 -- The inner negation of a possibility modal is the verb of doubting.
-theorem innerNeg_some_accessible (p : Accessibility) :
-    Det.some.innerNeg {v | (p.w, v) ∈ p.R} = doubtVerb p :=
+theorem innerNeg_some_accessible (p : Clause.Embedding.Accessibility) :
+    Det.some.innerNeg {v | (p.w, v) ∈ p.R} = Clause.Embedding.doubtVerb p :=
   funext fun P ↦ propext
     ⟨fun ⟨_, hv, hvP⟩ hc ↦ hvP (hc hv), fun h ↦ by
       by_contra hne
@@ -385,9 +386,9 @@ theorem judgment_mostRestrictor :
     strawsonMonotone_restrictor_iff.1 (h (Fin 3) B).strawsonMonotone) (by decide)
 
 -- *If Mary drank anything, she got sick*
-theorem judgment_antecedent : (∀ p, StrawsonMultiplicative (conditionalAntecedent p)) ↔
+theorem judgment_antecedent : (∀ p, StrawsonMultiplicative (Conditional.antecedent p)) ↔
     Examples.table1_antecedent.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_strawsonMonotone_conditionalAntecedent fun p ↦ (h p).strawsonMonotone)
+  iff_of_false (fun h ↦ Conditional.not_strawsonMonotone_antecedent fun p ↦ (h p).strawsonMonotone)
     (by decide)
 
 -- *\*If Mary got sick, she drank anything*
@@ -403,7 +404,8 @@ theorem judgment_possibility :
     ((∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.some R w)) ↔
       Examples.table1_possibility.judgment = .ungrammatical) ∧
     ∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMonotone (modal Det.some R w) :=
-  ⟨iff_of_false (fun h ↦ absurd ((hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun p ↦
+  ⟨iff_of_false (fun h ↦ absurd (
+      (Clause.Embedding.hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun p ↦
       innerNeg_some_accessible p ▸
         strawsonMultiplicative_scope_iff_hasStrength.1 (h p.W p.R p.w)) (by decide))
       (by decide),
@@ -414,7 +416,7 @@ theorem judgment_necessity :
     (∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.every R w)) ↔
       Examples.table1_necessity.judgment = .ungrammatical :=
   iff_of_true (fun W R w ↦ strawsonMultiplicative_scope_iff_hasStrength.2
-    ((hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl ⟨W, R, w⟩)) rfl
+    ((Clause.Embedding.hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl ⟨W, R, w⟩)) rfl
 
 -- *\*Zero or more students read anything*: a tautology is SUM, and downward entailing as well.
 theorem judgment_tautology :
@@ -449,9 +451,10 @@ theorem judgment_theScope :
   iff_of_true (fun _ _ ↦ strawsonMultiplicative_definite_scope) rfl
 
 -- *Only Mary sold any books*
-theorem judgment_only : (∀ p, StrawsonMultiplicative (onlyFocus p)) ↔
+theorem judgment_only : (∀ p, StrawsonMultiplicative (Focus.onlyFocus p)) ↔
     Examples.table1_only.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_strawsonMonotone_onlyFocus fun p ↦ (h p).strawsonMonotone) (by decide)
+  iff_of_false (fun h ↦ Focus.not_strawsonMonotone_onlyFocus fun p ↦ (h p).strawsonMonotone)
+    (by decide)
 
 -- *\*It is Mary who sold any books*
 theorem judgment_cleft :
@@ -460,9 +463,10 @@ theorem judgment_cleft :
   iff_of_true (fun _ _ ↦ strawsonMultiplicative_cleft) rfl
 
 -- *John is sorry that Mary sold any books*
-theorem judgment_sorry : (∀ p, StrawsonMultiplicative (adversative p)) ↔
+theorem judgment_sorry : (∀ p, StrawsonMultiplicative (Desire.BestWorlds.adversative p)) ↔
     Examples.table1_sorry.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_strawsonMonotone_adversative fun p ↦ (h p).strawsonMonotone) (by decide)
+  iff_of_false (fun h ↦ Desire.BestWorlds.not_strawsonMonotone_adversative fun p ↦
+    (h p).strawsonMonotone) (by decide)
 
 -- *Most professors who understand anything are very appreciative* (7c): the restrictor of *most*
 -- is not Strawson downward entailing either.

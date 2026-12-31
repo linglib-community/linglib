@@ -3,7 +3,7 @@ module
 public import Linglib.Languages.Dutch.PolarityItems
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
@@ -63,10 +63,10 @@ def Holds : Expression → Negation.Strength → Prop
     ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
   | .not, s => ∀ α : Type, Negation.HasStrength (compl : Set α → Set α) s
 
-open Context in
+open Quantifier in
 instance : ∀ q s, Decidable (Holds q s)
-  | .atMost, _ => decidable_of_iff _ hasStrength_atMost_iff.symm
-  | .few, _ => decidable_of_iff _ hasStrength_few_iff.symm
+  | .atMost, _ => decidable_of_iff _ hasStrength_atMostScope_iff.symm
+  | .few, _ => decidable_of_iff _ hasStrength_fewScope_iff.symm
   | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ hasStrength_nobody_iff.symm
   | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 

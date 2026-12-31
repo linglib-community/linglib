@@ -1,9 +1,9 @@
 module
 
-public import Linglib.Semantics.Polarity.Context.Attitude
-public import Linglib.Semantics.Polarity.Context.Clause
-public import Linglib.Semantics.Polarity.Context.Degree
-public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Embedding.Doubt
+public import Linglib.Semantics.Tense.Before
+public import Linglib.Semantics.Degree.Comparative
+public import Linglib.Semantics.Quantifier.NegationStrength
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Languages.English.PolarityItems
@@ -196,9 +196,9 @@ def Expression.IsTrigger : Expression → Prop
   | .det d => ∀ p : FinitePredicate, Antitone fun R : Set p.ι ↦ (d.denote R p.A : Prop)
   | .qnp d => ∀ p : FinitePredicate, Antitone (d.denote p.A)
   | .without => ∀ p, Antitone (Context.withoutClause p)
-  | .before => ∀ p, Antitone (Context.beforeClause p)
-  | .tooTo => ∀ p, Antitone (Context.exceeds p)
-  | .doubt => ∀ p, Antitone (Context.doubtVerb p)
+  | .before => ∀ p, Antitone (Tense.beforeClause p)
+  | .tooTo => ∀ p, Antitone (Degree.exceeds p)
+  | .doubt => ∀ p, Antitone (Clause.Embedding.doubtVerb p)
   | .antecedent => ∀ (W : Type) (q : Set W), Antitone fun P : Set W ↦ Pᶜ ∪ q
   | .onlyNP => ∀ p : Predicate, Antitone fun Q : Set (Set p.ι) ↦ p.A ⊆ ⋂₀ Q
   | .«only» => ∀ p : Predicate, Antitone fun P : Set p.ι ↦ P ⊆ p.A
@@ -281,14 +281,14 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
     exact iff_of_true ((hasStrength_withoutClause_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | before =>
-    exact iff_of_true ((hasStrength_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide))
-      (by decide)
+    exact iff_of_true
+      ((Tense.hasStrength_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide)) (by decide)
   | tooTo =>
-    exact iff_of_true ((hasStrength_exceeds_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((Degree.hasStrength_exceeds_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | doubt =>
-    exact iff_of_true ((hasStrength_doubtVerb_iff (s := .monotoneDecreasing)).2 (by decide))
-      (by decide)
+    exact iff_of_true (Clause.Embedding.hasStrength_doubtVerb_iff (s := .monotoneDecreasing) |>.2
+      (by decide)) (by decide)
   | antecedent => exact iff_of_true (fun _ q ↦ antitone_materialAntecedent q) (by decide)
   | onlyNP =>
     have hde : Expression.onlyNP.IsTrigger :=

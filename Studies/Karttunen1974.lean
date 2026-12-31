@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Tense.Before
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Polarity.Basic
+public import Linglib.Logic.Polarity
 public import Linglib.Languages.English.TemporalConnectives
 public import Linglib.Languages.Finnish.TemporalConnectives
 public import Linglib.Languages.German.TemporalConnectives

@@ -100,4 +100,37 @@ theorem strawsonMonotone_since_iff : StrawsonMonotone (since ago) ↔ ∀ t, t �
 
 end Since
 
+/-! ### Strength of negation -/
+
+open Negation
+
+/-- A time line and the shift back to the reference time of *since*. -/
+structure Ago where
+  /-- The times. -/
+  T : Type
+  /-- The times are linearly ordered. -/
+  [ord : LinearOrder T]
+  /-- The shift back. -/
+  ago : T → T
+
+attribute [instance] Ago.ord
+
+/-- Temporal *since*, as a function of its clause. -/
+noncomputable abbrev sinceTemporal (p : Ago) : Set p.T → p.T → Trivalent := since p.ago
+
+theorem not_strawsonMonotone_sinceTemporal : ¬ ∀ p, StrawsonMonotone (sinceTemporal p) :=
+  not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_strawsonMonotone_since (t := 0) (by simp)⟩
+
+/-- Temporal *since* is anti-additive if its presupposition is granted. -/
+theorem strawsonAntiAdditive_sinceTemporal : ∀ p, StrawsonAntiAdditive (sinceTemporal p) :=
+  fun p ↦ strawsonAntiAdditive_since p.ago
+
+theorem strawsonAntitone_sinceTemporal : ∀ p, StrawsonAntitone (sinceTemporal p) :=
+  fun p ↦ (strawsonAntiAdditive_sinceTemporal p).strawsonAntitone
+
+/-- Temporal *since* is not monotone decreasing if its presupposition is counted. -/
+theorem not_hasStrength_sinceTemporal :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (sinceTemporal p x)) .monotoneDecreasing := fun h ↦
+  not_antitone_posExt_since _ (h ⟨ℤ, (· - 5)⟩)
+
 end Tense
