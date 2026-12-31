@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Relevance
+public import Linglib.Semantics.Questions.Partition.Relevance
 public import Linglib.Semantics.Alternatives.Restriction
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Focus.Particles

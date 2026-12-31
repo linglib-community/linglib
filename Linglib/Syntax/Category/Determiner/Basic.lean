@@ -8,9 +8,9 @@ module
 public import Mathlib.Data.Finset.Image
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Definite.Use
+public import Linglib.Syntax.Category.Determiner.Quantificational
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
 public import Linglib.Syntax.Number.Basic
-public import Linglib.Semantics.Quantifier.Symbol
 
 /-!
 # Determiners
@@ -23,14 +23,12 @@ definiteness it marks, the number it selects, and the uses of a definite descrip
 among the anaphoric use, the two situational uses, and the two bridging uses that Hawkins
 distinguishes. A demonstrative is a demonstrative pronoun used before a noun, a proform whose
 deictic content is the person feature value of the referents in whose vicinity it locates its
-referent, [+speaker] for English *this*. A quantificational determiner records the number it
-selects, whether it takes mass nouns and the determiner symbols that name its readings.
+referent, [+speaker] for English *this*. A quantificational determiner records its readings.
 
 ## Main definitions
 
-* `Determiner`: the base record, a surface form.
-* `Article`, `QuantificationalDeterminer`, `PossessiveDeterminer`: the kinds of determiner other
-  than the demonstrative, which is a `DemonstrativePronoun`.
+* `Article`, `PossessiveDeterminer`: the records of an article and of a possessive determiner. A
+  demonstrative is a `DemonstrativePronoun`.
 * `Determiner.Entry`: a determiner of one of the four kinds, with `Determiner.Entry.kind` and
   `Determiner.Entry.Selects`.
 * `Determiner.Inventory`: the determiners of a language.
@@ -40,7 +38,7 @@ selects, whether it takes mass nouns and the determiner symbols that name its re
 The records carry no denotation and no classification by a theory of definiteness. Articles,
 demonstratives, and possessives denote definite descriptions, a determiner symbol denotes a
 generalized quantifier, and the strengths of Schwarz are read off an article's uses; each is defined
-in a file that imports this one.
+in the semantics.
 
 An inventory is a type synonym of `List Determiner.Entry` and not an abbreviation, so that its
 operations resolve by dot notation; its membership is the list's.
@@ -58,14 +56,6 @@ operations resolve by dot notation; its membership is the list's.
 -/
 
 @[expose] public section
-
-
-/-- A determiner has a surface form, a representative morpheme, or a construction label. The
-specializations extend it. -/
-structure Determiner where
-  /-- The surface form. -/
-  form : String
-  deriving DecidableEq, Repr
 
 namespace Determiner
 
@@ -96,20 +86,6 @@ structure Article extends Determiner where
   /-- The grammatical number the article selects, or none when it is number-neutral, as English
   *a* selects the singular. -/
   numberRestriction : Option Number := none
-  deriving DecidableEq
-
-/-- A quantificational determiner records its readings, the determiner symbols whose
-denotations it may have, and what its denotation leaves open, the grammatical number it selects
-and whether it selects mass nouns, since synonymous determiners such as *every* and *all* differ
-there. Everything a reading fixes, its force, monotonicity, strength, and conservativity, is a
-theorem about the reading. -/
-structure QuantificationalDeterminer extends Determiner where
-  /-- The readings available for the determiner, empty when its standard is left to context. -/
-  readings : Finset Quantifier.Det.Symbol := ∅
-  /-- The grammatical number the determiner selects, or none when it is number-neutral. -/
-  numberRestriction : Option Number := none
-  /-- The determiner selects mass nouns. -/
-  selectsMass : Bool := false
   deriving DecidableEq
 
 /-- A possessive determiner denotes a definite through a possession relation. -/

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Determiner
+public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!
 # French determiners

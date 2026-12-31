@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Alternatives.Symmetric
-public import Linglib.Semantics.Exhaustification.Relevance
+public import Linglib.Semantics.Questions.Partition.Relevance
 public import Studies.Katzir2007
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Semantics.Exhaustification.InnocentExclusion

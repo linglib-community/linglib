@@ -1,7 +1,7 @@
 module
 
 public import Studies.BarLevFox2020
-public import Linglib.Semantics.Exhaustification.Pruning
+public import Linglib.Semantics.Questions.Partition.Pruning
 public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Data.Statistics.KrizChemla2015
 

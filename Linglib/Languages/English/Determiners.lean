@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Determiner
+public import Linglib.Syntax.Category.Determiner.Basic
 public import Linglib.Languages.English.Phonology
 public import Linglib.Languages.English.Pronouns
 
