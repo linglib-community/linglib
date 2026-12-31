@@ -6,18 +6,26 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Finset.Union
+public import Mathlib.Order.UpperLower.Basic
+public import Linglib.Semantics.Reference.Use
 public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!
 # The strengths of an article
 
-An article *marks* a strength if it has a use that calls for the strength. The weak article of
-German and Fering, which presupposes uniqueness, has the situational uses and part-whole bridging.
-The strong article, which presupposes familiarity, has the anaphoric use and relational bridging.
+A definite article has one of two *strengths*. The weak article presupposes uniqueness and the
+strong article familiarity. German contracts the weak article with a preposition, as in *vom*, and
+not the strong one, as in *von dem*.
+
+Each use of a definite calls for one of the two strengths, and an article *marks* a strength if it
+has a use that calls for the strength. The weak article of German and Fering has the situational
+uses and part-whole bridging, and the strong article has the anaphoric use and relational bridging.
 English *the* marks both strengths and is *syncretic*.
 
 ## Main definitions
 
+* `Definite.Strength`: the strength of a definite article.
+* `Definite.Use.strength`: the strength that a use calls for.
 * `Article.strengths`: the strengths an article marks.
 * `Determiner.Entry.strengths`, `Determiner.Entry.IsSyncretic`: the strengths of an entry, and an
   entry that marks both.
@@ -25,6 +33,8 @@ English *the* marks both strengths and is *syncretic*.
   of an inventory mark, and an inventory with a syncretic entry.
 
 ## Implementation notes
+
+Uniqueness is ordered below familiarity, since the strong article narrows the weak one.
 
 Whether an article has every use that its strengths call for is an empirical question about the
 article. A demonstrative marks no strength, since whether a language's demonstrative is obligatory
@@ -36,9 +46,49 @@ Mandarin.
 * [schwarz-2009]
 * [schwarz-2013]
 * [jenks-2018]
+* [moroney-2021]
+* [patel-grosz-grosz-2017]
 -/
 
 @[expose] public section
+
+/-! ### The strengths -/
+
+namespace Definite
+
+/-- A definite article's strength is uniqueness, which the weak article presupposes, or
+familiarity, which the strong article presupposes ([schwarz-2009]). -/
+inductive Strength where
+  | uniqueness
+  | familiarity
+  deriving DecidableEq, Repr, Fintype
+
+/-- The strong article is the weak article over a narrowed restrictor (`Definite.anaphoric`), so
+the strengths form the chain uniqueness < familiarity. -/
+instance : LinearOrder Strength := LinearOrder.lift' Strength.ctorIdx (by decide)
+
+theorem Strength.isUpperSet_iff {s : Set Strength} :
+    IsUpperSet s ↔ (.uniqueness ∈ s → .familiarity ∈ s) :=
+  ⟨fun h hu ↦ h (by decide) hu, fun h a b hab ha ↦ by
+    cases a <;> cases b
+    exacts [ha, h ha, absurd hab (by decide), ha]⟩
+
+/-- Part–whole bridging calls for the weak article and relational bridging for the strong one
+([schwarz-2009]). -/
+def Bridging.strength : Bridging → Strength
+  | .partWhole  => .uniqueness
+  | .relational => .familiarity
+
+/-- The anaphoric use calls for the strong article, the situational uses for the weak one, and a
+bridging use for the strength of its relation ([schwarz-2009], [schwarz-2013]). -/
+def Use.strength : Use → Strength
+  | .anaphoric => .familiarity
+  | .immediateSituation | .largerSituation => .uniqueness
+  | .bridging b => b.strength
+
+end Definite
+
+/-! ### The strengths that a determiner marks -/
 
 /-- The strengths an article marks are those its uses call for. A syncretic article such as
 English *the* marks both, and a weak or strong article marks one. -/

@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Core.Data.Part.Iota
 public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Possession
@@ -24,7 +23,6 @@ index.
 
 * `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the uniqueness, maximal, and
   possessive definites.
-* `Definite.ofStrength`: the description that an article of a given strength denotes.
 * `Definite.quantifier`: the quantifier of a definite.
 
 ## Main results
@@ -154,21 +152,6 @@ as the uniqueness definite. -/
 theorem anaphoric_eq_unique_of_forall_eq (h : ∀ y ∈ R g s, y = g d) :
     anaphoric R d g s = unique R g s :=
   (congrFun₂ (anaphoric_eq_unique_inter R d) g s).trans <| congrArg iota <| Set.inter_eq_left.2 h
-
-/-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
-a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
-`idx` being the anaphoric index. -/
-noncomputable def ofStrength [PartialOrder E] (p : Strength) (R : (ι → E) → W → Set E)
-    (idx : ι) : Definite (ι → E) W E :=
-  match p with
-  | .uniqueness => maximal R
-  | .familiarity => anaphoric R idx
-
-@[simp] theorem ofStrength_uniqueness [PartialOrder E] (idx : ι) :
-    ofStrength .uniqueness R idx = maximal R := rfl
-
-@[simp] theorem ofStrength_familiarity [PartialOrder E] (idx : ι) :
-    ofStrength .familiarity R idx = anaphoric R idx := rfl
 
 end Anaphoric
 
