@@ -26,8 +26,8 @@ or fail to cover the worlds, and are not the classes of any equivalence relation
 * `Inquisitive.Proposition.fromSetoid_le_iff`: refinement of partitions is entailment.
 * `Inquisitive.Proposition.le_fromSetoid_iff`: a content entails a partition content if and only if
   any two worlds that one of its states holds together lie in one cell.
-* `Inquisitive.Proposition.fromSetoid_ofProps_le_generate`: the exhaustive reading of a family of
-  propositions that covers the worlds entails its mention-some reading.
+* `Inquisitive.Proposition.fromSetoid_ofProps_le_query_generate`: the exhaustive reading of a family
+  of propositions entails the non-informative projection of its mention-some reading.
 * `Inquisitive.Proposition.fromSetoid_sInf`: the embedding preserves arbitrary meets, so the content
   of a family's partition is the meet of its polar questions
   (`Inquisitive.Proposition.fromSetoid_polar`).
@@ -216,15 +216,23 @@ theorem fromSetoid_ofProps (A : Set (Set W)) :
     fromSetoid (Setoid.ofProps A) = ⨅ p ∈ A, polar p := by
   simp only [Setoid.ofProps, fromSetoid_iInf, fromSetoid_polar]
 
+/-- The exhaustive reading of a family of propositions entails the non-informative projection of
+its mention-some reading: saying which of them hold says of one that it holds, or that none does. -/
+theorem fromSetoid_ofProps_le_query_generate (A : Set (Set W)) :
+    fromSetoid (Setoid.ofProps A) ≤ (generate A).query := fun s hs ↦ by
+  have h {p} (hp : p ∈ A) {w} (hw : w ∈ s) (hwp : w ∈ p) : s ⊆ p := fun v hv ↦
+    (Setoid.ofProps_iff.1 (mem_fromSetoid.1 hs w hw v hv) p hp).1 hwp
+  rw [SetLike.mem_coe, mem_query, info_generate, or_iff_not_imp_right, Set.not_subset]
+  rintro ⟨w, hw, hwA⟩
+  obtain ⟨p, hp, hwp⟩ := Set.mem_sUnion.1 (not_not.1 hwA)
+  exact mem_generate.2 (.inr ⟨p, hp, h hp hw hwp⟩)
+
 /-- The exhaustive reading of a family of propositions that covers the worlds entails its
-mention-some reading: saying which of them hold says of one that it holds. -/
+mention-some reading. -/
 theorem fromSetoid_ofProps_le_generate {A : Set (Set W)} (hA : ⋃₀ A = Set.univ) :
-    fromSetoid (Setoid.ofProps A) ≤ generate A := fun s hs ↦ by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨w, hw⟩
-  · exact (generate A).empty_mem
-  · obtain ⟨p, hp, hwp⟩ := Set.mem_sUnion.1 (hA ▸ Set.mem_univ w)
-    exact mem_generate.2 (.inr ⟨p, hp, fun v hv ↦
-      (Setoid.ofProps_iff.1 (mem_fromSetoid.1 hs w hw v hv) p hp).1 hwp⟩)
+    fromSetoid (Setoid.ofProps A) ≤ generate A :=
+  (fromSetoid_ofProps_le_query_generate A).trans_eq <|
+    query_eq_self_of_info_eq_univ (info_generate A ▸ hA)
 
 theorem determines_iff_fromSetoid_le (r : Setoid W) (p : Set W) :
     r.Determines p ↔ fromSetoid r ≤ polar p := by

@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Questions.Inquisitive.Polar
-public import Linglib.Semantics.Questions.Inquisitive.Constituent
 public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 public import Linglib.Semantics.Questions.Partition.Answer
 public import Mathlib.Order.Filter.Ker
@@ -136,13 +135,6 @@ theorem completeAnswers_anti {P Q : Proposition (Set W)} (h : alt Q ⊆ alt P) :
     completeAnswers P ⊆ completeAnswers Q :=
   fun _ hσ => CompletelyAnsweredBy.mono hσ h
 
-theorem completelyAnsweredBy_iff_of_alt_eq_range {ι : Type*} {P : ι → Set W}
-    (h : alt Q = Set.range P) :
-    CompletelyAnsweredBy Q σ ↔ ∀ i, σ ⊆ P i ∨ σ ⊆ (P i)ᶜ := by
-  unfold CompletelyAnsweredBy
-  rw [h]
-  exact Set.forall_mem_range
-
 @[simp] theorem completeAnswers_top :
     completeAnswers (⊤ : Proposition (Set W)) = Set.univ := by
   ext σ; simp [completeAnswers, CompletelyAnsweredBy, alt_top]
@@ -165,15 +157,14 @@ theorem completeAnswers_ofSet (p : Set W) :
     completeAnswers (ofSet p) = {σ | σ ⊆ p ∨ σ ⊆ pᶜ} := by
   ext σ; simp [completeAnswers, completelyAnsweredBy_ofSet_iff]
 
-/-- The complete answers to a join of point-questions are the joint
-complete answers to each ([roberts-2012]'s (11) in general form). -/
-theorem completeAnswers_iSup_ofSet {ι : Type*} [Nonempty ι] {P : ι → Set W}
-    (hP : ∀ i j, P i ⊆ P j → P i = P j) :
-    completeAnswers (⨆ i, ofSet (P i)) =
-      ⋂ i, completeAnswers (ofSet (P i)) := by
-  ext σ
-  simp [completelyAnsweredBy_iff_of_alt_eq_range (alt_iSup_ofSet hP),
-    completelyAnsweredBy_ofSet_iff]
+/-- The complete answers to the question an antichain generates are the joint complete answers to
+its members ([roberts-2012]'s (11) in general form). -/
+theorem completeAnswers_generate {S : Set (Set W)} (hS : IsAntichain (· ⊆ ·) S) :
+    completeAnswers (generate S) = ⋂ p ∈ S, completeAnswers (ofSet p) := by
+  rcases S.eq_empty_or_nonempty with rfl | hne
+  · simp
+  · ext σ
+    simp [CompletelyAnsweredBy, alt_generate_of_isAntichain hne hS]
 
 /-! ### Contextual subquestions -/
 
