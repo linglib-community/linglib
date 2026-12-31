@@ -30,6 +30,8 @@ does not break a position.
 * `Correspondence.maxViol`, `Correspondence.depViol`: the number of positions without a
   correspondent.
 * `Correspondence.integrityViol`, `Correspondence.uniformityViol`: the positions with several.
+* `Correspondence.ofPairs l`, `Correspondence.ofMap f`: the correspondences between the positions of
+  two strings given by a list of pairs and by a map.
 
 ## Main results
 
@@ -245,6 +247,45 @@ theorem maxViol_ofRel_get_eq_zero_iff :
   simp [maxViol_ofRel_get, List.countP_eq_zero]
 
 end OfRel
+
+/-! ### Correspondences between the positions of two strings -/
+
+section Fin
+
+variable {m n : ℕ}
+
+/-- The correspondence that relates the positions paired in `l`. -/
+def ofPairs (l : List (ℕ × ℕ)) : Correspondence (Fin m) (Fin n) :=
+  Finset.univ.filter fun x ↦ ((x.1 : ℕ), (x.2 : ℕ)) ∈ l
+
+@[simp] theorem mem_ofPairs {l : List (ℕ × ℕ)} {k : Fin m} {j : Fin n} :
+    (k, j) ∈ ofPairs l ↔ ((k : ℕ), (j : ℕ)) ∈ l := by simp [ofPairs]
+
+/-- The index pairs `(0, 0), …, (k - 1, k - 1)` of two strings paired position by position. -/
+def diagonalPairs (k : ℕ) : List (ℕ × ℕ) := (List.range k).map fun i ↦ (i, i)
+
+/-- The correspondence of a map `f` of positions, which relates `k` to `f k` when `f k` is a
+position of the second string. -/
+def ofMap (f : ℕ → ℕ) : Correspondence (Fin m) (Fin n) := Finset.univ.filter fun x ↦ f x.1 = x.2
+
+variable {f : ℕ → ℕ}
+
+@[simp] theorem mem_ofMap {k : Fin m} {j : Fin n} : (k, j) ∈ ofMap f ↔ f k = j := by simp [ofMap]
+
+theorem maxViol_ofMap (hf : ∀ k < m, f k < n) :
+    (ofMap f : Correspondence (Fin m) (Fin n)).maxViol = 0 :=
+  (maxViol_eq_zero_iff _).2 <| Set.eq_univ_of_forall fun k ↦ ⟨⟨f k, hf k k.2⟩, mem_ofMap.2 rfl⟩
+
+theorem integrityViol_ofMap : (ofMap f : Correspondence (Fin m) (Fin n)).integrityViol = 0 :=
+  (integrityViol_eq_zero_iff _).2 fun _ _ _ h h' ↦
+    Fin.ext ((mem_ofMap.1 h).symm.trans (mem_ofMap.1 h'))
+
+theorem uniformityViol_ofMap (hf : f.Injective) :
+    (ofMap f : Correspondence (Fin m) (Fin n)).uniformityViol = 0 :=
+  (uniformityViol_eq_zero_iff _).2 fun _ _ _ h h' ↦
+    Fin.ext (hf ((mem_ofMap.1 h).trans (mem_ofMap.1 h').symm))
+
+end Fin
 
 /-! ### Composition -/
 

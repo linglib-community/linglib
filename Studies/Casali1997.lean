@@ -107,13 +107,13 @@ def marks : ElidedVowel → Option Prominence → ℕ :=
 theorem marks_eq_card_unmatched (c : Option Prominence) (e : ElidedVowel)
     (h : position ms i e < ms.form.length) :
     marks ms i e c =
-      (((Correspondence.Coindexation.eraseIdx ms.form ⟨_, h⟩).rel .lhs .rhs).unmatched.filter
+      ((Candidate.eraseIdx ms.form ⟨_, h⟩).corr.unmatched.filter
         fun k : Fin _ ↦ protects ms c k).card :=
   Constraint.maxAt_singleton_eq_card_unmatched _ ⟨position ms i e, h⟩
 
 theorem marks_none (e : ElidedVowel) (h : position ms i e < ms.form.length) :
     marks ms i e none =
-      ((Correspondence.Coindexation.eraseIdx ms.form ⟨_, h⟩).rel .lhs .rhs).maxViol :=
+      (Candidate.eraseIdx ms.form ⟨_, h⟩).corr.maxViol :=
   (marks_eq_card_unmatched ms i none e h).trans
     (congrArg _ (Finset.filter_true_of_mem fun _ _ ↦ trivial))
 

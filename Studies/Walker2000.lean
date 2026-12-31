@@ -167,15 +167,15 @@ theorem nvOral_form : ∀ a ∈ Wordlist.analyses, a.language = .sundanese →
 nasal vowels, from *d-um-ɤhɤs*: a harmony whose targets include the glottals nasalizes the
 laryngeal, and one whose targets do not stops at it. -/
 theorem apply_ne_approach (c : NasalCompatibility) :
-    (harmonyAt .sundanese c).apply ((Benua1997.Sundanese.approach .a).string .derivative) ≠
-      (Benua1997.Sundanese.approach .c).string .derivative := by
+    (harmonyAt .sundanese c).apply (Benua1997.Sundanese.approach .a).derived.output ≠
+      (Benua1997.Sundanese.approach .c).derived.output := by
   cases c <;> decide +kernel
 
 -- the harmony of Sundanese derives that word up to the nasality of its laryngeal
 theorem filter_apply_approach :
-    ((harmony .sundanese).apply ((Benua1997.Sundanese.approach .a).string .derivative)).filter
+    ((harmony .sundanese).apply (Benua1997.Sundanese.approach .a).derived.output).filter
         (fun x : Segment ↦ Benua1997.Sundanese.IsSupralaryngeal x) =
-      ((Benua1997.Sundanese.approach .c).string .derivative).filter
+      (Benua1997.Sundanese.approach .c).derived.output.filter
         fun x : Segment ↦ Benua1997.Sundanese.IsSupralaryngeal x := by
   decide +kernel
 

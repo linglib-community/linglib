@@ -82,12 +82,11 @@ theorem surface_reduplicated (base : List α) :
     (reduplicated base).surface = (simplex (base ++ base)).surface := by
   simp [surface, morphemes]
 
-/-- The correspondence diagram of a parse against an input treats a simplex name as all
-stem, and the copy of a reduplicated name as its reduplicant. -/
-def correspondence (input : List α) :
-    Parse α → Correspondence.Coindexation ReduplicationRole α
-  | simplex form => .reduplication input form []
-  | reduplicated base => .reduplication input base base
+/-- The stem of a parse, which corresponds to the input, is the whole of a simplex name and the base
+of a reduplicated one. -/
+def stem : Parse α → List α
+  | simplex form => form
+  | reduplicated base => base
 
 end Parse
 
@@ -117,17 +116,17 @@ def candidates [DecidableEq α] (x y : α) : Level → Finset (Parse α)
 /-- DEP counts the constituents of the stem without a correspondent in the taught base.
 With no base taught, a name is its own input and DEP is vacuous. -/
 def dep (base : Option (List α)) : Constraint (Parse α) := fun p ↦
-  base.elim 0 fun b ↦ ((p.correspondence b).rel .input .base).depViol
+  base.elim 0 fun b ↦ (Candidate.parallel b p.stem).corr.depViol
 
 @[simp] theorem dep_none (p : Parse α) : dep none p = 0 := rfl
 
 @[simp] theorem dep_some_simplex (b form : List α) :
     dep (some b) (.simplex form) = form.length - b.length :=
-  Correspondence.Coindexation.depViol_reduplication_input_base ..
+  Candidate.depViol_parallel
 
 @[simp] theorem dep_some_reduplicated (b base : List α) :
     dep (some b) (.reduplicated base) = base.length - b.length :=
-  Correspondence.Coindexation.depViol_reduplication_input_base ..
+  Candidate.depViol_parallel
 
 variable [DecidableEq α]
 

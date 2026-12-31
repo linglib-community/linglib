@@ -124,7 +124,7 @@ def realization : Candidate → List (Correspondence.Segment Segment)
 def output (k : Candidate) : List Segment := (realization c k).map (·.seg)
 
 /-- `corr c k` is the correspondence of the candidate `k` to the input. -/
-def corr (k : Candidate) : Correspondence.Coindexation BinaryRole Segment :=
+def corr (k : Candidate) : OptimalityTheory.Candidate Segment :=
   .ofOutput (input c) (realization c k)
 
 /-- The candidates of a context. A front vowel is a candidate only after a palatal. -/
@@ -137,7 +137,7 @@ def candidates : Finset Candidate :=
 /-- `dep c f val k` counts the corresponding pairs whose output has the value `val` of the feature
 `f` and whose input lacks it, the epenthesis of that value. -/
 def dep (f : Feature) (val : Bool) (k : Candidate) : ℕ :=
-  (corr c k).identViol (fun x y : Segment ↦ y f = some val → x f = some val) .lhs .rhs
+  (corr c k).ident (fun x y : Segment ↦ y f = some val → x f = some val)
 
 /-- The constraints of the analysis, the paper's with \*CC and DEP[+high]. -/
 inductive Con where
@@ -173,7 +173,7 @@ def system : ConstraintSystem Context Candidate Con where
     | .depBack => dep c .back true k
     | .depNonhigh => dep c .high false k
     | .depHigh => dep c .high true k
-    | .maxNode => ((corr c k).rel .lhs .rhs).maxViol
+    | .maxNode => (corr c k).corr.maxViol
 
 /-- The constraints on the well-formedness of a string, against hiatus, clusters, and empty nodes.
 -/

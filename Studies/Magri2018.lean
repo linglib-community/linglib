@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Ident
+public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Order
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 public import Linglib.Phonology.Segmental.PHOIBLE
@@ -68,35 +68,17 @@ condition gives a chain shift with some candidates and some markedness constrain
 namespace Magri2018
 
 open OptimalityTheory OptimalityTheory.Correspondence Phonology
+open OptimalityTheory.Candidate (IsFaithfulness IsMarkedness)
 
 /-! ### Candidates and grammars -/
 
-/-- (4): A candidate is an underlying string, a surface string, and a correspondence between their
-positions. -/
-structure Candidate (α : Type*) where
-  /-- The underlying string. -/
-  input : List α
-  /-- The surface string. -/
-  output : List α
-  /-- The correspondence between the positions of the two strings. -/
-  corr : Correspondence (Fin input.length) (Fin output.length)
-
 variable {α ι : Type*} {n : ℕ}
-
-/-- The identity candidate of a string puts each of its positions in correspondence with itself. -/
-def Candidate.id (b : List α) : Candidate α := ⟨b, b, Finset.univ.diag⟩
 
 /-- (6), (20): A candidate set contains the identity candidate of every surface string and is closed
 under composition. -/
 structure IsCandidateSet (G : Set (Candidate α)) : Prop where
   id_mem ⦃a b R⦄ : ⟨a, b, R⟩ ∈ G → Candidate.id b ∈ G
   comp_mem ⦃a b c R S⦄ : ⟨a, b, R⟩ ∈ G → ⟨b, c, S⟩ ∈ G → ⟨a, c, R.comp S⟩ ∈ G
-
-/-- (11a): A faithfulness constraint assigns no violation to an identity candidate. -/
-def IsFaithfulness (F : Constraint (Candidate α)) : Prop := ∀ b, F (.id b) = 0
-
-/-- (11b): A markedness constraint depends on the surface string alone. -/
-def IsMarkedness (M : Constraint (Candidate α)) : Prop := M.FactorsThrough Candidate.output
 
 /-- A candidate wins under a ranking if no candidate with the same underlying string has a smaller
 profile. -/
@@ -196,10 +178,6 @@ the surface string. -/
 def inputAdjacency : Constraint (Candidate α) := fun c ↦
   ((c.corr ×ˢ c.corr).filter fun x ↦ Adjacent x.1.1 x.2.1 ∧ ¬ Adjacent x.1.2 x.2.2).card
 
-/-- IDENT of a total feature `f`. -/
-def ident {F : Type*} [DecidableEq F] (f : α → F) : Constraint (Candidate α) := fun c ↦
-  c.corr.identViol fun i j ↦ f c.input[i] = f c.output[j]
-
 variable (P Q : ∀ a : List α, Fin a.length → Prop) [∀ a, DecidablePred (P a)]
   [∀ a, DecidablePred (Q a)]
 
@@ -245,7 +223,7 @@ theorem ficComp_depOn
 /-- (57): The basic faithfulness constraints. MAX and DEP of a feature value restrict both strings
 to the segments with that value. -/
 inductive IsBasic : Constraint (Candidate α) → Prop
-  | ident {F : Type} [DecidableEq F] (f : α → F) : IsBasic (ident f)
+  | ident {F : Type} [DecidableEq F] (f : α → F) : IsBasic (Candidate.ident fun x y ↦ f x = f y)
   | max : IsBasic fun c ↦ c.corr.maxViol
   | dep : IsBasic fun c ↦ c.corr.depViol
   | maxFeature (p : α → Prop) [DecidablePred p] :
@@ -263,10 +241,9 @@ theorem isFaithful_id (b : List α) : (Candidate.id b).corr.IsFaithful :=
 theorem IsBasic.isFaithfulness {F : Constraint (Candidate α)} (hF : IsBasic F) :
     IsFaithfulness F := fun b ↦ by
   cases hF with
-  | ident f =>
-    simp +contextual [Magri2018.ident, identViol_eq_zero_iff, Candidate.id]
-  | max => exact (isFaithful_id b).max
-  | dep => exact (isFaithful_id b).dep
+  | ident f => exact Candidate.isFaithfulness_ident (r := fun x y ↦ f x = f y) (fun _ ↦ rfl) b
+  | max => exact Candidate.isFaithfulness_maxViol b
+  | dep => exact Candidate.isFaithfulness_depViol b
   | maxFeature p =>
     simp +contextual [maxOn, Candidate.id, Finset.filter_eq_empty_iff]
   | depFeature p =>
@@ -283,7 +260,7 @@ theorem IsBasic.ficComp {F : Constraint (Candidate α)} (hF : IsBasic F)
   have hb' : ∀ c ∈ G, ∀ i j j', (i, j) ∈ c.corr → (i, j') ∈ c.corr → j = j' := fun c hc i j j' ↦
     fun h h' ↦ (integrityViol_eq_zero_iff _).1 (hb c hc) h h'
   cases hF with
-  | ident f => exact fun a b c R S _ hS h0 ↦ identViol_comp_le (fun _ _ _ ↦ .trans) h0 (hb _ hS)
+  | ident f => exact fun a b c R S _ hS h0 ↦ identViol_comp_le (fun _ _ _ ↦ Eq.trans) h0 (hb _ hS)
   | max => exact fun a b c R S _ _ h0 ↦ (maxViol_comp_eq h0).le
   | dep => exact fun a b c R S _ hS h0 ↦ depViol_comp_le h0 (hb _ hS)
   | maxFeature p => exact ficComp_maxOn fun _ _ _ _ _ _ h ↦ h
@@ -433,12 +410,12 @@ section Lena
 /-- The conjunction of IDENT of two features counts the corresponding pairs that differ in both. It
 is IDENT for the relation of agreeing in one of the two features, which is not transitive. -/
 def identAnd {α F F' : Type*} [DecidableEq F] [DecidableEq F'] (f : α → F) (f' : α → F') :
-    Constraint (Candidate α) := fun c ↦
-  c.corr.identViol fun i j ↦ f c.input[i] = f c.output[j] ∨ f' c.input[i] = f' c.output[j]
+    Constraint (Candidate α) := 
+  Candidate.ident fun x y ↦ f x = f y ∨ f' x = f' y
 
 theorem isFaithfulness_identAnd {α F F' : Type*} [DecidableEq F] [DecidableEq F'] (f : α → F)
-    (f' : α → F') : IsFaithfulness (identAnd f f') := fun b ↦ by
-  simp +contextual [identAnd, identViol_eq_zero_iff, Candidate.id]
+    (f' : α → F') : IsFaithfulness (identAnd f f') :=
+  Candidate.isFaithfulness_ident fun _ ↦ .inl rfl
 
 /-- RAISE counts the steps by which the vowels before a high vowel fall short of a high vowel, two
 for a low vowel and one for a mid vowel. -/
@@ -550,7 +527,8 @@ theorem not_isIdempotent_identAnd (hf : f ∈ frames) {σ : Ranking.Enumeration 
 
 /-- No ranking of IDENT[high], IDENT[low], and RAISE derives the chain shift. -/
 theorem isIdempotent_ident (hf : f ∈ frames) (σ : Ranking.Enumeration (Fin 3) n) :
-    IsIdempotent ![ident (· .high), ident (· .low), raise] σ (shifts f) :=
+    IsIdempotent ![Candidate.ident fun x y ↦ x .high = y .high,
+      Candidate.ident fun x y ↦ x .low = y .low, raise] σ (shifts f) :=
   isIdempotent_of_isBasic (isCandidateSet_shifts hf) integrityViol_shifts fun
     | 0 => .inl (.ident fun x : Segment ↦ x .high)
     | 1 => .inl (.ident fun x : Segment ↦ x .low)
