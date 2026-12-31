@@ -72,8 +72,8 @@ abbrev patient : Case.Function := .argument .P
 /-- The theme. -/
 abbrev theme : Case.Function := .argument .T
 
-/-- The twelve lines of the general map (Fig. 34.8), which joins the agent, the comitative, the
-instrument, the possessor, the source, the material or means, the beneficiary, the theme, the
+/-- The twelve lines of the general semantic map (Fig. 34.8), which joins the agent, the comitative,
+the instrument, the possessor, the source, the material or means, the beneficiary, the theme, the
 recipient, the goal, and the patient. -/
 def generalEdges : Finset (Sym2 Case.Function) :=
   {s(comitative, instrumental), s(instrumental, agent), s(agent, possessor),
@@ -81,7 +81,7 @@ def generalEdges : Finset (Sym2 Case.Function) :=
     s(theme, patient), s(patient, recipient), s(recipient, direction), s(possessor, beneficiary),
     s(beneficiary, recipient)}
 
-/-- The general map for the major roles (Fig. 34.8).
+/-- The general semantic map for the major roles (Fig. 34.8).
 
 ```
                     agent
@@ -219,14 +219,15 @@ def russianDative : Finset Case.Function :=
   {externalPossessor, experiencer, beneficiary, recipient}
 
 /-- Among goal, recipient, and beneficiary, English *to* has goal and recipient and the Russian
-dative has recipient and beneficiary. The chain with recipient in the middle is the least map on
-which both are contiguous areas (pp. 519–520). -/
+dative has recipient and beneficiary. The chain with recipient in the middle is the least semantic
+map on which both are contiguous areas (pp. 519–520). -/
 theorem isLeast_goal_recipient_beneficiary :
     IsLeast {G : SimpleGraph Case.Function | G.IsSupport
-      {↑(englishTo ∩ {direction, recipient, beneficiary}),
+      {↑(Wordlist.Lexeme.eng_to.covers ∩ {direction, recipient, beneficiary}),
         ↑(russianDative ∩ {direction, recipient, beneficiary})}}
       (edge direction recipient ⊔ edge recipient beneficiary) := by
-  have hto : englishTo ∩ {direction, recipient, beneficiary} = {direction, recipient} := by decide
+  have hto : Wordlist.Lexeme.eng_to.covers ∩ {direction, recipient, beneficiary} =
+      {direction, recipient} := by decide +kernel
   have hdat : russianDative ∩ {direction, recipient, beneficiary} = {recipient, beneficiary} := by
     decide
   simpa [hto, hdat] using isLeast_isSupport_edge_sup_edge (a := direction) (b := recipient)
