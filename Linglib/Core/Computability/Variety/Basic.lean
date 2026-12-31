@@ -13,20 +13,19 @@ public import Linglib.Core.Algebra.Group.Pseudovariety
 public import Mathlib.Order.BooleanSubalgebra
 
 /-!
-# Varieties of languages
+# Languages of a pseudovariety of monoids
 
-A *variety of languages* assigns to each alphabet a Boolean algebra of regular languages, closed
-under quotients by words and under inverse images of homomorphisms of free monoids. The *languages*
-of a pseudovariety `V` of finite monoids over `α` are those whose syntactic monoid lies in `V`,
-equivalently those recognized by a member of `V`. They form a variety of languages. The star-free
-languages are those of the pseudovariety of aperiodic monoids.
+The *languages* of a pseudovariety `V` of finite monoids over an alphabet `α` are those whose
+syntactic monoid lies in `V`, equivalently those recognized by a member of `V`. They form a Boolean
+algebra of regular languages, closed under quotients by words and under inverse images of
+homomorphisms of free monoids, so the assignment of these algebras to alphabets is a *variety of
+languages* in Eilenberg's sense. The star-free languages are those of the pseudovariety of aperiodic
+monoids.
 
 ## Main definitions
 
 * `Monoid.Pseudovariety.languages`: the Boolean algebra of languages over `α` whose syntactic monoid
   lies in `V`.
-* `Monoid.LanguageVariety`: a variety of languages.
-* `Monoid.Pseudovariety.toLanguageVariety`: the variety of languages of a pseudovariety.
 
 ## Main results
 
@@ -112,56 +111,3 @@ theorem rightQuotient_mem_languages (h : L ∈ V.languages α) (u : List α) :
   V.mem_quotient_of_le (L.syntacticCon_le_rightQuotient u) h
 
 end Monoid.Pseudovariety
-
-namespace Monoid
-
-open Language
-
-/-- A *variety of languages* assigns to each alphabet a Boolean algebra of regular languages, closed
-under inverse images of homomorphisms between free monoids and under left and right quotients by
-words. -/
-structure LanguageVariety where
-  /-- The languages of the variety over each alphabet. -/
-  lang : ∀ α : Type u, BooleanSubalgebra (Language α)
-  /-- Every member is regular. -/
-  isRegular : ∀ {α : Type u} {L : Language α}, L ∈ lang α → L.IsRegular
-  /-- The inverse image of a member under a homomorphism of free monoids is a member. -/
-  comap_mem : ∀ {α β : Type u} {L : Language β} (φ : FreeMonoid α →* FreeMonoid β),
-    L ∈ lang β → stringComap φ L ∈ lang α
-  /-- The left quotient of a member by a word is a member. -/
-  leftQuotient_mem : ∀ {α : Type u} {L : Language α} (u : List α),
-    L ∈ lang α → L.leftQuotient u ∈ lang α
-  /-- The right quotient of a member by a word is a member. -/
-  rightQuotient_mem : ∀ {α : Type u} {L : Language α} (u : List α),
-    L ∈ lang α → L.rightQuotient u ∈ lang α
-
-namespace LanguageVariety
-
-instance : DFunLike LanguageVariety.{u} (Type u) fun α ↦ BooleanSubalgebra (Language α) where
-  coe := lang
-  coe_injective := by
-    rintro ⟨f, _, _, _, _⟩ ⟨g, _, _, _, _⟩ (rfl : f = g); rfl
-
-@[ext] theorem ext {𝒱 𝒲 : LanguageVariety.{u}}
-    (h : ∀ (α : Type u) (L : Language α), L ∈ 𝒱 α ↔ L ∈ 𝒲 α) : 𝒱 = 𝒲 :=
-  DFunLike.ext _ _ fun α ↦ BooleanSubalgebra.ext (h α)
-
-instance : PartialOrder LanguageVariety.{u} := .lift (⇑) DFunLike.coe_injective
-
-theorem le_def {𝒱 𝒲 : LanguageVariety.{u}} :
-    𝒱 ≤ 𝒲 ↔ ∀ (α : Type u) ⦃L : Language α⦄, L ∈ 𝒱 α → L ∈ 𝒲 α := Iff.rfl
-
-end LanguageVariety
-
-/-- The languages of a pseudovariety form a variety of languages. -/
-def Pseudovariety.toLanguageVariety (V : Pseudovariety.{u}) : LanguageVariety.{u} where
-  lang := V.languages
-  isRegular := Pseudovariety.isRegular_of_mem_languages
-  comap_mem φ h := Pseudovariety.comap_mem_languages h φ
-  leftQuotient_mem u h := Pseudovariety.leftQuotient_mem_languages h u
-  rightQuotient_mem u h := Pseudovariety.rightQuotient_mem_languages h u
-
-@[simp] theorem Pseudovariety.toLanguageVariety_apply (V : Pseudovariety.{u}) (α : Type u) :
-    V.toLanguageVariety α = V.languages α := rfl
-
-end Monoid
