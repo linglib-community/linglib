@@ -17,12 +17,15 @@ The divergence between the joint laws `μ ⊗ₘ κ` and `μ ⊗ₘ η` is the `
 the row `κ a` from the row `η a`. For a constant `η`, the chain rule applied in the other order of
 the two coordinates gives the *compensation identity*
 `∫⁻ a, klDiv (κ a) ν ∂μ = klDiv (μ ⊗ₘ κ) (μ.prod (κ ∘ₘ μ)) + klDiv (κ ∘ₘ μ) ν`. Of all measures
-`ν`, the average `κ ∘ₘ μ` of the rows is therefore the closest to them on average.
+`ν`, the average `κ ∘ₘ μ` of the rows is therefore the closest to them on average. For the posterior
+`κ†μ`, the average divergence from the prior `μ` is the mutual information of `μ ⊗ₘ κ`.
 
 ## Main results
 
 * `InformationTheory.klDiv_compProd_right`: the divergence of joint laws with the same first
   marginal.
+* `InformationTheory.lintegral_klDiv_posterior`: the average divergence of the posterior from the
+  prior.
 * `InformationTheory.lintegral_klDiv_eq_add`: the compensation identity.
 
 ## Implementation notes
@@ -67,6 +70,17 @@ theorem klDiv_compProd_right (μ : Measure A) [IsFiniteMeasure μ] (κ η : Kern
           setLIntegral_congr_fun (Kernel.measurableSet_absolutelyContinuous κ η).compl
             fun a ha ↦ (klDiv_of_not_ac ha).symm
       _ ≤ _ := setLIntegral_le_lintegral _ _
+
+/-- The average divergence of the posterior from the prior is the divergence of the joint law from
+the product of its marginals. -/
+theorem lintegral_klDiv_posterior [MeasurableSpace.CountableOrCountablyGenerated B A]
+    [StandardBorelSpace A] [Nonempty A] (κ : Kernel A B) [IsFiniteKernel κ] (μ : Measure A)
+    [IsFiniteMeasure μ] :
+    ∫⁻ b, klDiv ((κ†μ) b) μ ∂(κ ∘ₘ μ) = klDiv (μ ⊗ₘ κ) (μ.prod (κ ∘ₘ μ)) := by
+  have h := klDiv_compProd_right (κ ∘ₘ μ) (κ†μ) (Kernel.const B μ)
+  simp only [Kernel.const_apply] at h
+  rw [← h, compProd_posterior_eq_map_swap, Measure.compProd_const, ← Measure.prod_swap (μ := μ)]
+  exact klDiv_map_equiv (MeasurableEquiv.prodComm (α := A) (β := B)) _ _
 
 /-- The **compensation identity**. The average divergence of the rows of a Markov kernel from a
 measure `ν` is their average divergence from the output marginal, which is the mutual information of
