@@ -88,8 +88,8 @@ the ERC with every constraint loser-preferring. -/
 theorem extent_bot [Nonempty ι] : (⊥ : Grammar.Enumeration ι n).extent = ∅ := by
   obtain ⟨i⟩ := ‹Nonempty ι›
   refine Set.eq_empty_of_forall_notMem fun σ hσ ↦ ?_
-  have h : ERC.SatisfiedBy σ (fun _ ↦ .L) :=
-    Concept.extent_subset_extent_iff.2 (bot_le (a := ofERCs {fun _ ↦ .L})) hσ
+  have h : ERC.SatisfiedBy σ (fun _ ↦ -1) :=
+    Concept.extent_subset_extent_iff.2 (bot_le (a := ofERCs {fun _ ↦ -1})) hσ
       (Set.mem_singleton _)
   obtain ⟨w, hw, -⟩ := (ERC.satisfiedBy_iff_dominance σ _).1 h i rfl
   exact absurd hw (by decide)

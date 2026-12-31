@@ -216,7 +216,7 @@ theorem ERC.uniformOn_real_lex_pos [IsPartialOrder ι r] [DecidableRel r]
 
 /-- A uniformly random ranking satisfies an ERC with a non-neutral constraint at the rate
 `|W| / |W ∪ L|`. -/
-theorem ERC.uniformOn_real_satisfiedBy (α : ERC ι) (h : ∃ k, α k ≠ .e)
+theorem ERC.uniformOn_real_satisfiedBy (α : ERC ι) (h : ∃ k, α k ≠ 0)
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn (Set.univ : Set (Ranking.Enumeration ι n))).real {σ | α.SatisfiedBy σ} =
       (#α.W : ℝ) / #α.support := by
