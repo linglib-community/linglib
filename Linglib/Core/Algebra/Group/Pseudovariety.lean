@@ -7,8 +7,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Algebra.Group.Aperiodic
-public import Linglib.Core.Algebra.Group.LocallyTrivial
 public import Linglib.Core.Algebra.Group.Subquotient
 public import Linglib.Core.GroupTheory.Congruence.Hom
 public import Mathlib.Algebra.Group.Pi.Lemmas
@@ -37,9 +35,6 @@ infimum is intersection.
   a property closed under substructures, quotients, and binary products.
 * `Monoid.Pseudovariety.generated`: the least pseudovariety containing the finite members of a
   class of monoids.
-* `Monoid.aperiodicVariety`: the finite aperiodic monoids.
-* `Semigroup.definiteVariety`, `Semigroup.reverseDefiniteVariety`,
-  `Semigroup.locallyTrivialVariety`: the pseudovarieties **D**, **K**, and **LI**.
 
 ## Main results
 
@@ -54,10 +49,7 @@ infimum is intersection.
 `mem` is a total predicate on `Type u` monoids or semigroups that implies finiteness
 (`finite_of_mem`), so the order on pseudovarieties is inclusion of classes of finite structures and
 is antisymmetric. The structures live in a fixed universe `u`, like mathlib's `MorphismProperty`;
-concrete pseudovarieties are universe-polymorphic definitions. The semigroup pseudovarieties
-**D**, **K**, and **LI** have no monoid counterpart, since a monoid satisfying one of their
-equations is trivial. The pseudovariety **N** of nilpotent semigroups is
-`definiteVariety ⊓ reverseDefiniteVariety`.
+concrete pseudovarieties are universe-polymorphic definitions.
 
 ## References
 
@@ -249,15 +241,6 @@ theorem generated_le {S : ∀ (M : Type u) [Monoid M], Prop} {V : Pseudovariety.
 
 end Pseudovariety
 
-/-- The pseudovariety of finite aperiodic monoids, the algebraic counterpart of the star-free
-languages. -/
-def aperiodicVariety : Pseudovariety.{u} :=
-  .ofPred @IsAperiodic (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
-    (fun hM hN ↦ hM.prod hN) IsAperiodic.of_subsingleton
-
-@[simp] theorem mem_aperiodicVariety {M : Type u} [Monoid M] :
-    aperiodicVariety.mem M ↔ Finite M ∧ IsAperiodic M := Iff.rfl
-
 end Monoid
 
 namespace Semigroup
@@ -384,38 +367,5 @@ instance : CompleteLattice Pseudovariety.{u} :=
 end Pseudovariety
 
 /-! ### The bundled pseudovarieties -/
-
-/-- The pseudovariety **D** of definite semigroups: the finite semigroups that are `k`-definite for
-some `k`. -/
-def definiteVariety : Pseudovariety.{u} :=
-  .ofPred (fun S _ ↦ ∃ k, IsDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
-    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
-    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
-    ⟨0, fun _ _ _ ↦ rfl⟩
-
-/-- The pseudovariety **K** of reverse definite semigroups consists of the finite semigroups that
-are reverse `k`-definite for some `k`. -/
-def reverseDefiniteVariety : Pseudovariety.{u} :=
-  .ofPred (fun S _ ↦ ∃ k, IsReverseDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
-    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
-    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
-    ⟨0, fun _ _ _ ↦ rfl⟩
-
-/-- The pseudovariety **LI** of locally trivial semigroups consists of the finite semigroups that
-are locally `k`-trivial for some `k`. -/
-def locallyTrivialVariety : Pseudovariety.{u} :=
-  .ofPred (fun S _ ↦ ∃ k, IsLocallyTrivial S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
-    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
-    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
-    ⟨0, fun _ _ _ ↦ rfl⟩
-
-@[simp] theorem mem_definiteVariety {S : Type u} [Semigroup S] :
-    definiteVariety.mem S ↔ Finite S ∧ ∃ k, IsDefinite S k := Iff.rfl
-
-@[simp] theorem mem_reverseDefiniteVariety {S : Type u} [Semigroup S] :
-    reverseDefiniteVariety.mem S ↔ Finite S ∧ ∃ k, IsReverseDefinite S k := Iff.rfl
-
-@[simp] theorem mem_locallyTrivialVariety {S : Type u} [Semigroup S] :
-    locallyTrivialVariety.mem S ↔ Finite S ∧ ∃ k, IsLocallyTrivial S k := Iff.rfl
 
 end Semigroup

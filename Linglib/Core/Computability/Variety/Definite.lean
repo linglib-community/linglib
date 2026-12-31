@@ -7,6 +7,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Algebra.Group.LocallyTrivial
 public import Linglib.Core.Computability.Definite
 public import Linglib.Core.Computability.Variety.Semigroup
 
@@ -27,6 +28,11 @@ therefore the languages of the pseudovarieties of definite, reverse definite, an
 semigroups. The languages of the semigroups that are both definite and reverse definite, the
 nilpotent ones, are the finite and the cofinite languages.
 
+## Main definitions
+
+* `Semigroup.definiteVariety`, `Semigroup.reverseDefiniteVariety`,
+  `Semigroup.locallyTrivialVariety`: the pseudovarieties **D**, **K**, and **LI**.
+
 ## Main results
 
 * `Language.isDefinite_iff_syntacticSemigroup`,
@@ -45,6 +51,12 @@ nilpotent ones, are the finite and the cofinite languages.
   syntactic semigroup is finite and its idempotents `e` satisfy `s * e = e`, `e * s = e`, or
   `e * s * e = e`.
 
+## Implementation notes
+
+The pseudovarieties **D**, **K**, and **LI** have no monoid counterpart, since a monoid satisfying
+one of their equations is trivial. The pseudovariety **N** of nilpotent semigroups is
+`definiteVariety ⊓ reverseDefiniteVariety`.
+
 ## References
 
 * [eilenberg-1976]
@@ -54,6 +66,45 @@ nilpotent ones, are the finite and the cofinite languages.
 @[expose] public section
 
 universe u
+
+namespace Semigroup
+
+/-! ### The pseudovarieties -/
+
+/-- The pseudovariety **D** of definite semigroups: the finite semigroups that are `k`-definite for
+some `k`. -/
+def definiteVariety : Pseudovariety.{u} :=
+  .ofPred (fun S _ ↦ ∃ k, IsDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
+
+/-- The pseudovariety **K** of reverse definite semigroups consists of the finite semigroups that
+are reverse `k`-definite for some `k`. -/
+def reverseDefiniteVariety : Pseudovariety.{u} :=
+  .ofPred (fun S _ ↦ ∃ k, IsReverseDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
+
+/-- The pseudovariety **LI** of locally trivial semigroups consists of the finite semigroups that
+are locally `k`-trivial for some `k`. -/
+def locallyTrivialVariety : Pseudovariety.{u} :=
+  .ofPred (fun S _ ↦ ∃ k, IsLocallyTrivial S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
+
+@[simp] theorem mem_definiteVariety {S : Type u} [Semigroup S] :
+    definiteVariety.mem S ↔ Finite S ∧ ∃ k, IsDefinite S k := Iff.rfl
+
+@[simp] theorem mem_reverseDefiniteVariety {S : Type u} [Semigroup S] :
+    reverseDefiniteVariety.mem S ↔ Finite S ∧ ∃ k, IsReverseDefinite S k := Iff.rfl
+
+@[simp] theorem mem_locallyTrivialVariety {S : Type u} [Semigroup S] :
+    locallyTrivialVariety.mem S ↔ Finite S ∧ ∃ k, IsLocallyTrivial S k := Iff.rfl
+
+end Semigroup
 
 namespace Language
 

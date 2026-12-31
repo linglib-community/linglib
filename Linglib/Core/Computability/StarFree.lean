@@ -4,13 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
 
 [UPSTREAM] candidate: `Mathlib.Computability.StarFree`, after the
-syntactic-monoid and variety substrate.
+syntactic-monoid substrate.
 -/
 module
 
+public import Mathlib.Algebra.Group.PUnit
 public import Mathlib.Order.CompleteLattice.Finset
 public import Linglib.Core.Algebra.FreeMonoid.Basic
-public import Linglib.Core.Computability.Variety.Basic
+public import Linglib.Core.Algebra.Group.Aperiodic
+public import Linglib.Core.Computability.Congruence
 
 /-!
 # Star-free languages
@@ -19,12 +21,13 @@ A language is *star-free* when it is regular and its syntactic monoid is aperiod
 from Schützenberger's theorem, not proved here: these are the languages of the star-free regular
 expressions, built from finite sets by union, concatenation, and complement without Kleene star.
 
-The star-free languages are the languages of the pseudovariety of aperiodic monoids, so they form
-a Boolean algebra closed under inverse images of homomorphisms of free monoids.
+A language is star-free as soon as some finite aperiodic monoid recognizes it. Aperiodic monoids are
+closed under finite products, so the star-free languages form a Boolean algebra, and this algebra is
+closed under inverse images of homomorphisms of free monoids.
 
 ## Main definitions
 
-* `Language.IsStarFree`: a language of the pseudovariety of aperiodic monoids.
+* `Language.IsStarFree`: a language whose syntactic monoid is finite and aperiodic.
 
 ## Main results
 
@@ -51,11 +54,11 @@ namespace Language
 
 variable {α : Type*} {L : Language α}
 
-/-- A language is *star-free* when its syntactic monoid is finite and aperiodic, that is, when it
-is a language of the pseudovariety of aperiodic monoids. That these are the languages of the
-star-free regular expressions is Schützenberger's theorem, which this definition presupposes
-rather than proves. -/
-def IsStarFree (L : Language α) : Prop := L ∈ Monoid.aperiodicVariety.languages α
+/-- A language is *star-free* when its syntactic monoid is finite and aperiodic. That these are the
+languages of the star-free regular expressions is Schützenberger's theorem, which this definition
+presupposes rather than proves. -/
+def IsStarFree (L : Language α) : Prop :=
+  Finite L.SyntacticMonoid ∧ Monoid.IsAperiodic L.SyntacticMonoid
 
 /-- A language is star-free exactly when it is regular with an aperiodic syntactic monoid. -/
 theorem isStarFree_iff : L.IsStarFree ↔ L.IsRegular ∧ Monoid.IsAperiodic L.SyntacticMonoid :=
@@ -75,27 +78,32 @@ theorem IsStarFree.syntacticClass_eq_one_iff (h : L.IsStarFree) {w : List α} :
     rw [← List.singleton_append, syntacticClass_append, h.isAperiodic.mul_eq_one_iff, ih]
     simp
 
-/-- Star-free languages are closed under complement. -/
-protected theorem IsStarFree.compl (h : L.IsStarFree) : Lᶜ.IsStarFree :=
-  (Monoid.aperiodicVariety.languages α).compl_mem h
-
-/-- Star-free languages are closed under intersection. -/
-theorem IsStarFree.inf {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
-    (L ⊓ M).IsStarFree :=
-  (Monoid.aperiodicVariety.languages α).inf_mem hL hM
-
-/-- Star-free languages are closed under union. -/
-theorem IsStarFree.sup {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
-    (L ⊔ M).IsStarFree :=
-  (Monoid.aperiodicVariety.languages α).sup_mem hL hM
-
-/-- A language recognized by a finite aperiodic monoid is star-free. Unlike
-`Monoid.Pseudovariety.mem_languages_of_recognizes`, the recognizer may live in any universe. -/
+/-- A language recognized by a finite aperiodic monoid is star-free. -/
 theorem IsStarFree.of_recognizes {M : Type*} [Monoid M] [Finite M]
     (hM : Monoid.IsAperiodic M) {η : FreeMonoid α →* M} (hL : Recognizes η L) :
     L.IsStarFree := by
   obtain ⟨N, f, hf⟩ := hL.syntacticMonoid_isSubquotient
   exact ⟨.of_surjective f hf, (hM.of_injective N.subtype_injective).of_surjective hf⟩
+
+/-- Star-free languages are closed under complement. -/
+protected theorem IsStarFree.compl (h : L.IsStarFree) : Lᶜ.IsStarFree := by
+  have := h.1
+  obtain ⟨S, hS⟩ := L.recognizes_toSyntacticMonoid
+  exact .of_recognizes h.2 ⟨Sᶜ, congrArg compl hS⟩
+
+/-- Star-free languages are closed under intersection. -/
+theorem IsStarFree.inf {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
+    (L ⊓ M).IsStarFree := by
+  have := hL.1; have := hM.1
+  obtain ⟨S, hS⟩ := L.recognizes_toSyntacticMonoid
+  obtain ⟨T, hT⟩ := M.recognizes_toSyntacticMonoid
+  exact .of_recognizes (hL.2.prod hM.2) (η := L.toSyntacticMonoid.prod M.toSyntacticMonoid)
+    ⟨S ×ˢ T, congrArg₂ (· ∩ ·) hS hT⟩
+
+/-- Star-free languages are closed under union. -/
+theorem IsStarFree.sup {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
+    (L ⊔ M).IsStarFree := by
+  simpa [compl_inf] using (hL.compl.inf hM.compl).compl
 
 /-- A language saturated by a congruence of finite index with aperiodic quotient is star-free. -/
 theorem _root_.Con.isStarFree_of_mem_languages {c : Con (FreeMonoid α)} [Finite c.Quotient]
@@ -131,10 +139,11 @@ theorem IsStarFree.preimage_filter (h : L.IsStarFree) (p : α → Prop) [Decidab
   h.comap (FreeMonoid.filter p)
 
 theorem isStarFree_univ : IsStarFree (Set.univ : Language α) :=
-  (Monoid.aperiodicVariety.languages α).top_mem
+  .of_recognizes (M := Unit) .of_subsingleton (η := 1) ⟨Set.univ, rfl⟩
 
 theorem IsStarFree.iInter {ι : Type*} [Finite ι] {f : ι → Set (List α)}
     (h : ∀ i, IsStarFree (f i)) : IsStarFree (⋂ i, f i) :=
-  (Monoid.aperiodicVariety.languages α).infClosed.iInf_mem BooleanSubalgebra.top_mem h
+  (show InfClosed {L : Language α | L.IsStarFree} from fun _ hL _ hM ↦ hL.inf hM).iInf_mem
+    isStarFree_univ h
 
 end Language

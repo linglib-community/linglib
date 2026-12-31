@@ -9,7 +9,7 @@ public import Linglib.Phonology.Subregular.Stringset.TierStrictlyLocal
 public import Linglib.Core.Computability.Definite
 public import Linglib.Core.Computability.LocallyTestable
 public import Linglib.Core.Computability.PiecewiseTestable
-public import Linglib.Core.Computability.Variety.Basic
+public import Linglib.Core.Computability.Variety.StarFree
 public import Linglib.Core.Order.BooleanSubalgebra
 public import Mathlib.Data.Fintype.Pi
 
@@ -160,7 +160,8 @@ theorem multitier_le_languages {α : Type u} {𝒞 : Set (Language α)}
 /-- The multitier extension of a class of star-free languages is star-free. -/
 theorem isStarFree_of_mem_multitier (h𝒞 : ∀ L ∈ 𝒞, L.IsStarFree) (h : L ∈ multitier 𝒞) :
     L.IsStarFree :=
-  multitier_le_languages (V := Monoid.aperiodicVariety) h𝒞 h
+  Monoid.mem_languages_aperiodicVariety.1 <|
+    multitier_le_languages (fun L hL ↦ Monoid.mem_languages_aperiodicVariety.2 (h𝒞 L hL)) h
 
 /-! ### The multitier classes
 
