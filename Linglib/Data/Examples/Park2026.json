@@ -1,0 +1,653 @@
+{
+  "features": [
+    {
+      "key": "adjective",
+      "lean": "adjective",
+      "type": "Adjective",
+      "doc": "The gradable adjective, that of the antecedent where it is silent.",
+      "levels": [
+        {
+          "name": "big",
+          "label": "big",
+          "doc": "*big*"
+        },
+        {
+          "name": "tall",
+          "label": "tall",
+          "doc": "*tall*"
+        },
+        {
+          "name": "cold",
+          "label": "cold",
+          "doc": "*cold*"
+        },
+        {
+          "name": "hot",
+          "label": "hot",
+          "doc": "*hot*"
+        }
+      ]
+    },
+    {
+      "key": "noun",
+      "lean": "noun",
+      "type": "Noun",
+      "doc": "The noun the adjective modifies, that of the antecedent where it is silent.",
+      "levels": [
+        {
+          "name": "house",
+          "label": "house",
+          "doc": "*house*"
+        },
+        {
+          "name": "year",
+          "label": "year",
+          "doc": "*year*"
+        },
+        {
+          "name": "day",
+          "label": "day",
+          "doc": "*day*"
+        }
+      ]
+    },
+    {
+      "key": "polarity",
+      "lean": "polarity",
+      "type": "Polarity",
+      "doc": "The polarity of the sentence.",
+      "levels": [
+        {
+          "name": "affirmative",
+          "label": "affirmative",
+          "doc": "no negation"
+        },
+        {
+          "name": "negative",
+          "label": "negative",
+          "doc": "the negation *ani* or its contraction *anh*"
+        }
+      ]
+    },
+    {
+      "key": "form",
+      "lean": "form",
+      "type": "Form",
+      "doc": "What becomes of the degree phrase and of the predicate.",
+      "levels": [
+        {
+          "name": "inSitu",
+          "label": "in situ",
+          "doc": "the degree phrase before its adjective, and nothing silent"
+        },
+        {
+          "name": "fronted",
+          "label": "fronted",
+          "doc": "the degree phrase before the subject, and nothing silent"
+        },
+        {
+          "name": "ellipsis",
+          "label": "ellipsis",
+          "doc": "the degree phrase pronounced and the rest of the predicate silent"
+        },
+        {
+          "name": "proform",
+          "label": "proform",
+          "doc": "the degree phrase pronounced and the rest of the predicate replaced by *kule(h)*"
+        }
+      ]
+    },
+    {
+      "key": "reading",
+      "lean": "reading",
+      "type": "Reading",
+      "doc": "How the subject compares with the standard in the situation judged.",
+      "levels": [
+        {
+          "name": "superior",
+          "label": "superior",
+          "doc": "the subject has more of the property"
+        },
+        {
+          "name": "equal",
+          "label": "equal",
+          "doc": "the two are equal"
+        },
+        {
+          "name": "inferior",
+          "label": "inferior",
+          "doc": "the subject has less of the property"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The comparatives with a reading, in sections 1 to 4."
+  },
+  "examples": [
+    {
+      "id": "park2026_7B",
+      "source": {"bibkey": "park-2026", "paperLabel": "(7B)"},
+      "language": "kore1280",
+      "primaryText": "Nayil-un onul-pota te-i-l ke-ya.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nayil-un", "tomorrow-CONT"], ["onul-pota", "today-than"], ["te-i-l", "more-COP-FUT-D"],
+        ["ke-ya.", ""]
+      ],
+      "translation": "Tomorrow will be a hotter day than today.",
+      "context": "Onul-un tewu-n nal-i-ess-e. 'Today was a hot day.'",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "hot"],
+        ["noun", "day"],
+        ["polarity", "affirmative"],
+        ["form", "ellipsis"],
+        ["reading", "superior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_25b_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(25b)"},
+      "language": "kore1280",
+      "primaryText": "John-i Mary-pota te khu-n kes-i ani-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John-i", "John-NOM"], ["Mary-pota", "Mary-than"], ["te", "more"], ["khu-n", "tall-PAST"],
+        ["kes-i", "C-FOC"], ["ani-ess-ta.", "NEG-PAST-D"]
+      ],
+      "translation": "It is not the case that John was taller than Mary.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "tall"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_25b_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(25b)"},
+      "language": "kore1280",
+      "primaryText": "John-i Mary-pota te khu-n kes-i ani-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John-i", "John-NOM"], ["Mary-pota", "Mary-than"], ["te", "more"], ["khu-n", "tall-PAST"],
+        ["kes-i", "C-FOC"], ["ani-ess-ta.", "NEG-PAST-D"]
+      ],
+      "translation": "It is not the case that John was taller than Mary.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "tall"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_27_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(27)"},
+      "language": "kore1280",
+      "primaryText": "John-i Mary-pota te khu-ci-nun ani-ha-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John-i", "John-NOM"], ["Mary-pota", "Mary-than"], ["te", "more"],
+        ["khu-ci-nun", "tall-CI-CONT"], ["ani-ha-ess-ta.", "NEG-do-PAST-D"]
+      ],
+      "translation": "It is not the case that John was taller than Mary.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "tall"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_27_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(27)"},
+      "language": "kore1280",
+      "primaryText": "John-i Mary-pota te khu-ci-nun ani-ha-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John-i", "John-NOM"], ["Mary-pota", "Mary-than"], ["te", "more"],
+        ["khu-ci-nun", "tall-CI-CONT"], ["ani-ha-ess-ta.", "NEG-do-PAST-D"]
+      ],
+      "translation": "It is not the case that John was taller than Mary.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "tall"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_28a_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(28a)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te nelp-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["nelp-ci", "big-CI"],
+        ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "It is not the case that the second house was bigger than the first house.",
+      "context": "The speaker saw two houses. The first was not big, and the speaker expected the second to be bigger.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_28a_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(28a)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te nelp-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["nelp-ci", "big-CI"],
+        ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "It is not the case that the second house was bigger than the first house.",
+      "context": "The speaker saw two houses. The first was not big, and the speaker expected the second to be bigger.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_28b_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(28b)"},
+      "language": "kore1280",
+      "primaryText": "cheum cip-pota TE twupenccay cip-un nelp-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["cheum", "first"], ["cip-pota", "house-than"], ["TE", "more"], ["twupenccay", "second"],
+        ["cip-un", "house-CONT"], ["nelp-ci", "big-CI"], ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "The second house was less big than the first house.",
+      "context": "The speaker saw two houses. The first was not big, and the speaker expected the second to be bigger.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "negative"],
+        ["form", "fronted"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_28b_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(28b)"},
+      "language": "kore1280",
+      "primaryText": "cheum cip-pota TE twupenccay cip-un nelp-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["cheum", "first"], ["cip-pota", "house-than"], ["TE", "more"], ["twupenccay", "second"],
+        ["cip-un", "house-CONT"], ["nelp-ci", "big-CI"], ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "The second house was less big than the first house.",
+      "context": "The speaker saw two houses. The first was not big, and the speaker expected the second to be bigger.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "negative"],
+        ["form", "fronted"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_31",
+      "source": {"bibkey": "park-2026", "paperLabel": "(31)"},
+      "language": "kore1280",
+      "primaryText": "Twupenccay cip-i cheum cip-pota te nelp-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Twupenccay", "second"], ["cip-i", "house-NOM"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["nelp-ess-ta.", "big-PAST-D"]
+      ],
+      "translation": "The second house was bigger than the first house.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "affirmative"],
+        ["form", "in situ"],
+        ["reading", "superior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_35",
+      "source": {"bibkey": "park-2026", "paperLabel": "(35)"},
+      "language": "kore1280",
+      "primaryText": "Cheum cip-pota TE twupenccay cip-i nelp-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Cheum", "first"], ["cip-pota", "house-than"], ["TE", "more"], ["twupenccay", "second"],
+        ["cip-i", "house-NOM"], ["nelp-ess-ta.", "big-PAST-D"]
+      ],
+      "translation": "The second house was bigger than the first house.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["polarity", "affirmative"],
+        ["form", "fronted"],
+        ["reading", "superior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_45B",
+      "source": {"bibkey": "park-2026", "paperLabel": "(45B)"},
+      "language": "kore1280",
+      "primaryText": "Caknyen-un ol hay-pota te chwuwu-n hay-i-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Caknyen-un", "last.year-CONT"], ["ol", "this"], ["hay-pota", "year-than"], ["te", "more"],
+        ["chwuwu-n", "cold-ADN"], ["hay-i-ess-e.", "year-COP-PAST-D"]
+      ],
+      "translation": "Last year was a colder year than this year.",
+      "context": "Ol hay-nun chwuwu-n hay-i-ess-e. 'This year was a cold year.'",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "cold"],
+        ["noun", "year"],
+        ["polarity", "affirmative"],
+        ["form", "in situ"],
+        ["reading", "superior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_45Bp",
+      "source": {"bibkey": "park-2026", "paperLabel": "(45B')"},
+      "language": "kore1280",
+      "primaryText": "Caknyen-un ol hay-pota te-i-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Caknyen-un", "last.year-CONT"], ["ol", "this"], ["hay-pota", "year-than"],
+        ["te-i-ess-e.", "more-COP-PAST-D"]
+      ],
+      "translation": "Last year was a colder year than this year.",
+      "context": "Ol hay-nun chwuwu-n hay-i-ess-e. 'This year was a cold year.'",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "cold"],
+        ["noun", "year"],
+        ["polarity", "affirmative"],
+        ["form", "ellipsis"],
+        ["reading", "superior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_46a_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(46a)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te nelp-un cip-i ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["nelp-un", "big-ADN"], ["cip-i", "house-FOC"],
+        ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "It is not the case that the second house was a bigger house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_46a_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(46a)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te nelp-un cip-i ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["nelp-un", "big-ADN"], ["cip-i", "house-FOC"],
+        ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "It is not the case that the second house was a bigger house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "in situ"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_46b_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(46b)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "ellipsis"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_46b_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(46b)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-CONT"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "ellipsis"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_49_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(49)"},
+      "language": "kore1280",
+      "primaryText": "Cheum cip-pota TE twupenccay cip-un nelp-un cip-i ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Cheum", "first"], ["cip-pota", "house-than"], ["TE", "more"], ["twupenccay", "second"],
+        ["cip-un", "house-CONT"], ["nelp-un", "big-ADN"], ["cip-i", "house-FOC"],
+        ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "fronted"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_49_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(49)"},
+      "language": "kore1280",
+      "primaryText": "Cheum cip-pota TE twupenccay cip-un nelp-un cip-i ani-ess-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Cheum", "first"], ["cip-pota", "house-than"], ["TE", "more"], ["twupenccay", "second"],
+        ["cip-un", "house-CONT"], ["nelp-un", "big-ADN"], ["cip-i", "house-FOC"],
+        ["ani-ess-e.", "NEG-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "fronted"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_53_equal",
+      "source": {"bibkey": "park-2026", "paperLabel": "(53)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te kuleh-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-TOP"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["kuleh-ci", "so-CI"],
+        ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "proform"],
+        ["reading", "equal"]
+      ],
+      "verified": "text-layer"
+    },
+    {
+      "id": "park2026_53_inferior",
+      "source": {"bibkey": "park-2026", "paperLabel": "(53)"},
+      "language": "kore1280",
+      "primaryText": "twupenccay cip-un cheum cip-pota te kuleh-ci anh-ass-e.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["twupenccay", "second"], ["cip-un", "house-TOP"], ["cheum", "first"],
+        ["cip-pota", "house-than"], ["te", "more"], ["kuleh-ci", "so-CI"],
+        ["anh-ass-e.", "NEG.do-PAST-D"]
+      ],
+      "translation": "The second house was a less big house than the first house.",
+      "context": "Cheum cip-un nelp-un cip-i ani-ess-e. 'The first house was not a big house.' The speaker was told that there was a bigger house and went to see it.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [],
+      "paperFeatures": [
+        ["adjective", "big"],
+        ["noun", "house"],
+        ["polarity", "negative"],
+        ["form", "proform"],
+        ["reading", "inferior"]
+      ],
+      "verified": "text-layer"
+    }
+  ]
+}
