@@ -9,7 +9,6 @@ public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 public import Linglib.Languages.Turkish.ObjectMarking
 public import Linglib.Semantics.Reference.Animacy
 public import Linglib.Semantics.Reference.Definiteness
-public import Linglib.Syntax.Person.Scale
 public import Linglib.Syntax.Voice.Causativization
 public import Linglib.Syntax.Clause.Relative
 public import Linglib.Data.Examples.Readers
@@ -130,9 +129,18 @@ def acceptable : List Datum := Examples.all.filter (·.judgment = .acceptable)
 
 /-! ### Differential marking and the natural information flow (§6.2) -/
 
+/-- The person of an argument ranks the speech-act participants, the first and second persons, above
+the third person. -/
+inductive PersonScale where
+  | third
+  | participant
+  deriving DecidableEq, Fintype
+
+instance : LinearOrder PersonScale := LinearOrder.lift' PersonScale.ctorIdx (by decide)
+
 /-- An argument's prominence is its person, animacy, and degree of definiteness, ordered
 componentwise. -/
-abbrev Prominence := Person.Scale × Animacy × Definiteness
+abbrev Prominence := PersonScale × Animacy × Definiteness
 
 /-- One argument's marking in a row records its role, the parameters the book invokes for the
 language, and the marking its position takes. -/
@@ -140,7 +148,7 @@ structure Marking where
   /-- A or P; S, taking the unmarked case, has no row. -/
   role : ArgumentRole
   /-- Whether the argument is a speech-act participant, where the marking consults it. -/
-  person : Option Person.Scale
+  person : Option PersonScale
   /-- The argument's animacy, where the marking consults it. -/
   animacy : Option Animacy
   /-- The argument's degree of definiteness, where the marking consults it. -/
@@ -151,10 +159,10 @@ structure Marking where
 
 /-- The animacy labels of the rows, read as person and animacy apart, the speech-act
 participants being human and the nouns third person. -/
-def animacyNames : List (String × (Person.Scale × Animacy)) :=
-  [("speaker", (.locuphoric, .human)), ("addressee", (.locuphoric, .human)),
-    ("human", (.aliophoric, .human)), ("animal", (.aliophoric, .animate)),
-    ("inanimate", (.aliophoric, .inanimate))]
+def animacyNames : List (String × (PersonScale × Animacy)) :=
+  [("speaker", (.participant, .human)), ("addressee", (.participant, .human)),
+    ("human", (.third, .human)), ("animal", (.third, .animate)),
+    ("inanimate", (.third, .inanimate))]
 
 /-- The markings a row records, one per argument whose marking it gives, under the key
 prefixes `A.` and `P.`; a row whose marking the book attributes to a parameter beside the
@@ -191,7 +199,7 @@ theorem Marking.atMost_iff {m₁ m₂ : Marking} : m₁.AtMost m₂ ↔
   refine ⟨fun ⟨x, ⟨hp, ha, hd⟩, y, ⟨hp', ha', hd'⟩, h₁, h₂, h₃⟩ ↦
     ⟨fun p h q h' ↦ hp p h ▸ hp' q h' ▸ h₁, fun a h b h' ↦ ha a h ▸ ha' b h' ▸ h₂,
       fun d h e h' ↦ hd d h ▸ hd' e h' ▸ h₃⟩, fun ⟨hp, ha, hd⟩ ↦ ?_⟩
-  obtain ⟨x₁, y₁, hx₁, hy₁, h₁⟩ := exists_le_of_option ⊥ hp
+  obtain ⟨x₁, y₁, hx₁, hy₁, h₁⟩ := exists_le_of_option .third hp
   obtain ⟨x₂, y₂, hx₂, hy₂, h₂⟩ := exists_le_of_option .inanimate ha
   obtain ⟨x₃, y₃, hx₃, hy₃, h₃⟩ := exists_le_of_option .nonSpecific hd
   exact ⟨(x₁, x₂, x₃), ⟨hx₁, hx₂, hx₃⟩, (y₁, y₂, y₃), ⟨hy₁, hy₂, hy₃⟩, h₁, h₂, h₃⟩

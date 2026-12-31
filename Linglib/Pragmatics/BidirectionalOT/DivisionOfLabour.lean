@@ -15,8 +15,8 @@ is paired with direct causation, and the marked *cause to die* with indirect cau
 
 ## Main results
 
-* `BidirectionalOT.isStableSet_any_iff_matching`: under strict rankings by the speaker and the
-  hearer, a stable set of the generator is a matching that leaves no pair unblocked.
+* `BidirectionalOT.inter_upperPolar_eq_iff_matching`: under strict rankings by the speaker and the
+  hearer, a set kept by weak bidirection is a matching that leaves no other pair unblocked.
 * `BidirectionalOT.superoptimalSet_ofOrders_eq_graphOn`: on a generator containing the graph of an
   isomorphism of the two orders, the super-optimal pairs are that graph.
 * `BidirectionalOT.superoptimalSet_eq_graphOn`: the same under every harmony strictly monotone in
@@ -33,7 +33,7 @@ is paired with direct causation, and the marked *cause to die* with indirect cau
 
 namespace BidirectionalOT
 
-open Function OrderDual Relation
+open Function OrderDual
 open OrderHom hiding id
 
 universe u v
@@ -42,33 +42,33 @@ variable {X : Type*} {F : Type u} {M : Type v} {α : Type*}
 
 open Preferences
 
-/-! ### Stable sets as matchings -/
+/-! ### Weak bidirection as matching -/
 
 section Matching
 
 variable {pairs : Set (F × M)} {P : Preferences F M}
 
 /-- When the speaker ranks the pairs of each meaning and the hearer the pairs of each form,
-strictly and with no other preferences, a stable set of the generator is a matching of forms with
-meanings that leaves no pair of the generator unblocked: no two of its pairs share a form or a
+strictly and with no other preferences, a set kept by weak bidirection is a matching of forms with
+meanings that leaves no other pair of the generator unblocked: no two of its pairs share a form or a
 meaning, and every other pair of the generator has its form or its meaning better matched. -/
-theorem isStableSet_any_iff_matching {V : Set (F × M)}
+theorem inter_upperPolar_eq_iff_matching {V : Set (F × M)}
     (hirr : ∀ p, ¬ P.any p p)
     (hs : ∀ q p, P.speaker q p → SameMeaning q p) (hh : ∀ q p, P.hearer q p → SameForm q p)
     (hsc : ∀ q ∈ pairs, ∀ p ∈ pairs, SameMeaning q p → q ≠ p → P.speaker q p ∨ P.speaker p q)
     (hhc : ∀ q ∈ pairs, ∀ p ∈ pairs, SameForm q p → q ≠ p → P.hearer q p ∨ P.hearer p q) :
-    IsStableSet P.any pairs V ↔
+    pairs ∩ upperPolar P.anyᶜ V = V ↔
       V ⊆ pairs ∧ (∀ q ∈ V, ∀ p ∈ V, Competes q p → q = p) ∧
-        ∀ p ∈ pairs, p ∉ V → Dominates P.speaker V p ∨ Dominates P.hearer V p := by
-  rw [isStableSet_iff]
-  refine and_congr_right fun hV ↦ and_congr ⟨fun hi q hq p hp hc ↦ ?_, fun hm p hp ⟨q, hq, hd⟩ ↦ ?_⟩
-    (forall₃_congr fun p _ _ ↦ dominates_any_iff P)
+        ∀ p ∈ pairs, p ∉ V → (∃ q ∈ V, P.speaker q p) ∨ ∃ q ∈ V, P.hearer q p := by
+  rw [inter_upperPolar_eq_iff]
+  refine and_congr_right fun hV ↦ and_congr ⟨fun hi q hq p hp hc ↦ ?_, fun hm p hp q hq hd ↦ ?_⟩
+    (forall₃_congr fun p _ _ ↦ by simp only [any, and_or_left, exists_or])
   · by_contra hne
     rcases hc with hf | hmn
-    · exact (hhc q (hV hq) p (hV hp) hf hne).elim (fun h ↦ hi p hp ⟨q, hq, .inr h⟩)
-        fun h ↦ hi q hq ⟨p, hp, .inr h⟩
-    · exact (hsc q (hV hq) p (hV hp) hmn hne).elim (fun h ↦ hi p hp ⟨q, hq, .inl h⟩)
-        fun h ↦ hi q hq ⟨p, hp, .inl h⟩
+    · exact (hhc q (hV hq) p (hV hp) hf hne).elim (fun h ↦ hi p hp q hq (.inr h))
+        fun h ↦ hi q hq p hp (.inr h)
+    · exact (hsc q (hV hq) p (hV hp) hmn hne).elim (fun h ↦ hi p hp q hq (.inl h))
+        fun h ↦ hi q hq p hp (.inl h)
   · have hqp : q = p := hm q hq p hp (hd.elim (fun h ↦ .inr (hs q p h)) fun h ↦ .inl (hh q p h))
     exact hirr p (hqp ▸ hd)
 
@@ -87,15 +87,15 @@ between them, the super-optimal pairs are exactly that graph. This is the divisi
 labour. -/
 theorem superoptimalSet_ofOrders_eq_graphOn (e : F ≃o M) (h : pairs.IsWF)
     (he : univ.graphOn e ⊆ pairs) : superoptimalSet pairs ofOrders = univ.graphOn e := by
-  refine (eq_superoptimalSet_of_isStableSet pairs _ (wellFoundedOn_ofOrders h) ?_).symm
+  refine (eq_superoptimalSet pairs _ (wellFoundedOn_ofOrders h) ?_).symm
   ext ⟨a, b⟩
-  change (a, b) ∈ pairs ∧ ¬ Dominates ofOrders.any (univ.graphOn e) (a, b) ↔ (a, b) ∈ univ.graphOn e
+  change (a, b) ∈ pairs ∧ (∀ q ∈ univ.graphOn e, ¬ ofOrders.any q (a, b)) ↔ (a, b) ∈ univ.graphOn e
   refine ⟨fun ⟨_, hb⟩ ↦ mem_graphOn.2 ⟨trivial, ?_⟩, fun hab ↦ ⟨he hab, ?_⟩⟩
   · refine not_not.1 fun hne ↦ (lt_or_gt_of_ne hne).elim (fun hlt ↦ ?_) fun hlt ↦ ?_
-    · exact hb ⟨(a, e a), ⟨a, trivial, rfl⟩, .inr ⟨rfl, hlt⟩⟩
-    · exact hb ⟨(e.symm b, b), ⟨e.symm b, trivial, by simp⟩, .inl ⟨rfl, e.symm_apply_lt.2 hlt⟩⟩
+    · exact hb (a, e a) ⟨a, trivial, rfl⟩ (.inr ⟨rfl, hlt⟩)
+    · exact hb (e.symm b, b) ⟨e.symm b, trivial, by simp⟩ (.inl ⟨rfl, e.symm_apply_lt.2 hlt⟩)
   · obtain ⟨-, rfl⟩ : a ∈ univ ∧ e a = b := mem_graphOn.1 hab
-    rintro ⟨_, ⟨c, -, rfl⟩, ⟨hc, hlt⟩ | ⟨hc, hlt⟩⟩
+    rintro _ ⟨c, -, rfl⟩ (⟨hc, hlt⟩ | ⟨hc, hlt⟩)
     · obtain rfl : c = a := e.injective hc
       exact lt_irrefl _ hlt
     · obtain rfl : c = a := hc

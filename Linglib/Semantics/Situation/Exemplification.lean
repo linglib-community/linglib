@@ -20,6 +20,11 @@ set topology. There `x` exemplifies `p` if and only if every part of `x` is in `
 minimal member of `p`, so the situation `x` contains nothing that does not contribute to the truth
 of the proposition `p`.
 
+Events can be defined as exemplifying situations: a swim by Ewan is a situation that exemplifies the
+proposition that Ewan swims, and not any situation in which he swims. If parthood is well-founded, a
+persistent proposition is true in exactly the situations that such an event is part of. Without
+well-foundedness it can be true in situations with no exemplifying part.
+
 ## Main definitions
 
 * `Situation.Exemplifies`: `x` exemplifies `p` if `x` is an interior point or an isolated point of
@@ -30,6 +35,8 @@ of the proposition `p`.
 * `Situation.exemplifies_congr`: whether `x` exemplifies `p` depends only on the germ of `p` at `x`.
 * `Situation.exemplifies_iff`: in the lower set topology of a partial order, `x` exemplifies `p` iff
   every part of `x` is in `p` or `x` is a minimal member of `p`.
+* `IsUpperSet.mem_iff_exists_exemplifies_le`: in a well-founded order, a persistent proposition is
+  true in a situation iff a situation that exemplifies it is part of the situation.
 * `Situation.closure_setOf_exemplifies`: in a well-founded order, a closed set is the closure of its
   exemplifiers.
 * `Situation.setOf_exemplifies_eq`: the exemplifiers of a proposition are the situations all of
@@ -189,14 +196,21 @@ theorem _root_.IsAntichain.exemplifies_upperClosure_iff (hs : IsAntichain (· �
   · obtain rfl | hne := eq_or_ne y x
     exacts [le_rfl, absurd hyx (hs hy h hne)]
 
+/-- In a well-founded order, a persistent proposition is true in `x` iff a situation that
+exemplifies it is part of `x`. -/
+theorem _root_.IsUpperSet.mem_iff_exists_exemplifies_le [WellFoundedLT α] (hp : IsUpperSet p) :
+    x ∈ p ↔ ∃ y ≤ x, Exemplifies p y := by
+  refine ⟨fun hx ↦ ?_, fun ⟨_, hyx, hy⟩ ↦ hp hyx hy.mem⟩
+  obtain ⟨m, hmx, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ p) x hx
+  exact ⟨m, hmx, hm.exemplifies⟩
+
 /-- In a well-founded order, a closed set is the closure of its exemplifiers. -/
 theorem closure_setOf_exemplifies [WellFoundedLT α] (hp : IsClosed p) :
     closure {x | Exemplifies p x} = p := by
-  have hsub : {x | Exemplifies p x} ⊆ p := fun _ h ↦ Exemplifies.mem h
-  refine (closure_minimal hsub hp).antisymm fun x hx ↦ ?_
-  obtain ⟨m, hmx, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ p) x hx
-  rw [closure_eq_upperClosure]
-  exact ⟨m, hm.exemplifies, hmx⟩
+  ext x
+  rw [closure_eq_upperClosure, SetLike.mem_coe, mem_upperClosure,
+    (isClosed_iff_isUpper.1 hp).mem_iff_exists_exemplifies_le]
+  exact exists_congr fun _ ↦ and_comm
 
 /-- The minimal members of a closed set `p` are the generic points of its irreducible components:
 `x` is a minimal member of `p` iff the closure of `x` is a maximal irreducible subset of `p`. -/

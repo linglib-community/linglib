@@ -7,7 +7,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.SyntacticMonoid
+public import Linglib.Core.Computability.Congruence
 public import Linglib.Core.Data.List.DropRight
 public import Linglib.Core.Data.List.Infix
 public import Linglib.Core.Data.Set.Finite.List

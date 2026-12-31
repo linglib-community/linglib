@@ -96,15 +96,17 @@ theorem superoptimalSet_meaning :
 theorem isWeakSolution_meaning :
     IsWeakSolution univ (ofHarmony Meaning.harmony) univ {((), .first)} := by
   refine ⟨Set.eq_univ_of_forall fun p ↦ ⟨trivial, ?_⟩, ?_⟩
-  · rintro ⟨q, -, hq, hlt⟩
+  · rintro q - ⟨hq, hlt⟩
     have hlt : q.2.rank + 1 = p.2.rank := hlt
     rw [show q.2 = p.2 from hq] at hlt
     exact Nat.succ_ne_self _ hlt
   · ext ⟨⟨⟩, m⟩
     cases m
-    · exact ⟨fun _ ↦ rfl, fun _ ↦ ⟨trivial, fun ⟨_, _, _, hlt⟩ ↦ Nat.succ_ne_zero _ hlt⟩⟩
-    · exact ⟨fun h ↦ (h.2 ⟨((), .first), trivial, rfl, rfl⟩).elim, fun h ↦ by simp at h⟩
-    · exact ⟨fun h ↦ (h.2 ⟨((), .second), trivial, rfl, rfl⟩).elim, fun h ↦ by simp at h⟩
+    · exact ⟨fun _ ↦ rfl, fun _ ↦ ⟨trivial, fun _ _ ⟨_, hlt⟩ ↦ Nat.succ_ne_zero _ hlt⟩⟩
+    · exact ⟨fun h ↦ (h.2 (show ((), Meaning.first) ∈ univ from trivial) ⟨rfl, rfl⟩).elim,
+        fun h ↦ by simp at h⟩
+    · exact ⟨fun h ↦ (h.2 (show ((), Meaning.second) ∈ univ from trivial) ⟨rfl, rfl⟩).elim,
+        fun h ↦ by simp at h⟩
 
 /-- Theorem 2 needs transitivity: for a well-founded order without it, a pair can be x-optimal and
 not z-optimal. -/

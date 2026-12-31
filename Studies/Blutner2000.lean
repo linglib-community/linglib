@@ -121,16 +121,15 @@ theorem strong_total_blocking (hf : StrictMono f) (hu : (.unmarked, .stereotypic
     (hm : (.marked, .stereotypical) ∈ G) :
     strongOptimalSet G (ofHarmony f) = {(.unmarked, .stereotypical)} := by
   ext ⟨a, b⟩
-  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, Relation.core, Relation.mem_undominated,
-    mem_singleton_iff]
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, mem_singleton_iff]
   refine ⟨fun ⟨_, hb⟩ ↦ ?_, ?_⟩
   · cases a <;> cases b
     · rfl
-    · exact (hb ⟨_, hu, .inr ⟨rfl, by decide⟩⟩).elim
-    · exact (hb ⟨_, hu, .inl ⟨rfl, by decide⟩⟩).elim
-    · exact (hb ⟨_, hm, .inr ⟨rfl, by decide⟩⟩).elim
+    · exact (hb hu (.inr ⟨rfl, by decide⟩)).elim
+    · exact (hb hu (.inl ⟨rfl, by decide⟩)).elim
+    · exact (hb hm (.inr ⟨rfl, by decide⟩)).elim
   · rintro ⟨⟩
-    refine ⟨hu, fun ⟨⟨c, d⟩, _, h⟩ ↦ ?_⟩
+    refine ⟨hu, fun _ _ h ↦ ?_⟩
     rcases h with ⟨-, h⟩ | ⟨-, h⟩ <;> exact Nat.not_lt_zero _ h
 
 /-- Strong bidirection pairs the marked form with the marked situation iff the generator excludes
@@ -138,10 +137,10 @@ both mixed pairs, as stipulated in (10). -/
 theorem marked_marked_mem_strongOptimalSet_iff (hf : StrictMono f) :
     (.marked, .marked) ∈ strongOptimalSet G (ofHarmony f) ↔
       (.marked, .marked) ∈ G ∧ (.marked, .stereotypical) ∉ G ∧ (.unmarked, .marked) ∉ G := by
-  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, Relation.core, Relation.mem_undominated]
-  refine ⟨fun ⟨hG, hb⟩ ↦ ⟨hG, fun h ↦ hb ⟨_, h, .inr ⟨rfl, by decide⟩⟩,
-    fun h ↦ hb ⟨_, h, .inl ⟨rfl, by decide⟩⟩⟩, fun ⟨hG, hs, hu⟩ ↦
-      ⟨hG, fun ⟨⟨c, d⟩, hq, hpref⟩ ↦ ?_⟩⟩
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet]
+  refine ⟨fun ⟨hG, hb⟩ ↦ ⟨hG, fun h ↦ hb h (.inr ⟨rfl, by decide⟩),
+    fun h ↦ hb h (.inl ⟨rfl, by decide⟩)⟩, fun ⟨hG, hs, hu⟩ ↦
+      ⟨hG, fun ⟨c, d⟩ hq hpref ↦ ?_⟩⟩
   cases c <;> cases d
   · rcases hpref with ⟨h, -⟩ | ⟨h, -⟩ <;> cases h
   · exact hu hq
@@ -291,8 +290,8 @@ theorem accommodation_blocked :
   decide
 
 theorem accommodation_blocked_is_Q :
-    Relation.Dominates (ofHarmony accidentAvoidA).speaker ↑(Finset.univ : Finset (Bool × Unit))
-      (true, ()) := by
+    ∃ q ∈ (Finset.univ : Finset (Bool × Unit)),
+      (ofHarmony accidentAvoidA).speaker q (true, ()) := by
   decide
 
 end Blutner2000

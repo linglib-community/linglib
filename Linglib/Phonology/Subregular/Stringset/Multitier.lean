@@ -9,7 +9,7 @@ public import Linglib.Phonology.Subregular.Stringset.TierStrictlyLocal
 public import Linglib.Core.Computability.Definite
 public import Linglib.Core.Computability.LocallyTestable
 public import Linglib.Core.Computability.PiecewiseTestable
-public import Linglib.Core.Computability.Variety.Basic
+public import Linglib.Core.Computability.Variety.StarFree
 public import Linglib.Core.Order.BooleanSubalgebra
 public import Mathlib.Data.Fintype.Pi
 
@@ -34,8 +34,8 @@ that decide membership by the invariants of the tier projections.
 * `Language.multitier_le_iff`: the extension is the least Boolean subalgebra that holds every member
   of `𝒞` on every tier.
 * `Language.multitier_multitier`: the extension is idempotent.
-* `Language.multitier_le_languageVariety`: it stays inside every variety of languages that contains
-  `𝒞`.
+* `Language.multitier_le_languages`: the extension of a class of languages of a pseudovariety of
+  finite monoids consists of languages of that pseudovariety.
 * `Language.mem_multitier_factorsThrough_iff`: the extension of a class given by an invariant.
 * `Language.exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite`: the multitier extension of
   the finite and cofinite languages is piecewise testable.
@@ -54,6 +54,8 @@ The classes carry the window `k` that Lambert leaves implicit; his classes are t
 -/
 
 @[expose] public section
+
+universe u
 
 namespace Language
 
@@ -148,17 +150,18 @@ theorem mem_multitier_factorsThrough_iff [Finite α] {κ : Type*} {f : List α �
   exact iSup_mem fun p ↦ iInf_mem fun T ↦
     onTier_mem_multitier _ fun _ _ hab ↦ (congrArg (· = _) hab).to_iff
 
-/-! ### Varieties of languages -/
+/-! ### Languages of a pseudovariety -/
 
-/-- The multitier extension of `𝒞` lies in every variety of languages containing `𝒞`. -/
-theorem multitier_le_languageVariety {𝒱 : Monoid.LanguageVariety} (h : 𝒞 ⊆ 𝒱 α) :
-    multitier 𝒞 ≤ 𝒱 α :=
-  multitier_le_iff.2 fun T _ _ hL ↦ 𝒱.comap_mem (FreeMonoid.filter T) (h hL)
+/-- The multitier extension of a class of languages of `V` consists of languages of `V`. -/
+theorem multitier_le_languages {α : Type u} {𝒞 : Set (Language α)}
+    {V : Monoid.Pseudovariety.{u}} (h : 𝒞 ⊆ V.languages α) : multitier 𝒞 ≤ V.languages α :=
+  multitier_le_iff.2 fun T _ _ hL ↦ V.comap_mem_languages (h hL) (FreeMonoid.filter T)
 
 /-- The multitier extension of a class of star-free languages is star-free. -/
 theorem isStarFree_of_mem_multitier (h𝒞 : ∀ L ∈ 𝒞, L.IsStarFree) (h : L ∈ multitier 𝒞) :
     L.IsStarFree :=
-  multitier_le_languageVariety (𝒱 := Monoid.aperiodicVariety.toLanguageVariety) h𝒞 h
+  Monoid.mem_languages_aperiodicVariety.1 <|
+    multitier_le_languages (fun L hL ↦ Monoid.mem_languages_aperiodicVariety.2 (h𝒞 L hL)) h
 
 /-! ### The multitier classes
 
