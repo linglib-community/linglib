@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.OptimalAssertion.Misleading
+public import Linglib.Pragmatics.OptimalAssertion.SupportProblem
 
 /-!
 # Benz (2006): Utility and Relevance of Answers
@@ -8,6 +8,12 @@ public import Linglib.Pragmatics.OptimalAssertion.Misleading
 Benz asks which answers an expert should give an inquirer who wants an Italian newspaper and can go
 to the station or to the Palace, succeeding where the place has one. The expected utility of an
 answer is the expert's probability that the place the inquirer then goes to has one.
+
+An answer is misleading when some action is worth more to the expert in expectation than the one the
+answer induces. Where some admissible answer of least cost induces a best action, an optimal answer
+is not misleading. Whether an answer misleads depends on the expert's prior and not only on what the
+expert is certain of: if the expert gives weight to worlds at which another action is better than
+the induced one, the answer is misleading under some prior with the same null sets.
 
 The inquirer thinks the station the likelier place, and the Palace the likelier one if the Palace
 has been supplied with foreign newspapers. An expert who is certain that it has been supplied, and
@@ -27,7 +33,8 @@ and positive for the answer that the Palace has them.
 
 The worlds are left abstract, with the propositions that each place has Italian newspapers and that
 the Palace has been supplied as parameters. The answers are those of the examples, with saying
-nothing as the answer true everywhere.
+nothing as the answer true everywhere. The prior constructed to make an answer misleading is not
+normalized.
 
 ## TODO
 
@@ -45,6 +52,73 @@ the argumentative decision functions, are not formalized.
 namespace Benz2006
 
 open MeasureTheory ProbabilityTheory SupportProblem Inquisitive.Proposition
+open scoped NNReal
+
+/-! ### Misleading answers -/
+
+section Misleading
+
+variable {W F A : Type*} [MeasurableSpace W] (S : SupportProblem W F A) {r : F → A} {f f₀ : F}
+
+/-- An answer is misleading when some action is worth more to the expert in expectation than the
+one it induces. -/
+def IsMisleading (r : F → A) (f : F) : Prop :=
+  ∃ a, ∫ w, S.utility w (r f) ∂S.expert < ∫ w, S.utility w a ∂S.expert
+
+variable {S}
+
+/-- Where some admissible answer of least cost induces an action of greatest expected utility for
+the expert, an optimal answer is not misleading. -/
+theorem not_isMisleading_of_isOptimal (h : S.IsOptimal r f) (hf₀ : S.Admissible f₀)
+    (hcost : ∀ f', S.Admissible f' → S.cost f₀ ≤ S.cost f')
+    (hbest : ∀ a, ∫ w, S.utility w a ∂S.expert ≤ ∫ w, S.utility w (r f₀) ∂S.expert) :
+    ¬ IsMisleading S r f := fun ⟨a, ha⟩ ↦ by
+  have h1 := h.expectedUtility_le f₀ hf₀
+  simp only [expectedUtility] at h1
+  linarith [hcost f h.admissible, hbest a]
+
+/-- If the expert gives weight to the worlds at which the action `b` is better than the one an
+answer induces, the answer is misleading under some prior of the expert with the same null sets. -/
+theorem exists_expert_isMisleading [Finite W] [DiscreteMeasurableSpace W]
+    [IsFiniteMeasure S.expert] {b : A}
+    (hb : S.expert {w | S.utility w (r f) < S.utility w b} ≠ 0) :
+    ∃ μ : Measure W, IsFiniteMeasure μ ∧ μ ≪ S.expert ∧ S.expert ≪ μ ∧
+      IsMisleading { S with expert := μ } r f := by
+  set B : Set W := {w | S.utility w (r f) < S.utility w b}
+  set g : W → ℝ := fun w ↦ S.utility w b - S.utility w (r f)
+  have hB : MeasurableSet B := .of_discrete
+  have hY : 0 < ∫ w, g w ∂S.expert.restrict B := by
+    refine (integral_pos_iff_support_of_nonneg_ae ?_ .of_finite).2 ?_
+    · filter_upwards [ae_restrict_mem hB] with w hw using (sub_pos.2 hw).le
+    · refine (pos_iff_ne_zero.2 (by rwa [Measure.restrict_apply_self])).trans_le
+        (measure_mono fun w hw ↦ ?_)
+      exact (sub_pos.2 hw).ne'
+  set X : ℝ := -∫ w, g w ∂S.expert.restrict Bᶜ
+  have hX : 0 ≤ X := by
+    refine neg_nonneg.2 (integral_nonpos_of_ae ?_)
+    filter_upwards [ae_restrict_mem hB.compl] with w hw using sub_nonpos.2 (not_lt.1 hw)
+  set ε : ℝ≥0 := Real.toNNReal ((∫ w, g w ∂S.expert.restrict B) / (2 * X + 1))
+  have hε : 0 < ε := Real.toNNReal_pos.2 (div_pos hY (by positivity))
+  refine ⟨ε • S.expert.restrict Bᶜ + S.expert.restrict B, inferInstance, ?_, ?_, b, ?_⟩
+  · exact .add_left (.smul_left Measure.restrict_le_self.absolutelyContinuous _)
+      Measure.restrict_le_self.absolutelyContinuous
+  · refine .mk fun s _ hs ↦ ?_
+    rw [add_apply, add_eq_zero, smul_apply, smul_eq_zero] at hs
+    rw [← Measure.restrict_add_restrict_compl (μ := S.expert) hB, add_apply, hs.2,
+      hs.1.resolve_left (by exact_mod_cast hε.ne'), add_zero]
+  · rw [← sub_pos, ← integral_sub .of_finite .of_finite,
+      integral_add_measure .of_finite .of_finite, integral_smul_nnreal_measure]
+    have hεX : (ε : ℝ) * X < ∫ w, g w ∂S.expert.restrict B := by
+      rw [Real.coe_toNNReal _ (div_pos hY (by positivity)).le, div_mul_eq_mul_div,
+        div_lt_iff₀ (by positivity)]
+      nlinarith
+    have : ε • ∫ w, g w ∂S.expert.restrict Bᶜ = -((ε : ℝ) * X) := by
+      simp only [X, NNReal.smul_def, smul_eq_mul, mul_neg, neg_neg]
+    linarith
+
+end Misleading
+
+/-! ### The newspaper examples -/
 
 /-- The places where the inquirer may go for an Italian newspaper. -/
 inductive Place
@@ -103,7 +177,7 @@ theorem isOptimal_news_iff : (news has N pE pI).IsOptimal r f ↔ (news has N pE
     fun h ↦ ⟨h.1, by simpa only [expectedUtility_news] using h.2⟩⟩
 
 theorem isMisleading_news_iff :
-    (news has N pE pI).IsMisleading r f ↔ ∃ a, pE.real (has (r f)) < pE.real (has a) := by
+    IsMisleading (news has N pE pI) r f ↔ ∃ a, pE.real (has (r f)) < pE.real (has a) := by
   simp only [IsMisleading, integral_utility]
   rfl
 
@@ -149,7 +223,7 @@ Palace has been supplied. -/
 theorem isMisleading_supplied [IsFiniteMeasure pI] (hr : (news has N pE pI).IsResponse r)
     (hI : pI.real (N ∩ has .station) < pI.real (N ∩ has .palace))
     (hE : pE.real (has .palace) < pE.real (has .station)) :
-    (news has N pE pI).IsMisleading r .supplied :=
+    IsMisleading (news has N pE pI) r .supplied :=
   isMisleading_news_iff.2 ⟨.station, by rwa [response_supplied hr hI]⟩
 
 /-- The two experts share no optimal answer, although the inquirer's decision problem is the
