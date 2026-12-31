@@ -14,18 +14,29 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 /-!
 # LINEARITY, CONTIGUITY, and ANCHORING
 
-The faithfulness constraints that read the order of the positions. LINEARITY requires a
-correspondence to preserve precedence, so that its pairs are a chain in the product order
-(`Correspondence.linearityViol_eq_zero_iff`), CONTIGUITY that its domain or its range be an interval
-(`Correspondence.contigIViol_eq_zero_iff`,
-`Correspondence.contigOViol_eq_zero_iff`), and ANCHORING that the first or the last positions of
-the two structures correspond. A correspondence that violates none of MAX, DEP, INTEGRITY,
-UNIFORMITY, and LINEARITY is the graph of an order isomorphism
-(`Correspondence.isFaithful_iff_exists_orderIso`).
+Some faithfulness constraints read the order of the positions. LINEARITY requires a
+correspondence to preserve precedence, CONTIGUITY requires its domain or its range to be an
+interval, and ANCHORING requires the first or the last positions of the two structures to
+correspond.
 
-LINEARITY is not preserved by composition in general: coalescence followed by breaking can
+LINEARITY is not preserved by composition in general, since coalescence followed by breaking can
 reverse precedence. It is preserved when the first correspondence does not coalesce or the second
-does not break (`Correspondence.linearityViol_comp_eq_zero`).
+does not break.
+
+## Main definitions
+
+* `Correspondence.linearityViol`: the inversions of a correspondence.
+* `Correspondence.contigIViol`, `Correspondence.contigOViol`: I-CONTIG and O-CONTIG.
+* `Correspondence.anchorLViol`, `Correspondence.anchorRViol`: L-ANCHOR and R-ANCHOR.
+* `Correspondence.IsFaithful`: no violation of MAX, DEP, INTEGRITY, UNIFORMITY, or LINEARITY.
+
+## Main results
+
+* `Correspondence.linearityViol_eq_zero_iff`: LINEARITY is satisfied when the pairs of the
+  correspondence are a chain in the product order.
+* `Correspondence.linearityViol_comp_eq_zero`: LINEARITY of a composite.
+* `Correspondence.isFaithful_iff_exists_orderIso`: the faithful correspondences are the graphs of
+  the order isomorphisms.
 
 ## Implementation notes
 
@@ -37,8 +48,7 @@ is I-CONTIG of the converse.
 
 * [J. J. McCarthy and A. Prince, *Faithfulness and Reduplicative Identity*
   (1995)][mccarthy-prince-1995]
-* [A. Payne, M. H. Vu and J. Heinz, *A Formal Analysis of Correspondence Theory*
-  (2017)][payne-vu-heinz-2017]
+* [G. Magri, *Idempotency in Optimality Theory* (2018)][magri-2018]
 -/
 
 @[expose] public section

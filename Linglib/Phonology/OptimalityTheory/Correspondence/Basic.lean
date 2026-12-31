@@ -13,15 +13,29 @@ public import Mathlib.Logic.Relator
 # MAX, DEP, INTEGRITY, and UNIFORMITY
 
 A faithfulness constraint is a condition on a correspondence $ℜ$. MAX requires every position of
-the first structure to have a correspondent and DEP every position of the second:
-`Correspondence.maxViol` and `Correspondence.depViol` count the positions without one, and vanish
-when the domain and the range of $ℜ$ are everything (`Correspondence.maxViol_eq_zero_iff`,
-`Correspondence.depViol_eq_zero_iff`). INTEGRITY and UNIFORMITY forbid a position of the first or
-of the second structure from having several correspondents, and vanish when $ℜ$ is right-unique
-or left-unique (`Correspondence.integrityViol_eq_zero_iff`,
-`Correspondence.uniformityViol_eq_zero_iff`). A larger correspondence violates MAX and DEP no
-more often (`Correspondence.maxViol_anti`), and a composite of a correspondence without
-coalescence deletes no more than its two factors (`Correspondence.maxViol_comp_le`).
+the first structure to have a correspondent, and DEP every position of the second. INTEGRITY and
+UNIFORMITY forbid a position of the first or of the second structure from having several
+correspondents. Each constraint counts the positions that violate it. A larger correspondence
+violates MAX and DEP no more often.
+
+MAX satisfies the faithfulness triangle inequality when the first correspondence has no
+coalescence: a composite deletes no more positions than its two factors together.
+
+## Main definitions
+
+* `Correspondence.maxViol`, `Correspondence.depViol`: the positions without a correspondent.
+* `Correspondence.integrityViol`, `Correspondence.uniformityViol`: the positions with several.
+* `Correspondence.maxViolOn`, `Correspondence.depViolOn`: MAX and DEP restricted to some positions.
+
+## Main results
+
+* `Correspondence.maxViol_eq_zero_iff`, `Correspondence.depViol_eq_zero_iff`: MAX and DEP are
+  satisfied when the domain and the range of $ℜ$ are everything.
+* `Correspondence.integrityViol_eq_zero_iff`, `Correspondence.uniformityViol_eq_zero_iff`:
+  INTEGRITY and UNIFORMITY are satisfied when $ℜ$ is right-unique and left-unique.
+* `Correspondence.exists_rel_eq_graph`: a correspondence that satisfies MAX and INTEGRITY is the
+  graph of a map.
+* `Correspondence.maxViol_comp_le`: the triangle inequality for MAX.
 
 ## Implementation notes
 
@@ -32,6 +46,7 @@ Each constraint on the range is the constraint on the domain of the converse: DE
 
 * [J. J. McCarthy and A. Prince, *Faithfulness and Reduplicative Identity*
   (1995)][mccarthy-prince-1995]
+* [G. Magri, *Idempotency in Optimality Theory* (2018)][magri-2018]
 * [A. Payne, M. H. Vu and J. Heinz, *A Formal Analysis of Correspondence Theory*
   (2017)][payne-vu-heinz-2017]
 -/
@@ -191,9 +206,9 @@ section Comp
 
 variable [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {R : Correspondence ι κ}
 
-/-- A composite deletes no more than its two factors, provided the first does not coalesce: a
-position the composite deletes is deleted by the first factor, or its one correspondent is
-deleted by the second. -/
+/-- MAX satisfies the faithfulness triangle inequality, provided the first correspondence does not
+coalesce: a position the composite deletes is deleted by the first factor, or its one correspondent
+is deleted by the second. -/
 theorem maxViol_comp_le [DecidableEq μ] {S : Correspondence κ μ}
     (hR : R.uniformityViol = 0) : (R.comp S).maxViol ≤ R.maxViol + S.maxViol := by
   rw [uniformityViol_eq_zero_iff] at hR

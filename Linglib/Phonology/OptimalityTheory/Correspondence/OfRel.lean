@@ -11,15 +11,21 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # The correspondence of a relation between two families
 
-Given a relation `R` between two types and a family of elements of each, indexed by positions,
-we define `Correspondence.ofRel R a b` as the correspondence of all pairs of positions whose
-members bear `R`. It is monotone in `R` (`Correspondence.ofRel_mono`), its converse is the
-correspondence of the converse relation (`Correspondence.inv_ofRel`), and MAX is satisfied on it
-exactly when every member of the first family bears `R` to some member of the second
-(`Correspondence.maxViol_ofRel_eq_zero_iff`).
+A relation between two types gives a correspondence between any two families of their elements, in
+which two positions correspond when their members bear the relation. A larger relation gives a
+larger correspondence, and the converse relation gives the converse correspondence. For the
+positions of two lists, MAX and DEP on this correspondence are counts over the lists.
 
-For the positions of two lists, MAX and DEP on this correspondence are counts over the lists
-(`Correspondence.maxViol_ofRel_get`, `Correspondence.depViol_ofRel_get`).
+## Main definitions
+
+* `Correspondence.ofRel R a b`: the correspondence of `R` between the families `a` and `b`.
+
+## Main results
+
+* `Correspondence.maxViol_ofRel_eq_zero_iff`: MAX is satisfied when every member of the first
+  family bears `R` to some member of the second.
+* `Correspondence.maxViol_ofRel_get`, `Correspondence.depViol_ofRel_get`: MAX and DEP between the
+  positions of two lists.
 
 ## References
 

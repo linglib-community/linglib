@@ -11,10 +11,14 @@ public import Linglib.Phonology.OptimalityTheory.Correspondence.Defs
 # IDENT
 
 IDENT(F) requires correspondent elements to have the same value for the feature F. This is the
-one family of faithfulness constraints that reads the elements, through a labelling of each
-position type: `Correspondence.identViol` counts the corresponding pairs whose labels differ, and
-`Correspondence.maxViolFeature` and `Correspondence.depViolFeature` are MAX and DEP of a
-privative property.
+one family of faithfulness constraints that reads the elements themselves, which a labelling of
+the positions of each structure supplies. MAX and DEP of a privative property are violated when a
+position has the property and its correspondent lacks it.
+
+## Main definitions
+
+* `Correspondence.identViol`: the corresponding pairs whose labels differ.
+* `Correspondence.maxViolFeature`, `Correspondence.depViolFeature`: MAX and DEP of a property.
 
 ## References
 

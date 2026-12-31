@@ -12,10 +12,18 @@ public import Mathlib.Data.Fintype.Card
 /-!
 # Correspondences
 
-A correspondence between two structures is a finite relation $ℜ$ between their positions. We
-define `Correspondence ι κ` as `Finset (ι × κ)`, with the relation `Correspondence.rel` it
-denotes, its converse `Correspondence.inv`, the composite `Correspondence.comp` of two
-correspondences, and the correspondence `Correspondence.graph f` of a map of positions.
+A correspondence between two structures is a finite relation between their positions. When /pat/
+surfaces as [pt], the first and the third segments of the input correspond to the two segments of
+the output, and the second corresponds to none. Reading a correspondence from the output to the
+input gives its converse. Following one from an input to an output, and then another from that
+output to a third form, gives their composite.
+
+## Main definitions
+
+* `Correspondence ι κ`: the correspondences between the positions `ι` and `κ`.
+* `Correspondence.rel R`: the correspondence `R` as a `SetRel`.
+* `Correspondence.inv R`: the converse of `R`.
+* `Correspondence.comp R S`: the composite of `R` and `S`.
 
 ## Implementation notes
 
@@ -28,6 +36,7 @@ is a `Set`, so that violation counts compute; `Correspondence.rel` is the same r
 
 * [J. J. McCarthy and A. Prince, *Faithfulness and Reduplicative Identity*
   (1995)][mccarthy-prince-1995]
+* [G. Magri, *Idempotency in Optimality Theory* (2018)][magri-2018]
 * [A. Payne, M. H. Vu and J. Heinz, *A Formal Analysis of Correspondence Theory*
   (2017)][payne-vu-heinz-2017]
 -/
@@ -119,17 +128,6 @@ theorem comp_assoc {ν : Type*} [DecidableEq ν] (R : Correspondence ι κ) (S :
   rel_injective <| by simp [SetRel.comp_assoc]
 
 end comp
-
-/-- `graph f` is the correspondence in which each position `i` has the single correspondent
-`f i`. -/
-def graph [Fintype ι] (f : ι → κ) : Correspondence ι κ :=
-  Finset.univ.map ⟨fun i ↦ (i, f i), fun _ _ h ↦ congrArg Prod.fst h⟩
-
-@[simp] theorem mem_graph [Fintype ι] {f : ι → κ} {i : ι} {j : κ} : (i, j) ∈ graph f ↔ f i = j := by
-  simp [graph, eq_comm]
-
-@[simp] theorem rel_graph [Fintype ι] (f : ι → κ) : (graph f).rel = Function.graph f :=
-  Set.ext fun _ ↦ mem_graph
 
 theorem mem_iff_of_graph {R : Correspondence ι κ} {f : ι → κ} (hf : R.rel = Function.graph f)
     {i : ι} {j : κ} : (i, j) ∈ R ↔ f i = j := by
