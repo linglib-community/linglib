@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Probability.Decision.ValueOfInformation
+public import Linglib.Core.Probability.Decision.DecisionValue
 public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 
 /-!
@@ -303,12 +303,12 @@ private theorem integral_cell (F : Set W → ℝ) (Q : Setoid W) [Fintype (Quoti
   simp_rw [Setoid.cell_eq_preimage_mk]
   exact integral_preimage_singleton F .of_discrete μ
 
-omit [DiscreteMeasurableSpace W] in
+omit [Nonempty W] [DiscreteMeasurableSpace W] in
 private theorem integral_integral_cond_cell (g : W → ℝ) (Q : Setoid W) :
     ∫ w, ∫ v, g v ∂μ[|Q.cell w] ∂μ = ∫ w, g w ∂μ := by
   cases nonempty_fintype (Quotient Q)
   simp_rw [Setoid.cell_eq_preimage_mk]
-  exact integral_integral_cond_preimage g _ μ
+  exact integral_integral_cond_preimage (measurable_quotient_mk'' (s := Q)) .of_finite
 
 theorem utility_eq_integral_sub (Q : Setoid W) :
     utility U μ Q = ∫ w, decisionValue U μ[|Q.cell w] ∂μ - decisionValue U μ := by
