@@ -43,8 +43,8 @@ spaces.
 ## Implementation notes
 
 `Kernel.BlackwellDominates` quantifies over all decision problems and priors, since dominance in a
-single one does not force garbling. Its action spaces live in the universe of `𝓧'`, which the
-converse uses as the action space.
+single one, such as a constant loss, does not force garbling. Its action spaces live in the
+universe of `𝓧'`, which the converse uses as the action space.
 
 `[UPSTREAM]` candidate for `Mathlib/Probability/Decision/Blackwell.lean`.
 
@@ -112,6 +112,7 @@ The matrices of the garblings of `P` form a compact convex set. If the matrix of
 it, a separating functional gives a loss with a smaller Bayes risk for `P'` than for `P`. -/
 
 section Finite
+
 variable [Fintype 𝓧] [MeasurableSingletonClass 𝓧] [Fintype 𝓧'] [MeasurableSingletonClass 𝓧']
 
 /-- The matrix of a kernel into a finite space has the mass of `x'` under `Q θ` at `(θ, x')`. -/
@@ -167,8 +168,8 @@ private theorem avgRisk_id_eq [Fintype Θ] [MeasurableSingletonClass Θ] (π : M
 
 end Finite
 
-/-- On finite spaces, `P'` is a garbling of `P` if, under one prior that charges every parameter, no
-finite loss on the actions `𝓧'` has a larger Bayes risk for `P` than for `P'`. -/
+/-- On finite spaces, if for some prior that charges every parameter the Bayes risk under `P` is at
+most that under `P'` for every finite loss on the actions `𝓧'`, then `P'` is a garbling of `P`. -/
 theorem isGarblingOf_of_forall_bayesRisk_le [Finite Θ] [Finite 𝓧] [Finite 𝓧']
     [MeasurableSingletonClass Θ] [MeasurableSingletonClass 𝓧] [MeasurableSingletonClass 𝓧']
     {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'} [IsMarkovKernel P] [IsMarkovKernel P']
@@ -228,7 +229,11 @@ theorem isGarblingOf_of_forall_bayesRisk_le [Finite Θ] [Finite 𝓧] [Finite �
         exact ENNReal.ofReal_le_ofReal (by linarith [hgt _ ⟨κ, hκ, rfl⟩])
 
 /-- On finite spaces with Markov `P` and `P'`, `P'` is a garbling of `P` exactly when `P`
-Blackwell-dominates `P'`. -/
+Blackwell-dominates `P'`.
+
+Both kernels have to be Markov. The zero kernel dominates every `P'` into a nonempty space, since
+its Bayes risk is `0` whenever there is an action, yet `η ∘ₖ 0 = 0`. Over a one-point sample space
+`P' = 2 • P` has twice the Bayes risk of `P` for every loss, yet is no Markov garbling of `P`. -/
 theorem isGarblingOf_iff_blackwellDominates [Finite Θ] [Finite 𝓧] [Finite 𝓧']
     [MeasurableSingletonClass Θ] [MeasurableSingletonClass 𝓧] [MeasurableSingletonClass 𝓧']
     {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'} [IsMarkovKernel P] [IsMarkovKernel P'] :

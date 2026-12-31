@@ -28,7 +28,8 @@ raise its value, because the posteriors of the garbled experiment are mixtures o
 ones. See `valueOfInformation_nonneg_of_convexOn` and `valueOfInformation_comp_le_of_convexOn`.
 
 The main example is the decision value `decisionValue U μ`, the best expected utility that an agent
-with belief `μ` can obtain. For it we also prove Blackwell's theorem comparing experiments.
+with belief `μ` can obtain. A classifier worth no more than `f` to an agent guessing its value is
+a function of `f`, which for classifiers is the converse in Blackwell's comparison of experiments.
 
 ## Main definitions
 
@@ -544,8 +545,8 @@ theorem integral_integral_cond_preimage (g : Θ → ℝ) (f : Θ → 𝓧) (π :
 /-- If, to an agent rewarded for guessing the value of `g`, observing `g` is worth no more than
 observing `f`, then `g` factors through `f`. -/
 theorem factorsThrough_of_valueOfInformation_le {𝓧' : Type*} [MeasurableSpace 𝓧'] [Finite 𝓧']
-    [MeasurableSingletonClass 𝓧'] [DecidableEq 𝓧']
-    (f : Θ → 𝓧) (g : Θ → 𝓧') (π : Measure Θ) [IsProbabilityMeasure π] (hπ : ∀ θ, π {θ} ≠ 0)
+    [MeasurableSingletonClass 𝓧'] [DecidableEq 𝓧'] (f : Θ → 𝓧) (g : Θ → 𝓧') (π : Measure Θ)
+    [IsProbabilityMeasure π] (hπ : ∀ θ, π {θ} ≠ 0)
     (h : valueOfInformation (decisionValue fun θ x' ↦ if x' = g θ then 1 else 0)
           (Kernel.deterministic g (measurable_of_countable g)) π ≤
         valueOfInformation (decisionValue fun θ x' ↦ if x' = g θ then 1 else 0)
