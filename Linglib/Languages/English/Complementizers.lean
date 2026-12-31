@@ -12,7 +12,7 @@ fixes no mood, since the matrix predicate licenses a subjunctive (*we insist tha
 finished*, *\*we hope that the work be finished*), and *if*, unlike *whether*, types no
 infinitival (*she can't make up her mind whether to accept*, *\*if to accept*). Conditional
 *if* is `English.Conditionals.if_`, the preposition *for* is `English.Adpositions.for_`, and
-the infinitival marker *to* is `English.Auxiliaries.toInf`.
+the infinitival marker *to* is `English.Verbs.infinitivalTo`.
 
 ## TODO
 

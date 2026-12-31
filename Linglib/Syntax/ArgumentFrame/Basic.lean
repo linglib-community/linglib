@@ -7,6 +7,7 @@ module
 
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Syntax.Clause.Complementation
+public import Linglib.Syntax.Clause.Marker
 public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Category.Adposition.Basic
 public import Linglib.Core.Data.List.Forall2
@@ -34,6 +35,8 @@ T of its core slots are computed from their number and order.
 * `ArgumentFrame.Position`: an argument position, with what may fill it.
 * `ArgumentFrame.Position.selection`: the selection of a clausal position.
 * `ArgumentFrame`: a subject and complements, ordered slot by slot.
+* `ArgumentFrame.markedBy`, `ArgumentFrame.bare`: a frame with the marker of its clausal
+  complements.
 * `ArgumentFrame.coreRank`: the rank of a core slot, the subject first.
 * `ArgumentFrame.argumentRole`: the comparative role of a core slot.
 * `ArgumentFrame.Site`: a slot of a frame or the subject of one of its complements.
@@ -54,6 +57,9 @@ T of its core slots are computed from their number and order.
 * The adposition selected is recorded as its lexical entry, so that a frame can be checked against
   the functions the entry marks. The entry's type is not finite, so a position records at most one
   adposition, and a position selecting none admits every adposition.
+* The marker of a clausal position is recorded as its lexical entry, as an adposition is. An
+  infinitive without a marker is a fact about its predicate and not the absence of a record, so a
+  position distinguishes a clause with no marker from one whose marker is left open.
 * The type of case of an adpositional position is that of the value its use marks, not of every
   value the adposition marks, since a grammaticised preposition has no meaning independent of its
   construction.
@@ -108,16 +114,16 @@ instance : Repr (Finset Case.Kind) :=
   ⟨fun s _ ↦ repr (Case.Kind.enumList.filter (· ∈ s))⟩
 
 /-- An argument position of a frame is nominal; adpositional, with the types of case admitted and
-the adposition selected, if one is; clausal, with the selection of its clause; implicit, an
-unexpressed argument with the interpretations admitted; predicative, a phrase predicated of the
-subject or the object; incorporated, a bare noun incorporated or
-pseudo-incorporated into the verb, expressing the argument without projecting a noun phrase
-([creissels-2024] §17.1); or expletive. A set left out admits everything. -/
+the adposition selected, if one is; clausal, with the selection of its clause and the marker that
+introduces it, if that is recorded; implicit, an unexpressed argument with the interpretations
+admitted; predicative, a phrase predicated of the subject or the object; incorporated, a bare noun
+incorporated or pseudo-incorporated into the verb, expressing the argument without projecting a
+noun phrase ([creissels-2024] §17.1); or expletive. A set left out admits everything. -/
 inductive Position where
   | nominal
   | adpositional (relation : Finset Case.Kind := Finset.univ)
       (adposition : Option Adposition := none)
-  | clausal (selection : Clause.Selection := ⊤)
+  | clausal (selection : Clause.Selection := ⊤) (marker : Option (Option Clause.Marker) := none)
   | predicative
   | implicit (interp : Finset ImplicitInterp := Finset.univ)
   | incorporated
@@ -136,7 +142,7 @@ def adposition (p : Option Adposition := none) (c : Option Case.Function := none
 /-- The selection of the position's clause, if clausal; the selection admitting everything
 otherwise. -/
 def selection : Position → Clause.Selection
-  | clausal k => k
+  | clausal k _ => k
   | _ => ⊤
 
 /-- The types of case the position admits, if adpositional; every type otherwise. -/
@@ -147,6 +153,12 @@ def relation : Position → Finset Case.Kind
 /-- The adposition the position selects, if adpositional and selecting one. -/
 def adposition? : Position → Option Adposition
   | adpositional _ p => p
+  | _ => none
+
+/-- What introduces the position's clause: `some (some m)` for the marker `m`, `some none` for no
+marker, and `none` if the position is not clausal or leaves this open. -/
+def marker? : Position → Option (Option Clause.Marker)
+  | clausal _ m => m
   | _ => none
 
 /-- The interpretations the position admits, if implicit; every interpretation otherwise. -/
@@ -203,30 +215,34 @@ variable {p q : Position}
 /-- A position is determined by its kind and what it admits. -/
 theorem eq_of_kind_eq (hk : p.kind = q.kind) (hs : p.selection = q.selection)
     (hr : p.relation = q.relation) (ha : p.adposition? = q.adposition?)
-    (hi : p.interp = q.interp) : p = q := by
-  cases p <;> cases q <;> simp_all [kind, selection, relation, adposition?, interp]
+    (hm : p.marker? = q.marker?) (hi : p.interp = q.interp) : p = q := by
+  cases p <;> cases q <;> simp_all [kind, selection, relation, adposition?, marker?, interp]
 
 /-- A position is at most another, `p ≤ q`, when the two are of one kind and `p` admits at most
 what `q` does: its clause's selection, its types of case, and its interpretations are at most
-those of `q`, and it selects the adposition `q` selects, if `q` selects one. -/
+those of `q`, and it selects the adposition `q` selects, if `q` selects one, and has the marker `q`
+records, if `q` records one. -/
 instance : PartialOrder Position where
   le p q := p.kind = q.kind ∧ p.selection ≤ q.selection ∧ p.relation ⊆ q.relation ∧
-    (∀ a ∈ q.adposition?, a ∈ p.adposition?) ∧ p.interp ⊆ q.interp
-  le_refl _ := ⟨rfl, le_rfl, subset_rfl, fun _ h ↦ h, subset_rfl⟩
-  le_trans _ _ _ := fun ⟨hk, hs, hr, ha, hi⟩ ⟨hk', hs', hr', ha', hi'⟩ ↦
-    ⟨hk.trans hk', hs.trans hs', hr.trans hr', fun a h ↦ ha a (ha' a h), hi.trans hi'⟩
-  le_antisymm _ _ := fun ⟨hk, hs, hr, ha, hi⟩ ⟨_, hs', hr', ha', hi'⟩ ↦
+    (∀ a ∈ q.adposition?, a ∈ p.adposition?) ∧ (∀ m ∈ q.marker?, m ∈ p.marker?) ∧
+    p.interp ⊆ q.interp
+  le_refl _ := ⟨rfl, le_rfl, subset_rfl, fun _ h ↦ h, fun _ h ↦ h, subset_rfl⟩
+  le_trans _ _ _ := fun ⟨hk, hs, hr, ha, hm, hi⟩ ⟨hk', hs', hr', ha', hm', hi'⟩ ↦
+    ⟨hk.trans hk', hs.trans hs', hr.trans hr', fun a h ↦ ha a (ha' a h),
+      fun a h ↦ hm a (hm' a h), hi.trans hi'⟩
+  le_antisymm _ _ := fun ⟨hk, hs, hr, ha, hm, hi⟩ ⟨_, hs', hr', ha', hm', hi'⟩ ↦
     eq_of_kind_eq hk (hs.antisymm hs') (hr.antisymm hr')
-      (Option.ext fun a ↦ ⟨ha' a, ha a⟩) (hi.antisymm hi')
+      (Option.ext fun a ↦ ⟨ha' a, ha a⟩)
+      (Option.ext fun a ↦ ⟨hm' a, hm a⟩) (hi.antisymm hi')
 
 theorem le_def : p ≤ q ↔ p.kind = q.kind ∧ p.selection ≤ q.selection ∧
     p.relation ⊆ q.relation ∧ (∀ a ∈ q.adposition?, a ∈ p.adposition?) ∧
-      p.interp ⊆ q.interp := Iff.rfl
+      (∀ m ∈ q.marker?, m ∈ p.marker?) ∧ p.interp ⊆ q.interp := Iff.rfl
 
 instance : DecidableLE Position := fun p q ↦
   inferInstanceAs (Decidable (p.kind = q.kind ∧ p.selection ≤ q.selection ∧
     p.relation ⊆ q.relation ∧ (∀ a ∈ q.adposition?, a ∈ p.adposition?) ∧
-      p.interp ⊆ q.interp))
+      (∀ m ∈ q.marker?, m ∈ p.marker?) ∧ p.interp ⊆ q.interp))
 
 theorem kind_eq_of_le (h : p ≤ q) : p.kind = q.kind := h.1
 
@@ -370,6 +386,17 @@ def leaveImplicit (i : ℕ) (a : Finset ImplicitInterp := Finset.univ) : Argumen
 verb before its infinitive or predicative complement in *persuade him to leave* or *make him
 sad*. -/
 def withObject : ArgumentFrame := { fr with complements := .nominal :: fr.complements }
+
+/-- The frame with its clausal complements introduced by the marker `m`, or by none, as *di*
+introduces the infinitive in Italian *pensa di partire* 'he thinks he is leaving'. -/
+def markedBy (m : Option Clause.Marker) : ArgumentFrame :=
+  { fr with complements := fr.complements.map fun
+    | .clausal k _ => .clausal k (some m)
+    | p => p }
+
+/-- The frame with its clausal complements introduced by no marker, as the infinitive of English
+*make him leave* is. -/
+def bare : ArgumentFrame := fr.markedBy none
 
 /-- A site of a frame, for a dependency between positions, is one of its slots, or the subject of
 the clause at one of its slots. -/
