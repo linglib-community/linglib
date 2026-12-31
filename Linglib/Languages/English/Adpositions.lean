@@ -53,13 +53,13 @@ def at_ : Adposition :=
     functions := {.spatial (some .exterior) .place},
     complements := {some .np} }
 
-/-- *to* marks the goal, *I went to Heathrow*, the recipient, *Give it to me*, and the endpoint of
-a change of state, *The snow turned to water* ([huddleston-pullum-2002] pp. 648, 660); it takes an
-adjective in *from bad to worse* (p. 638) and occurs without a complement only in secondary
-senses, *He came to* (p. 613). -/
+/-- *to* marks the goal, *I went to Heathrow*, the recipient, *Give it to me*, the
+experiencer, *It doesn't matter to me*, and the endpoint of a change of state, *The snow turned to
+water* ([huddleston-pullum-2002] pp. 648, 660); it takes an adjective in *from bad to worse*
+(p. 638) and occurs without a complement only in secondary senses, *He came to* (p. 613). -/
 def to_ : Adposition :=
   { morphs := [.free "to"], linearization := {.pre},
-    functions := {.spatial (some .exterior) .goal, .argument .R, .translative},
+    functions := {.spatial (some .exterior) .goal, .argument .R, .experiencer, .translative},
     complements := {some .np, some .ap, none} }
 
 /-- *from* marks the source, *I departed from Heathrow* ([huddleston-pullum-2002] p. 648), and
