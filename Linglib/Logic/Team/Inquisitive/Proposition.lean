@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Inquisitive.Declarative
+public import Linglib.Logic.Inquisitive.Generate
 public import Linglib.Logic.Team.Inquisitive.Resolutions
 
 /-!

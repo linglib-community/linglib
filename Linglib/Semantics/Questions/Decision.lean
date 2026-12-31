@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Probability.Decision.ValueOfInformation
-public import Linglib.Semantics.Questions.Inquisitive.Entailment
+public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 
 /-!
 # The value of a question

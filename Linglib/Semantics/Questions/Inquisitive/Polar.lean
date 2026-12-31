@@ -9,7 +9,9 @@ public import Linglib.Logic.Polarity
 The polar question `polar p` is the join `ofSet p ⊔ ofSet pᶜ` of the declaratives of `p` and of
 its complement, Hamblin's yes/no question as an inquisitive content and Punčochář's
 `?α := α ⩒ ¬α`. It is the non-informative projection of the declarative (`query_ofSet`), and a
-nontrivial polar question has the alternatives `p` and `pᶜ` (`alt_polar_of_nontrivial`).
+nontrivial polar question has the alternatives `p` and `pᶜ` (`alt_polar_of_nontrivial`). A question
+entails `polar p` if it settles whether `p`, and a question that settles two propositions settles
+their intersection and their union.
 
 ## References
 
@@ -123,12 +125,50 @@ When two polar questions `polar p ⊓ polar q` are answered together,
 the joint resolution carves the world space into the four "corners"
 `p ∩ q`, `p ∩ qᶜ`, `pᶜ ∩ q`, `pᶜ ∩ qᶜ`. Every state resolving both
 polars lies in some corner. A wh-question whose cells contain these
-corners therefore satisfies `polar p ⊓ polar q ≤ which D P`. -/
+corners is therefore entailed by `polar p ⊓ polar q`. -/
 
 theorem mem_polar_inf_polar_iff {p q σ : Set W} :
     σ ∈ polar p ⊓ polar q ↔
       σ ⊆ p ∩ q ∨ σ ⊆ p ∩ qᶜ ∨ σ ⊆ pᶜ ∩ q ∨ σ ⊆ pᶜ ∩ qᶜ := by
   simp only [mem_inf, mem_polar, Set.subset_inter_iff]
   tauto
+
+section Entailment
+
+variable {Q : Proposition (Set W)}
+
+/-! ### Entailment -/
+
+theorem polar_le_iff {p : Set W} : polar p ≤ Q ↔ p ∈ Q ∧ pᶜ ∈ Q := by
+  rw [polar_eq_sup, sup_le_iff, ← mem_iff_ofSet_le, ← mem_iff_ofSet_le]
+
+theorem polar_le_polar_iff {p q : Set W} :
+    polar p ≤ polar q ↔ polar q = polar p ∨ polar q = ⊤ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.elim (·.ge) (·.symm ▸ le_top)⟩
+  rw [polar_le_iff, mem_polar, mem_polar] at h
+  have hcover {s : Set W} (hp : p ⊆ s) (hpc : pᶜ ⊆ s) : s = Set.univ :=
+    Set.univ_subset_iff.mp (Set.union_compl_self p ▸ Set.union_subset hp hpc)
+  obtain ⟨hp | hp, hpc | hpc⟩ := h
+  · rw [hcover hp hpc, polar_univ]; exact Or.inr rfl
+  · rw [(Set.compl_subset_compl.mp hpc).antisymm hp]; exact Or.inl rfl
+  · rw [(Set.subset_compl_comm.mp hp).antisymm hpc, polar_compl]; exact Or.inl rfl
+  · rw [Set.compl_univ_iff.mp (hcover hp hpc), polar_empty]; exact Or.inr rfl
+
+/-- A question that determines two propositions determines their intersection: a state settling
+whether `p` and whether `q` settles whether both. -/
+theorem le_polar_inter {p q : Set W} (hp : Q ≤ polar p) (hq : Q ≤ polar q) :
+    Q ≤ polar (p ∩ q) := fun σ hσ ↦ by
+  obtain h | h := mem_polar.1 (hp hσ)
+  · obtain h' | h' := mem_polar.1 (hq hσ)
+    · exact mem_polar.2 (.inl (Set.subset_inter h h'))
+    · exact mem_polar.2 (.inr (h'.trans (Set.compl_subset_compl.2 Set.inter_subset_right)))
+  · exact mem_polar.2 (.inr (h.trans (Set.compl_subset_compl.2 Set.inter_subset_left)))
+
+theorem le_polar_union {p q : Set W} (hp : Q ≤ polar p) (hq : Q ≤ polar q) :
+    Q ≤ polar (p ∪ q) := by
+  rw [← polar_compl, Set.compl_union]
+  exact le_polar_inter (by rwa [polar_compl]) (by rwa [polar_compl])
+
+end Entailment
 
 end Inquisitive.Proposition

@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Data.RoseTree.Context
 public import Linglib.Core.Data.RoseTree.Licensed
-public import Linglib.Semantics.Questions.Inquisitive.Entailment
+public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 
 /-!
 # Strategies of inquiry
