@@ -138,9 +138,9 @@ end
 
 /-- English *to*, French *à*, the French dative clitics, and German *zu* each cover a contiguous
 area of the map of dative functions. -/
-theorem connected_dativeGrams :
-    ∀ g ∈ [englishTo, frenchÀ, frenchDative, germanZu], (dativeMap.induce ↑g).Connected := by
-  decide +kernel
+theorem isSupport_dativeMap :
+    dativeMap.IsSupport ((↑) '' {g | g ∈ [englishTo, frenchÀ, frenchDative, germanZu]}) :=
+  Set.forall_mem_image.2 (by decide +kernel)
 
 /-! ### The map of instrumental and related functions -/
 
@@ -227,11 +227,10 @@ end
 
 /-- English *with*, French *par*, German *aus* and *von*, Seychelles Creole *ek*, Russian *s*, and
 the Russian instrumental each cover a contiguous area of the map of instrumental functions. -/
-theorem connected_instrumentalGrams :
-    ∀ g ∈ [englishWith, frenchPar, germanAus, germanVon, seychellesEk, russianS,
-        russianInstrumental],
-      (instrumentalMap.induce ↑g).Connected := by
-  decide +kernel
+theorem isSupport_instrumentalMap :
+    instrumentalMap.IsSupport ((↑) '' {g | g ∈ [englishWith, frenchPar, germanAus, germanVon,
+      seychellesEk, russianS, russianInstrumental]}) :=
+  Set.forall_mem_image.2 (by decide +kernel)
 
 /-! ### What the maps predict -/
 

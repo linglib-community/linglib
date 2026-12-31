@@ -135,9 +135,9 @@ end
 
 /-- Each case of West Greenlandic and of Imbabura Quechua covers a contiguous area of the general
 map. -/
-theorem connected_systems :
-    ∀ g ∈ westGreenlandic ++ imbaburaQuechua, (generalMap.induce ↑g).Connected := by
-  decide +kernel
+theorem isSupport_generalMap :
+    generalMap.IsSupport ((↑) '' {g | g ∈ westGreenlandic ++ imbaburaQuechua}) :=
+  Set.forall_mem_image.2 (by decide +kernel)
 
 section Routes
 
@@ -191,14 +191,10 @@ theorem filter_adj_paths : paths.filter (fun p ↦ generalMap.Adj p.1 p.2) =
   decide +kernel
 
 /-- Each path follows a line of the map or passes through one role between its ends. -/
-theorem adj_or_exists_adj_adj_of_mem_paths : ∀ p ∈ paths,
-    generalMap.Adj p.1 p.2 ∨ ∃ r, generalMap.Adj p.1 r ∧ generalMap.Adj r p.2 := by
+theorem adj_or_commonNeighbors_nonempty_of_mem_paths : ∀ p ∈ paths,
+    generalMap.Adj p.1 p.2 ∨ (generalMap.commonNeighbors p.1 p.2).Nonempty := by
+  simp only [Set.Nonempty, mem_commonNeighbors]
   decide +kernel
-
--- the comitative and the goal are further apart
-theorem not_adj_adj_COM_G : ¬ generalMap.Adj COM G ∧
-    ¬ ∃ r, generalMap.Adj COM r ∧ generalMap.Adj r G := by
-  decide
 
 end Paths
 
@@ -219,14 +215,11 @@ def manamLo : Finset Role := {G, BEN, INS, SO}
 theorem not_connected_manamLo : ¬ (generalMap.induce ↑manamLo).Connected := by
   decide +kernel
 
-theorem area_greek_dative : area (Greek.Ancient.Case.functions .dat) = {R, INS} := by
-  decide
-
 /-- The Ancient Greek dative, which marks the recipient and, through a merger of cases, the
 instrument, does not cover a contiguous area. -/
 theorem not_connected_greek_dative :
     ¬ (generalMap.induce ↑(area (Greek.Ancient.Case.functions .dat))).Connected := by
-  rw [area_greek_dative]; decide
+  decide +kernel
 
 -- every contiguous area with the instrument and the recipient has the material or the possessor
 theorem material_or_possessor_mem {t : Set Role} (h : (generalMap.induce t).Connected)
