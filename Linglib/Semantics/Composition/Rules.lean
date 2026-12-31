@@ -3,6 +3,7 @@ module
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
+public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
 # The basic rules of composition
@@ -13,8 +14,16 @@ one type, as in *gray cat*. Kratzer's *Event Identification* combines a relation
 events with a predicate of events. Each is a language over the types, with a structure on the
 domains of the types and the list of the rules that apply to two types.
 
+In an intensional semantics a predicate may take a world or a situation after its individual
+argument, and *gray cat* is the intersection of two such predicates at each individual and
+situation. *Generalized Predicate Modification* conjoins two functions of one type whenever the
+type is *conjoinable*, that is, ends in `t`, by the pointwise meet on its domain. At a type of
+predicates it is Predicate Modification.
+
 ## Main results
 
+* `Interpreter.GeneralizedPredicateModification.eval_eq_predicateModification`: at a type of
+  predicates the general rule is predicate modification.
 * `Interpreter.length_binaryRules_application_sum_predicateModification_le_one`: no two of
   application and predicate modification apply to the same daughters.
 
@@ -22,12 +31,16 @@ domains of the types and the list of the rules that apply to two types.
 
 * `Interpreter.Application`, `Interpreter.application`: functional application.
 * `Interpreter.PredicateModification`, `Interpreter.predicateModification`: predicate modification.
+* `Interpreter.Ty.Conjoinable`: the types that end in `t`.
+* `Interpreter.GeneralizedPredicateModification`,
+  `Interpreter.generalizedPredicateModification`: predicate modification at the conjoinable types.
 * `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification, whose
   meaning is `ArgumentStructure.eventIdentification`.
 
 ## References
 
 * [heim-kratzer-1998]
+* [partee-rooth-1983]
 * [kratzer-1996]
 * [bumford-charlow-2026]
 -/
@@ -190,6 +203,117 @@ variable [DecidableEq B]
     PredicateModification.rules a (a ⇒ b) = [] := by
   rcases a with _ | _ | ⟨a', _ | _ | _ | _⟩ | _ <;>
     simp [PredicateModification.rules, Ty.fn_ne_self]
+
+end Selection
+
+/-! ### Modification at the conjoinable types -/
+
+/-- A type is conjoinable when it ends in `t` ([partee-rooth-1983]). -/
+def Ty.Conjoinable : Ty B → Prop
+  | .t => True
+  | .fn _ b => b.Conjoinable
+  | .comp (.R _) b => b.Conjoinable
+  | .base _ | .comp .S _ | .comp (.W _) _ | .comp (.C _) _ | .comp .M _ => False
+
+instance Ty.decidableConjoinable : DecidablePred (Ty.Conjoinable (B := B))
+  | .t => .isTrue trivial
+  | .fn _ b => Ty.decidableConjoinable b
+  | .comp (.R _) b => Ty.decidableConjoinable b
+  | .base _ | .comp .S _ | .comp (.W _) _ | .comp (.C _) _ | .comp .M _ => .isFalse id
+
+/-- The domain of a conjoinable type carries the pointwise complete Boolean algebra
+([partee-rooth-1983]). -/
+@[instance_reducible]
+def Ty.Dom.completeBooleanAlgebra (D : B → Type) :
+    (ty : Ty B) → ty.Conjoinable → CompleteBooleanAlgebra (ty.Dom D)
+  | .t, _ => inferInstanceAs (CompleteBooleanAlgebra Prop)
+  | .fn _ b, h => letI := completeBooleanAlgebra D b h; inferInstance
+  | .comp (.R _) b, h => letI := completeBooleanAlgebra D b h; inferInstance
+  | .base _, h | .comp .S _, h | .comp (.W _) _, h | .comp (.C _) _, h | .comp .M _, h => h.elim
+
+/-- Generalized predicate modification, the conjunction of two functions of one conjoinable
+type. -/
+inductive GeneralizedPredicateModification : Ty B → Ty B → Ty B → Type
+  /-- Generalized predicate modification. -/
+  | pm {a b : Ty B} (h : b.Conjoinable) :
+    GeneralizedPredicateModification (a ⇒ b) (a ⇒ b) (a ⇒ b)
+
+/-- The meaning of generalized predicate modification, the pointwise meet. -/
+def GeneralizedPredicateModification.eval (D : B → Type) : {l r u : Ty B} →
+    GeneralizedPredicateModification l r u → l.Dom D → r.Dom D → u.Dom D
+  | _, _, _, @pm _ _ b h, p, q => letI := Ty.Dom.completeBooleanAlgebra D b h; fun x ↦ p x ⊓ q x
+
+/-- At a type of predicates the general rule is predicate modification. -/
+theorem GeneralizedPredicateModification.eval_eq_predicateModification (D : B → Type) {a : Ty B}
+    (p q : (a ⇒ .t).Dom D) : eval D (.pm (a := a) (b := .t) trivial) p q =
+      PredicateModification.eval D .pm p q := rfl
+
+/-- Two functions of one conjoinable type are conjoined. -/
+def GeneralizedPredicateModification.rules [DecidableEq B] (l r : Ty B) :
+    List (Σ u, GeneralizedPredicateModification l r u) :=
+  match l with
+  | .fn a b =>
+    if h : r = (a ⇒ b) ∧ b.Conjoinable then
+      [⟨a ⇒ b, by obtain ⟨rfl, h⟩ := h; exact .pm h⟩]
+    else []
+  | _ => []
+
+theorem GeneralizedPredicateModification.mem_rules [DecidableEq B] {l r u : Ty B}
+    (m : GeneralizedPredicateModification l r u) :
+    ⟨u, m⟩ ∈ GeneralizedPredicateModification.rules l r := by
+  cases m with
+  | pm h => simp [GeneralizedPredicateModification.rules, h]
+
+/-- Generalized Predicate Modification, as a language over the types. -/
+@[reducible] def generalizedPredicateModification : Language (Ty B) :=
+  .mk₂ (fun _ _ ↦ PEmpty) GeneralizedPredicateModification
+
+instance (D : B → Type) : (generalizedPredicateModification (B := B)).Structure (Ty.Dom D) :=
+  .mk₂ nofun (GeneralizedPredicateModification.eval D)
+
+instance [DecidableEq B] : (generalizedPredicateModification (B := B)).LocallyFinite :=
+  .mk₂ (fun _ ↦ []) GeneralizedPredicateModification.rules nofun
+    GeneralizedPredicateModification.mem_rules
+
+@[simp] theorem symbols_generalizedPredicateModification [DecidableEq B] (l r : Ty B) :
+    Language.LocallyFinite.symbols (L := generalizedPredicateModification)
+      (.prod (.of l) (.of r)) = GeneralizedPredicateModification.rules l r := rfl
+
+/-- At most one rule of application and generalized predicate modification applies to two types. -/
+theorem length_binaryRules_application_sum_generalizedPredicateModification_le_one
+    [DecidableEq B] (l r : Ty B) :
+    (Language.LocallyFinite.binaryRules (L := application.sum generalizedPredicateModification)
+      l r).length ≤ 1 := by
+  simp only [Language.LocallyFinite.symbols_sum, symbols_application,
+    symbols_generalizedPredicateModification, Application.rules,
+    GeneralizedPredicateModification.rules, List.length_append, List.length_map]
+  rcases l with _ | _ | ⟨a, b⟩ | _ <;> rcases r with _ | _ | ⟨c, d⟩ | _ <;> simp <;>
+    split_ifs <;> simp <;>
+    first
+    | exact Ty.ne_fn_fn_self _ _ _ _ (by assumption) (by assumption)
+    | (obtain ⟨⟨rfl, rfl⟩, _⟩ := ‹_ ∧ _›; exact Ty.ne_fn_self _ _ (by assumption))
+
+section Selection
+
+variable [DecidableEq B]
+
+/-- Two functions of one conjoinable type combine by generalized predicate modification. -/
+@[simp] theorem GeneralizedPredicateModification.rules_self {a b : Ty B} (h : b.Conjoinable) :
+    GeneralizedPredicateModification.rules (a ⇒ b) (a ⇒ b) = [⟨a ⇒ b, .pm h⟩] := by
+  simp [GeneralizedPredicateModification.rules, h]
+
+/-- A function and its argument are not two functions of one type. -/
+@[simp] theorem GeneralizedPredicateModification.rules_fn_left (a b : Ty B) :
+    GeneralizedPredicateModification.rules (a ⇒ b) a = [] := by
+  simp [GeneralizedPredicateModification.rules, Ty.ne_fn_self]
+
+@[simp] theorem GeneralizedPredicateModification.rules_fn_right (a b : Ty B) :
+    GeneralizedPredicateModification.rules a (a ⇒ b) = [] := by
+  cases a <;> simp [GeneralizedPredicateModification.rules, Ty.fn_ne_self]
+
+/-- Two functions of one type do not apply to one another. -/
+theorem Application.rules_fn_self (a b : Ty B) : Application.rules (a ⇒ b) (a ⇒ b) = [] := by
+  simp [Application.rules, Ty.ne_fn_self]
 
 end Selection
 
