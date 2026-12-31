@@ -21,8 +21,7 @@ If every situation is part of a world, then the double negation `Pᶜᶜ` is tru
 is true in every world of which the situation is part. So a persistent proposition is equal to its
 double negation exactly when it is settled by the worlds, and the propositions with this property
 correspond to the sets of worlds. Possible-worlds semantics is in this sense the classical part of
-situation semantics. Logical consequence between persistent propositions is entailment of the double
-negation.
+situation semantics.
 
 In possibility semantics the propositions equal to their double negation are called regular open,
 and a larger situation is a refinement of the smaller one.
@@ -37,8 +36,6 @@ and a larger situation is a refinement of the smaller one.
 
 * `Situation.mem_compl_compl_iff`: a double negation is true in a situation when the proposition is
   true in every world of which the situation is part.
-* `Situation.follows_iff_sInf_le`: persistent premises imply `Q` exactly when their conjunction
-  entails the double negation of `Q`.
 
 ## Implementation notes
 
@@ -47,16 +44,13 @@ its Heyting implication is then not the implication of propositions. The lower s
 order are the same sets ordered by inclusion. A proposition that is not assumed to be persistent
 remains a `Set S`, as a set that is not assumed to be open remains a set beside mathlib's `Opens`.
 
-Logical consequence stays defined for arbitrary propositions, since compatibility is stated with the
-complement of a proposition, which need not be persistent.
-
 The negation of the algebra is Kratzer's generic negation, which is one reading of a negated
 sentence. It is not proposed as the meaning of *not*.
 
 ## References
 
-* [A. Kratzer, *An investigation of the lumps of thought* (1989)][kratzer-1989]: persistence,
-  logical consequence, and generic negation
+* [A. Kratzer, *An investigation of the lumps of thought* (1989)][kratzer-1989]: persistence
+  and generic negation
 * [W. H. Holliday, *Possibility semantics* (2024)][holliday-2024]: the correspondence between
   regular propositions and sets of worlds
 -/
@@ -113,17 +107,5 @@ def regularOrderIso (hS : IsCofinal (worlds S)) :
 theorem mem_regularOrderIso (hS : IsCofinal (worlds S))
     {P : Heyting.Regular (PersistentProposition S)} {w : worlds S} :
     w ∈ regularOrderIso hS P ↔ toDual (w : S) ∈ (P : PersistentProposition S) := Iff.rfl
-
-/-- Where every situation is part of a world, persistent premises logically imply a persistent
-proposition exactly when their conjunction entails its double negation. -/
-theorem follows_iff_sInf_le (hS : IsCofinal (worlds S)) {A : Set (PersistentProposition S)} :
-    Follows ((fun P : PersistentProposition S ↦ toDual ⁻¹' (P : Set Sᵒᵈ)) '' A) (toDual ⁻¹' Q) ↔
-      sInf A ≤ Qᶜᶜ := by
-  refine ⟨fun h s hs ↦ (mem_compl_compl_iff (s := ofDual s) hS).2 fun w hw hsw ↦ h ⟨hw, ?_⟩,
-    fun h w ⟨hw, hA⟩ ↦ (mem_compl_compl_iff hS).1 (h (LowerSet.mem_sInf_iff.2 fun P hP ↦ ?_)) w hw
-      le_rfl⟩
-  · rintro _ ⟨P, hP, rfl⟩
-    exact P.lower hsw (LowerSet.mem_sInf_iff.1 hs P hP)
-  · exact hA _ ⟨P, hP, rfl⟩
 
 end Situation
