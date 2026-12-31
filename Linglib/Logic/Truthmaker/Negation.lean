@@ -55,9 +55,13 @@ open scoped Bilattice
 
 namespace Truthmaker
 
-variable {E : Type*} [CompleteLattice E] {excl : E → E → Prop}
+variable {E : Type*}
 
 /-! ### Worlds -/
+
+section Preorder
+
+variable [Preorder E] {excl : E → E → Prop}
 
 variable (excl) in
 /-- Cosmopolitanism holds when every possible state is part of a world, a maximal possible
@@ -75,6 +79,28 @@ variable (excl) in
 def Harmony : Prop :=
   ∀ ⦃w e : E⦄, Maximal (· ∈ possible excl) w → ¬ Conflict excl w e → e ∈ possible excl
 
+/-- A state is possible exactly when it does not conflict with some world. -/
+theorem mem_possible_iff_exists_world [Std.Symm excl] (hC : Cosmopolitan excl)
+    (hH : Harmony excl) {e : E} :
+    e ∈ possible excl ↔ ∃ w, ¬ Conflict excl e w ∧ Maximal (· ∈ possible excl) w := by
+  refine ⟨fun he ↦ ?_, fun ⟨w, hc, hw⟩ ↦ hH hw fun h ↦ hc h.symm⟩
+  obtain ⟨w, hew, hw⟩ := cosmopolitan_iff.1 hC e he
+  exact ⟨w, fun hc ↦ hw.prop (hc.mono hew le_rfl), hw⟩
+
+theorem mem_possible_of_maximalCompat [Std.Symm excl] {w e : E} (hw : w ∈ possible excl)
+    (h : MaximalCompat excl w) (hc : ¬ Conflict excl w e) : e ∈ possible excl :=
+  (possible excl).lower (h fun h' ↦ hc h'.symm) hw
+
+theorem conflict_of_not_le_of_maximalCompat [Std.Symm excl] {w e : E}
+    (h : MaximalCompat excl w) (he : ¬ e ≤ w) : Conflict excl w e :=
+  by_contra fun hc ↦ he (h fun h' ↦ hc h'.symm)
+
+end Preorder
+
+section SemilatticeSup
+
+variable [SemilatticeSup E] {excl : E → E → Prop}
+
 variable (excl) in
 /-- An exclusion relation is an E-frame when it is symmetric and satisfies Cosmopolitanism,
 Harmony, and Rashōmon. -/
@@ -89,27 +115,11 @@ structure IsEFrame : Prop where
   /-- Two possible states that do not conflict have a possible fusion. -/
   possibleFusion : PossibleFusion excl
 
-/-- A state is possible exactly when it does not conflict with some world. -/
-theorem mem_possible_iff_exists_world [Std.Symm excl] (hC : Cosmopolitan excl)
-    (hH : Harmony excl) {e : E} :
-    e ∈ possible excl ↔ ∃ w, ¬ Conflict excl e w ∧ Maximal (· ∈ possible excl) w := by
-  refine ⟨fun he ↦ ?_, fun ⟨w, hc, hw⟩ ↦ hH hw fun h ↦ hc h.symm⟩
-  obtain ⟨w, hew, hw⟩ := cosmopolitan_iff.1 hC e he
-  exact ⟨w, fun hc ↦ hw.prop (hc.mono hew le_rfl), hw⟩
-
 /-- A world conflicts with every state that is not part of it. -/
 theorem conflict_of_not_le (hH : Harmony excl) (hR : PossibleFusion excl) {w e : E}
     (hw : Maximal (· ∈ possible excl) w) (he : ¬ e ≤ w) : Conflict excl w e := by
   by_contra hc
   exact he (le_sup_right.trans (hw.le_of_ge (hR hw.prop (hH hw hc) hc) le_sup_left))
-
-theorem mem_possible_of_maximalCompat [Std.Symm excl] {w e : E} (hw : w ∈ possible excl)
-    (h : MaximalCompat excl w) (hc : ¬ Conflict excl w e) : e ∈ possible excl :=
-  (possible excl).lower (h fun h' ↦ hc h'.symm) hw
-
-theorem conflict_of_not_le_of_maximalCompat [Std.Symm excl] {w e : E}
-    (h : MaximalCompat excl w) (he : ¬ e ≤ w) : Conflict excl w e :=
-  by_contra fun hc ↦ he (h fun h' ↦ hc h'.symm)
 
 /-- Under Rashōmon, Harmony says that every world is maximal with respect to compatibility. -/
 theorem harmony_iff_forall_maximalCompat [Std.Symm excl] (hR : PossibleFusion excl) :
@@ -117,7 +127,11 @@ theorem harmony_iff_forall_maximalCompat [Std.Symm excl] (hR : PossibleFusion ex
   ⟨fun hH _ hw _ hu ↦ by_contra fun hle ↦ hu (conflict_of_not_le hH hR hw hle).symm,
     fun h _ _ hw hc ↦ mem_possible_of_maximalCompat hw.prop (h hw) hc⟩
 
+end SemilatticeSup
+
 /-! ### Negation -/
+
+variable [CompleteLattice E] {excl : E → E → Prop}
 
 variable (excl) in
 /-- A state verifies the negation of `φ` when it is the fusion of the values of a function that

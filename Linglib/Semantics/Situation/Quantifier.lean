@@ -77,8 +77,12 @@ namespace Situation
 
 open Set OrderDual
 
-variable {S X : Type*} [PartialOrder S] {c : ClosureOperator S} {α β : X → Set S} {q : Set S}
-  {P Q : X → PersistentProposition S} {s t w : S} {x : X}
+variable {S X : Type*}
+
+section Preorder
+
+variable [Preorder S] {c : ClosureOperator S} {α β : X → Set S} {P Q : X → PersistentProposition S}
+  {s w : S}
 
 /-- The accidental universal with restrictor `α` and scope `β`, true in `s` when every individual
 that satisfies `α` in the world `c s` satisfies `α` and `β` in `s`. -/
@@ -103,6 +107,18 @@ theorem mem_genericUniversal : toDual s ∈ genericUniversal P Q ↔
   exact ⟨fun h t hst x ht ↦ h x t hst ht t le_rfl,
     fun h x t hst ht u htu ↦ h u (hst.trans htu) x ((P x).lower htu ht)⟩
 
+theorem mem_genericUniversal_of_mem_worlds (hw : w ∈ worlds S) :
+    toDual w ∈ genericUniversal P Q ↔ ∀ x, toDual w ∈ P x → toDual w ∈ Q x := by
+  refine mem_genericUniversal.trans ⟨fun h x hx ↦ ?_, fun h t ht x hx ↦ ?_⟩
+  · obtain ⟨u, hu, hb⟩ := h w le_rfl x hx
+    exact (Q x).lower (mem_worlds.1 hw hu) hb
+  · exact ⟨w, mem_worlds.1 hw ht, h x ((P x).lower (mem_worlds.1 hw ht) hx)⟩
+
+end Preorder
+
+variable [PartialOrder S] {c : ClosureOperator S} {α β : X → Set S} {q : Set S}
+  {P Q : X → PersistentProposition S} {s t w : S} {x : X}
+
 /-! ### Persistence -/
 
 theorem isUpperSet_accidentalUniversal (hc : IsWorldMap c) (hα : ∀ x, IsUpperSet (α x))
@@ -115,14 +131,6 @@ theorem mem_accidentalUniversal_of_mem_worlds (hc : IsWorldMap c) (hw : w ∈ wo
     w ∈ accidentalUniversal c α β ↔ ∀ x, w ∈ α x → w ∈ β x := by
   rw [mem_accidentalUniversal, hc.apply_eq_self hw]
   exact forall_congr' fun x ↦ ⟨fun h hx ↦ (h hx).2, fun h hx ↦ ⟨hx, h hx⟩⟩
-
-theorem mem_genericUniversal_of_mem_worlds (hw : w ∈ worlds S) :
-    toDual w ∈ genericUniversal P Q ↔ ∀ x, toDual w ∈ P x → toDual w ∈ Q x := by
-  refine mem_genericUniversal.trans ⟨fun h x hx ↦ ?_, fun h t ht x hx ↦ ?_⟩
-  · obtain ⟨u, hu, hb⟩ := h w le_rfl x hx
-    exact (mem_worlds.1 hw).eq_of_le hu ▸ hb
-  · obtain rfl := (mem_worlds.1 hw).eq_of_le ht
-    exact ⟨w, le_rfl, h x hx⟩
 
 /-- The accidental and the generic universal are true in the same worlds. -/
 theorem accidentalUniversal_inter_worlds (hc : IsWorldMap c) :

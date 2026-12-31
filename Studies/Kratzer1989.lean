@@ -388,8 +388,7 @@ def world : ClosureOperator Sit :=
   .mk' (fun | .withSculptor => .withSculptor | .withPainter => .withPainter | _ => .actual)
     (by unfold Monotone; decide) (by decide) (by decide)
 
-theorem isWorldMap_world : IsWorldMap world := fun s ↦
-  world.isClosed_iff.trans <| by revert s; decide
+theorem isWorldMap_world : IsWorldMap world := by unfold IsWorldMap; decide
 
 /-- The people in the room in a situation. -/
 def inRoom : Person → Set Sit

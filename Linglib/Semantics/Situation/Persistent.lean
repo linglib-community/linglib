@@ -64,7 +64,9 @@ open Set OrderDual
 /-- The persistent propositions, ordered by entailment. -/
 abbrev PersistentProposition (S : Type*) [LE S] := LowerSet Sᵒᵈ
 
-variable {S : Type*} [PartialOrder S] {P Q : PersistentProposition S} {s : S}
+section Preorder
+
+variable {S : Type*} [Preorder S] {P : PersistentProposition S} {s : S}
 
 /-- Where every situation is part of a world, the double negation of a persistent proposition is
 true in a situation exactly when the proposition is true in every world the situation is part of. -/
@@ -73,19 +75,23 @@ theorem mem_compl_compl_iff (hS : IsCofinal (worlds S)) :
   simp only [LowerSet.mem_compl_iff_forall, not_forall, not_not, OrderDual.forall, toDual_le_toDual]
   refine ⟨fun h w hw hsw ↦ ?_, fun h t hst ↦ ?_⟩
   · obtain ⟨u, hu, hP⟩ := h w hsw
-    exact (mem_worlds.1 hw).eq_of_le hu ▸ hP
+    exact P.lower (mem_worlds.1 hw hu) hP
   · obtain ⟨w, hw, htw⟩ := hS t
     exact ⟨w, htw, h w hw (hst.trans htw)⟩
 
 /-- A world makes a persistent proposition true exactly when it makes its negation false. -/
 theorem mem_compl_iff_of_mem_worlds (hs : s ∈ worlds S) : toDual s ∈ Pᶜ ↔ toDual s ∉ P :=
   LowerSet.mem_compl_iff_forall.trans
-    ⟨fun h ↦ h _ le_rfl, fun h _ ht ↦ (mem_worlds.1 hs).eq_of_le ht ▸ h⟩
+    ⟨fun h ↦ h _ le_rfl, fun h _ ht ht' ↦ h (P.lower (mem_worlds.1 hs ht) ht')⟩
 
 theorem isRegular_iff (hS : IsCofinal (worlds S)) : Heyting.IsRegular P ↔
     ∀ s, (∀ w ∈ worlds S, s ≤ w → toDual w ∈ P) → toDual s ∈ P :=
   ⟨fun h _ hs ↦ h.eq ▸ (mem_compl_compl_iff hS).2 hs, fun h ↦ le_antisymm
     (fun s hs ↦ h (ofDual s) ((mem_compl_compl_iff hS).1 hs)) le_compl_compl⟩
+
+end Preorder
+
+variable {S : Type*} [PartialOrder S]
 
 /-- Where every situation is part of a world, the persistent propositions equal to their double
 negation are the sets of worlds: such a proposition corresponds to the worlds in which it is

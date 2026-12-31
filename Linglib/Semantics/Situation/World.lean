@@ -28,12 +28,13 @@ is included in the proposition that the world is in `q`.
 
 ## Main definitions
 
-* `Situation.IsWorldMap`: a closure operator whose closed situations are the worlds.
+* `Situation.IsWorldMap`: a closure operator whose values are worlds.
 
 ## Main results
 
 * `Situation.exists_isWorldMap_iff`: there is a world map exactly when every situation is part of
   a unique world.
+* `Situation.IsWorldMap.isClosed_iff`: the closed situations of the world map are the worlds.
 * `Situation.IsWorldMap.inter_worlds_subset_iff`,
   `Situation.IsWorldMap.preimage_inter_worlds`: restriction of a persistent proposition to the
   worlds is left adjoint to pullback along the world map, and restricting a pullback returns the
@@ -66,27 +67,31 @@ variable {S : Type*} [PartialOrder S] {p q : Set S} {s t w : S}
 
 /-- Where every situation is part of a world, a persistent proposition is consistent exactly when
 it is true in some situation. -/
-theorem isConsistent_singleton_iff (hS : IsCofinal (worlds S)) (hp : IsUpperSet p) :
-    IsConsistent {p} ↔ p.Nonempty := by
+theorem isConsistent_singleton_iff {S : Type*} [Preorder S] {p : Set S}
+    (hS : IsCofinal (worlds S)) (hp : IsUpperSet p) : IsConsistent {p} ↔ p.Nonempty := by
   rw [IsConsistent, sInter_singleton]
   exact ⟨fun ⟨w, _, hw⟩ ↦ ⟨w, hw⟩, fun ⟨s, hs⟩ ↦ let ⟨w, hw, hsw⟩ := hS s; ⟨w, hw, hp hsw hs⟩⟩
 
 /-! ### Situations that are part of exactly one world -/
 
-/-- A closure operator on situations is the world map when its closed situations are the worlds:
-it sends each situation to the world it is part of. -/
-def IsWorldMap (c : ClosureOperator S) : Prop := ∀ s, c.IsClosed s ↔ IsMax s
+/-- A closure operator on situations is the world map when all its values are worlds: it sends each
+situation to the world it is part of. -/
+def IsWorldMap (c : ClosureOperator S) : Prop := ∀ s, IsMax (c s)
 
 namespace IsWorldMap
 
 variable {c c' : ClosureOperator S}
 
 theorem mem_worlds (hc : IsWorldMap c) (s : S) : c s ∈ worlds S :=
-  (hc _).1 (c.isClosed_closure s)
+  hc s
+
+/-- The closed situations of the world map are the worlds. -/
+theorem isClosed_iff (hc : IsWorldMap c) : c.IsClosed s ↔ IsMax s :=
+  ⟨fun h ↦ h.closure_eq ▸ hc s, fun h ↦ c.isClosed_iff.2 (h.eq_of_le (c.le_closure s)).symm⟩
 
 /-- A world is its own world. -/
 theorem apply_eq_self (hc : IsWorldMap c) (hw : w ∈ worlds S) : c w = w :=
-  ((hc w).2 hw).closure_eq
+  (hc.isClosed_iff.2 hw).closure_eq
 
 /-- A situation and a situation it is part of have the same world. -/
 theorem eq_of_le (hc : IsWorldMap c) (h : s ≤ t) : c s = c t :=
@@ -121,10 +126,6 @@ theorem mem_compl_compl_iff (hc : IsWorldMap c) {P : PersistentProposition S} :
     ⟨fun h ↦ h _ (hc.mem_worlds s) (c.le_closure s),
       fun h _ hw hsw ↦ hc.eq_of_mem_worlds hw hsw ▸ h⟩
 
-/-- A persistent proposition true in a situation is true in its world. -/
-theorem mem_of_mem (_ : IsWorldMap c) (hp : IsUpperSet p) (hs : s ∈ p) : c s ∈ p :=
-  hp (c.le_closure s) hs
-
 /-- A proposition about the world of a situation is persistent. -/
 theorem isUpperSet_preimage (hc : IsWorldMap c) (q : Set S) : IsUpperSet (c ⁻¹' q) :=
   fun _ _ h hs ↦ mem_preimage.2 (hc.eq_of_le h ▸ hs)
@@ -133,7 +134,7 @@ theorem isUpperSet_preimage (hc : IsWorldMap c) (q : Set S) : IsUpperSet (c ⁻�
 situations whose world is in `q`. -/
 theorem inter_worlds_subset_iff (hc : IsWorldMap c) (hp : IsUpperSet p) :
     p ∩ worlds S ⊆ q ↔ p ⊆ c ⁻¹' q :=
-  ⟨fun h _ hs ↦ h ⟨hc.mem_of_mem hp hs, hc.mem_worlds _⟩,
+  ⟨fun h _ hs ↦ h ⟨hp (c.le_closure _) hs, hc.mem_worlds _⟩,
     fun h _ ⟨hw, hm⟩ ↦ hc.apply_eq_self hm ▸ h hw⟩
 
 /-- The proposition that the world of a situation is in `q` is true in the worlds of `q` and no
@@ -157,9 +158,7 @@ theorem exists_isWorldMap_iff :
   choose f hf huniq using fun s ↦ (h s)
   have hfw (s : S) (hs : s ∈ worlds S) : f s = s := (huniq s s ⟨hs, le_rfl⟩).symm
   refine ⟨ClosureOperator.mk' f (fun s t hst ↦ ?_) (fun s ↦ (hf s).2)
-    fun s ↦ (hfw _ (hf s).1).le, fun s ↦ ⟨fun hs ↦ ?_, fun hs ↦ ?_⟩⟩
-  · exact (huniq s (f t) ⟨(hf t).1, hst.trans (hf t).2⟩).ge
-  · exact (ClosureOperator.IsClosed.closure_eq hs : f s = s) ▸ (hf s).1
-  · exact (ClosureOperator.isClosed_iff _).2 (hfw s hs)
+    fun s ↦ (hfw _ (hf s).1).le, fun s ↦ (hf s).1⟩
+  exact (huniq s (f t) ⟨(hf t).1, hst.trans (hf t).2⟩).ge
 
 end Situation
