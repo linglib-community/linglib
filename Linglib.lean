@@ -24,7 +24,6 @@ import Linglib.Core.Data.Fintype.List
 import Linglib.Core.Data.List.Chain
 import Linglib.Core.Data.List.DropRight
 import Linglib.Core.Data.List.TakeDrop
-import Linglib.Core.Data.Multiset.Dominates
 import Linglib.Core.Data.RoseTree.Basic
 import Linglib.Core.Data.RoseTree.Get
 import Linglib.Core.GroupTheory.Congruence.Hom
