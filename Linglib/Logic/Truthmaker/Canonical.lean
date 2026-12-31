@@ -225,8 +225,7 @@ theorem harmony_excl : Harmony (Canonical.excl (α := α)) := by
   · exact hc (conflict_excl_iff.2 ⟨mirror x, hxw, by rwa [mirror_mirror]⟩)
 
 theorem cosmopolitan_excl : Cosmopolitan (Canonical.excl (α := α)) := by
-  unfold Cosmopolitan
-  rw [possible_excl]
+  rw [cosmopolitan_iff, possible_excl]
   exact fun _ ↦ exists_le_maximal_possible
 
 /-- The canonical space is an E-frame. -/

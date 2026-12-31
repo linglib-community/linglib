@@ -186,7 +186,7 @@ theorem classicalExclusion_possible_iff (hU : UpwardExclusion excl) (hC : Cosmop
     ⟨le_incompatible_iff.2 le_rfl, (possibleFusion_iff_exists_le_excl hU).1 hR, fun t ht s hs ↦ ?_⟩⟩
   · obtain ⟨t, hx, ht⟩ := h.exists_excl he w hw.prop
     exact hc (hU.conflict_iff.2 ⟨t, le_sup_right.trans (hw.le_of_ge ht le_sup_left), hx⟩)
-  · obtain ⟨w, hsw, hw⟩ := hC s hs
+  · obtain ⟨w, hsw, hw⟩ := cosmopolitan_iff.1 hC s hs
     obtain ⟨w', hw', hx⟩ := hU.conflict_iff.1 (by_contra fun hc ↦ ht (hH hw hc))
     exact ⟨w', hx, (possible excl).lower (sup_le hsw hw') hw.prop⟩
 

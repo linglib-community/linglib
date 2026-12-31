@@ -23,8 +23,9 @@ The *accidental* universal is true in a situation `s` when every individual that
 restrictor in the world of `s` satisfies the restrictor and the scope in `s` itself. So *every tree
 is laden* is true only in situations that contain all the trees of their world. The *generic*
 universal is true in `s` when, in every situation of which `s` is part, whatever satisfies the
-restrictor satisfies the scope in some larger situation. It is true in all the situations of a world
-or in none.
+restrictor satisfies the scope in some larger situation. For persistent restrictors and scopes it is
+the conjunction, over the individuals, of the implications from the restrictor to the double
+negation of the scope. It is true in all the situations of a world or in none.
 
 The two differ in what they lump. In a world where it is true, the accidental universal lumps each
 of its instances, while the generic universal lumps only what is true in every situation of the
@@ -60,7 +61,9 @@ in different worlds, it is true in `s` only if nothing in `r` exemplifies the re
 ## Implementation notes
 
 The accidental universal refers to the world of a situation, so it takes the world map as an
-argument, a closure operator that satisfies `Situation.IsWorldMap`.
+argument, a closure operator that satisfies `Situation.IsWorldMap`. The generic universal is stated
+for persistent restrictors and scopes. Kratzer adopts tentatively the constraint that sentences
+express persistent propositions.
 
 ## References
 
@@ -72,35 +75,39 @@ argument, a closure operator that satisfies `Situation.IsWorldMap`.
 
 namespace Situation
 
-open Set
+open Set OrderDual
 
 variable {S X : Type*} [PartialOrder S] {c : ClosureOperator S} {α β : X → Set S} {q : Set S}
-  {s t w : S} {x : X}
+  {P Q : X → PersistentProposition S} {s t w : S} {x : X}
 
 /-- The accidental universal with restrictor `α` and scope `β`, true in `s` when every individual
 that satisfies `α` in the world `c s` satisfies `α` and `β` in `s`. -/
 def accidentalUniversal (c : ClosureOperator S) (α β : X → Set S) : Set S :=
   {s | ∀ x, c s ∈ α x → s ∈ α x ∧ s ∈ β x}
 
-/-- The generic universal with restrictor `α` and scope `β`, true in `s` when an individual that
-satisfies `α` in a situation of which `s` is part satisfies `β` in a larger one. -/
-def genericUniversal (α β : X → Set S) : Set S :=
-  {s | ∀ t, s ≤ t → ∀ x, t ∈ α x → ∃ u, t ≤ u ∧ u ∈ β x}
+/-- The generic universal with restrictor `P` and scope `Q`: each individual that satisfies `P`
+satisfies the double negation of `Q`. -/
+def genericUniversal (P Q : X → PersistentProposition S) : PersistentProposition S :=
+  ⨅ x, P x ⇨ (Q x)ᶜᶜ
 
 theorem mem_accidentalUniversal :
     s ∈ accidentalUniversal c α β ↔ ∀ x, c s ∈ α x → s ∈ α x ∧ s ∈ β x := Iff.rfl
 
-theorem mem_genericUniversal :
-    s ∈ genericUniversal α β ↔ ∀ t, s ≤ t → ∀ x, t ∈ α x → ∃ u, t ≤ u ∧ u ∈ β x := Iff.rfl
+/-- The generic universal is true in `s` when an individual that satisfies the restrictor in a
+situation of which `s` is part satisfies the scope in a larger one. -/
+theorem mem_genericUniversal : toDual s ∈ genericUniversal P Q ↔
+    ∀ t, s ≤ t → ∀ x, toDual t ∈ P x → ∃ u, t ≤ u ∧ toDual u ∈ Q x := by
+  simp only [genericUniversal, LowerSet.mem_iInf_iff, LowerSet.mem_himp_iff,
+    LowerSet.mem_compl_iff_forall, OrderDual.forall, toDual_le_toDual, not_forall, not_not,
+    exists_prop]
+  exact ⟨fun h t hst x ht ↦ h x t hst ht t le_rfl,
+    fun h x t hst ht u htu ↦ h u (hst.trans htu) x ((P x).lower htu ht)⟩
 
 /-! ### Persistence -/
 
 theorem isUpperSet_accidentalUniversal (hc : IsWorldMap c) (hα : ∀ x, IsUpperSet (α x))
     (hβ : ∀ x, IsUpperSet (β x)) : IsUpperSet (accidentalUniversal c α β) := fun _ _ h hs x hx ↦
   (hs x (hc.eq_of_le h ▸ hx)).imp (hα x h) (hβ x h)
-
-theorem isUpperSet_genericUniversal : IsUpperSet (genericUniversal α β) :=
-  fun _ _ h hs t ht ↦ hs t (h.trans ht)
 
 /-! ### Truth in a world -/
 
@@ -110,8 +117,8 @@ theorem mem_accidentalUniversal_of_mem_worlds (hc : IsWorldMap c) (hw : w ∈ wo
   exact forall_congr' fun x ↦ ⟨fun h hx ↦ (h hx).2, fun h hx ↦ ⟨hx, h hx⟩⟩
 
 theorem mem_genericUniversal_of_mem_worlds (hw : w ∈ worlds S) :
-    w ∈ genericUniversal α β ↔ ∀ x, w ∈ α x → w ∈ β x := by
-  refine ⟨fun h x hx ↦ ?_, fun h t ht x hx ↦ ?_⟩
+    toDual w ∈ genericUniversal P Q ↔ ∀ x, toDual w ∈ P x → toDual w ∈ Q x := by
+  refine mem_genericUniversal.trans ⟨fun h x hx ↦ ?_, fun h t ht x hx ↦ ?_⟩
   · obtain ⟨u, hu, hb⟩ := h w le_rfl x hx
     exact (mem_worlds.1 hw).eq_of_le hu ▸ hb
   · obtain rfl := (mem_worlds.1 hw).eq_of_le ht
@@ -119,17 +126,20 @@ theorem mem_genericUniversal_of_mem_worlds (hw : w ∈ worlds S) :
 
 /-- The accidental and the generic universal are true in the same worlds. -/
 theorem accidentalUniversal_inter_worlds (hc : IsWorldMap c) :
-    accidentalUniversal c α β ∩ worlds S = genericUniversal α β ∩ worlds S :=
+    accidentalUniversal c (fun x ↦ toDual ⁻¹' (P x : Set Sᵒᵈ))
+        (fun x ↦ toDual ⁻¹' (Q x : Set Sᵒᵈ)) ∩ worlds S =
+      toDual ⁻¹' (genericUniversal P Q : Set Sᵒᵈ) ∩ worlds S :=
   Set.ext fun _ ↦ and_congr_left fun hw ↦ (mem_accidentalUniversal_of_mem_worlds hc hw).trans
     (mem_genericUniversal_of_mem_worlds hw).symm
 
-/-- With a persistent restrictor, the generic universal is true in a situation exactly when it is
-true in the world of the situation. -/
-theorem apply_mem_genericUniversal_iff (hc : IsWorldMap c) (hα : ∀ x, IsUpperSet (α x)) :
-    c s ∈ genericUniversal α β ↔ s ∈ genericUniversal α β := by
-  refine ⟨fun h t ht x hx ↦ ?_, isUpperSet_genericUniversal (c.le_closure s)⟩
+/-- The generic universal is true in a situation exactly when it is true in the world of the
+situation. -/
+theorem apply_mem_genericUniversal_iff (hc : IsWorldMap c) :
+    toDual (c s) ∈ genericUniversal P Q ↔ toDual s ∈ genericUniversal P Q := by
+  refine ⟨fun h ↦ mem_genericUniversal.2 fun t ht x hx ↦ ?_,
+    fun h ↦ (genericUniversal P Q).lower (c.le_closure s) h⟩
   have hts : t ≤ c s := hc.eq_of_le ht ▸ c.le_closure t
-  obtain ⟨u, hu, hb⟩ := h (c s) le_rfl x (hα x hts hx)
+  obtain ⟨u, hu, hb⟩ := mem_genericUniversal.1 h (c s) le_rfl x ((P x).lower hts hx)
   exact ⟨u, hts.trans hu, hb⟩
 
 /-! ### Lumping -/
@@ -146,13 +156,13 @@ theorem lumps_accidentalUniversal (hc : IsWorldMap c) (hw : w ∈ worlds S)
     Lumps (accidentalUniversal c α β) (β x) w :=
   ⟨h, fun _ hs hsp ↦ (hsp x (hc.eq_of_mem_worlds hw hs ▸ hx)).2⟩
 
-/-- In a world where it is true, the generic universal with a persistent restrictor lumps exactly
-the propositions true in every part of the world. -/
+/-- In a world where it is true, the generic universal lumps exactly the propositions true in every
+part of the world. -/
 theorem lumps_genericUniversal_iff (hc : IsWorldMap c) (hw : w ∈ worlds S)
-    (hα : ∀ x, IsUpperSet (α x)) (h : w ∈ genericUniversal α β) :
-    Lumps (genericUniversal α β) q w ↔ Iic w ⊆ q :=
+    (h : toDual w ∈ genericUniversal P Q) :
+    Lumps (toDual ⁻¹' (genericUniversal P Q : Set Sᵒᵈ)) q w ↔ Iic w ⊆ q :=
   ⟨fun hl _ hs ↦ hl.localImpl hs <|
-      (apply_mem_genericUniversal_iff hc hα).1 (hc.eq_of_mem_worlds hw hs ▸ h),
+      (apply_mem_genericUniversal_iff hc).1 (hc.eq_of_mem_worlds hw hs ▸ h),
     fun hq ↦ ⟨h, fun _ hs _ ↦ hq hs⟩⟩
 
 /-! ### Resource situations -/

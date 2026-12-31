@@ -1,6 +1,8 @@
 module
 
+public import Linglib.Core.Order.UpperLower.Heyting
 public import Linglib.Logic.Truthmaker.Exclusion
+public import Mathlib.Order.Bounds.Defs
 
 /-!
 # Negation by exclusion
@@ -14,7 +16,9 @@ verifier of its negation. An exclusion relation is an *E-frame* if it is symmetr
 state is part of a world, every state that does not conflict with some world is possible, and two
 possible states that do not conflict have a possible fusion. In an E-frame every world contains a
 verifier of `φ` or of its negation, so negation is classical at the worlds. At smaller states it
-is not, and a state can contain neither.
+is not, and a state can contain neither. The possible states that contain a verifier of `φ` form an
+element of a Heyting algebra, and if the verifiers of `φ` are possible, then the element for the
+negation of `φ` is the pseudo-complement of the element for `φ`.
 
 ## Main definitions
 
@@ -22,6 +26,7 @@ is not, and a state can contain neither.
 * `Truthmaker.Harmony`: every state that does not conflict with some world is possible.
 * `Truthmaker.IsEFrame`: symmetry, Cosmopolitanism, Harmony, and Possible Fusion.
 * `Truthmaker.neg`: the negation of a proposition.
+* `Truthmaker.inexactContent`: the possible states that contain a verifier of a proposition.
 
 ## Main results
 
@@ -33,6 +38,8 @@ is not, and a state can contain neither.
   when it contains no verifier of `φ`.
 * `Truthmaker.neg_union`: if exclusion is cumulative, the negation of a disjunction is the
   conjunction of the negations.
+* `Truthmaker.inexactContent_neg`: negation by exclusion is the pseudo-complement of inexact
+  contents.
 
 ## Implementation notes
 
@@ -41,10 +48,18 @@ only Harmony and Possible Fusion. Possible Fusion is Champollion and Bernard's *
 exclusive negation, which also admits fusions of several excluders of one verifier, is in
 `Studies/Fine2017a.lean`.
 
+Inexact contents are lower sets of the dual order, which are ordered by inclusion, while mathlib
+orders upper sets by reverse inclusion. With an impossible verifier the pseudo-complement can be
+strictly larger than the content of the negation, since a possible state need not conflict with an
+impossible one.
+
 ## References
 
 * [L. Champollion and T. Bernard, *Negation and modality in unilateral truthmaker semantics*
   (2024)][champollion-bernard-2024]
+* [W. H. Holliday and M. Mandelkern, *The orthologic of epistemic modals*
+  (2024)][holliday-mandelkern-2024]: negation from compatibility, classical when compatible
+  possibilities have a common refinement
 -/
 
 @[expose] public section
@@ -62,7 +77,12 @@ variable (excl) in
 /-- Cosmopolitanism holds when every possible state is part of a world, a maximal possible
 state. -/
 def Cosmopolitan : Prop :=
-  ∀ e ∈ possible excl, ∃ w, e ≤ w ∧ Maximal (· ∈ possible excl) w
+  IsCofinal {w : possible excl | IsMax w}
+
+theorem cosmopolitan_iff :
+    Cosmopolitan excl ↔ ∀ e ∈ possible excl, ∃ w, e ≤ w ∧ Maximal (· ∈ possible excl) w :=
+  ⟨fun h e he ↦ let ⟨w, hw, hle⟩ := h ⟨e, he⟩; ⟨w, hle, w.2, fun v hv hwv ↦ hw (b := ⟨v, hv⟩) hwv⟩,
+    fun h e ↦ let ⟨w, hle, hw⟩ := h e e.2; ⟨⟨w, hw.1⟩, fun v hv ↦ hw.2 v.2 hv, hle⟩⟩
 
 variable (excl) in
 /-- Harmony holds when every state that does not conflict with some world is possible. -/
@@ -88,7 +108,7 @@ theorem mem_possible_iff_exists_world [Std.Symm excl] (hC : Cosmopolitan excl)
     (hH : Harmony excl) {e : E} :
     e ∈ possible excl ↔ ∃ w, ¬ Conflict excl e w ∧ Maximal (· ∈ possible excl) w := by
   refine ⟨fun he ↦ ?_, fun ⟨w, hc, hw⟩ ↦ hH hw fun h ↦ hc h.symm⟩
-  obtain ⟨w, hew, hw⟩ := hC e he
+  obtain ⟨w, hew, hw⟩ := cosmopolitan_iff.1 hC e he
   exact ⟨w, fun hc ↦ hw.prop (hc.mono hew le_rfl), hw⟩
 
 /-- A world conflicts with every state that is not part of it. -/
@@ -204,7 +224,7 @@ theorem exclusive_mk_neg (φ : Set E) :
 
 theorem exhaustive_mk_neg (hC : Cosmopolitan excl) (hH : Harmony excl) (hR : PossibleFusion excl)
     (φ : Set E) : Exhaustive (possible excl) (.mk φ (neg excl φ)) :=
-  (exhaustive_iff hC).2 fun _ hw ↦ mem_upperClosure_or_neg hH hR hw φ
+  (exhaustive_iff (cosmopolitan_iff.1 hC)).2 fun _ hw ↦ mem_upperClosure_or_neg hH hR hw φ
 
 theorem neg_union_subset (φ ψ : Set E) : neg excl (φ ∪ ψ) ⊆ neg excl φ ⊻ neg excl ψ := by
   intro _ he
@@ -258,5 +278,45 @@ theorem neg_sups_neg_subset
   rw [Set.singleton_sups_singleton, neg_singleton, neg_singleton, neg_singleton]
   rintro _ ⟨e, ⟨g, hgp, he⟩, f, ⟨g', hgq, hf⟩, rfl⟩
   exact ⟨g ⊔ g', sup_le_sup hgp hgq, hCum he hf⟩
+
+/-! ### Negation as a pseudo-complement -/
+
+variable (excl) in
+/-- The inexact content of `φ`: the possible states that contain a verifier of `φ`, as a lower set
+of the dual order. -/
+def inexactContent (φ : Set E) : LowerSet (possible excl)ᵒᵈ :=
+  ⟨{e | ((OrderDual.ofDual e : possible excl) : E) ∈ upperClosure φ},
+    fun _ _ h he ↦ (upperClosure φ).upper h he⟩
+
+theorem mem_inexactContent {φ : Set E} {e : possible excl} :
+    OrderDual.toDual e ∈ inexactContent excl φ ↔ (e : E) ∈ upperClosure φ := Iff.rfl
+
+theorem inexactContent_union (φ ψ : Set E) :
+    inexactContent excl (φ ∪ ψ) = inexactContent excl φ ⊔ inexactContent excl ψ :=
+  LowerSet.ext <| Set.ext fun e ↦ by
+    change ((OrderDual.ofDual e : possible excl) : E) ∈ upperClosure (φ ∪ ψ) ↔ _
+    rw [upperClosure_union, UpperSet.mem_inf_iff]
+    rfl
+
+theorem inexactContent_sups (φ ψ : Set E) :
+    inexactContent excl (φ ⊻ ψ) = inexactContent excl φ ⊓ inexactContent excl ψ :=
+  LowerSet.ext <| Set.ext fun e ↦ by
+    change ((OrderDual.ofDual e : possible excl) : E) ∈ upperClosure (φ ⊻ ψ) ↔ _
+    rw [upperClosure_sups, UpperSet.mem_sup_iff]
+    rfl
+
+theorem inexactContent_neg_le (φ : Set E) :
+    inexactContent excl (neg excl φ) ≤ (inexactContent excl φ)ᶜ :=
+  fun _ he ↦ LowerSet.mem_compl_iff_forall.2 fun t het ht ↦
+    not_mem_upperClosure_neg (OrderDual.ofDual t).2 ht ((upperClosure _).upper het he)
+
+/-- Under Possible Fusion, the inexact content of the negation of a proposition with only possible
+verifiers is the pseudo-complement of its inexact content. -/
+theorem inexactContent_neg (hR : PossibleFusion excl) {φ : Set E} (hφ : φ ⊆ possible excl) :
+    inexactContent excl (neg excl φ) = (inexactContent excl φ)ᶜ :=
+  (inexactContent_neg_le φ).antisymm fun e he ↦ mem_upperClosure_neg.2 fun f hf ↦ by_contra fun hc ↦
+    LowerSet.mem_compl_iff_forall.1 he
+      (OrderDual.toDual ⟨_, hR (OrderDual.ofDual e).2 (hφ hf) hc⟩) le_sup_left
+      ⟨f, hf, le_sup_right⟩
 
 end Truthmaker
