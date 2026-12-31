@@ -104,9 +104,9 @@ theorem isConstituent_iff : IsConstituent s ↔ IsCatena s ∧ ∀ ⦃a b⦄, a 
       · have hp := Order.pred_covBy_of_not_isMin hlt.not_isMin
         exact h (ih _ hp.lt (Order.le_pred_of_lt hlt)) hp
 
-/-- A set of words is a catena exactly when it is what is left of a constituent once the constituents
-of some of its words other than the root are taken out. Taking out a word without its dependents need
-not leave a catena. -/
+/-- A set of words is a catena exactly when it is what is left of a constituent once the
+constituents of some of its words other than the root are taken out. Taking out a word without its
+dependents need not leave a catena. -/
 theorem isCatena_iff_exists_sdiff :
     IsCatena s ↔ ∃ a, ∃ t ⊆ Set.Ioi a, s = Set.Ici a \ ⋃ b ∈ t, Set.Ici b := by
   rw [isCatena_iff]

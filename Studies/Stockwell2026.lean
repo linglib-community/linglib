@@ -60,8 +60,8 @@ where it is silent. After *I thought she would arrive on time* only the first is
   considered where the first is false.
 * Stripping is compared only for the two arguments from islands and from antecedents without a
   *not*. Left out are the examples of why stripping and its restriction to lexical remnants
-  (34), (37), (41)–(44), *how come not* and the other wh-phrases (19)–(20), the kinds of *why not* set
-  aside in (5)–(7), and the response *yes*.
+  (34), (37), (41)–(44), *how come not* and the other wh-phrases (19)–(20), the kinds of *why not*
+  set aside in (5)–(7), and the response *yes*.
 
 ## References
 
@@ -368,11 +368,12 @@ end
 
 /-! ### The remnants -/
 
-/-- *Why not*, whose *not* is always [uNeg], is one constituent ([merchant-2006]): *not* is concordant with the clause
-in which *why* originates. -/
+/-- *Why not*, whose *not* is always [uNeg], is one constituent ([merchant-2006]): *not* is
+concordant with the clause in which *why* originates. -/
 def whyNot (i : ℕ) : Remnant := ⟨some .uninterpretable, ⟨.C, by decide⟩, i, i⟩
 
-/-- *Why not* as two pieces ([hofmann-2018]), *why* from the clause `i` and *not* concordant with the clause `j`. -/
+/-- *Why not* as two pieces ([hofmann-2018]), *why* from the clause `i` and *not* concordant
+with the clause `j`. -/
 def whyAndNot (i j : ℕ) : Remnant := ⟨some .uninterpretable, ⟨.C, by decide⟩, i, j⟩
 
 /-- A wh-phrase without negation, as in *why* or *who with*. -/
@@ -381,7 +382,8 @@ def wh (i : ℕ) : Remnant := ⟨none, ⟨.C, by decide⟩, i, i⟩
 /-- *Why* with VP-ellipsis, as in *why she didn't*. -/
 def whyVPE (i : ℕ) : Remnant := ⟨none, ⟨.Voice, by decide⟩, i, i⟩
 
-/-- The response particle *no* ([kramer-rawlins-2011]), with [E] on Σ, concordant with the clause `j`. -/
+/-- The response particle *no* ([kramer-rawlins-2011]), with [E] on Σ, concordant with the
+clause `j`. -/
 def no (j : ℕ) : Remnant := ⟨some .uninterpretable, ⟨.Pol, by decide⟩, 0, j⟩
 
 /-- The *not* of negative stripping, a new negation of the clause `i`. -/
