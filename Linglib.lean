@@ -107,7 +107,6 @@ import Linglib.Morphology.DistributedMorphology.Locality
 import Linglib.Morphology.DistributedMorphology.Neighborhood
 import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 import Linglib.Morphology.Exponence.Basic
-import Linglib.Morphology.Exponence.Elsewhere
 import Linglib.Morphology.Exponence.Select
 import Linglib.Morphology.Morphotactics.RelevanceHierarchy
 import Linglib.Morphology.Root.Basic

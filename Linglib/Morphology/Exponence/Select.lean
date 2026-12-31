@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Data.List.MinMax
-public import Linglib.Morphology.Exponence.Elsewhere
+public import Linglib.Morphology.Exponence.Basic
 public import Linglib.Core.Order.OrdConnected
 
 /-!
