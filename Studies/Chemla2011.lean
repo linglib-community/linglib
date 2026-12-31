@@ -207,9 +207,9 @@ theorem isTrue_iff_mem_variablyStrictImp (i : W) :
 
 -- Definition (6): premise semantics, as ordering semantics for the order of the source
 theorem isTrue_ofLowerSets_iff {O : Set (Set W)} :
-    IsTrue (≤[O]) P Q ↔ ∀ H ⊆ O, (∃ w ∈ P, ∀ R ∈ H, w ∈ R) →
-      ∃ J ⊆ O, (∃ w ∈ P, ∀ R ∈ J, w ∈ R) ∧ H ⊆ J ∧ ∀ w ∈ P, (∀ R ∈ J, w ∈ R) → w ∈ Q := by
-  rw [IsTrue, atBotOn_ofLowerSets, mem_atBotOn_satisfied_iff]
+    IsTrue (≤[O]) P Q ↔ ∀ H ⊆ O, (P ∩ ⋂₀ H).Nonempty →
+      ∃ J ⊆ O, (P ∩ ⋂₀ J).Nonempty ∧ H ⊆ J ∧ P ∩ ⋂₀ J ⊆ Q :=
+  mem_atBotOn_ofLowerSets_iff
 
 theorem lt_iff_isTrue_pair : p.lt x y ↔ x ≠ y ∧ IsTrue p {x, y} {x} := by
   let := p

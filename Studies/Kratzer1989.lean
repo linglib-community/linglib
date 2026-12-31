@@ -112,12 +112,12 @@ evaluation they verify, as [lewis-1981] showed of premise semantics in general. 
 theorem would_consistentPremiseSets_iff {F : S → Set (Set S)} :
     Would (consistentPremiseSets (F w) p) q ↔
       w ∈ variablyStrictImp (fun _ ↦ worlds S) (fun v ↦ ≤[F v]) p q := by
-  rw [mem_variablyStrictImp, Filter.atBotOn_ofLowerSets, Filter.mem_atBotOn_satisfied_iff]
+  rw [mem_variablyStrictImp, Filter.mem_atBotOn_ofLowerSets_iff]
   refine ⟨fun h B hB ⟨u, ⟨hu, hup⟩, huB⟩ ↦ ?_, fun h A ⟨hA, hpA, u, hu, huA⟩ ↦ ?_⟩
   · obtain ⟨A', ⟨hA', hpA', v, hv, hvA'⟩, hBA', hA'q⟩ := h (insert p B)
       ⟨insert_subset_insert hB, mem_insert p B, u, hu, forall_mem_insert.2 ⟨hup, huB⟩⟩
     refine ⟨{c ∈ F w | c ∈ A'}, sep_subset _ _, ⟨v, ⟨hv, hvA' p hpA'⟩, fun c hc ↦ hvA' c hc.2⟩,
-      fun c hc ↦ ⟨hB hc, hBA' (mem_insert_of_mem p hc)⟩, fun x ⟨hx, hxp⟩ hxD ↦ hA'q ⟨hx, ?_⟩⟩
+      fun c hc ↦ ⟨hB hc, hBA' (mem_insert_of_mem p hc)⟩, fun x ⟨⟨hx, hxp⟩, hxD⟩ ↦ hA'q ⟨hx, ?_⟩⟩
     intro c hc
     rcases hA' hc with rfl | hcF
     · exact hxp
@@ -126,7 +126,7 @@ theorem would_consistentPremiseSets_iff {F : S → Set (Set S)} :
       h {c ∈ F w | c ∈ A} (sep_subset _ _) ⟨u, ⟨hu, huA p hpA⟩, fun c hc ↦ huA c hc.2⟩
     refine ⟨insert p D, ⟨insert_subset_insert hD, mem_insert p D, v, hv,
       forall_mem_insert.2 ⟨hvp, hvD⟩⟩, fun c hc ↦ ?_, fun x ⟨hx, hxD⟩ ↦
-      hDq x ⟨hx, hxD p (mem_insert p D)⟩ fun c hc ↦ hxD c (mem_insert_of_mem p hc)⟩
+      hDq ⟨⟨hx, hxD p (mem_insert p D)⟩, fun c hc ↦ hxD c (mem_insert_of_mem p hc)⟩⟩
     rcases hA hc with rfl | hcF
     · exact mem_insert _ D
     · exact mem_insert_of_mem p (hAD ⟨hcF, hc⟩)
