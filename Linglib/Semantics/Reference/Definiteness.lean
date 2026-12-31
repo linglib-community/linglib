@@ -43,14 +43,4 @@ inductive Definiteness where
   | definite
   deriving DecidableEq, Repr, Fintype
 
-namespace Definiteness
-
-/-- The rank on the scale, 0 for a non-specific indefinite up to 2 for a definite. -/
-def rank : Definiteness → ℕ
-  | .nonSpecific => 0
-  | .specific => 1
-  | .definite => 2
-
-instance : LinearOrder Definiteness := LinearOrder.lift' rank (by decide)
-
-end Definiteness
+instance : LinearOrder Definiteness := LinearOrder.lift' Definiteness.ctorIdx (by decide)
