@@ -34,8 +34,12 @@ connected graph are the nonempty intervals.
 
 * `SimpleGraph.exists_adj_of_induce_preconnected`: a set that induces a preconnected graph and
   meets both `t` and its complement has an edge from `t` to the complement.
-* `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in such a set with more than one element,
-  every vertex has a neighbour in the set.
+* `SimpleGraph.inter_nonempty_of_induce_preconnected`: if every edge out of `t` ends in `c`, such a
+  set meets `c`.
+* `SimpleGraph.forall_induce_connected_inter_nonempty_iff`: every set that induces a connected graph
+  and contains `a` and `b` meets `c` exactly when removing `c` separates `a` from `b`.
+* `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in a set with more than one
+  element that induces a preconnected graph, every vertex has a neighbour in the set.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
 * `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a forest, the sets that
@@ -75,6 +79,28 @@ theorem exists_adj_of_induce_preconnected (hs : (G.induce s).Preconnected) {t : 
   obtain ⟨a, ha, b, hb, hab⟩ :=
     hs.exists_adj_of_mem_of_notMem (t := Subtype.val ⁻¹' t) (u := ⟨u, hu⟩) (w := ⟨w, hw⟩) hut hwt
   exact ⟨a, a.2, b, b.2, ha, hb, hab⟩
+
+/-- If every edge out of `t` ends in `c`, a set that induces a preconnected graph and meets both `t`
+and its complement meets `c`. -/
+theorem inter_nonempty_of_induce_preconnected (hs : (G.induce s).Preconnected) {t c : Set V}
+    {u w : V} (hu : u ∈ s) (hut : u ∈ t) (hw : w ∈ s) (hwt : w ∉ t)
+    (h : ∀ a ∈ t, ∀ b ∉ t, G.Adj a b → b ∈ c) : (s ∩ c).Nonempty :=
+  let ⟨a, _, b, hb, ha, hbt, hab⟩ := exists_adj_of_induce_preconnected hs hu hut hw hwt
+  ⟨b, hb, h a ha b hbt hab⟩
+
+/-- Every set that induces a connected graph and contains `a` and `b` meets `c` exactly when
+removing `c` separates `a` from `b`. -/
+theorem forall_induce_connected_inter_nonempty_iff {c : Set V} {a b : V} (ha : a ∉ c) (hb : b ∉ c) :
+    (∀ s, (G.induce s).Connected → a ∈ s → b ∈ s → (s ∩ c).Nonempty) ↔
+      ¬ (G.induce cᶜ).Reachable ⟨a, ha⟩ ⟨b, hb⟩ := by
+  refine ⟨fun h ⟨p⟩ ↦ ?_, fun h s hs has hbs ↦ ?_⟩
+  · let q := p.map (Embedding.induce cᶜ).toHom
+    obtain ⟨x, hx, hxc⟩ := h _ q.connected_induce_support q.start_mem_support q.end_mem_support
+    obtain ⟨y, -, rfl⟩ := List.mem_map.1 (Walk.support_map _ p ▸ hx)
+    exact y.2 hxc
+  · by_contra hn
+    have hsub : s ⊆ cᶜ := fun x hx hxc ↦ hn ⟨x, hx, hxc⟩
+    exact h ((hs.preconnected ⟨a, has⟩ ⟨b, hbs⟩).map (induceHomOfLE G hsub).toHom)
 
 /-- In a set with more than one element that induces a preconnected graph, every vertex has a
 neighbour in the set. -/

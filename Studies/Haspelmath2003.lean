@@ -250,12 +250,8 @@ theorem direction_mem_of_purpose_mem (h : (dativeMap.induce t).Connected) (ht : 
 -- p. 233, the chain of direction, recipient, and predicative possessor
 theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd : direction ∈ t)
     (hf : f ∈ t) (hne : f ≠ direction) (hne' : f ≠ purpose) : recipient ∈ t := by
-  obtain ⟨a, -, b, hb, ha, hb', hab⟩ :=
-    exists_adj_of_induce_preconnected h.preconnected (t := {direction, purpose}) hd (by simp) hf
-      (by simp [hne, hne'])
-  have key : ∀ a b, a = direction ∨ a = purpose → ¬ (b = direction ∨ b = purpose) →
-      dativeMap.Adj a b → b = recipient := by decide
-  exact key a b ha hb' hab ▸ hb
+  simpa using inter_nonempty_of_induce_preconnected h.preconnected (t := {direction, purpose})
+    (c := {recipient}) hd (by simp) hf (by simp [hne, hne']) (by decide)
 
 /-- The chain of three functions with `b` in the middle. -/
 abbrev chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=

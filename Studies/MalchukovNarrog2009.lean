@@ -151,15 +151,19 @@ def upper : Finset Role := {A, COM, INS, POS, SO}
 /-- The lower part of the map, around the objects. -/
 def lower : Finset Role := {T, P, R, G}
 
+/-- The roles outside the upper part with a line to it are the material and the beneficiary. -/
+theorem adj_upper_iff : ∀ b ∉ upper,
+    (∃ a ∈ upper, generalMap.Adj a b) ↔ b ∈ ({MAT, BEN} : Set Role) := by
+  decide
+
 /-- A contiguous area with a role of the upper part and a role of the lower part has the material or
 the beneficiary (p. 531). -/
 theorem material_or_beneficiary_mem (h : (generalMap.induce t).Connected) {a b : Role}
     (ha : a ∈ t) (hau : a ∈ upper) (hb : b ∈ t) (hbl : b ∈ lower) : MAT ∈ t ∨ BEN ∈ t := by
   have hdisj : ∀ b ∈ lower, b ∉ upper := by decide
-  obtain ⟨x, -, y, hy, hx, hyu, hxy⟩ :=
-    exists_adj_of_induce_preconnected h.preconnected (t := ↑upper) ha hau hb (hdisj b hbl)
-  have key : ∀ x ∈ upper, ∀ y ∉ upper, generalMap.Adj x y → y = MAT ∨ y = BEN := by decide
-  rcases key x hx y hyu hxy with rfl | rfl <;> simp [hy]
+  obtain ⟨x, hx, rfl | rfl⟩ := inter_nonempty_of_induce_preconnected h.preconnected (t := ↑upper)
+    ha hau hb (hdisj b hbl) fun a ha b hb hab ↦ (adj_upper_iff b hb).1 ⟨a, ha, hab⟩
+  exacts [.inl hx, .inr hx]
 
 -- each of the two routes joins the parts without the other
 theorem routes : (generalMap.induce {INS, MAT, T}).Connected ∧
@@ -227,11 +231,9 @@ theorem not_connected_greek_dative :
 -- every contiguous area with the instrument and the recipient has the material or the possessor
 theorem material_or_possessor_mem {t : Set Role} (h : (generalMap.induce t).Connected)
     (hi : INS ∈ t) (hr : R ∈ t) : MAT ∈ t ∨ POS ∈ t := by
-  obtain ⟨x, -, y, hy, hx, hyu, hxy⟩ := exists_adj_of_induce_preconnected h.preconnected
-    (t := ↑(upper.erase POS)) hi (by decide) hr (by decide)
-  have key : ∀ x ∈ upper.erase POS, ∀ y ∉ upper.erase POS, generalMap.Adj x y →
-      y = MAT ∨ y = POS := by decide
-  rcases key x hx y hyu hxy with rfl | rfl <;> simp [hy]
+  obtain ⟨x, hx, rfl | rfl⟩ := inter_nonempty_of_induce_preconnected h.preconnected
+    (t := ↑(upper.erase POS)) (c := {MAT, POS}) hi (by decide) hr (by decide) (by decide)
+  exacts [.inl hx, .inr hx]
 
 end Excluded
 
