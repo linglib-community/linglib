@@ -34,8 +34,10 @@ exactly two people are, and with Clara these are inconsistent.
   conditional over the ordered worlds.
 * `Kratzer1989.might_variablyStrictImp_atlantic`: without lumping the Atlantic might be drying up.
 * `Kratzer1989.would_crucialSet_compl_ad`: with sets closed under lumping it would not be.
-* `Kratzer1989.Room.might_consistentPremiseSets_painter`: without lumping Clara might be a painter.
-* `Kratzer1989.Room.would_crucialSet_compl_painter`: with sets closed under lumping she would not be.
+* `Kratzer1989.Room.might_consistentPremiseSets_painter`: without lumping Clara might be a
+  painter.
+* `Kratzer1989.Room.would_crucialSet_compl_painter`: with sets closed under lumping she would not
+  be.
 
 ## Implementation notes
 
@@ -478,7 +480,8 @@ theorem isCrucial_sculptor : IsCrucial facts Sit.actual (inRoom .clara)
   consistent := ⟨.withSculptor, by simp only [mem_worlds]; decide, by simp; decide⟩
   antecedent_mem := by simp
   closedUnderLumping := by
-    have h₁ (q) (hq : q ∈ ({inRoom .clara, inRoom .paula, inRoom .otto, sculptor} : Set (Set Sit))) :
+    have h₁ (q : Set Sit)
+        (hq : q ∈ ({inRoom .clara, inRoom .paula, inRoom .otto, sculptor} : Set (Set Sit))) :
         ¬ Lumps q exactlyTwo Sit.actual ∧ ¬ Lumps q allPainters Sit.actual := by
       have key : ∀ s ≤ Sit.actual, s ∈ q → s ∉ exactlyTwo ∧ s ∉ allPainters →
           ¬ Lumps q exactlyTwo Sit.actual ∧ ¬ Lumps q allPainters Sit.actual :=
