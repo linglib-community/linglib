@@ -16,24 +16,27 @@ proposition and its alternatives, and an antitone one reverses it.
 
 A *scalar assertion* in a common ground keeps the worlds at which the proposition holds and no
 strictly stronger alternative does. It adds nothing to the proposition if the proposition entails
-its alternatives, as under negation. It is empty if the alternatives are strictly stronger and cover
-the proposition. This is the case of a weak polarity item in a positive sentence, whose alternatives
-together make up its foreground.
+its alternatives, as under negation. It is empty if and only if the alternatives that are strictly
+stronger cover the proposition. The alternatives of a weak polarity item together make up its
+foreground, so in a positive sentence they cover the proposition.
 
 An *emphatic assertion* is defined if the proposition is less likely than each alternative
-proposition and less likely than their conjunction. It is undefined where an alternative entails the
-proposition, and under negation it is undefined where the alternatives cover the proposition. A
-strong polarity item therefore has alternatives that do not make up its foreground.
+proposition and less likely than their conjunction. The second condition implies the first if a
+proposition is at least as likely as those that entail it. The assertion is undefined where an
+alternative entails the proposition, and under negation it is undefined where the alternatives cover
+the proposition. A strong polarity item therefore has alternatives that do not make up its
+foreground.
 
 ## Main results
 
-* `Krifka1995.BFA.scalAssert_eq_exh`: scalar assertion is exhaustification where the alternatives
-  are comparable.
+* `Krifka1995.BFA.scalAssert_eq_exh_inter_Iio`: scalar assertion is exhaustification against the
+  strictly stronger alternatives.
 * `Krifka1995.BFA.scalAssert_eq_of_forall_subset`: it is vacuous where the proposition entails its
   alternatives.
-* `Krifka1995.BFA.scalAssert_eq_empty`: it is empty for a weak polarity item in a positive sentence.
-* `Krifka1995.BFA.EmphAssertable.not_subset`: an emphatic assertion is undefined where an
-  alternative entails the proposition.
+* `Krifka1995.BFA.scalAssert_eq_empty_iff`: it is empty where the strictly stronger alternatives
+  cover the proposition.
+* `Krifka1995.BFA.emphAssertable_iff`: an emphatic assertion is defined where the proposition is
+  less likely than the conjunction of its alternatives.
 * `Krifka1995.BFA.not_emphAssertable_map_compl`: under negation it is undefined where the
   alternatives cover the proposition.
 
@@ -47,9 +50,9 @@ strong polarity item therefore has alternatives that do not make up its foregrou
   structure to an argument is not stated, since the background here already yields a proposition.
 * The likelihood `p <_c q` is a relation `lt` on propositions, and the common ground enters by
   intersection.
-* `BFA.scalAssert_eq_empty` has as a hypothesis that the alternatives are strictly stronger than the
-  proposition in the common ground, which the definition of scalar assertion asks of each
-  alternative it removes.
+* Strength is relative to the common ground, as in the definition of scalar assertion. An
+  alternative that the common ground makes equivalent to the proposition is not strictly stronger
+  there, so covering the proposition does not by itself make scalar assertion empty.
 
 ## TODO
 
@@ -112,19 +115,17 @@ proposition in the common ground. -/
 def IsOrdered (s : BFA W D) (c : Set W) : Prop :=
   ∀ F' ∈ s.alternatives, c ∩ s.background F' ⊆ c ∩ s.prop ∨ c ∩ s.prop ⊆ c ∩ s.background F'
 
-/-- Where the alternative propositions are informationally ordered, scalar assertion is the
-exhaustification of the proposition against them in the common ground. -/
-theorem scalAssert_eq_exh (h : s.IsOrdered c) :
-    s.scalAssert c = exh ((fun F' ↦ c ∩ s.background F') '' s.alternatives) (c ∩ s.prop) := by
+/-- Scalar assertion is the exhaustification of the proposition in the common ground against the
+strictly stronger alternatives. -/
+theorem scalAssert_eq_exh_inter_Iio (s : BFA W D) (c : Set W) : s.scalAssert c =
+    exh ((fun F' ↦ c ∩ s.background F') '' s.alternatives ∩ Set.Iio (c ∩ s.prop)) (c ∩ s.prop) := by
   ext i
-  constructor
-  · rintro ⟨hc, hp, hn⟩
-    refine ⟨⟨hc, hp⟩, ?_⟩
-    rintro _ ⟨F', hF', rfl⟩ hi
-    exact (h F' hF').elim
-      (fun hle ↦ of_not_not fun hnot ↦ hn ⟨F', hF', ⟨hle, hnot⟩, hi.2⟩) id
-  · rintro ⟨⟨hc, hp⟩, hall⟩
-    exact ⟨hc, hp, fun ⟨F', hF', hss, hi⟩ ↦ hss.2 (hall _ ⟨F', hF', rfl⟩ ⟨hc, hi⟩)⟩
+  simp only [mem_exh_inter_Iio, Set.forall_mem_image, scalAssert]
+  grind
+
+theorem scalAssert_eq_exh (h : s.IsOrdered c) :
+    s.scalAssert c = exh ((fun F' ↦ c ∩ s.background F') '' s.alternatives) (c ∩ s.prop) :=
+  (scalAssert_eq_exh_inter_Iio s c).trans (exh_inter_Iio_eq_exh (Set.forall_mem_image.2 h))
 
 /-- (33): Where the proposition entails every alternative proposition in the common ground,
 scalar assertion adds the proposition and nothing else. -/
@@ -134,13 +135,11 @@ theorem scalAssert_eq_of_forall_subset
   (scalAssert_subset s c).antisymm fun _ hi ↦
     ⟨hi.1, hi.2, fun ⟨F', hF', hss, _⟩ ↦ hss.2 (h F' hF')⟩
 
-/-- (32): Where every alternative proposition is strictly stronger than the proposition in the
-common ground and the alternatives cover it, scalar assertion yields the empty common ground. -/
-theorem scalAssert_eq_empty (hlt : ∀ F' ∈ s.alternatives, c ∩ s.background F' ⊂ c ∩ s.prop)
-    (hcover : c ∩ s.prop ⊆ ⋃ F' ∈ s.alternatives, s.background F') : s.scalAssert c = ∅ :=
-  Set.eq_empty_of_forall_notMem fun _ hi ↦
-    let ⟨F', hF', hiF'⟩ := Set.mem_iUnion₂.1 (hcover ⟨hi.1, hi.2.1⟩)
-    hi.2.2 ⟨F', hF', hlt F' hF', hiF'⟩
+/-- (32): Scalar assertion yields the empty common ground if and only if the alternatives that are
+strictly stronger in the common ground cover the proposition. -/
+theorem scalAssert_eq_empty_iff : s.scalAssert c = ∅ ↔
+    Dominated ((fun F' ↦ c ∩ s.background F') '' s.alternatives) (c ∩ s.prop) := by
+  rw [scalAssert_eq_exh_inter_Iio, exh_inter_Iio_eq_empty_iff]
 
 -- (27): Under negation the proposition entails the alternatives it was entailed by.
 theorem scalAssert_map_compl (h : ∀ F' ∈ s.alternatives, s.background F' ⊆ s.prop) :
@@ -158,6 +157,13 @@ structure EmphAssertable (lt : Set W → Set W → Prop) (s : BFA W D) (c : Set 
   /-- (b): The proposition is less likely than the conjunction of the alternative
   propositions. -/
   lt_iInter : lt (c ∩ s.prop) (⋂ F' ∈ s.alternatives, c ∩ s.background F')
+
+/-- The second condition implies the first for a likelihood on which a proposition is at least as
+likely as those that entail it. -/
+theorem emphAssertable_iff {lt : Set W → Set W → Prop}
+    (hlt : ∀ ⦃p q r : Set W⦄, lt p q → q ⊆ r → lt p r) :
+    EmphAssertable lt s c ↔ lt (c ∩ s.prop) (⋂ F' ∈ s.alternatives, c ∩ s.background F') :=
+  ⟨fun h ↦ h.lt_iInter, fun h ↦ ⟨fun _ hF' ↦ hlt h (Set.biInter_subset_of_mem hF'), h⟩⟩
 
 namespace EmphAssertable
 
@@ -178,15 +184,14 @@ theorem ssubset_iInter (h : EmphAssertable lt s c) (hord : s.IsOrdered c) :
   hlt _ _ (.inl (Set.subset_iInter₂ fun F' hF' ↦ (h.ssubset hlt hF' (hord F' hF').symm).1))
     h.lt_iInter
 
-/-- (45b): An emphatic assertion is not defined where an alternative proposition entails the
-proposition. -/
+-- (42b): not defined where an alternative proposition entails the proposition.
 theorem not_subset (h : EmphAssertable lt s c) (hF' : F' ∈ s.alternatives) :
     ¬ c ∩ s.background F' ⊆ c ∩ s.prop :=
   fun hle ↦ (h.ssubset hlt hF' (.inr hle)).2 hle
 
 end EmphAssertable
 
-/-- (38): Under negation an emphatic assertion is not defined where the alternatives cover the
+/-- Under negation an emphatic assertion is not defined where the alternatives cover the
 proposition and each entails it, so the alternatives of a strong polarity item are not
 exhaustive. -/
 theorem not_emphAssertable_map_compl {lt : Set W → Set W → Prop}
