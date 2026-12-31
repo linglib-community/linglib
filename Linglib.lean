@@ -99,7 +99,6 @@ import Linglib.Data.WALS.Features.F106A
 import Linglib.Data.WALS.Features.F121A
 import Linglib.Discourse.Coherence
 import Linglib.Discourse.Commitment.Basic
-import Linglib.Discourse.Commitment.Frame
 import Linglib.Discourse.Gameboard.Basic
 import Linglib.Discourse.Gameboard.Defs
 import Linglib.Morphology.DistributedMorphology.Allosemy
