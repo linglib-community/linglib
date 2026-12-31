@@ -26,6 +26,9 @@ Akan palatalizes a velar before a front vowel, as in *tɕɛ*, but not when a cor
 syllable, as in *kɛsɪ*. A ranking that palatalizes leaves the reduplicant of *kɪ–ka* unpalatalized
 exactly when it blocks palatalization in *kɛsɪ* and has IDENT-BR dominate PAL.
 
+The full model also relates the input to the reduplicant. If the input agrees with the base in a
+feature and the base with the reduplicant, the input agrees with the reduplicant by transitivity.
+
 Autosegmental association is a special case of correspondence, with LINEARITY the analogue of the
 prohibition on crossing lines. The lines between two tiers are a correspondence between their
 positions, and a representation obeys the No-Crossing Constraint exactly when each of these
@@ -41,6 +44,11 @@ correspondences satisfies LINEARITY.
 * `McCarthyPrince1995.Akan.judgments`: the outputs are the acceptable forms.
 
 ## Implementation notes
+
+The step from two agreements to the third takes the third correspondence to run through the other
+two. The paper assumes a generic situation, without unattested relations among constraints and
+candidates, and does not name this condition. Here it is a hypothesis, since the three
+correspondences of a candidate are independent in general.
 
 Javanese is analysed with suffixing reduplication. Its prefixing alternative, where DEP-BR does the
 work of MAX-BR, is not formalized. A coda is counted as a consonant that no vowel follows, which
@@ -135,6 +143,48 @@ example : ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorLViol = 0 ∧
     ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorRViol = 1 := by decide
 
 end Strings
+
+/-! ### Transitivity of identity -/
+
+section Transitivity
+
+open Correspondence Correspondence.Coindexation
+
+variable {α F : Type*} [DecidableEq F] {c : Coindexation ReduplicationRole α} (f : α → F)
+
+-- (148a.ii): I=B and B=R give I=R, if input and reduplicant correspond only through the base
+theorem identIR_of_identIB_of_identBR
+    (h : c.rel .input .reduplicant ⊆ (c.rel .input .base).comp (c.rel .base .reduplicant))
+    (hIB : c.identViol (fun x y ↦ f x = f y) .input .base = 0)
+    (hBR : c.identViol (fun x y ↦ f x = f y) .base .reduplicant = 0) :
+    c.identViol (fun x y ↦ f x = f y) .input .reduplicant = 0 := by
+  refine identViol_eq_zero_iff.2 fun i k hik ↦ ?_
+  obtain ⟨j, hij, hjk⟩ := mem_comp.1 (h hik)
+  exact (identViol_eq_zero_iff.1 hIB hij).trans (identViol_eq_zero_iff.1 hBR hjk)
+
+-- (148a.i): I=B and I=R give B=R, if base and reduplicant correspond only through the input
+theorem identBR_of_identIB_of_identIR
+    (h : c.rel .base .reduplicant ⊆ (c.rel .base .input).comp (c.rel .input .reduplicant))
+    (hIB : c.identViol (fun x y ↦ f x = f y) .input .base = 0)
+    (hIR : c.identViol (fun x y ↦ f x = f y) .input .reduplicant = 0) :
+    c.identViol (fun x y ↦ f x = f y) .base .reduplicant = 0 := by
+  refine identViol_eq_zero_iff.2 fun j k hjk ↦ ?_
+  obtain ⟨i, hji, hik⟩ := mem_comp.1 (h hjk)
+  rw [← inv_rel, mem_inv] at hji
+  exact (identViol_eq_zero_iff.1 hIB hji).symm.trans (identViol_eq_zero_iff.1 hIR hik)
+
+/-- The input /ta/ with the base [t] and the reduplicant [a], which correspond to each other and to
+different segments of the input. -/
+def crossed : Coindexation ReduplicationRole Char :=
+  .ofPairs (fun | .input => ['t', 'a'] | .base => ['t'] | .reduplicant => ['a'])
+    [(.input, .base, [(0, 0)]), (.input, .reduplicant, [(1, 0)]), (.base, .reduplicant, [(0, 0)])]
+
+-- Without the condition on the third correspondence the step fails
+example : crossed.identViol (· = ·) .input .base = 0 ∧
+    crossed.identViol (· = ·) .input .reduplicant = 0 ∧
+    crossed.identViol (· = ·) .base .reduplicant = 1 := by decide
+
+end Transitivity
 
 /-! ### Association as correspondence -/
 
