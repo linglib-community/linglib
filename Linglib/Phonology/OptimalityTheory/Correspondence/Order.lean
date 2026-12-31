@@ -34,7 +34,8 @@ does not break.
 
 * `Correspondence.linearityViol_eq_zero_iff`: LINEARITY is satisfied when the pairs of the
   correspondence are a chain in the product order.
-* `Correspondence.linearityViol_comp_eq_zero`: LINEARITY of a composite.
+* `Correspondence.linearityViol_comp_eq_zero`, `Correspondence.linearityViol_comp_le`: LINEARITY of
+  a composite.
 * `Correspondence.isFaithful_iff_exists_orderIso`: the faithful correspondences are the graphs of
   the order isomorphisms.
 
@@ -99,6 +100,17 @@ theorem linearityViol_comp_eq_zero [Fintype κ] [LinearOrder μ] {R : Correspond
   rw [linearityViol_eq_zero_iff] at *
   rw [uniformityViol_eq_zero_iff, integrityViol_eq_zero_iff] at h
   exact rel_comp R S ▸ hR.relComp hS h
+
+/-- A composite has no more inversions than its first correspondence, provided the second has none
+and does not break. -/
+theorem linearityViol_comp_le [Fintype κ] [LinearOrder μ] {R : Correspondence ι κ}
+    {S : Correspondence κ μ} (hS : S.linearityViol = 0) (hb : S.integrityViol = 0) :
+    (R.comp S).linearityViol ≤ R.linearityViol := by
+  rw [linearityViol_eq_zero_iff, isChain_iff_monovaryOn] at hS
+  refine card_filter_product_comp_le hb fun i j k i' j' k' hk hk' ⟨hi, hlt⟩ ↦ ⟨hi, ?_⟩
+  refine lt_of_le_of_ne (not_lt.1 fun hj ↦ hlt.not_ge (hS hk hk' hj)) fun e ↦ hlt.ne ?_
+  obtain rfl : j' = j := e
+  exact (integrityViol_eq_zero_iff S).1 hb hk' hk
 
 end Linearity
 

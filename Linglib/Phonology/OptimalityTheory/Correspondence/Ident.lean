@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Defs
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Basic
 
 /-!
 # IDENT
@@ -58,6 +58,22 @@ theorem identViol_eq_zero_iff_of_graph {R : Correspondence ι κ} {f : ι → κ
   rintro H ⟨i, j⟩ hij
   rw [← (mem_iff_of_graph hf).1 hij]
   exact H i
+
+/-- A composite changes no more labels than its first correspondence, provided the second neither
+changes a label nor breaks. -/
+theorem identViol_comp_le [DecidableEq ι] [Fintype κ] [DecidableEq κ] [DecidableEq μ]
+    {R : Correspondence ι κ} {S : Correspondence κ μ} (s : ι → F) {t : κ → F} {u : μ → F}
+    (hS : S.identViol t u = 0) (hb : S.integrityViol = 0) :
+    (R.comp S).identViol s u ≤ R.identViol s t := by
+  rw [integrityViol_eq_zero_iff] at hb
+  simp only [identViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff, not_not] at hS
+  refine Finset.card_le_card_of_forall_subsingleton
+    (fun x y ↦ x.1 = y.1 ∧ (y.2, x.2) ∈ S) (fun ⟨i, k⟩ h ↦ ?_) ?_
+  · obtain ⟨h, hne⟩ := Finset.mem_filter.1 h
+    obtain ⟨j, h₁, h₂⟩ := mem_comp.1 h
+    exact ⟨(i, j), Finset.mem_filter.2 ⟨h₁, fun e ↦ hne (e.trans (hS h₂))⟩, rfl, h₂⟩
+  · rintro ⟨i, j⟩ - ⟨a, k⟩ ⟨-, rfl, h⟩ ⟨a', k'⟩ ⟨-, rfl, h'⟩
+    exact Prod.ext rfl (hb h h')
 
 end Ident
 

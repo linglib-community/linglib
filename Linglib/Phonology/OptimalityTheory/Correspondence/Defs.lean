@@ -127,6 +127,14 @@ theorem comp_assoc {ν : Type*} [DecidableEq ν] (R : Correspondence ι κ) (S :
     (T : Correspondence μ ν) : (R.comp S).comp T = R.comp (S.comp T) :=
   rel_injective <| by simp [SetRel.comp_assoc]
 
+@[simp] theorem diag_comp [Fintype ι] (R : Correspondence ι κ) :
+    comp (Finset.univ : Finset ι).diag R = R := by
+  ext ⟨i, j⟩; simp
+
+@[simp] theorem comp_diag [Fintype κ] (R : Correspondence ι κ) :
+    R.comp (Finset.univ : Finset κ).diag = R := by
+  ext ⟨i, j⟩; simp
+
 end comp
 
 theorem mem_iff_of_graph {R : Correspondence ι κ} {f : ι → κ} (hf : R.rel = Function.graph f)

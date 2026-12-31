@@ -19,7 +19,10 @@ correspondents. Each constraint counts the positions that violate it. A larger c
 violates MAX and DEP no more often.
 
 MAX satisfies the faithfulness triangle inequality when the first correspondence has no
-coalescence: a composite deletes no more positions than its two factors together.
+coalescence: a composite deletes no more positions than its two factors together. If the second
+correspondence satisfies a constraint, the composite violates it no more than the first does. For
+MAX and INTEGRITY this holds of any two correspondences, and for DEP and UNIFORMITY when the second
+does not break a position.
 
 ## Main definitions
 
@@ -36,6 +39,9 @@ coalescence: a composite deletes no more positions than its two factors together
 * `Correspondence.exists_rel_eq_graph`: a correspondence that satisfies MAX and INTEGRITY is the
   graph of a map.
 * `Correspondence.maxViol_comp_le`: the triangle inequality for MAX.
+* `Correspondence.maxViol_comp_eq`, `Correspondence.integrityViol_comp_le`,
+  `Correspondence.depViol_comp_le`, `Correspondence.uniformityViol_comp_le`: a composite violates a
+  constraint no more than its first correspondence if its second satisfies it.
 
 ## Implementation notes
 
@@ -227,6 +233,83 @@ theorem maxViol_comp_le [DecidableEq μ] {S : Correspondence κ μ}
   refine ⟨j, Finset.mem_sdiff.2 ⟨Finset.mem_univ _, fun hj ↦ hi' ?_⟩, hij⟩
   obtain ⟨⟨j, k⟩, hjk, rfl⟩ := Finset.mem_image.1 hj
   exact Finset.mem_image.2 ⟨(i, k), mem_comp.2 ⟨j, hij, hjk⟩, rfl⟩
+
+variable [DecidableEq μ] {S : Correspondence κ μ}
+
+/-- A composite whose second correspondence deletes nothing deletes what its first does. -/
+theorem maxViol_comp_eq (hS : S.maxViol = 0) : (R.comp S).maxViol = R.maxViol := by
+  rw [maxViol_eq_zero_iff, Set.eq_univ_iff_forall] at hS
+  unfold maxViol
+  congr 2
+  ext i
+  simp only [Finset.mem_image, Prod.exists, exists_and_right, exists_eq_right, mem_comp]
+  exact ⟨fun ⟨_, j, h, _⟩ ↦ ⟨j, h⟩, fun ⟨j, h⟩ ↦ (hS j).imp fun k hk ↦ ⟨j, h, hk⟩⟩
+
+/-- A composite whose second correspondence breaks nothing breaks no more than its first. -/
+theorem integrityViol_comp_le (hS : S.integrityViol = 0) :
+    (R.comp S).integrityViol ≤ R.integrityViol := by
+  rw [integrityViol_eq_zero_iff] at hS
+  refine Finset.card_le_card fun i hi ↦ ?_
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.one_lt_card_iff, Prod.exists]
+    at hi ⊢
+  obtain ⟨_, k, _, k', ⟨h, rfl⟩, ⟨h', rfl⟩, hne⟩ := hi
+  obtain ⟨j, hj, hk⟩ := mem_comp.1 h
+  obtain ⟨j', hj', hk'⟩ := mem_comp.1 h'
+  exact ⟨_, j, _, j', ⟨hj, rfl⟩, ⟨hj', rfl⟩, fun e ↦ hne <| by
+    obtain rfl := (Prod.ext_iff.1 e).2
+    exact Prod.ext rfl (hS hk hk')⟩
+
+omit [Fintype ι] in
+/-- A composite inserts no more than its first correspondence, provided the second neither inserts
+nor breaks. -/
+theorem depViol_comp_le [Fintype μ] (hS : S.depViol = 0) (hb : S.integrityViol = 0) :
+    (R.comp S).depViol ≤ R.depViol := by
+  rw [depViol_eq_zero_iff, Set.eq_univ_iff_forall] at hS
+  rw [integrityViol_eq_zero_iff] at hb
+  rw [depViol_eq, depViol_eq]
+  choose g hg using hS
+  refine Finset.card_le_card_of_injOn g (fun k hk ↦ ?_) fun k _ k' _ h ↦ hb (hg k) (h ▸ hg k')
+  simp only [Finset.coe_sdiff, Finset.coe_univ, Set.mem_sdiff, Set.mem_univ, true_and,
+    Finset.mem_coe, Finset.mem_image, Prod.exists, exists_eq_right] at hk ⊢
+  exact fun ⟨i, hi⟩ ↦ hk ⟨i, mem_comp.2 ⟨_, hi, hg k⟩⟩
+
+/-- A composite coalesces no more than its first correspondence, provided the second neither
+coalesces nor breaks. -/
+theorem uniformityViol_comp_le [Fintype μ] (hS : S.uniformityViol = 0) (hb : S.integrityViol = 0) :
+    (R.comp S).uniformityViol ≤ R.uniformityViol := by
+  rw [uniformityViol_eq_zero_iff] at hS
+  rw [integrityViol_eq_zero_iff] at hb
+  refine Finset.card_le_card_of_forall_subsingleton (fun k j ↦ (j, k) ∈ S) (fun k hk ↦ ?_)
+    fun j _ k hk k' hk' ↦ hb hk.2 hk'.2
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.one_lt_card_iff, Prod.exists]
+    at hk ⊢
+  obtain ⟨_, i, _, i', ⟨h, rfl⟩, ⟨h', rfl⟩, hne⟩ := hk
+  obtain ⟨j, hj, hk⟩ := mem_comp.1 (mem_inv.1 h)
+  obtain ⟨j', hj', hk'⟩ := mem_comp.1 (mem_inv.1 h')
+  obtain rfl := hS hk hk'
+  exact ⟨j, ⟨_, i, _, i', ⟨mem_inv.2 hj, rfl⟩, ⟨mem_inv.2 hj', rfl⟩,
+    fun e ↦ hne (Prod.ext rfl (Prod.ext_iff.1 e).2)⟩, hk⟩
+
+omit [Fintype ι] in
+/-- When the second correspondence breaks nothing, the pairs of a composite that satisfy a
+condition are no more than the pairs of the first correspondence that satisfy another, if the
+second condition holds of the first correspondence whenever the first holds of the composite. The
+conditions are on two pairs at a time, as in LINEARITY. -/
+theorem card_filter_product_comp_le (hb : S.integrityViol = 0)
+    {p : (ι × μ) × ι × μ → Prop} {q : (ι × κ) × ι × κ → Prop} [DecidablePred p] [DecidablePred q]
+    (h : ∀ ⦃i j k i' j' k'⦄, (j, k) ∈ S → (j', k') ∈ S → p ((i, k), i', k') → q ((i, j), i', j')) :
+    ((R.comp S ×ˢ R.comp S).filter p).card ≤ ((R ×ˢ R).filter q).card := by
+  rw [integrityViol_eq_zero_iff] at hb
+  refine Finset.card_le_card_of_forall_subsingleton (fun x y ↦
+    (x.1.1 = y.1.1 ∧ (y.1.2, x.1.2) ∈ S) ∧ x.2.1 = y.2.1 ∧ (y.2.2, x.2.2) ∈ S) ?_ ?_
+  · rintro ⟨⟨i, k⟩, i', k'⟩ hx
+    simp only [Finset.mem_filter, Finset.mem_product, mem_comp] at hx
+    obtain ⟨⟨⟨j, hj, hk⟩, j', hj', hk'⟩, hp⟩ := hx
+    exact ⟨((i, j), i', j'), Finset.mem_filter.2 ⟨Finset.mk_mem_product hj hj', h hk hk' hp⟩,
+      ⟨rfl, hk⟩, rfl, hk'⟩
+  · rintro ⟨⟨i, j⟩, i', j'⟩ - ⟨⟨a, k⟩, a', k'⟩ ⟨-, ⟨rfl, h₁⟩, rfl, h₂⟩
+      ⟨⟨b, l⟩, b', l'⟩ ⟨-, ⟨rfl, h₁'⟩, rfl, h₂'⟩
+    exact Prod.ext (Prod.ext rfl (hb h₁ h₁')) (Prod.ext rfl (hb h₂ h₂'))
 
 end Comp
 
