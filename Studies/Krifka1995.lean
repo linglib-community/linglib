@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Exhaustification.Basic
+public import Linglib.Semantics.Quantifier.NegationStrength
 
 /-!
 # Krifka (1995): The Semantics and Pragmatics of Polarity Items
@@ -26,8 +27,16 @@ An *emphatic assertion* is defined if the proposition is less likely than each a
 proposition and less likely than their conjunction. The second condition implies the first if a
 proposition is at least as likely as those that entail it. The assertion is undefined where an
 alternative entails the proposition, as in a positive sentence with a polarity item. Under negation
-it is defined if and only if the alternatives do not cover the proposition in the common ground. An
-item whose alternatives together make up its meaning is therefore excluded from emphatic assertions.
+it is defined if and only if the alternatives do not cover the proposition in the common ground.
+
+An item is *exhaustive* if its alternatives together make up its meaning, as those of *anything* do,
+and weak items are exhaustive. Under negation or *no girl* an exhaustive item has no emphatic
+assertion, because the proposition is then the conjunction of its alternatives. Under *fewer than
+two girls* it can have one. If one girl ate meat and another ate vegetables, then fewer than two ate
+meat and fewer than two ate vegetables, but two ate something. A decreasing operator excludes every
+exhaustive item with finitely many alternatives if and only if it is anti-additive, that is, turns
+disjunctions into conjunctions. Anti-additivity is Zwarts's condition on the contexts of strong
+items.
 
 ## Main results
 
@@ -39,8 +48,9 @@ item whose alternatives together make up its meaning is therefore excluded from 
   likely than the conjunction of its alternatives.
 * `Krifka1995.emphAssertable_compl_iff`: under negation an emphatic assertion is defined where the
   alternatives do not cover the proposition.
-* `Krifka1995.not_emphAssertable_compl_of_sSup_eq`: under negation it is undefined for an item whose
-  alternatives together make up its meaning.
+* `Krifka1995.forall_not_emphAssertable_iff_antiAdditive`: a decreasing operator excludes every
+  exhaustive item with finitely many alternatives from emphatic assertion if and only if it is
+  anti-additive.
 
 ## Implementation notes
 
@@ -61,6 +71,17 @@ item whose alternatives together make up its meaning is therefore excluded from 
 * Strength is relative to the common ground, as in the definition of scalar assertion. An
   alternative that the common ground makes equivalent to the proposition is not strictly stronger
   there, so covering the proposition does not by itself make scalar assertion empty.
+* The source excludes weak items from emphatic assertions without a condition on the operator, and
+  its earlier version does so for every decreasing one. The equivalence with anti-additivity is
+  about the definitions of the source and is not stated there. For items with any number of
+  alternatives the condition is that arbitrary disjunctions become conjunctions.
+* The exclusion depends on which alternatives there are. If they are all the stronger properties,
+  they include that of being one of the things that the girls ate, and *anything* then has no
+  emphatic assertion under any quantified subject, provided that something was not eaten. The
+  example with *fewer than two girls* has two alternatives, the meat and the vegetables.
+* The equivalence concerns the weak items. The source connects the restriction of strong items to
+  anti-additive contexts with a tendency of emphatic assertions to be emphatic throughout, which is
+  not formalized.
 
 ## TODO
 
@@ -70,6 +91,8 @@ item whose alternatives together make up its meaning is therefore excluded from 
 ## References
 
 * [krifka-1995a]
+* [krifka-1994]
+* [zwarts-1998]
 -/
 
 @[expose] public section
@@ -274,8 +297,7 @@ theorem emphAssertable_compl_stressedAnything_iff {min : (W → Set E) → Prop}
   simp only [mem_sUnion, WithAlternatives.mem_alternatives_map, stressedAnything, mem_ofPred_eq]
   grind
 
-/-- An item whose alternatives together make up its meaning, as (24) requires of *anything*, has no
-emphatic assertion under negation. -/
+-- The alternatives together make up the meaning, as (24) requires of *anything*.
 theorem not_emphAssertable_compl_of_sSup_eq (hμ : Monotone μ) (hne : x.alternatives.Nonempty)
     (hx : sSup x.alternatives = x.ordinary) :
     ¬ EmphAssertable μ (compl <$> background R <$> x) c := by
@@ -286,5 +308,124 @@ theorem not_emphAssertable_compl_of_sSup_eq (hμ : Monotone μ) (hne : x.alterna
   exact inter_subset_right
 
 end Anything
+
+/-! ### Exhaustive items under decreasing operators -/
+
+section Exhaustive
+
+open Negation Negation.Strength
+
+variable {W E : Type u} {α : Type*} [Preorder α] {μ : Set W → α} {f : (W → Set E) → Set W}
+  {x : WithAlternatives (W → Set E)} {c : Set W}
+
+theorem iInter_alternatives_map (f : (W → Set E) → Set W) (x : WithAlternatives (W → Set E))
+    (c : Set W) : ⋂ q ∈ (f <$> x).alternatives, c ∩ q = ⋂ P ∈ x.alternatives, c ∩ f P := by
+  ext i; simp [WithAlternatives.mem_alternatives_map]
+
+theorem not_emphAssertable_map (hμ : Monotone μ) (hne : x.alternatives.Nonempty)
+    (h : f x.ordinary = ⋂ P ∈ x.alternatives, f P) : ¬ EmphAssertable μ (f <$> x) c := by
+  rw [emphAssertable_iff hμ, iInter_alternatives_map, WithAlternatives.ordinary_map, h,
+    inter_biInter hne]
+  exact lt_irrefl _
+
+theorem emphAssertable_map_univ_iff (hμ : StrictMono μ) (hf : Antitone f)
+    (hx : ∀ P ∈ x.alternatives, P ≤ x.ordinary) :
+    EmphAssertable μ (f <$> x) univ ↔ f x.ordinary ≠ ⋂ P ∈ x.alternatives, f P := by
+  have hsub : f x.ordinary ⊆ ⋂ P ∈ x.alternatives, f P := subset_iInter₂ fun P hP ↦ hf (hx P hP)
+  rw [emphAssertable_iff hμ.monotone, iInter_alternatives_map, WithAlternatives.ordinary_map]
+  simp only [univ_inter]
+  exact ⟨fun h he ↦ (he ▸ h).false, fun h ↦ hμ (hsub.ssubset_of_ne h)⟩
+
+-- For any number of alternatives, the operator has to turn arbitrary joins into meets.
+theorem forall_not_emphAssertable_iff_map_sSup (hμ : StrictMono μ) (hf : Antitone f) :
+    (∀ (x : WithAlternatives (W → Set E)) (c : Set W), x.alternatives.Nonempty →
+      sSup x.alternatives = x.ordinary → ¬ EmphAssertable μ (f <$> x) c) ↔
+    ∀ A : Set (W → Set E), A.Nonempty → f (sSup A) = ⋂ P ∈ A, f P := by
+  refine ⟨fun h A hA ↦ ?_, fun h x c hA hx ↦
+    not_emphAssertable_map hμ.monotone hA (hx ▸ h _ hA)⟩
+  by_contra hne
+  exact h ⟨sSup A, A⟩ univ hA rfl
+    ((emphAssertable_map_univ_iff hμ hf fun _ hP ↦ le_sSup hP).2 hne)
+
+/-- A decreasing operator excludes every exhaustive item with finitely many alternatives from
+emphatic assertion in every common ground if and only if it is anti-additive. -/
+theorem forall_not_emphAssertable_iff_antiAdditive (hμ : StrictMono μ) (hf : Antitone f) :
+    (∀ (x : WithAlternatives (W → Set E)) (c : Set W), x.alternatives.Nonempty →
+      x.alternatives.Finite → sSup x.alternatives = x.ordinary →
+        ¬ EmphAssertable μ (f <$> x) c) ↔ HasStrength f antiAdditive := by
+  refine ⟨fun h P Q ↦ ?_, fun h x c hA hfin hx ↦ not_emphAssertable_map hμ.monotone hA ?_⟩
+  · by_contra hne
+    refine h ⟨P ⊔ Q, {P, Q}⟩ univ (insert_nonempty ..) (toFinite _) sSup_pair
+      ((emphAssertable_map_univ_iff hμ hf (by simp)).2 ?_)
+    simpa using hne
+  · rw [← hx]
+    clear hx
+    generalize x.alternatives = A at hA hfin
+    induction A, hfin using Finite.induction_on with
+    | empty => exact absurd hA not_nonempty_empty
+    | @insert P A _ _ ih =>
+      rcases A.eq_empty_or_nonempty with rfl | hA'
+      · simp
+      · rw [sSup_insert, h, ih hA', biInter_insert]
+
+end Exhaustive
+
+/-! ### Quantified subjects -/
+
+section Quantified
+
+open Quantifier
+
+variable {W E : Type u} {G α : Type*} [Preorder α] {μ : Set W → α}
+  {x : WithAlternatives (W → Set E)} {c : Set W}
+
+/-- The background of *`d` girls ate anything* maps a property to the worlds at which `d` holds of
+the girls who ate something with it, where `R i g` is what the girl `g` ate at `i`. -/
+def quantified (d : Quantifier G) (R : W → G → Set E) (P : W → Set E) : Set W :=
+  {i | d {g | (P i ∩ R i g).Nonempty}}
+
+theorem antitone_quantified {d : Quantifier G} (hd : Antitone d) (R : W → G → Set E) :
+    Antitone (quantified d R) :=
+  fun _ _ h i ↦ hd fun _ hg ↦ hg.mono (inter_subset_inter_left _ (h i))
+
+-- *No girl ate anything*
+theorem not_emphAssertable_no (hμ : Monotone μ) (A : Set G) (R : W → G → Set E)
+    (hne : x.alternatives.Nonempty) (hx : sSup x.alternatives = x.ordinary) :
+    ¬ EmphAssertable μ (quantified (Det.no A) R <$> x) c := by
+  refine not_emphAssertable_map hμ hne ?_
+  rw [← hx]
+  ext i
+  simp only [quantified, Det.no, sSup_apply, iSup_eq_iUnion, mem_ofPred_eq, mem_iInter,
+    Set.Nonempty, mem_inter_iff, mem_iUnion, Subtype.exists]
+  grind
+
+-- The alternatives include the property of being one of the things that the girls ate.
+theorem not_emphAssertable_quantified_anything {thing : W → Set E} (hμ : Monotone μ)
+    (d : Quantifier G) (R : W → G → Set E) (h : (fun i ↦ thing i ∩ ⋃ g, R i g) < thing) :
+    ¬ EmphAssertable μ (quantified d R <$> anything thing) c := by
+  refine fun he ↦ he.not_subset hμ (WithAlternatives.mem_alternatives_map.2 ⟨_, h, rfl⟩)
+    (inter_subset_inter_right c fun i hi ↦ ?_)
+  change d _ at hi ⊢
+  convert hi using 3 with g
+  simp only [anything, Set.Nonempty, mem_inter_iff, mem_iUnion]
+  grind
+
+/-- What two girls ate at two worlds. At the first world one ate meat, which is `true`, and the
+other ate vegetables, and at the second world neither ate anything. -/
+def ate (i g : Bool) : Set Bool := {y | i = true ∧ y = g}
+
+-- *Fewer than two girls ate anything*, where the alternatives to the edible things are the meat and
+-- the vegetables.
+theorem emphAssertable_fewerThanTwo :
+    EmphAssertable id (quantified (Det.atMost 1 univ) ate <$>
+      (⟨⊤, {fun _ ↦ {true}, fun _ ↦ {false}}⟩ : WithAlternatives (Bool → Set Bool))) univ := by
+  refine (emphAssertable_map_univ_iff strictMono_id
+    (antitone_quantified (Det.antitone_atMost 1 univ) _) fun _ _ ↦ le_top).2 fun h ↦ ?_
+  have := (Set.ext_iff.1 h true).2 (by simp [quantified, ate, Det.atMost_apply])
+  simp only [quantified, ate, Det.atMost_apply] at this
+  simp at this
+  exact Bool.false_ne_true (this (by simp) (by simp))
+
+end Quantified
 
 end Krifka1995
