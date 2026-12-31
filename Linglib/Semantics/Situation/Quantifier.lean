@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Situation.Exemplification
 public import Linglib.Semantics.Situation.Lumping
 public import Linglib.Semantics.Situation.World
@@ -51,6 +52,8 @@ in different worlds, it is true in `s` only if nothing in `r` exemplifies the re
 * `Situation.mem_resourceUniversal_iff_of_le`: with a persistent scope and a resource situation in
   `s`, the resource universal is true in `s` when what satisfies the restrictor somewhere in the
   resource situation satisfies the scope in `s`.
+* `Situation.mem_resourceUniversal_the_iff`: the truth conditions of a universal with a definite in
+  its scope.
 * `Situation.mem_resourceUniversal_iff_of_apply_ne`: with a resource situation in another world, it
   is true only if nothing there exemplifies the restrictor.
 
@@ -204,6 +207,21 @@ theorem mem_resourceUniversal_iff_of_le (hr : r ≤ s) (hβ : ∀ x, IsUpperSet 
   obtain ⟨m, hmt, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ α x) t ha
   obtain ⟨u, -, hus, hu⟩ := hs x m (hmt.trans ht) hm.exemplifies
   exact hβ x hus hu
+
+/-- A universal whose scope has a definite, relative to a situation in which at most one individual
+satisfies the description: whatever satisfies the restrictor there bears the relation to the
+individual that satisfies the description. -/
+theorem mem_resourceUniversal_the_iff {Y : Type*} {δ : Y → Set S} {κ : X → Y → Set S}
+    (hα : ∀ x, IsUpperSet (α x)) (hδ : ∀ y, IsUpperSet (δ y)) (hκ : ∀ x y, IsUpperSet (κ x y))
+    (hu : {y | w ∈ δ y}.Subsingleton) :
+    w ∈ resourceUniversal w α (fun x ↦ {t | Quantifier.Det.the {y | t ∈ δ y} {y | t ∈ κ x y}}) ↔
+      ∀ x, w ∈ α x → ∃ y, w ∈ δ y ∧ w ∈ κ x y := by
+  refine ⟨fun h x hx ↦ ?_, fun h x s₁ hs₁ hx ↦ ?_⟩
+  · obtain ⟨s₁, hs₁, he⟩ := (hα x).mem_iff_exists_exemplifies_le.1 hx
+    obtain ⟨s₂, -, hs₂, y, hy, hk⟩ := h x s₁ hs₁ he
+    exact ⟨y, hδ y hs₂ ((hy y).2 rfl), hκ x y hs₂ hk⟩
+  · obtain ⟨y, hy, hk⟩ := h x (hα x hs₁ hx.mem)
+    exact ⟨w, hs₁, le_rfl, y, fun z ↦ ⟨fun hz ↦ hu hz hy, fun hz ↦ hz ▸ hy⟩, hk⟩
 
 /-- With a persistent restrictor and scope, the universal relative to the world of `s` implies the
 accidental universal in `s`. -/

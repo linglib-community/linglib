@@ -1,7 +1,7 @@
 module
 
+public import Linglib.Logic.Truthmaker.Canonical
 public import Linglib.Semantics.Composition.Interpret
-public import Studies.ChampollionBernard2024
 public import Studies.Schwarz2012
 
 /-!
@@ -69,7 +69,7 @@ situation contains no error.
 
 @[expose] public section
 
-open SetFamily Truthmaker ChampollionBernard2024
+open SetFamily Truthmaker
 
 namespace BernardChampollion2024
 
@@ -141,10 +141,11 @@ theorem instantiated_Iic : Instantiated (Set.Iic w) P ↔ w ∈ upperClosure P :
 
 /-- In a world of an E-frame, the negation defined by exclusion satisfies the Principle of
 Negation. -/
-theorem principleOfNegation_neg {excl : V → V → Prop} (hE : IsEFrame excl)
-    (hw : Maximal (· ∈ possible excl) w) : PrincipleOfNegation (Set.Iic w) (neg excl) := fun P ↦ by
-  rw [instantiated_Iic, instantiated_Iic,
-    mem_upperClosure_neg_iff hE.harmony hE.possibleFusion hw, not_not]
+theorem principleOfNegation_neg {excl : V → V → Prop} (hE : IsEFrame excl) {w : possible excl}
+    (hw : w ∈ Situation.worlds (possible excl)) :
+    PrincipleOfNegation (Set.Iic (w : V)) (neg excl) := fun P ↦ by
+  rw [instantiated_Iic, instantiated_Iic, mem_upperClosure_neg_iff hE.harmony hE.possibleFusion
+    (Situation.mem_worlds_coe.1 hw), not_not]
 
 omit [CompleteLattice V] in
 theorem instantiated_union {A : Set V} :
@@ -209,7 +210,7 @@ end Quantifiers
 
 section Composition
 
-open Interpreter ManySorted
+open Interpreter ManySorted ConstituentStructure
 
 variable {E V : Type}
 
@@ -229,37 +230,10 @@ abbrev LF (E V : Type) : Type := ConstituentStructure Node (Word E V ⊕ ℕ)
 def meanings (t : LF E V) : List (Σ a : Ty Base, (ℕ → E) → a.Dom (Dom E V)) :=
   t.interpret grammar (Dom E V) (fun _ ↦ .e) (fun x _ ↦ x) fun w ↦ [w]
 
-variable {t₁ t₂ : LF E V} {a b : Ty Base}
-
-theorem meanings_word (w : Word E V) : meanings (.word w) = [⟨w.1, fun _ ↦ w.2⟩] := rfl
-theorem meanings_tr (n : ℕ) :
-    meanings (E := E) (V := V) (.tr n) = [⟨.e, fun g ↦ g n⟩] := rfl
-
-theorem meanings_fa {f : (ℕ → E) → (a ⇒ b).Dom (Dom E V)} {x : (ℕ → E) → a.Dom (Dom E V)}
-    (h₁ : meanings t₁ = [⟨a ⇒ b, f⟩]) (h₂ : meanings t₂ = [⟨a, x⟩])
-    (h : EventIdentification.rules (B := Base) .e .v (a ⇒ b) a = [] := by rfl) :
-    meanings (.bin t₁ t₂) = [⟨b, fun g ↦ f g (x g)⟩] := by
-  simp only [meanings] at h₁ h₂ ⊢
-  simp [h₁, h₂, h]
-
-theorem meanings_ba {f : (ℕ → E) → (a ⇒ b).Dom (Dom E V)} {x : (ℕ → E) → a.Dom (Dom E V)}
-    (h₁ : meanings t₁ = [⟨a, x⟩]) (h₂ : meanings t₂ = [⟨a ⇒ b, f⟩])
-    (h : EventIdentification.rules (B := Base) .e .v a (a ⇒ b) = [] := by rfl) :
-    meanings (.bin t₁ t₂) = [⟨b, fun g ↦ f g (x g)⟩] := by
-  simp only [meanings] at h₁ h₂ ⊢
-  simp [h₁, h₂, h]
-
-theorem meanings_ei {f : (ℕ → E) → E → V → Prop} {P : (ℕ → E) → V → Prop}
+theorem meanings_ei {t₁ t₂ : LF E V} {f : (ℕ → E) → E → V → Prop} {P : (ℕ → E) → V → Prop}
     (h₁ : meanings t₁ = [⟨.e ⇒ .v ⇒ .t, f⟩]) (h₂ : meanings t₂ = [⟨.v ⇒ .t, P⟩]) :
-    meanings (.bin t₁ t₂) = [⟨.e ⇒ .v ⇒ .t, fun g x e ↦ f g x e ∧ P g e⟩] := by
-  simp only [meanings] at h₁ h₂ ⊢
-  simp [h₁, h₂]
-  rfl
-
-theorem meanings_binder (n : ℕ) {f : (ℕ → E) → a.Dom (Dom E V)} (h : meanings t₁ = [⟨a, f⟩]) :
-    meanings (.binder n t₁) = [⟨.e ⇒ a, fun g x ↦ f (Function.update g n x)⟩] := by
-  simp only [meanings] at h ⊢
-  simp [h]
+    meanings (.bin t₁ t₂) = [⟨.e ⇒ .v ⇒ .t, fun g x e ↦ f g x e ∧ P g e⟩] :=
+  interpret_bin_eq h₁ h₂ rfl
 
 /-- (25): a verb. -/
 def verb (P : Set V) : Word E V := ⟨.v ⇒ .t, fun e ↦ e ∈ P⟩
@@ -294,9 +268,10 @@ theorem meanings_not_leave :
     meanings (tree% [⟨closure A⟩ [⟨name m⟩ [λ 1 [⟨negation Neg⟩
         [(.tr 1) [⟨role ag⟩ ⟨verb L⟩]]]]]]) =
       [⟨.t, fun _ ↦ Instantiated A (Neg (withRole ag L m))⟩] :=
-  Eq.trans (meanings_fa (meanings_word _) <| meanings_ba (meanings_word _) <|
-    meanings_binder 1 <| meanings_fa (meanings_word _) <| meanings_ba (meanings_tr 1) <|
-    meanings_ei (meanings_word _) (meanings_word _)) rfl
+  Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_ba (interpret_word_eq rfl) <|
+    interpret_binder_eq 1 <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_ba (interpret_tr ..) <| meanings_ei (interpret_word_eq rfl) (interpret_word_eq rfl))
+      rfl
 
 -- (23): negation below the subject
 theorem meanings_not_leave_low :
@@ -307,20 +282,20 @@ theorem meanings_not_leave_low :
 theorem meanings_quantifier (Q : (E → Set V) → Set V) :
     meanings (tree% [⟨closure A⟩ [⟨quantifier Q⟩ [λ 1 [(.tr 1) [⟨role ag⟩ ⟨verb L⟩]]]]]) =
       [⟨.t, fun _ ↦ Instantiated A (Q (withRole ag L))⟩] :=
-  Eq.trans (meanings_fa (meanings_word _) <| meanings_fa (meanings_word _) <|
-    meanings_binder 1 <| meanings_ba (meanings_tr 1) <|
-    meanings_ei (meanings_word _) (meanings_word _)) rfl
+  Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_binder_eq 1 <| interpret_ba (interpret_tr ..) <|
+    meanings_ei (interpret_word_eq rfl) (interpret_word_eq rfl)) rfl
 
 -- (44): *I saw Mary not leave*
 theorem meanings_see_not_leave :
     meanings (tree% [⟨closure A⟩ [⟨name i⟩ [⟨role exp⟩ [⟨see S th⟩
       [⟨name m⟩ [λ 1 [⟨negation Neg⟩ [(.tr 1) [⟨role ag⟩ ⟨verb L⟩]]]]]]]]]) =
       [⟨.t, fun _ ↦ Instantiated A (withRole exp {e | e ∈ S ∧ th e ∈ Neg (withRole ag L m)} i)⟩] :=
-  Eq.trans (meanings_fa (meanings_word _) <| meanings_ba (meanings_word _) <|
-    meanings_ei (meanings_word _) <| meanings_fa (meanings_word _) <|
-    meanings_ba (meanings_word _) <| meanings_binder 1 <| meanings_fa (meanings_word _) <|
-    meanings_ba (meanings_tr 1) <|
-    meanings_ei (meanings_word _) (meanings_word _)) rfl
+  Eq.trans (interpret_fa (interpret_word_eq rfl) <| interpret_ba (interpret_word_eq rfl) <|
+    meanings_ei (interpret_word_eq rfl) <| interpret_fa (interpret_word_eq rfl) <|
+    interpret_ba (interpret_word_eq rfl) <| interpret_binder_eq 1 <|
+    interpret_fa (interpret_word_eq rfl) <| interpret_ba (interpret_tr ..) <|
+    meanings_ei (interpret_word_eq rfl) (interpret_word_eq rfl)) rfl
 
 variable {A Neg L S ag exp th m i}
 
@@ -365,19 +340,6 @@ theorem mem_upperClosure_neg_inter_Iic {P : Set V} (h : PrincipleOfNegation (Set
 variable [TopologicalSpace V] [Topology.IsLowerSet V] [WellFoundedLT V] {N D : E → Set V}
   {K O G : E → E → Set V}
 
--- A universal whose scope has a definite, in a world with at most one individual that satisfies
--- the description
-theorem mem_resourceUniversal_the_iff (hN : ∀ x, IsUpperSet (N x)) (hD : ∀ y, IsUpperSet (D y))
-    (hK : ∀ x y, IsUpperSet (K x y)) (hu : {y | w ∈ D y}.Subsingleton) :
-    w ∈ resourceUniversal w N (fun x ↦ {t | Det.the {y | t ∈ D y} {y | t ∈ K x y}}) ↔
-      ∀ x, w ∈ N x → ∃ y, w ∈ D y ∧ w ∈ K x y := by
-  refine ⟨fun h x hx ↦ ?_, fun h x s₁ hs₁ hx ↦ ?_⟩
-  · obtain ⟨s₁, hs₁, he⟩ := (hN x).mem_iff_exists_exemplifies_le.1 hx
-    obtain ⟨s₂, -, hs₂, y, hy, hk⟩ := h x s₁ hs₁ he
-    exact ⟨y, hD y hs₂ ((hy y).2 rfl), hK x y hs₂ hk⟩
-  · obtain ⟨y, hy, hk⟩ := h x (hN x hs₁ hx.mem)
-    exact ⟨w, hs₁, le_rfl, y, fun z ↦ ⟨fun hz ↦ hu hz hy, fun hz ↦ hz ▸ hy⟩, hk⟩
-
 variable (Neg) in
 /-- The proposition that `y` is a donkey without fleas, where `H y` are the events of its having
 one. -/
@@ -413,8 +375,8 @@ theorem mem_resourceUniversal_every_iff (h : PrincipleOfNegation (Set.Iic w) Neg
     w ∈ resourceUniversal w (fun x ↦ N x ∩ {t | Det.some {z | t ∈ D z} {z | t ∈ O x z}})
         (fun x ↦ {t | Det.the {z | t ∈ D z} {z | t ∈ upperClosure (everyOf Neg (J z) (B x))}}) ↔
       ∀ x z, w ∈ N x → w ∈ D z → w ∈ O x z → ∀ y ∈ J z, w ∈ upperClosure (B x y) := by
-  refine (mem_resourceUniversal_the_iff (K := fun x z ↦ upperClosure (everyOf Neg (J z) (B x)))
-    (N := fun x ↦ N x ∩ {t | Det.some {z | t ∈ D z} {z | t ∈ O x z}})
+  refine (mem_resourceUniversal_the_iff (κ := fun x z ↦ upperClosure (everyOf Neg (J z) (B x)))
+    (α := fun x ↦ N x ∩ {t | Det.some {z | t ∈ D z} {z | t ∈ O x z}})
     (fun x _ _ hle ⟨hx, y, hy, ho⟩ ↦ ⟨hN x hle hx, y, hD y hle hy, hO x y hle ho⟩) hD
     (fun _ _ ↦ (upperClosure _).upper) hu).trans
     ⟨fun h' x z hx hz ho ↦ ?_, fun h' x ⟨hx, z, hz, ho⟩ ↦
@@ -464,7 +426,9 @@ def world : Event := (worldEquiv holds).1
 
 theorem principleOfNegation_world :
     PrincipleOfNegation (Set.Iic world) (neg Canonical.excl) :=
-  principleOfNegation_neg isEFrame_excl (by rw [possible_excl]; exact (worldEquiv holds).2)
+  have hw : Maximal (· ∈ Truthmaker.possible Canonical.excl) world :=
+    possible_excl ▸ (worldEquiv holds).2
+  principleOfNegation_neg isEFrame_excl (w := ⟨world, hw.1⟩) (Situation.mem_worlds_coe.2 hw)
 
 /-- The situations that contain the fact `f`. -/
 def has (f : Fact) : Set Event := {t | (f, true) ∈ t}

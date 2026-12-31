@@ -44,6 +44,8 @@ indices in one world whose times are ordered.
   `Situation.IsWorldMap.preimage_inter_worlds`: restriction of a persistent proposition to the
   worlds is left adjoint to pullback along the world map, and restricting a pullback returns the
   set of worlds.
+* `Situation.IsWorldMap.subsingleton_worlds`: an order of situations with a least element has a
+  world map only if it has just one world.
 
 ## Implementation notes
 
@@ -110,6 +112,12 @@ theorem existsUnique (hc : IsWorldMap c) (s : S) : ∃! w, w ∈ worlds S ∧ s 
 protected theorem unique (hc : IsWorldMap c) (hc' : IsWorldMap c') : c = c' :=
   ClosureOperator.ext _ _ fun s ↦
     hc.eq_of_mem_worlds (hc'.mem_worlds s) (c'.le_closure s)
+
+/-- If some situation is part of every situation, as the null state of a state space is, then there
+is a world map only if there is just one world. -/
+theorem subsingleton_worlds {S : Type*} [PartialOrder S] [OrderBot S] {c : ClosureOperator S}
+    (hc : IsWorldMap c) : (worlds S).Subsingleton := fun _ hw _ hw' ↦
+  (hc.eq_of_mem_worlds hw bot_le).symm.trans (hc.eq_of_mem_worlds hw' bot_le)
 
 /-- A persistent proposition true in a situation is true in its world. -/
 theorem mem_of_mem (_ : IsWorldMap c) (hp : IsUpperSet p) (hs : s ∈ p) : c s ∈ p :=
