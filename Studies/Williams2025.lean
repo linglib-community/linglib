@@ -4,7 +4,6 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.NormNum
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
-public import Linglib.Semantics.Events.Closure
 public import Linglib.Semantics.Tense.Lifespan
 public import Studies.Kratzer1998
 public import Studies.White2014
@@ -37,7 +36,7 @@ non-finite complement as on White's account.
   proposition at a time (28). Each one the paper builds closes a predicate of events against the
   continuation, and the only continuations applied are the trivial one of Krifka's closure (27) and
   equality with the embedded event in (28b), so a complement here is the predicate of events itself
-  (`Complement`), and closure binds its event (`Complement.closure`, through `Event.closure`).
+  (`Complement`), and closure binds its event (`Complement.closure`).
 * mathlib orders intervals by inclusion: the paper's `τ(e) ⊆ t` is `(τ e) ≤ t`, its `t' < t` in
   (30a) and (30b) is `t'.Precedes t`, the `t ≤ t'` of (37) is `t.snd ≤ t'.fst`, and `LB` is `.fst`.
 * A non-finite complement is an AspP under the heads of (29), the past tense of the gerund and the
@@ -59,8 +58,8 @@ non-finite complement as on White's account.
   sufficiency presupposition (5b), which the paper leaves to future work, nor the implicative
   entailment of *forgot to*, after Karttunen, which it sets aside (fn. 1).
 * The continuations *but he did not have to* and *but he didn't* of §3.1 deny that the action was
-  planned, in the sense of the modal (37) (`Planned`), and that it occurred (`Event.closure`). Over
-  a plain infinitive the modal, which the paper adapts from Copley, places an event of the
+  planned, in the sense of the modal (37) (`Planned`), and that it occurred. Over a
+  plain infinitive the modal, which the paper adapts from Copley, places an event of the
   infinitive no earlier than the end of the reference time in the worlds of the plan
   (`mod_aspP_iff`), built as `Aspect.imperfective` is; the prospective viewpoint has the event
   strictly later. The scenarios count days in `ℚ`, Monday `1`, Tuesday `2`, and Wednesday `3`, so
@@ -103,7 +102,7 @@ abbrev Complement (W E T : Type*) [LinearOrder T] := W → NonemptyInterval T �
 
 /-- The closure (27) of a complement binds its event. -/
 def Complement.closure (C : Complement W E T) : W → NonemptyInterval T → Prop :=
-  fun w t ↦ Event.closure (fun v ↦ C v t) w
+  fun w t ↦ ∃ e, C w t e
 
 /-- In AspP, (26), perfective aspect locates the event within the reference time. -/
 def aspP (τ : E → NonemptyInterval T) (P : W → E → Prop) : Complement W E T :=
@@ -313,7 +312,7 @@ theorem presupposes_nil_planned : Presupposes W E τ [] (Planned τ) :=
 -- which *…but he didn't stop by the flower shop* denies
 theorem presupposes_cons_closure [DenselyOrdered T] [Nonempty W]
     (hE : ∃ e f : E, (τ e).Precedes (τ f)) :
-    Presupposes W E τ (h :: hs) fun P _ ↦ Event.closure P := by
+    Presupposes W E τ (h :: hs) fun P _ w ↦ ∃ e, P w e := by
   intro P plan e w hp
   rw [lf_cons hE, preEx_den_cons_iff, closure_den_cons] at hp
   obtain ⟨e', -, he'⟩ := Aspect.viewpoint_iff.1 hp
@@ -340,7 +339,7 @@ theorem not_presupposes_cons_planned :
 -- (2): John was told on day `0` to stop by, forgot on day `1` in the world `false` and stops by on
 -- day `2` in the plan world `true`
 theorem not_presupposes_nil_closure :
-    ¬ Presupposes Bool (NonemptyInterval ℚ) id [] fun P _ ↦ Event.closure P := by
+    ¬ Presupposes Bool (NonemptyInterval ℚ) id [] fun P _ w ↦ ∃ e, P w e := by
   intro H
   obtain ⟨_, hf, -⟩ := H (fun w e ↦ w = true ∧ e = .pure 2) (fun _ _ _ ↦ {true}) (.pure 1) false
     (by
@@ -357,12 +356,12 @@ perfect infinitive presuppose the stopping and the plain infinitive the plan. -/
 theorem contradiction_rows :
     (Presupposes' [.past] (Planned id) ↔ Examples.ex_7a.judgment = .unacceptable) ∧
       (Presupposes' [.past, .perf] (Planned id) ↔ Examples.ex_8a.judgment = .unacceptable) ∧
-      (Presupposes' [.past] (fun P _ ↦ Event.closure P) ↔ Examples.ex_9a.judgment = .unacceptable) ∧
-      (Presupposes' [.past, .perf] (fun P _ ↦ Event.closure P) ↔
+      (Presupposes' [.past] (fun P _ w ↦ ∃ e, P w e) ↔ Examples.ex_9a.judgment = .unacceptable) ∧
+      (Presupposes' [.past, .perf] (fun P _ w ↦ ∃ e, P w e) ↔
         Examples.ex_10a.judgment = .unacceptable) ∧
       (Presupposes' [] (Planned id) ↔ Examples.ex_12a.judgment = .unacceptable) ∧
       (Presupposes' [.perf] (Planned id) ↔ Examples.ex_13a.judgment = .unacceptable) ∧
-      (Presupposes' [.perf] (fun P _ ↦ Event.closure P) ↔
+      (Presupposes' [.perf] (fun P _ w ↦ ∃ e, P w e) ↔
         Examples.ex_14a.judgment = .unacceptable) :=
   ⟨iff_of_false not_presupposes_cons_planned (by decide),
     iff_of_false not_presupposes_cons_planned (by decide),

@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Order.SupClosed
-public import Linglib.Semantics.Events.Closure
 public import Linglib.Semantics.Modality.Actuality
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Data.Examples.White2014
@@ -108,7 +107,7 @@ def rememberedTo (mem : E → W → Set W) (best : W → Set W) (vp : W → E �
 
 /-- (24): *Bo remembered that he VPed*, whose complement closes its own event. -/
 def rememberedThat (mem : E → W → Set W) (vp : W → E → Prop) (w : W) (e : E) : Prop :=
-  attitude mem (Event.closure vp) w e
+  attitude mem (fun w ↦ ∃ e, vp w e) w e
 
 /-- Events persist into the accessible worlds. -/
 def Persists (acc : W → Set W) : Prop := ∀ e w w', e ~[O] w → w' ∈ acc w → e ~[O] w'

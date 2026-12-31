@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.OfLowerSets.Filter
 public import Linglib.Semantics.Conditionals.VariablyStrict
-public import Linglib.Semantics.Situation.Lumping
+public import Linglib.Semantics.Situation.Quantifier
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Max
 public import Mathlib.Order.UpperLower.Basic
@@ -22,12 +22,20 @@ disjunction that Paula is buying apples or the Atlantic is drying up can be adde
 brings along everything it lumps, and the disjunction lumps the purchase, which contradicts the
 antecedent. Adding only sets closed under lumping, the Atlantic would not be drying up.
 
+A second example turns on quantification. Paula and Otto are the only people in a room, and both are
+painters. The premise semantics predicts that if Clara, a sculptor, were in the room, she might be a
+painter, since the truth that everyone in the room is a painter can be added. On its accidental
+interpretation that truth lumps the propositions that Paula is in the room, that Otto is, and that
+exactly two people are, and with Clara these are inconsistent.
+
 ## Main results
 
 * `Kratzer1989.would_consistentPremiseSets_iff`: premise semantics is the variably strict
   conditional over the ordered worlds.
 * `Kratzer1989.might_variablyStrictImp_atlantic`: without lumping the Atlantic might be drying up.
 * `Kratzer1989.would_crucialSet_compl_ad`: with sets closed under lumping it would not be.
+* `Kratzer1989.Room.might_consistentPremiseSets_painter`: without lumping Clara might be a painter.
+* `Kratzer1989.Room.would_crucialSet_compl_painter`: with sets closed under lumping she would not be.
 
 ## Implementation notes
 
@@ -39,13 +47,17 @@ antecedent. Adding only sets closed under lumping, the Atlantic would not be dry
   the Atlantic dries, and two parts of the actual world, one supporting only the purchase and one
   supporting only the Atlantic's calm. The second is what keeps the calm from lumping the purchase.
   The relevant propositions are (9a), (9b), and (9d); the moon disjunction (9e) runs in parallel.
+* The room has three worlds: the actual one, and two where Clara is in the room too, as a sculptor
+  in one and as a painter in the other. The parts of the actual world are the room, Paula in it,
+  Otto in it, and Clara the sculptor outside it. The relevant propositions are (11a) to (11d) and
+  that Clara is a sculptor, which the paper gives in the scenario and not in its list. Without it
+  nothing true excludes that she is a painter, and *might* would hold with lumping as well.
 
 ## TODO
 
 * Closure under logical consequence is idle in the Paula example. The paper motivates it with the
   King Ludwig example of §5.2, which needs the non-accidental generalizations of §5.
-* The second counterexample of §4.3, a room of painters, and the asymmetry of §4.5 rest on the
-  accidental quantification of §3.5, which the model does not have.
+* The asymmetry of §4.5, between two counterfactuals about who is in a room and who is bored.
 
 ## References
 
@@ -310,5 +322,222 @@ theorem not_might_crucialSet_atlantic : ¬ Might (crucialSet facts Sit.actual no
 the Atlantic Ocean would not be drying up. -/
 theorem would_crucialSet_compl_ad : Would (crucialSet facts Sit.actual notPa) adᶜ :=
   not_not.mp (might_iff_not_would_compl.not.mp not_might_crucialSet_atlantic)
+
+/-! ### Exactly two (§3.5) -/
+
+section ExactlyTwo
+
+variable {S X : Type*} [PartialOrder S] {c : ClosureOperator S} {α β : X → Set S}
+
+/-- (D9): *exactly two* on its accidental interpretation is true in `s` when two individuals satisfy
+the restrictor and the scope in `s` and no others do in the world of `s`. -/
+def accidentalExactlyTwo (c : ClosureOperator S) (α β : X → Set S) : Set S :=
+  {s | ∃ x y, x ≠ y ∧ s ∈ α x ∩ β x ∧ s ∈ α y ∩ β y ∧ ∀ z, c s ∈ α z ∩ β z → z = x ∨ z = y}
+
+theorem isUpperSet_accidentalExactlyTwo (hc : IsWorldMap c) (hα : ∀ x, IsUpperSet (α x))
+    (hβ : ∀ x, IsUpperSet (β x)) : IsUpperSet (accidentalExactlyTwo c α β) :=
+  fun _ _ h ⟨x, y, hxy, hx, hy, hz⟩ ↦
+    ⟨x, y, hxy, ((hα x).inter (hβ x)) h hx, ((hα y).inter (hβ y)) h hy, hc.eq_of_le h ▸ hz⟩
+
+end ExactlyTwo
+
+/-! ### The room of painters -/
+
+/-- The people. -/
+inductive Person
+  | paula
+  | otto
+  | clara
+  deriving DecidableEq, Fintype
+
+namespace Room
+
+/-- The situations: three worlds and four parts of the actual world. -/
+inductive Sit
+  | actual
+  | withSculptor
+  | withPainter
+  | room
+  | paula
+  | otto
+  | clara
+  deriving DecidableEq, Fintype
+
+/-- Parthood: Paula in the room and Otto in the room are parts of the room, and the room and Clara
+are parts of the actual world. -/
+protected def Sit.le (a b : Sit) : Prop :=
+  a = b ∨ ((a = .room ∨ a = .paula ∨ a = .otto ∨ a = .clara) ∧ b = .actual) ∨
+    ((a = .paula ∨ a = .otto) ∧ b = .room)
+
+instance : DecidableRel Sit.le := fun _ _ ↦ by unfold Sit.le; infer_instance
+
+instance : PartialOrder Sit where
+  le := Sit.le
+  le_refl := by decide
+  le_trans := by decide
+  le_antisymm := by decide
+
+instance : DecidableRel (α := Sit) (· ≤ ·) := fun a b ↦ inferInstanceAs (Decidable (Sit.le a b))
+
+instance (s : Sit) : Decidable (IsMax s) := inferInstanceAs (Decidable (∀ b, s ≤ b → b ≤ s))
+
+/-- The world of a situation. -/
+def world : ClosureOperator Sit :=
+  .mk' (fun | .withSculptor => .withSculptor | .withPainter => .withPainter | _ => .actual)
+    (by unfold Monotone; decide) (by decide) (by decide)
+
+theorem isWorldMap_world : IsWorldMap world := fun s ↦
+  world.isClosed_iff.trans <| by revert s; decide
+
+/-- The people in the room in a situation. -/
+def inRoom : Person → Set Sit
+  | .paula => {.actual, .withSculptor, .withPainter, .room, .paula}
+  | .otto => {.actual, .withSculptor, .withPainter, .room, .otto}
+  | .clara => {.withSculptor, .withPainter}
+
+/-- The painters in a situation. -/
+def painter : Person → Set Sit
+  | .paula => inRoom .paula
+  | .otto => inRoom .otto
+  | .clara => {.withPainter}
+
+/-- Clara is a sculptor. -/
+def sculptor : Set Sit := {.actual, .withSculptor, .clara}
+
+/-- (11c): exactly two persons are in the room. -/
+def exactlyTwo : Set Sit := accidentalExactlyTwo world (fun _ : Person ↦ univ) inRoom
+
+/-- (11d): all persons in the room are painters. -/
+def allPainters : Set Sit := accidentalUniversal world inRoom painter
+
+/-- The propositions relevant at the actual world: (11a) to (11d), and that Clara is a sculptor. -/
+def facts : Set (Set Sit) := {inRoom .paula, inRoom .otto, exactlyTwo, allPainters, sculptor}
+
+instance (x : Person) : DecidablePred (· ∈ inRoom x) := by
+  cases x <;> unfold inRoom <;> infer_instance
+
+instance (x : Person) : DecidablePred (· ∈ painter x) := by
+  cases x <;> unfold painter <;> infer_instance
+
+instance : DecidablePred (· ∈ sculptor) := by unfold sculptor; infer_instance
+
+instance : DecidablePred (· ∈ exactlyTwo) := fun s ↦
+  inferInstanceAs (Decidable (∃ x y : Person, x ≠ y ∧ (True ∧ s ∈ inRoom x) ∧
+    (True ∧ s ∈ inRoom y) ∧ ∀ z, True ∧ world s ∈ inRoom z → z = x ∨ z = y))
+
+instance : DecidablePred (· ∈ allPainters) := fun s ↦
+  inferInstanceAs (Decidable (∀ x, world s ∈ inRoom x → s ∈ inRoom x ∧ s ∈ painter x))
+
+theorem isUpperSet_inRoom : ∀ x, IsUpperSet (inRoom x) := by unfold IsUpperSet; decide
+
+theorem isUpperSet_painter : ∀ x, IsUpperSet (painter x) := by unfold IsUpperSet; decide
+
+theorem actual_mem_and_isUpperSet_of_mem_facts :
+    ∀ q ∈ facts, Sit.actual ∈ q ∧ IsUpperSet q := by
+  simp only [facts, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  exact ⟨⟨by decide, isUpperSet_inRoom _⟩, ⟨by decide, isUpperSet_inRoom _⟩,
+    ⟨by decide, isUpperSet_accidentalExactlyTwo isWorldMap_world (fun _ ↦ isUpperSet_univ)
+      isUpperSet_inRoom⟩,
+    ⟨by decide, isUpperSet_accidentalUniversal isWorldMap_world isUpperSet_inRoom
+      isUpperSet_painter⟩, by decide, by unfold IsUpperSet; decide⟩
+
+/-! ### The painters and lumping (§4.3, §4.4) -/
+
+/-- Without lumping, if Clara were in the room, she might be a painter: adding that all persons in
+the room are painters keeps the premises consistent. -/
+theorem might_consistentPremiseSets_painter :
+    Might (consistentPremiseSets facts (inRoom .clara)) (painter .clara) := by
+  refine ⟨{inRoom .clara, allPainters}, ⟨by simp [facts, insert_subset_iff], by simp,
+    .withPainter, by simp only [mem_worlds]; decide, by simp; decide⟩, ?_⟩
+  rintro A' ⟨_, -, s, hw, hs⟩ hAA'
+  have hall : s ∈ allPainters := hs allPainters (hAA' (by simp))
+  have hp : s ∈ painter .clara :=
+    (mem_accidentalUniversal_of_mem_worlds isWorldMap_world hw).1 hall _
+      (hs (inRoom .clara) (hAA' (by simp)))
+  exact ⟨s, hw, forall_mem_insert.2 ⟨hp, hs⟩⟩
+
+-- §4.4: (11d) lumps (11a) and (11b), as an accidental universal does its instances, and (11c)
+theorem lumps_allPainters_inRoom {x : Person} (hx : Sit.actual ∈ inRoom x) :
+    Lumps allPainters (inRoom x) Sit.actual :=
+  lumps_accidentalUniversal_restrictor isWorldMap_world (by simp only [mem_worlds]; decide)
+    (by decide : Sit.actual ∈ allPainters) hx
+
+theorem lumps_allPainters_exactlyTwo : Lumps allPainters exactlyTwo Sit.actual :=
+  ⟨by decide, by decide⟩
+
+-- With Clara the propositions that (11d) lumps are inconsistent
+theorem not_isConsistent_lumped :
+    ¬ IsConsistent {inRoom .clara, inRoom .paula, inRoom .otto, exactlyTwo} := by
+  rintro ⟨s, -, hs⟩
+  simp only [mem_sInter, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq] at hs
+  revert s; decide
+
+theorem isCrucial_sculptor : IsCrucial facts Sit.actual (inRoom .clara)
+    {inRoom .clara, inRoom .paula, inRoom .otto, sculptor} where
+  subset := by simp [facts, insert_subset_iff]
+  consistent := ⟨.withSculptor, by simp only [mem_worlds]; decide, by simp; decide⟩
+  antecedent_mem := by simp
+  closedUnderLumping := by
+    have h₁ (q) (hq : q ∈ ({inRoom .clara, inRoom .paula, inRoom .otto, sculptor} : Set (Set Sit))) :
+        ¬ Lumps q exactlyTwo Sit.actual ∧ ¬ Lumps q allPainters Sit.actual := by
+      have key : ∀ s ≤ Sit.actual, s ∈ q → s ∉ exactlyTwo ∧ s ∉ allPainters →
+          ¬ Lumps q exactlyTwo Sit.actual ∧ ¬ Lumps q allPainters Sit.actual :=
+        fun s hs hsq h ↦ ⟨fun hl ↦ h.1 (hl.localImpl hs hsq), fun hl ↦ h.2 (hl.localImpl hs hsq)⟩
+      rcases hq with rfl | rfl | rfl | rfl
+      · exact ⟨fun hl ↦ absurd hl.holds (by decide), fun hl ↦ absurd hl.holds (by decide)⟩
+      · exact key .paula (by decide) (by decide) (by decide)
+      · exact key .otto (by decide) (by decide) (by decide)
+      · exact key .clara (by decide) (by decide) (by decide)
+    rintro q hq r (rfl | rfl | rfl | rfl | rfl) hl
+    · simp
+    · simp
+    · exact absurd hl (h₁ q hq).1
+    · exact absurd hl (h₁ q hq).2
+    · simp
+  closedUnderConsequence := by
+    rintro B hB r hr hBr
+    have h : Sit.withSculptor ∈ r := hBr ⟨by simp only [mem_worlds]; decide, fun q hq ↦ by
+      rcases (hB hq).1 with rfl | rfl | rfl | rfl <;> decide⟩
+    refine ⟨?_, fun hrp ↦ ?_⟩
+    · rcases hr with rfl | rfl | rfl | rfl | rfl
+      · simp
+      · simp
+      · exact absurd h (by decide)
+      · exact absurd h (by decide)
+      · simp
+    · have := (actual_mem_and_isUpperSet_of_mem_facts r hr).1
+      rw [mem_singleton_iff.1 hrp] at this
+      exact absurd this (by decide)
+
+-- §4.4
+theorem not_might_crucialSet_painter :
+    ¬ Might (crucialSet facts Sit.actual (inRoom .clara)) (painter .clara) := by
+  rintro ⟨A, hA, hall⟩
+  have h₂ : exactlyTwo ∉ A := fun h ↦ by
+    obtain ⟨s, -, hs⟩ := hA.consistent
+    have h₁ := hs _ h
+    have h₂ := hs _ hA.antecedent_mem
+    revert h₁ h₂; clear hs; revert s; decide
+  have h₃ : allPainters ∉ A := fun h ↦
+    h₂ (hA.closedUnderLumping _ h _ (by simp [facts]) lumps_allPainters_exactlyTwo)
+  obtain ⟨s, -, hs⟩ := hall _ isCrucial_sculptor fun t ht ↦ by
+    rcases hA.subset ht with rfl | rfl | rfl | rfl | rfl | rfl
+    · simp
+    · simp
+    · simp
+    · exact absurd ht h₂
+    · exact absurd ht h₃
+    · simp
+  have h₁ := hs (painter .clara) (mem_insert _ _)
+  have h₂ := hs sculptor (by simp)
+  revert h₁ h₂; clear hs; revert s; decide
+
+/-- Adding only premise sets closed under lumping, if Clara were in the room, she would not be a
+painter. -/
+theorem would_crucialSet_compl_painter :
+    Would (crucialSet facts Sit.actual (inRoom .clara)) (painter .clara)ᶜ :=
+  not_not.mp (might_iff_not_would_compl.not.mp not_might_crucialSet_painter)
+
+end Room
 
 end Kratzer1989
