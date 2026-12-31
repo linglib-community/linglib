@@ -35,48 +35,37 @@ under the dagger it always is. Taking assertion as an eliminative and distributi
 sets, the diagonal is forced. It is the only such update with the essential effect of what is said
 wherever the actual world is known.
 
-## Main results
-
-* `Stalnaker1978.isNondefective_iff`: a context is nondefective if and only if the context sets of
-  the participants are the same.
-* `Stalnaker1978.box_dagger_iff`: a sentence is a priori if and only if its diagonal is necessary.
-* `Stalnaker1978.isMonster_dagger`: no operation on propositions matches the dagger.
-* `Stalnaker1978.subset_of_secondPrinciple`: a semantic presupposition is presupposed by the
-  speaker.
-* `Stalnaker1978.thirdPrinciple_iff`: when the essential effect is independent of the actual world.
-* `Stalnaker1978.eq_up_diag`: the diagonal is the only update with the essential effect.
-
 ## Implementation notes
 
-* A propositional concept is a `Character W W Prop`, and its diagonal proposition is
-  `Character.diag id`. The dagger is the substrate's `Character.shiftBy` with the context shifted to
-  the world of evaluation. The upside-down dagger of note 6, which projects the diagonal onto the
-  vertical, is `Character.dthat` of the diagonal.
+* A propositional concept is a `Character W W Prop`, and its diagonal proposition is `Character.diag
+  id`. The dagger is the substrate's `Character.shiftBy` with the context shifted to the world of
+  evaluation. The upside-down dagger, which projects the diagonal onto the vertical, is
+  `Character.dthat` of the diagonal.
 * The worlds `i`, `j`, and `k` of each example are one type, `World`. Each example's matrix is
-  derived from the facts the paper stipulates for it. Demonstratives, indexicals, and terms whose
+  derived from the facts stipulated for it. Demonstratives, indexicals, and terms whose
   reference is fixed by a description are `Character.dthat`, and proper names are constant
-  characters, which is the paper's assumption that both are rigid designators.
+  characters, since both are assumed to be rigid designators.
 * A truth-value gap, for the second principle, is the value `undefined` of a `Trivalent`-valued
-  concept, as in `Semantics/Presupposition/Trigger.lean`. A sentence that fails to express a
+  concept, as for presupposition triggers. A sentence that fails to express a
   proposition at a world has a row of gaps there.
-* The third principle is stated with the clarification of note 13: what is said at two worlds of the
-  context set need coincide only within the context set.
-* The paper proposes the essential effect, not an update rule. That the diagonal is the only
-  eliminative and distributive update agreeing with it where the actual world is known is this
+* The third principle is stated so that what is said at two worlds of the context set need
+  coincide only within the context set.
+* The essential effect is proposed as an effect, not as an update rule. That the diagonal is the
+  only eliminative and distributive update agreeing with it where the actual world is known is this
   file's reconstruction, through `DynamicSemantics.ContextChange.isClassical_iff_up_down_eq`.
 * Locators are to the 1978 printing.
 
 ## TODO
 
 * *Hesperus is identical with Phosphorus*, *it is now three o'clock* and *an ophthalmologist is an
-  eye doctor* (p. 328) are diagonalized because what the words say varies across the context set.
+  eye doctor* are diagonalized because what the words say varies across the context set.
   Their concepts need a model of that variation.
 * The counterfactual *If Aristotle hadn't existed, the history of philosophy would have been very
-  different from the way it was* (p. 331) needs no diagonalization, since every context appropriate
+  different from the way it was* needs no diagonalization, since every context appropriate
   to it presupposes that Aristotle exists. Stating this needs a conditional over propositional
   concepts.
 * The effect of the fact that an utterance occurred, and rejection, which blocks only the essential
-  effect (pp. 322–324), are not formalized.
+  effect, are not formalized.
 
 ## References
 
