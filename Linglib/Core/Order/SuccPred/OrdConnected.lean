@@ -21,7 +21,7 @@ forest with root `r`. It is a set that contains `r`, lies above `r`, and contain
 each of its elements other than `r`. The upper sets among these are the intervals `Set.Ici r`, which
 mathlib calls the subtrees of a rooted tree.
 
-Two such sets that meet do so in a third. In a finite forest they are counted by recursion: the
+In a finite forest these sets are counted by recursion: the
 number `f r` of those with least element `r` is the product of `f w + 1` over the elements `w` that
 cover `r`, since such a set either omits `w` or contains, above `w`, one of those with least element
 `w`.
@@ -29,7 +29,6 @@ cover `r`, since such a set either omits `w` or contains, above `w`, one of thos
 ## Main statements
 
 * `Order.ordConnected_and_isLeast_iff`: the description in terms of predecessors.
-* `Set.OrdConnected.exists_isLeast_inter`: the intersection of two such sets has a least element.
 * `Order.card_ordConnected_exists_isLeast`: the number of such sets in a finite forest.
 
 `[UPSTREAM]` candidate for `Mathlib/Order/SuccPred/Tree.lean`.
@@ -38,19 +37,6 @@ cover `r`, since such a set either omits `w` or contains, above `w`, one of thos
 public section
 
 open Finset
-
-/-- In a forest, two order-connected sets with least elements that meet have an intersection with a
-least element. -/
-theorem Set.OrdConnected.exists_isLeast_inter {α : Type*} [Preorder α] [PredOrder α]
-    [IsPredArchimedean α] {s t : Set α} (hs : s.OrdConnected) (ht : t.OrdConnected)
-    (hs' : ∃ r, IsLeast s r) (ht' : ∃ r, IsLeast t r) (h : (s ∩ t).Nonempty) :
-    ∃ r, IsLeast (s ∩ t) r := by
-  obtain ⟨r, hr, hrs⟩ := hs'
-  obtain ⟨q, hq, hqt⟩ := ht'
-  obtain ⟨x, hxs, hxt⟩ := h
-  obtain h | h := (le_total_of_directed (hrs hxs) (hqt hxt)).symm
-  · exact ⟨q, ⟨hs.out hr hxs ⟨h, hqt hxt⟩, hq⟩, fun _ hv ↦ hqt hv.2⟩
-  · exact ⟨r, ⟨hr, ht.out hq hxt ⟨h, hrs hxs⟩⟩, fun _ hv ↦ hrs hv.1⟩
 
 namespace Order
 

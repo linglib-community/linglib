@@ -62,6 +62,8 @@ becomes one.
 * `SimpleGraph.isLeast_isSupport_hasse_iff`: the families whose least support is the Hasse diagram
   of a linear order.
 * `SimpleGraph.exists_mem_Icc_induce_connected_iff`: when a partially known set can be completed.
+* `SimpleGraph.exists_mem_Icc_compl_induce_connected_iff`: it can when the vertices it is known to
+  lack separate no two that it is known to contain.
 * `SimpleGraph.forall_isPartialSupport_adj_iff`: the edges that every partial support has.
 * `SimpleGraph.isSupport_hasse_range_preimage_iff`: the maps whose fibres the Hasse diagram of a
   linear order supports are the contiguous ones.
@@ -215,6 +217,20 @@ theorem exists_mem_Icc_induce_connected_iff {s t : Set V} :
   · let f : (G.induce t).induce C.supp →g G.induce ((↑) '' C.supp : Set V) :=
       ⟨fun x ↦ ⟨x, x, x.2, rfl⟩, fun h ↦ h⟩
     exact C.connected_toSimpleGraph.map f fun ⟨_, x, hx, rfl⟩ ↦ ⟨⟨x, hx⟩, rfl⟩
+
+/-- Some set that contains `s` and misses `t` induces a connected graph exactly when removing `t`
+separates no two elements of `s`. -/
+theorem exists_mem_Icc_compl_induce_connected_iff {s t : Set V} (hs : s.Nonempty)
+    (hst : s ⊆ tᶜ) : (∃ u ∈ Set.Icc s tᶜ, (G.induce u).Connected) ↔
+      ∀ a (ha : a ∈ s) b (hb : b ∈ s), (G.induce tᶜ).Reachable ⟨a, hst ha⟩ ⟨b, hst hb⟩ := by
+  rw [exists_mem_Icc_induce_connected_iff]
+  refine ⟨fun ⟨C, hC⟩ a ha b hb ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨⟨_, _⟩, hx, rfl⟩ := hC ha
+    obtain ⟨⟨_, _⟩, hy, rfl⟩ := hC hb
+    exact ConnectedComponent.exact (hx.trans hy.symm)
+  · obtain ⟨a, ha⟩ := hs
+    exact ⟨connectedComponentMk _ ⟨a, hst ha⟩, fun b hb ↦
+      ⟨⟨b, hst hb⟩, ConnectedComponent.sound (h b hb a ha), rfl⟩⟩
 
 variable {P Q : Set (Set (Set V))}
 

@@ -5,12 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.SuccPred.LinearLocallyFinite
 public import Mathlib.Order.SuccPred.Relation
+public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
 public import Linglib.Core.Order.ForestOrder
 
 /-!
@@ -171,24 +171,6 @@ theorem Reachable.exists_Icc_subset [PartialOrder α] [IsForestOrder α] {x y : 
         · exact hx ⟨h, hc.2⟩
       · exact ⟨m, hm, hmx, IsForestOrder.le_of_lt_of_covBy hzy h, hx,
           (Set.Icc_subset_Icc_right hzy.le).trans hy⟩
-
-theorem isAcyclic_hasse_of_predOrder (α : Type*) [PartialOrder α] [PredOrder α] :
-    (hasse α).IsAcyclic := by
-  refine isAcyclic_iff_forall_adj_isBridge.mpr fun u v huv ↦ ?_
-  wlog h : u ⋖ v generalizing u v
-  · have := this v u huv.symm (huv.resolve_left h)
-    rwa [Sym2.eq_swap]
-  -- the only edge into the elements above `v` is the one from `u`
-  refine isBridge_iff.mpr fun ⟨w⟩ ↦ ?_
-  obtain ⟨⟨⟨x, y⟩, hd⟩, -, h₁, h₂⟩ :=
-    w.exists_boundary_dart (Set.Ici v)ᶜ h.lt.not_ge (by simp)
-  simp only [Set.mem_compl_iff, Set.mem_Ici, not_not] at h₁ h₂
-  simp only [deleteEdges_adj, hasse_adj, Set.mem_singleton_iff] at hd
-  obtain ⟨hd | hd, hne⟩ := hd
-  · obtain rfl | h' := h₂.eq_or_lt
-    · exact hne (by rw [← hd.pred_eq, h.pred_eq])
-    · exact h₁ (hd.pred_eq ▸ Order.le_pred_of_lt h')
-  · exact h₁ (h₂.trans hd.le)
 
 section PredOrder
 

@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.SimpleGraph.BlockGraph
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.SuccPred.OrdConnected
 public import Linglib.Syntax.WordOrder.Arcs
@@ -126,10 +127,11 @@ theorem isCatena_iff_exists_sdiff :
       obtain ⟨r, hr, h⟩ := h
       exact (ht hr).not_ge h
 
+omit [Finite α] in
 theorem IsCatena.inter (hs : IsCatena s) (ht : IsCatena t) (h : (s ∩ t).Nonempty) :
-    IsCatena (s ∩ t) := by
-  rw [isCatena_iff] at *
-  exact ⟨hs.1.inter ht.1, hs.1.exists_isLeast_inter ht.1 hs.2 ht.2 h⟩
+    IsCatena (s ∩ t) :=
+  SimpleGraph.isPiSystem_induce_connected_iff.2
+    (SimpleGraph.isAcyclic_hasse_of_predOrder α).isBlockGraph s hs t ht h
 
 instance [DecidableLE α] [Fintype α] [DecidableEq α] (s : Finset α) :
     Decidable (IsCatena (s : Set α)) :=
