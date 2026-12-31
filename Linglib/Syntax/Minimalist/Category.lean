@@ -16,10 +16,19 @@ extended projections.
 
 * `Minimalist.Cat`: the categories.
 * `Minimalist.Cat.IsCategorizer`: the categorizers n, v, and a.
+* `Minimalist.Cat.lexical`: the lexical category of the extended projection a head belongs to.
+
+## Implementation notes
+
+Grimshaw takes nouns, determiners, and prepositions to share their categorial features, so that a
+prepositional phrase is the top of a nominal extended projection. Here `P` is lexical, with an
+extended projection of its own above it, made of `Place` and `Path`. The nominalizer `Nmlz` counts
+as a head of the clausal spine, since what it heads is a type of clause.
 
 ## References
 
 * [chomsky-2013]
+* [grimshaw-2000]
 * [marantz-2001]
 * [pietraszko-2019]
 * [arregi-pietraszko-2021]
@@ -120,5 +129,14 @@ def Cat.IsCategorizer : Cat → Prop
 
 instance : DecidablePred Cat.IsCategorizer := fun c ↦ by
   cases c <;> unfold Cat.IsCategorizer <;> infer_instance
+
+/-- The lexical category at the bottom of the extended projection a head belongs to: the noun for
+the nominal heads, the adjective for the adjectival, the adposition for the adpositional, and the
+verb for the heads of the clausal spine. -/
+def Cat.lexical : Cat → Cat
+  | .N | .n | .Num | .Q | .Poss | .Dem | .D | .K | .Lnk => .N
+  | .A | .a => .A
+  | .P | .Place | .Path => .P
+  | _ => .V
 
 end Minimalist

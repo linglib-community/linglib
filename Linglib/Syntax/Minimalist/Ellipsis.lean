@@ -9,7 +9,7 @@ public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Syntax.Anaphora.Basic
 public import Linglib.Syntax.Minimalist.Category
-public import Linglib.Syntax.Spine.Label
+public import Linglib.Syntax.Spine.Complement
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Basic

@@ -2,6 +2,7 @@ module
 
 public import Linglib.Syntax.Minimalist.Ellipsis
 public import Linglib.Syntax.Minimalist.Verbal.Voice.Basic
+public import Linglib.Syntax.Projection.Extended
 public import Linglib.Data.Examples.Merchant2013
 public import Linglib.Data.Examples.Readers
 
@@ -21,6 +22,8 @@ elided phrase contains the v heads.
 
 * `Merchant2013.rows_predicted_iff`: the judgments follow from the size of the elided phrase.
 * `Merchant2013.deletes_v`: every ellipsis elides the v heads.
+* `Merchant2013.spine_nobodyDid`: the heads of the tree of a clause with VP-ellipsis are those of
+  the clausal spine up to T, and the elided vP has the heads below Voice.
 
 ## Implementation notes
 
@@ -74,6 +77,21 @@ def analysis : Kind → Ellipsis clausalSpine
   | .vpEllipsis => vpEllipsis
   | .sluicing | .fragmentAnswer | .gapping | .stripping => sluicing
   | .pseudogapping => ⟨.T, by decide⟩
+
+open PhraseStructure in
+/-- (21c): *nobody did*, eliding *look into this problem*, with the trace of the subject in the
+specifier of vP. -/
+def nobodyDid : Tree Cat String :=
+  ltree% [T [D "nobody"] [T [T "did"] [Voice [Voice "[E]"]
+    [v (Tree.trace 2 .D) [v [v "v_trans"] [V [V "look_into"] [D "this problem"]]]]]]]
+
+/-- The clause projects the heads of the clausal spine below C, and its elided vP the complement of
+the head that bears [E] in VP-ellipsis. -/
+theorem spine_nobodyDid :
+    nobodyDid.spine Cat.lexical = clausalSpine.below .C ∧
+      nobodyDid[(⟨[1, 1, 1]⟩ : GornAddress)]?.map (PhraseStructure.Tree.spine Cat.lexical) =
+        some (clausalSpine.below vpEllipsis.ePosition) := by
+  decide
 
 /-- The v heads whose alternation the paper examines (§3.3): v_trans and its unaccusative and
 middle counterparts, the double-object v_obj, the applicative v's selecting *with*, *on*, and *to*,

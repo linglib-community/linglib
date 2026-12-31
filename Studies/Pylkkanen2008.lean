@@ -9,7 +9,7 @@ public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Minimalist.SyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Category
-public import Linglib.Syntax.Spine.Label
+public import Linglib.Syntax.Projection.Extended
 public import Linglib.Syntax.Minimalist.Verbal.Applicative
 public import Linglib.Syntax.Minimalist.Verbal.Voice.Denotation
 public import Linglib.Data.Examples.Pylkkanen2008
@@ -496,18 +496,26 @@ inductive Layer where
   | phase
   deriving DecidableEq, Repr, Fintype
 
-/-- The spine of the verbal architecture (12) consists of the lexical head, v, and Voice. -/
-def verbalSpine : Spine Cat := ⟨[.V, .v, .Voice]⟩
+open PhraseStructure in
+/-- (12): the constituents of the verbal architecture, with the root as the lexical head `V`. The
+phase is the whole structure, whose specifier is the external argument. -/
+def Layer.tree : Layer → Tree Cat String
+  | .root => ltree% [V "√Root"]
+  | .verb => ltree% [v [v "v"] [V "√Root"]]
+  | .phase => ltree% [Voice [D "x"] [Voice [Voice "Voice"] [v [v "v"] [V "√Root"]]]]
 
-/-- The spine of a layer: the root projects the lexical head, the verb adds v, and the phase adds
-Voice. -/
-def Layer.spine : Layer → Spine Cat
-  | .root => verbalSpine.take 1
-  | .verb => verbalSpine.take 2
-  | .phase => verbalSpine
+/-- The spine of a layer. -/
+def Layer.spine (l : Layer) : Spine Cat := l.tree.spine Cat.lexical
 
-/-- Layers are ordered by containment of their spines. -/
-instance : Preorder Layer := Preorder.lift Layer.spine
+/-- The root projects the lexical head, the verb adds v, and the phase adds Voice. -/
+theorem Layer.spine_eq :
+    Layer.root.spine = ⟨[.V]⟩ ∧ Layer.verb.spine = ⟨[.V, .v]⟩ ∧
+      Layer.phase.spine = ⟨[.V, .v, .Voice]⟩ := by
+  decide
+
+/-- Layers are ordered by truncation of their spines. -/
+instance : PartialOrder Layer := PartialOrder.lift Layer.spine fun l m h ↦ by
+  cases l <;> cases m <;> first | rfl | exact absurd h (by decide)
 
 instance : DecidableLE Layer := fun l m ↦ inferInstanceAs (Decidable (l.spine ≤ m.spine))
 
