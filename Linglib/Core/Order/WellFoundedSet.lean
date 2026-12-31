@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.Minimals
+public import Mathlib.Order.Concept
 public import Mathlib.Order.WellFoundedSet
 
 /-!
@@ -14,7 +15,12 @@ public import Mathlib.Order.WellFoundedSet
 `Set.WellFoundedOn.exists_forall_not`: a nonempty subset of a set on which `r` is well-founded has
 an element with no `r`-predecessor in the subset. `Set.IsWF.exists_forall_not_lt` is the case of
 the image of a set under `f`, which needs no order on the codomain beyond `<`, where mathlib's
-`Set.IsPWO.exists_minimalFor` assumes a preorder.
+`Set.IsPWO.exists_minimalFor` assumes a preorder. Along a transitive relation, an element with a
+predecessor in the subset has one with no predecessor in it.
+
+`Set.WellFoundedOn.eq_of_inter_upperPolar_compl_eq`: the map sending a set to the elements of `t`
+with no predecessor in it has at most one fixed point when the relation is well-founded on `t`, and
+so has the composite of the maps of two relations.
 
 `Preorder.wellFoundedOn_lt_iff`: the strict order of a preorder is well founded on a set exactly
 when every nonempty subset of the set has a minimal element.
@@ -30,6 +36,36 @@ theorem WellFoundedOn.exists_forall_not (h : t.WellFoundedOn r) (hst : s ⊆ t) 
     ∃ i ∈ s, ∀ j ∈ s, ¬ r j i := by
   obtain ⟨i, hi, hmin⟩ := (wellFoundedOn_iff.1 (h.subset hst)).has_min s hs
   exact ⟨i, hi, fun j hj hr ↦ hmin j hj ⟨hr, hj, hi⟩⟩
+
+/-- Along a transitive relation well-founded on `t`, an element with a predecessor in a subset
+of `t` has one that has no predecessor in the subset. -/
+theorem WellFoundedOn.exists_rel_forall_not [IsTrans ι r] (h : t.WellFoundedOn r) (hst : s ⊆ t)
+    {p : ι} (hs : ∃ i ∈ s, r i p) : ∃ i ∈ s, r i p ∧ ∀ j ∈ s, ¬ r j i := by
+  obtain ⟨q, ⟨hq, hqp⟩, hmin⟩ :=
+    h.exists_forall_not (s := {q ∈ s | r q p}) ((sep_subset _ _).trans hst) hs
+  exact ⟨q, hq, hqp, fun j hj hjq ↦ hmin j ⟨hj, _root_.trans hjq hqp⟩ hjq⟩
+
+/-- On a set `t` where `r ⊔ r'` is well-founded, sending a set to the elements of `t` with no
+`r'`-predecessor in it, and then to those with no `r`-predecessor in the result, has at most one
+fixed point. -/
+theorem WellFoundedOn.eq_of_inter_upperPolar_compl_eq {r' : ι → ι → Prop} {A B : Set ι}
+    (h : t.WellFoundedOn (r ⊔ r')) (hA : t ∩ upperPolar rᶜ (t ∩ upperPolar r'ᶜ A) = A)
+    (hB : t ∩ upperPolar rᶜ (t ∩ upperPolar r'ᶜ B) = B) : A = B := by
+  have key (p) (hp : p ∈ t) : (p ∈ A ↔ p ∈ B) ∧ (p ∈ upperPolar r'ᶜ A ↔ p ∈ upperPolar r'ᶜ B) := by
+    refine h.induction (P := fun p ↦ (p ∈ A ↔ p ∈ B) ∧ (p ∈ upperPolar r'ᶜ A ↔
+      p ∈ upperPolar r'ᶜ B)) hp fun p _ ih ↦ ⟨?_, forall_congr' fun q ↦ ?_⟩
+    · rw [← hA, ← hB]
+      refine and_congr_right fun _ ↦ forall_congr' fun q ↦ ?_
+      by_cases hr : r q p
+      · exact imp_congr_left (and_congr_right fun hq ↦ (ih q hq (.inl hr)).2)
+      · exact iff_of_true (fun _ ↦ hr) fun _ ↦ hr
+    · by_cases hr : r' q p
+      · refine imp_congr_left ⟨fun hq ↦ ?_, fun hq ↦ ?_⟩
+        · exact (ih q (hA ▸ hq : q ∈ t ∩ _).1 (.inr hr)).1.1 hq
+        · exact (ih q (hB ▸ hq : q ∈ t ∩ _).1 (.inr hr)).1.2 hq
+      · exact iff_of_true (fun _ ↦ hr) fun _ ↦ hr
+  exact ext fun p ↦ ⟨fun hp ↦ (key p (hA ▸ hp : p ∈ t ∩ _).1).1.1 hp,
+    fun hp ↦ (key p (hB ▸ hp : p ∈ t ∩ _).1).1.2 hp⟩
 
 variable [LT β] {f : ι → β}
 

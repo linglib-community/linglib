@@ -199,12 +199,12 @@ theorem nash_iterate_updatePrefs_eq_superoptimalSet [LT α] [IsTrans α (· < ·
       exact hpx x hx i (hsurv i x p hx (htrans i x y p (hle i x y hxy) (hle i y p hy)))
     · obtain rfl : i = j.other := by cases i <;> cases j <;> first | rfl | exact absurd rfl hij
       exact hfix j y p hy x hx hxy
-  refine eq_superoptimalSet_of_isStableSet univ P (wellFoundedOn_ofHarmony hf)
+  refine eq_superoptimalSet univ P (wellFoundedOn_ofHarmony hf)
     (Set.ext fun p ↦ ⟨fun hb ↦ ?_, fun hp ↦ ?_⟩)
   · by_contra hp
     obtain ⟨x, hx, i, hi⟩ := hblocked p hp
-    exact hb.2 ⟨x, hx, any_iff_exists_of.2 ⟨i, hle i x p hi⟩⟩
-  · refine ⟨trivial, fun ⟨q, hq, hc⟩ ↦ ?_⟩
+    exact hb.2 hx (any_iff_exists_of.2 ⟨i, hle i x p hi⟩)
+  · refine ⟨trivial, fun q hq hc ↦ ?_⟩
     obtain ⟨i, hi⟩ := any_iff_exists_of.1 hc
     exact mem_nash.1 hp i q (hsurv i q p hq hi)
 
