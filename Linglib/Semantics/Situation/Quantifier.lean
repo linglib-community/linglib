@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Semantics.Situation.Exemplification
 public import Linglib.Semantics.Situation.Lumping
 public import Linglib.Semantics.Situation.World
 
@@ -28,9 +29,18 @@ The two differ in what they lump. In a world where it is true, the accidental un
 of its instances, while the generic universal lumps only what is true in every situation of the
 world.
 
+The *resource* universal takes its restrictor from a situation of its own, the *resource situation*
+`r`. It is true in `s` when every situation in `r` that exemplifies the restrictor of an individual
+is part of a situation in `s` in which the individual satisfies the scope. Quantifying over
+exemplifying situations gives *every farmer who owns a donkey beats it* one case for each donkey.
+The universal compares `r` with `s` by parthood, which holds only within a world. If `r` and `s` are
+in different worlds, it is true in `s` only if nothing in `r` exemplifies the restrictor.
+
 ## Main definitions
 
-* `Situation.accidentalUniversal`, `Situation.genericUniversal`: the two universals.
+* `Situation.accidentalUniversal`, `Situation.genericUniversal`: the universals
+  relative to the world of a situation.
+* `Situation.resourceUniversal`: the universal relative to a resource situation.
 
 ## Main results
 
@@ -38,6 +48,11 @@ world.
 * `Situation.lumps_accidentalUniversal`: the accidental universal lumps its instances.
 * `Situation.lumps_genericUniversal_iff`: the generic universal lumps only what is true throughout
   the world.
+* `Situation.mem_resourceUniversal_iff_of_le`: with a persistent scope and a resource situation in
+  `s`, the resource universal is true in `s` when what satisfies the restrictor somewhere in the
+  resource situation satisfies the scope in `s`.
+* `Situation.mem_resourceUniversal_iff_of_apply_ne`: with a resource situation in another world, it
+  is true only if nothing there exemplifies the restrictor.
 
 ## Implementation notes
 
@@ -47,6 +62,7 @@ argument, a closure operator that satisfies `Situation.IsWorldMap`.
 ## References
 
 * [kratzer-1989]
+* [schwarz-2012]
 -/
 
 @[expose] public section
@@ -56,7 +72,7 @@ namespace Situation
 open Set
 
 variable {S X : Type*} [PartialOrder S] {c : ClosureOperator S} {α β : X → Set S} {q : Set S}
-  {s w : S} {x : X}
+  {s t w : S} {x : X}
 
 /-- The accidental universal with restrictor `α` and scope `β`, true in `s` when every individual
 that satisfies `α` in the world `c s` satisfies `α` and `β` in `s`. -/
@@ -135,5 +151,69 @@ theorem lumps_genericUniversal_iff (hc : IsWorldMap c) (hw : w ∈ worlds S)
   ⟨fun hl _ hs ↦ hl.localImpl hs <|
       (apply_mem_genericUniversal_iff hc hα).1 (hc.eq_of_mem_worlds hw hs ▸ h),
     fun hq ↦ ⟨h, fun _ hs _ ↦ hq hs⟩⟩
+
+/-! ### Resource situations -/
+
+section Resource
+
+variable [TopologicalSpace S] {r r' : S}
+
+/-- The universal with restrictor `α` and scope `β` relative to the resource situation `r`, true in
+`s` when every situation in `r` that exemplifies the restrictor of an individual is part of a
+situation in `s` where the individual satisfies the scope. -/
+def resourceUniversal (r : S) (α β : X → Set S) : Set S :=
+  {s | ∀ x, ∀ s₁ ≤ r, Exemplifies (α x) s₁ → ∃ s₂, s₁ ≤ s₂ ∧ s₂ ≤ s ∧ s₂ ∈ β x}
+
+theorem mem_resourceUniversal : s ∈ resourceUniversal r α β ↔
+    ∀ x, ∀ s₁ ≤ r, Exemplifies (α x) s₁ → ∃ s₂, s₁ ≤ s₂ ∧ s₂ ≤ s ∧ s₂ ∈ β x := Iff.rfl
+
+/-- The universal relative to a fixed resource situation is persistent, whatever its scope. -/
+theorem isUpperSet_resourceUniversal : IsUpperSet (resourceUniversal r α β) :=
+  fun _ _ h hs x s₁ h₁ he ↦
+    let ⟨s₂, h₂, h₃, hb⟩ := hs x s₁ h₁ he
+    ⟨s₂, h₂, h₃.trans h, hb⟩
+
+theorem resourceUniversal_anti (h : r ≤ r') :
+    resourceUniversal r' α β ⊆ resourceUniversal r α β :=
+  fun _ hs x s₁ h₁ ↦ hs x s₁ (h₁.trans h)
+
+/-- Where the universal is true, whatever exemplifies its restrictor in the resource situation is
+part of the situation of evaluation. -/
+theorem le_of_mem_resourceUniversal (hs : s ∈ resourceUniversal r α β) (ht : t ≤ r)
+    (he : Exemplifies (α x) t) : t ≤ s :=
+  let ⟨_, h₂, h₃, _⟩ := hs x t ht he
+  h₂.trans h₃
+
+/-- Relative to a resource situation in another world, the universal is true only if nothing there
+exemplifies the restrictor. -/
+theorem mem_resourceUniversal_iff_of_apply_ne (hc : IsWorldMap c) (h : c r ≠ c s) :
+    s ∈ resourceUniversal r α β ↔ ∀ x, ∀ t ≤ r, ¬ Exemplifies (α x) t :=
+  ⟨fun hs _ _ ht he ↦ h <| (hc.eq_of_le ht).symm.trans <|
+      hc.eq_of_le (le_of_mem_resourceUniversal hs ht he),
+    fun hr x t ht he ↦ (hr x t ht he).elim⟩
+
+variable [Topology.IsLowerSet S] [WellFoundedLT S]
+
+/-- With a persistent scope and a resource situation that is part of `s`, the resource universal is
+true in `s` exactly when every individual that satisfies the restrictor somewhere in the resource
+situation satisfies the scope in `s`. -/
+theorem mem_resourceUniversal_iff_of_le (hr : r ≤ s) (hβ : ∀ x, IsUpperSet (β x)) :
+    s ∈ resourceUniversal r α β ↔ ∀ x, (∃ t ≤ r, t ∈ α x) → s ∈ β x := by
+  refine ⟨fun hs x ⟨t, ht, ha⟩ ↦ ?_, fun hs x t ht he ↦
+    ⟨s, ht.trans hr, le_rfl, hs x ⟨t, ht, he.mem⟩⟩⟩
+  obtain ⟨m, hmt, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ α x) t ha
+  obtain ⟨u, -, hus, hu⟩ := hs x m (hmt.trans ht) hm.exemplifies
+  exact hβ x hus hu
+
+/-- With a persistent restrictor and scope, the universal relative to the world of `s` implies the
+accidental universal in `s`. -/
+theorem mem_accidentalUniversal_of_mem_resourceUniversal (hα : ∀ x, IsUpperSet (α x))
+    (hβ : ∀ x, IsUpperSet (β x)) (hs : s ∈ resourceUniversal (c s) α β) :
+    s ∈ accidentalUniversal c α β := fun x hx ↦ by
+  obtain ⟨t, ht, he⟩ := (hα x).mem_iff_exists_exemplifies_le.1 hx
+  obtain ⟨u, htu, hus, hu⟩ := hs x t ht he
+  exact ⟨hα x (htu.trans hus) he.mem, hβ x hus hu⟩
+
+end Resource
 
 end Situation
