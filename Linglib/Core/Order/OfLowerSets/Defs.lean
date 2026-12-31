@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Set.Image
 public import Mathlib.Order.Antisymmetrization
+public import Mathlib.Order.SetNotation
 
 /-!
 # The ordering a family of sets induces
@@ -23,6 +24,8 @@ in the same members, and the complements of the members induce the reverse order
   member the other lies in.
 * `Preorder.ofLowerSets_image_compl_le_iff`: the complements of a family induce the reverse
   ordering.
+* `Preorder.mem_sInter_iff_ofLowerSets_le`: when some point lies in every member, the points that do
+  are the points below it.
 
 ## Implementation notes
 
@@ -93,6 +96,14 @@ theorem antisymmRel_ofLowerSets_iff :
     AntisymmRel (≤[A]).le a b ↔ {s ∈ A | a ∈ s} = {s ∈ A | b ∈ s} :=
   ((ofLowerSets_le_iff_subset A a b).and (ofLowerSets_le_iff_subset A b a))
     |>.trans (and_comm.trans Set.Subset.antisymm_iff.symm)
+
+theorem ofLowerSets_le_of_mem_sInter (hb : b ∈ ⋂₀ A) (a : α) : b ≤[A] a :=
+  (ofLowerSets_le_iff A b a).2 fun s hs _ ↦ hb s hs
+
+/-- When `b` lies in every member of `A`, the points that do are the points below `b`. -/
+theorem mem_sInter_iff_ofLowerSets_le (hb : b ∈ ⋂₀ A) : a ∈ ⋂₀ A ↔ (a ≤[A] b) :=
+  ⟨fun ha ↦ ofLowerSets_le_of_mem_sInter ha b,
+    fun h s hs ↦ (ofLowerSets_le_iff A a b).1 h s hs (hb s hs)⟩
 
 /-! ### A single predicate -/
 

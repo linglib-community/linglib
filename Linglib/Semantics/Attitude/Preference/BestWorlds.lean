@@ -184,8 +184,7 @@ theorem strawsonMonotone_glad : StrawsonMonotone (glad dox base g) :=
 theorem not_strawsonAntitone_glad :
     ¬ StrawsonAntitone (glad (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
   have hb : (≤[{{(1 : Fin 3)}}]).minimals (Set.univ : Set (Fin 3)) = {1} := by
-    rw [Preorder.minimals_ofLowerSets_eq ⟨1, Set.mem_univ _, by simp⟩]
-    ext
+    rw [Preorder.minimals_ofLowerSets ⟨1, by simp⟩]
     simp
   intro h
   have := strawsonAntitone_iff_strawsonEntails.1 h (p := {0}) (q := {0, 1}) (by simp) 0
@@ -209,8 +208,7 @@ theorem not_antitone_posExt_regret :
         (regret (fun _ ↦ {Bool.true}) (fun _ ↦ .univ) (fun _ ↦ {{Bool.false}}) p) := by
   have hb : (≤[{{Bool.false}}]).minimals ({Bool.false, Bool.true} : Set Bool) =
       {Bool.false} := by
-    rw [Preorder.minimals_ofLowerSets_eq ⟨Bool.false, by simp, by simp⟩]
-    ext
+    rw [Preorder.minimals_ofLowerSets ⟨Bool.false, by simp⟩]
     simp
   exact not_antitone_posExt (p := ∅) (q := {Bool.true}) (w := Bool.true) (Set.empty_subset _)
     (by simp [regret, Want, IsContingent, hb]) (by simp [regret])
@@ -220,8 +218,7 @@ Golf*, which is defined and false if the subject prefers the Golf. -/
 theorem not_strawsonMonotone_regret :
     ¬ StrawsonMonotone (regret (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
   have hb : (≤[{{(1 : Fin 3)}}]).minimals (Set.univ : Set (Fin 3)) = {1} := by
-    rw [Preorder.minimals_ofLowerSets_eq ⟨1, Set.mem_univ _, by simp⟩]
-    ext
+    rw [Preorder.minimals_ofLowerSets ⟨1, by simp⟩]
     simp
   exact not_strawsonMonotone (p := {0}) (q := {0, 1}) (w := 0) (by simp)
     (by simp [regret, Want, IsContingent, hb])

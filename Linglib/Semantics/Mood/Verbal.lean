@@ -86,11 +86,9 @@ each make a different proposition locally necessary. -/
 theorem interp_subjunctive_iff {σ : OrderedInformationState W} {b : W} (hb : b ∈ σ.info)
     (hleast : ∀ v ∈ σ.info, σ.order.le b v) (p : W → Prop) :
     subjunctive.interp σ p ↔ ∀ w ∈ σ.optimal, p w := by
-  let := σ.order
-  exact ⟨fun ⟨v, hv, hp⟩ ↦ (Filter.setOf_minimalFor_subset_iff_of_least (f := id) (t := {w | p w})
-      hb hleast).2 fun w hw hwb ↦ hp w hw (hwb.trans (hleast v hv)),
-    fun h ↦ ⟨b, hb, (Filter.setOf_minimalFor_subset_iff_of_least (f := id) (t := {w | p w})
-      hb hleast).1 h⟩⟩
+  rw [OrderedInformationState.optimal, Preorder.minimals_eq_of_forall_le hb hleast]
+  exact ⟨fun ⟨v, hv, hp⟩ w ⟨hw, hwb⟩ ↦ hp w hw (σ.order.le_trans _ _ _ hwb (hleast v hv)),
+    fun h ↦ ⟨b, hb, fun w hw hwb ↦ h w ⟨hw, hwb⟩⟩⟩
 
 /-- Every world is in the context set, and `false`, the one `sepProp`-world, is the one optimal
 world. -/

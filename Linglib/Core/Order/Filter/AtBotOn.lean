@@ -41,8 +41,8 @@ filter.
 
 The definition takes the preorder as an instance and the lemmas take it as an implicit argument, as
 mathlib does for measurable sets, so that the lemmas apply to a preorder that is not the instance
-of its type. Mathlib has no predicate for a minimal or a least point along a map, so the hypotheses
-of the lemmas on minimal and least points are written out.
+of its type. Mathlib has no predicate for a least point along a map, so the hypotheses of the lemmas
+on least points are written out.
 
 ## References
 
@@ -338,11 +338,6 @@ theorem mem_atBotOn_iff_of_least : t ∈ atBotOn f s ↔ ∀ w ∈ s, f w ≤ f 
       let ⟨v, hv, _, hvt⟩ := h b hb
       hvt w hw (hwb.trans (hleast v hv)),
     fun h u hu ↦ ⟨b, hb, hleast u hu, h⟩⟩
-
-theorem setOf_minimalFor_subset_iff_of_least :
-    {x | MinimalFor (· ∈ s) f x} ⊆ t ↔ ∀ w ∈ s, f w ≤ f b → w ∈ t :=
-  ⟨fun h _ hw hwb ↦ h ⟨hw, fun ⦃_⦄ hx _ ↦ hwb.trans (hleast _ hx)⟩,
-    fun h m hm ↦ h m hm.1 (hm.2 hb (hleast m hm.1))⟩
 
 end Least
 
