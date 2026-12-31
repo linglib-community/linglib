@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Extensional
-public import Linglib.Semantics.Reference.Character
+public import Linglib.Semantics.Reference.Character.Basic
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Opposite
 public import Mathlib.Algebra.Group.Pi.Basic

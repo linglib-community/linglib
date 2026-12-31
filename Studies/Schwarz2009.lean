@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schwarz2009
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 
 /-!
 # Schwarz (2009): Two Types of Definites in Natural Language

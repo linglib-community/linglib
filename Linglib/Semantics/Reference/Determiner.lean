@@ -1,11 +1,11 @@
 module
 
 public import Mathlib.Basic.Rel
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 public import Linglib.Semantics.Quantifier.Possessive
 public import Linglib.Semantics.Denotation
-public import Linglib.Semantics.Reference.Strength
-public import Linglib.Semantics.Reference.Definite
+public import Linglib.Semantics.Reference.Definite.Strength
+public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Reference.Demonstrative
 public import Linglib.Syntax.Person.Deixis
 
@@ -19,6 +19,7 @@ possession relation to the possessor.
 
 ## Main definitions
 
+* `Definite.ofStrength`: the definite that an article of a given strength denotes.
 * `Article.denotations`: the definites that an article can denote, one for each strength.
 * `PossessiveDeterminer.denote`: the definite of a possessive determiner.
 * `Determiner.Entry.DenotesQuantifier`: a determiner denotes a given quantifier.
@@ -56,6 +57,27 @@ variable {E W : Type} (R : (ℕ → E) → W → Set E) (d : ℕ) (possessor : (
   (rel : (ℕ → E) → W → E → E → Prop)
 
 /-! ### The article's denotations -/
+
+namespace Definite
+
+variable {ι E W : Type*} {R : (ι → E) → W → Set E}
+
+/-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
+a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
+`idx` being the anaphoric index. -/
+noncomputable def ofStrength [PartialOrder E] (p : Strength) (R : (ι → E) → W → Set E)
+    (idx : ι) : Definite (ι → E) W E :=
+  match p with
+  | .uniqueness => maximal R
+  | .familiarity => anaphoric R idx
+
+@[simp] theorem ofStrength_uniqueness [PartialOrder E] (idx : ι) :
+    ofStrength .uniqueness R idx = maximal R := rfl
+
+@[simp] theorem ofStrength_familiarity [PartialOrder E] (idx : ι) :
+    ofStrength .familiarity R idx = anaphoric R idx := rfl
+
+end Definite
 
 /-- The `Definite`s an article can denote are the images of its admissible [schwarz-2009]
 strengths under `Definite.ofStrength`. A syncretic article such as English *the* denotes both the

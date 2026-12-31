@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Studies.Gazdar1979
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
@@ -13,10 +14,10 @@ public import Mathlib.Order.OrderIsoNat
 
 From *You may eat the cake or the ice-cream* hearers infer that each option is allowed, though the
 sentence only says that one of them is. Fox derives this free choice inference by exhaustifying
-the sentence twice. The exhaustivity operator `exhIE` asserts its prejacent and denies the
-innocently excludable alternatives, those in every maximal set of alternatives that can be denied
-together consistently with the prejacent. `exhIter C n` applies it `n` times, each layer
-exhaustifying the previous layer's prejacent against the previous layer's alternatives.
+the sentence twice. The exhaustivity operator asserts its prejacent and denies the innocently
+excludable alternatives, those in every maximal set of alternatives that can be denied together
+consistently with the prejacent. When it is iterated, each layer exhaustifies the previous layer's
+prejacent against the previous layer's alternatives.
 
 The alternatives of a disjunction under an operator `O` are the disjunction, each disjunct, and the
 conjunction, all under `O`. When `O` distributes over the disjunction but not over the
@@ -29,11 +30,10 @@ at every layer.
 ## Implementation notes
 
 Propositions are sets of worlds, so the theorems hold over any model. Example numbers follow the
-published chapter. `exhIter C 0` is the prejacent itself, so the paper's first layer is
-`exhIter C 1`. The sentence before (85) names the plural conjunctive alternative as excludable,
-but (85) needs the plural disjunctive one, which `exhIE_singular` shows is excludable too. The
-examples the paper leaves to scope or to an economy condition on exhaustification ((21), (34),
-(91b), (93c)) and the case it leaves open (92) are rows of `Data.Examples.Fox2007` without a
+published chapter. Layers are counted from the prejacent itself, so the first exhaustification is
+`exhIter C 1`. For a singular indefinite, the plural alternatives of the disjunction and of the
+conjunction are both shown to be excludable. The examples explained by scope or by an economy
+condition on exhaustification, and the one left open, are rows of `Data.Examples.Fox2007` without a
 theorem.
 
 ## References
@@ -94,9 +94,6 @@ theorem exhIter_eq_of_succ_eq {n : ℕ} (h : ∀ q ∈ C, exhIter C (n + 1) q = 
   | base => rfl
   | succ m _ ih => rw [exhIter_succ, image_congr fun r hr ↦ ih hr, ih hq, ← exhIter_succ, h q hq]
 
-/-- Over finitely many alternatives, iterated exhaustification of every alternative eventually
-stops changing, as Spector observed. Every layer is a union of classes of worlds verifying the
-same alternatives, and there are finitely many such unions. -/
 theorem exists_exhIter_eq (hC : C.Finite) :
     ∃ n, ∀ m, n ≤ m → ∀ q ∈ C, exhIter C m q = exhIter C n q := by
   let f : W → Set C := fun u ↦ {c | u ∈ (c : Set W)}
@@ -155,8 +152,7 @@ theorem anEx_eq_exh (h : (anEx C p).Nonempty) : anEx C p = exh (exhᴵᴱ C '' C
     · exact (h' q ⟨hq, hqp⟩ huq).elim
   · exact hw'' q ⟨hq, hqp⟩ (h' _ (mem_image_of_mem _ hq) huq hw)
 
-/-- A consistent anti-exhaustivity reading is the second layer of exhaustification, as the
-paper's Appendix proves. -/
+/-- A consistent anti-exhaustivity reading is the second layer of exhaustification. -/
 theorem exhIter_two_eq_anEx (h : (anEx C p).Nonempty) : exhIter C 2 p = anEx C p := by
   have he := anEx_eq_exh C p h
   rw [exhIter_two, exhIE_eq_exh_of_nonempty _ _ (he ▸ h), he]
@@ -193,10 +189,10 @@ theorem notMem : w ∉ ({s, n, e} : Set (Set W)) := by
 theorem exhMW_eq : exhᵐʷ {w, s, n, e} w = symmDiff s n := by
   obtain ⟨rfl, hs, hn, ⟨a, has, han⟩, -⟩ := h
   ext u
-  simp only [mem_exhMW, MinimalFor, altLE_iff]
+  simp only [mem_exhMW_iff_forall_le, altLE_iff]
   simp only [mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.mem_symmDiff,
     mem_union]
-  refine ⟨fun ⟨hu, hmin⟩ ↦ by_contra fun hc ↦ han ((hmin (Or.inl has) ⟨fun _ ↦ hu,
+  refine ⟨fun ⟨hu, hmin⟩ ↦ by_contra fun hc ↦ han ((hmin _ (Or.inl has) ⟨fun _ ↦ hu,
     fun _ ↦ by tauto, fun h' ↦ (han h').elim, fun h' ↦ (han (hn h')).elim⟩).2.2.1 (by tauto)), ?_⟩
   rintro (⟨hus, hun⟩ | ⟨hun, hus⟩)
   · refine ⟨Or.inl hus, fun v hv hvu ↦ ⟨fun _ ↦ hv, fun _ ↦ ?_,
@@ -206,8 +202,6 @@ theorem exhMW_eq : exhᵐʷ {w, s, n, e} w = symmDiff s n := by
       fun _ ↦ ?_, fun h' ↦ (hus (hs h')).elim⟩⟩
     exact hv.resolve_left fun hvs ↦ hus (hvu.2.1 hvs)
 
-/-- Exhaustification by minimal worlds contradicts the conjunction of the middle alternatives,
-so on a diamond it can never yield free choice. -/
 theorem disjoint_exhMW : Disjoint (exhᵐʷ {w, s, n, e} w) (s ∩ n) := by
   rw [h.exhMW_eq]
   exact Set.disjoint_left.2 fun u hu hu' ↦ hu.elim (fun h' ↦ h'.2 hu'.2) fun h' ↦ h'.2 hu'.1
@@ -283,8 +277,6 @@ theorem exhIter_two_eq_of_eq_inter (he : e = s ∩ n) :
     exact ⟨b, Or.inr ⟨hbn, hbs⟩, fun h' ↦ h'.2 hbn⟩
   · exact Set.disjoint_left.2 fun u hu hu' ↦ hu.elim (fun h' ↦ h'.2 hu'.2) fun h' ↦ h'.2 hu'.1
 
-/-- The second layer adds nothing exactly when the strongest alternative is the conjunction of
-the middle ones. -/
 theorem exhIter_two_eq_iff :
     exhIter {w, s, n, e} 2 w = exhᴵᴱ {w, s, n, e} w ↔ e = s ∩ n := by
   refine ⟨fun hv ↦ by_contra fun hne ↦ ?_, fun he ↦ ?_⟩
@@ -394,25 +386,16 @@ include hab
 theorem isMinimalCover_hornAlt {x y : W} (hx : x ∈ O a \ (O b ∪ O' (a ⊔ b)))
     (hy : y ∈ O b \ (O a ∪ O' (a ⊔ b))) :
     IsMinimalCover (hornAlt O O' a b) (O (a ⊔ b)) {x, y} := by
-  have hxK : x ∉ O (a ⊓ b) ∪ O' (a ⊔ b) := fun h ↦
-    h.elim (fun h' ↦ hx.2 (Or.inl (hO inf_le_right h'))) fun h' ↦ hx.2 (Or.inr h')
-  have hyK : y ∉ O (a ⊓ b) ∪ O' (a ⊔ b) := fun h ↦
-    h.elim (fun h' ↦ hy.2 (Or.inl (hO inf_le_left h'))) fun h' ↦ hy.2 (Or.inr h')
-  refine ⟨?_, fun w hw ↦ ?_, ?_⟩
-  · rintro v (rfl | rfl)
-    exacts [hO le_sup_left hx.1, hO le_sup_right hy.1]
-  · rcases hab hw with hwa | hwb
-    · refine ⟨x, Or.inl rfl, altLE_iff.2 fun c hc hxc ↦ ?_⟩
-      rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-      exacts [hw, hwa, (hx.2 (Or.inl hxc)).elim, (hxK (hcK hxc)).elim]
-    · refine ⟨y, Or.inr rfl, altLE_iff.2 fun c hc hyc ↦ ?_⟩
-      rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-      exacts [hw, (hy.2 (Or.inl hyc)).elim, hwb, (hyK (hcK hyc)).elim]
-  · rintro v (rfl | rfl) u (rfl | rfl) huv
-    · exact huv
-    · exact (hx.2 (Or.inl (altLE_iff.1 huv _ (by simp [hornAlt]) hy.1))).elim
-    · exact (hy.2 (Or.inl (altLE_iff.1 huv _ (by simp [hornAlt]) hx.1))).elim
-    · exact huv
+  have hl := hO (le_sup_left : a ≤ a ⊔ b)
+  have hr := hO (le_sup_right : b ≤ a ⊔ b)
+  have hil := hO (inf_le_left : a ⊓ b ≤ a)
+  have hir := hO (inf_le_right : a ⊓ b ≤ b)
+  have hK : ∀ c ∈ hornAlt O O' a b, _ := fun c ↦ mem_hornAlt hO'
+  have ha : O a ∈ hornAlt O O' a b := by simp [hornAlt]
+  have hb : O b ∈ hornAlt O O' a b := by simp [hornAlt]
+  refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+    simp only [altLE_iff, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+      exists_eq_or_imp, exists_eq_left] <;> grind
 
 variable (ha : (O a \ (O b ∪ O' (a ⊔ b))).Nonempty) (hb : (O b \ (O a ∪ O' (a ⊔ b))).Nonempty)
 include ha hb
@@ -421,20 +404,16 @@ theorem exhIE_hornAlt :
     exhᴵᴱ (hornAlt O O' a b) (O (a ⊔ b)) = O (a ⊔ b) \ (O (a ⊓ b) ∪ O' (a ⊔ b)) := by
   obtain ⟨x, hx⟩ := ha
   obtain ⟨y, hy⟩ := hb
+  have hl := hO (le_sup_left : a ≤ a ⊔ b)
+  have hil := hO (inf_le_left : a ⊓ b ≤ a)
+  have hir := hO (inf_le_right : a ⊓ b ≤ b)
+  have hK : ∀ c ∈ hornAlt O O' a b, _ := fun c ↦ mem_hornAlt hO'
+  have hi : O (a ⊓ b) ∈ hornAlt O O' a b := by simp [hornAlt]
+  have hs : O' (a ⊔ b) ∈ hornAlt O O' a b := by simp [hornAlt]
   rw [(isMinimalCover_hornAlt hO hO' hab hx hy).exhIE_eq]
   ext u
-  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
-    mem_sdiff]
-  refine and_congr_right fun hu ↦ ⟨fun h huK ↦ ?_, fun huK c hc hc' ↦ ?_⟩
-  · rcases huK with huK | huK
-    · refine h _ (by simp [hornAlt]) ⟨fun h' ↦ hx.2 (Or.inl (hO inf_le_right h')),
-        fun h' ↦ hy.2 (Or.inl (hO inf_le_left h'))⟩ huK
-    · exact h _ (by simp [hornAlt]) ⟨fun h' ↦ hx.2 (Or.inr h'), fun h' ↦ hy.2 (Or.inr h')⟩ huK
-  · rcases mem_hornAlt hO' hc with rfl | rfl | rfl | hcK
-    · exact (hc'.1 (hO le_sup_left hx.1)).elim
-    · exact (hc'.1 hx.1).elim
-    · exact (hc'.2 hy.1).elim
-    · exact fun huc ↦ huK (hcK huc)
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  grind
 
 theorem free_choice_hornAlt (hfc : ((O a ∩ O b) \ (O (a ⊓ b) ∪ O' (a ⊔ b))).Nonempty) :
     exhIter (hornAlt O O' a b) 2 (O (a ⊔ b)) = (O a ∩ O b) \ (O (a ⊓ b) ∪ O' (a ⊔ b)) := by
@@ -562,10 +541,6 @@ theorem free_choice_permission_with_necessity
   free_choice_hornAlt SetRel.preimage_mono SetRel.core_mono
     (SetRel.preimage_union (R := R) (t₁ := p) (t₂ := q)).le hp hq h
 
-/-- Free choice under a negated necessity modal. Against the alternatives under `¬□` and `¬◇`,
-the doubly exhaustified `¬□(p ∧ q)` asserts that neither conjunct is required, that their
-disjunction is required, and that their conjunction is allowed. It is free choice permission for
-the negated conjuncts. -/
 theorem free_choice_not_required
     (hp : ((R.core p)ᶜ \ ((R.core q)ᶜ ∪ (R.preimage (p ∩ q))ᶜ)).Nonempty)
     (hq : ((R.core q)ᶜ \ ((R.core p)ᶜ ∪ (R.preimage (p ∩ q))ᶜ)).Nonempty)
@@ -579,8 +554,6 @@ theorem free_choice_not_required
   simp only [hc, hd, compl_inter, compl_union] at *
   exact free_choice_permission_with_necessity hp hq h
 
-/-- When `□(p ∨ q)` is consistent with denying `□p` and `□q`, exhaustification denies both,
-since a necessity modal does not distribute over disjunction. -/
 theorem required_implicatures (h : (R.core (p ∪ q) \ (R.core p ∪ R.core q)).Nonempty) :
     exhᴵᴱ {R.core (p ∪ q), R.core p, R.core q, R.core (p ∩ q)} (R.core (p ∪ q))
       = R.core (p ∪ q) \ (R.core p ∪ R.core q) :=
@@ -601,8 +574,6 @@ section Quantifier
 
 variable {ι : Type*} {P Q : ι → Set W}
 
-/-- Existential free choice. Given a witness for each disjunct but none for both, the doubly
-exhaustified `∃x (P x ∨ Q x)` asserts witnesses for each disjunct and denies a joint one. -/
 theorem existential_free_choice (hp : ((⋃ x, P x) \ ⋃ x, Q x).Nonempty)
     (hq : ((⋃ x, Q x) \ ⋃ x, P x).Nonempty)
     (h : (((⋃ x, P x) ∩ ⋃ x, Q x) \ ⋃ x, P x ∩ Q x).Nonempty) :
@@ -621,9 +592,6 @@ theorem existential_free_choice_with_universal
   free_choice_hornAlt (O := fun P : ι → Set W ↦ ⋃ x, P x) (O' := fun P : ι → Set W ↦ ⋂ x, P x)
     (fun _ _ h ↦ iUnion_mono h) (fun _ _ h ↦ iInter_mono h) (iUnion_union_distrib P Q).le hp hq h
 
-/-- Conjunctive free choice. Against the alternatives under `¬∀` and `¬∃`, the doubly
-exhaustified `¬∀x (P x ∧ Q x)` asserts that something lacks each conjunct, that everything has
-one of them, and that something has both. -/
 theorem conjunctive_free_choice
     (hp : ((⋂ x, P x)ᶜ \ ((⋂ x, Q x)ᶜ ∪ (⋃ x, P x ∩ Q x)ᶜ)).Nonempty)
     (hq : ((⋂ x, Q x)ᶜ \ ((⋂ x, P x)ᶜ ∪ (⋃ x, P x ∩ Q x)ᶜ)).Nonempty)
@@ -634,8 +602,6 @@ theorem conjunctive_free_choice
   simp only [compl_iInter, compl_iUnion, compl_inter, compl_union] at *
   exact existential_free_choice_with_universal hp hq h
 
-/-- When `∀x (P x ∨ Q x)` is consistent with denying `∀x P x` and `∀x Q x`, exhaustification
-denies both, since a universal quantifier does not distribute over disjunction. -/
 theorem universal_implicatures (h : ((⋂ x, P x ∪ Q x) \ ((⋂ x, P x) ∪ ⋂ x, Q x)).Nonempty) :
     exhᴵᴱ {⋂ x, P x ∪ Q x, ⋂ x, P x, ⋂ x, Q x, ⋂ x, P x ∩ Q x} (⋂ x, P x ∪ Q x)
       = (⋂ x, P x ∪ Q x) \ ((⋂ x, P x) ∪ ⋂ x, Q x) :=
@@ -694,43 +660,19 @@ section Chierchia
 
 variable {r sh ah : Set W}
 
-/-- Against the eight alternatives of Chierchia's *John did the reading or some of the
-homework*, innocent exclusion denies *all of the homework* and the conjunction but not *the
-reading*. -/
 theorem embedded_scalar_implicature (hah : ah ⊆ sh) (hsh : (sh \ (r ∪ ah)).Nonempty)
     (hr : (r \ sh).Nonempty) :
     exhᴵᴱ {r ∪ sh, r, sh, r ∩ sh, r ∪ ah, r, ah, r ∩ ah} (r ∪ sh) = (r ∪ sh) \ (ah ∪ (r ∩ sh)) := by
   obtain ⟨x, hxs, hx⟩ := hsh
   obtain ⟨y, hyr, hys⟩ := hr
   have hM : IsMinimalCover {r ∪ sh, r, sh, r ∩ sh, r ∪ ah, r, ah, r ∩ ah} (r ∪ sh) {x, y} := by
-    refine ⟨?_, fun w hw ↦ ?_, ?_⟩
-    · rintro v (rfl | rfl)
-      exacts [Or.inr hxs, Or.inl hyr]
-    · rcases hw with hwr | hws
-      · refine ⟨y, Or.inr rfl, altLE_iff.2 fun c hc hyc ↦ ?_⟩
-        rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        exacts [Or.inl hwr, hwr, (hys hyc).elim, (hys hyc.2).elim, Or.inl hwr, hwr,
-          (hys (hah hyc)).elim, (hys (hah hyc.2)).elim]
-      · refine ⟨x, Or.inl rfl, altLE_iff.2 fun c hc hxc ↦ ?_⟩
-        rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        exacts [Or.inr hws, (hx (Or.inl hxc)).elim, hws, (hx (Or.inl hxc.1)).elim,
-          (hx hxc).elim, (hx (Or.inl hxc)).elim, (hx (Or.inr hxc)).elim, (hx (Or.inl hxc.1)).elim]
-    · rintro v (rfl | rfl) u (rfl | rfl) huv
-      · exact huv
-      · exact (hx (Or.inl (altLE_iff.1 huv _ (by simp) hyr))).elim
-      · exact (hys (altLE_iff.1 huv _ (by simp) hxs)).elim
-      · exact huv
+    refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+      simp only [altLE_iff, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+        exists_eq_or_imp, exists_eq_left] <;> grind
   rw [hM.exhIE_eq]
   ext u
-  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
-    mem_sdiff, mem_union, mem_inter_iff]
-  refine and_congr_right fun hu ↦ ⟨fun h huK ↦ ?_, fun huK ↦ ?_⟩
-  · rcases huK with hua | hurs
-    · exact h.2.2.2.2.2.2.1 ⟨fun h' ↦ hx (Or.inr h'), fun h' ↦ hys (hah h')⟩ hua
-    · exact h.2.2.2.1 ⟨fun h' ↦ hx (Or.inl h'.1), fun h' ↦ hys h'.2⟩ hurs
-  · refine ⟨fun h' ↦ (h'.1 (Or.inr hxs)).elim, fun h' ↦ (h'.2 hyr).elim,
-      fun h' ↦ (h'.1 hxs).elim, fun _ h' ↦ huK (Or.inr h'), fun h' ↦ (h'.2 (Or.inl hyr)).elim,
-      fun h' ↦ (h'.2 hyr).elim, fun _ h' ↦ huK (Or.inl h'), fun _ h' ↦ huK (Or.inl h'.2)⟩
+  simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  grind
 
 end Chierchia
 
@@ -740,14 +682,13 @@ section Sauerland
 
 variable {C : Set (Set W)} {p q : Set W}
 
-/-- Sauerland's test (57) lets an alternative the prejacent does not entail be excluded when
-denying it, given the prejacent, forces no other such alternative. -/
+/-- (57): an alternative the prejacent does not entail can be excluded when denying it, given the
+prejacent, forces no other such alternative. -/
 def IsSauerlandExcludable (C : Set (Set W)) (p q : Set W) : Prop :=
   q ∈ C ∧ ¬ p ⊆ q ∧ ∀ r ∈ C, ¬ p ⊆ r → ¬ p \ q ⊆ r
 
-/-- When every alternative entails the prejacent, the test (57) excludes exactly the alternatives
-whose denial is a secondary implicature in Sauerland's system as (42) states it: (57b) replicates
-Sauerland's results. -/
+/-- When every alternative entails the prejacent, Sauerland's test excludes exactly the alternatives
+whose denial is a secondary implicature. -/
 theorem isSauerlandExcludable_iff_isSecondaryImplicature (hC : ∀ r ∈ C, r ⊆ p) :
     IsSauerlandExcludable C p q ↔ OptimalAssertion.IsSecondaryImplicature C p q := by
   have key : ∀ r ∈ C, ¬ p ⊆ r ↔ r ⊂ p := fun r hr ↦
@@ -757,8 +698,7 @@ theorem isSauerlandExcludable_iff_isSecondaryImplicature (hC : ∀ r ∈ C, r �
   exact ⟨fun ⟨hq, hpq, h⟩ ↦ ⟨hq, (key q hq).1 hpq, fun r hr hrp ↦ h r hr ((key r hr).2 hrp)⟩,
     fun ⟨hq, hqp, h⟩ ↦ ⟨hq, (key q hq).2 hqp, fun r hr hpr ↦ h r hr ((key r hr).1 hpr)⟩⟩
 
-/-- Over finitely many alternatives and a consistent prejacent, an alternative in every maximal
-consistent exclusion (61) passes the test (57). -/
+-- (57), (61)
 theorem isSauerlandExcludable_of_mem_IE (hC : C.Finite) (hp : p.Nonempty)
     (h : q ∈ IE C p) : IsSauerlandExcludable C p q := by
   have extend (X : Set (Set W)) (hX : IsConsistentExclusion C p X) :
@@ -801,7 +741,7 @@ theorem mem_IE_of_compl_mem_incr (hq : q ∈ C) (h : qᶜ ∈ Gazdar1979.incr {p
     · exact hv aᶜ (.inl rfl) hva
     · exact hv aᶜ (.inr (.inr ⟨a, ha, rfl⟩)) hva
 
--- The converse fails: the denial of an innocently excludable alternative is not added when the
+-- The denial of an innocently excludable alternative need not be added when the
 -- denial of another alternative, itself inconsistent with the prejacent, is inconsistent with it
 theorem exists_mem_IE_compl_notMem_incr :
     ∃ (C : Set (Set (Bool × Bool))) (p q : Set (Bool × Bool)),
@@ -865,8 +805,6 @@ theorem notMem_IE_atom (i : ι) :
   rw [hmi]
   exact hkv
 
-/-- Exhaustifying the existential answer against its Hamblin alternatives yields *exactly one*,
-provided each individual can be the sole witness. -/
 theorem exhIE_infClosure_range [Fintype ι] [DecidableEq ι] :
     exhᴵᴱ (infClosure (range a)) (⋃ i, a i) = {u | ∃! i, u ∈ a i} := by
   ext u
@@ -934,8 +872,6 @@ theorem isSauerlandExcludable_infClosure_range {i j k : ι} (hij : i ≠ j) (hik
         · exact pick j hSj (hne hij hTi)
       · exact pick i hSi hTi
 
-/-- With three individuals, denying every answer that passes Sauerland's test contradicts the
-existential answer. -/
 theorem sauerland_exclusion_eq_empty {i j k : ι} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     exh {q | IsSauerlandExcludable (infClosure (range a)) (⋃ i, a i) q} (⋃ i, a i) = ∅ := by
   refine eq_empty_of_forall_notMem fun u ⟨hu, h⟩ ↦ ?_

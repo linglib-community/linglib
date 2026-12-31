@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Alternatives.Supported
 public import Linglib.Semantics.Questions.Partition.OfProps
 public import Mathlib.Order.Concept
 
@@ -11,9 +12,9 @@ Hamblin set of *who came?* contains, for each person, the proposition that the p
 the cells of a partition, the members of a Hamblin set may overlap, and several of them may be true
 in the same world.
 
-There are three ways to say what the answer is at a world. The *Karttunen denotation* is the set of
-the members that are true there. The *weak answer* is their conjunction. The *strong answer* also
-says which members are false.
+There are three ways to say what the answer is at a world. The
+*Karttunen denotation* is the set of the members that are true there. The *weak answer* is their
+conjunction. The *strong answer* also says which members are false.
 
 ## Main definitions
 
@@ -25,6 +26,8 @@ says which members are false.
 
 * `Question.ker_karttunen`: two worlds have the same true answers if and only if every member treats
   them alike.
+* `Question.supported_singleton`: the Karttunen denotation at a world is what that world alone
+  supports.
 * `Question.strongAnswer_eq_cell`: the strong answers are the cells of a partition question.
 
 ## References
@@ -52,6 +55,11 @@ def karttunen : Set (Set W) := {p ∈ H | w ∈ p}
     p ∈ karttunen H w ↔ p ∈ H ∧ w ∈ p := Iff.rfl
 
 theorem karttunen_subset : karttunen H w ⊆ H := fun _ h => h.1
+
+/-- A single world supports the members true there. -/
+@[simp] theorem supported_singleton : Alternatives.supported H {w} = karttunen H w := by
+  ext p
+  simp [Alternatives.supported, karttunen]
 
 /-- A question intension, a set of answers at each world, is veridical when each answer it gives at
 `w` holds at `w`. -/

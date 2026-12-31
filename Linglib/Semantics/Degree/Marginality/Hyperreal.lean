@@ -13,8 +13,9 @@ public import Mathlib.Analysis.Real.Hyperreal
 
 The hyperreals carry two marginal scales. In the *infinitesimal* scale a difference is marginal if
 it is infinitesimal, and in the *finite* scale if it is finite. On the finite scale one hair makes
-no difference to a head of hair, and neither does any finite number of them. Both consist of the
-differences in a subgroup of archimedean classes.
+no difference to a head of hair, and neither does any finite number of them. The marginal
+differences of the first have an archimedean class above that of `1`, and those of the second an
+archimedean class at least that of `1`.
 
 ## Main definitions
 
@@ -47,7 +48,7 @@ noncomputable def infinitesimalScale : MarginalScale ℝ* :=
 
 /-- The hyperreals with finite differences marginal. -/
 noncomputable def finiteScale : MarginalScale ℝ* :=
-  ofAddSubgroup (closedBallAddSubgroup 0) (ordConnected_closedBallAddSubgroup 0)
+  ofArchimedeanClass 0
 
 theorem isML_infinitesimalScale : infinitesimalScale.IsML :=
   isML_ofAddSubgroup
@@ -58,7 +59,7 @@ theorem isML_infinitesimalScale : infinitesimalScale.IsML :=
       simp at this)
 
 theorem isML_finiteScale : finiteScale.IsML :=
-  isML_ofAddSubgroup
+  isML_ofAddSubgroup (hconv := ordConnected_closedBallAddSubgroup 0)
     (fun h ↦ one_ne_zero <| AddSubgroup.mem_bot.1 <|
       h ▸ mem_closedBallAddSubgroup_iff.2 (by simp))
     (fun h ↦ by
@@ -73,14 +74,13 @@ theorem infinitesimalScale_atMostMarginal_iff :
     infinitesimalScale.AtMostMarginal x y ↔ 0 < mk (y - x) := by
   rw [infinitesimalScale, ofAddSubgroup_atMostMarginal_iff, mem_ballAddSubgroup_iff (by simp)]
 
-theorem finiteScale_marginallyLT_iff : finiteScale.MarginallyLT x y ↔ x < y ∧ 0 ≤ mk (y - x) := by
-  rw [finiteScale, ofAddSubgroup_marginallyLT_iff, mem_closedBallAddSubgroup_iff]
+theorem finiteScale_marginallyLT_iff : finiteScale.MarginallyLT x y ↔ x < y ∧ 0 ≤ mk (y - x) :=
+  and_congr_right fun _ ↦ ofArchimedeanClass_atMostMarginal_iff
 
-theorem finiteScale_atMostMarginal_iff : finiteScale.AtMostMarginal x y ↔ 0 ≤ mk (y - x) := by
-  rw [finiteScale, ofAddSubgroup_atMostMarginal_iff, mem_closedBallAddSubgroup_iff]
+theorem finiteScale_atMostMarginal_iff : finiteScale.AtMostMarginal x y ↔ 0 ≤ mk (y - x) :=
+  ofArchimedeanClass_atMostMarginal_iff
 
-theorem finiteScale_largelyLT_iff : finiteScale.LargelyLT x y ↔ x < y ∧ mk (y - x) < 0 := by
-  rw [LargelyLT, finiteScale_marginallyLT_iff]
-  grind
+theorem finiteScale_largelyLT_iff : finiteScale.LargelyLT x y ↔ x < y ∧ mk (y - x) < 0 :=
+  ofArchimedeanClass_largelyLT_iff
 
 end Hyperreal

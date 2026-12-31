@@ -29,32 +29,21 @@ homogeneity presupposition fails. With the prejacent as its only alternative the
 itself as its only truthmaker and the distributive reading is true, so the reading depends on the
 alternatives and not only on the proposition.
 
-## Main results
-
-* `Santorio2018.minimalStable_iff_maximal_isConsistentExclusion`: minimal stable sets and innocent
-  exclusion.
-* `Santorio2018.sUnion_truthmakers`: the truthmakers cover the sentence.
-* `Santorio2018.distributiveImp_truthmakers_disjunction`: the distributive reading of a disjunctive
-  antecedent is the conjunction of its simplifications.
-* `Santorio2018.karenina_truthmakers`: the three truthmakers of the example with *every student*.
-* `Santorio2018.spain_collective`, `Santorio2018.spain_not_distributive`: the two readings of the
-  Spain sentence.
-
 ## Implementation notes
 
-The formalization follows the author's draft of August 2016. Stability is taken relative to the
-worlds of the prejacent: the paper's definition asks that `σ` be consistent with the negations of
-the alternatives outside it, and the stable sets it lists for its examples are those for which this
-holds at a world of the prejacent. Alternatives are propositions rather than sentences generated
-from a substitution source.
+The text followed is the draft of August 2016. Stability is taken relative to the worlds of the
+prejacent. As defined there, it asks that `σ` be consistent with the negations of the alternatives
+outside it, and the stable sets listed for the examples are those for which this holds at a world of
+the prejacent. Alternatives are propositions rather than sentences generated from a substitution
+source.
 
 ## TODO
 
-* The paper's pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A set
-  containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, by
-  `isAntichain_truthmakers`.
-* The infelicitous sequences of conditionals that the third truthmaker of `karenina_truthmakers`
-  accounts for are not formalized.
+* The pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A set
+  containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, since no
+  truthmaker is included in another.
+* The infelicitous sequences of conditionals that the third truthmaker of the example with *every
+  student* accounts for are not formalized.
 
 ## References
 
@@ -172,7 +161,7 @@ theorem isAntichain_truthmakers : IsAntichain (· ⊆ ·) (truthmakers ALT S) :=
   obtain ⟨⟨u, hu, rfl⟩, -⟩ := mem_truthmakers_iff.mp hp
   obtain ⟨⟨v, hv, rfl⟩, -⟩ := mem_truthmakers_iff.mp hq
   have hvu : (v ≤ₐ[ALT] u) :=
-    mem_sInter_sep.mp (hpq (mem_sInter_sep.mpr subset_rfl))
+    mem_sInter_sep.mp (hpq (mem_sInter_sep.mpr (.refl _ _)))
   exact hne (congrArg sInter (((mem_exhMW.mp hu).le_of_le (exhMW_subset hv) hvu).antisymm hvu))
 
 theorem sUnion_truthmakers_subset : ⋃₀ truthmakers ALT S ⊆ S :=
@@ -186,12 +175,9 @@ theorem sUnion_truthmakers (hfin : ALT.Finite) (hS : S ∈ ALT) : ⋃₀ truthma
 
 theorem truthmakers_singleton (hS : S.Nonempty) : truthmakers {S} S = {S} := by
   obtain ⟨s, hs⟩ := hS
-  have le (u v : W) : {a ∈ ({S} : Set (Set W)) | u ∈ a} ⊆ {a ∈ ({S} : Set (Set W)) | v ∈ a} ↔
-      (u ∈ S → v ∈ S) := by
+  have le (u v : W) : (u ≤ₐ[{S}] v) ↔ (u ∈ S → v ∈ S) := by
     rw [altLE_iff, forall_mem_singleton]
-  have hM : IsMinimalCover {S} S {s} :=
-    ⟨fun _ hv ↦ hv ▸ hs, fun w hw ↦ ⟨s, rfl, (le s w).mpr fun _ ↦ hw⟩,
-      by rintro v rfl u rfl h; exact h⟩
+  have hM : IsMinimalCover {S} S {s} := .singleton hs fun _ hq _ ↦ hq ▸ subset_rfl
   have hs' : ⋂₀ {a ∈ ({S} : Set (Set W)) | s ∈ a} = S :=
     Set.ext fun v ↦ mem_sInter_sep.trans ((le s v).trans ⟨fun h ↦ h hs, fun h _ ↦ h⟩)
   rw [truthmakers_eq_image_of_isMinimalCover hM rfl, image_singleton, hs']
@@ -202,21 +188,15 @@ theorem truthmakers_disjunction (hA : ¬ A ⊆ B) (hB : ¬ B ⊆ A) :
     truthmakers {A ∪ B, A, B, A ∩ B} (A ∪ B) = {A, B} := by
   obtain ⟨a, haA, haB⟩ := not_subset.mp hA
   obtain ⟨b, hbB, hbA⟩ := not_subset.mp hB
-  have le (u v : W) : {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | u ∈ a} ⊆
-      {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | v ∈ a} ↔ (u ∈ A → v ∈ A) ∧ (u ∈ B → v ∈ B) := by
+  have le (u v : W) :
+      (u ≤ₐ[{A ∪ B, A, B, A ∩ B}] v) ↔ (u ∈ A → v ∈ A) ∧ (u ∈ B → v ∈ B) := by
     rw [altLE_iff]
     simp only [forall_mem_insert, forall_mem_singleton, mem_union, mem_inter_iff]
     tauto
   have hM : IsMinimalCover {A ∪ B, A, B, A ∩ B} (A ∪ B) {a, b} := by
-    refine ⟨?_, ?_, ?_⟩
-    · rintro v (rfl | rfl)
-      exacts [.inl haA, .inr hbB]
-    · rintro w (hw | hw)
-      exacts [⟨a, .inl rfl, (le a w).mpr ⟨fun _ ↦ hw, fun h ↦ (haB h).elim⟩⟩,
-        ⟨b, .inr rfl, (le b w).mpr ⟨fun h ↦ (hbA h).elim, fun _ ↦ hw⟩⟩]
-    · rintro v (rfl | rfl) u (rfl | rfl) h
-      exacts [h,
-        (haB (((le _ _).mp h).right hbB)).elim, (hbA (((le _ _).mp h).left haA)).elim, h]
+    refine ⟨?_, fun w hw ↦ ?_, ?_⟩ <;>
+      simp only [le, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq,
+        exists_eq_or_imp, exists_eq_left] <;> grind
   have ha : ⋂₀ {b ∈ {A ∪ B, A, B, A ∩ B} | a ∈ b} = A :=
     Set.ext fun v ↦ mem_sInter_sep.trans ((le a v).trans
       ⟨fun h ↦ h.left haA, fun h ↦ ⟨fun _ ↦ h, fun h' ↦ (haB h').elim⟩⟩)
@@ -258,7 +238,7 @@ theorem distributiveImp_eq_transitionImp (T : Set (Set W)) :
     rw [Set.mem_singleton_iff.mp hx] at hle
     exact Set.singleton_subset_iff.mp hle
 
-/-! ### Every student read War and Peace or Anna Karenina (35) -/
+/-! ### *Every student read War and Peace or Anna Karenina* -/
 
 /-- The books a student read. -/
 inductive Shelf | neither | ak | wp | both
@@ -325,8 +305,7 @@ theorem karenina_truthmakers :
     rw [readingAlts, forall_mem_range, Prod.forall]
     rfl
   have hM : IsMinimalCover readingAlts (alt .every .either)
-      {⟨.ak, .ak⟩, ⟨.wp, .wp⟩, ⟨.ak, .wp⟩} :=
-    by
+      {⟨.ak, .ak⟩, ⟨.wp, .wp⟩, ⟨.ak, .wp⟩} := by
     refine ⟨by decide, by simp only [le]; decide, ?_⟩
     rintro v (rfl | rfl | rfl) u (rfl | rfl | rfl) <;>
       simp only [le] <;> decide
@@ -340,7 +319,7 @@ theorem karenina_truthmakers :
   rw [truthmakers_eq_image_of_isMinimalCover hM ⟨(.every, .either), rfl⟩, image_insert_eq,
     image_pair, h₁, h₂, h₃]
 
-/-! ### Spain (8), on [mckay-vaninwagen-1977] -/
+/-! ### *If Spain had fought with the Axis or the Allies* -/
 
 section Spain
 

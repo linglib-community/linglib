@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Data.List.DropRight
 public import Mathlib.Data.Rat.Defs
+public import Mathlib.Order.Sum.Order
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.FinCases
@@ -9,6 +10,7 @@ public import Mathlib.Tactic.NormNum
 public import Linglib.Morphology.Inflection.Paradigm.Polarity
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Configuration
+public import Linglib.Semantics.Reference.Animacy
 public import Linglib.Syntax.Agreement.Conjuncts
 public import Linglib.Syntax.Agreement.Features
 public import Linglib.Languages.Bayso.Number
@@ -16,6 +18,7 @@ public import Linglib.Languages.Teop.Nouns
 public import Studies.Corbett1991
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Syntax.Obligatoriness
+public import Linglib.Syntax.Person.Participants
 public import Linglib.Data.Examples.Corbett2000
 public import Linglib.Data.Statistics.Corbett2000
 public import Linglib.Data.Examples.Gloss
@@ -38,9 +41,10 @@ choice after it facultative too.
 Which nominals distinguish number follows the *Animacy Hierarchy*, from the speaker through the
 addressee, the third person, kin, and humans to animates and inanimates. The likelihood of number
 being distinguished never increases rightwards, so the range of a value is a top segment, and each
-further choice has a range no wider than the choice before it. *Minor numbers*, such as the Hebrew
-dual or the Avar paucal, escape the hierarchy, but only inside systems attested with and without
-them.
+further choice has a range no wider than the choice before it. The hierarchy combines one of person,
+one of pronouns above nouns, and one of animacy proper, which together leave kin and the other
+humans unranked. *Minor numbers*, such as the Hebrew dual or the Avar paucal, escape the hierarchy,
+but only inside systems attested with and without them.
 
 Number is expressed by words, syntax, morphology, and suppletion, and by three arrangements that add
 no values, namely inverse marking, minimal-augmented paradigms, and numbers constructed from two
@@ -319,6 +323,25 @@ def AnimacyHierarchy.rank : AnimacyHierarchy → ℕ
 
 instance : LinearOrder AnimacyHierarchy := LinearOrder.lift' AnimacyHierarchy.rank (by decide)
 
+/-- The Animacy Hierarchy as a combination of three hierarchies, in which pronouns outrank nouns,
+pronouns are ranked by person, and nouns by animacy (§3.2.4.1). -/
+def AnimacyHierarchy.components : AnimacyHierarchy →o _root_.Animacy ⊕ₗ Person where
+  toFun
+    | .inanimate => toLex (.inl .inanimate)
+    | .lowerAnimate | .higherAnimate => toLex (.inl .animate)
+    | .human | .kin => toLex (.inl .human)
+    | .thirdPerson => toLex (.inr .third)
+    | .addressee => toLex (.inr .second)
+    | .speaker => toLex (.inr .first)
+  monotone' := by decide
+
+/-- The three hierarchies leave two pairs of positions unranked, kin with the other humans and the
+higher with the lower animates. -/
+theorem AnimacyHierarchy.components_eq_iff_of_lt {p q : AnimacyHierarchy} (h : p < q) :
+    components p = components q ↔
+      p = .human ∧ q = .kin ∨ p = .lowerAnimate ∧ q = .higherAnimate := by
+  revert p q; decide
+
 /-- The range of a number value says whether it is distinguished at each position of the
 hierarchy obligatorily, optionally, or not at all, ordered by the likelihood of number being
 distinguished. -/
@@ -455,6 +478,14 @@ theorem tests_respect :
     miyaMarking.Respects ∧ miyaAgreement.Respects ∧ munaAgreement.Respects ∧
       mayaliAgreement.Respects := by
   decide
+
+-- The Maori plural (§3.2.3) and Miya number marking (Table 3.6) split what the three
+-- hierarchies leave together
+theorem not_factorsThrough_components :
+    ¬ (maori.range .plural).FactorsThrough AnimacyHierarchy.components ∧
+      ¬ miyaMarking.FactorsThrough AnimacyHierarchy.components :=
+  ⟨fun h ↦ absurd (@h .kin .human (by decide)) (by decide),
+    fun h ↦ absurd (@h .higherAnimate .lowerAnimate (by decide)) (by decide)⟩
 
 /-! ### Minor numbers (§4.2) -/
 

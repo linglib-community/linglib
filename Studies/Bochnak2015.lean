@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Algebra.Group.ReflTransGen
 public import Linglib.Core.Order.IntervalOrder.Basic
-public import Linglib.Semantics.Degree.Sorites
+public import Linglib.Semantics.Degree.Sorites.Order
 public import Linglib.Semantics.Delineation
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Basic.Real.Basic
@@ -21,15 +21,6 @@ the English comparative it fails with absolute-standard predicates and on a cris
 the Similarity Constraint it requires a difference beyond a margin of error, van Rooij's semi-order.
 On the reals, soritical arguments along similarity have satisfiable premises between any two points
 that differ by more than the margin only when the margin is zero.
-
-## Main results
-
-* `Bochnak2015.conjoinedComparison_entails`: the conjoined comparison entails the comparison.
-* `Bochnak2015.exists_classes_iff`: the conjuncts must share a comparison class.
-* `Bochnak2015.eq24_fails`: it fails with absolute-standard predicates.
-* `Bochnak2015.crisp_judgment`: it fails on a crisp pair.
-* `Bochnak2015.marginOrder_of_conjoinedComparison`: under the Similarity Constraint it requires a
-  difference beyond a margin.
 
 ## Implementation notes
 

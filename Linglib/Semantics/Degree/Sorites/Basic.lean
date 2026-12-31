@@ -6,8 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Logic.Relation
-public import Mathlib.Order.Comparable
-public import Mathlib.Order.Interval.Finset.Basic
 
 /-!
 # Soritical arguments
@@ -18,14 +16,10 @@ counterexample `b` without `P`. Tolerance carries `P` along every finite chain o
 `a`, so the premises are jointly satisfiable by some predicate exactly when no such chain reaches
 `b`.
 
-The steps of a soritical argument are often pairs that a comparison does not tell apart. Let `φ` be
-a strict order, with `φ a b` read as *`a` noticeably exceeds `b`*, and let two things be
-*indistinguishable* if neither exceeds the other. If `φ` is a strict weak order, being
-indistinguishable is transitive, no chain of indistinguishable things leads from one thing to
-another that it exceeds, and the premises are satisfiable. If `φ` is a semiorder that is not a weak
-order, as exceeding by more than a margin of error is, some such chain exists, and van Rooij takes
-the paradox to arise there. Strict weak orders are exactly the strict orders on which the premises
-are satisfiable between any two things of which one exceeds the other.
+Whether `R` is transitive decides how far this restricts the premises. Let `R` be reflexive. If it
+is transitive, a chain of steps is itself a step, and the premises are satisfiable between any two
+things that `R` does not relate. If it is not transitive, there are two things that `R` does not
+relate and that a chain of two steps joins, and no predicate satisfies the premises between them.
 
 ## Main definitions
 
@@ -36,15 +30,11 @@ are satisfiable between any two things of which one exceeds the other.
 * `exists_sorites_iff`: some predicate satisfies the premises from `a` to `b` exactly when `b` is
   not reachable from `a`.
 * `Sorites.reflTransGen`: tolerance along a relation is tolerance along its finite chains.
-* `not_sorites_covBy`: no predicate satisfies the premises along succession in a series with
-  finitely many members between any two.
 * `Sorites.swap`: the contrapositive argument, for the negated predicate along the converse relation
   from `b` to `a`.
 * `Sorites.comap`: the premises pull back along a map that sends steps to steps.
-* `exists_sorites_incompRel_iff`: on a strict weak order, the premises along indistinguishable
-  things are satisfiable exactly between distinguishable ones.
-* `forall_exists_sorites_incompRel_iff`: a strict order is a strict weak order exactly when those
-  premises are satisfiable between any two things of which one exceeds the other.
+* `forall_exists_sorites_iff_isTrans`: a reflexive relation is transitive exactly when the premises
+  are satisfiable between any two things that it does not relate.
 
 ## Implementation notes
 
@@ -54,7 +44,6 @@ is the contradiction of the paradox.
 
 ## References
 
-* [dinis-jacinto-2025]
 * [van-rooij-2011a]
 -/
 
@@ -111,46 +100,32 @@ end Sorites
 
 section Relation
 
-variable {α : Type*} {P : α → Prop} {R : α → α → Prop} {a b : α}
-
-theorem sorites_swap_iff : Sorites (¬ P ·) (Function.swap R) b a ↔ Sorites P R a b :=
-  ⟨fun h ↦ by simpa using h.swap, Sorites.swap⟩
+variable {α : Type*} {R : α → α → Prop} {a b : α}
 
 /-- Some predicate satisfies the premises of a soritical argument from `a` to `b` exactly when no
 finite chain of steps leads from `a` to `b`. -/
 theorem exists_sorites_iff : (∃ P, Sorites P R a b) ↔ ¬ ReflTransGen R a b :=
   ⟨fun ⟨_, h⟩ ↦ h.not_reflTransGen, fun h ↦ ⟨ReflTransGen R a, .refl, fun _ _ ↦ .tail, h⟩⟩
 
-/-- The premises of a soritical argument from one member of a series to a later one, along
-succession in the series, are inconsistent when only finitely many members lie between any two. -/
-theorem not_sorites_covBy [PartialOrder α] [LocallyFiniteOrder α] (hab : a ≤ b) :
-    ¬ Sorites P (· ⋖ ·) a b :=
-  fun h ↦ h.not_reflTransGen (le_iff_reflTransGen_covBy.1 hab)
-
 end Relation
 
-/-! ### Steps between indistinguishable things -/
+/-! ### Transitive relations -/
 
-section IncompRel
+section Transitive
 
-variable {α : Type*} {φ : α → α → Prop} {a b : α}
+variable {α : Type*} {R : α → α → Prop} {a b : α}
 
-/-- On a strict weak order, some predicate satisfies the premises of a soritical argument along
-indistinguishable things exactly when its base case and its counterexample are distinguishable. -/
-theorem exists_sorites_incompRel_iff [IsStrictWeakOrder α φ] :
-    (∃ P, Sorites P (IncompRel φ) a b) ↔ ¬ IncompRel φ a b :=
-  ⟨fun ⟨_, h⟩ hab ↦ h.counter (h.tolerance h.base hab), fun h ↦
-    ⟨IncompRel φ a, .rfl, fun _ _ ↦ IsStrictWeakOrder.incomp_trans _ _ _, h⟩⟩
+/-- Along a preorder relation, some predicate satisfies the premises of a soritical argument exactly
+when its base case is not related to its counterexample. -/
+theorem exists_sorites_iff_not [Std.Refl R] [IsTrans α R] : (∃ P, Sorites P R a b) ↔ ¬ R a b := by
+  rw [exists_sorites_iff, reflTransGen_eq_self]
 
-/-- A strict order is a strict weak order exactly when, between any two things of which one exceeds
-the other, some predicate satisfies the premises of a soritical argument along indistinguishable
-things. -/
-theorem forall_exists_sorites_incompRel_iff [IsStrictOrder α φ] :
-    (∀ a b, φ a b → ∃ P, Sorites P (IncompRel φ) a b) ↔ IsStrictWeakOrder α φ := by
-  refine ⟨fun h ↦ ⟨fun a b c hab hbc ↦ ?_⟩, fun _ a b hab ↦
-    exists_sorites_incompRel_iff.2 fun h ↦ h.1 hab⟩
-  have hchain {x y z : α} (hxy : IncompRel φ x y) (hyz : IncompRel φ y z) : ¬ φ x z := fun hxz ↦
-    exists_sorites_iff.1 (h x z hxz) ((ReflTransGen.single hxy).tail hyz)
-  exact ⟨hchain hab hbc, hchain (.symm hbc) (.symm hab)⟩
+/-- A reflexive relation is transitive exactly when some predicate satisfies the premises of a
+soritical argument between any two things that it does not relate. -/
+theorem forall_exists_sorites_iff_isTrans [Std.Refl R] :
+    (∀ a b, ¬ R a b → ∃ P, Sorites P R a b) ↔ IsTrans α R :=
+  ⟨fun h ↦ ⟨fun a _ c hab hbc ↦ Classical.byContradiction fun hac ↦
+      exists_sorites_iff.1 (h a c hac) ((ReflTransGen.single hab).tail hbc)⟩,
+    fun _ _ _ ↦ exists_sorites_iff_not.2⟩
 
-end IncompRel
+end Transitive

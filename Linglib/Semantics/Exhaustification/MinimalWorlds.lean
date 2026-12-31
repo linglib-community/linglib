@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Minimals
 public import Linglib.Semantics.Exhaustification.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Preorder.Finite
@@ -25,6 +26,8 @@ innocent exclusion and innocent inclusion are computed from one.
 
 * `Exhaustification.mem_exhMW_iff_forall_le`: the minimal-world exhaustifier keeps the minimal
   worlds of the prejacent.
+* `Exhaustification.exhMW_eq_minimals`: the minimal worlds are the best worlds of the prejacent
+  under the premise set of the negated alternatives.
 * `Exhaustification.exh_subset_exhMW`, `Exhaustification.exhMW_eq_exh_of_nonempty`: a least world
   is minimal, and where there is one the two exhaustifiers agree.
 * `Exhaustification.exists_mem_exhMW_le`: over finitely many alternatives, every world of the
@@ -33,10 +36,13 @@ innocent exclusion and innocent inclusion are computed from one.
 ## References
 
 * [groenendijk-stokhof-1984]
+* [kratzer-1981]
 * [spector-2016]
 -/
 
 @[expose] public section
+
+open scoped Preorder
 
 namespace Exhaustification
 
@@ -60,6 +66,14 @@ world of the prejacent that lies below them. -/
 theorem mem_exhMW_iff_forall_le :
     u ∈ exhᵐʷ ALT φ ↔ u ∈ φ ∧ ∀ v ∈ φ, (v ≤ₐ[ALT] u) → (u ≤ₐ[ALT] v) :=
   ⟨fun ⟨hu, h⟩ ↦ ⟨hu, fun _ hv ↦ h hv⟩, fun ⟨hu, h⟩ ↦ ⟨hu, fun v hv ↦ h v hv⟩⟩
+
+variable (ALT φ) in
+/-- The minimal worlds are Kratzer's best worlds of the prejacent, with the negated alternatives as
+the premises ([kratzer-1981]). -/
+theorem exhMW_eq_minimals : exhᵐʷ ALT φ = (≤[compl '' ALT]).minimals φ := by
+  ext u
+  simp only [mem_exhMW_iff_forall_le, Preorder.mem_minimals_iff,
+    Preorder.ofLowerSets_image_compl_le_iff]
 
 variable (ALT φ) in
 /-- A least world of the prejacent is minimal. -/
@@ -88,8 +102,8 @@ one verifying only alternatives that it verifies. -/
 theorem exists_mem_exhMW_le (hfin : ALT.Finite) (hw : w ∈ φ) : ∃ u ∈ exhᵐʷ ALT φ, u ≤ₐ[ALT] w := by
   obtain ⟨u, ⟨hu, huw⟩, hmin⟩ := Set.Finite.exists_minimalFor' (fun w ↦ {a ∈ ALT | w ∈ a})
     {v | v ∈ φ ∧ (v ≤ₐ[ALT] w)}
-    (hfin.finite_subsets.subset (Set.image_subset_iff.2 fun _ _ _ h ↦ h.1)) ⟨w, hw, le_rfl⟩
-  exact ⟨u, ⟨hu, fun v hv hvu ↦ hmin ⟨hv, hvu.trans huw⟩ hvu⟩, huw⟩
+    (hfin.finite_subsets.subset (Set.image_subset_iff.2 fun _ _ _ h ↦ h.1)) ⟨w, hw, .refl _ _⟩
+  exact ⟨u, ⟨hu, fun v hv hvu ↦ hmin ⟨hv, .trans hvu huw⟩ hvu⟩, huw⟩
 
 theorem exhMW_nonempty (hfin : ALT.Finite) (hφ : φ.Nonempty) : (exhᵐʷ ALT φ).Nonempty :=
   let ⟨_, hw⟩ := hφ
@@ -134,6 +148,11 @@ structure IsMinimalCover (M : Set W) : Prop where
 
 variable {M : Set W}
 
+theorem IsMinimalCover.singleton (hw : w ∈ φ) (h : ∀ q ∈ ALT, w ∈ q → φ ⊆ q) :
+    IsMinimalCover ALT φ {w} :=
+  ⟨fun _ hv ↦ hv ▸ hw, fun _ hv ↦ ⟨w, rfl, altLE_iff.2 fun q hq hwq ↦ h q hq hwq hv⟩,
+    by rintro _ rfl _ rfl h; exact h⟩
+
 theorem IsMinimalCover.exhMW_eq (hM : IsMinimalCover ALT φ M) :
     exhᵐʷ ALT φ = {u | u ∈ φ ∧ ∃ v ∈ M, {a ∈ ALT | v ∈ a} =
       {a ∈ ALT | u ∈ a}} := by
@@ -142,6 +161,6 @@ theorem IsMinimalCover.exhMW_eq (hM : IsMinimalCover ALT φ M) :
   · obtain ⟨v, hv, hvu⟩ := hM.le u hu
     exact ⟨v, hv, hvu.antisymm (hmin (hM.mem v hv) hvu)⟩
   · obtain ⟨v', hv', hv'x⟩ := hM.le x hx
-    exact hvu.ge.trans ((hM.antisymm v hv v' hv' (hv'x.trans (hxu.trans hvu.ge))).trans hv'x)
+    exact hvu.ge.trans ((hM.antisymm v hv v' hv' (hv'x.trans (.trans hxu hvu.ge))).trans hv'x)
 
 end Exhaustification

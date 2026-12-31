@@ -4,7 +4,7 @@ public import Mathlib.Data.List.Chain
 public import Mathlib.Order.Cover
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Reference.Character
+public import Linglib.Semantics.Reference.Character.Basic
 public import Linglib.Data.Examples.Traugott2010
 public import Studies.Eckardt2006
 

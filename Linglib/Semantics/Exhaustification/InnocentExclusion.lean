@@ -162,9 +162,9 @@ theorem IsConsistentExclusion.subset_sdiff_sep {X : Set (Set World)}
 private theorem sdiff_altLE_iff {u v : World} :
     ALT \ {a ∈ ALT | u ∈ a} ⊆ ALT \ {a ∈ ALT | v ∈ a} ↔
       (v ≤ₐ[ALT] u) := by
-  simp only [Set.subset_def, mem_sdiff_sep, Set.mem_ofPred_eq]
-  exact ⟨fun h b ⟨hb, hvb⟩ ↦ ⟨hb, not_not.1 fun hub ↦ (h b ⟨hb, hub⟩).2 hvb⟩,
-    fun h b ⟨hb, hub⟩ ↦ ⟨hb, fun hvb ↦ hub (h b ⟨hb, hvb⟩).2⟩⟩
+  simp only [altLE_iff, Set.subset_def, mem_sdiff_sep]
+  exact ⟨fun h b hb hvb ↦ not_not.1 fun hub ↦ (h b ⟨hb, hub⟩).2 hvb,
+    fun h b ⟨hb, hub⟩ ↦ ⟨hb, fun hvb ↦ hub (h b hb hvb)⟩⟩
 
 /-- The alternatives false at a prejacent world form a maximal consistent exclusion iff the world
 is minimal. -/

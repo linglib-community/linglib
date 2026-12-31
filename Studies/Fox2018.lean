@@ -147,7 +147,7 @@ theorem altLE_supClosure_range_iff {u v : W} :
     le_antisymm (Preorder.ofLowerSets_anti subset_supClosure)
       ((Preorder.ofLowerSets_latticeClosure _).ge.trans (Preorder.ofLowerSets_anti
         (supClosure_min subset_latticeClosure isSublattice_latticeClosure.supClosed)))
-  rw [le_iff_ofLowerSets_le, h, Preorder.ofLowerSets_le_iff, forall_mem_range]
+  rw [AltLE, h, Preorder.ofLowerSets_le_iff, forall_mem_range]
   simp only [subset_def, mem_satisfied_iff]
 
 variable (hrich : Rich a)

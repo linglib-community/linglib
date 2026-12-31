@@ -9,6 +9,7 @@ public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.Disjointed
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Order.Preorder.Finite
+public import Linglib.Core.Order.OfLowerSets.Defs
 
 /-!
 # Exhaustification
@@ -19,7 +20,9 @@ of the cookies, the exhaustification of *Ann ate some of the cookies* says that 
 all.
 
 The alternatives order the worlds, with `u ≤ₐ[C] v` if the alternatives true at `u` are among those
-true at `v`. The exhaustification of `p` holds at the least worlds of `p` in this order.
+true at `v`. This is the reverse of the order `≤[C]` that a family of sets induces, which premise
+semantics uses to rank worlds: there the lower world makes more of the family true, and here it
+makes fewer. The exhaustification of `p` holds at the least worlds of `p`.
 
 ## Main definitions
 
@@ -53,22 +56,36 @@ true at `v`. The exhaustification of `p` holds at the least worlds of `p` in thi
 
 @[expose] public section
 
+open scoped Preorder
+
 namespace Exhaustification
 
 variable {W : Type*}
 
 /-! ### The order of the alternatives -/
 
-/-- In the **order of the alternatives**, `u` lies below `v` if the alternatives true at `u` are
-among those true at `v`. -/
+/-- In the order of the alternatives, `u` lies below `v` if the alternatives true at `u` are
+among those true at `v`. It is the reverse of the order `≤[ALT]` that the alternatives induce as a
+family of sets. -/
 abbrev AltLE (ALT : Set (Set W)) (u v : W) : Prop :=
-  {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}
+  v ≤[ALT] u
 
 @[inherit_doc] scoped notation:50 u " ≤ₐ[" ALT "] " v => AltLE ALT u v
 
 theorem altLE_iff {ALT : Set (Set W)} {u v : W} :
-    {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a} ↔ ∀ a ∈ ALT, u ∈ a → v ∈ a :=
-  ⟨fun h _ ha hu ↦ (h ⟨ha, hu⟩).2, fun h a ha ↦ ⟨ha.1, h a ha.1 ha.2⟩⟩
+    (u ≤ₐ[ALT] v) ↔ ∀ a ∈ ALT, u ∈ a → v ∈ a :=
+  Preorder.ofLowerSets_le_iff ALT v u
+
+theorem AltLE.refl (ALT : Set (Set W)) (u : W) : u ≤ₐ[ALT] u := (≤[ALT]).le_refl u
+
+theorem AltLE.trans {ALT : Set (Set W)} {u v w : W} (h : u ≤ₐ[ALT] v) (h' : v ≤ₐ[ALT] w) :
+    u ≤ₐ[ALT] w :=
+  (≤[ALT]).le_trans _ _ _ h' h
+
+/-- Two worlds that lie below each other make the same alternatives true. -/
+theorem AltLE.antisymm {ALT : Set (Set W)} {u v : W} (h : u ≤ₐ[ALT] v) (h' : v ≤ₐ[ALT] u) :
+    {a ∈ ALT | u ∈ a} = {a ∈ ALT | v ∈ a} :=
+  Set.Subset.antisymm h h'
 
 /-! ### Exclusion and exhaustification -/
 
@@ -76,13 +93,13 @@ section Exh
 
 variable {C C' : Set (Set W)} {p q : Set W} {w : W}
 
-/-- The **exclusion** of `p` holds at the worlds where every true alternative in `C` is entailed by
+/-- The exclusion of `p` holds at the worlds where every true alternative in `C` is entailed by
 `p`. -/
 def excludes (C : Set (Set W)) (p : Set W) : Set W := {w | ∀ q ∈ C, w ∈ q → p ⊆ q}
 
 @[simp] theorem mem_excludes : w ∈ excludes C p ↔ ∀ q ∈ C, w ∈ q → p ⊆ q := Iff.rfl
 
-/-- The **exhaustification** of the prejacent `p` is `p` with every alternative it does not entail
+/-- The exhaustification of the prejacent `p` is `p` with every alternative it does not entail
 denied ([chierchia-2006]'s `O`). -/
 def exh (C : Set (Set W)) (p : Set W) : Set W := p ∩ excludes C p
 
@@ -274,7 +291,7 @@ section Irredundant
 
 variable {ι : Type*} {f : ι → Set W}
 
-/-- A family of alternatives is **irredundant** if each member can hold while every other member
+/-- A family of alternatives is irredundant if each member can hold while every other member
 fails. -/
 def Irredundant (f : ι → Set W) : Prop :=
   ∀ i, ∃ w ∈ f i, ∀ j, j ≠ i → w ∉ f j
@@ -349,7 +366,7 @@ section Dominated
 
 variable {C : Set (Set W)} {p q q₁ q₂ : Set W} {w : W}
 
-/-- A member is **dominated** if the members strictly stronger than it cover it ([enguehard-2025]'s
+/-- A member is dominated if the members strictly stronger than it cover it ([enguehard-2025]'s
 (25)). -/
 def Dominated (C : Set (Set W)) (p : Set W) : Prop := p ⊆ ⋃₀ (C ∩ Set.Iio p)
 

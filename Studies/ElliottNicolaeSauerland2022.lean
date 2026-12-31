@@ -75,6 +75,8 @@ that uniqueness holds.
 
 namespace ElliottNicolaeSauerland2022
 
+open Alternatives (supported)
+
 open Question Set Presupposition Mereology Exhaustification
 open scoped Preorder
 

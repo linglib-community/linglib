@@ -243,8 +243,8 @@ theorem disjunction_not_both :
         (kellyLaughed ∪ janeLaughed) =
       (kellyLaughed ∪ janeLaughed) \ (kellyLaughed ∩ janeLaughed) :=
   Exhaustification.exhII_pair_inter le_rfl
-    ⟨{.kelly}, ⟨Or.inl (Finset.mem_singleton_self _), Finset.mem_singleton_self _⟩, by decide⟩
-    ⟨{.jane}, ⟨Or.inr (Finset.mem_singleton_self _), Finset.mem_singleton_self _⟩, by decide⟩
+    ⟨{.jane}, Or.inr (Finset.mem_singleton_self _), by decide⟩
+    ⟨{.kelly}, Or.inl (Finset.mem_singleton_self _), by decide⟩
 
 -- (41b): *The kids laughed*, whose alternatives are the subdomain alternatives alone, is
 -- strengthened to "both".

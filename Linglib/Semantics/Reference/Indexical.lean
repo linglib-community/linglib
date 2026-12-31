@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Reference.Character
+public import Linglib.Semantics.Reference.Character.Basic
 public import Linglib.Semantics.Reference.Context.Basic
 
 /-!

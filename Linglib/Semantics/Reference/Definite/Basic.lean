@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Trivalent.Part
-public import Linglib.Semantics.Reference.Character
+public import Linglib.Semantics.Reference.Character.Basic
 
 /-!
 # Definite denotations

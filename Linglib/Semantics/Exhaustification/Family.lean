@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Order.Hom.Basic
 public import Linglib.Core.Order.SupClosed
 
 /-!
@@ -19,8 +18,6 @@ minterms are the cells of the partition the disjuncts induce.
 
 * `Exhaustification.Separating`: each disjunct holds alone at some world, and all hold together at
   some world.
-* `Exhaustification.biUnionOrderEmbedding`: for separated disjuncts, the disjunction over a
-  subset as an order embedding.
 * `Exhaustification.minterm`: the worlds where exactly the disjuncts of a given subset hold.
 * `Exhaustification.IsIndependentFamily`: every minterm is nonempty.
 * `Exhaustification.subDisjsOfCard`: the disjunction over `I` with the disjunctions over its
@@ -90,17 +87,6 @@ theorem biUnion_subset_biUnion_iff (hsep : ∀ i ∈ I, ∃ w, ∀ j ∈ I, w �
   obtain ⟨w, hw⟩ := hsep i (hS hi)
   obtain ⟨k, hk, hwk⟩ := Set.mem_iUnion₂.1 (h (Set.mem_biUnion hi ((hw i (hS hi)).2 rfl)))
   exact (hw k (hT hk)).1 hwk ▸ hk
-
-/-- For separated disjuncts, taking the disjunction over a subset of them is an order
-embedding. -/
-def biUnionOrderEmbedding (hsep : ∀ i ∈ I, ∃ w, ∀ j ∈ I, w ∈ p j ↔ j = i) :
-    {S : Finset ι // S ⊆ I} ↪o Set World :=
-  OrderEmbedding.ofMapLEIff (fun S ↦ ⋃ i ∈ S.1, p i) fun S T ↦
-    biUnion_subset_biUnion_iff hsep S.2 T.2
-
-@[simp] theorem biUnionOrderEmbedding_apply (hsep : ∀ i ∈ I, ∃ w, ∀ j ∈ I, w ∈ p j ↔ j = i)
-    (S : {S : Finset ι // S ⊆ I}) : biUnionOrderEmbedding hsep S = ⋃ i ∈ S.1, p i :=
-  rfl
 
 theorem Separating.biUnion_nonempty (h : Separating I p) (hI : I.Nonempty) :
     (⋃ i ∈ I, p i).Nonempty :=

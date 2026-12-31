@@ -2,7 +2,9 @@ module
 
 public import Linglib.Data.Examples.Arregui2025
 public import Linglib.Semantics.Focus.Particles
+public import Linglib.Pragmatics.OptimalAssertion.Basic
 public import Linglib.Semantics.Questions.Inquisitive.OfPartition
+public import Linglib.Semantics.Questions.Partition.Answer
 public import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
@@ -125,10 +127,10 @@ end Denote
 variable {S : W → Set α} {f : W → α} {C p : Set W} {n : α}
 
 /-- In the context `C`, an assertion of `p` has an authoritative reading for the question of the
-value of `f` when it rules out some value, and there is just one amount whose presence in `S w`,
-added to `p`, resolves the question. -/
+value of `f` when it is a partial answer, ruling out some value, and there is just one amount whose
+presence in `S w`, added to `p`, resolves the question. -/
 structure IsAuthoritative (S : W → Set α) (f : W → α) (C p : Set W) : Prop where
-  addresses : f '' (C ∩ p) ⊂ f '' C
+  addresses : (Setoid.ker f).CloserToAnswer (C ∩ p) C
   existsUnique : ∃! m, (C ∩ p ∩ {w | m ∈ S w}).Nonempty ∧
     C ∩ p ∩ {w | m ∈ S w} ∈ fromSetoid (Setoid.ker f)
 
@@ -145,7 +147,7 @@ theorem isAuthoritative_lowerBounds (hf : ∀ w, IsLeast (S w) (f w)) (hC : IsVa
   constructor
   · obtain ⟨k, hk⟩ := not_forall.1 hn
     obtain ⟨w, hwC, hw⟩ := hC {k} (finite_singleton k) (singleton_nonempty k)
-    refine ⟨image_mono inter_subset_left, fun h ↦ ?_⟩
+    refine Setoid.closerToAnswer_ker.2 ⟨inter_subset_left, image_mono inter_subset_left, fun h ↦ ?_⟩
     obtain ⟨v, ⟨-, hv⟩, hvk⟩ := h (mem_image_of_mem f hwC)
     exact hk ((hv (hf v).1).trans_eq (hvk.trans (val hw isLeast_singleton)))
   · refine ⟨n, ⟨?_, ?_⟩, fun m ⟨⟨w, ⟨_, hwn⟩, hwm⟩, hm⟩ ↦ ?_⟩
@@ -262,7 +264,7 @@ theorem can_atLeast [NoMaxOrder α] (hlo : ∀ w, IsLeast (amounts R μ w) (lo w
     ¬ IsAuthoritative (amounts R μ) lo C (denote R μ .can .atLeast s n) ∧
       ¬ IsAuthoritative (amounts R μ) hi C (denote R μ .can .atLeast s n) := by
   rw [denote_can_atLeast]
-  exact ⟨fun h ↦ h.addresses.ne (image_inter_nonempty_Ici hlo hC),
+  exact ⟨fun h ↦ (Setoid.closerToAnswer_ker.1 h.addresses).2.ne (image_inter_nonempty_Ici hlo hC),
     not_isAuthoritative_nonempty_Ici hhi hC⟩
 
 -- (51), (52)
@@ -270,7 +272,7 @@ theorem can_atMost_modalWide (hhi : ∀ w, IsGreatest (amounts R μ w) (hi w))
     (hC : IsVaried (amounts R μ) C) :
     ¬ IsAuthoritative (amounts R μ) hi C (denote R μ .can .atMost .modalWide n) := by
   rw [denote_can_atMost_modalWide]
-  exact fun h ↦ h.addresses.ne (image_inter_nonempty_Iic hhi hC)
+  exact fun h ↦ (Setoid.closerToAnswer_ker.1 h.addresses).2.ne (image_inter_nonempty_Iic hhi hC)
 
 -- (54), (55)
 theorem must_atLeast_modifierWide [NoMaxOrder α] (hlo : ∀ w, IsLeast (amounts R μ w) (lo w))
@@ -321,11 +323,21 @@ end Predictions
 /-! ### Comparison with the scalar alternatives of a disjunction -/
 
 /-- On the neo-Gricean account, a speaker with information `k` who says *at least `n`* is certain of
-neither of its alternatives, *exactly `n`* and *more than `n`* ((35)). This holds just in case `n`
-is the least amount the speaker leaves open and not the only one. -/
-theorem quantity_implicatures_iff {k : Set W} :
-    (k ⊆ f ⁻¹' Ici n ∧ ¬ k ⊆ f ⁻¹' {n} ∧ ¬ k ⊆ f ⁻¹' Ioi n) ↔
+neither of its alternatives, *exactly `n`* and *more than `n`* ((35)): the sentence is an optimal
+assertion. This holds just in case `n` is the least amount the speaker leaves open and not the only
+one. -/
+theorem isOptimal_atLeast_iff {k : Set W} (hn : (f ⁻¹' {n}).Nonempty)
+    (hn' : (f ⁻¹' Ioi n).Nonempty) :
+    OptimalAssertion.IsOptimal {f ⁻¹' {n}, f ⁻¹' Ioi n} (f ⁻¹' Ici n) k ↔
       IsLeast (f '' k) n ∧ (f '' k).Nontrivial := by
+  obtain ⟨a, ha⟩ := hn
+  obtain ⟨b, hb⟩ := hn'
+  have h₁ : f ⁻¹' {n} ⊂ f ⁻¹' Ici n :=
+    ⟨fun _ hw ↦ ge_of_eq hw, fun h ↦ hb.ne' (h (le_of_lt hb))⟩
+  have h₂ : f ⁻¹' Ioi n ⊂ f ⁻¹' Ici n :=
+    ⟨fun _ hw ↦ le_of_lt hw, fun h ↦ lt_irrefl n ((h (ge_of_eq ha)).trans_eq ha)⟩
+  simp only [OptimalAssertion.isOptimal_iff, mem_insert_iff, mem_singleton_iff, forall_eq_or_imp,
+    forall_eq, h₁, h₂, not_true_eq_false, imp_false]
   constructor
   · rintro ⟨h, h₁, h₂⟩
     obtain ⟨w, hw, hwn⟩ := not_subset.1 h₁

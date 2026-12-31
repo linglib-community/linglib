@@ -294,6 +294,14 @@ theorem FG.inf {P Q : Proposition (Set W)} (hP : P.FG) (hQ : Q.FG) : (P ⊓ Q).F
   obtain ⟨T, hT, rfl⟩ := hQ
   exact ⟨_, hS.image2 _ hT, (generate_inf_generate S T).symm⟩
 
+theorem FG.biInf {ι : Type*} {I : Set ι} (hI : I.Finite) {f : ι → Proposition (Set W)}
+    (h : ∀ i ∈ I, (f i).FG) : (⨅ i ∈ I, f i).FG := by
+  induction I, hI using Set.Finite.induction_on with
+  | empty => simpa using fg_ofSet (Set.univ : Set W)
+  | insert _ _ ih =>
+    rw [iInf_insert]
+    exact (h _ (Set.mem_insert ..)).inf (ih fun i hi ↦ h i (Set.mem_insert_of_mem _ hi))
+
 theorem FG.isNormal {P : Proposition (Set W)} (hP : P.FG) : P.IsNormal := by
   obtain ⟨S, hS, rfl⟩ := hP
   exact isNormal_generate hS

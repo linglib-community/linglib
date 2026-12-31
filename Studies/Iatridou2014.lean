@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.Iatridou2014
 public import Linglib.Semantics.Aspect.Perfect
 public import Linglib.Semantics.Polarity.Context.Clause
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite.Description
 
 /-!
 # Iatridou (2014): the *since*-construction

@@ -51,6 +51,8 @@ open scoped Preorder
 
 namespace Question
 
+open Alternatives (supported)
+
 variable {W : Type*} (H : Set (Set W)) (w : W)
 
 /-! ### Dayal's strongest true answer -/
@@ -304,9 +306,6 @@ end LinearOrder
 
 end Range
 
-theorem isLeast_singleton (p : Set W) : IsLeast {p} p :=
-  ⟨Set.mem_singleton p, fun _ hq => le_of_eq (Set.mem_singleton_iff.1 hq).symm⟩
-
 theorem isStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) {p : Set W} :
     IsStrongestTrueAnswer H w p ↔ karttunen H w = {p} := by
   constructor
@@ -316,7 +315,7 @@ theorem isStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) 
     exact hH h.1.1 hq.1 (Ne.symm hne) (h.2 hq)
   · intro h
     rw [IsStrongestTrueAnswer, h]
-    exact isLeast_singleton p
+    exact isLeast_singleton
 
 theorem hasStrongestTrueAnswer_iff_of_antichain (hH : IsAntichain (· ⊆ ·) H) :
     HasStrongestTrueAnswer H w ↔ ∃ p, karttunen H w = {p} :=
@@ -349,15 +348,6 @@ theorem dayalAns_eq_none_iff : dayalAns H w = none ↔ ¬ HasStrongestTrueAnswer
   split_ifs with h <;> simp [h]
 
 /-! ### Resolvability on an information state -/
-
-/-- The members of `H` an information state `s` supports. -/
-def supported (s : Set W) : Set (Set W) := {p ∈ H | s ⊆ p}
-
-@[simp] theorem mem_supported {s p : Set W} : p ∈ supported H s ↔ p ∈ H ∧ s ⊆ p := Iff.rfl
-
-@[simp] theorem supported_singleton : supported H {w} = karttunen H w := by
-  ext p
-  simp [supported, karttunen]
 
 /-- Dayal's presupposition holds on an information state when the state supports a least member.
 On the singleton state `{w}` it is the presupposition at `w`. -/

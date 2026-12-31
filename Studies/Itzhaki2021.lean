@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.Marginality.Hyperreal
-public import Linglib.Semantics.Degree.Marginality.Sorites
+public import Linglib.Semantics.Degree.Sorites.OrderedGroup
 public import Mathlib.Algebra.Order.Ring.StandardPart
 public import Mathlib.Analysis.Real.Hyperreal
 
@@ -14,14 +13,13 @@ the hyperreals: the qualitative size of a heap is its number of grains plus an i
 `H`, and the qualitative magnitude of a change `r` below the smallest relevant unit is `ε * r`
 for an infinitesimal `ε`.
 
-The premises of the paradox of the heap hold under the qualitative size, because adding a grain
-keeps a size finite and removing one keeps it infinite. The premises of the paradox for *tall*
-hold on the hyperreal degrees for the predicate of having standard part at least the standard,
-because subtracting an infinitesimal leaves the standard part unchanged. In both cases the unit of
-change is negligible against the distance between the base case and the counterexample, and a
-monotone predicate satisfies the premises exactly then. Under the quantitative map the
-intermediate values are all degrees of some individual, a chain of steps leads from the base case
-to the counterexample, and the premises are inconsistent.
+The paradox has two sources. Heaps are the pluralities of infinite qualitative size, so being a
+heap does not change along finite differences. Being tall is having a degree whose standard part is
+at least the standard, which does not change along infinitesimal differences. The premises of either
+paradox hold because its steps are negligible against the distance from the base case to the
+counterexample. Under the quantitative map the intermediate values are all degrees of some
+individual, a chain of steps leads from the base case to the counterexample, and the premises are
+inconsistent.
 
 When a gradable adjective modifies a collective noun, as in *small heap*, sizes are compared up
 to a finite difference. The premises then hold for some standard exactly when the two heaps are
@@ -29,19 +27,18 @@ infinitely far apart.
 
 ## Implementation notes
 
-* Being indistinguishable and being finitely close are at most marginal difference in
-  `Hyperreal.infinitesimalScale` and `Hyperreal.finiteScale`, and being infinitely less is largely
-  smaller than in the latter. The preorder of the merged paradox is the order of the blocks of
-  `Hyperreal.finiteScale`. The standard part is mathlib's `ArchimedeanClass.stdPart`.
+* A hyperreal `x` is infinite when `ArchimedeanClass.mk x < 0`, finite when
+  `0 ≤ ArchimedeanClass.mk x`, and infinitesimal when `0 < ArchimedeanClass.mk x`. Two degrees are
+  indistinguishable when their difference is infinitesimal, and finitely close when it is finite.
+  The standard part is mathlib's `ArchimedeanClass.stdPart`.
 * Whether the size of a heap is known is a parameter of the qualitative size; no result depends on
   it.
-* The pluralities of the heap model are their sizes, one of each size, and the individuals of the
-  tall model their heights in millimetres.
+* The pluralities of the heap model are their sizes, one of each size.
 * The paradox for *tall* is stated on the hyperreal degrees and not on individuals, since no
   individual's height is another's less an infinitesimal. Its tolerance premise at the height of
-  an individual is the induction premise of the paper.
-* Closure of the infinite numbers under multiplication is stated for a finite factor that is not
-  infinitesimal.
+  an individual is the induction premise as Itzhaki states it.
+* Closure of the infinite numbers under products with a finite number (9d) is stated for a number
+  that is not infinitesimal.
 * The merged paradox is stated for an arbitrary size map. Under the qualitative size with a single
   `H` any two heaps are finitely close, and the comparison of two heaps takes them to have
   qualitative sizes `H` and `G`.
@@ -49,16 +46,13 @@ infinitely far apart.
 ## References
 
 * [itzhaki-2021]
-* [kennedy-2007]
-* [link-1983]
-* [williamson-1994]
 -/
 
 @[expose] public section
 
 namespace Itzhaki2021
 
-open ArchimedeanClass Hyperreal Relation MarginalScale
+open ArchimedeanClass Hyperreal Relation
 
 /-! ### Finite, infinitesimal, and infinite hyperreals -/
 
@@ -70,6 +64,9 @@ theorem mk_add_neg {H a : ℝ*} (hH : mk H < 0) (ha : 0 ≤ mk a) : mk (H + a) <
 example {H a : ℝ*} (hH : mk H < 0) (ha : mk a = 0) : mk (H * a) < 0 := by
   rwa [mk_mul, ha, add_zero]
 
+-- the product of an infinite number and an infinitesimal may be finite
+example : ω * ε = 1 := by rw [mul_comm, epsilon_mul_omega]
+
 -- §2.2.2: every finite number is a difference of two infinite ones
 theorem exists_sub_of_mk_nonneg {a : ℝ*} (ha : 0 ≤ mk a) :
     ∃ G H : ℝ*, mk G < 0 ∧ mk H < 0 ∧ a = G - H :=
@@ -77,10 +74,14 @@ theorem exists_sub_of_mk_nonneg {a : ℝ*} (ha : 0 ≤ mk a) :
 
 -- (14), (67): distinct reals are distinguishable
 theorem not_atMostMarginal_coe {r s : ℝ} (h : r ≠ s) :
-    ¬ infinitesimalScale.AtMostMarginal (r : ℝ*) s := by
-  rw [infinitesimalScale_atMostMarginal_iff, ← coe_sub,
+    ¬ 0 < mk ((s : ℝ*) - r) := by
+  rw [← coe_sub,
     archimedeanClassMk_coe (sub_ne_zero.2 h.symm)]
   exact lt_irrefl 0
+
+theorem stdPart_eq_of_atMostMarginal {x y : ℝ*} (h : 0 < mk (y - x)) :
+    stdPart x = stdPart y := by
+  rw [← stdPart_add_eq_left (h), add_sub_cancel]
 
 -- (22)
 theorem stdPart_coe_sub (r : ℝ) {e : ℝ*} (he : 0 < mk e) : stdPart ((r : ℝ*) - e) = r := by
@@ -103,34 +104,35 @@ variable {heap known size H} {x y a b : De}
 theorem qualSize_of_not_heap (hx : ¬ heap x) : qualSize heap known size H x = size x := by
   simp [qualSize, hx]
 
--- (37a)
-theorem mk_qualSize_nonneg (hx : ¬ heap x) : 0 ≤ mk (qualSize heap known size H x) := by
-  rw [qualSize_of_not_heap hx]
-  exact mk_natCast_nonneg _
-
--- (37b)
-theorem mk_qualSize_neg (hH : mk H < 0) (hx : heap x) :
-    mk (qualSize heap known size H x) < 0 := by
-  unfold qualSize
-  split_ifs
-  exacts [mk_add_neg hH (mk_natCast_nonneg _), hH]
+/-- The heaps are the pluralities whose qualitative size is infinite (37). -/
+theorem mk_qualSize_neg_iff (hH : mk H < 0) : mk (qualSize heap known size H x) < 0 ↔ heap x := by
+  refine ⟨fun h ↦ by_contra fun hx ↦ h.not_ge ?_, fun hx ↦ ?_⟩
+  · rw [qualSize_of_not_heap hx]
+    exact mk_natCast_nonneg _
+  · unfold qualSize
+    split_ifs
+    exacts [mk_add_neg hH (mk_natCast_nonneg _), hH]
 
 -- (37b)
 theorem natCast_lt_qualSize (hH : mk H < 0) (hpos : 0 < H) (hx : heap x) (n : ℕ) :
     (n : ℝ*) < qualSize heap known size H x := by
-  have hn : (n : ℝ*) < H := by
-    have := (mk_lt_mk.1 (hH.trans_eq mk_one.symm)) n
-    rwa [abs_one, nsmul_one, abs_of_pos hpos] at this
+  have hn : (n : ℝ*) < H := lt_of_mk_lt_mk_of_nonneg (hH.trans_le (mk_natCast_nonneg n)) hpos.le
   unfold qualSize
   split_ifs
   exacts [hn.trans_le (le_add_of_nonneg_right (Nat.cast_nonneg _)), hn]
 
+/-- Pluralities whose qualitative sizes are finitely close are both heaps or both not. -/
+theorem heap_congr (hH : mk H < 0) (h : 0 ≤ mk (qualSize heap known size H y - qualSize heap known size H x)) : heap x ↔ heap y := by
+  have key {x y : De} (h : 0 ≤ mk (qualSize heap known size H y - qualSize heap known size H x)) (hx : heap x) : heap y := by
+    rw [← mk_qualSize_neg_iff (heap := heap) (known := known) (size := size) hH] at hx ⊢
+    simpa using mk_add_neg hx h
+  exact ⟨key h, key (by rwa [mk_sub_comm])⟩
+
 -- (76): two heaps are finitely close in qualitative size
 theorem atMostMarginal_qualSize (hx : heap x) (hy : heap y) :
-    finiteScale.AtMostMarginal (qualSize heap known size H x) (qualSize heap known size H y) := by
+    0 ≤ mk (qualSize heap known size H y - qualSize heap known size H x) := by
   have hn (m n : ℕ) : 0 ≤ mk ((m : ℝ*) - n) :=
     (le_min (mk_natCast_nonneg m) (mk_natCast_nonneg n)).trans (min_le_mk_sub ..)
-  rw [finiteScale_atMostMarginal_iff]
   unfold qualSize
   split_ifs
   · simpa using hn _ _
@@ -138,48 +140,33 @@ theorem atMostMarginal_qualSize (hx : heap x) (hy : heap y) :
   · simpa using mk_natCast_nonneg (S := ℝ*) _
   · simp
 
-/-- Under the qualitative size the premises of the paradox of the heap (52) hold, since adding a
-grain to a non-heap never yields a heap (38a). -/
+/-- Under the qualitative size the premises of the paradox of the heap (52) hold along finite
+differences, and so along the addition of a grain (38a). -/
 theorem sorites_not_heap (hH : mk H < 0) (ha : ¬ heap a) (hb : heap b) :
-    Sorites (¬ heap ·)
-      (fun x y ↦ qualSize heap known size H y = qualSize heap known size H x + 1) a b where
-  base := ha
-  tolerance x y hx hxy hy := by
-    have := mk_qualSize_neg (known := known) (size := size) hH hy
-    rw [hxy] at this
-    exact (this.trans_le ((le_min (mk_qualSize_nonneg hx) (by simp)).trans
-      (min_le_mk_add ..))).false
-  counter := not_not_intro hb
+    Sorites (¬ heap ·) (fun x y ↦ 0 ≤ mk (qualSize heap known size H y - qualSize heap known size H x)) a b :=
+  ⟨ha, fun _ _ hx h ↦ (heap_congr hH h).not.1 hx, not_not_intro hb⟩
 
--- (54): the reverse paradox is the contrapositive argument
+/-- The premises of the reverse paradox (54), from a heap down, hold along finite differences. -/
 theorem sorites_heap (hH : mk H < 0) (ha : ¬ heap a) (hb : heap b) :
-    Sorites heap
-      (fun x y ↦ qualSize heap known size H y = qualSize heap known size H x - 1) b a :=
-  have h := (sorites_not_heap (known := known) (size := size) hH ha hb).swap
-  ⟨hb, fun _ _ hx hxy ↦ not_not.1 (h.tolerance (not_not_intro hx) (eq_sub_iff_add_eq.1 hxy).symm),
-    ha⟩
+    Sorites heap (fun x y ↦ 0 ≤ mk (qualSize heap known size H y - qualSize heap known size H x)) b a :=
+  ⟨hb, fun _ _ hx h ↦ (heap_congr hH h).1 hx, ha⟩
 
 -- (47a): the quantitative size of a heap is nobody's qualitative size
 theorem natCast_size_notMem_range (hH : mk H < 0) (hs : Function.Injective size)
     (hx : heap x) : (size x : ℝ*) ∉ Set.range (qualSize heap known size H) := fun ⟨y, hy⟩ ↦ by
-  by_cases hy' : heap y
-  · exact ((mk_qualSize_neg (known := known) (size := size) hH hy').trans_le
-      (hy ▸ mk_natCast_nonneg _)).false
-  · rw [qualSize_of_not_heap hy', Nat.cast_inj] at hy
-    exact hy' (hs hy ▸ hx)
+  have hy' : ¬ heap y := (mk_qualSize_neg_iff hH).not.1 (hy ▸ mk_natCast_nonneg _).not_gt
+  rw [qualSize_of_not_heap hy', Nat.cast_inj] at hy
+  exact hy' (hs hy ▸ hx)
 
 -- (47b)
 theorem add_natCast_size_notMem_range (hH : mk H < 0) (hs : Function.Injective size)
     (hx : ¬ heap x) (hpos : 0 < size x) :
     H + size x ∉ Set.range (qualSize heap known size H) := fun ⟨y, hy⟩ ↦ by
-  by_cases hy' : heap y
-  · unfold qualSize at hy
-    simp only [hy', ite_true] at hy
-    split_ifs at hy
-    · exact hx (hs (Nat.cast_injective (add_left_cancel hy)) ▸ hy')
-    · exact hpos.ne' (Nat.cast_eq_zero.1 (add_eq_left.1 hy.symm))
-  · rw [qualSize_of_not_heap hy'] at hy
-    exact (mk_add_neg hH (mk_natCast_nonneg _)).not_ge (hy ▸ mk_natCast_nonneg (S := ℝ*) (size y))
+  have hy' : heap y := (mk_qualSize_neg_iff hH).1 (hy ▸ mk_add_neg hH (mk_natCast_nonneg _))
+  simp only [qualSize, hy', ite_true] at hy
+  split_ifs at hy
+  · exact hx (hs (Nat.cast_injective (add_left_cancel hy)) ▸ hy')
+  · exact hpos.ne' (Nat.cast_eq_zero.1 (add_eq_left.1 hy.symm))
 
 end Heap
 
@@ -195,12 +182,12 @@ theorem not_sorites_of_forall_exists {α : Type*} {P : α → Prop} {s : α → 
 -- from `a` to `b` exactly when `a` is infinitely less than `b`
 theorem exists_isLowerSet_sorites_iff_largelyLT {a b : ℝ*} :
     (∃ P : ℝ* → Prop, IsLowerSet {x | P x} ∧ Sorites P (fun x y ↦ y = x + 1) a b) ↔
-      finiteScale.LargelyLT a b := by
-  rw [exists_isLowerSet_sorites_add_iff zero_lt_one, finiteScale_largelyLT_iff, mk_one]
+      a < b ∧ mk (b - a) < 0 := by
+  rw [exists_isLowerSet_sorites_add_iff zero_lt_one, mk_one]
 
-/-! ### The model of the heap -/
+/-! ### A model with one heap -/
 
-namespace Model55
+namespace HeapModel
 
 /-- The pluralities of `1` to `10,000` grains, one of each size. -/
 abbrev De := Set.Icc (1 : ℕ) 10000
@@ -224,11 +211,15 @@ example : qs g₁ = 1 ∧ qs g₁₀₀₀₀ = ω + 10000 := by
 
 -- (52)
 theorem sorites_qs : Sorites (¬ heap ·) (fun x y ↦ qs y = qs x + 1) g₁ g₁₀₀₀₀ :=
-  sorites_not_heap archimedeanClassMk_omega_neg (by simp [heap, g₁]) rfl
+  .mono (R := fun x y ↦ 0 ≤ mk (qs y - qs x))
+    (sorites_not_heap archimedeanClassMk_omega_neg (by simp [heap, g₁]) rfl)
+    fun _ _ h ↦ by simp [h]
 
 -- (54)
 theorem sorites_qs_reverse : Sorites heap (fun x y ↦ qs y = qs x - 1) g₁₀₀₀₀ g₁ :=
-  sorites_heap archimedeanClassMk_omega_neg (by simp [heap, g₁]) rfl
+  .mono (R := fun x y ↦ 0 ≤ mk (qs y - qs x))
+    (sorites_heap archimedeanClassMk_omega_neg (by simp [heap, g₁]) rfl)
+    fun _ _ h ↦ by simp [h]
 
 -- under the quantitative size the premises of the classic paradox are inconsistent
 theorem not_sorites_size :
@@ -243,7 +234,7 @@ example : ¬ ∃ y, qs y = qs g₁ + 9999 := fun ⟨y, hy⟩ ↦
     (H := ω) (x := g₁₀₀₀₀) archimedeanClassMk_omega_neg Subtype.val_injective rfl
     ⟨y, hy.trans (by simp [qs, qualSize, heap, g₁, g₁₀₀₀₀]; norm_num)⟩
 
-end Model55
+end HeapModel
 
 /-! ### Gradable adjectives -/
 
@@ -251,73 +242,93 @@ end Model55
 is below the smallest contextually relevant unit `U`, and `r` otherwise. -/
 noncomputable def qualUnit (U : ℝ) (e : ℝ*) (r : ℝ) : ℝ* := if r < U then e * r else r
 
-variable {S U : ℝ} {e : ℝ*}
-
-theorem qualUnit_one_of_lt (hU : 1 < U) : qualUnit U e 1 = e := by simp [qualUnit, hU]
-
-theorem qualUnit_one_of_le (hU : U ≤ 1) : qualUnit U e 1 = 1 := by simp [qualUnit, hU.not_gt]
+variable {S U a b r : ℝ} {e : ℝ*}
 
 -- (62): the qualitative magnitude of a change below the relevant unit is infinitesimal
-theorem mk_qualUnit_pos (he : 0 < mk e) {r : ℝ} (hr : r < U) : 0 < mk (qualUnit U e r) := by
+theorem mk_qualUnit_pos (he : 0 < mk e) (hr : r < U) : 0 < mk (qualUnit U e r) := by
   simp only [qualUnit, hr, ↓reduceIte, mk_mul]
-  exact add_pos_of_pos_of_nonneg he (mk_map_nonneg_of_archimedean coeRingHom r)
+  exact add_pos_of_pos_of_nonneg he (archimedeanClassMk_coe_nonneg r)
 
-/-- With a millimetre below the relevant unit, the premises of the paradox for *tall* (70) hold of
-the degrees whose standard part is at least the standard: two metres is tall, one metre is not,
-and a qualitative millimetre less leaves the standard part unchanged (64). -/
-theorem sorites_tall (he : 0 < mk e) (hU : 1 < U) (h₁ : 1000 < S) (h₂ : S ≤ 2000) :
-    Sorites (fun x : ℝ* ↦ S ≤ stdPart x) (fun x y ↦ y = x - qualUnit U e 1) 2000 1000 where
-  base := by simpa using h₂
-  tolerance x y hx hxy := by rwa [hxy, qualUnit_one_of_lt hU, stdPart_sub_eq_left he]
-  counter := by simpa using h₁
+/-- The premises of the paradox for *tall* hold along infinitesimal differences between degrees,
+from a height at or above the standard to one below it (64). -/
+theorem sorites_le_stdPart (ha : S ≤ a) (hb : b < S) :
+    Sorites (fun x : ℝ* ↦ S ≤ stdPart x) (fun x y ↦ 0 < mk (y - x)) a b where
+  base := by rwa [stdPart_coe]
+  tolerance _ _ hx h := stdPart_eq_of_atMostMarginal h ▸ hx
+  counter := by rwa [stdPart_coe, not_le]
 
-private theorem reflTransGen_sub {u a : ℝ*} (n : ℕ) :
-    ReflTransGen (fun x y : ℝ* ↦ y = x - u) a (a - n * u) := by
-  have := reflTransGen_add_iff (d := -u) (a := a).2 ⟨n, rfl⟩
-  simpa [sub_eq_add_neg] using this
+/-- When a change `r` is below the relevant unit, the premises of the paradox for *tall* (70) hold
+along the loss of its qualitative magnitude. -/
+theorem sorites_tall (he : 0 < mk e) (hr : r < U) (ha : S ≤ a) (hb : b < S) :
+    Sorites (fun x : ℝ* ↦ S ≤ stdPart x) (fun x y ↦ y = x - qualUnit U e r) a b :=
+  (sorites_le_stdPart ha hb).mono fun _ _ h ↦
+    by simpa [h] using mk_qualUnit_pos he hr
+
+private theorem reflTransGen_sub (u a : ℝ*) (n : ℕ) :
+    ReflTransGen (fun x y : ℝ* ↦ y = x - u) a (a - n • u) := by
+  simpa [sub_eq_add_neg] using reflTransGen_add_iff (d := -u) (a := a).2 ⟨n, rfl⟩
 
 -- (70.III)
-theorem conclusion_tall (he : 0 < mk e) (hU : 1 < U) (h₁ : 1000 < S) (h₂ : S ≤ 2000) (n : ℕ) :
-    S ≤ stdPart ((2000 : ℝ*) - n * qualUnit U e 1) :=
-  (sorites_tall he hU h₁ h₂).of_reflTransGen (reflTransGen_sub n)
+theorem conclusion_tall (he : 0 < mk e) (hr : r < U) (ha : S ≤ a) (hb : b < S) (n : ℕ) :
+    S ≤ stdPart ((a : ℝ*) - n • qualUnit U e r) :=
+  (sorites_tall he hr ha hb).of_reflTransGen (reflTransGen_sub ..)
 
--- (66): with the quantitative unit the premises are inconsistent, whatever the predicate
-theorem not_sorites_tall {P : ℝ* → Prop} (hU : U ≤ 1) :
-    ¬ Sorites P (fun x y ↦ y = x - qualUnit U e 1) 2000 1000 := fun h ↦
+/-- When a change `r` is not below the relevant unit, no predicate satisfies the premises between
+heights that differ by a multiple of `r` (66). -/
+theorem not_sorites_tall {P : ℝ* → Prop} (hr : U ≤ r) (n : ℕ) :
+    ¬ Sorites P (fun x y ↦ y = x - qualUnit U e r) a (a - n • r : ℝ) := fun h ↦
   h.not_reflTransGen <| by
-    have := reflTransGen_sub (u := qualUnit U e 1) (a := 2000) 1000
-    rw [qualUnit_one_of_le hU] at this ⊢
-    norm_num at this
-    exact this
+    have hn : ((n : ℝ) : ℝ*) = n := map_natCast coeRingHom n
+    simpa [qualUnit, hr.not_gt, hn] using reflTransGen_sub r a n
 
 /-- An upward closed predicate of degrees satisfies the premises of the paradox for *tall* along
-steps of `u` exactly when `u` is infinitesimal (61). -/
-theorem exists_isUpperSet_sorites_tall_iff {u : ℝ*} (hu : 0 < u) :
-    (∃ P : ℝ* → Prop, IsUpperSet {x | P x} ∧ Sorites P (fun x y ↦ y = x - u) 2000 1000) ↔
-      0 < mk u := by
-  rw [exists_isUpperSet_sorites_sub_iff hu]
-  norm_num
+steps of `u`, from one height to a lower one, exactly when `u` is infinitesimal (61). -/
+theorem exists_isUpperSet_sorites_iff_mk_pos {u : ℝ*} (hu : 0 < u) (hab : b < a) :
+    (∃ P : ℝ* → Prop, IsUpperSet {x | P x} ∧ Sorites P (fun x y ↦ y = x - u) a b) ↔ 0 < mk u := by
+  rw [exists_isUpperSet_sorites_sub_iff hu, ← coe_sub, archimedeanClassMk_coe (sub_pos.2 hab).ne',
+    coe_lt_coe, and_iff_right hab]
 
 -- (71): heights in millimetres, the standard `1800` and the smallest relevant unit `2`
 example : Sorites (fun x : ℝ* ↦ (1800 : ℝ) ≤ stdPart x) (fun x y ↦ y = x - qualUnit 2 ε 1)
-    2000 1000 :=
+    (2000 : ℝ) (1000 : ℝ) :=
   sorites_tall archimedeanClassMk_epsilon_pos (by norm_num) (by norm_num) (by norm_num)
+
+-- (66): with a millimetre as the smallest relevant unit the premises are inconsistent
+example {P : ℝ* → Prop} :
+    ¬ Sorites P (fun x y ↦ y = x - qualUnit 1 ε 1) (2000 : ℝ) (1000 : ℝ) := by
+  have := not_sorites_tall (P := P) (e := ε) (a := 2000) (le_refl (1 : ℝ)) 1000
+  norm_num at this ⊢
+  exact this
 
 /-! ### The merged paradox -/
 
+/-- A size is at most a standard up to a finite difference (79) exactly when it is at most the
+standard plus some natural number. -/
+theorem le_or_mk_sub_nonneg_iff {x S : ℝ*} : x ≤ S ∨ 0 ≤ mk (x - S) ↔ ∃ n : ℕ, x ≤ S + n • 1 := by
+  refine ⟨?_, fun ⟨n, hn⟩ ↦ or_iff_not_imp_left.2 fun hx ↦ ?_⟩
+  · rintro (h | h)
+    · exact ⟨0, by simpa⟩
+    · obtain ⟨n, hn⟩ := mk_le_mk.1 (mk_one.trans_le h)
+      exact ⟨n, sub_le_iff_le_add'.1 ((le_abs_self _).trans (by simpa using hn))⟩
+  · rw [← mk_one (R := ℝ*)]
+    exact mk_le_mk.2 ⟨n, by simpa [add_comm, abs_of_pos (sub_pos.2 (not_le.1 hx))] using hn⟩
+
 /-- The premises of the merged paradox (80) hold for some standard exactly when the size of the
-small heap is infinitely less than that of the large one. A size is at most the standard up to a
-finite difference (79) when its block in the scale of finite differences is at most that of the
-standard. -/
-theorem merged_iff {De : Type*} {s : De → ℝ*} {g₅₀ g : De} :
-    (∃ S, Sorites (fun x ↦ finiteScale.toBlock (s x) ≤ finiteScale.toBlock S)
-      (fun x y ↦ s y = s x + 1) g₅₀ g) ↔ finiteScale.LargelyLT (s g₅₀) (s g) :=
-  ⟨fun ⟨_, h⟩ ↦ toBlock_lt_toBlock.1 (h.base.trans_lt (not_le.1 h.counter)),
-    fun h ↦ ⟨s g₅₀, (sorites_toBlock_le le_rfl h).comap s fun x y hxy ↦
-      finiteScale_atMostMarginal_iff.2 (by simp [hxy])⟩⟩
+small heap is infinitely less than that of the large one. -/
+theorem merged_iff {De : Type*} {s : De → ℝ*} {a b : De} :
+    (∃ S, Sorites (fun x ↦ s x ≤ S ∨ 0 ≤ mk (s x - S)) (fun x y ↦ s y = s x + 1) a b) ↔
+      s a < s b ∧ mk (s b - s a) < 0 := by
+  simp only [le_or_mk_sub_nonneg_iff]
+  refine ⟨fun ⟨S, h⟩ ↦ ?_, fun ⟨hab, h⟩ ↦ ⟨s a, (sorites_exists_le_add_nsmul zero_lt_one hab
+    (h.trans_eq mk_one.symm)).comap s fun _ _ ↦ id⟩⟩
+  rw [← mk_one (R := ℝ*), ← exists_isLowerSet_sorites_add_iff zero_lt_one]
+  refine ⟨fun x ↦ ∃ n : ℕ, x ≤ S + n • 1, fun _ _ hyx ⟨n, hn⟩ ↦ ⟨n, hyx.trans hn⟩, h.base, ?_,
+    h.counter⟩
+  rintro x _ ⟨n, hn⟩ rfl
+  exact ⟨n + 1, by rw [succ_nsmul, ← add_assoc]; gcongr⟩
 
 -- (81): of two sizes, the smaller is finitely close to the larger or infinitely less
-example {a b : ℝ*} (h : a < b) : finiteScale.MarginallyLT a b ∨ finiteScale.LargelyLT a b :=
-  marginallyLT_or_largelyLT_of_lt h
+example {a b : ℝ*} (h : a < b) : 0 ≤ mk (b - a) ∨ a < b ∧ mk (b - a) < 0 :=
+  (le_or_gt _ _).imp_right (⟨h, ·⟩)
 
 end Itzhaki2021

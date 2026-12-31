@@ -2,7 +2,6 @@ module
 
 public import Linglib.Semantics.Questions.Partition.Basic
 public import Linglib.Core.Order.BooleanSubalgebra
-public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.SupClosed
 
 /-!
@@ -21,8 +20,6 @@ under all the Boolean operations does not change the question it raises.
 
 * `Setoid.ofProps`: the question raised by a family of propositions.
 * `Setoid.determined`: the Boolean subalgebra of the propositions a question determines.
-* `Setoid.determinedOrderEmbedding`: `determined` as an order embedding of the questions, ordered by
-  coarseness, into the Boolean subalgebras.
 * `Setoid.determinedOrderIso`: the propositions a question determines are the sets of its cells.
 
 ## Main results
@@ -127,14 +124,6 @@ theorem ofProps_range {ι : Type*} (a : ι → Set W) :
 theorem determined_le_determined_iff {Q' : Setoid W} : Q.determined ≤ Q'.determined ↔ Q' ≤ Q :=
   gi_ofProps_determined.u_le_u_iff
 
-/-- The propositions a question determines, as an order embedding of the questions ordered by
-coarseness into the Boolean subalgebras: a finer question determines more. -/
-def determinedOrderEmbedding : (Setoid W)ᵒᵈ ↪o BooleanSubalgebra (Set W) :=
-  .ofMapLEIff (fun Q ↦ (OrderDual.ofDual Q).determined) fun _ _ ↦ determined_le_determined_iff
-
-@[simp] theorem determinedOrderEmbedding_apply (Q : (Setoid W)ᵒᵈ) :
-    determinedOrderEmbedding Q = (OrderDual.ofDual Q).determined := rfl
-
 theorem determines_preimage_mk (Q : Setoid W) (s : Set (Quotient Q)) :
     Q.Determines (Quotient.mk Q ⁻¹' s) :=
   determines_iff.2 fun _ _ h ↦ by rw [Set.mem_preimage, Set.mem_preimage, Quotient.sound h]
@@ -191,15 +180,6 @@ theorem ofProps_eq_of_subset_of_subset_determined (h₁ : A ⊆ B) (h₂ : B ⊆
 @[simp] theorem ofProps_supClosure : ofProps (supClosure A) = ofProps A :=
   ofProps_eq_of_subset_of_subset_determined subset_supClosure fun _ h ↦
     supClosure_min subset_determined_ofProps (ofProps A).determined.supClosed h
-
-/-- The question raised by a family of propositions as a map into the dual of the lattice of
-questions, sending unions to meets. -/
-def ofPropsHom : sSupHom (Set (Set W)) (Setoid W)ᵒᵈ where
-  toFun A := OrderDual.toDual (ofProps A)
-  map_sSup' _ := gc_ofProps_determined.l_sSup.trans sSup_image.symm
-
-@[simp] theorem ofPropsHom_apply (A : Set (Set W)) :
-    ofPropsHom A = OrderDual.toDual (ofProps A) := rfl
 
 instance [DecidablePred (· ∈ p)] : DecidableRel (ofProps {p}) :=
   fun w v ↦ decidable_of_iff (polar p w v) (by rw [ofProps_singleton])
