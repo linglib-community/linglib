@@ -6,11 +6,23 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Animacy
 
-The animacy of a referent places it on the scale human > animate > inanimate, the animacy
-hierarchy proper. Corbett reads the wider hierarchies that govern number marking, which put the
-personal pronouns above all nouns, as this scale combined with a person scale and the distinction
-between pronouns and nouns, after Comrie; Aissen crosses it with definiteness to state
-differential object marking.
+The *animacy* of a referent places it on a scale on which humans are above the other animates, which
+are above the inanimates. Many languages mark a noun differently by its place on the scale. In
+Sinhalese only a direct object that refers to an animate can take a case marker, and in Kannada the
+plural is obligatory for humans and optional for the rest.
+
+## Main definitions
+
+* `Animacy`: the animacy scale.
+
+## Implementation notes
+
+The scale is the one that Comrie, Aissen, and Corbett share, and the animates of a two-way
+distinction are its cut `Set.Ici .animate`. The hierarchies that typologists call by the same name
+also rank pronouns above nouns and one person above another. Comrie concludes that such a hierarchy
+reflects several parameters, of which animacy in the literal sense is one. That parameter alone is
+defined here, and a wider hierarchy is built from it together with a scale of person or of
+definiteness.
 
 ## References
 
@@ -21,27 +33,12 @@ differential object marking.
 
 @[expose] public section
 
-/-- The animacy of a referent ranks the human above the non-human animate above the inanimate,
-as on Aissen's animacy scale and Corbett's animacy hierarchy proper. -/
+/-- The animacy of a referent ranks the human above the non-human animate above the inanimate. -/
 inductive Animacy where
   | inanimate
-  /-- Non-human animates, Comrie's and Haspelmath's *animal*. -/
+  /-- A non-human animate, Comrie's *animal*. -/
   | animate
   | human
   deriving DecidableEq, Repr, Fintype
 
-namespace Animacy
-
-/-- The rank on the scale, 0 for the inanimate, 1 for the animate, and 2 for the human. -/
-def rank : Animacy → ℕ
-  | .inanimate => 0
-  | .animate => 1
-  | .human => 2
-
-instance : LinearOrder Animacy := LinearOrder.lift' rank (by decide)
-
-/-- The animacies, most animate first. -/
-def all : List Animacy := [.human, .animate, .inanimate]
-
-end Animacy
-
+instance : LinearOrder Animacy := LinearOrder.lift' Animacy.ctorIdx (by decide)
