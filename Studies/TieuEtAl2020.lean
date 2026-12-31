@@ -244,8 +244,7 @@ theorem usable_compl_homogeneous_one :
     Usable (Setoid.ker (· ∈ strong)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
   refine ⟨⟨0, compl_eq_true_iff.2 (homogeneous_eq_false_iff.2 rfl), ?_⟩,
     addressesIssue_iff.2 fun a b hab ha hb ↦ ?_⟩
-  · show (0 ∈ strong) = (1 ∈ strong)
-    simp
+  · exact Quotient.sound (show (0 ∈ strong) = (1 ∈ strong) by simp)
   · obtain rfl := homogeneous_eq_false_iff.1 (compl_eq_true_iff.1 ha)
     have hb' : b ∈ strong := mem_strong.2 (homogeneous_eq_true_iff.1 (compl_eq_false_iff.1 hb))
     have h0 : (0 ∈ strong) = (b ∈ strong) := hab
@@ -255,7 +254,7 @@ theorem not_usable_compl_homogeneous_one :
     ¬ Usable (Setoid.ker (· ∈ weak)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
   rintro ⟨⟨m, ht, hm⟩, -⟩
   obtain rfl := homogeneous_eq_false_iff.1 (compl_eq_true_iff.1 ht)
-  have h0 : (0 ∈ weak) = (1 ∈ weak) := hm
+  have h0 : (0 ∈ weak) = (1 ∈ weak) := Quotient.exact hm
   simp at h0
 
 /-! ### Predictions -/

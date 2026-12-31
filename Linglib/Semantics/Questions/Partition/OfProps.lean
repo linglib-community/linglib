@@ -124,14 +124,6 @@ theorem ofProps_range {ι : Type*} (a : ι → Set W) :
 theorem determined_le_determined_iff {Q' : Setoid W} : Q.determined ≤ Q'.determined ↔ Q' ≤ Q :=
   gi_ofProps_determined.u_le_u_iff
 
-theorem determines_preimage_mk (Q : Setoid W) (s : Set (Quotient Q)) :
-    Q.Determines (Quotient.mk Q ⁻¹' s) :=
-  determines_iff.2 fun _ _ h ↦ by rw [Set.mem_preimage, Set.mem_preimage, Quotient.sound h]
-
-theorem Determines.preimage_image_mk (hp : Q.Determines p) :
-    Quotient.mk Q ⁻¹' (Quotient.mk Q '' p) = p :=
-  (Set.subset_preimage_image _ _).antisymm' fun _ ⟨_, hw, h⟩ ↦ (hp.iff (Quotient.exact h)).1 hw
-
 /-- The propositions a question determines are the sets of its cells. -/
 def determinedOrderIso (Q : Setoid W) : Set (Quotient Q) ≃o Q.determined where
   toFun s := ⟨Quotient.mk Q ⁻¹' s, Q.determines_preimage_mk s⟩

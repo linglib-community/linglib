@@ -188,6 +188,14 @@ theorem Determines.sUnion {S : Set (Set W)} (h : ∀ p ∈ S, Q.Determines p) : 
     simp only [Set.mem_sUnion]
     exact exists_congr fun p ↦ and_congr_right fun hp ↦ (h p hp).iff hwv
 
+theorem determines_preimage_mk (Q : Setoid W) (s : Set (Quotient Q)) :
+    Q.Determines (Quotient.mk Q ⁻¹' s) :=
+  determines_iff.2 fun _ _ h ↦ by rw [Set.mem_preimage, Set.mem_preimage, Quotient.sound h]
+
+theorem Determines.preimage_image_mk (hp : Q.Determines p) :
+    Quotient.mk Q ⁻¹' (Quotient.mk Q '' p) = p :=
+  (Set.subset_preimage_image _ _).antisymm' fun _ ⟨_, hw, h⟩ ↦ (hp.iff (Quotient.exact h)).1 hw
+
 theorem determines_cell (w : W) : Q.Determines (Q.cell w) :=
   determines_iff.2 fun _ _ hab ↦ ⟨fun h ↦ Q.trans (Q.symm hab) h, fun h ↦ Q.trans hab h⟩
 
