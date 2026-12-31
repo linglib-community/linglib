@@ -30,6 +30,8 @@ generate are read off the tree, and the Head Feature Principle holds along every
 * `PhraseStructure.Tree.topSegmentsWhere`: the phrases with a property, each at its top segment.
 * `PhraseStructure.Tree.IsHead`, `PhraseStructure.Tree.IsHeadAt`: head-level nodes, a terminal or an
   adjunction of heads.
+* `PhraseStructure.Tree.IsZeroLevel`: a head rather than a phrase, a head-level node or a trace.
+* `PhraseStructure.Tree.complements`: the complements of the head of a phrase, its sisters.
 
 ## Main results
 
@@ -282,6 +284,54 @@ theorem IsHeadAt.mono {t : Tree C W} {h p : GornAddress} (hh : IsHeadAt t h) (hp
   obtain ⟨u, hu, hs⟩ := Option.bind_eq_some_iff.mp hs
   exact RoseTree.Licensed.of_getElem? (hh u hu) hs
 
+/-- A node is zero-level, a head rather than a phrase, when it is head-level or has no daughters, as
+the trace of a moved head has none. -/
+def IsZeroLevel (t : Tree C W) : Prop := t.IsHead ∨ t.children = []
+
+instance (t : Tree C W) : Decidable t.IsZeroLevel :=
+  haveI : Decidable (t.children = []) := decidable_of_iff _ List.isEmpty_iff
+  inferInstanceAs (Decidable (_ ∨ _))
+
 end HeadLevel
+
+/-! ### Complements -/
+
+section Complements
+
+variable {C W : Type*} [DecidableEq C] {t s : Tree C W} {i : ℕ}
+
+/-- The complements of the head of `t` are its sisters, in order: *the book* and *on the table* in
+*put the book on the table*. A phrase whose head daughter is itself a phrase has none, and neither
+does an adjunction. -/
+def complements (t : Tree C W) : List (Tree C W) :=
+  t.headIndex?.elim [] fun i ↦
+    if (∃ d ∈ t.children[i]?, Tree.IsZeroLevel d) ∧ ¬ t.value.IsSegment then
+      t.children.eraseIdx i else []
+
+theorem complements_of_headIndex? (hi : t.headIndex? = some i)
+    (hd : ∃ d ∈ t.children[i]?, Tree.IsZeroLevel d) (ht : ¬ t.value.IsSegment) :
+    t.complements = t.children.eraseIdx i := by
+  rw [complements, hi, Option.elim_some, ite_eq_left ⟨hd, ht⟩]
+
+/-- A complement is a sister of a zero-level head. -/
+theorem mem_complements_iff : s ∈ t.complements ↔ ¬ t.value.IsSegment ∧
+    ∃ i ∈ t.headIndex?, (∃ d ∈ t.children[i]?, Tree.IsZeroLevel d) ∧
+      ∃ j ≠ i, t.children[j]? = some s := by
+  unfold complements
+  cases t.headIndex? with
+  | none => simp
+  | some i =>
+    rw [Option.elim_some]
+    split_ifs with h
+    · simp only [Option.mem_some_iff, exists_eq_left', h.1, h.2, not_false_eq_true, true_and,
+        List.mem_eraseIdx_iff_getElem?]
+    · simp only [Option.mem_some_iff, exists_eq_left', List.not_mem_nil, false_iff]
+      exact fun ⟨ht, hd, _⟩ ↦ h ⟨hd, ht⟩
+
+theorem mem_children_of_mem_complements (h : s ∈ t.complements) : s ∈ t.children :=
+  let ⟨_, _, _, _, _, _, hs⟩ := mem_complements_iff.1 h
+  List.mem_of_getElem? hs
+
+end Complements
 
 end PhraseStructure.Tree

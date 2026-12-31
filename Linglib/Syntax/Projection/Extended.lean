@@ -28,7 +28,6 @@ that `lex D = N`. A category is lexical when it is its own family's.
 
 ## Main definitions
 
-* `PhraseStructure.Tree.IsZeroLevel`: a head rather than a phrase, a head-level node or a trace.
 * `PhraseStructure.Tree.extensionIndex?`: the index of the daughter that continues the extended
   projection, the head daughter of a phrase or the complement of its head.
 * `PhraseStructure.Tree.ExtendsAt`: the relation of a position to that daughter, whose
@@ -37,6 +36,10 @@ that `lex D = N`. A category is lexical when it is its own family's.
 
 ## Main results
 
+* `PhraseStructure.Tree.mem_complements_of_extensionIndex?`: past a head, an extended projection
+  continues in a complement of the head.
+* `PhraseStructure.Tree.extensionIndex?_eq_none_of_lex_eq`: it does not continue past a lexical
+  head.
 * `PhraseStructure.Tree.lex_eq_of_mem_spine`: the heads on a spine are of one family.
 * `PhraseStructure.Tree.lex_ne_of_mem_tail_spine`: no head on a spine but the lowest is lexical.
 * `PhraseStructure.Tree.eq_cat_of_mem_getLast?_spine`: the highest has the category of the phrase.
@@ -70,14 +73,6 @@ namespace PhraseStructure.Tree
 
 variable {C W : Type*} [DecidableEq C] (lex : C → C)
 
-/-- A node is zero-level, a head rather than a phrase, when it is head-level or has no daughters, as
-the trace of a moved head has none. -/
-def IsZeroLevel (t : Tree C W) : Prop := t.IsHead ∨ t.children = []
-
-instance (t : Tree C W) : Decidable t.IsZeroLevel :=
-  haveI : Decidable (t.children = []) := decidable_of_iff _ List.isEmpty_iff
-  inferInstanceAs (Decidable (_ ∨ _))
-
 /-- The index of the complement of the head of `t`, the one sister of the head daughter `i` that is
 of its family. A lexical head has no complement in its own extended projection, and neither does
 the host of an adjunction. -/
@@ -92,6 +87,24 @@ head daughter where it is a phrase, and the complement of the head where it is a
 def extensionIndex? (t : Tree C W) : Option ℕ :=
   t.headIndex?.bind fun i ↦
     if ∃ d ∈ t.children[i]?, Tree.IsZeroLevel d then t.complementIndex? lex i else some i
+
+/-- Where an extended projection continues past a head, it continues in a complement of the head. -/
+theorem mem_complements_of_extensionIndex? {lex : C → C} {t s : Tree C W} {j : ℕ}
+    (h : t.extensionIndex? lex = some j) (hj : t.headIndex? ≠ some j)
+    (hs : t.children[j]? = some s) : s ∈ t.complements := by
+  obtain ⟨i, hi, hij⟩ := Option.bind_eq_some_iff.1 h
+  split at hij
+  · rename_i hd
+    refine mem_complements_iff.2 ⟨fun ht ↦ ?_, i, hi, hd, j, fun e ↦ hj (e ▸ hi), hs⟩
+    simp [complementIndex?, ht] at hij
+  · exact absurd (hi.trans hij) hj
+
+/-- An extended projection ends at a lexical head, so the complements of the head are outside it. -/
+theorem extensionIndex?_eq_none_of_lex_eq {lex : C → C} {t : Tree C W} {i : ℕ}
+    (hl : lex t.cat = t.cat) (hi : t.headIndex? = some i)
+    (hd : ∃ d ∈ t.children[i]?, Tree.IsZeroLevel d) : t.extensionIndex? lex = none := by
+  rw [extensionIndex?, hi, Option.bind_some, ite_eq_left hd, complementIndex?,
+    ite_eq_left (.inr hl)]
 
 /-- `ExtendsAt lex t m d` says that `d` is the daughter of `m` in `t` that continues the extended
 projection of `m`. -/
