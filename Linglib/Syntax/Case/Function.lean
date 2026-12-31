@@ -12,6 +12,7 @@ public import Mathlib.Data.Finset.Option
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Order.Closure
 
 /-!
 # Functions of cases and adpositions
@@ -33,6 +34,7 @@ leaves its configuration open.
 ## Main definitions
 
 * `Case.Function`: the functions.
+* `Case.Function.general`: a function with its configuration left open.
 * `Case.Function.locative?`: the configuration and the mode of a spatial function.
 * `Case.Kind`, `Case.Function.kind`: the types of case, and the type a function belongs to.
 * `Case.functions`: the functions a case value is named for.
@@ -123,6 +125,8 @@ inductive Function where
   | cause
   /-- The instrument of an action (*with a nutcracker*). -/
   | instrumental
+  /-- The material or the means of an action (*load the cart with bricks*). -/
+  | material
   /-- The companion (*with Don Quijote*). -/
   | comitative
   /-- A companion that takes active part in the action (*fought with Y*). -/
@@ -186,6 +190,23 @@ theorem le_def {f g : Function} : f ≤ g ↔ f = g ∨ ∃ l d, f = spatial l d
 
 instance : DecidableLE Function := fun _ _ ↦ decidable_of_iff' _ le_def
 
+/-- The general form of a function: a spatial function with its configuration left open, and every
+other function itself. -/
+def general : Function → Function
+  | spatial _ d => spatial none d
+  | f => f
+
+/-- Taking the general form is a closure operator: it is the greatest function a function is an
+instance of. -/
+@[simps!]
+def generalClosure : ClosureOperator Function :=
+  .mk₂ general
+    (fun f ↦ by cases f <;> first | exact le_rfl | exact .inr ⟨_, _, rfl, rfl⟩)
+    (by
+      rintro f g (rfl | ⟨l, d, rfl, h⟩)
+      · cases g <;> exact le_rfl
+      · exact h.symm ▸ le_rfl)
+
 /-- The configuration and the mode of a spatial function, a terminative path for the terminative
 and the basic mode of its direction for every other. -/
 def locative? : Function → Option Locative
@@ -205,8 +226,8 @@ def kind : Function → Option Kind
   | argument _ | possessor | passiveAgent | partitive => some .grammatical
   | spatial _ _ | terminative => some .spatial
   | predicativePossessor | externalPossessor | experiencer | beneficiary | judicantis | purpose
-  | cause | instrumental | comitative | coAgent | temporal | comparative | essive | translative
-  | abessive => some .semantic
+  | cause | instrumental | material | comitative | coAgent | temporal | comparative | essive
+  | translative | abessive => some .semantic
   | conjunctive | vocative => none
 
 theorem kind_eq_spatial_iff {f : Function} : f.kind = some .spatial ↔ f.locative?.isSome := by
