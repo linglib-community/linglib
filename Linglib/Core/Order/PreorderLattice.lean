@@ -11,7 +11,7 @@ equality, and the infimum of a family relates two elements when every member of 
 
 ## Implementation notes
 
-[UPSTREAM] candidate: mathlib orders `Setoid α` in `Mathlib.Data.Setoid.Basic` but not
+[UPSTREAM] candidate: mathlib orders `Setoid α` in `Mathlib.Order.Setoid.Basic` but not
 `Preorder α`. `ofLE` supplies the strict order because the default proof of `lt_iff_le_not_ge`
 fails when the relation is assembled from another preorder's `≤`, as the meet's is.
 

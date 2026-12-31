@@ -182,7 +182,7 @@ theorem ker_wh {S C : E → Set W} (hC : Function.Injective C) :
     Setoid.ker (Karttunen1977.wh S C) = whichDeDicto S C := by
   rw [show Karttunen1977.wh S C = Set.image C ∘ extension (fun x ↦ S x ∩ C x) from
     funext (Karttunen1977.wh_eq_image · S C)]
-  exact Setoid.ker_comp_of_injective _ hC.image_injective
+  exact Setoid.ext fun _ _ ↦ hC.image_injective.eq_iff
 
 theorem generalizedKnows_wh_iff {S C : E → Set W} (hC : Function.Injective C) :
     GeneralizedKnows (Karttunen1977.wh S C) w R ↔
@@ -596,7 +596,7 @@ kernel of the structured intension is Groenendijk and Stokhof's de dicto partiti
 predicate, so that (28) is (11) (§8). -/
 theorem ker_whichStructured (S C : E → Set W) :
     Setoid.ker (whichStructured S C) = whichDeDicto S C :=
-  Setoid.ker_comp_of_injective (extension _) (Prod.mk_left_injective C).image_injective
+  Setoid.ext fun _ _ ↦ (Prod.mk_left_injective C).image_injective.eq_iff
 
 theorem generalizedKnows_whichStructured_iff {S C : E → Set W} :
     GeneralizedKnows (whichStructured S C) w R ↔

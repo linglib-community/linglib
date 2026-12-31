@@ -27,7 +27,6 @@ import Linglib.Core.Data.List.TakeDrop
 import Linglib.Core.Data.Multiset.Dominates
 import Linglib.Core.Data.RoseTree.Basic
 import Linglib.Core.Data.RoseTree.Get
-import Linglib.Core.Data.Setoid.Basic
 import Linglib.Core.GroupTheory.Congruence.Hom
 import Linglib.Logic.Assignment
 import Linglib.Logic.ComparativeProbability.Defs

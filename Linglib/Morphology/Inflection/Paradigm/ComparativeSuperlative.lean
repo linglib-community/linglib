@@ -111,7 +111,7 @@ theorem holds_iff_ker : Holds p ↔ Setoid.ker p = Setoid.ker Paradigm.aaa ∨
     Setoid.ker p = Setoid.ker Paradigm.abb ∨ Setoid.ker p = Setoid.ker Paradigm.abc := by
   simp only [holds_iff_ne_iff_ne, ker_eq_ker_iff_fin_three, Paradigm.aaa, Paradigm.abb,
     Paradigm.abc, Fin.isValue, ne_eq, Matrix.cons_val_zero, Matrix.cons_val_one, iff_true,
-    Matrix.cons_val, zero_ne_one, iff_false, OfNat.one_ne_ofNat, OfNat.zero_ne_ofNat]
+    Matrix.cons_val, zero_ne_one, iff_false]
   grind
 
 theorem holds_aaa : Holds Paradigm.aaa := by decide

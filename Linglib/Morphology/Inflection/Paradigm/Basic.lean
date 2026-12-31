@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Finset.Image
-public import Linglib.Core.Data.Setoid.Basic
+public import Linglib.Core.Order.Setoid.Basic
 public import Linglib.Morphology.Realization.Basic
 
 /-!
@@ -96,9 +96,8 @@ theorem ker_toRealization_realize_apply (d : D) :
     Setoid.ker (M.toRealization.realize d) = Setoid.ker (M d) :=
   Setoid.ext fun _ _ ↦ Finset.singleton_inj
 
-theorem ker_toRealization_realize : Setoid.ker M.toRealization.realize = Setoid.ker M := by
-  ext d d'
-  simp only [Setoid.ker_def, funext_iff, toRealization_realize, Finset.singleton_inj]
+theorem ker_toRealization_realize : Setoid.ker M.toRealization.realize = Setoid.ker M :=
+  Setoid.ext fun _ _ ↦ Finset.singleton_injective.comp_left.eq_iff
 
 end ParadigmSystem
 

@@ -435,9 +435,13 @@ theorem accommodable_polar_inf_polar (hφ : MeasurableSet φ) (hψ : MeasurableS
     Accommodable μ φ Q (polar φ ⊓ polar ψ) := by
   -- a nonempty intersection of `φ` or its complement with `ψ` or its complement is a cell
   have cell {a b : Set W} (ha : a = φ ∨ a = φᶜ) (hb : b = ψ ∨ b = ψᶜ) (hne : (a ∩ b).Nonempty) :
-      a ∩ b ∈ (polar φ ⊓ polar ψ).classes :=
-    inter_mem_classes_inf (mem_classes_polar_iff.2 ⟨hne.mono Set.inter_subset_left, ha⟩)
-      (mem_classes_polar_iff.2 ⟨hne.mono Set.inter_subset_right, hb⟩) hne
+      a ∩ b ∈ (polar φ ⊓ polar ψ).classes := by
+    have key {p c : Set W} {w : W} (hc : c = p ∨ c = pᶜ) (hw : w ∈ c) : (polar p).cell w = c := by
+      rcases hc with rfl | rfl
+      exacts [polar_cell_of_mem hw, polar_cell_of_notMem hw]
+    obtain ⟨w, hwa, hwb⟩ := hne
+    rw [← key ha hwa, ← key hb hwb, ← cell_inf]
+    exact cell_mem_classes w
   refine ⟨?_, ?_⟩
   · -- a cell outside `φ` that the prior does not rule out
     obtain ⟨b, hb, hb0⟩ : ∃ b, (b = ψ ∨ b = ψᶜ) ∧ μ (φᶜ ∩ b) ≠ 0 := by
@@ -491,12 +495,12 @@ def subjectMatterInterpretation : Interpretation Empty Junction (Setoid W) :=
 def subjectMatter (φ : Formula Empty Junction α) : Setoid W :=
   φ.eval subjectMatterInterpretation fun a ↦ polar (v a)
 
--- The cells of the subject matter of a conjunction are the nonempty intersections of a cell
--- of each conjunct's subject matter, clause (ii) of (D-IV).
-theorem classes_subjectMatter_conj (φ ψ : Formula Empty Junction α) :
-    (subjectMatter v (.bin .conj φ ψ)).classes = {c | ∃ i ∈ (subjectMatter v φ).classes,
-      ∃ j ∈ (subjectMatter v ψ).classes, c = i ∩ j ∧ c.Nonempty} :=
-  Setoid.classes_inf _ _
+-- The cell of a world in the subject matter of a conjunction is the intersection of its cells in
+-- the subject matters of the conjuncts, clause (ii) of (D-IV).
+theorem cell_subjectMatter_conj (φ ψ : Formula Empty Junction α) (w : W) :
+    (subjectMatter v (.bin .conj φ ψ)).cell w =
+      (subjectMatter v φ).cell w ∩ (subjectMatter v ψ).cell w :=
+  cell_inf _ w
 
 -- A sentence is entirely about its subject matter: its truth conditions are a union of cells.
 theorem subjectMatter_determines (φ : Formula Empty Junction α) :

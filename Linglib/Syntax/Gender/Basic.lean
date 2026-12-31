@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.Comparable
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Linglib.Core.Data.Setoid.Basic
+public import Linglib.Core.Order.Setoid.Basic
 
 /-!
 # Gender
@@ -71,13 +71,13 @@ abbrev agreementClasses (agr : N → T → F) : Setoid N := Setoid.ker agr
 target. -/
 theorem agreementClasses_eq_iInf (agr : N → T → F) :
     agreementClasses agr = ⨅ t, Setoid.ker (agr · t) :=
-  Setoid.ker_pi fun t n ↦ agr n t
+  Setoid.ext fun _ _ ↦ by rw [iInf, Setoid.sInf_iff, Set.forall_mem_range]; exact funext_iff
 
 /-- When agreement distinguishes every two genders, the agreement classes are the genders assigned
 to the nouns. -/
 theorem agreementClasses_comp {G : Type*} {agr : G → T → F} (h : Function.Injective agr)
     (assign : N → G) : agreementClasses (agr ∘ assign) = Setoid.ker assign :=
-  Setoid.ker_comp_of_injective assign h
+  Setoid.ext fun _ _ ↦ h.eq_iff
 
 section NumberMap
 

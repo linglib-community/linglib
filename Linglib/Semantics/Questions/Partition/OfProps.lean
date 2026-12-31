@@ -54,7 +54,7 @@ def ofProps : Setoid W := ⨅ p ∈ A, polar p
 variable {A B}
 
 theorem ofProps_iff : ofProps A w v ↔ ∀ p ∈ A, (w ∈ p ↔ v ∈ p) := by
-  simp only [Setoid.iInf_iff, polar_iff]
+  simp only [iInf, sInf_iff, Set.forall_mem_range, polar_iff]
 
 theorem ofProps_determines (hp : p ∈ A) : (ofProps A).Determines p := iInf₂_le p hp
 

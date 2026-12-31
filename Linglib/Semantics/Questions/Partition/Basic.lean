@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Data.Setoid.Basic
+public import Linglib.Core.Order.Setoid.Basic
 public import Mathlib.Order.Setoid.Partition
 
 /-!
@@ -243,7 +243,8 @@ theorem DeterminesOn.union {c : Set W} (hp : Q.DeterminesOn p c) (hq : Q.Determi
 variable (Q) in
 theorem iInf_polar_cell : ⨅ w, polar (Q.cell w) = Q := by
   ext v u
-  simp only [Setoid.iInf_iff, polar_iff, mem_cell]
+  refine sInf_iff.trans (Set.forall_mem_range.trans ?_)
+  simp only [polar_iff, mem_cell]
   exact ⟨fun h ↦ (h u).2 (Q.refl' u), fun h w ↦ ⟨fun hv ↦ Q.trans' (Q.symm' h) hv, Q.trans' h⟩⟩
 
 theorem polar_ne_top (hp : p.Nonempty) (hp' : p ≠ Set.univ) : polar p ≠ ⊤ := fun h ↦ by
