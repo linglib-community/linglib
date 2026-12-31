@@ -1,8 +1,9 @@
 module
 
 public import Linglib.Core.InformationTheory.Entropy.BinaryEntropy
-public import Linglib.Core.InformationTheory.Entropy.ValueOfInformation
+public import Linglib.Core.InformationTheory.Entropy.LogScore
 public import Linglib.Core.Probability.UniformOn
+public import Linglib.Semantics.Questions.Decision
 public import Linglib.Semantics.Questions.Partition.OfProps
 
 /-!
@@ -26,8 +27,11 @@ question is finer, and its entropy is at least as high under every prior.
 
 Entropy also measures how useful a question is when only the truth is at stake. The informativity
 value of an answer for a question is the reduction it brings in the entropy of that question. The
-expected informativity value of a question for a finer one is its own entropy, so the question with
-the highest entropy is the one most worth asking.
+expected informativity value of a question for a finer one is its own entropy. If the questioner
+must announce how likely each answer to the finer question is, and is paid by the logarithmic score,
+then the expected utility value of a question is its expected informativity value, up to a scale.
+For such a questioner, one question is more useful than another exactly when it has the higher
+entropy.
 
 A minimizer such as *lift a finger* presupposes, as *even* does, that the question is settled for
 each salient alternative, while the question itself must be open. Since each alternative entails the
@@ -48,6 +52,10 @@ minimal value, every alternative is settled negatively, which is the rhetorical 
   entropy.
 * `VanRooy2003a.valueOfInformation_neg_entropy_eq`: the expected informativity value of a question
   for a finer one is its entropy.
+* `VanRooy2003a.utility_logScore`: under the logarithmic score, the expected utility value of a
+  question is its expected informativity value, up to scale.
+* `VanRooy2003a.utility_logScore_lt_iff`: under that score, the more useful of two questions is the
+  one with the higher entropy.
 * `VanRooy2003a.measure_alternative_eq_zero`: a minimizer settles every alternative negatively.
 
 ## Implementation notes
@@ -57,19 +65,20 @@ minimal value, every alternative is settled negatively, which is the rhetorical 
   the base.
 * The presupposition of an *even*-type item is stated as a hypothesis on the prior: each alternative
   has probability zero or one.
+* The decision problem of finding the true answer to a question is the one of [van-rooy-2004b],
+  which the paper refers to. The actions announce a probability for each answer, and the utility is
+  `A * log pr(q) + B q` with `A` positive.
 
 ## TODO
 
 * An item in the predicate position of a constituent question weakens the predicate for each
   individual of the domain. With independent individuals the entropy of the question is the sum of
   the binary entropies of the individuals, and the polar comparison applies to each summand.
-* When the decision problem is to find the true answer to a question, the paper reduces the expected
-  utility value of another question to its expected informativity value. The reduction, which the
-  paper cites, is not stated here.
 
 ## References
 
 * [van-rooy-2003a]
+* [van-rooy-2004b]
 * [borkin-1971]
 * [krifka-1995a]
 * [kadmon-landman-1990]
@@ -81,6 +90,7 @@ minimal value, every alternative is settled negatively, which is the rhetorical 
 namespace VanRooy2003a
 
 open MeasureTheory ProbabilityTheory InformationTheory Real
+open Inquisitive.Proposition (utility)
 
 /-! ### Binary entropy on the two sides of one half -/
 
@@ -157,6 +167,31 @@ theorem valueOfInformation_neg_entropy_eq [Finite W] [Nonempty W] {Q Q' : Setoid
   simp only [entropy]
   rw [valueOfInformation_neg_entropy μ .of_discrete, mutualInfo_comm μ .of_discrete .of_discrete,
     hc, mutualInfo_comp_self μ .of_discrete]
+
+section Utility
+
+variable [Finite W] [Nonempty W] {Q Q₁ Q₂ : Setoid W} {A : ℝ} (B : Quotient Q → ℝ)
+
+/-- For a questioner who announces how likely each answer to `Q` is and is paid by the logarithmic
+score, the expected utility value of a question is its expected informativity value for `Q`, scaled
+by `A`. -/
+theorem utility_logScore (hA : 0 ≤ A) (Q' : Setoid W) :
+    utility (logScore (Quotient.mk Q) A B) μ Q' =
+      A * valueOfInformation (fun ν ↦ -entropy ν Q)
+        (Kernel.deterministic (Quotient.mk Q') .of_discrete) μ := by
+  cases nonempty_fintype (Quotient Q)
+  exact valueOfInformation_logScore μ .of_discrete hA _
+
+/-- For a questioner paid by the logarithmic score on `Q`, one question that `Q` refines is more
+useful than another exactly when it has the higher entropy. -/
+theorem utility_logScore_lt_iff (hA : 0 < A) (h₁ : Q ≤ Q₁) (h₂ : Q ≤ Q₂) :
+    utility (logScore (Quotient.mk Q) A B) μ Q₁ < utility (logScore (Quotient.mk Q) A B) μ Q₂ ↔
+      entropy μ Q₁ < entropy μ Q₂ := by
+  rw [utility_logScore μ B hA.le, utility_logScore μ B hA.le,
+    valueOfInformation_neg_entropy_eq μ h₁, valueOfInformation_neg_entropy_eq μ h₂,
+    mul_lt_mul_iff_right₀ hA]
+
+end Utility
 
 /-! ### Polar questions -/
 
