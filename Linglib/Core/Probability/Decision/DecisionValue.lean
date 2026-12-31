@@ -78,11 +78,6 @@ section DecisionValue
 
 variable {U : Θ → 𝓨 → ℝ}
 
-theorem decisionValue_smul {c : ℝ} (hc : 0 ≤ c) (μ : Measure Θ) :
-    decisionValue (c • U) μ = c * decisionValue U μ := by
-  simp only [decisionValue, Pi.smul_apply, smul_eq_mul, integral_const_mul,
-    Real.mul_iSup_of_nonneg hc]
-
 @[simp]
 theorem decisionValue_dirac [MeasurableSingletonClass Θ] (θ : Θ) :
     decisionValue U (Measure.dirac θ) = ⨆ a, U θ a := by
@@ -142,15 +137,6 @@ theorem convexOn_decisionValue [Finite Θ] [MeasurableSingletonClass Θ] [Finite
     NNReal.smul_def]
   exact add_le_add (mul_le_mul_of_nonneg_left (integral_le_decisionValue μ y) a.2)
     (mul_le_mul_of_nonneg_left (integral_le_decisionValue ν y) b.2)
-
-/-- Along an action that is best at the prior, the Bregman divergence of the decision value to a
-belief is what re-optimizing there gains over keeping that action. -/
-theorem bregmanDiv_decisionValue {U : Θ → 𝓨 → ℝ} {a : 𝓨} {π : Measure Θ}
-    (ha : ∫ θ, U θ a ∂π = decisionValue U π) (μ : Measure Θ) :
-    bregmanDiv (decisionValue U) (fun ν ↦ ∫ θ, U θ a ∂ν) π μ =
-      decisionValue U μ - ∫ θ, U θ a ∂μ := by
-  rw [bregmanDiv, ha]
-  ring
 
 /-! ### Information and garbling -/
 

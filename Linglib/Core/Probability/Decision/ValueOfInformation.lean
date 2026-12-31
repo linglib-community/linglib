@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Probability.Kernel.Posterior
-public import Linglib.Core.Analysis.Convex.Bregman
 public import Linglib.Core.Analysis.Convex.Jensen
 
 /-!
@@ -37,8 +36,6 @@ convex on beliefs has this property when there are finitely many observations.
   function satisfies Jensen's inequality at the posteriors.
 * `valueOfInformation_nonneg_of_convexOn`, `valueOfInformation_comp_le_of_convexOn`: information
   cannot hurt and garbling cannot help, for a value function convex on beliefs.
-* `valueOfInformation_eq_integral_bregmanDiv`: the value of information is the expected Bregman
-  divergence from the prior to the posterior.
 
 ## Implementation notes
 
@@ -71,10 +68,6 @@ section Basic
 
 variable [StandardBorelSpace Θ] [Nonempty Θ] (κ : Kernel Θ 𝓧) [IsFiniteKernel κ]
   (π : Measure Θ) [IsFiniteMeasure π]
-
-theorem valueOfInformation_smul (V : Measure Θ → ℝ) (c : ℝ) :
-    valueOfInformation (c • V) κ π = c * valueOfInformation V κ π := by
-  simp only [valueOfInformation, Pi.smul_apply, smul_eq_mul, integral_const_mul, mul_sub]
 
 omit [IsFiniteKernel κ] in
 /-- An experiment whose law does not depend on the parameter is worth nothing. -/
@@ -187,27 +180,6 @@ theorem valueOfInformation_comp_le_of_convexOn {𝓧' : Type*} {m𝓧' : Measura
   have : Nonempty 𝓧 := (κ ∘ₘ π).nonempty_of_neZero
   exact valueOfInformation_comp_le κ π η .of_finite .of_finite
     (ae_of_all _ fun _ ↦ hV.map_comp_le _ _)
-
-/-- The value of information is the expected Bregman divergence of the value function from the
-prior to the posterior, along any `g` whose expectation over the posteriors is its value at the
-prior. -/
-theorem valueOfInformation_eq_integral_bregmanDiv (V g : Measure Θ → ℝ)
-    (hg : ∫ x, g ((κ†π) x) ∂(κ ∘ₘ π) = g π) :
-    valueOfInformation V κ π = ∫ x, bregmanDiv V g π ((κ†π) x) ∂(κ ∘ₘ π) := by
-  simp only [bregmanDiv, valueOfInformation]
-  rw [integral_sub .of_finite .of_finite, integral_sub .of_finite .of_finite,
-    integral_sub .of_finite .of_finite, hg]
-  simp
-
-/-- The value of information is the expected Bregman divergence of the value function from the
-prior to the posterior, along the expectation of any function of the parameter. -/
-theorem valueOfInformation_eq_integral_bregmanDiv_integral [Finite Θ] [MeasurableSingletonClass Θ]
-    (V : Measure Θ → ℝ) (g : Θ → ℝ) :
-    valueOfInformation V κ π =
-      ∫ x, bregmanDiv V (fun μ ↦ ∫ θ, g θ ∂μ) π ((κ†π) x) ∂(κ ∘ₘ π) :=
-  valueOfInformation_eq_integral_bregmanDiv κ π V _ <| by
-    have h := valueOfInformation_integral π (g := g) κ .of_finite
-    rwa [valueOfInformation, sub_eq_zero] at h
 
 end Convex
 
