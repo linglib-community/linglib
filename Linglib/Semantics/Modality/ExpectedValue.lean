@@ -18,18 +18,18 @@ by their probabilities. A disjunction is therefore never better than both of its
 
 ## Main definitions
 
-* `Desire.expectedValue`: the average of a value function over a proposition.
+* `Modality.expectedValue`: the average of a value function over a proposition.
 
 ## Main results
 
-* `Desire.expectedValue_eq_integral_cond`: expected value as an integral against the conditioned
+* `Modality.expectedValue_eq_integral_cond`: expected value as an integral against the conditioned
   prior.
-* `Desire.expectedValue_union`: the expected value of a disjoint union is a weighted average.
-* `Desire.isIntermediate_expectedValue`: expected value is an intermediate measure.
-* `Desire.invariant_positiveAffine_expectedValue_le`: comparisons of expected value are invariant
+* `Modality.expectedValue_union`: the expected value of a disjoint union is a weighted average.
+* `Modality.isIntermediate_expectedValue`: expected value is an intermediate measure.
+* `Modality.invariant_positiveAffine_expectedValue_le`: comparisons of expected value are invariant
   under positive affine changes of the value function.
-* `Desire.expectedValue_withDensity_fractionalLinear`: Jeffrey's transformation of the prior and the
-  value function together, which changes expected values by a fractional linear map.
+* `Modality.expectedValue_withDensity_fractionalLinear`: Jeffrey's transformation of the prior and
+  the value function together, which changes expected values by a fractional linear map.
 
 ## Implementation notes
 
@@ -45,7 +45,7 @@ of a proposition of probability zero is `0`, where Lassiter leaves it undefined.
 
 @[expose] public section
 
-namespace Desire
+namespace Modality
 
 open MeasureTheory ProbabilityTheory MeasurementTheory Set
 
@@ -242,4 +242,4 @@ theorem expectedValue_withDensity_fractionalLinear (hφ : μ φ ≠ 0) (hV : Int
 
 end FractionalLinear
 
-end Desire
+end Modality

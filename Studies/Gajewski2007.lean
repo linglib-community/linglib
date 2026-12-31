@@ -1,9 +1,9 @@
 module
 
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.Embedding.Doubt
-public import Linglib.Semantics.Embedding.NegRaising.Basic
-public import Linglib.Semantics.Embedding.Preference.BestWorlds
+public import Linglib.Semantics.Attitude.Doubt
+public import Linglib.Semantics.Attitude.NegRaising.Basic
+public import Linglib.Semantics.Attitude.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Degree.Superlative
 public import Linglib.Semantics.Focus.Particles
@@ -417,7 +417,7 @@ def Environment.AntiAdditive : Environment → Prop
   | .notSome => ∀ (ι : Type) (A : Set ι),
       Negation.HasStrength (Quantifier.Det.no A) .antiAdditive
   | .notEvery => ∀ (W : Type) (R : SetRel W W) (w : W),
-      Negation.HasStrength (Clause.Embedding.doubtVerb R w) .antiAdditive
+      Negation.HasStrength (Attitude.doubtVerb R w) .antiAdditive
   | .notThinkStressed => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
       (fun x ↦ Trivalent.posExt (notNRStressed R x)) .antiAdditive
   | .notKnow => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
@@ -475,7 +475,7 @@ instance (e : Environment) : Decidable e.AntiAdditive :=
   | .positive => isFalse fun h ↦ by simpa using h True False
   | .notSome => isTrue (Quantifier.Det.hasStrength_no_iff.2 le_rfl)
   | .notEvery => isFalse fun h ↦
-      absurd (Clause.Embedding.hasStrength_doubtVerb_iff.1 h) (by decide)
+      absurd (Attitude.hasStrength_doubtVerb_iff.1 h) (by decide)
   | .notThinkStressed => isFalse not_antiAdditive_notThinkStressed
   | .notKnow => isFalse not_antiAdditive_notKnow
   | .notTrue => isFalse not_antiAdditive_notTrue

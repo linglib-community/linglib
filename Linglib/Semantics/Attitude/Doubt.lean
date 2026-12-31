@@ -17,13 +17,13 @@ its complement and no stronger, and *deny* is anti-additive and no stronger.
 
 ## Main definitions
 
-* `Clause.Embedding.doubtVerb`: a verb of doubting, as a function of its complement.
-* `Clause.Embedding.denyVerb`: a verb of denying, as a function of its complement.
+* `Attitude.doubtVerb`: a verb of doubting, as a function of its complement.
+* `Attitude.denyVerb`: a verb of denying, as a function of its complement.
 
 ## Main results
 
-* `Clause.Embedding.hasStrength_doubtVerb_iff`: the strengths of negation of a verb of doubting.
-* `Clause.Embedding.hasStrength_denyVerb_iff`: the strengths of negation of a verb of denying.
+* `Attitude.hasStrength_doubtVerb_iff`: the strengths of negation of a verb of doubting.
+* `Attitude.hasStrength_denyVerb_iff`: the strengths of negation of a verb of denying.
 
 ## References
 
@@ -32,7 +32,7 @@ its complement and no stronger, and *deny* is anti-additive and no stronger.
 
 @[expose] public section
 
-namespace Clause.Embedding
+namespace Attitude
 
 open Negation
 
@@ -84,4 +84,4 @@ theorem not_monotone_doubtVerb : ¬ Monotone (doubtVerb (.univ : SetRel Bool Boo
 theorem not_monotone_denyVerb : ¬ Monotone (denyVerb (.univ : SetRel Bool Bool) true) := fun h ↦
   h (bot_le (a := ⊤)) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ (true, true)) (Set.mem_univ true)
 
-end Clause.Embedding
+end Attitude

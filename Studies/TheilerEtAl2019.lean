@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Embedding.NegRaising.Inquisitive
+public import Linglib.Semantics.Attitude.NegRaising.Inquisitive
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Languages.English.Complementizers
 public import Linglib.Data.Examples.TheilerEtAl2019

@@ -5,7 +5,7 @@ public import Mathlib.Order.LatticeIntervals
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Linglib.Semantics.Degree.Comparison
-public import Linglib.Semantics.Embedding.Preference.ExpectedValue
+public import Linglib.Semantics.Modality.ExpectedValue
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Languages.English.Adjectives
 public import Studies.Kennedy2007
@@ -392,7 +392,7 @@ theorem exists_mem_possible_not_mem_might {θ : ℝ} (h0 : 0 < θ) (h1 : θ ≤ 
   · rwa [mem_possible_iff, hP0]
   · simp only [Set.mem_preimage, Set.mem_Ioi, hP0, lt_irrefl, not_false_eq_true]
 
-open Desire MeasurementTheory
+open Modality MeasurementTheory
 
 section Constraints
 

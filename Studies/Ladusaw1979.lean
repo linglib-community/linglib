@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Embedding.Doubt
+public import Linglib.Semantics.Attitude.Doubt
 public import Linglib.Semantics.Polarity.Boolean
 public import Linglib.Semantics.Tense.Before
 public import Linglib.Semantics.Degree.Comparative
@@ -200,7 +200,7 @@ def Expression.IsTrigger : Expression → Prop
   | .before => ∀ (T : Type) [LinearOrder T] (A : NonemptyInterval T → Prop),
       Antitone (Tense.beforeEver A)
   | .tooTo => ∀ (E D : Type) [LinearOrder D] (μ : E → D) (x : E), Antitone (Degree.exceeds μ x)
-  | .doubt => ∀ (W : Type) (R : SetRel W W) (w : W), Antitone (Clause.Embedding.doubtVerb R w)
+  | .doubt => ∀ (W : Type) (R : SetRel W W) (w : W), Antitone (Attitude.doubtVerb R w)
   | .antecedent => ∀ (W : Type) (q : Set W), Antitone fun P : Set W ↦ Pᶜ ∪ q
   | .onlyNP => ∀ (ι : Type) (A : Set ι), Antitone fun Q : Set (Set ι) ↦ A ⊆ ⋂₀ Q
   | .«only» => ∀ (ι : Type) (A : Set ι), Antitone fun P : Set ι ↦ P ⊆ A
@@ -279,7 +279,7 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
     exact iff_of_true ((Degree.hasStrength_exceeds_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | doubt =>
-    exact iff_of_true (Clause.Embedding.hasStrength_doubtVerb_iff (s := .monotoneDecreasing) |>.2
+    exact iff_of_true (Attitude.hasStrength_doubtVerb_iff (s := .monotoneDecreasing) |>.2
       (by decide)) (by decide)
   | antecedent => exact iff_of_true (fun _ q ↦ antitone_materialAntecedent q) (by decide)
   | onlyNP =>

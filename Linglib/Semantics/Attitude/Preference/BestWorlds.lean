@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Embedding.Preference.Conditional
+public import Linglib.Semantics.Attitude.Preference.Conditional
 public import Linglib.Semantics.Polarity.Strawson
 
 /-!

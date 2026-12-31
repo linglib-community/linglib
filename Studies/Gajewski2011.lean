@@ -15,7 +15,7 @@ public import Linglib.Languages.English.Verbs.Basic
 public import Linglib.Languages.English.Verbs.Communication
 public import Linglib.Languages.English.Verbs.Psych
 public import Linglib.Semantics.Exhaustification.Determiner
-public import Linglib.Semantics.Embedding.Preference.BestWorlds
+public import Linglib.Semantics.Attitude.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Focus.Particles
 public import Studies.Zwarts1998

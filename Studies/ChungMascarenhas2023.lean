@@ -3,7 +3,7 @@ module
 public import Linglib.Core.Probability.ConditionalProbability
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Core.Probability.WeightOfEvidence
-public import Linglib.Semantics.Embedding.Preference.ExpectedValue
+public import Linglib.Semantics.Modality.ExpectedValue
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Data.Examples.ChungMascarenhas2023
@@ -72,7 +72,7 @@ against its negation and at none against the other people Kim might marry.
 
 namespace ChungMascarenhas2023
 
-open MeasureTheory ProbabilityTheory Desire Set
+open MeasureTheory ProbabilityTheory Modality Set
 open scoped ENNReal Finset
 
 variable {W ι : Type*} [Fintype ι]

@@ -3,8 +3,8 @@ module
 public import Linglib.Data.Examples.Sbardolini2026
 public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Logic.Trivalent.Supervaluation
-public import Linglib.Semantics.Embedding.Doubt
-public import Linglib.Semantics.Embedding.Preference.BestWorlds
+public import Linglib.Semantics.Attitude.Doubt
+public import Linglib.Semantics.Attitude.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Polarity.Boolean
@@ -320,7 +320,7 @@ section Table
 
 -- The inner negation of a possibility modal is the verb of doubting.
 theorem innerNeg_some_accessible {W : Type*} (R : SetRel W W) (w : W) :
-    Det.some.innerNeg {v | (w, v) ∈ R} = Clause.Embedding.doubtVerb R w :=
+    Det.some.innerNeg {v | (w, v) ∈ R} = Attitude.doubtVerb R w :=
   funext fun P ↦ propext
     ⟨fun ⟨_, hv, hvP⟩ hc ↦ hvP (hc hv), fun h ↦ by
       by_contra hne
@@ -410,7 +410,7 @@ theorem judgment_possibility :
       Examples.table1_possibility.judgment = .ungrammatical) ∧
     ∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMonotone (modal Det.some R w) :=
   ⟨iff_of_false (fun h ↦ absurd (
-      (Clause.Embedding.hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun W R w ↦
+      (Attitude.hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun W R w ↦
       innerNeg_some_accessible R w ▸
         strawsonMultiplicative_scope_iff_hasStrength.1 (h W R w)) (by decide))
       (by decide),
@@ -421,7 +421,7 @@ theorem judgment_necessity :
     (∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.every R w)) ↔
       Examples.table1_necessity.judgment = .ungrammatical :=
   iff_of_true (fun W R w ↦ strawsonMultiplicative_scope_iff_hasStrength.2
-    ((Clause.Embedding.hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl W R w)) rfl
+    ((Attitude.hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl W R w)) rfl
 
 -- *\*Zero or more students read anything*: a tautology is SUM, and downward entailing as well.
 theorem judgment_tautology :

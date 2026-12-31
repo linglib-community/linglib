@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Embedding.Preference.Conditional
+public import Linglib.Semantics.Attitude.Preference.Conditional
 public import Linglib.Logic.ComparativePossibility
 public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Semantics.Degree.Superlative
