@@ -205,10 +205,10 @@ must weaken the LCA. -/
 theorem not_linearizes_of_not_isMax [Finite α] (hH : ∀ m d, H m d → m ⋖ d)
     (hb : ∀ x : α, ¬ IsMax x → IsBranching x) (hx : ¬ IsMax x) :
     ¬ Linearizes (bareCCommand H) {a | IsMax a} := fun hl ↦ by
-  obtain ⟨m, hm, hmax⟩ := exists_not_isMax_and_forall_gt_isMax hx
+  obtain ⟨m, hm, hmax⟩ := exists_maximal_of_wellFoundedGT (¬ IsMax ·) ⟨x, hx⟩
   obtain ⟨a, ha, b, hb', hab⟩ := hb m hm
-  have hma := hmax a ha.lt
-  have hmb := hmax b hb'.lt
+  have hma : IsMax a := of_not_not fun hn ↦ ha.lt.not_ge (hmax hn ha.le)
+  have hmb : IsMax b := of_not_not fun hn ↦ hb'.lt.not_ge (hmax hn hb'.le)
   exact (hl.not_mem_or_not_mem_of_covBy hH ha hb' hab hma hmb).elim (· hma) (· hmb)
 
 /-! #### The configuration (154)
