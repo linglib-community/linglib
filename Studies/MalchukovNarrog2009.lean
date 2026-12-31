@@ -15,8 +15,8 @@ factors: the Greek dative by a merger of cases in form, and the Manam prepositio
 functions of location, which the map leaves out. Of Haspelmath's map of
 dative functions they take the chain of goal, recipient, and beneficiary, which English *to* and the
 Russian dative divide differently, and they note that the map may want a line from beneficiary to
-purpose. With that line the functions stated for the Latin dative are a contiguous area. On the map
-as Haspelmath draws it every contiguous area containing them includes direction.
+purpose, since the dative of many Australian languages has these functions without the recipient.
+With that line the two are a contiguous area, and on Haspelmath's map they are not.
 
 ## Implementation notes
 
@@ -25,9 +25,7 @@ gram replaces it in some of its functions; the theorems here state contiguity on
 The functions of the Greek dative are those of the language file, which gives the source to the
 genitive; the chapter speaks of a syncretism of dative, ablative, and instrumental.
 
-The Latin dative's use for purpose is infrequent and confined to gerund and gerundive clauses, and
-the dative of an abstract noun that the tradition calls a dative of purpose is for [pinkster-2015] a
-use of the dative of the beneficiary. The two case systems are given as the chapter gives them, a
+The two case systems are given as the chapter gives them, a
 simplified picture of selected markers. The general map has no S, which the chapter does not take
 for a single role, and leaves out the experiencer and the spatial functions but goal and source.
 
@@ -39,8 +37,6 @@ The chapter also notes a probable line from experiencer to beneficiary, which no
 
 * [malchukov-narrog-2009]
 * [haspelmath-2003]
-* [greenough-kittredge-howard-dooge-1903]
-* [pinkster-2015]
 -/
 
 @[expose] public section
@@ -233,11 +229,13 @@ suggests might be posited (p. 528, n. 14). -/
 abbrev dativeMapWithPurpose : SimpleGraph DativeFunction :=
   .fromEdgeSet ↑(insert s(beneficiary, purpose) dativeEdges)
 
-/-- With a line from beneficiary to purpose the Latin dative, which has purpose without
-direction, covers a contiguous area of the map of dative functions. -/
-theorem latin_dative_connected :
-    (dativeMapWithPurpose.induce ↑(DativeFunction.area (Latin.Case.functions .dat))).Connected := by
-  rw [latin_dative.1]; decide
+/-- With a line from beneficiary to purpose, a marker of the two that does not mark the recipient, as
+the chapter reports of the dative in many Australian languages, covers a contiguous area. On
+Haspelmath's map it does not. -/
+theorem beneficiary_purpose :
+    ¬ (dativeMap.induce {beneficiary, purpose}).Connected ∧
+      (dativeMapWithPurpose.induce {beneficiary, purpose}).Connected := by
+  decide
 
 end Dative
 
