@@ -77,6 +77,18 @@ theorem subset_rel (a : ι) : R a ⊆ rel R := fun _ h ↦ .single (Set.mem_iUni
 
 instance : (rel R).IsTrans := ⟨fun _ _ _ ↦ Relation.TransGen.trans⟩
 
+/-- A world compatible with what is commonly believed at some world is compatible with what is
+commonly believed there. -/
+theorem rel_self_of_rel [∀ a, IsK45Frame (R a)] {v : W} (h : w ~[rel R] v) : v ~[rel R] v :=
+  let ⟨u, _, huv⟩ := Relation.TransGen.tail'_iff.1 h
+  let ⟨a, ha⟩ := Set.mem_iUnion.1 huv
+  subset_rel a (IsK45Frame.eucl ⟨u, ha, ha⟩)
+
+/-- It is commonly believed that whatever is commonly believed is true. -/
+theorem box_rel_box_rel_imp [∀ a, IsK45Frame (R a)] :
+    □[rel R] (fun v ↦ □[rel R] φ v → φ v) w :=
+  fun v hv h ↦ h v (rel_self_of_rel hv)
+
 /-- A proposition is commonly believed if and only if everyone believes it, everyone believes that
 everyone believes it, and so on. -/
 theorem box_rel_iff_forall_iterate : □[rel R] φ w ↔ ∀ n, (□[⋃ a, R a])^[n + 1] φ w :=
