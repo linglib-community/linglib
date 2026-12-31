@@ -45,6 +45,9 @@ The languages of `V` over `α` are the inverse image, under `FreeMonoid.toList �
 saturated by the filter `V.conFilter (FreeMonoid α)` of congruences with quotient in `V`. The
 Boolean operations come from `Con.saturated`.
 
+Alphabets range over all types of a universe, infinite ones included, where the sources take finite
+alphabets.
+
 ## References
 
 * [eilenberg-1976]
