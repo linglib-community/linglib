@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Probability.Decision.Blackwell
 public import Linglib.Core.Probability.Kernel.Posterior
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.Probability.Decision.BayesEstimator
@@ -54,8 +53,8 @@ with belief `μ` can obtain. For it we also prove Blackwell's theorem comparing 
 * `valueOfInformation_deterministic`, `sum_measureReal_mul_integral_cond`,
   `integral_integral_cond_preimage`: the value of observing a classifier sums over its fibres,
   and the law of total expectation over them, as a sum and as an integral.
-* `exists_eq_comp_of_forall_valueOfInformation_le`: a classifier never worth more than `f`
-  factors through `f`.
+* `factorsThrough_of_valueOfInformation_le`: a classifier worth no more than `f` to an agent
+  guessing its value factors through `f`.
 * `valueOfInformation_id`, `valueOfInformation_decisionValue_le_id`: observing the parameter is
   worth the expected value of its point-mass beliefs, and no experiment is worth more.
 * `valueOfInformation_decisionValue_eq_id_iff`: an experiment is worth that much exactly when,
@@ -542,32 +541,31 @@ theorem integral_integral_cond_preimage (g : Θ → ℝ) (f : Θ → 𝓧) (π :
   rw [integral_preimage_singleton (fun s ↦ ∫ ω, g ω ∂π[|s]) (measurable_of_countable f),
     sum_measureReal_mul_integral_cond]
 
-variable {𝓧' : Type*} {m𝓧' : MeasurableSpace 𝓧'} [Fintype 𝓧'] [MeasurableSingletonClass 𝓧']
-  [Nonempty 𝓧']
-
-/-- If observing `g` is never worth more than observing `f` to an expected-utility maximizer
-with actions `𝓧'` and a uniform prior, then `g` factors through `f`. -/
-theorem exists_eq_comp_of_forall_valueOfInformation_le [Fintype Θ] (f : Θ → 𝓧) (g : Θ → 𝓧')
-    (h : ∀ U : Θ → 𝓧' → ℝ,
-      valueOfInformation (decisionValue U) (Kernel.deterministic g (measurable_of_countable g))
-          (uniformOn Set.univ) ≤
-        valueOfInformation (decisionValue U) (Kernel.deterministic f (measurable_of_countable f))
-          (uniformOn Set.univ)) :
-    ∃ ψ : 𝓧 → 𝓧', g = ψ ∘ f := by
-  refine (Kernel.deterministic_isGarblingOf_deterministic_iff (measurable_of_countable f)
-    (measurable_of_countable g)).1 (isGarblingOf_of_bayesRisk_uniform_le fun ℓ hℓ ↦ ?_)
-  have hπ : ((Fintype.card Θ : ℝ≥0∞)⁻¹ • Measure.count : Measure Θ) = uniformOn Set.univ :=
-    Measure.ext fun s _ ↦ by
-      rw [uniformOn_univ, smul_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
-  have hU : ∀ θ x', -(ℓ θ x').toReal ≤ 0 := fun _ _ ↦ neg_nonpos.2 ENNReal.toReal_nonneg
-  have hℓ' : ℓ = fun θ x' ↦ ENNReal.ofReal (0 - -(ℓ θ x').toReal) := by
-    ext θ x'
-    simp [ENNReal.ofReal_toReal (hℓ θ x')]
-  rw [hπ, hℓ', bayesRisk_ofReal_sub hU, bayesRisk_ofReal_sub hU]
-  refine ENNReal.ofReal_le_ofReal (sub_le_sub_left ?_ 0)
-  have := h fun θ x' ↦ -(ℓ θ x').toReal
-  rw [valueOfInformation, valueOfInformation] at this
-  linarith
+/-- If, to an agent rewarded for guessing the value of `g`, observing `g` is worth no more than
+observing `f`, then `g` factors through `f`. -/
+theorem factorsThrough_of_valueOfInformation_le {𝓧' : Type*} [MeasurableSpace 𝓧'] [Finite 𝓧']
+    [MeasurableSingletonClass 𝓧'] [DecidableEq 𝓧']
+    (f : Θ → 𝓧) (g : Θ → 𝓧') (π : Measure Θ) [IsProbabilityMeasure π] (hπ : ∀ θ, π {θ} ≠ 0)
+    (h : valueOfInformation (decisionValue fun θ x' ↦ if x' = g θ then 1 else 0)
+          (Kernel.deterministic g (measurable_of_countable g)) π ≤
+        valueOfInformation (decisionValue fun θ x' ↦ if x' = g θ then 1 else 0)
+          (Kernel.deterministic f (measurable_of_countable f)) π) :
+    g.FactorsThrough f := by
+  have : Nonempty 𝓧' := .map g inferInstance
+  have hg := (valueOfInformation_decisionValue_eq_id_iff (fun θ x' ↦ if x' = g θ then 1 else 0)
+    (Kernel.deterministic g (measurable_of_countable g)) π).2 fun x' ↦ ⟨x', fun θ _ hθ b ↦ by
+      have : g θ = x' := by by_contra hne; simp [Kernel.deterministic_apply, hne] at hθ
+      simp only [this, ite_true]; split_ifs <;> norm_num⟩
+  have hf := (valueOfInformation_decisionValue_eq_id_iff _ _ π).1
+    ((valueOfInformation_decisionValue_le_id _ _ π).antisymm (hg.symm.trans_le h))
+  intro θ θ' hθ
+  obtain ⟨a, ha⟩ := hf (f θ)
+  have key θ₁ (h₁ : f θ₁ = f θ) : a = g θ₁ := by
+    have := ha θ₁ (hπ θ₁) (by simp [Kernel.deterministic_apply, h₁]) (g θ₁)
+    by_contra hne
+    simp [hne] at this
+    linarith
+  exact (key θ rfl).symm.trans (key θ' hθ.symm)
 
 end Deterministic
 

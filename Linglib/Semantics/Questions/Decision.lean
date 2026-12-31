@@ -434,15 +434,13 @@ theorem le_iff_forall_utility_le (Q Q' : Setoid W) :
     Q ≤ Q' ↔ ∀ {B : Type u} [Finite B] (U : W → B → ℝ) (μ : Measure W) [IsProbabilityMeasure μ],
       utility U μ Q' ≤ utility U μ Q := by
   refine ⟨fun h _ _ U μ _ ↦ utility_anti U μ h, fun h ↦ ?_⟩
-  cases nonempty_fintype W
+  classical
   cases nonempty_fintype (Quotient Q)
-  cases nonempty_fintype (Quotient Q')
-  have : Nonempty (Quotient Q') := Nonempty.map (Quotient.mk Q') inferInstance
-  obtain ⟨ψ, hψ⟩ := exists_eq_comp_of_forall_valueOfInformation_le (Quotient.mk Q)
-    (Quotient.mk Q') fun U ↦ h U (uniformOn Set.univ)
-  exact fun a b hab ↦ Quotient.exact <| by
-    rw [show Quotient.mk Q' a = ψ (Quotient.mk Q a) from congrFun hψ a,
-      show Quotient.mk Q' b = ψ (Quotient.mk Q b) from congrFun hψ b, Quotient.sound hab]
+  have hπ (w : W) : uniformOn (Set.univ : Set W) {w} ≠ 0 := by
+    simp [uniformOn_eq_zero_iff, Set.finite_univ]
+  exact fun a b hab ↦ Quotient.exact <|
+    factorsThrough_of_valueOfInformation_le (Quotient.mk Q) (Quotient.mk Q') (uniformOn Set.univ) hπ
+      (h _ _) (Quotient.sound hab)
 
 /-- A question that entails the issue of the decision problem is better than every strictly
 finer question. -/
