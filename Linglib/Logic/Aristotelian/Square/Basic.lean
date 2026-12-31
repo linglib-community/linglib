@@ -9,8 +9,8 @@ public import Mathlib.Order.Hom.BoundedLattice
 The square of opposition, in the form Horn surveys, has four corners `A`, `E`, `I`, `O` in a
 Boolean algebra, with contradictory diagonals and universals `A`, `E` that cannot both hold. A
 square with these relations is determined by its two universals, as `⟨A, E, Eᶜ, Aᶜ⟩`, and in it
-`A` entails `I`, `E` entails `O`, and `I` and `O` cannot both fail. The square of generalized
-quantifiers lives with their theory.
+`A` entails `I`, `E` entails `O`, and `I` and `O` cannot both fail. The squares of generalized
+quantifiers and of modal operators live with their theories.
 
 Between the universals lies the conjunction `I ⊓ O = (A ⊔ E)ᶜ` of the two particulars,
 Jespersen's *some but not all* and the modal contingent. It decides how much of the square is
@@ -28,6 +28,7 @@ when it is not `⊥`.
 * `squareRelations_iff`: a square has the relations exactly when it is the square on two disjoint
   universals.
 * `SquareRelations.isContrary_AE_iff`: the universals are contrary exactly when `I ⊓ O ≠ ⊥`.
+* `SquareRelations.inf_O_sup_AE`: if one of the universals holds, denying `A` amounts to `E`.
 
 ## Implementation notes
 
@@ -165,6 +166,11 @@ theorem inf_IO_sup_A (h : SquareRelations sq) : sq.I ⊓ sq.O ⊔ sq.A = sq.I :=
 theorem inf_IO_sup_E (h : SquareRelations sq) : sq.I ⊓ sq.O ⊔ sq.E = sq.O := by
   rw [inf_comm]
   exact h.inner.inf_IO_sup_A
+
+/-- If one of the universals holds, so that the middle is excluded, then the denial of `A` amounts
+to `E`. -/
+theorem inf_O_sup_AE (h : SquareRelations sq) : sq.O ⊓ (sq.A ⊔ sq.E) = sq.E := by
+  rw [inf_sup_left, h.contradAO.symm.inf_eq_bot, bot_sup_eq, inf_eq_right.2 h.subalternEO]
 
 /-- `A` entails `I` strictly exactly when the two particulars can hold together. -/
 theorem lt_AI_iff (h : SquareRelations sq) : sq.A < sq.I ↔ sq.I ⊓ sq.O ≠ ⊥ := by
