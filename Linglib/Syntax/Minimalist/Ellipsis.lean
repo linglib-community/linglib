@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.Part
+public import Linglib.Core.Data.Set.Function
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Complement
@@ -240,14 +241,8 @@ theorem Identical.of_le {α : Type*} {a t : Site → α} (h : e.Identical a t) (
 
 /-- A mismatch at a single site is tolerated exactly when the ellipsis spares that site. -/
 theorem identical_update_iff {α : Type*} (a : Site → α) (x : Site) (v : α) :
-    e.Identical a (Function.update a x v) ↔ a x = v ∨ e.Spares x := by
-  refine ⟨fun h ↦ or_iff_not_imp_right.2 fun hx ↦ ?_, ?_⟩
-  · simpa using h (not_not.1 hx)
-  · rintro (rfl | hx) y hy
-    · rw [Function.update_eq_self]
-    · refine (Function.update_of_ne (fun hyx : y = x ↦ hx ?_) _ _).symm
-      rw [← hyx]
-      exact hy
+    e.Identical a (Function.update a x v) ↔ a x = v ∨ e.Spares x :=
+  Set.eqOn_update_iff a x v
 
 instance {α : Type*} [DecidableEq α] (a t : Site → α) : Decidable (e.Identical a t) :=
   decidable_of_iff (∀ x ∈ s.sites, e.Deletes x → a x = t x)
@@ -284,8 +279,9 @@ theorem nondistinct_of_le (h : a ≤ t) : e.Nondistinct a t := fun _ _ ↦ .of_l
 /-- A mismatch at a single site is tolerated exactly when the two bundles there do not clash or
 the site lies outside the argument domain. -/
 theorem nondistinct_update_iff (a : Site → α) (x : Site) (v : α) :
-    e.Nondistinct a (Function.update a x v) ↔ Compat (a x) v ∨ x ∉ e.argumentDomain := by
-  grind [Nondistinct, compat_self]
+    e.Nondistinct a (Function.update a x v) ↔ Compat (a x) v ∨ x ∉ e.argumentDomain :=
+  have : Std.Refl (α := α) Compat := ⟨compat_self⟩
+  Set.forall_mem_rel_update_iff Compat a x v
 
 instance [DecidableRel (α := α) Compat] (a t : Site → α) : Decidable (e.Nondistinct a t) :=
   decidable_of_iff

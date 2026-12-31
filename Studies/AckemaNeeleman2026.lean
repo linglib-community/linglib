@@ -3,10 +3,9 @@ module
 public import Linglib.Data.Examples.AckemaNeeleman2026
 public import Linglib.Data.Examples.Readers
 public import Linglib.Core.Order.ParentMap
+public import Linglib.Core.Relation.Insert
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Syntax.DependencyGrammar.Catena
-public import Mathlib.Data.Set.Card
-public import Mathlib.Order.WellFounded
 
 /-!
 # Ackema and Neeleman (2026): Partial ellipsis in Dutch right dislocation
@@ -86,34 +85,13 @@ variable {α : Type*} {r : α → α → Prop} {s : Set α}
 
 /-- The silent sets reached by eliding one constituent at a time, where `b` blocks the ellipsis of
 `c` if `r b c` and `b` is overt. -/
-inductive Derivable (r : α → α → Prop) : Set α → Prop
-  | empty : Derivable r ∅
-  | insert {s : Set α} {c : α} (h : Derivable r s) (hc : ∀ b, r b c → b ∈ s) :
-      Derivable r (insert c s)
+def Derivable (r : α → α → Prop) : Set α → Prop :=
+  Relation.ReflTransGen (fun s t ↦ ∃ c, (∀ b, r b c → b ∈ s) ∧ insert c s = t) ∅
 
 /-- A set can be elided step by step exactly when it contains whatever blocks one of its members. -/
 theorem derivable_iff [Finite α] (hr : WellFounded (Function.swap r)) :
-    Derivable r s ↔ ∀ c ∈ s, ∀ b, r b c → b ∈ s := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · induction h with
-    | empty => simp
-    | insert _ hc ih =>
-      rintro d (rfl | hd) b hb
-      · exact .inr (hc b hb)
-      · exact .inr (ih d hd b hb)
-  · induction hn : s.ncard generalizing s with
-    | zero => exact (Set.ncard_eq_zero s.toFinite).1 hn ▸ .empty
-    | succ n ih =>
-      obtain ⟨m, hm, hmin⟩ := hr.has_min s (Set.nonempty_of_ncard_ne_zero (by omega))
-      have hd : Derivable r (s \ {m}) := by
-        refine ih (fun c hc b hb ↦ ⟨h c hc.1 b hb, ?_⟩) ?_
-        · rintro rfl
-          exact hmin c hc.1 hb
-        · rw [Set.ncard_sdiff_singleton_of_mem hm, hn, Nat.add_sub_cancel]
-      rw [← Set.insert_sdiff_self_of_mem hm]
-      refine .insert hd fun b hb ↦ ⟨h m hm b hb, ?_⟩
-      rintro rfl
-      exact hmin _ hm hb
+    Derivable r s ↔ ∀ c ∈ s, ∀ b, r b c → b ∈ s :=
+  Relation.reflTransGen_insert_iff hr s.toFinite
 
 end Steps
 
@@ -330,23 +308,8 @@ def DeletedAfterMovement (s : Set α) : Prop :=
 
 /-- Movement and deletion silences exactly the catenae. -/
 theorem deletedAfterMovement_iff [Finite α] [PredOrder α] :
-    DeletedAfterMovement s ↔ IsCatena s := by
-  rw [isCatena_iff]
-  constructor
-  · rintro ⟨a, R, hR, rfl⟩
-    refine ⟨⟨fun x hx y hy z hz ↦ ⟨hx.1.trans hz.1, fun h ↦ hy.2 ?_⟩⟩,
-      a, ⟨le_rfl, fun h ↦ ?_⟩, fun x hx ↦ hx.1⟩
-    · simp only [Set.mem_iUnion] at h ⊢
-      exact h.imp fun r ⟨hr, h⟩ ↦ ⟨hr, le_trans h hz.2⟩
-    · simp only [Set.mem_iUnion] at h
-      obtain ⟨r, hr, h⟩ := h
-      exact (hR hr).not_ge h
-  · rintro ⟨hs, a, ha, hmin⟩
-    refine ⟨a, Set.Ioi a \ s, Set.sdiff_subset, Set.Subset.antisymm (fun x hx ↦ ⟨hmin hx, ?_⟩)
-      fun x hx ↦ by_contra fun hxs ↦ hx.2 ?_⟩
-    · simp only [Set.mem_iUnion, not_exists]
-      exact fun r hr h ↦ hr.2 (hs.out ha hx ⟨hr.1.le, h⟩)
-    · exact Set.mem_biUnion ⟨hx.1.lt_of_ne fun h ↦ hxs (h ▸ ha), hxs⟩ (Set.mem_Ici.2 le_rfl)
+    DeletedAfterMovement s ↔ IsCatena s :=
+  isCatena_iff_exists_sdiff.symm
 
 end Movement
 
