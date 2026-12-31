@@ -96,27 +96,28 @@ section Nondefective
 open CommonGround ModalLogic
 open scoped SetRel
 
-variable {ι W : Type*} (R : ι → SetRel W W) (a : ι) (w : W)
+variable {ι W : Type*} (B A : ι → SetRel W W) (a : ι) (w : W)
 
 /-- The **context set** of a participant is the set of worlds compatible with what the participant
 presupposes, that is, takes to be common ground. -/
-def contextSet : Set W := {v | w ~[presuppositionRel R a] v}
+def contextSet : Set W := {v | w ~[presuppositionRel B A a] v}
 
-variable {R w}
+variable {B A w}
 
-/-- A context is nondefective if and only if the context sets of the participants are the same. -/
-theorem isNondefective_iff [∀ a, IsK45Frame (R a)] :
-    IsNondefective R w ↔ ∀ a b, contextSet R a w = contextSet R b w := by
-  rw [CommonGround.isNondefective_iff]
-  have h a b (h : ∀ φ, □[presuppositionRel R a] φ w → □[presuppositionRel R b] φ w) :
-      contextSet R b w ⊆ contextSet R a w := h (· ∈ contextSet R a w) fun _ ↦ id
+/-- If participants accept whatever they believe they accept, a context is nondefective if and only
+if the context sets of the participants are the same. -/
+theorem isNondefective_iff (hA : ∀ a, A a ⊆ B a ○ A a) :
+    IsNondefective B A w ↔ ∀ a b, contextSet B A a w = contextSet B A b w := by
+  rw [CommonGround.isNondefective_iff hA]
+  have h a b (h : ∀ φ, □[presuppositionRel B A a] φ w → □[presuppositionRel B A b] φ w) :
+      contextSet B A b w ⊆ contextSet B A a w := h (· ∈ contextSet B A a w) fun _ ↦ id
   exact ⟨fun hw a b ↦ (h b a (hw b a)).antisymm (h a b (hw a b)),
     fun hw a b φ hφ v hv ↦ hφ v ((hw b a).subset hv)⟩
 
 variable {a} in
 -- the context set of the conversation, in a nondefective context
-theorem contextSet_eq_of_isNondefective (h : IsNondefective R w) :
-    contextSet R a w = {v | w ~[rel R] v} :=
+theorem contextSet_eq_of_isNondefective (h : IsNondefective B A w) :
+    contextSet B A a w = {v | w ~[acceptanceRel B A] v} :=
   Set.Subset.antisymm (fun _ hv ↦ presuppositionRel_subset a hv) (h a _ fun _ ↦ id)
 
 end Nondefective

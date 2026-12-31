@@ -330,6 +330,10 @@ theorem isEquiv_iff : IsEquiv W (· ~[R] ·) ↔ R.IsRefl ∧ R.inv ○ R ⊆ R 
   have symm {a b : W} (h : a ~[R] b) : b ~[R] a := hR ⟨a, h, R.rfl⟩
   exact { symm := fun _ _ ↦ symm, trans := fun _ b _ hab hbc ↦ hR ⟨b, symm hab, hbc⟩ }
 
+/-- What is believed to be believed is believed. -/
+theorem IsK45Frame.subset_comp_self [IsK45Frame R] : R ⊆ R ○ R :=
+  fun ⟨w, v⟩ h ↦ ⟨v, h, IsK45Frame.eucl ⟨w, h, h⟩⟩
+
 theorem diamond_box_iff [IsKD45Frame R] {p : W → Prop} {w : W} :
     ◇[R] (□[R] p) w ↔ □[R] p w :=
   ⟨box_of_diamond_box IsK45Frame.eucl, diamond_box_of_box IsKD45Frame.serial⟩

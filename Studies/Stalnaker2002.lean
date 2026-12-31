@@ -30,14 +30,11 @@ not believe what is presupposed.
 Acceptance is assumed to have the same logic as belief. Common ground based on acceptance involves
 both attitudes, so the logic of each does not settle how the two interact. Believers are assumed to
 have access to their own beliefs. Part of the corresponding assumption for acceptance is that
-participants accept whatever they believe they accept, which is an inclusion between relations here.
-[stalnaker-2002] does not state this condition, and it is a hypothesis of the theorems that use it.
-With it, what everyone believes to be common ground is common ground, and the two descriptions of a
-nondefective context are equivalent. Without it, everyone may be wrong about the common ground in
-the same way. Positive introspection does not follow even from full access to one's own acceptances,
-since a participant may accept something false about what the others accept.
-
-What a speaker presupposes in the general sense is written out as belief about the common ground.
+participants accept whatever they believe they accept. [stalnaker-2002] does not state this
+condition. With it, what everyone believes to be common ground is common ground, and the two
+descriptions of a nondefective context are equivalent. Without it, everyone may be wrong about the
+common ground in the same way. Positive introspection does not follow even from full access to one's
+own acceptances, since a participant may accept something false about what the others accept.
 
 ## References
 
@@ -56,21 +53,22 @@ open scoped SetRel
 
 section Belief
 
-variable {ι W : Type*} {R : ι → SetRel W W} {w : W}
+variable {ι W : Type*} {R B A : ι → SetRel W W} {w : W}
 
 /-- The worlds compatible with the common belief are those in the context set of some
 participant. -/
 theorem setOf_rel_eq_iUnion_contextSet [∀ a, IsK45Frame (R a)] :
-    {v | w ~[rel R] v} = ⋃ a, Stalnaker1978.contextSet R a w := by
+    {v | w ~[rel R] v} = ⋃ a, Stalnaker1978.contextSet R R a w := by
   ext v
-  simp [← iUnion_presuppositionRel (R := R), Stalnaker1978.contextSet]
+  simp [← acceptanceRel_self, Stalnaker1978.contextSet,
+    ← iUnion_presuppositionRel fun a ↦ IsK45Frame.subset_comp_self (R := R a)]
 
 /-- If the context is defective, one of the participants has a false belief. -/
-theorem exists_false_belief_of_not_isNondefective (h : ¬ IsNondefective R w) :
-    ∃ a φ, □[R a] φ w ∧ ¬ φ w := by
+theorem exists_false_belief_of_not_isNondefective (h : ¬ IsNondefective B A w) :
+    ∃ a φ, □[B a] φ w ∧ ¬ φ w := by
   simp only [IsNondefective, not_forall] at h
   obtain ⟨a, φ, ha, hφ⟩ := h
-  exact ⟨a, □[rel R] φ, box_presuppositionRel.1 ha, hφ⟩
+  exact ⟨a, □[acceptanceRel B A] φ, box_presuppositionRel.1 ha, hφ⟩
 
 end Belief
 
@@ -111,35 +109,6 @@ theorem box_bob_of_box_rel (h : □[rel R] (□[R .alice] (□[rel R] φ)) w)
   fun v hv ↦ hb v hv fun u hu ↦ h v (subset_rel _ hv) u hu u (rel_self_of_rel (subset_rel _ hu))
 
 end Accommodation
-
-/-! ### Common ground based on acceptance -/
-
-section Acceptance
-
-variable {ι W : Type*} {B A : ι → SetRel W W} {φ : W → Prop} {w : W}
-
-/-- If participants accept whatever they believe they accept, a proposition is common ground if and
-only if everyone presupposes it. -/
-theorem box_acceptanceRel_iff_forall_box (h : ∀ a, A a ⊆ B a ○ A a) :
-    □[acceptanceRel B A] φ w ↔ ∀ a, □[B a] (□[acceptanceRel B A] φ) w := by
-  refine ⟨fun hφ a v hv x ⟨u, hu, hx⟩ ↦ hφ x ⟨u, hu.head (Set.mem_iUnion.2 ⟨a, hv⟩), hx⟩, ?_⟩
-  rintro hφ x ⟨u, hu, hx⟩
-  obtain rfl | ⟨v, hv, hvu⟩ := hu.cases_head
-  · obtain ⟨a, ha⟩ := Set.mem_iUnion.1 hx
-    obtain ⟨v, hv, hvx⟩ := h a ha
-    exact hφ a v hv x ⟨v, .refl, Set.mem_iUnion.2 ⟨a, hvx⟩⟩
-  · obtain ⟨a, ha⟩ := Set.mem_iUnion.1 hv
-    exact hφ a v ha x ⟨u, hvu, hx⟩
-
-/-- If participants accept whatever they believe they accept, everyone's beliefs about the common
-ground are correct if and only if everyone presupposes the same things. -/
-theorem forall_box_imp_iff (h : ∀ a, A a ⊆ B a ○ A a) :
-    (∀ a φ, □[B a] (□[acceptanceRel B A] φ) w → □[acceptanceRel B A] φ w) ↔
-      ∀ a b φ, □[B a] (□[acceptanceRel B A] φ) w → □[B b] (□[acceptanceRel B A] φ) w :=
-  ⟨fun hw a b φ ha ↦ (box_acceptanceRel_iff_forall_box h).1 (hw a φ ha) b,
-    fun hw a φ ha ↦ (box_acceptanceRel_iff_forall_box h).2 fun b ↦ hw a b φ ha⟩
-
-end Acceptance
 
 /-! ### Beliefs that single out a world -/
 
@@ -212,9 +181,11 @@ variable {φ : Drink → Prop} {w : Drink}
 
 /-- Bob believes that the context is defective. -/
 theorem box_bob_not_isNondefective :
-    □[belief .bob] (fun w ↦ ¬ IsNondefective belief w) .perrier := by
+    □[belief .bob] (fun w ↦ ¬ IsNondefective belief belief w) .perrier := by
   simp only [box_belief_bob]
-  exact fun h ↦ nomatch (box_rel_belief.1 (h .alice IsMartini (by simp [box_presuppositionRel]))).1
+  intro h
+  have := h .alice IsMartini (by simp [box_presuppositionRel])
+  simp [IsMartini] at this
 
 /-- Neither common belief nor presupposition is subject to negative introspection. It is not common
 belief that the man is drinking a martini, but this is not itself common belief, since Alice is
@@ -222,19 +193,20 @@ wrong about it. Bob, who knows this, does not presuppose that he does not presup
 theorem not_negative_introspection :
     (¬ □[rel belief] IsMartini .perrier ∧
       ¬ □[rel belief] (fun w ↦ ¬ □[rel belief] IsMartini w) .perrier) ∧
-    ¬ □[presuppositionRel belief .bob] IsMartini .perrier ∧
-      ¬ □[presuppositionRel belief .bob]
-        (fun w ↦ ¬ □[presuppositionRel belief .bob] IsMartini w) .perrier := by
+    ¬ □[presuppositionRel belief belief .bob] IsMartini .perrier ∧
+      ¬ □[presuppositionRel belief belief .bob]
+        (fun w ↦ ¬ □[presuppositionRel belief belief .bob] IsMartini w) .perrier := by
   simp [box_presuppositionRel]
 
 -- n. 12: a speaker need not presuppose that everyone presupposes the same things
 theorem exists_presuppositionRel_ne :
-    ∃ x y, x ~[presuppositionRel belief .bob] y ∧
-      ¬ ∀ z, y ~[presuppositionRel belief .bob] z ↔ y ~[presuppositionRel belief .alice] z := by
-  refine ⟨.perrier, .perrier, ⟨_, rfl, subset_rel Person.bob rfl⟩, fun h ↦ ?_⟩
-  have h' : □[presuppositionRel belief .alice] IsMartini .perrier := by
+    ∃ x y, x ~[presuppositionRel belief belief .bob] y ∧
+      ¬ ∀ z, y ~[presuppositionRel belief belief .bob] z ↔
+        y ~[presuppositionRel belief belief .alice] z := by
+  refine ⟨.perrier, .perrier, ⟨_, rfl, .perrier, .refl, Set.mem_iUnion.2 ⟨.bob, rfl⟩⟩, fun h ↦ ?_⟩
+  have h' : □[presuppositionRel belief belief .alice] IsMartini .perrier := by
     simp [box_presuppositionRel]
-  exact nomatch h' .perrier ((h _).1 ⟨_, rfl, subset_rel Person.bob rfl⟩)
+  exact nomatch h' .perrier ((h _).1 ⟨_, rfl, .perrier, .refl, Set.mem_iUnion.2 ⟨.bob, rfl⟩⟩)
 
 /-- That it is common belief that Alice believes `φ` to be common belief does not make `φ` common
 belief when Bob does not believe it. -/
@@ -244,13 +216,12 @@ theorem box_rel_box_alice_and_not_box_rel :
   simp
 
 /-- When Bob accepts what Alice presupposes, that the man is drinking a martini is common ground,
-although Bob does not believe it, and everyone is right about the common ground. -/
+although Bob does not believe it, and the context is nondefective. -/
 theorem accommodation :
     □[acceptanceRel belief acceptance] IsMartini .perrier ∧ ¬ □[belief .bob] IsMartini .perrier ∧
-      ∀ a φ, □[belief a] (□[acceptanceRel belief acceptance] φ) .perrier →
-        □[acceptanceRel belief acceptance] φ .perrier := by
+      IsNondefective belief acceptance .perrier := by
   refine ⟨by simp, by simp, ?_⟩
-  rintro (_ | _) φ <;> simp
+  rintro (_ | _) φ <;> simp [box_presuppositionRel]
 
 /-- It may be common belief that the man is drinking Perrier and common ground that he is drinking a
 martini. -/
@@ -273,7 +244,7 @@ end Martini
 /-- The context may be defective although everyone believes that it is nondefective. -/
 theorem exists_box_isNondefective_not_isNondefective :
     ∃ (W : Type) (R : Person → SetRel W W) (w : W), (∀ a, IsKD45Frame (R a)) ∧
-      (∀ a, □[R a] (IsNondefective R) w) ∧ ¬ IsNondefective R w := by
+      (∀ a, □[R a] (IsNondefective R R) w) ∧ ¬ IsNondefective R R w := by
   -- at `none` each believes in the world `some a` of their own, where all beliefs are true
   let R (a : Person) : SetRel (Option Person) (Option Person) :=
     (fun w ↦ some (w.getD a) : Option Person → Option Person).graph
@@ -281,13 +252,15 @@ theorem exists_box_isNondefective_not_isNondefective :
   · by_contra h
     obtain ⟨b, φ, hb, hφ⟩ := exists_false_belief_of_not_isNondefective h
     exact hφ (hb _ rfl)
-  · have key {v} (hv : Relation.TransGen (· ~[⋃ a, R a] ·) (some .alice) v) :
+  · rw [IsNondefective, acceptanceRel_self] at h
+    have key {v} (hv : Relation.TransGen (· ~[⋃ a, R a] ·) (some .alice) v) :
         v = some .alice := by
       induction hv with
       | single hv => obtain ⟨_, rfl⟩ := Set.mem_iUnion.1 hv; rfl
       | tail _ hv ih => subst ih; obtain ⟨_, rfl⟩ := Set.mem_iUnion.1 hv; rfl
     have := h .alice (· = some .alice)
-      (box_presuppositionRel.2 (box_graph.2 fun _ hv ↦ key hv)) _ (subset_rel Person.bob rfl)
+      (box_presuppositionRel.2 <| box_graph.2 <| acceptanceRel_self ▸ fun _ hv ↦ key hv) _
+      (subset_rel Person.bob rfl)
     exact nomatch this
 
 /-! ### Beliefs about acceptance -/
@@ -297,10 +270,11 @@ not accept what they believe they accept. -/
 theorem exists_forall_box_not_box_acceptanceRel :
     ∃ (W : Type) (B A : Person → SetRel W W) (φ : W → Prop) (w : W),
       (∀ a, IsKD45Frame (B a)) ∧ (∀ a, IsKD45Frame (A a)) ∧
-      (∀ a, □[B a] (□[acceptanceRel B A] φ) w) ∧ ¬ □[acceptanceRel B A] φ w := by
+      (∀ a, □[presuppositionRel B A a] φ w) ∧ ¬ □[acceptanceRel B A] φ w := by
   refine ⟨Bool, fun _ ↦ (fun _ ↦ true : Bool → Bool).graph, fun _ ↦ (id : Bool → Bool).graph,
     (· = true), false, fun _ ↦ isKD45Frame_graph fun _ ↦ rfl, fun _ ↦ isKD45Frame_graph fun _ ↦ rfl,
-    fun _ ↦ box_graph.2 ?_, fun h ↦ nomatch h false ⟨false, .refl, Set.mem_iUnion.2 ⟨.bob, rfl⟩⟩⟩
+    fun _ ↦ box_presuppositionRel.2 (box_graph.2 ?_),
+    fun h ↦ nomatch h false ⟨false, .refl, Set.mem_iUnion.2 ⟨.bob, rfl⟩⟩⟩
   rintro _ ⟨u, hu, hv⟩
   obtain ⟨_, rfl⟩ := Set.mem_iUnion.1 hv
   obtain h | ⟨_, _, h⟩ := hu.cases_tail
