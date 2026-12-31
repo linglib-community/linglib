@@ -41,9 +41,8 @@ a spine on which no head recurs, as the categories of one extended projection do
   above it.
 * `Spine.notMem_iff_le_below`: a truncation of a spine lacks a head exactly when it lies inside
   that head's complement.
-* `Spine.mem_below_or_rel`, `Spine.rel_of_mem_below`: on a spine whose heads are pairwise
-  related from the bottom up, a head is in the complement of another or related to it from
-  above, and the heads of a complement are related to its head.
+* `Spine.mem_below_iff`: on a spine whose heads rise along an asymmetric relation, the complement
+  of a head consists of the heads related to it from below.
 
 ## Implementation notes
 
@@ -181,46 +180,24 @@ theorem below_prefix (h : c ∈ s.below d) : (s.below c).heads <+: (s.below d).h
 theorem below_le_below (h : c ∈ s.below d) : s.below c ≤ s.below d :=
   le_of_prefix (below_prefix h)
 
-/-! ### Pairwise related heads -/
+/-! ### Spines whose heads are in order -/
 
-private theorem mem_takeWhile_or_rel {r : H → H → Prop} [Std.Refl r] :
-    ∀ {l : List H}, l.Pairwise r → c ∈ l → d ∈ l → d ∈ l.takeWhile (· != c) ∨ r c d
-  | x :: l, hp, hc, hd => by
-    obtain ⟨hx, hl⟩ := List.pairwise_cons.1 hp
-    by_cases hxc : x = c
-    · subst hxc
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact .inr (refl _)
-      · exact .inr (hx d hd)
-    · have hc' : c ∈ l := (List.mem_cons.1 hc).resolve_left (Ne.symm hxc)
-      rw [List.takeWhile_cons_of_pos (by simpa using hxc)]
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact .inl List.mem_cons_self
-      · exact (mem_takeWhile_or_rel hl hc' hd).imp (List.mem_cons_of_mem _) id
-
-private theorem rel_of_mem_takeWhile {r : H → H → Prop} :
-    ∀ {l : List H}, l.Pairwise r → c ∈ l → d ∈ l.takeWhile (· != c) → r d c
-  | x :: l, hp, hc, hd => by
-    obtain ⟨hx, hl⟩ := List.pairwise_cons.1 hp
-    by_cases hxc : x = c
-    · simp [hxc] at hd
-    · have hc' : c ∈ l := (List.mem_cons.1 hc).resolve_left (Ne.symm hxc)
-      rw [List.takeWhile_cons_of_pos (by simpa using hxc)] at hd
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact hx c hc'
-      · exact rel_of_mem_takeWhile hl hc' hd
-
-/-- On a spine whose heads are pairwise related from the bottom up, a head lies in the complement
-of another or is related to it from above. -/
-theorem mem_below_or_rel {r : H → H → Prop} [Std.Refl r] (hs : s.heads.Pairwise r) (hc : c ∈ s)
-    (hd : d ∈ s) : d ∈ s.below c ∨ r c d :=
-  mem_takeWhile_or_rel hs hc hd
-
-/-- On a spine whose heads are pairwise related from the bottom up, the heads of the complement
-of a head are related to it. -/
-theorem rel_of_mem_below {r : H → H → Prop} (hs : s.heads.Pairwise r) (hc : c ∈ s)
-    (hd : d ∈ s.below c) : r d c :=
-  rel_of_mem_takeWhile hs hc hd
+/-- On a spine whose heads rise along an asymmetric relation, the complement of a head consists of
+the heads of the spine related to it from below. -/
+theorem mem_below_iff {r : H → H → Prop} [Std.Asymm r] (hs : s.heads.Pairwise r) (hc : c ∈ s) :
+    d ∈ s.below c ↔ d ∈ s ∧ r d c := by
+  obtain ⟨l₁, l₂, h, hl⟩ := List.eq_append_cons_of_mem hc
+  have hb : (s.below c).heads = l₁ := by
+    rw [heads_below, h,
+      List.takeWhile_append_of_pos fun x hx ↦ bne_iff_ne.2 fun (e : x = c) ↦ hl (e ▸ hx)]
+    simp
+  rw [h, List.pairwise_append, List.pairwise_cons] at hs
+  simp only [mem_def, hb, h, List.mem_append, List.mem_cons]
+  refine ⟨fun hd ↦ ⟨.inl hd, hs.2.2 d hd c List.mem_cons_self⟩, ?_⟩
+  rintro ⟨hd | rfl | hd, hr⟩
+  · exact hd
+  · exact absurd hr (Std.Irrefl.irrefl _)
+  · exact absurd hr (Std.Asymm.asymm _ _ (hs.2.1.1 d hd))
 
 /-! ### Shells of a head -/
 
