@@ -7,12 +7,13 @@ module
 
 public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
-public import Linglib.Syntax.Anaphora.Basic
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Complement
+public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Basic
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Ellipsis
@@ -30,6 +31,13 @@ site. A mismatch, as of voice, is therefore tolerated if and only if the ellipsi
 Ranero's *nondistinctness* condition weakens agreement to the absence of a clash and compares the
 two phrases only in the argument domain, the deleted sites up to Voice.
 
+Hankamer and Sag divide anaphoric processes into two kinds. A *surface* anaphor is derived by
+deletion under identity with a linguistic antecedent, so its site keeps the structure of the elided
+phrase, as in VP-ellipsis, sluicing, NP-ellipsis, and argument ellipsis. A *deep* anaphor is a
+pro-form with no internal structure, as are null complement anaphora, *pro*, empty nouns, and
+*do it*. The division is of anaphoric processes and not of nominals, and is independent of the
+binding classes.
+
 ## Main definitions
 
 * `Spine.Site`, `Spine.rank`: the sites of a spine and their interleaved order.
@@ -39,6 +47,7 @@ two phrases only in the argument domain, the deleted sites up to Voice.
   `Minimalist.Ellipsis.argumentDomain`, and the nondistinctness condition
   `Minimalist.Ellipsis.Nondistinct`.
 * `Minimalist.AgainReading`: the two readings of *again* and their adjunction sites.
+* `Anaphor.Depth`: the depth of an anaphoric process, deep or surface.
 * `Minimalist.NullSite`: a null site of a spine, an [E] deletion domain, or a null pro-form, with
   `Minimalist.NullSite.depth`, its depth as an anaphor.
 
@@ -65,6 +74,12 @@ the spine lacks is ranked above every site of the spine and so is never deleted.
 from [E] carries a site of its deletion domain, since a head at the bottom of a spine has no
 complement to silence; with that witness every surface site leaves a site unpronounced.
 
+Depth is defined by internal structure alone. The other properties that Hankamer and Sag associated
+with it, such as pragmatic control and the missing-antecedent phenomenon, are tests for that
+structure. Merchant keeps extraction, agreement, and inverse scope as diagnostics of ellipsis and
+sets pragmatic control aside, since an ellipsis can be pragmatically controlled under limited
+conditions. Landau adds a test that decides depth where extraction and agreement cannot.
+
 ## TODO
 
 * The licensing condition on [E], that the elided complement be given, and the semantic identity
@@ -81,9 +96,19 @@ complement to silence; with that witness every surface site leaves a site unpron
 * [liptak-saab-2014]
 * [benz-salzmann-2025]
 * [hankamer-sag-1976]
+* [merchant-2013-diagnosing]
+* [landau-2026]
 -/
 
 @[expose] public section
+
+/-- The depth of an anaphoric process [hankamer-sag-1976]. A `surface` anaphor is derived by
+deletion under identity and keeps the structure of the elided phrase; a `deep` anaphor is a
+pro-form without internal structure. -/
+inductive Anaphor.Depth where
+  | deep
+  | surface
+  deriving DecidableEq, Repr, Fintype
 
 namespace Spine
 
