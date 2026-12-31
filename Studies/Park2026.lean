@@ -29,8 +29,8 @@ ellipsis site wrongly predicts the reading of the full sentence.
 
 The movement need not be assumed. The silent predicate has to be recoverable from an antecedent in
 the positive form, *nelp-un cip* 'a big house', which has no phrase of *te*. If *te* were in place
-in the silent predicate it would match nothing there. The same condition holds of the ellipsis inside
-the than-clause, where it settles whether the than-clause has a negation of its own.
+in the silent predicate it would match nothing there. The same condition holds of the ellipsis
+inside the than-clause, where it settles whether the than-clause has a negation of its own.
 
 ## Main definitions
 
