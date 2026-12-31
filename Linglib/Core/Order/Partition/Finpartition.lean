@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Finset.Lattice.Pi
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Data.Fintype.Pi
@@ -113,22 +114,12 @@ variable [DecidableEq ι]
 variable (φ) in
 /-- The minterms of a family join to `⊤`. -/
 theorem sup_minterm : univ.sup (minterm φ) = ⊤ := by
-  suffices ∀ s : Finset ι,
-      univ.sup (fun σ : ι → Bool ↦ s.inf fun i ↦ if σ i then φ i else (φ i)ᶜ) = ⊤ from this univ
-  intro s
-  induction s using Finset.induction with
-  | empty => simp [sup_const univ_nonempty]
-  | insert j s hj ih =>
-    refine eq_top_iff.2 (ih.symm.trans_le (Finset.sup_le fun σ _ ↦ ?_))
-    set g : (ι → Bool) → α := fun τ ↦ s.inf fun i ↦ if τ i then φ i else (φ i)ᶜ
-    have hg (b : Bool) : g (Function.update σ j b) = g σ :=
-      Finset.inf_congr rfl fun i hi ↦ by rw [Function.update_of_ne (ne_of_mem_of_not_mem hi hj)]
-    calc g σ = (φ j ⊓ g σ) ⊔ ((φ j)ᶜ ⊓ g σ) := by rw [← inf_sup_right, sup_compl_eq_top, top_inf_eq]
-      _ ≤ _ := by
-        refine sup_le (le_sup_of_le (mem_univ (Function.update σ j true)) (le_of_eq ?_))
-          (le_sup_of_le (mem_univ (Function.update σ j false)) (le_of_eq ?_))
-        · rw [Finset.inf_insert, Function.update_self, ← hg true]; rfl
-        · rw [Finset.inf_insert, Function.update_self, ← hg false]; rfl
+  have h := inf_sup univ (fun _ : ι ↦ (univ : Finset Bool)) fun i b ↦ if b then φ i else (φ i)ᶜ
+  simp only [Fintype.univ_bool, sup_insert, sup_singleton, ite_true, Bool.false_eq_true, ite_false,
+    sup_compl_eq_top, inf_top] at h
+  rw [eq_top_iff, h]
+  exact Finset.sup_le fun g _ ↦ le_sup_of_le (mem_univ fun i ↦ g i (mem_univ i)) <|
+    Finset.le_inf fun i _ ↦ inf_le (mem_attach _ ⟨i, mem_univ i⟩)
 
 /-- A nonzero element meets some minterm. -/
 theorem exists_not_disjoint_minterm {x : α} (hx : x ≠ ⊥) : ∃ σ, ¬ Disjoint x (minterm φ σ) := by

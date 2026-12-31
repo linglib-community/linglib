@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Order.Partition.Finpartition
 public import Linglib.Logic.Aristotelian.Diagram.Basic
+public import Mathlib.Combinatorics.SetFamily.Intersecting
 
 /-!
 # Consistent polarity assignments and the canonical diagram
@@ -29,9 +30,9 @@ bound.
 ## Implementation notes
 
 Two literals are contradictory or contrary exactly when they are disjoint
-(`disjoint_iff_isCompl_or_isContrary`), which is how `Consistent` states Demey's condition. Demey
-argues informally that his consistent conjunctions form the largest partition an Aristotelian family
-can induce; `card_parts_minterms_canonical` proves it.
+(`disjoint_iff_isCompl_or_isContrary`), so `Consistent` states Demey's condition by mathlib's
+`Set.Intersecting`. Demey argues informally that his consistent conjunctions form the largest
+partition an Aristotelian family can induce; `card_parts_minterms_canonical` proves it.
 
 ## References
 
@@ -59,23 +60,27 @@ theorem minterm_le_literal [Fintype ι] (σ : ι → Bool) (i : ι) :
 two of its literals are contradictory or contrary, that is disjoint ([demey-2018] Section 4,
 [demey-smessaert-2024] Definition 9). -/
 def Consistent (φ : ι → α) (σ : ι → Bool) : Prop :=
-  ∀ i j, ¬ Disjoint (literal (φ i) (σ i)) (literal (φ j) (σ j))
-
-instance [Fintype ι] [DecidableRel (Disjoint : α → α → Prop)] : DecidablePred (Consistent φ) :=
-  fun _ ↦ inferInstanceAs (Decidable (∀ _ _, _))
+  (Set.range fun i ↦ literal (φ i) (σ i)).Intersecting
 
 variable {σ : ι → Bool}
 
+theorem consistent_iff :
+    Consistent φ σ ↔ ∀ i j, ¬ Disjoint (literal (φ i) (σ i)) (literal (φ j) (σ j)) := by
+  simp [Consistent, Set.Intersecting]
+
+instance [Fintype ι] [DecidableRel (Disjoint : α → α → Prop)] : DecidablePred (Consistent φ) :=
+  fun _ ↦ decidable_of_iff' _ consistent_iff
+
 /-- Consistency depends only on the Aristotelian relations. -/
 theorem AristotelianIso.consistent_comp_iff (e : AristotelianIso φ φ') :
-    Consistent (φ' ∘ e) σ ↔ Consistent φ σ :=
-  forall₂_congr fun i j ↦ (e.disjoint_literal_iff (σ i) (σ j) i j).not
+    Consistent (φ' ∘ e) σ ↔ Consistent φ σ := by
+  simp only [consistent_iff, Function.comp_apply, e.disjoint_literal_iff]
 
 variable [Fintype ι]
 
 /-- A nonzero minterm is at a consistent assignment ([demey-2018] Section 4). -/
-theorem consistent_of_minterm_ne_bot (h : minterm φ σ ≠ ⊥) : Consistent φ σ := fun i j hd ↦
-  h <| le_bot_iff.1 <| (le_inf (minterm_le_literal σ i) (minterm_le_literal σ j)).trans hd.le_bot
+theorem consistent_of_minterm_ne_bot (h : minterm φ σ ≠ ⊥) : Consistent φ σ :=
+  consistent_iff.2 fun i j hd ↦ h <| le_bot_iff.1 <| (le_inf (minterm_le_literal σ i) (minterm_le_literal σ j)).trans hd.le_bot
 
 /-- A consistent assignment whose literals all lie above one of two of them has a nonzero
 minterm: the minterm is the meet of those two literals, which are not disjoint
@@ -83,7 +88,7 @@ minterm: the minterm is the meet of those two literals, which are not disjoint
 theorem minterm_ne_bot_of_consistent {i j : ι} (hσ : Consistent φ σ)
     (h : ∀ k, literal (φ i) (σ i) ≤ literal (φ k) (σ k) ∨
       literal (φ j) (σ j) ≤ literal (φ k) (σ k)) :
-    minterm φ σ ≠ ⊥ := fun h0 ↦ hσ i j <| disjoint_iff_inf_le.2 <|
+    minterm φ σ ≠ ⊥ := fun h0 ↦ consistent_iff.1 hσ i j <| disjoint_iff_inf_le.2 <|
   (Finset.le_inf fun k _ ↦ (h k).elim inf_le_left.trans inf_le_right.trans).trans_eq h0
 
 variable (e : AristotelianIso φ φ')
@@ -175,7 +180,8 @@ theorem disjoint_literal_canonical_iff (a b : Bool) (i j : ι) :
     Disjoint (literal (canonical φ i) a) (literal (canonical φ j) b) ↔
       Disjoint (literal (φ i) a) (literal (φ j) b) := by
   rw [literal_canonical, literal_canonical, Set.disjoint_left]
-  refine ⟨fun h ↦ by_contra fun hd ↦ ?_, fun hd τ hi hj ↦ τ.2 i j (by rwa [hi, hj])⟩
+  refine ⟨fun h ↦ by_contra fun hd ↦ ?_,
+    fun hd τ hi hj ↦ consistent_iff.1 τ.2 i j (by rwa [hi, hj])⟩
   obtain ⟨σ, hσ⟩ := exists_not_disjoint_minterm (φ := φ) (disjoint_iff.not.1 hd)
   have hne : minterm φ σ ≠ ⊥ := fun h0 ↦ hσ (h0 ▸ disjoint_bot_right)
   have hpol (k : ι) (c : Bool) (hk : literal (φ i) a ⊓ literal (φ j) b ≤ literal (φ k) c) :

@@ -17,8 +17,6 @@ under an injective homomorphism, and to the diagram of bitstrings that its minte
 * `Aristotelian.BooleanIso.toAristotelianIso`: a Boolean isomorphism is an Aristotelian one.
 * `Aristotelian.BooleanIso.ofInjective`: a diagram is Boolean isomorphic to its image under an
   injective homomorphism.
-* `Aristotelian.BooleanIso.ofMintermEqBot`: a bijection under which the same minterms vanish is a
-  Boolean isomorphism.
 * `Aristotelian.BooleanIso.toSetOfMinterms`: a diagram is Boolean isomorphic to a diagram of
   bitstrings.
 
@@ -133,16 +131,6 @@ noncomputable def ofSurjective {X T : Type*} [Fintype T] [DecidableEq T] {φ : �
   ofInjective (φ := φ) ((CompleteLatticeHom.setPreimage t).toBoundedLatticeHom.comp
     (Fintype.finsetOrderIsoSet (α := T)).toBoundedLatticeHom)
     ((Set.preimage_injective.2 ht).comp Finset.coe_injective)
-
-/-- A corner bijection is a Boolean isomorphism when the minterms of the two diagrams, matched
-along it, vanish together. -/
-noncomputable def ofMintermEqBot [Fintype ι] [DecidableEq ι] [DecidableEq α] [DecidableEq α']
-    (e : ι ≃ ι') (h : ∀ σ, minterm φ σ = ⊥ ↔ minterm (φ' ∘ e) σ = ⊥) : BooleanIso φ φ' where
-  toEquiv := e
-  closureIso := (closureOrderIsoOfMintermEqBot h).trans <|
-    Set.orderIsoOfEq _ _ (by rw [e.surjective.range_comp])
-  closureIso_corner' i :=
-    Subtype.ext (congrArg Subtype.val (closureOrderIsoOfMintermEqBot_apply h i) :)
 
 /-- Every Boolean isomorphism is an Aristotelian isomorphism ([demey-smessaert-2018] Lemma 1). -/
 def toAristotelianIso (e : BooleanIso φ φ') : AristotelianIso φ φ' where
