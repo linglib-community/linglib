@@ -19,7 +19,7 @@ also that of the additive particle. The
 remaining quantifiers are words of their own, *subete* 'all', *hotondo* 'most', and *ryōhō*
 'both'. Numeral quantifiers such as *nan-nin-ka* 'several people'
 float away from their noun phrase, and *dare-mo* under clausemate negation is the negative
-indefinite of `Languages/Japanese/PolarityItems.lean`. The demonstrative determiners *kono*, *sono*,
+indefinite of `Languages/Japanese/Indefinites.lean`. The demonstrative determiners *kono*, *sono*,
 and *ano* are Tsujimura's ko-so-a series before a noun.
 
 ## Main definitions
