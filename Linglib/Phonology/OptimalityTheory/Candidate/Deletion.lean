@@ -27,7 +27,8 @@ insertion.
 
 ## Main results
 
-* `Coindexation.maxViolOn_eraseIdxs`: positional MAX on a deletion.
+* `Coindexation.map_unmatched_eraseIdxs`: the unmatched positions of a deletion are the deleted
+  ones.
 * `Coindexation.contigIViol_eraseIdx_eq_zero_iff`: I-CONTIG allows deletion at the edges alone.
 * `Coindexation.contigOViol_insertIdx_eq_zero_iff`: O-CONTIG allows insertion at the edges alone.
 * `Coindexation.uniformityViol_coalesce`: a merger violates UNIFORMITY once.
@@ -99,13 +100,10 @@ unchanged. -/
 def eraseIdx (s : List α) (i : Fin s.length) : Coindexation BinaryRole α :=
   ofOutput s ((indexed s).eraseIdx i)
 
-/-- A deletion of the positions `D` violates a positional MAX once for each protected position
-in `D`. -/
-theorem maxViolOn_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) (P : ℕ → Prop)
-    [DecidablePred P] :
-    ((eraseIdxs s D).rel .lhs .rhs).maxViolOn (fun k : Fin _ ↦ P k) = (D.filter P).card := by
-  rw [eraseIdxs, maxViolOn_ofOutput]
-  congr 1
+/-- The unmatched positions of a deletion are the deleted ones. -/
+theorem map_unmatched_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) :
+    ((eraseIdxs s D).rel .lhs .rhs).unmatched.map Fin.valEmbedding = D := by
+  rw [eraseIdxs, map_unmatched_ofOutput]
   ext k
   have := hD k
   simp only [Finset.mem_filter, Finset.mem_range, List.mem_flatMap, List.mem_filter, mem_indexed]
@@ -127,17 +125,16 @@ private theorem mem_flatMap_indices_eraseIdx {k : ℕ} :
   simp [List.mem_eraseIdx_iff_getElem, Segment.ofIndex]
   grind
 
-theorem maxViolOn_eraseIdx (P : ℕ → Prop) [DecidablePred P] :
-    ((eraseIdx s i).rel .lhs .rhs).maxViolOn (fun k : Fin _ ↦ P k) = if P i then 1 else 0 := by
-  rw [eraseIdx, maxViolOn_ofOutput, ← Finset.card_singleton (i : ℕ), ← Finset.card_empty (α := ℕ),
-    ← apply_ite Finset.card]
-  congr 1
+theorem map_unmatched_eraseIdx :
+    ((eraseIdx s i).rel .lhs .rhs).unmatched.map Fin.valEmbedding = {(i : ℕ)} := by
+  rw [eraseIdx, map_unmatched_ofOutput]
   ext k
-  simp only [mem_flatMap_indices_eraseIdx, Finset.mem_filter, Finset.mem_range]
-  split_ifs <;> grind
+  simp only [mem_flatMap_indices_eraseIdx, Finset.mem_filter, Finset.mem_range,
+    Finset.mem_singleton]
+  grind
 
 theorem maxViol_eraseIdx : ((eraseIdx s i).rel .lhs .rhs).maxViol = 1 := by
-  simpa using maxViolOn_eraseIdx (i := i) fun _ ↦ True
+  rw [maxViol, ← Finset.card_map Fin.valEmbedding, map_unmatched_eraseIdx, Finset.card_singleton]
 
 theorem depViol_eraseIdx : ((eraseIdx s i).rel .lhs .rhs).depViol = 0 :=
   depViol_ofOutput_of_subset (List.eraseIdx_subset ..)

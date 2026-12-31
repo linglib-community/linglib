@@ -163,25 +163,21 @@ theorem dom_rel_of_toward : (c.rel r₁ r₂).rel.dom =
     Fin.exists_iff]
   exact ⟨fun ⟨j, hj, hk⟩ ↦ ⟨_, ⟨j, hj, rfl⟩, hk⟩, fun ⟨_, ⟨j, hj, rfl⟩, hk⟩ ↦ ⟨j, hj, hk⟩⟩
 
-/-- MAX counts the positions of the indexed string that no segment of the other bears as an
-index. -/
-theorem maxViolOn_of_toward (P : ℕ → Prop) [DecidablePred P] :
-    (c.rel r₁ r₂).maxViolOn (fun i : Fin _ ↦ P i) =
-      ((Finset.range s.length).filter fun k ↦
-        P k ∧ k ∉ (c.toward r₂ r₁).flatMap (·.indices)).card := by
-  rw [maxViolOn, ← Finset.card_map Fin.valEmbedding]
-  congr 1
+/-- The unmatched positions of the indexed string are those that no segment of the other bears as
+an index. -/
+theorem map_unmatched_of_toward : (c.rel r₁ r₂).unmatched.map Fin.valEmbedding =
+    (Finset.range s.length).filter (· ∉ (c.toward r₂ r₁).flatMap (·.indices)) := by
   ext k
-  have hd (i) : i ∈ (c.rel r₁ r₂).image Prod.fst ↔
-      (i : ℕ) ∈ (c.toward r₂ r₁).flatMap (·.indices) := by
-    rw [← Finset.mem_coe, ← dom_rel, dom_rel_of_toward h]; exact Iff.rfl
-  simp only [Finset.mem_map, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, hd,
+  have hd (i) : (∀ j, (i, j) ∉ c.rel r₁ r₂) ↔
+      (i : ℕ) ∉ (c.toward r₂ r₁).flatMap (·.indices) := by
+    rw [← not_exists]; exact not_congr (Set.ext_iff.1 (dom_rel_of_toward h) i)
+  simp only [Finset.mem_map, mem_unmatched, Finset.mem_filter, hd,
     Fin.valEmbedding_apply, Fin.exists_iff, Finset.mem_range, ← length_form_of_toward h]
   exact ⟨fun ⟨_, hk, hP, e⟩ ↦ e ▸ ⟨hk, hP⟩, fun ⟨hk, hP⟩ ↦ ⟨k, hk, hP, rfl⟩⟩
 
 theorem maxViol_of_toward : (c.rel r₁ r₂).maxViol =
     ((Finset.range s.length).filter (· ∉ (c.toward r₂ r₁).flatMap (·.indices))).card := by
-  simpa using maxViolOn_of_toward h fun _ ↦ True
+  rw [← map_unmatched_of_toward h, Finset.card_map, maxViol]
 
 /-- DEP counts the segments of the other string that bear no index of a position. -/
 theorem depViol_of_toward : (c.rel r₁ r₂).depViol =
@@ -238,11 +234,10 @@ variable (s : List α) (t : List (Segment α))
 @[simp] theorem string_ofOutput_rhs : (ofOutput s t).string .rhs = t.map (·.seg) := by
   simp [string, ofOutput, Function.comp_def]
 
-/-- MAX counts the positions of the input that the output does not bear as an index. -/
-theorem maxViolOn_ofOutput (P : ℕ → Prop) [DecidablePred P] :
-    ((ofOutput s t).rel .lhs .rhs).maxViolOn (fun i : Fin _ ↦ P i) =
-      ((Finset.range s.length).filter fun k ↦ P k ∧ k ∉ t.flatMap (·.indices)).card := by
-  simpa using maxViolOn_of_toward (toward_ofOutput_lhs_rhs s t) P
+/-- The unmatched positions of the input are those that the output does not bear as an index. -/
+theorem map_unmatched_ofOutput : ((ofOutput s t).rel .lhs .rhs).unmatched.map Fin.valEmbedding =
+    (Finset.range s.length).filter (· ∉ t.flatMap (·.indices)) := by
+  simpa using map_unmatched_of_toward (toward_ofOutput_lhs_rhs s t)
 
 theorem maxViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).maxViol =
     ((Finset.range s.length).filter (· ∉ t.flatMap (·.indices))).card := by
@@ -269,7 +264,7 @@ theorem uniformityViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).uniformityViol 
         (i : ℕ) ∈ (((ofOutput s t).form .rhs)[(j : ℕ)]).2 .lhs := by
     rw [← inv_rel, mem_inv, mem_rel_of_toward (toward_ofOutput_lhs_rhs s t)]
   have hcard (j : Fin ((ofOutput s t).form .rhs).length) :
-      (((ofOutput s t).rel .rhs .lhs).filter fun x ↦ x.1 = j).card =
+      ((ofOutput s t).rel .rhs .lhs).degree j =
         ((Finset.range s.length).filter
           (· ∈ (((ofOutput s t).form .rhs)[(j : ℕ)]).2 .lhs)).card := by
     refine Finset.card_bij (fun x _ ↦ (x.2 : ℕ)) ?_ ?_ ?_

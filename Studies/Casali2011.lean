@@ -416,7 +416,7 @@ variable {ι : Type*} (P : ι → ℕ → Prop) [∀ p, DecidablePred (P p)]
 constraints of tableau (30). -/
 def joint (d : Constraint (List SyllabifiedSegment)) (x : Candidate) : Con ⊕ ι → ℕ
   | .inl j => marks d x j
-  | .inr p => (x.corr.rel .lhs .rhs).maxViolOn fun k : Fin _ ↦ P p k
+  | .inr p => ((x.corr.rel .lhs .rhs).unmatched.filter fun k : Fin _ ↦ P p k).card
 
 /-- `protects P k` holds of the MAX constraints that protect the position `k`, general MAX
 among them. -/
@@ -438,7 +438,8 @@ theorem joint_elide (hd : d = noHiatus ∨ d = onset) (e : ElidedVowel) :
   · simp [joint, marks_cand ha hb hv hc hd (o := .elide e) (by simp), protects, cost,
       Pi.single_apply]
   · simpa [joint, protects, cand, corr] using
-      Coindexation.maxViolOn_eraseIdx (s := input l r a b) (i := ⟨_, elided_lt l r a b e⟩) (P p)
+      (Constraint.maxAt_singleton_eq_card_unmatched (P p) (s := input l r a b)
+        ⟨_, elided_lt l r a b e⟩).symm
 
 theorem joint_of_cost_ne_max [DecidableEq ι] (hd : d = noHiatus ∨ d = onset) (hC : AfterC l)
     {o : Outcome} (ho : cost o ≠ .max) :
@@ -450,8 +451,7 @@ theorem joint_of_cost_ne_max [DecidableEq ι] (hd : d = noHiatus ∨ d = onset) 
   · simp [joint, hm, Pi.single_apply]
   · have h : (((cand l r a b v c false o).corr).rel .lhs .rhs).maxViol = 0 := by
       simpa [marks, common, ho.symm] using congrFun hm .max
-    simpa [joint, h] using maxViolOn_le_maxViol (fun k : Fin _ ↦ P p k)
-      ((cand l r a b v c false o).corr.rel .lhs .rhs)
+    simp [joint, Finset.card_eq_zero.1 h]
 
 /-- An elision beats a candidate that deletes nothing iff the constraint that the candidate
 violates dominates every MAX constraint that protects the elided vowel. -/

@@ -206,12 +206,12 @@ variable (P Q : ∀ a : List α, Fin a.length → Prop) [∀ a, DecidablePred (P
 /-- MAX restricted to `P` and `Q` counts the underlying segments in `P` that have no correspondent
 in `Q`. -/
 def maxOn : Constraint (Candidate α) := fun c ↦
-  maxViolOn (P c.input) (c.corr.filter fun x ↦ Q c.output x.2)
+  ((unmatched (c.corr.filter fun x ↦ Q c.output x.2)).filter (P c.input)).card
 
 /-- DEP restricted to `P` and `Q` counts the surface segments in `Q` that have no correspondent
 in `P`. -/
 def depOn : Constraint (Candidate α) := fun c ↦
-  depViolOn (Q c.output) (c.corr.filter fun x ↦ P c.input x.1)
+  ((inv (c.corr.filter fun x ↦ P c.input x.1)).unmatched.filter (Q c.output)).card
 
 variable {P Q}
 
@@ -219,33 +219,28 @@ variable {P Q}
 theorem ficComp_maxOn
     (h : ∀ c ∈ G, ∀ i j, (i, j) ∈ c.corr → P _ i → Q _ j → P _ j) : FICComp G (maxOn P Q) := by
   intro a b c R S hR _ h0
-  simp only [maxOn, maxViolOn, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset] at h0 ⊢
+  simp only [maxOn, Finset.card_eq_zero, Finset.filter_eq_empty_iff, mem_unmatched,
+    Finset.mem_filter, not_and] at h0
   refine Finset.card_le_card fun i hi ↦ ?_
-  simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-    Prod.exists, exists_and_right, exists_eq_right, not_exists, not_and, mem_comp] at hi ⊢
-  refine ⟨hi.1, fun j hj hQ ↦ ?_⟩
-  have := h0 (Finset.mem_filter.2 ⟨Finset.mem_univ j, h _ hR i j hj hi.1 hQ⟩)
-  simp only [Finset.mem_image, Finset.mem_filter, Prod.exists, exists_and_right,
-    exists_eq_right] at this
-  obtain ⟨k, hk, hQk⟩ := this
-  exact hi.2 k ⟨j, hj, hk⟩ hQk
+  simp only [Finset.mem_filter, mem_unmatched, mem_comp, not_and] at hi ⊢
+  exact ⟨fun j hj hQ ↦ h0 (fun k hk hQk ↦ hi.1 k ⟨j, hj, hk⟩ hQk) (h _ hR i j hj hi.2 hQ), hi.2⟩
 
 -- Lemma 3
 theorem ficComp_depOn
     (hb : ∀ c ∈ G, ∀ i j j', (i, j) ∈ c.corr → (i, j') ∈ c.corr → Q _ i → Q _ j → Q _ j' → j = j')
     (h : ∀ c ∈ G, ∀ i j, (i, j) ∈ c.corr → Q _ j → P _ i → Q _ i) : FICComp G (depOn P Q) := by
   intro a b c R S _ hS h0
-  simp only [depOn, depViolOn_eq, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset] at h0 ⊢
-  have h0' : ∀ k, Q c k → ∃ j, (j, k) ∈ S ∧ P b j := fun k hk ↦ by
-    simpa using h0 (Finset.mem_filter.2 ⟨Finset.mem_univ k, hk⟩)
+  simp only [depOn, Finset.card_eq_zero, Finset.filter_eq_empty_iff, mem_unmatched, mem_inv,
+    Finset.mem_filter, not_and] at h0
   refine Finset.card_le_card_of_forall_subsingleton (fun k j ↦ (j, k) ∈ S) (fun k hk ↦ ?_) ?_
-  · simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
-      Prod.exists, exists_eq_right, not_exists, not_and, mem_comp] at hk ⊢
-    obtain ⟨j, hj, hP⟩ := h0' k hk.1
-    exact ⟨j, ⟨h _ hS j k hj hk.1 hP, fun i hi hPi ↦ hk.2 i ⟨j, hi, hj⟩ hPi⟩, hj⟩
+  · simp only [Finset.mem_filter, mem_unmatched, mem_inv, mem_comp, not_and] at hk ⊢
+    obtain ⟨j, hj, hP⟩ : ∃ j, (j, k) ∈ S ∧ P b j := by
+      by_contra! hn
+      exact h0 hn hk.2
+    exact ⟨j, ⟨fun i hi hPi ↦ hk.1 i ⟨j, hi, hj⟩ hPi, h _ hS j k hj hk.2 hP⟩, hj⟩
   · intro j hj k hk k' hk'
-    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and] at hj hk hk'
-    exact hb _ hS j k k' hk.2 hk'.2 hj.1 hk.1.1 hk'.1.1
+    simp only [Finset.mem_filter] at hj hk hk'
+    exact hb _ hS j k k' hk.2 hk'.2 hj.2 hk.1.2 hk'.1.2
 
 /-- (57): The basic faithfulness constraints. MAX and DEP of a feature value restrict both strings
 to the segments with that value. -/
@@ -273,13 +268,9 @@ theorem IsBasic.isFaithfulness {F : Constraint (Candidate α)} (hF : IsBasic F) 
   | max => exact (isFaithful_id b).max
   | dep => exact (isFaithful_id b).dep
   | maxFeature p =>
-    simp only [maxOn, maxViolOn, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset]
-    intro i hi
-    simpa [Candidate.id] using hi
+    simp +contextual [maxOn, Candidate.id, Finset.filter_eq_empty_iff]
   | depFeature p =>
-    simp only [depOn, depViolOn_eq, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset]
-    intro i hi
-    simpa [Candidate.id] using hi
+    simp +contextual [depOn, Candidate.id, Finset.filter_eq_empty_iff]
   | uniformity => exact (isFaithful_id b).uniformity
   | linearity => exact (isFaithful_id b).linearity
   | outputAdjacency =>

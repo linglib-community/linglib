@@ -90,10 +90,6 @@ theorem card_filter_inv (R : Correspondence ι κ) (q : κ × ι → Prop) [Deci
   rw [inv, Finset.filter_map, Finset.card_map]
   rfl
 
-theorem image_fst_inv [DecidableEq κ] (R : Correspondence ι κ) :
-    R.inv.image Prod.fst = R.image Prod.snd := by
-  ext j; simp
-
 theorem dom_rel [DecidableEq ι] (R : Correspondence ι κ) : R.rel.dom = ↑(R.image Prod.fst) := by
   ext i; simp
 

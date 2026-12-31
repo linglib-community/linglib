@@ -12,11 +12,10 @@ public import Mathlib.Logic.Relator
 /-!
 # MAX, DEP, INTEGRITY, and UNIFORMITY
 
-A faithfulness constraint is a condition on a correspondence $ℜ$. MAX requires every position of
-the first structure to have a correspondent, and DEP every position of the second. INTEGRITY and
-UNIFORMITY forbid a position of the first or of the second structure from having several
-correspondents. Each constraint counts the positions that violate it. A larger correspondence
-violates MAX and DEP no more often.
+Four faithfulness constraints read the number of correspondents of a position, its degree in a
+correspondence $ℜ$. MAX counts the positions of the first structure of degree $0$, and INTEGRITY
+those of degree more than $1$. DEP and UNIFORMITY are the same two counts for the second structure.
+A larger correspondence violates MAX and DEP no more often.
 
 MAX satisfies the faithfulness triangle inequality when the first correspondence has no
 coalescence: a composite deletes no more positions than its two factors together. If the second
@@ -26,9 +25,11 @@ does not break a position.
 
 ## Main definitions
 
-* `Correspondence.maxViol`, `Correspondence.depViol`: the positions without a correspondent.
+* `Correspondence.degree R i`: the number of correspondents of the position `i`.
+* `Correspondence.unmatched R`: the positions without a correspondent.
+* `Correspondence.maxViol`, `Correspondence.depViol`: the number of positions without a
+  correspondent.
 * `Correspondence.integrityViol`, `Correspondence.uniformityViol`: the positions with several.
-* `Correspondence.maxViolOn`, `Correspondence.depViolOn`: MAX and DEP restricted to some positions.
 
 ## Main results
 
@@ -48,7 +49,9 @@ does not break a position.
 ## Implementation notes
 
 Each constraint on the range is the constraint on the domain of the converse: DEP is MAX of
-`Correspondence.inv`, and UNIFORMITY is INTEGRITY.
+`Correspondence.inv`, and UNIFORMITY is INTEGRITY. MAX restricted to some positions, as in MAX-V,
+MAX-C, and the positional faithfulness constraints, is the cardinality of a filter of
+`Correspondence.unmatched`.
 
 ## References
 
@@ -72,42 +75,52 @@ variable {ι κ μ : Type*}
 The constraints on the domain: MAX vanishes iff the domain is everything, and INTEGRITY iff the
 relation is right-unique. -/
 
+section Degree
+
+variable [DecidableEq ι]
+
+/-- The *degree* of a position is the number of its correspondents. -/
+def degree (R : Correspondence ι κ) (i : ι) : ℕ := (R.filter fun x ↦ x.1 = i).card
+
+theorem degree_eq_zero_iff {R : Correspondence ι κ} {i : ι} :
+    R.degree i = 0 ↔ ∀ j, (i, j) ∉ R := by
+  simp only [degree, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Prod.forall]
+  exact ⟨fun h j hj ↦ h i j hj rfl, fun h _ j hj e ↦ h j (e ▸ hj)⟩
+
+theorem one_lt_degree_iff {R : Correspondence ι κ} {i : ι} :
+    1 < R.degree i ↔ ∃ j j', (i, j) ∈ R ∧ (i, j') ∈ R ∧ j ≠ j' := by
+  simp only [degree, Finset.one_lt_card_iff, Finset.mem_filter, Prod.exists]
+  exact ⟨fun ⟨_, j, _, j', ⟨h, e⟩, ⟨h', e'⟩, hne⟩ ↦
+    ⟨j, j', e ▸ h, e' ▸ h', fun hj ↦ hne (Prod.ext (e.trans e'.symm) hj)⟩,
+    fun ⟨j, j', h, h', hne⟩ ↦ ⟨i, j, i, j', ⟨h, rfl⟩, ⟨h', rfl⟩, fun e ↦ hne (congrArg Prod.snd e)⟩⟩
+
+end Degree
+
 section Domain
 
 variable [Fintype ι] [DecidableEq ι]
 
-/-- MAX restricted to the positions satisfying `P` counts those without a correspondent, as in
-MAX-V, MAX-C, and the positional faithfulness constraints. -/
-def maxViolOn (P : ι → Prop) [DecidablePred P] (R : Correspondence ι κ) : ℕ :=
-  (Finset.univ.filter P \ R.image Prod.fst).card
+/-- The positions of the first string without a correspondent in the second. -/
+def unmatched (R : Correspondence ι κ) : Finset ι := Finset.univ.filter fun i ↦ R.degree i = 0
+
+@[simp] theorem mem_unmatched {R : Correspondence ι κ} {i : ι} :
+    i ∈ R.unmatched ↔ ∀ j, (i, j) ∉ R := by
+  simp [unmatched, degree_eq_zero_iff]
 
 /-- MAX counts the positions of the first string without a correspondent in the second. -/
-def maxViol (R : Correspondence ι κ) : ℕ :=
-  (Finset.univ \ R.image Prod.fst).card
+def maxViol (R : Correspondence ι κ) : ℕ := R.unmatched.card
 
 /-- INTEGRITY counts the positions of the first string with more than one correspondent. -/
-def integrityViol (R : Correspondence ι κ) : ℕ :=
-  (Finset.univ.filter fun i ↦ 1 < (R.filter fun x ↦ x.1 = i).card).card
-
-@[simp] theorem maxViolOn_true (R : Correspondence ι κ) :
-    R.maxViolOn (fun _ ↦ True) = R.maxViol := by
-  simp [maxViolOn, maxViol]
-
-theorem maxViolOn_le_maxViol (P : ι → Prop) [DecidablePred P] (R : Correspondence ι κ) :
-    R.maxViolOn P ≤ R.maxViol :=
-  Finset.card_le_card (Finset.sdiff_subset_sdiff (Finset.subset_univ _) subset_rfl)
+def integrityViol (R : Correspondence ι κ) : ℕ := (Finset.univ.filter fun i ↦ 1 < R.degree i).card
 
 theorem maxViol_eq_zero_iff (R : Correspondence ι κ) : R.maxViol = 0 ↔ R.rel.dom = Set.univ := by
-  rw [maxViol, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset, Finset.univ_subset_iff,
-    dom_rel, Finset.coe_eq_univ]
+  simp [maxViol, Finset.eq_empty_iff_forall_notMem, Set.eq_univ_iff_forall]
 
 theorem integrityViol_eq_zero_iff (R : Correspondence ι κ) :
     R.integrityViol = 0 ↔ Relator.RightUnique (· ~[R.rel] ·) := by
   simp only [integrityViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_univ,
-    forall_const, not_lt, Finset.card_le_one, Finset.mem_filter, and_imp, Prod.forall,
-    Prod.mk.injEq]
-  exact ⟨fun h i j j' hj hj' ↦ (h i j hj rfl i j' hj' rfl).2,
-    fun h i a j hj ha a' j' hj' ha' ↦ by subst ha ha'; exact ⟨rfl, h hj hj'⟩⟩
+    forall_const, one_lt_degree_iff, not_exists, not_and, not_not]
+  exact forall_congr' fun _ ↦ forall₂_congr fun _ _ ↦ Iff.rfl
 
 variable {R : Correspondence ι κ} {f : ι → κ}
 
@@ -127,7 +140,7 @@ theorem exists_rel_eq_graph (hmax : R.maxViol = 0) (hint : R.integrityViol = 0) 
 
 /-- A larger correspondence leaves fewer positions without a correspondent. -/
 theorem maxViol_anti {S : Correspondence ι κ} (h : R ⊆ S) : S.maxViol ≤ R.maxViol :=
-  Finset.card_le_card (Finset.sdiff_subset_sdiff subset_rfl (Finset.image_subset_image h))
+  Finset.card_le_card fun _ hi ↦ mem_unmatched.2 fun j hj ↦ mem_unmatched.1 hi j (h hj)
 
 end Domain
 
@@ -138,10 +151,6 @@ Each constraint on the range is the constraint on the domain of the converse. -/
 section Range
 
 variable [Fintype κ] [DecidableEq κ]
-
-/-- DEP restricted to the positions of the second string satisfying `P`. -/
-def depViolOn (P : κ → Prop) [DecidablePred P] (R : Correspondence ι κ) : ℕ :=
-  R.inv.maxViolOn P
 
 /-- DEP counts the positions of the second string without a correspondent in the first. -/
 def depViol (R : Correspondence ι κ) : ℕ :=
@@ -157,26 +166,10 @@ variable (R : Correspondence ι κ) (S : Correspondence κ ι)
 
 @[simp] theorem depViol_inv : S.inv.depViol = S.maxViol := by rw [depViol, inv_inv]
 
-@[simp] theorem maxViolOn_inv (P : κ → Prop) [DecidablePred P] :
-    R.inv.maxViolOn P = R.depViolOn P := rfl
-
-@[simp] theorem depViolOn_inv (P : κ → Prop) [DecidablePred P] :
-    S.inv.depViolOn P = S.maxViolOn P := by rw [depViolOn, inv_inv]
-
 @[simp] theorem integrityViol_inv : R.inv.integrityViol = R.uniformityViol := rfl
 
 @[simp] theorem uniformityViol_inv : S.inv.uniformityViol = S.integrityViol := by
   rw [uniformityViol, inv_inv]
-
-theorem depViolOn_eq (P : κ → Prop) [DecidablePred P] :
-    R.depViolOn P = (Finset.univ.filter P \ R.image Prod.snd).card := by
-  rw [depViolOn, maxViolOn, image_fst_inv]
-
-theorem depViol_eq : R.depViol = (Finset.univ \ R.image Prod.snd).card := by
-  rw [depViol, maxViol, image_fst_inv]
-
-@[simp] theorem depViolOn_true : R.depViolOn (fun _ ↦ True) = R.depViol :=
-  maxViolOn_true R.inv
 
 theorem depViol_eq_zero_iff : R.depViol = 0 ↔ R.rel.cod = Set.univ := by
   rw [depViol, maxViol_eq_zero_iff, rel_inv, SetRel.dom_inv]
@@ -194,13 +187,6 @@ theorem depViol_anti {T : Correspondence ι κ} (h : R ⊆ T) : T.depViol ≤ R.
 theorem depViol_eq_zero_of_graph (hf : R.rel = Function.graph f) (hsurj : Function.Surjective f) :
     R.depViol = 0 :=
   R.depViol_eq_zero_iff.2 <| hf ▸ Set.eq_univ_of_forall hsurj
-
-theorem depViolOn_of_graph [Fintype ι] (hf : R.rel = Function.graph f) (P : κ → Prop)
-    [DecidablePred P] : R.depViolOn P = (Finset.univ.filter P \ Finset.univ.image f).card := by
-  rw [depViolOn_eq]
-  congr 2
-  ext j
-  simp [mem_iff_of_graph hf]
 
 theorem uniformityViol_eq_zero_of_graph (hf : R.rel = Function.graph f)
     (hinj : Function.Injective f) : R.uniformityViol = 0 :=
@@ -229,11 +215,10 @@ variable (R) (l : List β) (m : List γ)
 first bearing `R` to no member of the second. -/
 theorem maxViol_ofRel_get :
     (ofRel R l.get m.get).maxViol = l.countP fun a ↦ ∀ b ∈ m, ¬R a b := by
-  have hset : Finset.univ \ (ofRel R l.get m.get).image Prod.fst =
+  have hset : (ofRel R l.get m.get).unmatched =
       Finset.univ.filter fun i : Fin l.length ↦ ∀ b ∈ m, ¬R (l.get i) b := by
     ext i
-    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image, mem_ofRel,
-      Prod.exists, exists_and_right, exists_eq_right, not_exists, Finset.mem_filter]
+    simp only [mem_unmatched, mem_ofRel, Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨fun h b hb ↦ by obtain ⟨j, rfl⟩ := List.mem_iff_get.1 hb; exact h j,
       fun h j ↦ h _ (List.get_mem ..)⟩
   have hcount : l.countP (fun a ↦ ∀ b ∈ m, ¬R a b) =
@@ -273,46 +258,32 @@ is deleted by the second. -/
 theorem maxViol_comp_le [DecidableEq μ] {S : Correspondence κ μ}
     (hR : R.uniformityViol = 0) : (R.comp S).maxViol ≤ R.maxViol + S.maxViol := by
   rw [uniformityViol_eq_zero_iff] at hR
-  have hsub : Finset.univ \ (R.comp S).image Prod.fst ⊆
-      (Finset.univ \ R.image Prod.fst) ∪
-        ((R.image Prod.fst) \ (R.comp S).image Prod.fst) := fun i hi ↦ by
-    by_cases h : i ∈ R.image Prod.fst
-    · exact Finset.mem_union_right _ (Finset.mem_sdiff.2 ⟨h, (Finset.mem_sdiff.1 hi).2⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, h⟩)
-  refine (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
-    (Nat.add_le_add_left ?_ _))
+  rw [Nat.add_comm, ← Nat.sub_le_iff_le_add]
+  refine (Finset.le_card_sdiff _ _).trans ?_
   refine Finset.card_le_card_of_forall_subsingleton (fun i j ↦ (i, j) ∈ R) (fun i hi ↦ ?_)
     fun j _ i hi i' hi' ↦ hR hi.2 hi'.2
-  obtain ⟨hi, hi'⟩ := Finset.mem_sdiff.1 hi
-  obtain ⟨⟨i, j⟩, hij, rfl⟩ := Finset.mem_image.1 hi
-  refine ⟨j, Finset.mem_sdiff.2 ⟨Finset.mem_univ _, fun hj ↦ hi' ?_⟩, hij⟩
-  obtain ⟨⟨j, k⟩, hjk, rfl⟩ := Finset.mem_image.1 hj
-  exact Finset.mem_image.2 ⟨(i, k), mem_comp.2 ⟨j, hij, hjk⟩, rfl⟩
+  simp only [Finset.mem_sdiff, mem_unmatched, mem_comp, not_exists, not_and, not_forall,
+    not_not] at hi
+  obtain ⟨hi, j, hij⟩ := hi
+  exact ⟨j, mem_unmatched.2 fun k ↦ hi k j hij, hij⟩
 
 variable [DecidableEq μ] {S : Correspondence κ μ}
 
 /-- A composite whose second correspondence deletes nothing deletes what its first does. -/
 theorem maxViol_comp_eq (hS : S.maxViol = 0) : (R.comp S).maxViol = R.maxViol := by
   rw [maxViol_eq_zero_iff, Set.eq_univ_iff_forall] at hS
-  unfold maxViol
-  congr 2
-  ext i
-  simp only [Finset.mem_image, Prod.exists, exists_and_right, exists_eq_right, mem_comp]
-  exact ⟨fun ⟨_, j, h, _⟩ ↦ ⟨j, h⟩, fun ⟨j, h⟩ ↦ (hS j).imp fun k hk ↦ ⟨j, h, hk⟩⟩
+  refine congrArg Finset.card (Finset.ext fun i ↦ ?_)
+  simp only [mem_unmatched, mem_comp, not_exists, not_and]
+  exact ⟨fun h j hj ↦ (hS j).elim fun k hk ↦ h k j hj hk, fun h _ j hj ↦ absurd hj (h j)⟩
 
 /-- A composite whose second correspondence breaks nothing breaks no more than its first. -/
 theorem integrityViol_comp_le (hS : S.integrityViol = 0) :
     (R.comp S).integrityViol ≤ R.integrityViol := by
   rw [integrityViol_eq_zero_iff] at hS
   refine Finset.card_le_card fun i hi ↦ ?_
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.one_lt_card_iff, Prod.exists]
-    at hi ⊢
-  obtain ⟨_, k, _, k', ⟨h, rfl⟩, ⟨h', rfl⟩, hne⟩ := hi
-  obtain ⟨j, hj, hk⟩ := mem_comp.1 h
-  obtain ⟨j', hj', hk'⟩ := mem_comp.1 h'
-  exact ⟨_, j, _, j', ⟨hj, rfl⟩, ⟨hj', rfl⟩, fun e ↦ hne <| by
-    obtain rfl := (Prod.ext_iff.1 e).2
-    exact Prod.ext rfl (hS hk hk')⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, one_lt_degree_iff, mem_comp] at hi ⊢
+  obtain ⟨k, k', ⟨j, hj, hk⟩, ⟨j', hj', hk'⟩, hne⟩ := hi
+  exact ⟨j, j', hj, hj', fun e ↦ hne (hS hk (e ▸ hk'))⟩
 
 omit [Fintype ι] in
 /-- A composite inserts no more than its first correspondence, provided the second neither inserts
@@ -321,12 +292,10 @@ theorem depViol_comp_le [Fintype μ] (hS : S.depViol = 0) (hb : S.integrityViol 
     (R.comp S).depViol ≤ R.depViol := by
   rw [depViol_eq_zero_iff, Set.eq_univ_iff_forall] at hS
   rw [integrityViol_eq_zero_iff] at hb
-  rw [depViol_eq, depViol_eq]
   choose g hg using hS
   refine Finset.card_le_card_of_injOn g (fun k hk ↦ ?_) fun k _ k' _ h ↦ hb (hg k) (h ▸ hg k')
-  simp only [Finset.coe_sdiff, Finset.coe_univ, Set.mem_sdiff, Set.mem_univ, true_and,
-    Finset.mem_coe, Finset.mem_image, Prod.exists, exists_eq_right] at hk ⊢
-  exact fun ⟨i, hi⟩ ↦ hk ⟨i, mem_comp.2 ⟨_, hi, hg k⟩⟩
+  simp only [Finset.mem_coe, mem_unmatched, mem_inv, mem_comp, not_exists, not_and] at hk ⊢
+  exact fun i hi ↦ hk i _ hi (hg k)
 
 /-- A composite coalesces no more than its first correspondence, provided the second neither
 coalesces nor breaks. -/
@@ -336,14 +305,10 @@ theorem uniformityViol_comp_le [Fintype μ] (hS : S.uniformityViol = 0) (hb : S.
   rw [integrityViol_eq_zero_iff] at hb
   refine Finset.card_le_card_of_forall_subsingleton (fun k j ↦ (j, k) ∈ S) (fun k hk ↦ ?_)
     fun j _ k hk k' hk' ↦ hb hk.2 hk'.2
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.one_lt_card_iff, Prod.exists]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, one_lt_degree_iff, mem_inv, mem_comp]
     at hk ⊢
-  obtain ⟨_, i, _, i', ⟨h, rfl⟩, ⟨h', rfl⟩, hne⟩ := hk
-  obtain ⟨j, hj, hk⟩ := mem_comp.1 (mem_inv.1 h)
-  obtain ⟨j', hj', hk'⟩ := mem_comp.1 (mem_inv.1 h')
-  obtain rfl := hS hk hk'
-  exact ⟨j, ⟨_, i, _, i', ⟨mem_inv.2 hj, rfl⟩, ⟨mem_inv.2 hj', rfl⟩,
-    fun e ↦ hne (Prod.ext rfl (Prod.ext_iff.1 e).2)⟩, hk⟩
+  obtain ⟨i, i', ⟨j, hj, hk⟩, ⟨j', hj', hk'⟩, hne⟩ := hk
+  exact ⟨j, ⟨i, i', hj, hS hk hk' ▸ hj', hne⟩, hk⟩
 
 omit [Fintype ι] in
 /-- When the second correspondence breaks nothing, the pairs of a composite that satisfy a
