@@ -16,11 +16,12 @@ connected subgraph. Haspelmath gives one map of the functions datives typically 
 the instrumental and its neighbours.
 
 A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area with
-purpose and another function has direction. Of the three orders of purpose, direction, and
-recipient, French *à* is a contiguous area on two and German *zu* on two, and the map has the one
-order on which both are. Its two lines are in every map on which both are, since each is the pair of
-functions one of them has. The passive agent is linked to the instrumental, the cause, and the
-source only, so a contiguous area with the passive agent and another function has one of them.
+purpose and another function has direction. English *to* is a contiguous area on each of the three
+orders of purpose, direction, and recipient, French *à* on two, and German *zu* on two, and the map
+has the one order on which all three are. Its two lines are in every map on which *à* and *zu* are
+contiguous areas, since each line is the pair of functions one of them has. The passive agent is
+linked to the instrumental, the cause, and the source only, so a contiguous area with the passive
+agent and another function has one of them.
 
 ## Implementation notes
 
@@ -169,10 +170,11 @@ theorem isSupport_instrumentalMap :
       seychellesEk, russianS, russianInstrumental]}) :=
   Set.forall_mem_image.2 (List.forall_iff_forall_mem.1 (by decide +kernel))
 
-/-- The two maps share one line, from recipient to beneficiary. -/
-theorem dativeEdges_inter_instrumentalEdges :
-    dativeEdges ∩ instrumentalEdges = {s(recipient, beneficiary)} := by
-  decide
+/-- What the two maps share is one line, from recipient to beneficiary. -/
+theorem dativeMap_inf_instrumentalMap :
+    dativeMap ⊓ instrumentalMap = edge recipient beneficiary := by
+  rw [← fromEdgeSet_inter, ← Finset.coe_inter, show dativeEdges ∩ instrumentalEdges =
+    {s(recipient, beneficiary)} by decide +kernel, Finset.coe_singleton, edge]
 
 /-! ### What the maps predict -/
 
@@ -192,42 +194,50 @@ theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd 
   simpa using inter_nonempty_of_induce_preconnected h.preconnected (t := {direction, purpose})
     (c := {recipient}) hd (by simp) hf (by simp [hne, hne']) (by decide)
 
-/-- The chain of three functions with `b` in the middle. -/
-abbrev chain (a b c : Case.Function) : SimpleGraph Case.Function :=
-  .fromEdgeSet ↑({s(a, b), s(b, c)} : Finset (Sym2 Case.Function))
-
-theorem isLeast_chain {a b c : Case.Function} (hab : a ≠ b) (hbc : b ≠ c) :
-    IsLeast {G : SimpleGraph Case.Function | G.IsSupport {{a, b}, {b, c}}} (chain a b c) := by
-  have h : ((↑) '' (chain a b c).edgeSet : Set (Set Case.Function)) = {{a, b}, {b, c}} := by
-    rw [edgeSet_fromEdgeSet, sdiff_eq_left.2 (by simp [Set.disjoint_left, hab, hbc])]
-    simp
-  exact h ▸ isLeast_isSupport_image_edgeSet _
+/-- English *to* alone fits each of the three orders of purpose, direction, and recipient. -/
+theorem englishTo_connected : ∀ G ∈ [edge purpose direction ⊔ edge direction recipient,
+      edge direction purpose ⊔ edge purpose recipient,
+      edge direction recipient ⊔ edge recipient purpose],
+    (G.induce ↑(englishTo ∩ {purpose, direction, recipient})).Connected := by
+  have key {a b c : Case.Function} (hab : a ≠ b) (hbc : b ≠ c)
+      (h : englishTo ∩ {purpose, direction, recipient} = {a, b, c}) :
+      ((edge a b ⊔ edge b c).induce
+        ↑(englishTo ∩ {purpose, direction, recipient})).Connected := by
+    rw [h, Finset.coe_insert, Finset.coe_insert, Finset.coe_singleton]
+    exact induce_triple_connected_of_adj (by simp [edge_adj, hab]) (by simp [edge_adj, hbc])
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨key (by decide) (by decide) (by decide), key (by decide) (by decide) (by decide),
+    key (by decide) (by decide) (by decide)⟩
 
 /-- Among purpose, direction, and recipient, *zu* has purpose and direction and *à* has direction
 and recipient. The chain with direction in the middle is the least map on which both are contiguous
 areas: every such map has its two lines. -/
-theorem isLeast_chain_purpose_direction_recipient :
+theorem isLeast_purpose_direction_recipient :
     IsLeast {G : SimpleGraph Case.Function | G.IsSupport
       {↑germanZu, ↑(frenchÀ ∩ {purpose, direction, recipient})}}
-      (chain purpose direction recipient) := by
+      (edge purpose direction ⊔ edge direction recipient) := by
   have hà : frenchÀ ∩ {purpose, direction, recipient} = {direction, recipient} := by decide
-  simpa [hà, germanZu] using isLeast_chain (a := purpose) (b := direction) (c := recipient)
-    (by decide) (by decide)
+  simpa [hà, germanZu] using isLeast_isSupport_edge_sup_edge (a := purpose) (b := direction)
+    (c := recipient) (by decide) (by decide)
 
 -- (4), p. 217: the other two orders of the three functions, and the map
 theorem arrangement :
-    ¬ chain purpose direction recipient ≤ chain direction purpose recipient ∧
-      ¬ chain purpose direction recipient ≤ chain direction recipient purpose ∧
-      chain purpose direction recipient ≤ dativeMap := by
-  simp only [SimpleGraph.le_iff_adj]
-  decide
+    ¬ edge purpose direction ⊔ edge direction recipient ≤
+        edge direction purpose ⊔ edge purpose recipient ∧
+      ¬ edge purpose direction ⊔ edge direction recipient ≤
+        edge direction recipient ⊔ edge recipient purpose ∧
+      edge purpose direction ⊔ edge direction recipient ≤ dativeMap := by
+  simp [dativeEdges]
 
 -- With a line added from recipient to purpose, any two of purpose, direction, and recipient are
 -- a contiguous area, so the map excludes no gram (Fig. 8.4).
 theorem vacuous : ∀ a ∈ [purpose, direction, recipient], ∀ b ∈ [purpose, direction, recipient],
-    a ≠ b → ((chain purpose direction recipient ⊔ fromEdgeSet {s(recipient, purpose)}).induce
+    a ≠ b → ((edge purpose direction ⊔ edge direction recipient ⊔ edge recipient purpose).induce
       {a, b}).Connected := by
-  decide
+  intro a ha b hb hab
+  rw [induce_pair_connected_iff hab]
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;> simp_all [edge_adj]
 
 end Predictions
 

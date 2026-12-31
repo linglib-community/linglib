@@ -167,13 +167,13 @@ theorem minimalFor_isSupport_iff :
 /-- No map on which every attested combination is connected has its lines in all the others. -/
 theorem not_exists_isLeast_isSupport :
     ¬ ∃ G : SimpleGraph HaspelmathFunction, IsLeast {G | G.IsSupport attestedRegions} G := by
-  rintro ⟨G, hG, hle⟩
-  have hq := hle ((isSupport_deleteEdges_iff (by decide)).2 (.inl rfl))
-  have hc := hle ((isSupport_deleteEdges_iff (by decide)).2 (.inr rfl))
-  obtain ⟨g, hg, h⟩ := exists_adj_of_mem hG (s := region [3, 4, 5]) (f := irrealis) (by decide)
-    (by decide) (by decide)
-  obtain rfl | rfl : g = question ∨ g = conditional := by clear h; revert g; decide
-  · simpa using hq h
-  · simpa using hc h
+  intro h
+  obtain ⟨g, hg, h⟩ := exists_adj_of_mem (exists_isLeast_isSupport_iff.1 h)
+    (s := region [3, 4, 5]) (f := irrealis) (by decide) (by decide) (by decide)
+  obtain ⟨c, hc, h⟩ : {irrealis, g} ∈ attestedRegions := by
+    simpa using ((fromEdgeSet_adj _).1 h).1
+  have key : ∀ g ∈ (region [3, 4, 5]).erase irrealis, ∀ c ∈ attestedCombinations,
+      c.2 ≠ {irrealis, g} := by decide +kernel
+  exact key g hg c hc (by exact_mod_cast h)
 
 end RegierKhetarpalMajid2013

@@ -221,41 +221,40 @@ def russianDative : Finset Case.Function :=
 /-- Among goal, recipient, and beneficiary, English *to* has goal and recipient and the Russian
 dative has recipient and beneficiary. The chain with recipient in the middle is the least map on
 which both are contiguous areas (pp. 519–520). -/
-theorem isLeast_chain_goal_recipient_beneficiary :
+theorem isLeast_goal_recipient_beneficiary :
     IsLeast {G : SimpleGraph Case.Function | G.IsSupport
       {↑(englishTo ∩ {direction, recipient, beneficiary}),
         ↑(russianDative ∩ {direction, recipient, beneficiary})}}
-      (chain direction recipient beneficiary) := by
+      (edge direction recipient ⊔ edge recipient beneficiary) := by
   have hto : englishTo ∩ {direction, recipient, beneficiary} = {direction, recipient} := by decide
   have hdat : russianDative ∩ {direction, recipient, beneficiary} = {recipient, beneficiary} := by
     decide
-  simpa [hto, hdat] using isLeast_chain (a := direction) (b := recipient) (c := beneficiary)
-    (by decide) (by decide)
+  simpa [hto, hdat] using isLeast_isSupport_edge_sup_edge (a := direction) (b := recipient)
+    (c := beneficiary) (by decide) (by decide)
 
 /-- The chain is what the general map and Haspelmath's map of dative functions share. -/
 theorem generalMap_inf_dativeMap :
-    generalMap ⊓ dativeMap = chain direction recipient beneficiary := by
-  rw [← fromEdgeSet_inter, ← Finset.coe_inter]
-  congr 2
-  decide +kernel
+    generalMap ⊓ dativeMap = edge direction recipient ⊔ edge recipient beneficiary := by
+  rw [← fromEdgeSet_inter, ← Finset.coe_inter, show generalEdges ∩ dativeEdges =
+    {s(direction, recipient), s(recipient, beneficiary)} by decide +kernel]
+  simp [edge, ← fromEdgeSet_union, Set.pair_comm]
 
-/-- The general map and Haspelmath's map of instrumental functions share the lines from recipient to
-beneficiary and from comitative to instrument. -/
-theorem generalEdges_inter_instrumentalEdges : generalEdges ∩ instrumentalEdges =
-    {s(recipient, beneficiary), s(comitative, instrumental)} := by
-  decide +kernel
+/-- What the general map and Haspelmath's map of instrumental functions share is the lines from
+recipient to beneficiary and from comitative to instrument. -/
+theorem generalMap_inf_instrumentalMap :
+    generalMap ⊓ instrumentalMap =
+      edge recipient beneficiary ⊔ edge comitative instrumental := by
+  rw [← fromEdgeSet_inter, ← Finset.coe_inter, show generalEdges ∩ instrumentalEdges =
+    {s(recipient, beneficiary), s(comitative, instrumental)} by decide +kernel]
+  simp [edge, ← fromEdgeSet_union, Set.pair_comm]
 
-/-- The map of dative functions with the line from beneficiary to purpose that the chapter
-suggests might be posited (p. 528, n. 14). -/
-abbrev dativeMapWithPurpose : SimpleGraph Case.Function :=
-  .fromEdgeSet ↑(insert s(beneficiary, purpose) dativeEdges)
-
-/-- With a line from beneficiary to purpose, a marker of these two functions covers a contiguous
-area without the recipient, and on Haspelmath's map it does not. -/
+/-- With the line from beneficiary to purpose that the chapter suggests might be posited (p. 528,
+n. 14), a marker of these two functions covers a contiguous area without the recipient, and on
+Haspelmath's map it does not. -/
 theorem beneficiary_purpose :
     ¬ (dativeMap.induce {beneficiary, purpose}).Connected ∧
-      (dativeMapWithPurpose.induce {beneficiary, purpose}).Connected := by
-  decide
+      ((dativeMap ⊔ edge beneficiary purpose).induce {beneficiary, purpose}).Connected := by
+  simp [induce_pair_connected_iff, edge_adj, dativeEdges]
 
 end Dative
 
