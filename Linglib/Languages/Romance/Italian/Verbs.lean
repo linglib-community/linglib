@@ -72,7 +72,7 @@ namespace Italian
 structure Verb extends _root_.Verb where
   /-- The masculine singular past participle, where it is not the root of the infinitive with
   *-ato* or *-ito*: that of a verb in *-ere*, which no other form predicts, and of the exceptions
-  in *-ire*, as *venuto* ([maiden-robustelli-2007]). -/
+  in *-are* and *-ire*, as *fatto* and *venuto* ([maiden-robustelli-2007] §14.3). -/
   participle : Option String := none
 
 /-- The masculine singular past participle: the listed one, or the root of an infinitive in *-are*
@@ -194,6 +194,7 @@ def fare : Verb where
     [(ArgumentFrame.infinitival.withObject.bare, [0, 2, 1]),
      (ArgumentFrame.subjunctiveClause, [0, 1])]
     (controllers := [some 2])
+  participle := "fatto"
 
 /-! ### Transitive verbs with a lexical reciprocal use -/
 
@@ -514,5 +515,7 @@ example : (perfect .be).words.filterMap
 example : convincere.valency.typers [che, di, a] = [di, a] ∧
     volere.valency.typers [che, di, a] = [che] ∧ intendere.valency.typers [che, di, a] = [] := by
   decide
+
+example : fare.pastParticiple = some "fatto" := rfl
 
 end Italian.Verbs
