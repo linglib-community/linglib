@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Order.Chain
-public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Degree.Quantifier
 public import Linglib.Semantics.Polarity.Strawson
 import Mathlib.Order.Interval.Set.Monotone
@@ -201,6 +200,12 @@ theorem strawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ �
     StrawsonAntiAdditive (trivalentSuperlative P · x) :=
   .condEvent fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w))
 
+/-- The superlative of a measure is Strawson anti-additive in its comparison class. -/
+theorem strawsonAntiAdditive_trivalentSuperlative_Iic [LinearOrder D] (μ : α → D) :
+    StrawsonAntiAdditive (trivalentSuperlative (fun _ : W ↦ Iic ∘ μ) · x) :=
+  strawsonAntiAdditive_trivalentSuperlative _ x fun _ ↦
+    .mono (range_comp_subset_range μ Iic) monotone_Iic.isChain_range
+
 variable {P x}
 
 /-- The superlative is not classically downward entailing in its comparison class. *Emma is the
@@ -225,37 +230,3 @@ theorem strawsonMonotone_trivalentSuperlative_iff :
       ⟨hC w hxC, superlative_anti _ _ (subset_univ _) (h w ⟨d, hd⟩)⟩
 
 end Presupposition
-
-/-! ### Strength of negation -/
-
-namespace Degree
-
-open Negation Presupposition
-
-/-- A measure, the individual described, and the worlds at which a comparison class is given. -/
-structure MeasuredInWorlds extends Measured where
-  /-- The worlds. -/
-  W : Type
-
-/-- A superlative, as a function of its comparison class. -/
-noncomputable abbrev superlative (p : MeasuredInWorlds) : (p.W → Set p.E) → p.W → Trivalent :=
-  fun C ↦ trivalentSuperlative (fun _ ↦ Set.Iic ∘ p.μ) C p.x
-
-theorem not_strawsonMonotone_superlative : ¬ ∀ p, StrawsonMonotone (superlative p) := fun h ↦ by
-  simpa using strawsonMonotone_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()
-
-/-- A superlative is anti-additive in its comparison class if its presupposition is granted. -/
-theorem strawsonAntiAdditive_superlative : ∀ p, StrawsonAntiAdditive (superlative p) :=
-  fun p ↦ strawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
-    .mono (Set.range_comp_subset_range p.μ Set.Iic) monotone_Iic.isChain_range
-
-theorem strawsonAntitone_superlative : ∀ p, StrawsonAntitone (superlative p) :=
-  fun p ↦ strawsonAntitone_trivalentSuperlative _ p.x
-
-/-- A superlative is not monotone decreasing if its presupposition is counted. -/
-theorem not_hasStrength_superlative :
-    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
-  not_antitone_posExt_trivalentSuperlative (w := ()) ⟨(0 : ℕ), le_refl (0 : ℕ)⟩
-    (h ⟨⟨Unit, ℕ, fun _ ↦ 0, ()⟩, Unit⟩)
-
-end Degree

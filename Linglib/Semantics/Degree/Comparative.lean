@@ -2,7 +2,6 @@ module
 
 public import Linglib.Semantics.Degree.Basic
 public import Linglib.Semantics.Negation.Strength.Hom
-public import Linglib.Semantics.Quantifier.Basic
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -117,41 +116,28 @@ end Polarity
 
 namespace Degree
 
-open Negation Quantifier
+open Negation
 
-/-- A measure of individuals on a linearly ordered scale, and the individual compared. -/
-structure Measured where
-  /-- The individuals. -/
-  E : Type
-  /-- The degrees. -/
-  D : Type
-  /-- The degrees are linearly ordered. -/
-  [ord : LinearOrder D]
-  /-- The measure. -/
-  μ : E → D
-  /-- The individual compared. -/
-  x : E
+variable {E D : Type*} [LinearOrder D]
 
-attribute [instance] Measured.ord
+/-- The individual `x` measures above every degree of a clause, as a function of the degrees. -/
+abbrev exceeds (μ : E → D) (x : E) : Set D → Prop := fun Δ ↦ ∀ d ∈ Δ, d < μ x
 
-/-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
-abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ ∀ d ∈ Δ, d < p.μ p.x
+theorem exceeds_sup (μ : E → D) (x : E) (Δ Δ' : Set D) :
+    exceeds μ x (Δ ⊔ Δ') = (exceeds μ x Δ ⊓ exceeds μ x Δ') :=
+  propext Set.forall_mem_union
 
-/-- The clausal comparative is anti-additive and no stronger. -/
+/-- The clausal comparative is anti-additive in its clause and no stronger. -/
 theorem hasStrength_exceeds_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
-  have hfg (p : Measured) : exceeds p =
-      Det.every (Set.Ici (p.μ p.x)) ∘ compl :=
-    funext fun _ ↦ propext ⟨fun h _ hd hd' ↦ (h _ hd').not_ge hd,
-      fun h _ hd ↦ not_le.1 fun hd' ↦ h hd' hd⟩
-  forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
-    (g := fun p : Measured ↦ Det.every (Set.Ici (p.μ p.x))) hfg
-    (fun p ↦ Det.every_inf (Set.Ici (p.μ p.x)))
-    ⟨⟨ℕ, ℕ, id, 0⟩, Det.not_forall_every_sup (a := 0) (b := 1) (Set.mem_Ici.2 le_rfl)
-      (Set.mem_Ici.2 zero_le_one) zero_ne_one⟩
+    (∀ (E D : Type) [LinearOrder D] (μ : E → D) (x : E), HasStrength (exceeds μ x) s) ↔
+      s ≤ .antiAdditive := by
+  refine ⟨fun h ↦ by_contra fun hs ↦ ?_, fun hs _ _ _ μ x ↦
+    HasStrength.of_le (t := .antiAdditive) (exceeds_sup μ x) hs⟩
+  obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
+  exact Nat.not_lt_zero 1 ((eq_iff_iff.1 ((h ℕ ℕ id 0).2 {0})).2
+    (fun h ↦ lt_irrefl 0 (h 0 rfl)) 1 one_ne_zero)
 
-theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
-  not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
-    lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) 1 (Set.mem_univ 1))⟩
+theorem not_monotone_exceeds (μ : E → D) (x : E) : ¬ Monotone (exceeds μ x) := fun h ↦
+  lt_irrefl _ (h (Set.empty_subset Set.univ) (fun _ hd ↦ hd.elim) (μ x) (Set.mem_univ _))
 
 end Degree

@@ -273,29 +273,28 @@ inductive Environment
   | noOneThinks
   deriving DecidableEq, Repr
 
-open Context in
 /-- The environment is downward entailing with respect to the position of the item once what it
 asserts is conjoined with its implicatures and presuppositions, the condition on strict items
 that the paper adopts from Gajewski and from Chierchia. A negated predicate is counted with the
 implicature that exhaustification against its alternative gives it: the excluded middle for
 *think*, the existential dual for *be certain*. -/
 def Environment.EnrichedDE : Environment → Prop
-  | .negation => ∀ α, Antitone (Context.negation α)
-  | .everyRestrictor => ∀ p, Antitone (Quantifier.universalRestrictor p)
-  | .notThink => ∀ p : Clause.Embedding.Accessibility,
-      Antitone fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ
-  | .notCertain => ∀ p : Clause.Embedding.Accessibility,
-      Antitone fun P : Set p.W ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P
+  | .negation => ∀ α : Type, Antitone (compl : (α → Prop) → α → Prop)
+  | .everyRestrictor => ∀ (ι : Type) (B : Set ι), Antitone (Quantifier.Det.every · B)
+  | .notThink => ∀ (W : Type) (R : SetRel W W) (w : W),
+      Antitone fun P : Set W ↦ w ∈ R.dom ∩ R.core Pᶜ
+  | .notCertain => ∀ (W : Type) (R : SetRel W W) (w : W),
+      Antitone fun P : Set W ↦ w ∉ R.core P ∧ w ∈ R.preimage P
   | .noOneThinks => ∀ p : Gajewski2007.People,
       Antitone fun P : Set p.W ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)
 
-theorem enrichedDE_notThink : Environment.notThink.EnrichedDE := fun p ↦
+theorem enrichedDE_notThink : Environment.notThink.EnrichedDE := fun W R w ↦
   Negation.hasStrength_monotoneDecreasing.1
-    ((show Negation.HasStrength (fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ) .antiAdditive from
-      fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w)).of_le bot_le)
+    ((show Negation.HasStrength (fun P : Set W ↦ w ∈ R.dom ∩ R.core Pᶜ) .antiAdditive from
+      fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union R P Q) w)).of_le bot_le)
 
 theorem not_enrichedDE_notCertain : ¬ Environment.notCertain.EnrichedDE :=
-  fun h ↦ (h ⟨Bool, .univ, true⟩ (Set.empty_subset {true})
+  fun h ↦ (h Bool .univ true (Set.empty_subset {true})
     ⟨fun hc ↦ absurd (hc (Set.mem_univ (true, false))) (by simp), true, rfl, trivial⟩).2.elim
       fun _ hb ↦ hb.1
 
@@ -305,9 +304,9 @@ theorem enrichedDE_noOneThinks : Environment.noOneThinks.EnrichedDE := fun p ↦
 
 instance (e : Environment) : Decidable e.EnrichedDE :=
   match e with
-  | .negation => isTrue (Context.hasStrength_negation .monotoneDecreasing)
+  | .negation => isTrue fun _ ↦ Negation.hasStrength_compl .monotoneDecreasing
   | .everyRestrictor => isTrue
-      (Quantifier.hasStrength_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
+      (Quantifier.Det.hasStrength_every_restrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
   | .notThink => isTrue enrichedDE_notThink
   | .notCertain => isFalse not_enrichedDE_notCertain
   | .noOneThinks => isTrue enrichedDE_noOneThinks

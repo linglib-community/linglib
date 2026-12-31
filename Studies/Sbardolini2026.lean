@@ -7,6 +7,7 @@ public import Linglib.Semantics.Embedding.Doubt
 public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Focus.Particles
+public import Linglib.Semantics.Polarity.Boolean
 public import Linglib.Semantics.Quantifier.NegationStrength
 public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Quantifier.Counting
@@ -40,7 +41,7 @@ and not for two, and *any* is ungrammatical in them.
 ## Implementation notes
 
 * An environment is a family of functions of the slot `F` of the table, one for each model, as the
-  contexts of `PolarityItem.Context` are. An environment without presupposition is the trivalent
+  library states a strength of negation. An environment without presupposition is the trivalent
   proposition of its truth condition, over a single world.
 * Strawson upward monotonicity is `Presupposition.StrawsonMultiplicative`. It takes at least one
   premise. With none, the cleft and a contradiction would fail it.
@@ -65,7 +66,7 @@ and not for two, and *any* is ungrammatical in them.
 
 namespace Sbardolini2026
 
-open Presupposition Trivalent Bilattice Quantifier Negation PolarityItem PolarityItem.Context
+open Presupposition Trivalent Bilattice Quantifier Negation
 
 /-! ### Disharmony -/
 
@@ -318,8 +319,8 @@ one premise or with any number, its judgment follows. -/
 section Table
 
 -- The inner negation of a possibility modal is the verb of doubting.
-theorem innerNeg_some_accessible (p : Clause.Embedding.Accessibility) :
-    Det.some.innerNeg {v | (p.w, v) ∈ p.R} = Clause.Embedding.doubtVerb p :=
+theorem innerNeg_some_accessible {W : Type*} (R : SetRel W W) (w : W) :
+    Det.some.innerNeg {v | (w, v) ∈ R} = Clause.Embedding.doubtVerb R w :=
   funext fun P ↦ propext
     ⟨fun ⟨_, hv, hvP⟩ hc ↦ hvP (hc hv), fun h ↦ by
       by_contra hne
@@ -327,30 +328,30 @@ theorem innerNeg_some_accessible (p : Clause.Embedding.Accessibility) :
 
 -- *\*Mary ate any pizza*
 theorem judgment_episodic :
-    (∀ ι : Type, StrawsonMultiplicative (predication (positiveAssertion ι))) ↔
+    (∀ ι : Type, StrawsonMultiplicative (predication (ι := ι) id)) ↔
     Examples.table1_episodic.judgment = .ungrammatical :=
-  iff_of_true (fun ι ↦ strawsonMultiplicative_ofProp_iff_hasStrength.2
-    (hasStrength_negation .antiAdditive ι)) rfl
+  iff_of_true (fun _ ↦ strawsonMultiplicative_ofProp_iff_hasStrength.2
+    (hasStrength_compl .antiAdditive)) rfl
 
 -- *Mary didn't eat any pizza*
-theorem judgment_negation : (∀ ι : Type, StrawsonMultiplicative (predication (negation ι))) ↔
+theorem judgment_negation : (∀ ι : Type, StrawsonMultiplicative (predication (ι := ι) compl)) ↔
     Examples.table1_negation.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_monotone_negation fun ι ↦
-    strawsonMonotone_ofProp_iff.1 (h ι).strawsonMonotone) (by decide)
+  iff_of_false (fun h ↦ not_monotone_compl (α := Unit → Prop)
+    (strawsonMonotone_ofProp_iff.1 (h Unit).strawsonMonotone)) (by decide)
 
 -- *\*Everyone who left ate any pizza*
 theorem judgment_everyScope :
     (∀ (ι : Type) (A : Set ι), StrawsonMultiplicative (scope Det.every A)) ↔
     Examples.table1_everyScope.judgment = .ungrammatical :=
   iff_of_true (fun ι A ↦ strawsonMultiplicative_scope_iff_hasStrength.2
-    ((hasStrength_nobody_iff (s := .antiAdditive)).2 le_rfl ⟨ι, A⟩)) rfl
+    ((Det.hasStrength_no_iff (s := .antiAdditive)).2 le_rfl ι A)) rfl
 
 -- *Everyone who ate any pizza left*
 theorem judgment_everyRestrictor :
     (∀ (ι : Type) (B : Set ι), StrawsonMultiplicative (restrictor Det.every B)) ↔
     Examples.table1_everyRestrictor.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_monotone_universalRestrictor fun p ↦
-    strawsonMonotone_restrictor_iff.1 (h p.ι p.A).strawsonMonotone) (by decide)
+  iff_of_false (fun h ↦ Det.not_monotone_every_restrictor (Set.notMem_empty ())
+    (strawsonMonotone_restrictor_iff.1 (h Unit ∅).strawsonMonotone)) (by decide)
 
 -- *\*Someone who left ate any pizza*: the scope of *some* is SUM for one premise and not for two.
 theorem judgment_someScope :
@@ -386,9 +387,13 @@ theorem judgment_mostRestrictor :
     strawsonMonotone_restrictor_iff.1 (h (Fin 3) B).strawsonMonotone) (by decide)
 
 -- *If Mary drank anything, she got sick*
-theorem judgment_antecedent : (∀ p, StrawsonMultiplicative (Conditional.antecedent p)) ↔
+theorem judgment_antecedent :
+    (∀ (I W : Type) (horizon : I → Set W) (q : Set W),
+      StrawsonMultiplicative (Conditional.horizonCounterfactual horizon · q)) ↔
     Examples.table1_antecedent.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ Conditional.not_strawsonMonotone_antecedent fun p ↦ (h p).strawsonMonotone)
+  iff_of_false (fun h ↦ Conditional.not_strawsonMonotone_horizonCounterfactual (i := ())
+    (horizon := fun _ ↦ .univ) (q := {Bool.true}) ⟨Bool.true, by simp⟩ (by simp)
+    (h Unit Bool _ _).strawsonMonotone)
     (by decide)
 
 -- *\*If Mary got sick, she drank anything*
@@ -405,9 +410,9 @@ theorem judgment_possibility :
       Examples.table1_possibility.judgment = .ungrammatical) ∧
     ∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMonotone (modal Det.some R w) :=
   ⟨iff_of_false (fun h ↦ absurd (
-      (Clause.Embedding.hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun p ↦
-      innerNeg_some_accessible p ▸
-        strawsonMultiplicative_scope_iff_hasStrength.1 (h p.W p.R p.w)) (by decide))
+      (Clause.Embedding.hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun W R w ↦
+      innerNeg_some_accessible R w ▸
+        strawsonMultiplicative_scope_iff_hasStrength.1 (h W R w)) (by decide))
       (by decide),
     fun _ _ _ ↦ strawsonMonotone_scope_iff.2 (Det.monotone_some _)⟩
 
@@ -416,7 +421,7 @@ theorem judgment_necessity :
     (∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.every R w)) ↔
       Examples.table1_necessity.judgment = .ungrammatical :=
   iff_of_true (fun W R w ↦ strawsonMultiplicative_scope_iff_hasStrength.2
-    ((Clause.Embedding.hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl ⟨W, R, w⟩)) rfl
+    ((Clause.Embedding.hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl W R w)) rfl
 
 -- *\*Zero or more students read anything*: a tautology is SUM, and downward entailing as well.
 theorem judgment_tautology :
@@ -451,9 +456,11 @@ theorem judgment_theScope :
   iff_of_true (fun _ _ ↦ strawsonMultiplicative_definite_scope) rfl
 
 -- *Only Mary sold any books*
-theorem judgment_only : (∀ p, StrawsonMultiplicative (Focus.onlyFocus p)) ↔
+theorem judgment_only :
+    (∀ (ι W : Type) (x : ι), StrawsonMultiplicative
+      fun P : ι → Set W ↦ Focus.only (· = ·) Set.univ P x) ↔
     Examples.table1_only.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ Focus.not_strawsonMonotone_onlyFocus fun p ↦ (h p).strawsonMonotone)
+  iff_of_false (fun h ↦ Focus.not_strawsonMonotone_only_eq (h Bool Unit _).strawsonMonotone)
     (by decide)
 
 -- *\*It is Mary who sold any books*
@@ -463,17 +470,19 @@ theorem judgment_cleft :
   iff_of_true (fun _ _ ↦ strawsonMultiplicative_cleft) rfl
 
 -- *John is sorry that Mary sold any books*
-theorem judgment_sorry : (∀ p, StrawsonMultiplicative (Desire.BestWorlds.adversative p)) ↔
+theorem judgment_sorry :
+    (∀ (W : Type) (dox base : W → Set W) (g : W → Set (Set W)),
+      StrawsonMultiplicative (Desire.BestWorlds.regret dox base g)) ↔
     Examples.table1_sorry.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ Desire.BestWorlds.not_strawsonMonotone_adversative fun p ↦
-    (h p).strawsonMonotone) (by decide)
+  iff_of_false (fun h ↦ Desire.BestWorlds.not_strawsonMonotone_regret
+    (h _ _ _ _).strawsonMonotone) (by decide)
 
 -- *Most professors who understand anything are very appreciative* (7c): the restrictor of *most*
 -- is not Strawson downward entailing either.
 theorem not_strawsonAntitone_restrictor_most :
-    ¬ ∀ p : FinitePredicate, StrawsonAntitone (restrictor Det.most p.A) :=
+    ¬ ∀ (ι : Type) [Finite ι] (B : Set ι), StrawsonAntitone (restrictor Det.most B) :=
   fun h ↦ Det.not_restrictorAntitone_most fun B _ _ hFG hG ↦
-    strawsonAntitone_ofProp_iff.1 (h ⟨⟨Fin 3, B⟩⟩) hFG () hG
+    strawsonAntitone_ofProp_iff.1 (h (Fin 3) B) hFG () hG
 
 end Table
 

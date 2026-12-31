@@ -36,20 +36,11 @@ namespace Clause.Embedding
 
 open Negation
 
-/-- An accessibility relation over worlds, and the evaluation world. -/
-structure Accessibility where
-  /-- The worlds. -/
-  W : Type
-  /-- The accessibility relation. -/
-  R : SetRel W W
-  /-- The evaluation world. -/
-  w : W
+/-- A verb of doubting at the world `w`, as a function of its complement. -/
+abbrev doubtVerb {W : Type*} (R : SetRel W W) (w : W) : Set W → Prop := fun P ↦ w ∉ R.core P
 
-/-- A verb of doubting, as a function of its complement. -/
-abbrev doubtVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∉ p.R.core P
-
-/-- A verb of denying, as a function of its complement. -/
-abbrev denyVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∈ p.R.core Pᶜ
+/-- A verb of denying at the world `w`, as a function of its complement. -/
+abbrev denyVerb {W : Type*} (R : SetRel W W) (w : W) : Set W → Prop := fun P ↦ w ∈ R.core Pᶜ
 
 private theorem monotone_mem_core {W : Type} {R : SetRel W W} {w : W} :
     Monotone fun P ↦ w ∈ R.core P :=
@@ -71,25 +62,26 @@ private theorem not_map_sup_mem_core :
 
 /-- A verb of doubting is monotone decreasing and no stronger. -/
 theorem hasStrength_doubtVerb_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (doubtVerb p) s) ↔ s ≤ .monotoneDecreasing :=
-  forall_hasStrength_iff_le_monotoneDecreasing
-    (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
-    (fun _ ↦ monotone_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
+    (∀ (W : Type) (R : SetRel W W) (w : W), HasStrength (doubtVerb R w) s) ↔
+      s ≤ .monotoneDecreasing :=
+  Iff.trans ⟨fun h ⟨W, R, w⟩ ↦ h W R w, fun h W R w ↦ h ⟨W, R, w⟩⟩ <|
+    forall_hasStrength_iff_le_monotoneDecreasing (ι := Σ W : Type, SetRel W W × W)
+      (g := fun p P ↦ p.2.2 ∈ p.2.1.core P) (fun _ ↦ rfl)
+      (fun _ ↦ monotone_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
 /-- A verb of denying is anti-additive and no stronger. -/
 theorem hasStrength_denyVerb_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (denyVerb p) s) ↔ s ≤ .antiAdditive :=
-  forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
-    (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
-    (fun _ ↦ map_inf_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
+    (∀ (W : Type) (R : SetRel W W) (w : W), HasStrength (denyVerb R w) s) ↔ s ≤ .antiAdditive :=
+  Iff.trans ⟨fun h ⟨W, R, w⟩ ↦ h W R w, fun h W R w ↦ h ⟨W, R, w⟩⟩ <|
+    forall_hasStrength_iff_le_antiAdditive_of_not_map_sup (ι := Σ W : Type, SetRel W W × W)
+      (g := fun p P ↦ p.2.2 ∈ p.2.1.core P) (fun _ ↦ rfl)
+      (fun _ ↦ map_inf_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
-theorem not_monotone_doubtVerb : ¬ ∀ p, Monotone (doubtVerb p) :=
-  not_forall.2 ⟨⟨Bool, .univ, true⟩, fun h ↦ h (bot_le (a := ⊤))
-    (fun hc ↦ Set.notMem_empty _ (hc (Set.mem_univ (true, true)))) fun _ _ ↦ trivial⟩
+theorem not_monotone_doubtVerb : ¬ Monotone (doubtVerb (.univ : SetRel Bool Bool) true) := fun h ↦
+  h (bot_le (a := ⊤)) (fun hc ↦ Set.notMem_empty _ (hc (Set.mem_univ (true, true))))
+    fun _ _ ↦ trivial
 
-theorem not_monotone_denyVerb : ¬ ∀ p, Monotone (denyVerb p) :=
-  not_forall.2 ⟨⟨Bool, .univ, true⟩, fun h ↦
-    h (bot_le (a := ⊤)) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ (true, true))
-      (Set.mem_univ true)⟩
+theorem not_monotone_denyVerb : ¬ Monotone (denyVerb (.univ : SetRel Bool Bool) true) := fun h ↦
+  h (bot_le (a := ⊤)) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ (true, true)) (Set.mem_univ true)
 
 end Clause.Embedding

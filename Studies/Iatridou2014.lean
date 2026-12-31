@@ -111,12 +111,13 @@ end Construction
 /-! ### Licensing -/
 
 /-- The construction with the clause a uniqueness definite, as a function of the clause. -/
-noncomputable abbrev sinceUnique (m : Ago) : Set m.T → m.T → Trivalent :=
-  fun p ↦ sinceConstruction m.ago (unique fun (_ : Unit) _ ↦ p) ()
+noncomputable abbrev sinceUnique {T : Type} [LinearOrder T] (ago : T → T) :
+    Set T → T → Trivalent :=
+  fun p ↦ sinceConstruction ago (unique fun (_ : Unit) _ ↦ p) ()
 
 -- (129)
 theorem not_antitone_posExt_sinceUnique :
-    ¬ Antitone fun p ↦ Trivalent.posExt (sinceUnique ⟨ℤ, (· - 2)⟩ p) :=
+    ¬ Antitone fun p ↦ Trivalent.posExt (sinceUnique (fun t : ℤ ↦ t - 2) p) :=
   not_antitone_posExt (p := ∅) (q := {-2}) (w := 0) (Set.empty_subset _)
     (sinceConstruction_eq_true_iff.2 ⟨mem_unique.2 (by simp), by simp⟩)
     (sinceConstruction_eq_undefined_iff.2 (by simp [unique_dom]))
@@ -125,25 +126,26 @@ theorem not_antitone_posExt_sinceUnique :
 entailing in the clause, where von Fintel's meaning is Strawson downward entailing and on some
 time line not Strawson upward entailing. -/
 theorem strawsonAntitone_and_strawsonMonotone_sinceUnique :
-    ((∀ m, StrawsonAntitone (sinceUnique m)) ∧ ∀ m, StrawsonMonotone (sinceUnique m)) ∧
-      (∀ m, StrawsonAntitone (sinceTemporal m)) ∧
-        ¬ ∀ m, StrawsonMonotone (sinceTemporal m) :=
-  have h (m : Ago) :=
-    strawsonMonotone_and_strawsonAntitone_sinceConstruction_unique m.ago ()
-  have hm (T : Type) : Monotone fun (p : Set T) (_ : Unit) (_ : T) ↦ p := fun _ _ h _ _ ↦ h
-  ⟨⟨fun m ↦ (h m).2.comp_monotone (hm _), fun m ↦ (h m).1.comp_monotone (hm _)⟩,
-    strawsonAntitone_sinceTemporal, not_strawsonMonotone_sinceTemporal⟩
+    (∀ (T : Type) [LinearOrder T] (ago : T → T),
+        StrawsonAntitone (sinceUnique ago) ∧ StrawsonMonotone (sinceUnique ago) ∧
+          StrawsonAntitone (since ago)) ∧
+      ¬ ∀ (T : Type) [LinearOrder T] (ago : T → T), StrawsonMonotone (since ago) :=
+  ⟨fun T _ ago ↦
+    have h := strawsonMonotone_and_strawsonAntitone_sinceConstruction_unique ago ()
+    have hm : Monotone fun (p : Set T) (_ : Unit) (_ : T) ↦ p := fun _ _ h _ _ ↦ h
+    ⟨h.2.comp_monotone hm, h.1.comp_monotone hm, (strawsonAntiAdditive_since ago).strawsonAntitone⟩,
+    fun h ↦ not_strawsonMonotone_since (ago := fun t : ℤ ↦ t - 5) (t := 0) (by simp) (h ℤ _)⟩
 
 /-! ### The examples -/
 
 -- (35b): one wedding, five years back
 theorem ex35b_iff :
-    sinceUnique ⟨ℤ, (· - 5)⟩ {-5} 0 = .true ↔ Examples.ex35b.judgment = .acceptable := by
+    sinceUnique (· - 5) ({-5} : Set ℤ) 0 = .true ↔ Examples.ex35b.judgment = .acceptable := by
   simp [sinceConstruction_eq_true_iff, Examples.ex35b]
 
 -- (26): seen a year back and again last week
 theorem ex26_iff :
-    sinceUnique ⟨ℤ, (· - 52)⟩ {-52, -1} 0 ≠ .undefined ↔
+    sinceUnique (· - 52) ({-52, -1} : Set ℤ) 0 ≠ .undefined ↔
       Examples.ex26.judgment = .acceptable := by
   refine iff_of_false (fun h ↦ ?_) (by simp [Examples.ex26])
   obtain ⟨x, -, hx⟩ := unique_dom.1 (not_not.1 (mt sinceConstruction_eq_undefined_iff.2 h))

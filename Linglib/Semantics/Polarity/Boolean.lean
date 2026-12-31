@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 
 /-!
@@ -20,50 +19,28 @@ stronger, and the identity has no strength.
 * [zwarts-1998]
 -/
 
-@[expose] public section
+public section
 
-namespace PolarityItem.Context
+namespace Negation
 
-open Negation Presupposition
-
-/-- A domain of individuals and a predicate over it. -/
-structure Predicate where
-  /-- The individuals. -/
-  ι : Type
-  /-- The predicate. -/
-  A : Set ι
-
-/-- Clausal negation, as a function of the predicate it negates. -/
-abbrev negation (α : Type) : (α → Prop) → α → Prop := compl
-
-/-- A positive assertion, the identity on the predicate. -/
-abbrev positiveAssertion (α : Type) : (α → Prop) → α → Prop := id
-
-/-- A *without*-phrase, as a function of the predicate of the phrase. -/
-abbrev withoutClause (p : Predicate) : Set p.ι → Set p.ι := fun V ↦ p.A \ V
-
-/-- Clausal negation has every strength of negation. -/
-theorem hasStrength_negation (s : Negation.Strength) : ∀ α, HasStrength (negation α) s :=
-  fun α ↦ (show HasStrength (negation α) .antimorphic from
-    ⟨fun _ _ ↦ compl_sup, fun _ ↦ rfl⟩).of_le le_top
-
-/-- A *without*-phrase is anti-additive and no stronger. -/
-theorem hasStrength_withoutClause_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (withoutClause p) s) ↔ s ≤ .antiAdditive :=
-  forall_hasStrength_iff_le_antiAdditive (g := fun p : Predicate ↦ (p.A ⊓ ·))
+/-- A *without*-phrase is anti-additive in its predicate and no stronger. -/
+theorem hasStrength_sdiff_iff {s : Strength} :
+    (∀ (ι : Type) (A : Set ι), HasStrength (A \ ·) s) ↔ s ≤ .antiAdditive :=
+  Sigma.forall.symm.trans <| forall_hasStrength_iff_le_antiAdditive
+    (f := fun p V ↦ p.2 \ V) (g := fun p : Σ ι : Type, Set ι ↦ (p.2 ⊓ ·))
     (fun _ ↦ funext fun _ ↦ sdiff_eq) (fun _ _ _ ↦ inf_inf_distrib_left _ _ _)
     ⟨⟨Unit, ∅⟩, fun h ↦ Set.empty_ne_univ (by simpa using h ∅)⟩
 
-theorem not_monotone_negation : ¬ ∀ α, Monotone (negation α) :=
-  not_forall.2 ⟨Unit, fun h ↦ h (bot_le (a := ⊤)) () id trivial⟩
+theorem not_monotone_sdiff {ι : Type*} {A : Set ι} (h : A.Nonempty) : ¬ Monotone (A \ ·) :=
+  fun hm ↦ h.elim fun _ ha ↦ (hm (Set.empty_subset Set.univ) ⟨ha, id⟩).2 trivial
 
-theorem not_monotone_withoutClause : ¬ ∀ p, Monotone (withoutClause p) :=
-  not_forall.2 ⟨⟨Unit, Set.univ⟩, fun h ↦
-    (h (bot_le (a := ⊤)) (Set.mem_sdiff_of_mem (Set.mem_univ ()) (Set.notMem_empty ()))).2 trivial⟩
+theorem not_monotone_compl {α : Type*} [BooleanAlgebra α] [Nontrivial α] :
+    ¬ Monotone (compl : α → α) := fun h ↦ by
+  simpa using h (bot_le (a := (⊤ : α)))
 
-/-- A positive assertion is not downward entailing. -/
-theorem not_hasStrength_positiveAssertion :
-    ¬ ∀ α, HasStrength (positiveAssertion α) .monotoneDecreasing := fun h ↦
-  (h Unit) (bot_le (a := ⊤)) () trivial
+/-- The identity, a positive assertion, is not monotone decreasing. -/
+theorem not_hasStrength_id {α : Type*} [BooleanAlgebra α] [Nontrivial α] :
+    ¬ HasStrength (id : α → α) .monotoneDecreasing := fun h ↦
+  top_ne_bot (le_bot_iff.1 (h (bot_le (a := ⊤))))
 
-end PolarityItem.Context
+end Negation

@@ -537,41 +537,6 @@ theorem not_strawsonMonotone_only_eq :
 
 end Individuals
 
-section NegationStrength
-
-open Negation
-
-/-- A focused individual among others, over worlds. -/
-structure FocusedIndividual where
-  /-- The individuals. -/
-  ι : Type
-  /-- The worlds. -/
-  W : Type
-  /-- The focused individual. -/
-  x : ι
-
-/-- Focus *only*, as a function of its scope. -/
-noncomputable abbrev onlyFocus (p : FocusedIndividual) : (p.ι → Set p.W) → p.W → Trivalent :=
-  fun P ↦ only (· = ·) Set.univ P p.x
-
-theorem not_strawsonMonotone_onlyFocus : ¬ ∀ p, StrawsonMonotone (onlyFocus p) :=
-  not_forall.2 ⟨⟨Bool, Unit, true⟩, not_strawsonMonotone_only_eq⟩
-
-/-- Focus *only* is anti-additive in its scope if its presupposition is granted. -/
-theorem strawsonAntiAdditive_onlyFocus : ∀ p, StrawsonAntiAdditive (onlyFocus p) := fun p ↦
-  strawsonAntiAdditive_only_eq p.x
-
-theorem strawsonAntitone_onlyFocus : ∀ p, StrawsonAntitone (onlyFocus p) :=
-  fun p ↦ (strawsonAntiAdditive_onlyFocus p).strawsonAntitone
-
-/-- Focus *only* is not monotone decreasing in its scope if its presupposition is counted. -/
-theorem not_hasStrength_onlyFocus :
-    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (onlyFocus p x)) .monotoneDecreasing := fun h ↦
-  not_antitone_posExt_only_eq
-    ((h ⟨Bool, Unit, true⟩))
-
-end NegationStrength
-
 end Strawson
 
 end Focus

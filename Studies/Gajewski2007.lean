@@ -48,8 +48,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 
 * The neg-raising predicate of Appendix 2 is the library's `NegRaising.box`, over a modal base and
   the worlds into which the complement's presupposition projects. Its negation over a
-  presuppositionless complement is `NegRaising.negation`, the licenser of
-  `NegRaising.superordinateNegation`.
+  presuppositionless complement is `NegRaising.negation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
   entailment, which Appendix 1 argues is the relevant notion. The licensing principle is stated as
@@ -395,27 +394,30 @@ inductive Environment
   | notWantThink
   deriving DecidableEq, Repr
 
-open Context in
 /-- The environment is anti-additive with respect to the position of the item, (55) and (56): what
 it says, as a function of what stands in that position, is anti-additive in every model, a
 presupposition being counted with what is said. NOT(SOME(_)) is the scope of *nobody* and
 NOT(EVERY(_)) the complement of *doubt*, over individuals or accessible worlds alike (48). The
 position under *true* ranges over complements with presuppositions, (78). -/
 def Environment.AntiAdditive : Environment → Prop
-  | .negation => ∀ α, Negation.HasStrength (Context.negation α) .antiAdditive
-  | .notThink => ∀ p, Negation.HasStrength
-      (fun x ↦ Trivalent.posExt (NegRaising.superordinateNegation p x)) .antiAdditive
-  | .onlyDP => ∀ p, Negation.HasStrength
-      (fun x ↦ Trivalent.posExt (Focus.onlyFocus p x)) .antiAdditive
-  | .adversative => ∀ p, Negation.HasStrength
-      (fun x ↦ Trivalent.posExt (Desire.BestWorlds.adversative p x)) .antiAdditive
-  | .conditional => ∀ p, Negation.HasStrength
-      (fun x ↦ Trivalent.posExt (Conditional.antecedent p x)) .antiAdditive
-  | .superlative => ∀ p, Negation.HasStrength
-      (fun x ↦ Trivalent.posExt (Degree.superlative p x)) .antiAdditive
+  | .negation => ∀ α : Type,
+      Negation.HasStrength (compl : (α → Prop) → α → Prop) .antiAdditive
+  | .notThink => ∀ (W : Type) (R H : SetRel W W), Negation.HasStrength
+      (fun p ↦ Trivalent.posExt (NegRaising.negation R H p)) .antiAdditive
+  | .onlyDP => ∀ (ι W : Type) (x : ι), Negation.HasStrength
+      (fun P : ι → Set W ↦ Trivalent.posExt (Focus.only (· = ·) Set.univ P x)) .antiAdditive
+  | .adversative => ∀ (W : Type) (dox base : W → Set W) (g : W → Set (Set W)),
+      Negation.HasStrength
+        (fun p ↦ Trivalent.posExt (Desire.BestWorlds.regret dox base g p)) .antiAdditive
+  | .conditional => ∀ (I W : Type) (horizon : I → Set W) (q : Set W), Negation.HasStrength
+      (fun p ↦ Trivalent.posExt (Conditional.horizonCounterfactual horizon p q)) .antiAdditive
+  | .superlative => ∀ (E D W : Type) [LinearOrder D] (μ : E → D) (x : E), Negation.HasStrength
+      (fun C ↦ Trivalent.posExt (trivalentSuperlative (fun _ : W ↦ Set.Iic ∘ μ) C x)) .antiAdditive
   | .positive => Negation.HasStrength (id : Prop → Prop) .antiAdditive
-  | .notSome => ∀ p, Negation.HasStrength (Quantifier.nobody p) .antiAdditive
-  | .notEvery => ∀ p, Negation.HasStrength (Clause.Embedding.doubtVerb p) .antiAdditive
+  | .notSome => ∀ (ι : Type) (A : Set ι),
+      Negation.HasStrength (Quantifier.Det.no A) .antiAdditive
+  | .notEvery => ∀ (W : Type) (R : SetRel W W) (w : W),
+      Negation.HasStrength (Clause.Embedding.doubtVerb R w) .antiAdditive
   | .notThinkStressed => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
       (fun x ↦ Trivalent.posExt (notNRStressed R x)) .antiAdditive
   | .notKnow => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
@@ -428,6 +430,16 @@ def Environment.AntiAdditive : Environment → Prop
       (fun x ↦ Trivalent.posExt (notStack p.upper p.upper p.lower p.beliefs x)) .antiAdditive
   | .notWantThink => ∀ p : Stack, Negation.HasStrength
       (fun x ↦ Trivalent.posExt (notStack p.upper p.beliefs p.lower p.lower x)) .antiAdditive
+
+theorem not_antitone_posExt_antecedent :
+    ¬ Antitone fun p : Set Unit ↦ Trivalent.posExt
+      (Conditional.horizonCounterfactual (fun _ : Unit ↦ .univ) p .univ) :=
+  Conditional.not_antitone_posExt_horizonCounterfactual (i := ()) ⟨(), by simp⟩
+
+theorem not_antitone_posExt_superlative :
+    ¬ Antitone fun C ↦ Trivalent.posExt
+      (trivalentSuperlative (fun _ : Unit ↦ Set.Iic ∘ fun _ : Unit ↦ (0 : ℕ)) C ()) :=
+  not_antitone_posExt_trivalentSuperlative (w := ()) ⟨0, le_refl (0 : ℕ)⟩
 
 theorem antiAdditive_noOneThinks : Environment.noOneThinks.AntiAdditive :=
   fun p ↦ isAntiAdditive_posExt_noOneNR p.O p.B
@@ -448,20 +460,20 @@ theorem not_antiAdditive_notTrue : ¬ Environment.notTrue.AntiAdditive :=
 theorem not_antiAdditive_notWantThink : ¬ Environment.notWantThink.AntiAdditive :=
   fun h ↦ not_isAntiAdditive_posExt_notStack (h ⟨Fin 8, desC, belA, belC⟩)
 
-open Context in
 instance (e : Environment) : Decidable e.AntiAdditive :=
   match e with
-  | .negation => isTrue (hasStrength_negation .antiAdditive)
-  | .notThink => isTrue (NegRaising.hasStrength_superordinateNegation_iff.2 le_rfl)
-  | .onlyDP => isFalse fun h ↦ Focus.not_hasStrength_onlyFocus fun p ↦ (h p).of_le (by decide)
+  | .negation => isTrue fun _ ↦ Negation.hasStrength_compl .antiAdditive
+  | .notThink => isTrue (NegRaising.hasStrength_posExt_negation_iff.2 le_rfl)
+  | .onlyDP => isFalse fun h ↦
+      Focus.not_antitone_posExt_only_eq ((h Bool Unit true).of_le bot_le)
   | .adversative => isFalse fun h ↦
-      Desire.BestWorlds.not_hasStrength_adversative fun p ↦ (h p).of_le (by decide)
-  | .conditional => isFalse fun h ↦
-      Conditional.not_hasStrength_antecedent fun p ↦ (h p).of_le (by decide)
-  | .superlative => isFalse fun h ↦
-      Degree.not_hasStrength_superlative fun p ↦ (h p).of_le (by decide)
+      Desire.BestWorlds.not_antitone_posExt_regret ((h Bool _ _ _).of_le bot_le)
+  | .conditional => isFalse fun h ↦ not_antitone_posExt_antecedent
+      ((h Unit Unit (fun _ ↦ .univ) .univ).of_le bot_le)
+  | .superlative => isFalse fun h ↦ not_antitone_posExt_superlative
+      ((h Unit ℕ Unit (fun _ ↦ 0) ()).of_le bot_le)
   | .positive => isFalse fun h ↦ by simpa using h True False
-  | .notSome => isTrue (Quantifier.hasStrength_nobody_iff.2 le_rfl)
+  | .notSome => isTrue (Quantifier.Det.hasStrength_no_iff.2 le_rfl)
   | .notEvery => isFalse fun h ↦
       absurd (Clause.Embedding.hasStrength_doubtVerb_iff.1 h) (by decide)
   | .notThinkStressed => isFalse not_antiAdditive_notThinkStressed
@@ -539,34 +551,46 @@ entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
     ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧
-        (∀ q, Presupposition.StrawsonAntitone (Degree.superlative q)) ∧
+        (∀ (E D W : Type) [LinearOrder D] (μ : E → D) (x : E), StrawsonAntitone
+          fun C ↦ trivalentSuperlative (fun _ : W ↦ Set.Iic ∘ μ) C x) ∧
         ¬ p.2.environment.AntiAdditive := by
   have h : ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧ ¬ p.2.environment.AntiAdditive := by
     decide +kernel
-  exact fun p hp he ↦ ⟨(h p hp he).1, Degree.strawsonAntitone_superlative, (h p hp he).2⟩
+  exact fun p hp he ↦ ⟨(h p hp he).1,
+    fun _ _ _ _ _ ↦ strawsonAntitone_trivalentSuperlative _, (h p hp he).2⟩
 
 /-- *Only DP*, adversatives, conditional antecedents, and superlatives are anti-additive modulo
 presupposition and not downward entailing outright. Strict NPIs are out under the first three,
 (123), (126), and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
-    ((∀ q, Presupposition.StrawsonAntiAdditive (Focus.onlyFocus q)) ∧
-      (∀ q, Presupposition.StrawsonAntiAdditive (Desire.BestWorlds.adversative q)) ∧
-      (∀ q, Presupposition.StrawsonAntiAdditive (Conditional.antecedent q)) ∧
-      ∀ q, Presupposition.StrawsonAntiAdditive (Degree.superlative q)) ∧
-    ((¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Focus.onlyFocus q x)) ∧
-      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Desire.BestWorlds.adversative q x)) ∧
-      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Conditional.antecedent q x)) ∧
-      ¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Degree.superlative q x)) ∧
+    ((∀ (ι W : Type) (x : ι), StrawsonAntiAdditive
+          fun P : ι → Set W ↦ Focus.only (· = ·) Set.univ P x) ∧
+      (∀ (W : Type) (dox base : W → Set W) (g : W → Set (Set W)),
+        StrawsonAntiAdditive (Desire.BestWorlds.regret dox base g)) ∧
+      (∀ (I W : Type) (horizon : I → Set W) (q : Set W),
+        StrawsonAntiAdditive (Conditional.horizonCounterfactual horizon · q)) ∧
+      ∀ (E D W : Type) [LinearOrder D] (μ : E → D) (x : E),
+        StrawsonAntiAdditive fun C ↦ trivalentSuperlative (fun _ : W ↦ Set.Iic ∘ μ) C x) ∧
+    ((¬ ∀ (ι W : Type) (x : ι), Antitone
+          fun P : ι → Set W ↦ Trivalent.posExt (Focus.only (· = ·) Set.univ P x)) ∧
+      (¬ ∀ (W : Type) (dox base : W → Set W) (g : W → Set (Set W)),
+        Antitone fun p ↦ Trivalent.posExt (Desire.BestWorlds.regret dox base g p)) ∧
+      (¬ ∀ (I W : Type) (horizon : I → Set W) (q : Set W),
+        Antitone fun p ↦ Trivalent.posExt (Conditional.horizonCounterfactual horizon p q)) ∧
+      ¬ ∀ (E D W : Type) [LinearOrder D] (μ : E → D) (x : E),
+        Antitone fun C ↦ Trivalent.posExt (trivalentSuperlative (fun _ : W ↦ Set.Iic ∘ μ) C x)) ∧
     ∀ p ∈ links, ∀ e ∈ [Environment.onlyDP, .adversative, .conditional, .superlative],
       p.2.environment = e → (p.1.judgment = .acceptable ↔ e = .superlative) :=
-  ⟨⟨Focus.strawsonAntiAdditive_onlyFocus,
-      Desire.BestWorlds.strawsonAntiAdditive_adversative,
-      Conditional.strawsonAntiAdditive_antecedent,
-      Degree.strawsonAntiAdditive_superlative⟩,
-    ⟨Focus.not_hasStrength_onlyFocus, Desire.BestWorlds.not_hasStrength_adversative,
-      Conditional.not_hasStrength_antecedent, Degree.not_hasStrength_superlative⟩,
+  ⟨⟨fun _ _ ↦ Focus.strawsonAntiAdditive_only_eq,
+      fun _ ↦ Desire.BestWorlds.strawsonAntiAdditive_regret,
+      fun _ _ ↦ Conditional.strawsonAntiAdditive_horizonCounterfactual,
+      fun _ _ _ _ μ x ↦ strawsonAntiAdditive_trivalentSuperlative_Iic x μ⟩,
+    ⟨fun h ↦ Focus.not_antitone_posExt_only_eq (h Bool Unit true),
+      fun h ↦ Desire.BestWorlds.not_antitone_posExt_regret (h Bool _ _ _),
+      fun h ↦ not_antitone_posExt_antecedent (h Unit Unit _ _),
+      fun h ↦ not_antitone_posExt_superlative (h Unit ℕ Unit _ ())⟩,
     by decide +kernel⟩
 
 -- (74), (73)

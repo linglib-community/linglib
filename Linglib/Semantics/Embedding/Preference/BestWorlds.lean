@@ -227,40 +227,4 @@ theorem not_strawsonMonotone_regret :
     (by simp [regret, Want, IsContingent, hb])
     (by simp [regret, Want, IsContingent, hb]; exact ⟨2, by simp⟩)
 
-/-! ### Strength of negation -/
-
-open Negation
-
-/-- The doxastic state, the domain, and the ordering source of an adversative attitude. -/
-structure Attitude where
-  /-- The worlds. -/
-  W : Type
-  /-- The doxastic state. -/
-  dox : W → Set W
-  /-- The domain. -/
-  base : W → Set W
-  /-- The ordering source. -/
-  g : W → Set (Set W)
-
-/-- An adversative predicate, as a function of its complement. -/
-noncomputable abbrev adversative (p : Attitude) : Set p.W → p.W → Trivalent :=
-  regret p.dox p.base p.g
-
-theorem not_strawsonMonotone_adversative : ¬ ∀ p, StrawsonMonotone (adversative p) :=
-  not_forall.2 ⟨⟨Fin 3, fun _ ↦ {0}, fun _ ↦ .univ, fun _ ↦ {{1}}⟩,
-    not_strawsonMonotone_regret⟩
-
-/-- An adversative predicate is anti-additive if its presupposition is granted. -/
-theorem strawsonAntiAdditive_adversative : ∀ p, StrawsonAntiAdditive (adversative p) :=
-  fun p ↦ strawsonAntiAdditive_regret p.dox p.base p.g
-
-theorem strawsonAntitone_adversative : ∀ p, StrawsonAntitone (adversative p) :=
-  fun p ↦ (strawsonAntiAdditive_adversative p).strawsonAntitone
-
-/-- An adversative predicate is not monotone decreasing if its presupposition is counted. -/
-theorem not_hasStrength_adversative :
-    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (adversative p x)) .monotoneDecreasing := fun h ↦
-  have h' := h ⟨Bool, fun _ ↦ {Bool.true}, fun _ ↦ .univ, fun _ ↦ {({Bool.false} : Set Bool)}⟩
-  not_antitone_posExt_regret h'
-
 end Desire.BestWorlds

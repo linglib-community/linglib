@@ -27,7 +27,7 @@ property of being a subinterval of `i`, and an accomplishment over `i` the prope
 
 * `Tense.beforeEver_iff_not_subset_upperClosure`: *before* is *not yet*.
 * `Tense.beforeEver_sup`: *before ever* is anti-additive in its temporal clause.
-* `Tense.hasStrength_beforeClause_iff`: it is no stronger than anti-additive.
+* `Tense.hasStrength_beforeEver_iff`: it is no stronger than anti-additive.
 
 ## References
 
@@ -100,33 +100,20 @@ theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :
 
 open Negation
 
-/-- A time line and the run times of a main clause. -/
-structure MainClause where
-  /-- The times. -/
-  T : Type
-  /-- The times are linearly ordered. -/
-  [ord : LinearOrder T]
-  /-- The run times of the main clause. -/
-  A : NonemptyInterval T → Prop
-
-attribute [instance] MainClause.ord
-
-/-- A *before*-clause, as a function of the clause. -/
-abbrev beforeClause (p : MainClause) : (NonemptyInterval p.T → Prop) → Prop :=
-  beforeEver p.A
-
-/-- A *before*-clause is anti-additive and no stronger. -/
-theorem hasStrength_beforeClause_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (beforeClause p) s) ↔ s ≤ .antiAdditive := by
-  refine forall_hasStrength_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
+/-- *Before ever* is anti-additive in its temporal clause and no stronger. -/
+theorem hasStrength_beforeEver_iff {s : Negation.Strength} :
+    (∀ (T : Type) [LinearOrder T] (A : NonemptyInterval T → Prop), HasStrength (beforeEver A) s) ↔
+      s ≤ .antiAdditive := by
+  refine ⟨fun h ↦ by_contra fun hs ↦ ?_, fun hs _ _ A ↦
+    HasStrength.of_le (t := .antiAdditive) (beforeEver_sup A) hs⟩
   obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
-  have := (h ⟨ℕ, ⊥⟩).map_bot
+  have := (h ℕ ⊥).map_bot
   simp [beforeEver] at this
 
-theorem not_monotone_beforeClause : ¬ ∀ p, Monotone (beforeClause p) :=
-  not_forall.2 ⟨⟨ℕ, (· = NonemptyInterval.pure 0)⟩, fun h ↦
+theorem not_monotone_beforeEver : ¬ Monotone (beforeEver (· = NonemptyInterval.pure (0 : ℕ))) :=
+  fun h ↦
     let ⟨t, _, ht⟩ := h (bot_le (a := ⊤))
       ⟨0, ⟨_, rfl, by simp⟩, fun _ ⟨_, hi, _⟩ ↦ hi.elim⟩
-    lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)⟩
+    lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)
 
 end Tense

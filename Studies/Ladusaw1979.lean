@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Embedding.Doubt
+public import Linglib.Semantics.Polarity.Boolean
 public import Linglib.Semantics.Tense.Before
 public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Quantifier.NegationStrength
@@ -64,7 +65,7 @@ convention gives the paper's judgments, except for *few* in its restrictor, as L
 
 namespace Ladusaw1979
 
-open PolarityItem Quantifier Quantifier.Det Context
+open PolarityItem Quantifier Quantifier.Det
 
 /-! ### Downward entailment -/
 
@@ -192,16 +193,17 @@ quantifier NP on its scope; a conditional antecedent is the antecedent of a mate
 and `upward` stands for *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage*, and
 *if S*, which the entailment tests find upward entailing and whose meanings are not given. -/
 def Expression.IsTrigger : Expression → Prop
-  | .not => ∀ α : Type, Antitone (Context.negation α)
-  | .det d => ∀ p : FinitePredicate, Antitone fun R : Set p.ι ↦ (d.denote R p.A : Prop)
-  | .qnp d => ∀ p : FinitePredicate, Antitone (d.denote p.A)
-  | .without => ∀ p, Antitone (Context.withoutClause p)
-  | .before => ∀ p, Antitone (Tense.beforeClause p)
-  | .tooTo => ∀ p, Antitone (Degree.exceeds p)
-  | .doubt => ∀ p, Antitone (Clause.Embedding.doubtVerb p)
+  | .not => ∀ α : Type, Antitone (compl : (α → Prop) → α → Prop)
+  | .det d => ∀ (ι : Type) [Finite ι] (A : Set ι), Antitone fun R ↦ (d.denote R A : Prop)
+  | .qnp d => ∀ (ι : Type) [Finite ι] (A : Set ι), Antitone (d.denote A)
+  | .without => ∀ (ι : Type) (A : Set ι), Antitone (A \ ·)
+  | .before => ∀ (T : Type) [LinearOrder T] (A : NonemptyInterval T → Prop),
+      Antitone (Tense.beforeEver A)
+  | .tooTo => ∀ (E D : Type) [LinearOrder D] (μ : E → D) (x : E), Antitone (Degree.exceeds μ x)
+  | .doubt => ∀ (W : Type) (R : SetRel W W) (w : W), Antitone (Clause.Embedding.doubtVerb R w)
   | .antecedent => ∀ (W : Type) (q : Set W), Antitone fun P : Set W ↦ Pᶜ ∪ q
-  | .onlyNP => ∀ p : Predicate, Antitone fun Q : Set (Set p.ι) ↦ p.A ⊆ ⋂₀ Q
-  | .«only» => ∀ p : Predicate, Antitone fun P : Set p.ι ↦ P ⊆ p.A
+  | .onlyNP => ∀ (ι : Type) (A : Set ι), Antitone fun Q : Set (Set ι) ↦ A ⊆ ⋂₀ Q
+  | .«only» => ∀ (ι : Type) (A : Set ι), Antitone fun P : Set ι ↦ P ⊆ A
   | .upward => Antitone (id : Prop → Prop)
 
 -- For a proper name the assertion of *only* is *no one who is not that individual*, (113b), p. 165.
@@ -215,27 +217,17 @@ def triggers : List Expression :=
   [.not, .det .everyDet, .det .noDet, .det .atMostThree, .qnp .noDet, .qnp .atMostThree,
     .qnp .fewDet, .without, .before, .tooTo, .doubt, .antecedent, .onlyNP, .«only»]
 
-private theorem isTrigger_det_iff (d : Determiner) :
-    (Expression.det d).IsTrigger ↔ ∀ (ι : Type) [Fintype ι] (A : Set ι),
-      Antitone fun R ↦ (d.denote R A : Prop) :=
-  ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
-
-private theorem isTrigger_qnp_iff (d : Determiner) :
-    (Expression.qnp d).IsTrigger ↔ ∀ (ι : Type) [Fintype ι] (A : Set ι),
-      Antitone (d.denote A) :=
-  ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
-
 theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
   have hdet (d : Determiner) (h : Expression.det d ∉ triggers)
-      (hd : ¬ ∀ (ι : Type) [Fintype ι] (A : Set ι), Antitone fun R ↦ (d.denote R A : Prop)) :
+      (hd : ¬ ∀ (ι : Type) [Finite ι] (A : Set ι), Antitone fun R ↦ (d.denote R A : Prop)) :
       (Expression.det d).IsTrigger ↔ Expression.det d ∈ triggers :=
-    iff_of_false (fun ht ↦ hd ((isTrigger_det_iff d).1 ht)) h
+    iff_of_false hd h
   have hqnp (d : Determiner) (h : Expression.qnp d ∉ triggers)
-      (hd : ¬ ∀ (ι : Type) [Fintype ι] (A : Set ι), Antitone (d.denote A)) :
+      (hd : ¬ ∀ (ι : Type) [Finite ι] (A : Set ι), Antitone (d.denote A)) :
       (Expression.qnp d).IsTrigger ↔ Expression.qnp d ∈ triggers :=
-    iff_of_false (fun ht ↦ hd ((isTrigger_qnp_iff d).1 ht)) h
+    iff_of_false hd h
   cases e with
-  | not => exact iff_of_true (hasStrength_negation .monotoneDecreasing) (by decide)
+  | not => exact iff_of_true (fun _ ↦ Negation.hasStrength_compl .monotoneDecreasing) (by decide)
   | det d =>
     cases d with
     | someDet =>
@@ -244,16 +236,16 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
         (⟨0, trivial, trivial⟩ : (Det.some Set.univ Set.univ : Prop))
       exact hx
     | everyDet =>
-      exact iff_of_true ((isTrigger_det_iff _).2 fun _ _ A ↦ restrictorAntitone_every A) (by decide)
+      exact iff_of_true (fun _ _ A ↦ restrictorAntitone_every A) (by decide)
     | noDet =>
-      exact iff_of_true ((isTrigger_det_iff _).2 fun _ _ A ↦ restrictorAntitone_no A) (by decide)
+      exact iff_of_true (fun _ _ A ↦ restrictorAntitone_no A) (by decide)
     | atLeastThree =>
       refine hdet _ (by decide) fun h ↦ ?_
       have : atLeast 3 Set.univ (Set.univ : Set (Fin 3)) →
           atLeast 3 {x : Fin 3 | x ≠ x} Set.univ := h (Fin 3) Set.univ (Set.subset_univ _)
       revert this; decide
     | atMostThree =>
-      exact iff_of_true ((isTrigger_det_iff _).2 fun _ _ A ↦ restrictorAntitone_atMost 3 A)
+      exact iff_of_true (fun _ _ A ↦ restrictorAntitone_atMost 3 A)
         (by decide)
     -- (56)–(57), p. 152: the restrictor of *most*, box IV.
     | mostDet => exact hdet _ (by decide) fun h ↦ not_restrictorAntitone_most fun B ↦ h (Fin 3) B
@@ -265,24 +257,24 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
     | everyDet => exact hqnp _ (by decide) fun h ↦
         not_scopeAntitone_every (α := Fin 1) fun A ↦ h (Fin 1) A
     | noDet =>
-      exact iff_of_true ((isTrigger_qnp_iff _).2 fun _ _ A ↦ scopeAntitone_no A) (by decide)
+      exact iff_of_true (fun _ _ A ↦ scopeAntitone_no A) (by decide)
     | atLeastThree =>
       refine hqnp _ (by decide) fun h ↦ ?_
       have : atLeast 3 Set.univ (Set.univ : Set (Fin 3)) →
           atLeast 3 Set.univ {x : Fin 3 | x ≠ x} := h (Fin 3) Set.univ (Set.subset_univ _)
       revert this; decide
     | atMostThree =>
-      exact iff_of_true ((isTrigger_qnp_iff _).2 fun _ _ A ↦ scopeAntitone_atMost 3 A) (by decide)
+      exact iff_of_true (fun _ _ A ↦ scopeAntitone_atMost 3 A) (by decide)
     | mostDet => exact hqnp _ (by decide) fun h ↦
         not_scopeAntitone_most (α := Fin 1) fun A ↦ h (Fin 1) A
     | fewDet =>
-      exact iff_of_true ((isTrigger_qnp_iff _).2 fun _ _ A ↦ scopeAntitone_few A) (by decide)
+      exact iff_of_true (fun _ _ A ↦ scopeAntitone_few A) (by decide)
   | without =>
-    exact iff_of_true ((hasStrength_withoutClause_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((Negation.hasStrength_sdiff_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | before =>
     exact iff_of_true
-      ((Tense.hasStrength_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide)) (by decide)
+      ((Tense.hasStrength_beforeEver_iff (s := .monotoneDecreasing)).2 (by decide)) (by decide)
   | tooTo =>
     exact iff_of_true ((Degree.hasStrength_exceeds_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
@@ -292,11 +284,11 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
   | antecedent => exact iff_of_true (fun _ q ↦ antitone_materialAntecedent q) (by decide)
   | onlyNP =>
     have hde : Expression.onlyNP.IsTrigger :=
-      fun _ _ _ h hP ↦ Set.Subset.trans hP (Set.sInter_subset_sInter h)
+      fun _ _ _ _ h hP ↦ Set.Subset.trans hP (Set.sInter_subset_sInter h)
     exact iff_of_true hde (by decide)
   | «only» =>
     have hde : Expression.«only».IsTrigger :=
-      fun _ _ _ h hP ↦ Set.Subset.trans h hP
+      fun _ _ _ _ h hP ↦ Set.Subset.trans h hP
     exact iff_of_true hde (by decide)
   | upward =>
     refine iff_of_false (fun h ↦ ?_) (by decide)

@@ -40,7 +40,7 @@ opposite universal is a property of every classical square of opposition.
   universal of the negation.
 * `NegRaising.posExt_negation_sup`: a negated neg-raising predicate is anti-additive in its
   complement.
-* `NegRaising.hasStrength_superordinateNegation_iff`: it is no stronger than anti-additive.
+* `NegRaising.hasStrength_posExt_negation_iff`: it is no stronger than anti-additive.
 
 ## Implementation notes
 
@@ -166,35 +166,20 @@ theorem posExt_negation_sup (R H : SetRel W W) (p q : Set W) :
 
 open Negation Presupposition
 
-/-- The modal base of a neg-raising attitude and the alternatives into which the presupposition
-of its complement projects. -/
-structure Bases where
-  /-- The worlds. -/
-  W : Type
-  /-- The modal base. -/
-  R : SetRel W W
-  /-- The alternatives into which the presupposition of the complement projects. -/
-  H : SetRel W W
+/-- Negation over a neg-raising predicate is anti-additive in the complement and no stronger, since
+it is false of every complement where the modal base is empty. -/
+theorem hasStrength_posExt_negation_iff {s : Negation.Strength} :
+    (∀ (W : Type) (R H : SetRel W W), HasStrength (fun p ↦ Trivalent.posExt (negation R H p)) s) ↔
+      s ≤ .antiAdditive := by
+  refine ⟨fun h ↦ by_contra fun hs ↦ ?_, fun hs _ R H ↦
+    HasStrength.of_le (t := .antiAdditive) (posExt_negation_sup R H) hs⟩
+  obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
+  simpa [posExt_negation] using congrArg (() ∈ ·) (h Unit ∅ ∅).map_bot
 
-/-- Negation over a neg-raising attitude, as a function of the complement. -/
-noncomputable abbrev superordinateNegation (p : Bases) : Set p.W → p.W → Trivalent :=
-  negation p.R p.H
-
-/-- Negation over a neg-raising attitude is anti-additive and no stronger, since it is false of
-every complement where the modal base is empty. -/
-theorem hasStrength_superordinateNegation_iff {s : Negation.Strength} :
-    (∀ p, HasStrength (fun x ↦ Trivalent.posExt (superordinateNegation p x)) s)
-      ↔ s ≤ .antiAdditive :=
-  forall_hasStrength_iff_le (fun p ↦ posExt_negation_sup p.R p.H) fun s hs h ↦ by
-    obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
-    have := (h ⟨Unit, ∅, ∅⟩).map_bot
-    simpa [posExt_negation] using congrArg (() ∈ ·) this
-
-theorem not_strawsonMonotone_superordinateNegation :
-    ¬ ∀ p, StrawsonMonotone (superordinateNegation p) :=
-  not_forall.2 ⟨⟨Unit, .univ, .univ⟩, Presupposition.not_strawsonMonotone (w := ())
-    (Set.empty_subset Set.univ)
+theorem not_strawsonMonotone_negation :
+    ¬ StrawsonMonotone (negation (.univ : SetRel Unit Unit) .univ) :=
+  Presupposition.not_strawsonMonotone (w := ()) (Set.empty_subset Set.univ)
     (by simp [negation, box_eq_false_iff, ModalLogic.Box])
-    (by simp [negation, box, ModalLogic.Box])⟩
+    (by simp [negation, box, ModalLogic.Box])
 
 end NegRaising
