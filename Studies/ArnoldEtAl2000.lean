@@ -257,7 +257,7 @@ def verbPhrase (c : ℕ × ℕ) : List Hawkins1994.IC := [⟨0, 0⟩, ⟨0, c.1 
 
 -- the domain runs through the first constituent to the word constructing the second
 theorem card_recognitionDomain_verbPhrase {c : ℕ × ℕ} (h : 1 ≤ c.1) :
-    (Hawkins1994.recognitionDomain (verbPhrase c)).card = c.1 + 2 := by
+    (Hawkins1994.recognitionDomain (verbPhrase c)).ncard = c.1 + 2 := by
   have := Hawkins1994.card_recognitionDomain_add (l := verbPhrase c) (by simp [verbPhrase])
   simp only [verbPhrase, List.head_cons, List.getLast_cons_cons, List.getLast_singleton,
     List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Hawkins1994.IC.words] at this ⊢
@@ -267,8 +267,8 @@ theorem card_recognitionDomain_verbPhrase {c : ℕ × ℕ} (h : 1 ≤ c.1) :
 it violates beyond the reverse: early immediate constituents grades the order as end weight
 does. -/
 theorem card_recognitionDomain_verbPhrase_sub {c : ℕ × ℕ} (h₁ : 1 ≤ c.1) (h₂ : 1 ≤ c.2) :
-    ((Hawkins1994.recognitionDomain (verbPhrase c)).card : ℤ) -
-        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card =
+    ((Hawkins1994.recognitionDomain (verbPhrase c)).ncard : ℤ) -
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).ncard =
       heavyFirst c - heavyFirst c.swap := by
   rw [card_recognitionDomain_verbPhrase h₁, card_recognitionDomain_verbPhrase (c := c.swap) h₂]
   simp only [heavyFirst, Prod.fst_swap, Prod.snd_swap]
@@ -278,12 +278,14 @@ theorem card_recognitionDomain_verbPhrase_sub {c : ℕ × ℕ} (h₁ : 1 ≤ c.1
 and five in (8) against four in the unshifted *That brings Barry Bonds to the plate*. -/
 theorem recognitionDomain_ex5_ex8 :
     (constituents Examples.ex_5).map (fun c ↦
-      ((Hawkins1994.recognitionDomain (verbPhrase c)).card,
-        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card)) = some (4, 11) ∧
+      ((Hawkins1994.recognitionDomain (verbPhrase c)).ncard,
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).ncard)) = some (4, 11) ∧
     (constituents Examples.ex_8).map (fun c ↦
-      ((Hawkins1994.recognitionDomain (verbPhrase c)).card,
-        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card)) = some (5, 4) := by
-  decide +kernel
+      ((Hawkins1994.recognitionDomain (verbPhrase c)).ncard,
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).ncard)) = some (5, 4) := by
+  rw [show constituents Examples.ex_5 = some (2, 9) by decide +kernel,
+    show constituents Examples.ex_8 = some (3, 2) by decide +kernel]
+  simp [card_recognitionDomain_verbPhrase]
 
 /-! ### The paper's examples -/
 
