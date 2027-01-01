@@ -38,12 +38,17 @@ heads lower in the order, so the clause truncated at a head contains exactly tho
   below habitual and the higher repetitive and frequentative aspects, and orders volition above
   obligation and ability or permission without placing those two among the heads; they are not heads
   here.
+* Cinque's later order has further aspect heads, splits root modality into volition, obligation,
+  ability, and permission, the last three between prospective and completive aspect, and moves the
+  lower completive aspect above the lower repetitive and frequentative ones. It is not the one
+  formalized here.
 * Cinque marks the pairing of *characteristically* with generic or progressive aspect, and the head
   of *always*, as uncertain.
 
 ## References
 
 * [cinque-1999]
+* [cinque-2006]
 -/
 
 @[expose] public section
