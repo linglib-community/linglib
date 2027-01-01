@@ -46,8 +46,8 @@ as a daughter that has moved out of its sister is.
 
 Syntactic objects are values and not occurrences, and a term at two vertices is one object of
 multiplicity two in `terms`. Relations between vertices, such as c-command, are stated on the
-positions of `SyntacticObject/Position.lean`. An object that occurs twice can leave two remnants, so
-the remnant is a relation and not a function.
+positions of `PlanarSyntacticObject/Position.lean`. An object that occurs twice can leave two
+remnants, so the remnant is a relation and not a function.
 
 ## References
 

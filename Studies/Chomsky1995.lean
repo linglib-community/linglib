@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Minimalist.SyntacticObject.Copy
+public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Copy
 public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Command.DominanceImage
 public import Linglib.Syntax.Projection.GornAddress

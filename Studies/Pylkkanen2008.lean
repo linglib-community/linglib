@@ -7,7 +7,7 @@ public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem
-public import Linglib.Syntax.Minimalist.SyntacticObject.Position
+public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Projection.Extended
 public import Linglib.Syntax.Minimalist.Applicative

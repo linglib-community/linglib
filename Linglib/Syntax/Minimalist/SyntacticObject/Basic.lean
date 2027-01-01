@@ -31,7 +31,7 @@ in braces.
   with itself is `{b, b}`, for which Marcolli, Chomsky, and Berwick also write `{b}`. The reading of
   the braces as sets is `SyntacticObject/SetFormation.lean`.
 * No leaf is a trace. A term that has moved occurs at each place it has been, and its
-  occurrences are the copies of `SyntacticObject/Copy.lean`.
+  occurrences are the copies of `PlanarSyntacticObject/Copy.lean`.
 
 ## References
 
