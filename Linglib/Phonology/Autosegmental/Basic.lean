@@ -35,6 +35,7 @@ in Yli-Jyrä's definition of an autosegmental graph. Concatenation preserves the
 
 * `AR τ`: autosegmental representations with labels in `τ i` on tier `i`.
 * `AR.assoc X`: the graph on the positions of `X` whose edges are its lines.
+* `AR.ofWordsHom`: the representations with no lines, as a monoid hom from the families of words.
 * `AR.NoCrossing X`: between any two tiers, no two lines of `X` cross.
 * `AR.fromRel w L`: the words `w`, with a line wherever `L` holds in either direction.
 
@@ -348,6 +349,22 @@ def wordHom (i : ι) : AR τ →* FreeMonoid (τ i) where
 
 @[simp] theorem wordHom_apply (i : ι) : wordHom i X = .ofList (X.word i) := rfl
 
+@[simp] theorem ofWords_mul (v w : ∀ i, List (τ i)) :
+    ofWords v * ofWords w = ofWords fun i ↦ v i ++ w i :=
+  ext rfl fun i j p q ↦ by simp [link_mul]
+
+/-- The representations with no lines, as a monoid hom from the families of words. -/
+def ofWordsHom : (∀ i, FreeMonoid (τ i)) →* AR τ where
+  toFun w := ofWords fun i ↦ (w i).toList
+  map_one' := rfl
+  map_mul' _ _ := (ofWords_mul _ _).symm
+
+@[simp] theorem ofWordsHom_apply (w : ∀ i, FreeMonoid (τ i)) :
+    ofWordsHom w = ofWords fun i ↦ (w i).toList := rfl
+
+theorem ofWordsHom_injective : Function.Injective (ofWordsHom (τ := τ)) :=
+  fun _ _ h ↦ funext fun i ↦ FreeMonoid.toListEquiv.injective (congrFun (congrArg word h) i)
+
 /-- The words of a product are the concatenated words of its factors. -/
 theorem word_prod (l : List (AR τ)) (i : ι) : l.prod.word i = (l.map (·.word i)).flatten := by
   simpa [Function.comp_def] using congrArg FreeMonoid.toList (map_list_prod (wordHom i) l)
@@ -383,6 +400,9 @@ instance [Fintype ι] : Decidable X.NoCrossing :=
     (forall₂_congr fun _ _ ↦ isChain_iff_monovaryOn.symm)
 
 @[simp] theorem NoCrossing.one : (1 : AR τ).NoCrossing := fun _ _ _ h ↦ by simp at h
+
+@[simp] theorem noCrossing_ofWords (w : ∀ i, List (τ i)) : (ofWords w).NoCrossing :=
+  fun i j _ h ↦ (not_link_ofWords w i j _ _ h).elim
 
 variable (X) in
 theorem isChain_lines_self (i : ι) : IsChain (· ≤ ·) (X.lines i i : Set (ℕ × ℕ)) := by

@@ -7,67 +7,43 @@ module
 
 public import Linglib.Core.GroupTheory.FreeGroup.FreeMonoid
 public import Linglib.Phonology.Autosegmental.TwoTier
+public import Linglib.Phonology.Tone.Basic
 
 /-!
-# Linear encodings of autosegmental representations
+# Kornai (1995): Formal Phonology
 
-A *linear encoding* writes each autosegmental representation as a single string. Kornai calls it
-*invertible* if distinct representations receive distinct strings, and *compositional* if the string
-of a concatenation is the concatenation of the strings. On a single tier the word itself is such an
-encoding. Wiebe showed that no linear encoding is both once one tier carries two labels and another
-tier carries a third.
+Kornai asks for a coding function that writes an autosegmental representation on two tiers, a
+*bistring*, as a string. A code is *invertible* if distinct bistrings receive distinct strings, and
+*compositional* if the string of a concatenation is the concatenation of the strings. Wiebe showed
+that no code of all well-formed bistrings is both. Two isolated symbols on separate tiers commute,
+so their codes do, and in a free monoid commutation passes through a nonempty string to the codes
+of two symbols of one tier, which do not commute.
 
-Kornai's *scanning code* reads two tiers as the tapes of a coder that starts at their first
+The *scanning code* reads the two tiers as the tapes of a coder that starts at their first
 positions. At each pair of positions it records `1` if they are associated and `0` if not, and it
-records `t` or `b` when it advances one tape alone. The *triple code* adds the labels of the two
-tiers. Between tiers whose lines do not cross the scanning code determines the lines, and it is
-compositional if the last positions of the left factor are associated.
-
-## Main definitions
-
-* `Autosegmental.ScanSymbol`: the letters `0`, `1`, `t`, and `b` of the scanning code.
-* `Autosegmental.scanFrom m n L x y`: the scanning code of a relation `L` between the positions
-  below `m` and the positions below `n`, read from positions `x` and `y`.
-* `Autosegmental.AR.scanningCode X i j`: the scanning code of the lines of `X` from tier `i` to tier
-  `j`.
-* `Autosegmental.ScanTriple`: the letters of the triple code.
-* `Autosegmental.ScanTriple.ofScan c u v`: the triples of the scanning code `c` labelled from the
-  words `u` and `v`.
-* `Autosegmental.AR.tripleCode X i j`: the triple code of tiers `i` and `j` of `X`.
-* `Autosegmental.AR.linkedAtEnd i j`: the subsemigroup of representations whose lines do not cross
-  and whose last positions on tiers `i` and `j` are associated.
-* `Autosegmental.AR.tripleCodeHom i j`: the triple code as a multiplicative map on that
-  subsemigroup.
-
-## Main results
-
-* `Autosegmental.AR.not_injective_mulHom_freeMonoid`: no multiplicative map from representations to
-  strings is injective.
-* `Autosegmental.AR.scanningCode_eq_iff`: between tiers whose lines do not cross, the scanning code
-  determines the lengths of the words and the lines.
-* `Autosegmental.AR.scanningCode_mul`, `Autosegmental.AR.tripleCode_mul`: the codes of a product
-  whose left factor ends in an association are the concatenations of the codes of the factors.
-* `Autosegmental.AR.not_forall_scanningCode_mul`: without that condition the scanning code is not
-  compositional.
-* `Autosegmental.AR.tripleCodeHom_injective`: on two tiers, the triple code is injective on
-  representations whose lines do not cross and whose last positions are associated.
+records `t` or `b` when it advances one tape alone. Karttunen's *triple code* adds the labels of
+the two tiers. On well-formed bistrings with no empty tier the scanning code determines the
+lines. Both codes are compositional if the last positions of the left factor are associated, and
+an association at the start of the right factor is not enough. So the triple code is an injective
+multiplicative map on the well-formed bistrings that end in an association.
 
 ## Implementation notes
 
-An encoding is a multiplicative map `AR τ →ₙ* FreeMonoid α`, with no condition on the empty
-representation, as Wiebe defines compositionality.
+* A coding function on all well-formed bistrings is required to be multiplicative only on them, and
+  nothing is required of the code of the empty bistring.
+* The coder is defined on a relation between two initial segments of `ℕ`, so that the code of a
+  factor of a product is the code of the product's relation inside the factor's positions. Kornai's
+  coder starts at the first positions of both tapes, so the code says nothing about a bistring with
+  an empty tier. Lines can continue from both scanned positions only when two lines cross, a case
+  Kornai's coder leaves open; the definition then advances the lower tape.
+* The triple code is defined from the scanning code, as Kornai obtains it, by a transducer that
+  reads the scanning code and the two words.
 
-The coder is defined on a relation between two initial segments of `ℕ`, so that the code of a factor
-of a product is the code of the product's relation inside the factor's positions. Kornai's coder
-starts at the first positions of both tapes, so the code says nothing about a representation with an
-empty tier. Lines can continue from both scanned positions only when two lines cross, a case
-Kornai's coder leaves open; the definition then advances the lower tape.
+## TODO
 
-The triple code is defined from the scanning code, as Kornai obtains it, by a transducer that reads
-the scanning code and the two words. Its compositionality then follows from the scanning code's and
-from the fact that the transducer reads a concatenation piece by piece once it reads the first piece
-exactly. A triple is a structure with named fields rather than a product
-`Option α × Bool × Option β`.
+Kornai also argues that no code is at once fully invertible, compositional, and iconic, from the
+asymptotic number of well-formed bistrings with a given number of nodes on each tier. That count
+is not formalized, nor is the characterization of the strings that are codes.
 
 ## References
 
@@ -77,7 +53,33 @@ exactly. A triple is a structure with named fields rather than a product
 
 @[expose] public section
 
-namespace Autosegmental
+open Autosegmental Tier
+
+namespace Kornai1995
+
+/-! ### Compositional and invertible codes -/
+
+section
+
+variable {τ : Tier → Type*}
+
+/-- No coding function that is compositional on the well-formed bistrings is invertible on them,
+given two symbols of the upper alphabet and one of the lower. -/
+theorem not_injOn_of_map_mul {α : Type*} [Nontrivial (τ upper)] [Nonempty (τ lower)]
+    (f : AR τ → FreeMonoid α)
+    (hf : ∀ X Y : AR τ, X.NoCrossing → Y.NoCrossing → f (X * Y) = f X * f Y) :
+    ¬ Set.InjOn f {X | X.NoCrossing} := fun h ↦
+  let g : (∀ i, FreeMonoid (τ i)) →ₙ* FreeMonoid α :=
+    { toFun w := f (AR.ofWordsHom w)
+      map_mul' v w := by rw [map_mul]; exact hf _ _ (by simp) (by simp) }
+  FreeMonoid.not_injective_pi g (i := upper) (j := lower) nofun fun _ _ hvw ↦
+    AR.ofWordsHom_injective (h (by simp) (by simp) hvw)
+
+end
+
+/-! ### The scanning code -/
+
+section
 
 /-- The letters of the scanning code: `zero` and `one` record whether the scanned positions are
 associated, `top` and `bottom` that the coder advanced the upper or the lower tape alone. -/
@@ -120,7 +122,6 @@ theorem cons_ne_scanFrom {s : ScanSymbol} (hs : s = .top ∨ s = .bottom) (c : L
   rw [head?_scanFrom] at this
   rcases hs with rfl | rfl <;> split_ifs at this <;> simp at this
 
-/-- Shifting the positions of a relation does not change its scanning code. -/
 theorem scanFrom_add (a b : ℕ) (h : ∀ p < m, ∀ q < n, (L (a + p) (b + q) ↔ L' p q)) {x y : ℕ}
     (hx : x < m) (hy : y < n) :
     scanFrom (a + m) (b + n) L (a + x) (b + y) = scanFrom m n L' x y := by
@@ -166,9 +167,6 @@ theorem scanFrom_congr (h : ∀ p < m, ∀ q < n, (L p q ↔ L' p q)) {x y : ℕ
     (hy : y < n) : scanFrom m n L x y = scanFrom m n L' x y := by
   simpa using scanFrom_add 0 0 (by simpa using h) hx hy
 
-/-- If the relation associates the last positions `m` and `n` of an initial box and relates no
-position inside the box to one outside it, the code of the whole is the code of the box followed
-by the code from the next pair of positions. -/
 theorem scanFrom_append {M N : ℕ} (hM : m + 1 < M) (hN : n + 1 < N) (hL : L m n)
     (hsep : ∀ p q, L p q → (p ≤ m ↔ q ≤ n)) {x y : ℕ} (hx : x ≤ m) (hy : y ≤ n) :
     scanFrom M N L x y = scanFrom (m + 1) (n + 1) L x y ++ scanFrom M N L (m + 1) (n + 1) := by
@@ -214,8 +212,6 @@ theorem scanFrom_append {M N : ℕ} (hM : m + 1 < M) (hN : n + 1 < N) (hL : L m 
     rw [dite_eq_right hxm, dite_eq_right hyn, ite_eq_right e1, ite_eq_right e2]
     rfl
 
-/-- After the scanned pair, a relation that obeys the No-Crossing Constraint inside its box is
-either finished, or the coder advances one or both positions past cells it does not relate. -/
 private theorem scanFrom_eq_cons (hL : ∀ ⦃p q p' q'⦄, L p q → L p' q' → p < p' → q ≤ q')
     (hb : ∀ p q, L p q → p < m ∧ q < n) {x y : ℕ} (hx : x < m) (hy : y < n) :
     ∃ t, scanFrom m n L x y = (if L x y then .one else .zero) :: t ∧
@@ -245,9 +241,6 @@ private theorem ite_scanSymbol_iff {P Q : Prop} [Decidable P] [Decidable Q]
     (h : (if P then ScanSymbol.one else .zero) = if Q then .one else .zero) : P ↔ Q := by
   split_ifs at h <;> simp_all
 
-/-- Two relations that obey the No-Crossing Constraint inside their boxes and have the same
-scanning code from a pair of positions have the same box and relate the same positions from
-there on. -/
 theorem scanFrom_inj {m' n' : ℕ} (hL : ∀ ⦃p q p' q'⦄, L p q → L p' q' → p < p' → q ≤ q')
     (hL' : ∀ ⦃p q p' q'⦄, L' p q → L' p' q' → p < p' → q ≤ q')
     (hb : ∀ p q, L p q → p < m ∧ q < n) (hb' : ∀ p q, L' p q → p < m' ∧ q < n') {x y : ℕ}
@@ -321,6 +314,8 @@ theorem tail_scanFrom (x y : ℕ) :
   rw [scanFrom, List.tail_cons]
   simp only [dite_eq_ite]
 
+/-! ### The triple code -/
+
 /-- A letter of the triple code: the label of the upper tape if the coder advanced it to reach the
 scanned pair, whether the pair is associated, and the label of the lower tape if the coder advanced
 it. -/
@@ -355,8 +350,6 @@ def toScan (t : ScanTriple α β) : List ScanSymbol :=
   | none, some _ => [.bottom, if t.linked then .one else .zero]
   | _, _ => [if t.linked then .one else .zero]
 
-/-- Once the transducer reads a scanning code and two words exactly, it reads their
-concatenations with further codes and words piece by piece. -/
 theorem ofScan_append {c c' : List ScanSymbol} {u u' : List α} {v v' : List β}
     (hc : (ofScan c u v).flatMap toScan = c) (hu : (ofScan c u v).filterMap top = u)
     (hv : (ofScan c u v).filterMap bottom = v) :
@@ -379,8 +372,6 @@ end ScanTriple
 
 open ScanTriple
 
-/-- The transducer reads the scanning code after its first pair exactly, given one label for each
-remaining position of each tape. -/
 theorem ofScan_tail_scanFrom {α β : Type*} {u : List α} {v : List β} {x y : ℕ}
     (hu : x + u.length + 1 = m) (hv : y + v.length + 1 = n) :
     (ofScan (scanFrom m n L x y).tail u v).flatMap toScan = (scanFrom m n L x y).tail ∧
@@ -436,64 +427,36 @@ theorem ofScan_tail_scanFrom {α β : Type*} {u : List α} {v : List β} {x y : 
     obtain rfl : v = [] := List.eq_nil_of_length_eq_zero (by omega)
     simp [ofScan]
 
-namespace AR
+end
+
+/-! ### The codes of bistrings -/
+
+open ScanTriple
 
 section
 
-variable {ι : Type*} {τ : ι → Type*}
+variable {τ : Tier → Type*}
 
-/-- On a single tier, a representation is determined by its word. -/
-theorem wordHom_injective [Subsingleton ι] (i : ι) : Function.Injective (wordHom (τ := τ) i) :=
-  fun X Y h ↦ ext (funext fun k ↦ Subsingleton.elim i k ▸ congrArg FreeMonoid.toList h)
-    fun k l p q ↦ by simp [Subsingleton.elim l k, Link, lines_self]
+/-- The scanning code of a bistring is that of its lines, read from the first positions of both
+tiers. -/
+def scanningCode (X : AR τ) : List ScanSymbol :=
+  scanFrom (X.word upper).length (X.word lower).length (X.Link upper lower) 0 0
 
-/-- No multiplicative map from representations to strings is injective when one tier carries two
-labels and another tier a third. -/
-theorem not_injective_mulHom_freeMonoid {α : Type*} (f : AR τ →ₙ* FreeMonoid α) {i j : ι}
-    (hij : i ≠ j) {x y : τ i} (hxy : x ≠ y) (z : τ j) : ¬ Function.Injective f := by
-  classical
-  intro hf
-  let single (k : ι) (a : τ k) : AR τ := ofWords (Function.update (fun _ ↦ []) k [a])
-  have word_single (k : ι) (a : τ k) : (single k a).word k = [a] := by simp [single]
-  have support_single (k : ι) (a : τ k) : (single k a).support = {k} := by
-    ext l
-    rcases eq_or_ne l k with rfl | h
-    · simp [word_single]
-    · simp [single, h]
-  have hcomm {a : τ i} : Commute (single i a) (single j z) :=
-    commute_of_disjoint_support <| by
-      rw [support_single, support_single]
-      exact Set.disjoint_singleton.2 hij
-  have hfz : f (single j z) ≠ 1 := fun h ↦ by
-    have := congrArg (fun X ↦ ((X : AR τ).word j).length)
-      (hf (show f (single j z * single j z) = f (single j z) by rw [map_mul, h, one_mul]))
-    simp [word_single] at this
-  have hxy' := congrArg (fun X ↦ (X : AR τ).word i) <| hf <| show
-      f (single i x * single i y) = f (single i y * single i x) by
-    rw [map_mul, map_mul]
-    exact (FreeMonoid.commute_trans (hcomm.map f) (hcomm.symm.map f) hfz).eq
-  simp [word_single] at hxy'
-  exact hxy hxy'.1
+variable {X Y : AR τ}
 
-/-- The scanning code of the lines of `X` from tier `i` to tier `j`, read from the first
-positions of both tiers. -/
-def scanningCode (X : AR τ) (i j : ι) : List ScanSymbol :=
-  scanFrom (X.word i).length (X.word j).length (X.Link i j) 0 0
-
-variable {X Y : AR τ} {i j : ι}
-
-/-- Between tiers whose lines do not cross, two representations have the same scanning code
-exactly when they have words of the same lengths and the same lines. -/
-theorem scanningCode_eq_iff (hX : X.NoCrossing) (hY : Y.NoCrossing) (hXi : X.word i ≠ [])
-    (hXj : X.word j ≠ []) (hYi : Y.word i ≠ []) (hYj : Y.word j ≠ []) :
-    X.scanningCode i j = Y.scanningCode i j ↔
-      (X.word i).length = (Y.word i).length ∧ (X.word j).length = (Y.word j).length ∧
-        ∀ p q, X.Link i j p q ↔ Y.Link i j p q := by
+/-- Two well-formed bistrings with no empty tier have the same scanning code exactly when they have
+words of the same lengths and the same lines. -/
+theorem scanningCode_eq_iff (hX : X.NoCrossing) (hY : Y.NoCrossing) (hXi : X.word upper ≠ [])
+    (hXj : X.word lower ≠ []) (hYi : Y.word upper ≠ []) (hYj : Y.word lower ≠ []) :
+    scanningCode X = scanningCode Y ↔
+      (X.word upper).length = (Y.word upper).length ∧
+        (X.word lower).length = (Y.word lower).length ∧
+        ∀ p q, X.Link upper lower p q ↔ Y.Link upper lower p q := by
   have hXi' := List.length_pos_iff.2 hXi
   have hXj' := List.length_pos_iff.2 hXj
   refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂, h₃⟩ ↦ ?_⟩
-  · obtain ⟨h₁, h₂, h₃⟩ := scanFrom_inj (isChain_lines_iff.1 (hX i j))
-      (isChain_lines_iff.1 (hY i j)) (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩)
+  · obtain ⟨h₁, h₂, h₃⟩ := scanFrom_inj (AR.isChain_lines_iff.1 (hX upper lower))
+      (AR.isChain_lines_iff.1 (hY upper lower)) (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩)
       (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩) hXi' hXj' (List.length_pos_iff.2 hYi)
       (List.length_pos_iff.2 hYj) h
     exact ⟨h₁, h₂, fun p q ↦ h₃ p q (Nat.zero_le _) (Nat.zero_le _)⟩
@@ -501,166 +464,184 @@ theorem scanningCode_eq_iff (hX : X.NoCrossing) (hY : Y.NoCrossing) (hXi : X.wor
     rw [← h₁, ← h₂]
     exact scanFrom_congr (fun p _ q _ ↦ h₃ p q) hXi' hXj'
 
-/-- The scanning code of a product whose left factor associates its last positions is the
-concatenation of the codes of the factors. -/
-theorem scanningCode_mul (hYi : Y.word i ≠ []) (hYj : Y.word j ≠ [])
-    (h : X.Link i j ((X.word i).length - 1) ((X.word j).length - 1)) :
-    (X * Y).scanningCode i j = X.scanningCode i j ++ Y.scanningCode i j := by
+/-- The scanning code of a concatenation whose left factor associates its last positions is the
+concatenation of the codes. -/
+theorem scanningCode_mul (hYi : Y.word upper ≠ []) (hYj : Y.word lower ≠ [])
+    (h : X.Link upper lower ((X.word upper).length - 1) ((X.word lower).length - 1)) :
+    scanningCode (X * Y) = scanningCode X ++ scanningCode Y := by
   have hi := h.lt_left
   have hj := h.lt_right
   have hYi' := List.length_pos_iff.2 hYi
   have hYj' := List.length_pos_iff.2 hYj
-  obtain ⟨m, hm⟩ : ∃ m, (X.word i).length = m + 1 := ⟨_, (Nat.succ_pred_eq_of_pos (by omega)).symm⟩
-  obtain ⟨n, hn⟩ : ∃ n, (X.word j).length = n + 1 := ⟨_, (Nat.succ_pred_eq_of_pos (by omega)).symm⟩
-  have hsep : ∀ p q, (X * Y).Link i j p q → (p ≤ m ↔ q ≤ n) := fun p q hpq ↦ by
-    rcases (link_mul i j p q).1 hpq with h | ⟨hp, hq, -⟩
+  obtain ⟨m, hm⟩ := Nat.exists_eq_add_one.2 (Nat.zero_lt_of_lt hi)
+  obtain ⟨n, hn⟩ := Nat.exists_eq_add_one.2 (Nat.zero_lt_of_lt hj)
+  have hsep : ∀ p q, (X * Y).Link upper lower p q → (p ≤ m ↔ q ≤ n) := fun p q hpq ↦ by
+    rcases (AR.link_mul upper lower p q).1 hpq with h | ⟨hp, hq, -⟩
     · have := h.lt_left; have := h.lt_right; omega
     · omega
-  have hL : (X * Y).Link i j m n := (link_mul i j m n).2 (.inl (by simpa [hm, hn] using h))
+  have hL : (X * Y).Link upper lower m n :=
+    (AR.link_mul upper lower m n).2 (.inl (by simpa [hm, hn] using h))
   unfold scanningCode
   rw [scanFrom_append (m := m) (n := n) (by simp; omega) (by simp; omega) hL hsep (Nat.zero_le _)
     (Nat.zero_le _), ← hm, ← hn]
   congr 1
   · refine scanFrom_congr (fun p hp q hq ↦ ?_) (by omega) (by omega)
-    rw [link_mul]
+    rw [AR.link_mul]
     exact or_iff_left fun ⟨h, _⟩ ↦ by omega
-  · have := scanFrom_add (L := (X * Y).Link i j) (L' := Y.Link i j) (X.word i).length
-      (X.word j).length (fun p _ q _ ↦ by
-        rw [link_mul]
-        simp [show ¬ X.Link i j ((X.word i).length + p) ((X.word j).length + q) from
-          fun h ↦ by have := h.lt_left; omega]) (x := 0) (y := 0) hYi' hYj'
+  · have := scanFrom_add (L := (X * Y).Link upper lower) (L' := Y.Link upper lower)
+      (X.word upper).length (X.word lower).length (fun p _ q _ ↦ by
+        rw [AR.link_mul]
+        have : ¬ X.Link upper lower ((X.word upper).length + p) ((X.word lower).length + q) :=
+          fun h ↦ by have := h.lt_left; omega
+        simp [this]) (x := 0) (y := 0) hYi' hYj'
     simpa using this
 
-/-- Without an association at the end of the left factor, the scanning code is not compositional,
-even between tiers whose lines do not cross. -/
-theorem not_forall_scanningCode_mul [DecidableEq ι] (hij : i ≠ j) (a : τ i) (b : τ j) :
-    ¬ ∀ X Y : AR τ, X.NoCrossing → Y.NoCrossing →
-      (X * Y).scanningCode i j = X.scanningCode i j ++ Y.scanningCode i j := by
-  let E : AR τ := fromRel (Function.update (Function.update (fun _ ↦ []) i [a, a]) j [b, b])
-    fun i' j' p q ↦ i' = i ∧ j' = j ∧ p = 1 ∧ q = 0
-  have hwi : E.word i = [a, a] := by
-    rw [word_fromRel, Function.update_of_ne hij, Function.update_self]
-  have hwj : E.word j = [b, b] := by rw [word_fromRel, Function.update_self]
-  have hE : ∀ p q, E.Link i j p q ↔ p = 1 ∧ q = 0 := fun p q ↦ by
-    simp only [E, link_fromRel, Function.update_of_ne hij, Function.update_self,
-      List.length_cons, List.length_nil]
-    simp only [hij, hij.symm, ne_eq, not_false_eq_true, true_and, false_and, or_false]
-    omega
-  have hEnc : E.NoCrossing := fun i' j' ↦ isChain_lines_iff.2 fun p q p' q' h h' hlt ↦ by
-    simp only [E, link_fromRel] at h h'
-    grind
-  have h1 : E.scanningCode i j = scanFrom 2 2 (fun p q ↦ p = 1 ∧ q = 0) 0 0 := by
-    unfold scanningCode
-    rw [hwi, hwj]
-    exact scanFrom_congr (fun p _ q _ ↦ hE p q) (Nat.succ_pos _) (Nat.succ_pos _)
-  have h2 : (E * E).scanningCode i j =
-      scanFrom 4 4 (fun p q ↦ p = 1 ∧ q = 0 ∨ p = 3 ∧ q = 2) 0 0 := by
-    unfold scanningCode
-    simp only [word_mul, hwi, hwj, List.length_append, List.length_cons, List.length_nil]
-    refine scanFrom_congr (fun p _ q _ ↦ ?_) (Nat.succ_pos _) (Nat.succ_pos _)
-    rw [link_mul, hE, hwi, hwj]
-    simp only [List.length_cons, List.length_nil, hE]
-    omega
-  intro h
-  have := h E E hEnc hEnc
-  rw [h1, h2] at this
-  simp [scanFrom] at this
+/-- The triple code of a bistring is its scanning code labelled from the two words. -/
+def tripleCode (X : AR τ) : List (ScanTriple (τ upper) (τ lower)) :=
+  ofScan (scanningCode X) (X.word upper) (X.word lower)
 
-/-- The triple code of tiers `i` and `j` of `X`: its scanning code labelled from the two words. -/
-def tripleCode (X : AR τ) (i j : ι) : List (ScanTriple (τ i) (τ j)) :=
-  ofScan (X.scanningCode i j) (X.word i) (X.word j)
-
-private theorem tripleCode_decode (hi : X.word i ≠ []) (hj : X.word j ≠ []) :
-    (X.tripleCode i j).flatMap toScan = X.scanningCode i j ∧
-      (X.tripleCode i j).filterMap top = X.word i ∧
-      (X.tripleCode i j).filterMap bottom = X.word j := by
+theorem tripleCode_decode (hi : X.word upper ≠ []) (hj : X.word lower ≠ []) :
+    (tripleCode X).flatMap toScan = scanningCode X ∧
+      (tripleCode X).filterMap top = X.word upper ∧
+      (tripleCode X).filterMap bottom = X.word lower := by
   obtain ⟨a, u, hu⟩ := List.exists_cons_of_ne_nil hi
   obtain ⟨b, v, hv⟩ := List.exists_cons_of_ne_nil hj
-  have hu' : 0 + u.length + 1 = (X.word i).length := by simp [hu]
-  have hv' : 0 + v.length + 1 = (X.word j).length := by simp [hv]
-  obtain ⟨h₁, h₂, h₃⟩ := ofScan_tail_scanFrom (L := X.Link i j) hu' hv'
+  have hu' : 0 + u.length + 1 = (X.word upper).length := by simp [hu]
+  have hv' : 0 + v.length + 1 = (X.word lower).length := by simp [hv]
+  obtain ⟨h₁, h₂, h₃⟩ := ofScan_tail_scanFrom (L := X.Link upper lower) hu' hv'
   unfold tripleCode scanningCode
   rw [scanFrom_eq_cons_tail, hu, hv, ofScan_bit]
   simp only [List.flatMap_cons, List.filterMap_cons, toScan, ← hu, ← hv, h₁, h₂, h₃]
   split_ifs <;> simp_all
 
-/-- The scanning code is read back from the triple code. -/
-theorem flatMap_toScan_tripleCode (hi : X.word i ≠ []) (hj : X.word j ≠ []) :
-    (X.tripleCode i j).flatMap toScan = X.scanningCode i j :=
-  (tripleCode_decode hi hj).1
-
-/-- The word of the upper tier is read back from the triple code. -/
-theorem filterMap_top_tripleCode (hi : X.word i ≠ []) (hj : X.word j ≠ []) :
-    (X.tripleCode i j).filterMap top = X.word i :=
-  (tripleCode_decode hi hj).2.1
-
-/-- The word of the lower tier is read back from the triple code. -/
-theorem filterMap_bottom_tripleCode (hi : X.word i ≠ []) (hj : X.word j ≠ []) :
-    (X.tripleCode i j).filterMap bottom = X.word j :=
-  (tripleCode_decode hi hj).2.2
-
-/-- The triple code of a product whose left factor associates its last positions is the
-concatenation of the codes of the factors. -/
-theorem tripleCode_mul (hYi : Y.word i ≠ []) (hYj : Y.word j ≠ [])
-    (h : X.Link i j ((X.word i).length - 1) ((X.word j).length - 1)) :
-    (X * Y).tripleCode i j = X.tripleCode i j ++ Y.tripleCode i j := by
-  have hi : X.word i ≠ [] := List.length_pos_iff.1 (by have := h.lt_left; omega)
-  have hj : X.word j ≠ [] := List.length_pos_iff.1 (by have := h.lt_right; omega)
+theorem tripleCode_mul (hYi : Y.word upper ≠ []) (hYj : Y.word lower ≠ [])
+    (h : X.Link upper lower ((X.word upper).length - 1) ((X.word lower).length - 1)) :
+    tripleCode (X * Y) = tripleCode X ++ tripleCode Y := by
+  have hi : X.word upper ≠ [] := List.length_pos_iff.1 (by have := h.lt_left; omega)
+  have hj : X.word lower ≠ [] := List.length_pos_iff.1 (by have := h.lt_right; omega)
   obtain ⟨h₁, h₂, h₃⟩ := tripleCode_decode hi hj
   unfold tripleCode at *
-  rw [scanningCode_mul hYi hYj h, word_mul, word_mul]
+  rw [scanningCode_mul hYi hYj h, AR.word_mul, AR.word_mul]
   exact ofScan_append h₁ h₂ h₃
 
-/-- The representations whose lines do not cross and whose last positions on tiers `i` and `j`
-are associated, a subsemigroup. -/
-def linkedAtEnd (i j : ι) : Subsemigroup (AR τ) where
-  carrier := {X | X.NoCrossing ∧ X.Link i j ((X.word i).length - 1) ((X.word j).length - 1)}
+/-- The well-formed bistrings whose last positions are associated, a subsemigroup. -/
+def linkedAtEnd : Subsemigroup (AR τ) where
+  carrier := {X | X.NoCrossing ∧
+    X.Link upper lower ((X.word upper).length - 1) ((X.word lower).length - 1)}
   mul_mem' {X Y} hX hY := by
     have hi := hY.2.lt_left
     have hj := hY.2.lt_right
-    refine ⟨hX.1.mul hY.1, (link_mul i j _ _).2 (.inr ⟨?_, ?_, ?_⟩)⟩ <;>
-      simp only [word_mul, List.length_append]
+    refine ⟨hX.1.mul hY.1, (AR.link_mul upper lower _ _).2 (.inr ⟨?_, ?_, ?_⟩)⟩ <;>
+      simp only [AR.word_mul, List.length_append]
     · omega
     · omega
     · rw [Nat.add_sub_assoc (by omega), Nat.add_sub_cancel_left, Nat.add_sub_assoc (by omega),
         Nat.add_sub_cancel_left]
       exact hY.2
 
-/-- The triple code of tiers `i` and `j` as a multiplicative map on the representations that
-end in an association between them. -/
-def tripleCodeHom (i j : ι) :
-    linkedAtEnd (τ := τ) i j →ₙ* FreeMonoid (ScanTriple (τ i) (τ j)) where
-  toFun X := FreeMonoid.ofList ((X : AR τ).tripleCode i j)
+/-- The triple code as a multiplicative map on the well-formed bistrings that end in an
+association. -/
+def tripleCodeHom :
+    linkedAtEnd (τ := τ) →ₙ* FreeMonoid (ScanTriple (τ upper) (τ lower)) where
+  toFun X := FreeMonoid.ofList (tripleCode (X : AR τ))
   map_mul' X Y := by
     have hi := Y.2.2.lt_left
     have hj := Y.2.2.lt_right
-    show FreeMonoid.ofList ((X * Y : AR τ).tripleCode i j) = _
+    show FreeMonoid.ofList (tripleCode (X * Y : AR τ)) = _
     rw [tripleCode_mul (List.length_pos_iff.1 (by omega)) (List.length_pos_iff.1 (by omega)) X.2.2]
     rfl
 
-@[simp] theorem tripleCodeHom_apply (X : linkedAtEnd (τ := τ) i j) :
-    tripleCodeHom i j X = FreeMonoid.ofList ((X : AR τ).tripleCode i j) := rfl
+@[simp] theorem tripleCodeHom_apply (X : linkedAtEnd (τ := τ)) :
+    tripleCodeHom X = FreeMonoid.ofList (tripleCode (X : AR τ)) := rfl
 
-end
-
-open Tier in
-/-- On two tiers, the triple code is injective on the representations whose lines do not cross
-and whose last positions are associated. -/
-theorem tripleCodeHom_injective {τ : Tier → Type*} :
-    Function.Injective (tripleCodeHom (τ := τ) upper lower) := by
+/-- The triple code is injective on the well-formed bistrings that end in an association. -/
+theorem tripleCodeHom_injective :
+    Function.Injective (tripleCodeHom (τ := τ)) := by
   rintro ⟨X, hX, hXl⟩ ⟨Y, hY, hYl⟩ h
-  have h : X.tripleCode upper lower = Y.tripleCode upper lower := congrArg FreeMonoid.toList h
+  have h : tripleCode X = tripleCode Y := congrArg FreeMonoid.toList h
   have hXu : X.word upper ≠ [] := List.length_pos_iff.1 (by have := hXl.lt_left; omega)
   have hXd : X.word lower ≠ [] := List.length_pos_iff.1 (by have := hXl.lt_right; omega)
   have hYu : Y.word upper ≠ [] := List.length_pos_iff.1 (by have := hYl.lt_left; omega)
   have hYd : Y.word lower ≠ [] := List.length_pos_iff.1 (by have := hYl.lt_right; omega)
-  have hs : X.scanningCode upper lower = Y.scanningCode upper lower := by
-    rw [← flatMap_toScan_tripleCode hXu hXd, h, flatMap_toScan_tripleCode hYu hYd]
-  refine Subtype.ext <| ext_of_upper_lower ?_ ?_
+  have hs : scanningCode X = scanningCode Y := by
+    rw [← (tripleCode_decode hXu hXd).1, h, (tripleCode_decode hYu hYd).1]
+  refine Subtype.ext <| AR.ext_of_upper_lower ?_ ?_
     ((scanningCode_eq_iff hX hY hXu hXd hYu hYd).1 hs).2.2
-  · rw [← filterMap_top_tripleCode hXu hXd, h, filterMap_top_tripleCode hYu hYd]
-  · rw [← filterMap_bottom_tripleCode hXu hXd, h, filterMap_bottom_tripleCode hYu hYd]
+  · rw [← (tripleCode_decode hXu hXd).2.1, h, (tripleCode_decode hYu hYd).2.1]
+  · rw [← (tripleCode_decode hXu hXd).2.2, h, (tripleCode_decode hYu hYd).2.2]
 
-end AR
+end
 
-end Autosegmental
+/-! ### Kornai's examples -/
+
+section
+
+open ScanSymbol
+
+/-- A bistring of `m` unlabelled upper positions, `n` unlabelled lower positions, and the lines
+`L`. -/
+abbrev unlabelled (m n : ℕ) (L : Finset (ℕ × ℕ)) : AR (TwoTier Unit Unit) :=
+  AR.ofLines (List.replicate m ()) (List.replicate n ()) L
+
+/-- (11), (12): The lines of each well-formed bistring of two positions on each tier, with its
+scanning code. -/
+def pairs : List (Finset (ℕ × ℕ) × List ScanSymbol) :=
+  [(∅, [zero, zero]),
+    ({(0, 0)}, [one, zero]),
+    ({(1, 1)}, [zero, one]),
+    ({(0, 0), (1, 1)}, [one, one]),
+    ({(1, 0)}, [zero, top, one, bottom, zero]),
+    ({(0, 1)}, [zero, bottom, one, top, zero]),
+    ({(0, 0), (1, 0)}, [one, top, one, bottom, zero]),
+    ({(0, 1), (1, 1)}, [zero, bottom, one, top, one]),
+    ({(0, 0), (0, 1)}, [one, bottom, one, top, zero]),
+    ({(1, 0), (1, 1)}, [zero, top, one, bottom, one]),
+    ({(0, 0), (1, 0), (1, 1)}, [one, top, one, bottom, one]),
+    ({(0, 0), (0, 1), (1, 1)}, [one, bottom, one, top, one])]
+
+theorem scanningCode_pairs : ∀ e ∈ pairs, scanningCode (unlabelled 2 2 e.1) = e.2 := by
+  simp [pairs, scanningCode, scanFrom]
+  decide
+
+theorem noCrossing_unlabelled_iff (L : Finset (ℕ × ℕ)) (hL : L ⊆ .range 2 ×ˢ .range 2) :
+    (unlabelled 2 2 L).NoCrossing ↔ L ∈ pairs.map Prod.fst := by
+  rw [← Finset.mem_powerset] at hL
+  revert L
+  decide
+
+/-- The scanning code is not compositional on (11E) and (11J), nor on a bistring followed by one
+that starts in an association. -/
+theorem scanningCode_mul_ne :
+    scanningCode (unlabelled 2 2 {(1, 0)} * unlabelled 2 2 {(1, 0), (1, 1)}) ≠
+        scanningCode (unlabelled 2 2 {(1, 0)}) ++ scanningCode (unlabelled 2 2 {(1, 0), (1, 1)}) ∧
+      scanningCode (unlabelled 1 2 {(0, 0)} * unlabelled 1 1 {(0, 0)}) ≠
+        scanningCode (unlabelled 1 2 {(0, 0)}) ++ scanningCode (unlabelled 1 1 {(0, 0)}) := by
+  simp [scanningCode, scanFrom, AR.link_mul]
+
+/-- The upper alphabet of (15). -/
+inductive Letter
+  | a | c | d | e | f | g | h | k
+  deriving DecidableEq
+
+open Letter Tone.TRN in
+/-- (15): A bistring of eight letters over seven tones. -/
+def ex15 : AR (TwoTier Letter Tone.TRN) :=
+  .ofLines [a, k, c, d, e, f, g, h] [H, H, L, M, H, L, M]
+    {(0, 0), (1, 0), (2, 1), (4, 3), (5, 5), (6, 5)}
+
+-- (14)
+theorem scanningCode_ex15 : scanningCode ex15 =
+    [one, top, one, one, zero, one, zero, bottom, one, top, one, zero] := by
+  simp [ex15, scanningCode, scanFrom]
+  decide
+
+open Letter Tone.TRN in
+theorem tripleCode_ex15 : tripleCode ex15 =
+    [⟨a, true, H⟩, ⟨k, true, none⟩, ⟨c, true, H⟩, ⟨d, false, L⟩, ⟨e, true, M⟩, ⟨f, false, H⟩,
+      ⟨none, true, L⟩, ⟨g, true, none⟩, ⟨h, false, M⟩] := by
+  rw [tripleCode, scanningCode_ex15]
+  rfl
+
+end
+
+end Kornai1995
