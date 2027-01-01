@@ -1,0 +1,914 @@
+{
+  "features": [
+    {
+      "key": "arguments",
+      "lean": "frame",
+      "type": "Frame",
+      "doc": "The internal arguments of the verb in their base order, which the paper tells from constituency and from the order in the active.",
+      "levels": [
+        {
+          "name": "none",
+          "label": "none",
+          "doc": "no internal argument"
+        },
+        {
+          "name": "dp",
+          "label": "DP",
+          "doc": "a noun phrase"
+        },
+        {
+          "name": "pp",
+          "label": "PP",
+          "doc": "a prepositional phrase"
+        },
+        {
+          "name": "cp",
+          "label": "CP",
+          "doc": "a clause"
+        },
+        {
+          "name": "dpDp",
+          "label": "DP–DP",
+          "doc": "two noun phrases"
+        },
+        {
+          "name": "dpCp",
+          "label": "DP–CP",
+          "doc": "a noun phrase and a clause"
+        },
+        {
+          "name": "dpPp",
+          "label": "DP–PP",
+          "doc": "a noun phrase and a prepositional phrase"
+        },
+        {
+          "name": "ppPp",
+          "label": "PP–PP",
+          "doc": "two prepositional phrases"
+        },
+        {
+          "name": "cpPp",
+          "label": "CP–PP",
+          "doc": "a clause and a prepositional phrase"
+        }
+      ]
+    },
+    {
+      "key": "adjunct",
+      "lean": "adjunct",
+      "type": "Adjunct",
+      "doc": "The adjunct of the verb phrase, other than a *by*-phrase.",
+      "levels": [
+        {
+          "name": "none",
+          "label": "none",
+          "doc": "no adjunct"
+        },
+        {
+          "name": "pp",
+          "label": "prepositional phrase",
+          "doc": "a prepositional phrase"
+        }
+      ]
+    },
+    {
+      "key": "moved",
+      "lean": "moved",
+      "type": "Source",
+      "doc": "The constituent that moves or out of which the movement is.",
+      "levels": [
+        {
+          "name": "first",
+          "label": "first argument",
+          "doc": "the first internal argument"
+        },
+        {
+          "name": "second",
+          "label": "second argument",
+          "doc": "the second internal argument"
+        },
+        {
+          "name": "adjunct",
+          "label": "adjunct",
+          "doc": "the adjunct"
+        }
+      ]
+    },
+    {
+      "key": "attracted",
+      "lean": "attracted",
+      "type": "Attracted",
+      "doc": "What the movement attracts.",
+      "levels": [
+        {
+          "name": "nominal",
+          "label": "noun phrases and clauses",
+          "doc": "noun phrases and clauses, by a passive head"
+        },
+        {
+          "name": "whBoth",
+          "label": "wh-phrases in both arguments",
+          "doc": "*wh*-phrases, where both arguments have one"
+        },
+        {
+          "name": "whSecondAdjunct",
+          "label": "wh-phrases in the second argument and the adjunct",
+          "doc": "*wh*-phrases, where the second argument and the adjunct have one"
+        },
+        {
+          "name": "whFirstAdjunct",
+          "label": "wh-phrases in the first argument and the adjunct",
+          "doc": "*wh*-phrases, where the first argument and the adjunct have one"
+        },
+        {
+          "name": "whAdjunct",
+          "label": "a wh-phrase in the adjunct",
+          "doc": "*wh*-phrases, where only the adjunct has one"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The paper's passives and *wh*-questions with a movement out of the verb phrase."
+  },
+  "examples": [
+    {
+      "id": "hewett2025_53b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(53b)"},
+      "language": "stan1293",
+      "primaryText": "Mike was denied a loan by the bank.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–DP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_53c",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(53c)"},
+      "language": "stan1293",
+      "primaryText": "A loan was denied Mike by the bank.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–DP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_56a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(56a)"},
+      "language": "stan1293",
+      "primaryText": "Reuben was assured that Judah was not in trouble by the principal.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–CP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_56b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(56b)"},
+      "language": "stan1293",
+      "primaryText": "That Judah was not in trouble was assured Reuben by the principal.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–CP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_57",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(57)"},
+      "language": "stan1293",
+      "primaryText": "That the judge would make a ruling quickly wasn’t guaranteed.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_57_dp",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(57)"},
+      "language": "stan1293",
+      "primaryText": "That the judge would make a ruling quickly wasn’t guaranteed the defendant.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–CP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The variant with the bracketed noun phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_59b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(59b)"},
+      "language": "stan1293",
+      "primaryText": "That idea was attributed to Joni by them.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_59c",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(59c)"},
+      "language": "stan1293",
+      "primaryText": "Joni was attributed that idea to by them.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_60b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(60b)"},
+      "language": "stan1293",
+      "primaryText": "Krishna was depended on for money by the kids.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_60c",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(60c)"},
+      "language": "stan1293",
+      "primaryText": "Money was depended on Krishna for by the kids.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_64a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(64a)"},
+      "language": "stan1293",
+      "primaryText": "The witnesses were talked to about the crime scene by the investigator.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The base order has the phrase with to first.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_64a_late",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(64a)"},
+      "language": "stan1293",
+      "primaryText": "The witnesses were talked about the crime scene to by the investigator.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The base order has the phrase with about first.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_64b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(64b)"},
+      "language": "stan1293",
+      "primaryText": "The crime scene was talked about to the witnesses by the investigator.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The base order has the phrase with about first.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_64b_late",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(64b)"},
+      "language": "stan1293",
+      "primaryText": "The crime scene was talked to the witnesses about by the investigator.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The base order has the phrase with to first.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_66",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(66)"},
+      "language": "stan1293",
+      "primaryText": "That Russ should see a specialist was suggested to Vandy by the doctor.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_67",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(67)"},
+      "language": "stan1293",
+      "primaryText": "Vandy was suggested to that Russ should see a specialist.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "Unacceptable with the preposition on either side of the clause. The clause is the first argument in the base order and is extraposed here.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_68",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(68)"},
+      "language": "stan1293",
+      "primaryText": "The gorilla was signaled to by Anthony.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The source attributes the example to Postal 1986.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_68_cp",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(68)"},
+      "language": "stan1293",
+      "primaryText": "The gorilla was signaled to by Anthony that dinner time was near.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "The variant with the bracketed clause, which is the first argument in the base order.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_72",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(72)"},
+      "language": "stan1293",
+      "primaryText": "A sandwich was eaten by every guest.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_73",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(73)"},
+      "language": "stan1293",
+      "primaryText": "No group project was worked on by the students.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_74",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(74)"},
+      "language": "stan1293",
+      "primaryText": "That the world is flat was written by the conspiracy theorist.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_75",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(75)"},
+      "language": "stan1293",
+      "primaryText": "This couch was eaten on by every guest.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "none"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_76",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(76)"},
+      "language": "stan1293",
+      "primaryText": "No classroom was worked in by the students.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "none"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_77",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(77)"},
+      "language": "stan1293",
+      "primaryText": "This notebook was written in by the conspiracy theorist.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "none"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_78a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(78a)"},
+      "language": "stan1293",
+      "primaryText": "A sandwich was eaten on this couch by every guest.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_78b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(78b)"},
+      "language": "stan1293",
+      "primaryText": "This couch was eaten a sandwich on by every guest.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "Unacceptable with the preposition on either side of the noun phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_79a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(79a)"},
+      "language": "stan1293",
+      "primaryText": "No group project was worked on in this classroom by the students.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_79b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(79b)"},
+      "language": "stan1293",
+      "primaryText": "No classroom was worked on this group project in by the students.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "Unacceptable with the preposition on either side of the argument.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_80a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(80a)"},
+      "language": "stan1293",
+      "primaryText": "That the world is flat has never been written in this notebook by anybody before.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "first argument"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_80b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(80b)"},
+      "language": "stan1293",
+      "primaryText": "This notebook has never been written that the world is flat in by anybody before.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "CP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "noun phrases and clauses"]
+      ],
+      "comment": "Unacceptable with the preposition on either side of the clause.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_108ai",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(108a.i)"},
+      "language": "stan1293",
+      "primaryText": "Who did you talk to about what?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "first argument"],
+        ["attracted", "wh-phrases in both arguments"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_108aii",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(108a.ii)"},
+      "language": "stan1293",
+      "primaryText": "What did you talk to who about?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "PP–PP"],
+        ["adjunct", "none"],
+        ["moved", "second argument"],
+        ["attracted", "wh-phrases in both arguments"]
+      ],
+      "comment": "The source attributes the pair to McInnerney 2022b.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_108bi",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(108b.i)"},
+      "language": "stan1293",
+      "primaryText": "Who did you give the cookies to on what day?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–PP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "second argument"],
+        ["attracted", "wh-phrases in the second argument and the adjunct"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_108bii",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(108b.ii)"},
+      "language": "stan1293",
+      "primaryText": "What day did you give the cookies to who on?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–PP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "wh-phrases in the second argument and the adjunct"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_108b_cf",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(108b)"},
+      "language": "stan1293",
+      "primaryText": "What day did you give the cookies to Joni on?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP–PP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "a wh-phrase in the adjunct"]
+      ],
+      "comment": "The comparison printed below the pair.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_110a",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(110a)"},
+      "language": "stan1293",
+      "primaryText": "What did you eat near where?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "first argument"],
+        ["attracted", "wh-phrases in the first argument and the adjunct"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "hewett2025_110b",
+      "source": {"bibkey": "hewett-2025", "paperLabel": "(110b)"},
+      "language": "stan1293",
+      "primaryText": "Where did you eat what near?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["arguments", "DP"],
+        ["adjunct", "prepositional phrase"],
+        ["moved", "adjunct"],
+        ["attracted", "wh-phrases in the first argument and the adjunct"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    }
+  ]
+}
