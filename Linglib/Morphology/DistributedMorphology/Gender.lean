@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Locality
+public import Linglib.Syntax.Minimalist.Probe.Agree
 public import Mathlib.Data.Fintype.Sigma
 
 /-!

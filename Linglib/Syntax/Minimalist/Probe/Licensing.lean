@@ -7,6 +7,7 @@ module
 
 public import Linglib.Syntax.Minimalist.Probe.Agree
 public import Batteries.Data.List.Pairwise
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Licensing by a probe
