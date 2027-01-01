@@ -1,0 +1,386 @@
+{
+  "features": [
+    {
+      "key": "item",
+      "lean": "items",
+      "type": "Item",
+      "doc": "The expressions of the example whose order is at issue, from left to right.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "possibly",
+          "label": "possibly",
+          "doc": "*muligens* ‘possibly’"
+        },
+        {
+          "name": "negation",
+          "label": "not",
+          "doc": "*ikke* ‘not’"
+        },
+        {
+          "name": "always",
+          "label": "always",
+          "doc": "*alltid* ‘always’"
+        },
+        {
+          "name": "wh",
+          "label": "wh-phrase",
+          "doc": "an embedded *wh*-phrase"
+        },
+        {
+          "name": "complementizer",
+          "label": "complementizer",
+          "doc": "*che* ‘that’"
+        },
+        {
+          "name": "dislocated",
+          "label": "dislocated phrase",
+          "doc": "a clitic left-dislocated phrase"
+        },
+        {
+          "name": "desiderative",
+          "label": "desiderative",
+          "doc": "*-naya-*"
+        },
+        {
+          "name": "firstPerson",
+          "label": "first person",
+          "doc": "*-wa-*"
+        },
+        {
+          "name": "progressive",
+          "label": "progressive",
+          "doc": "*-ju-*"
+        }
+      ]
+    },
+    {
+      "key": "direction",
+      "lean": "direction",
+      "type": "Direction",
+      "doc": "The direction in which the source reads the order of the heads off the example.",
+      "levels": [
+        {
+          "name": "descending",
+          "label": "descending",
+          "doc": "from the highest head down"
+        },
+        {
+          "name": "ascending",
+          "label": "ascending",
+          "doc": "from the lowest head up, as with suffixes"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The paper's examples of transitivity failure."
+  },
+  "examples": [
+    {
+      "id": "song2022_3a_possibly_not",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(4a)"},
+      "reportedIn": {"bibkey": "song-2022", "paperLabel": "(3a)"},
+      "language": "norw1258",
+      "primaryText": "Ståle har muligens ikke spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["har", "has"], ["muligens", "possibly"], ["ikke", "not"],
+        ["spist", "eaten"], ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "Stanley possibly hasn't eaten his wheaties.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "possibly"],
+        ["item", "not"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "song2022_3a_not_possibly",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(4b)"},
+      "reportedIn": {"bibkey": "song-2022", "paperLabel": "(3a)"},
+      "language": "norw1258",
+      "primaryText": "Ståle har ikke muligens spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["har", "has"], ["ikke", "not"], ["muligens", "possibly"],
+        ["spist", "eaten"], ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "not"],
+        ["item", "possibly"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "song2022_3b_not_always",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(5a)"},
+      "reportedIn": {"bibkey": "song-2022", "paperLabel": "(3b)"},
+      "language": "norw1258",
+      "primaryText": "Ståle hadde ikke alltid spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["hadde", "had"], ["ikke", "not"], ["alltid", "always"], ["spist", "eaten"],
+        ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "Stanley hadn't always eaten his wheaties.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "not"],
+        ["item", "always"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "song2022_3b_always_not",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(5b)"},
+      "reportedIn": {"bibkey": "song-2022", "paperLabel": "(3b)"},
+      "language": "norw1258",
+      "primaryText": "Ståle hadde alltid ikke spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["hadde", "had"], ["alltid", "always"], ["ikke", "not"], ["spist", "eaten"],
+        ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "always"],
+        ["item", "not"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "song2022_3c",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(7a)"},
+      "reportedIn": {"bibkey": "song-2022", "paperLabel": "(3c)"},
+      "language": "norw1258",
+      "primaryText": "Dette er et morsomt, gratis spill hvor spillerne alltid muligens er et klikk fra å vinne $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dette", "this"], ["er", "is"], ["et", "a"], ["morsomt,", "fun"], ["gratis", "free"],
+        ["spill", "game"], ["hvor", "where"], ["spillerne", "the-players"], ["alltid", "always"],
+        ["muligens", "possibly"], ["er", "are"], ["et", "one"], ["klikk", "click"], ["fra", "from"],
+        ["å", "to"], ["vinne", "win"], ["$1000", "$1000"]
+      ],
+      "translation": "This is a fun, free game where you're always possibly a click away from winning $1000!",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "always"],
+        ["item", "possibly"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source gives the sentence as the Norwegian translation of its English (6a), whose text is the translation here.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "song2022_4a_wh_che",
+      "source": {"bibkey": "song-2022", "paperLabel": "(4a)"},
+      "language": "vene1258",
+      "primaryText": "Me domando chi che Nane ga visto al marcà.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "me"], ["domando", "I.ask"], ["chi", "who"], ["che", "that"], ["Nane", "Nane"],
+        ["ga", "has"], ["visto", "seen"], ["al", "at.the"], ["marcà", "market"]
+      ],
+      "translation": "I wonder who Nane saw at the market.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "wh-phrase"],
+        ["item", "complementizer"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source takes the example from van Craenenbroeck (2006).",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_4a_che_wh",
+      "source": {"bibkey": "song-2022", "paperLabel": "(4a)"},
+      "language": "vene1258",
+      "primaryText": "Me domando che chi Nane ga visto al marcà.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "me"], ["domando", "I.ask"], ["che", "that"], ["chi", "who"], ["Nane", "Nane"],
+        ["ga", "has"], ["visto", "seen"], ["al", "at.the"], ["marcà", "market"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "complementizer"],
+        ["item", "wh-phrase"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source takes the example from van Craenenbroeck (2006).",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_4b_che_topic",
+      "source": {"bibkey": "song-2022", "paperLabel": "(4b)"},
+      "language": "vene1258",
+      "primaryText": "Me dispiase che a Marco i ghe gabia ditto cussi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "me"], ["dispiase", "is.sorry"], ["che", "that"], ["a", "to"], ["Marco", "Marco"],
+        ["i", "they"], ["ghe", "to.him"], ["gabia", "have.SUBJ"], ["ditto", "told"], ["cussi", "so"]
+      ],
+      "translation": "I am sorry that they said so to Marco.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "complementizer"],
+        ["item", "dislocated phrase"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source takes the example from van Craenenbroeck (2006).",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_4b_topic_che",
+      "source": {"bibkey": "song-2022", "paperLabel": "(4b)"},
+      "language": "vene1258",
+      "primaryText": "Me dispiase a Marco che i ghe gabia ditto cussi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "me"], ["dispiase", "is.sorry"], ["a", "to"], ["Marco", "Marco"], ["che", "that"],
+        ["i", "they"], ["ghe", "to.him"], ["gabia", "have.SUBJ"], ["ditto", "told"], ["cussi", "so"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "dislocated phrase"],
+        ["item", "complementizer"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source takes the example from van Craenenbroeck (2006).",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_4c",
+      "source": {"bibkey": "song-2022", "paperLabel": "(4c)"},
+      "language": "vene1258",
+      "primaryText": "Me domando a chi el premio Nobel i ghe lo podarà dar.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "me"], ["domando", "I.ask"], ["a", "to"], ["chi", "who"], ["el", "the"],
+        ["premio", "prize"], ["Nobel", "Nobel"], ["i", "they"], ["ghe", "to.him"], ["lo", "it"],
+        ["podarà", "could"], ["dar", "give"]
+      ],
+      "translation": "I wonder to whom they could give the Nobel Prize.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "wh-phrase"],
+        ["item", "dislocated phrase"],
+        ["direction", "descending"]
+      ],
+      "comment": "The source takes the example from van Craenenbroeck (2006). It is starred with \"che\" before or after the dislocated phrase too, which the source writes as optional. The translation is the intended one.",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_5a",
+      "source": {"bibkey": "song-2022", "paperLabel": "(5a)"},
+      "language": "imba1240",
+      "primaryText": "miku-naya-wa-ju-n",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["miku-naya-wa-ju-n", "eat-DES-1-PROG-3"]
+      ],
+      "translation": "I was wanting to eat.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "desiderative"],
+        ["item", "first person"],
+        ["item", "progressive"],
+        ["direction", "ascending"]
+      ],
+      "comment": "The source adapts the example from Bruening (2019), an unpublished manuscript.",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_5b",
+      "source": {"bibkey": "song-2022", "paperLabel": "(5b)"},
+      "language": "imba1240",
+      "primaryText": "miku-ju-naya-wa-n",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["miku-ju-naya-wa-n", "eat-PROG-DES-1-3"]
+      ],
+      "translation": "I wanted to be eating.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "progressive"],
+        ["item", "desiderative"],
+        ["item", "first person"],
+        ["direction", "ascending"]
+      ],
+      "comment": "The source adapts the example from Bruening (2019), an unpublished manuscript.",
+      "verified": "page-image"
+    },
+    {
+      "id": "song2022_ju_wa",
+      "source": {"bibkey": "song-2022", "paperLabel": "section 3.1"},
+      "language": "imba1240",
+      "primaryText": "-ju-wa-",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["item", "progressive"],
+        ["item", "first person"],
+        ["direction", "ascending"]
+      ],
+      "comment": "The source stars the sequence of suffixes, not a word with it.",
+      "verified": "page-image"
+    }
+  ]
+}

@@ -1836,6 +1836,9 @@ def vanimo : Glottocode := "vani1248"
 /-- Venda, `vend1245` (ISO 639-3 `ven`). -/
 def venda : Glottocode := "vend1245"
 
+/-- Venetian, `vene1258` (ISO 639-3 `vec`). -/
+def venetian : Glottocode := "vene1258"
+
 /-- Veps, `veps1250` (ISO 639-3 `vep`). -/
 def veps : Glottocode := "veps1250"
 
