@@ -32,27 +32,23 @@ The mirror image of a representation reverses merging concatenations, as it reve
 
 namespace Autosegmental.AR.WithMerge
 
-variable {ι : Type*} {τ : ι → Type*} {m : ι}
+variable {ι : Type*} {τ : ι → Type*} {M : Set ι}
 
-instance : Star (WithMerge m τ) := ⟨fun X ↦ toMerge (star (ofMerge X))⟩
+instance : Star (WithMerge M τ) := ⟨fun X ↦ toMerge (star (ofMerge X))⟩
 
-@[simp] theorem ofMerge_star (X : WithMerge m τ) : ofMerge (star X) = star (ofMerge X) := rfl
+@[simp] theorem ofMerge_star (X : WithMerge M τ) : ofMerge (star X) = star (ofMerge X) := rfl
 
-variable [DecidableEq ι] [DecidableEq (τ m)]
+variable [DecidablePred (· ∈ M)] [∀ i, DecidableEq (τ i)]
 
-theorem length_word_ofMerge_mul (X Y : WithMerge m τ) (i : ι) :
+theorem length_word_ofMerge_mul (X Y : WithMerge M τ) (i : ι) :
     ((ofMerge (X * Y)).word i).length = offset X Y i + ((ofMerge Y).word i).length := by
-  rcases eq_or_ne i m with rfl | hi
-  · simp [offset, List.length_mergeAppend]
-  · simp [offset, hi]
+  by_cases hi : i ∈ M <;> simp [hi, List.length_mergeAppend]
 
-theorem word_star_mul (X Y : WithMerge m τ) (i : ι) :
+theorem word_star_mul (X Y : WithMerge M τ) (i : ι) :
     ((ofMerge (X * Y)).word i).reverse = (ofMerge (star Y * star X)).word i := by
-  rcases eq_or_ne i m with rfl | hi
-  · simp [List.reverse_mergeAppend]
-  · simp [hi]
+  by_cases hi : i ∈ M <;> simp [hi, List.reverse_mergeAppend]
 
-instance instStarMul : StarMul (WithMerge m τ) where
+instance instStarMul : StarMul (WithMerge M τ) where
   star_involutive X := ofMerge_injective (star_star (ofMerge X))
   star_mul X Y := ofMerge_injective <| ext (funext (word_star_mul X Y)) fun i j p q ↦ by
     have hL (k : ι) := length_word_ofMerge_mul X Y k
@@ -79,8 +75,8 @@ instance instStarMul : StarMul (WithMerge m τ) where
       · exact ⟨by omega, by omega, .inl (by convert h using 1 <;> omega)⟩
 
 theorem star_realize {S : Type*} (g : S → AR τ) (w : List S) :
-    star (realize m g w) = realize m (fun s ↦ star (g s)) w.reverse := by
-  suffices star (w.map fun s ↦ (toMerge (g s) : WithMerge m τ)).prod =
+    star (realize M g w) = realize M (fun s ↦ star (g s)) w.reverse := by
+  suffices star (w.map fun s ↦ (toMerge (g s) : WithMerge M τ)).prod =
       (w.reverse.map fun s ↦ toMerge (star (g s))).prod from congrArg ofMerge this
   induction w with
   | nil => simp

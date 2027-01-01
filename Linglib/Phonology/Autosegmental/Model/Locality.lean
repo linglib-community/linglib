@@ -145,50 +145,48 @@ end
 
 namespace WithMerge
 
-variable [DecidableEq ι] {m : ι} [DecidableEq (τ m)]
+variable {M : Set ι} [DecidablePred (· ∈ M)] [∀ i, DecidableEq (τ i)]
 
-theorem isContained_ofMerge_mul_right (X Y : WithMerge m τ) :
+theorem isContained_ofMerge_mul_right (X Y : WithMerge M τ) :
     (language τ).IsContained X.ofMerge.Model (X * Y).ofMerge.Model := by
   refine isContained_iff_exists_offset.2
     ⟨0, fun i ↦ ?_, fun i j p q h ↦ link_ofMerge_mul.2 (.inl h)⟩
-  rcases eq_or_ne i m with rfl | hi
-  · simpa using List.prefix_mergeAppend _ _
+  by_cases hi : i ∈ M
+  · simpa [hi] using List.prefix_mergeAppend _ _
   · simp [hi]
 
-theorem isContained_ofMerge_mul_left (X Y : WithMerge m τ) :
+theorem isContained_ofMerge_mul_left (X Y : WithMerge M τ) :
     (language τ).IsContained Y.ofMerge.Model (X * Y).ofMerge.Model := by
   refine isContained_iff_exists_offset.2 ⟨offset X Y, fun i ↦ ?_, fun i j p q h ↦
     link_ofMerge_mul.2 (.inr ⟨p, q, h, Nat.add_comm .., Nat.add_comm ..⟩)⟩
-  rcases eq_or_ne i m with rfl | hi
-  · simp [offset, List.drop_mergeOffset_mergeAppend]
-  · simp [hi, offset]
+  by_cases hi : i ∈ M <;> simp [hi, List.drop_mergeOffset_mergeAppend]
 
 variable {g : S → AR τ}
 
 theorem isContained_realize_append_right (u v : List S) :
-    (language τ).IsContained (realize m g u).Model (realize m g (u ++ v)).Model := by
+    (language τ).IsContained (realize M g u).Model (realize M g (u ++ v)).Model := by
   rw [realize, realize, List.map_append, List.prod_append]
   exact isContained_ofMerge_mul_right _ _
 
 theorem isContained_realize_append_left (u v : List S) :
-    (language τ).IsContained (realize m g v).Model (realize m g (u ++ v)).Model := by
+    (language τ).IsContained (realize M g v).Model (realize M g (u ++ v)).Model := by
   rw [realize, realize, List.map_append, List.prod_append]
   exact isContained_ofMerge_mul_left _ _
 
 /-- A `k`-factor of the realization of a string around `k - 1` or more symbols is contained in the
 realization of one side with them, if the concatenation of the primitives merges nothing. -/
 theorem isContained_realize_append_append (hg : ∀ s i, (g s).word i ≠ [])
-    (hgm : ∀ s, (g s).IsCleanAt m) {k : ℕ} {f : (language τ).Factor k} {u x v : List S}
-    (hx : k ≤ x.length + 1) (hc : ((u ++ x ++ v).map g).prod.IsCleanAt m)
-    (h : (language τ).IsContained (Fin f.n) (realize m g (u ++ x ++ v)).Model) :
-    (language τ).IsContained (Fin f.n) (realize m g (u ++ x)).Model ∨
-      (language τ).IsContained (Fin f.n) (realize m g (x ++ v)).Model := by
-  have hl : ((u ++ x).map g).prod.IsCleanAt m :=
+    (hgm : ∀ s, ∀ m ∈ M, (g s).IsCleanAt m) {k : ℕ} {f : (language τ).Factor k} {u x v : List S}
+    (hx : k ≤ x.length + 1) (hc : ∀ m ∈ M, ((u ++ x ++ v).map g).prod.IsCleanAt m)
+    (h : (language τ).IsContained (Fin f.n) (realize M g (u ++ x ++ v)).Model) :
+    (language τ).IsContained (Fin f.n) (realize M g (u ++ x)).Model ∨
+      (language τ).IsContained (Fin f.n) (realize M g (x ++ v)).Model := by
+  have hl : ∀ m ∈ M, ((u ++ x).map g).prod.IsCleanAt m := fun m hm ↦
     List.IsChain.left_of_append (l₂ := (v.map g).prod.word m) <| by
-      simpa [IsCleanAt, OCP.IsClean, word_prod] using hc
-  have hr : ((x ++ v).map g).prod.IsCleanAt m :=
+      simpa [IsCleanAt, OCP.IsClean, word_prod] using hc m hm
+  have hr : ∀ m ∈ M, ((x ++ v).map g).prod.IsCleanAt m := fun m hm ↦
     List.IsChain.right_of_append (l₁ := (u.map g).prod.word m) <| by
-      simpa [IsCleanAt, OCP.IsClean, word_prod] using hc
+      simpa [IsCleanAt, OCP.IsClean, word_prod] using hc m hm
   rw [realize_eq_prod_map hgm hc] at h
   rw [realize_eq_prod_map hgm hl, realize_eq_prod_map hgm hr]
   exact isContained_prod_map_append_append hg hx h

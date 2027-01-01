@@ -17,7 +17,9 @@ on the tiers, a position sees its children, and the atom `⟨j, b⟩` is true at
 labelled `H` can be reached.
 
 Modal formulas are preserved under bisimulation, so none of them tells a tone that two vowels share
-from two copies of it. Material that no slot dominates, such as a floating tone, plays no part.
+from two copies of it. Material that no slot dominates, such as a floating tone, plays no part. The
+first-order structure of a representation, by contrast, also has the order of each tier, and its
+embeddings are the containments of one representation in another.
 
 ## Main definitions
 

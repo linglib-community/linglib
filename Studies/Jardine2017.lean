@@ -81,7 +81,7 @@ def primitive : Option SyllableTone → AR Label
 
 /-- The strings of syllable tones whose representations contain none of the graphs of a grammar. -/
 abbrev licit (B : List (Graph Label 6)) : Language SyllableTone :=
-  .forbiddenSubgraph .upper primitive B
+  .forbiddenSubgraph {.upper} primitive B
 
 /-- A node with a high tone. -/
 abbrev H : Σ t, Label t := ⟨.upper, some TRN.H⟩
@@ -207,9 +207,9 @@ theorem mem_licit_hausa_iff (w : List SyllableTone) :
 contain it: a homomorphism takes both its units to the first syllable. -/
 theorem occurs_not_isContained :
     (nonfinalSpread H L).factor.Occurs
-        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model ∧
+        (AR.WithMerge.realize {.upper} primitive (boundary 2 Word.mende_ngila.tones)).Model ∧
       ¬ (language Label).IsContained (Fin (nonfinalSpread H L).factor.n)
-        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model := by
+        (AR.WithMerge.realize {.upper} primitive (boundary 2 Word.mende_ngila.tones)).Model := by
   refine ⟨(Graph.occurs_factor_iff _).2 ⟨![1, 2, 1, 1], ?_⟩, by decide +kernel⟩
   constructor <;> decide +kernel
 

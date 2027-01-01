@@ -6,48 +6,53 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Group.Idempotent
-public import Linglib.Phonology.Autosegmental.Factorization
+public import Linglib.Phonology.Autosegmental.PaddleWheel
 public import Linglib.Phonology.Autosegmental.WithMerge.Star
-public import Linglib.Phonology.Autosegmental.TwoTier
 
 /-!
 # Factorization under merging concatenation
 
-Merging concatenation has neither cancellation nor irreducible factors. A node `a` of the melody
-tier with no lines satisfies `a * a = a`, and a representation whose melody ends in `a` absorbs it
-on the right. What is left of cancellation is that `X * Y = X * Z` exactly when `a * Y = a * Z`. In
-the terms of semigroup theory, each representation is related by Green's starred relations to an
+Merging concatenation has neither cancellation nor irreducible factors. A node `a` of a merging tier
+with no lines satisfies `a * a = a`, and a representation whose melody ends in `a` absorbs it on the
+right. What is left of cancellation is that `X * Y = X * Z` exactly when `L * Y = L * Z`, where `L`
+consists of the last node of `X` on each merging tier and the lines between these nodes. In the
+terms of semigroup theory, each representation is related by Green's starred relations to an
 idempotent, so the monoid is abundant.
 
-On two tiers the slots take the place of the irreducible factors. Cutting a representation after
-each slot, and giving the melody node at the cut to both parts, writes every representation that
-obeys the No-Crossing Constraint and has a slot as a product of representations with one slot. When
-moreover the melody is OCP-clean and has no floating node, the factor of a slot consists of the slot
-and the nodes linked to it, and the factorization is unique. Such representations are the free
-monoid on the pairs of a clean melody and a slot.
+On a paddle wheel whose melodies all merge, the slots take the place of the irreducible factors.
+Cutting a representation after each slot, and giving the melody nodes at the cut to both parts,
+writes every paddle wheel that obeys the No-Crossing Constraint and has a slot as a product of
+paddle wheels with one slot. When moreover the melodies are OCP-clean and have no floating node, the
+factor of a slot consists of the slot and the nodes linked to it, and the factorization is unique.
+Such representations are the free monoid on the slots with a clean melody on each of the other
+tiers, however many these are.
 
 ## Main definitions
 
-* `AR.WithMerge.lastNode X`, `AR.WithMerge.firstNode X`: the last and the first node of the melody
-  of `X`, without lines.
-* `AR.NoFloating X`: every node of the upper tier of `X` is linked.
-* `AR.WithMerge.associated α β`: the representations that obey the No-Crossing Constraint, are
+* `AR.WithMerge.lastNodes X`, `AR.WithMerge.firstNodes X`: the last and the first nodes of `X` on
+  the merging tiers.
+* `AR.WithMerge.associated M t`: the paddle wheels that obey the No-Crossing Constraint, are
   OCP-clean, and have no floating node, as a submonoid.
+* `AR.WithMerge.Contours M t`: a label for one slot and a clean melody on each merging tier.
 
 ## Main results
 
 * `AR.WithMerge.mul_left_eq_mul_left_iff`, `AR.WithMerge.mul_right_eq_mul_right_iff`: cancellation
-  up to a node.
+  up to the nodes at the seam.
 * `AR.WithMerge.not_irreducible`: a representation with a melody is not irreducible.
-* `AR.WithMerge.toMerge_take_mul_toMerge_drop`: a representation is the product of two parts that
-  share a node of the melody.
-* `AR.WithMerge.exists_list_prod_eq`: a representation with a slot that obeys the No-Crossing
-  Constraint is a product of representations with one slot.
+* `AR.WithMerge.exists_list_prod_eq`: a paddle wheel with a slot that obeys the No-Crossing
+  Constraint is a product of paddle wheels with one slot.
 * `AR.WithMerge.exists_forall_link_mem_Ico`: the number of nodes linked to a slot is bounded by the
   factors.
-* `AR.WithMerge.collapseHom_primitive`: collapsing a melody over one slot collapses the melody.
-* `AR.WithMerge.associatedEquiv`: the members of `associated α β` are the strings over the pairs of
-  a clean melody and a slot.
+* `AR.WithMerge.associatedEquiv`: the members of `associated M t` are the strings over
+  `Contours M t`.
+* `AR.WithMerge.ofMelodies_injective`: on two tiers, distinct strings of clean melodies, each on its
+  slot, have distinct realizations.
+
+## Implementation notes
+
+That every tier but `t` merges is the hypothesis `∀ i, i ∈ M ↔ i ≠ t` and not the choice
+`M = {t}ᶜ`, so that on two tiers `M` can be written `{upper}`.
 
 ## References
 
@@ -64,124 +69,132 @@ namespace WithMerge
 
 section
 
-variable {ι : Type*} {τ : ι → Type*} {m : ι} [DecidableEq ι] [DecidableEq (τ m)]
-  (X : WithMerge m τ) {Y Z : WithMerge m τ}
+variable {ι : Type*} {τ : ι → Type*} {M : Set ι} [DecidablePred (· ∈ M)] [∀ i, DecidableEq (τ i)]
+  (X : WithMerge M τ) {Y Z : WithMerge M τ}
 
 /-! ### Cancellation -/
 
-/-- The last node of the melody, without lines; it is empty when the melody is. -/
-def lastNode : WithMerge m τ :=
-  toMerge (ofWords (Function.update (fun _ ↦ []) m ((ofMerge X).word m).getLast?.toList))
+omit [∀ i, DecidableEq (τ i)] in
+/-- The last node on each merging tier, with the lines between these nodes. -/
+def lastNodes : WithMerge M τ := toMerge <| (ofMerge X).drop fun i ↦
+  if i ∈ M then ((ofMerge X).word i).length - 1 else ((ofMerge X).word i).length
 
-/-- The first node of the melody, without lines; it is empty when the melody is. -/
-def firstNode : WithMerge m τ := star (lastNode (star X))
+omit [∀ i, DecidableEq (τ i)] in
+/-- The first node on each merging tier, with the lines between these nodes. -/
+def firstNodes : WithMerge M τ := star (lastNodes (star X))
 
-omit [DecidableEq (τ m)] in
-@[simp] theorem word_lastNode_self :
-    (ofMerge (lastNode X)).word m = ((ofMerge X).word m).getLast?.toList := by
-  simp [lastNode]
+theorem word_lastNodes_of_mem {i : ι} (h : i ∈ M) :
+    (ofMerge (lastNodes X)).word i = ((ofMerge X).word i).getLast?.toList := by
+  simp [lastNodes, h, List.drop_length_sub_one_eq_toList]
 
-omit [DecidableEq (τ m)] in
-@[simp] theorem word_lastNode_of_ne {i : ι} (h : i ≠ m) : (ofMerge (lastNode X)).word i = [] := by
-  simp [lastNode, h]
+omit [∀ i, DecidableEq (τ i)] in
+theorem word_lastNodes_of_notMem {i : ι} (h : i ∉ M) : (ofMerge (lastNodes X)).word i = [] := by
+  simp [lastNodes, h]
 
-omit [DecidableEq (τ m)] in
-@[simp] theorem not_link_lastNode (i j : ι) (p q : ℕ) : ¬ (ofMerge (lastNode X)).Link i j p q :=
-  (not_link_ofWords _ i j p q : ¬ (ofWords _).Link i j p q)
+@[simp] theorem mul_lastNodes : X * lastNodes X = X := by
+  have ho (i : ι) : offset X (lastNodes X) i =
+      if i ∈ M then ((ofMerge X).word i).length - 1 else ((ofMerge X).word i).length := by
+    by_cases hi : i ∈ M
+    · simp only [hi, offset_of_mem, word_lastNodes_of_mem, List.mergeOffset, ↓reduceIte]
+      cases ((ofMerge X).word i).getLast? <;> simp
+    · simp [hi]
+  refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
+  · by_cases hi : i ∈ M
+    · simp [hi, word_lastNodes_of_mem]
+    · simp [hi, word_lastNodes_of_notMem]
+  · rw [link_ofMerge_mul, ho, ho]
+    refine or_iff_left_of_imp ?_
+    rintro ⟨p, q, h, rfl, rfl⟩
+    exact link_drop.1 h
 
-omit [DecidableEq (τ m)] in
-theorem firstNode_eq : firstNode X =
-    toMerge (ofWords (Function.update (fun _ ↦ []) m ((ofMerge X).word m).head?.toList)) := by
-  refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ by
-    simp [firstNode, link_star]
-  rcases eq_or_ne i m with rfl | hi
-  · simp only [firstNode, ofMerge_star, word_star, word_lastNode_self, List.getLast?_reverse,
-      word_ofWords, Function.update_self]
-    cases ((ofMerge X).word i).head? <;> rfl
-  · simp [firstNode, hi]
+@[simp] theorem firstNodes_mul : firstNodes X * X = X := by
+  rw [← star_inj, star_mul, firstNodes, star_star, mul_lastNodes]
 
-@[simp] theorem mul_lastNode : X * lastNode X = X := by
-  refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ by simp [link_ofMerge_mul]
-  rcases eq_or_ne i m with rfl | hi
-  · simp
-  · simp [hi]
+variable {X} in
+/-- At most one node on each merging tier, and none elsewhere, is absorbed by itself. -/
+theorem isIdempotentElem_of_length_le_one (h : ∀ i ∈ M, ((ofMerge X).word i).length ≤ 1)
+    (h' : ∀ i ∉ M, (ofMerge X).word i = []) : IsIdempotentElem X := by
+  have hX : lastNodes X = X := by
+    have h0 : (fun i ↦ if i ∈ M then ((ofMerge X).word i).length - 1
+        else ((ofMerge X).word i).length) = fun _ ↦ 0 := funext fun i ↦ by
+      split_ifs with hi
+      · have := h i hi
+        omega
+      · simp [h' i hi]
+    refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j p q ↦ ?_ <;>
+      simp [lastNodes, h0]
+  have := mul_lastNodes X
+  rwa [hX] at this
 
-@[simp] theorem firstNode_mul : firstNode X * X = X := by
-  rw [← star_inj, star_mul, firstNode, star_star, mul_lastNode]
-
-theorem isIdempotentElem_lastNode : IsIdempotentElem (lastNode X) := by
-  have h : lastNode (lastNode X) = lastNode X := by
-    unfold lastNode
-    congr 3
-    simp only [word_ofWords, Function.update_self]
-    cases ((ofMerge X).word m).getLast? <;> rfl
-  have := mul_lastNode (lastNode X)
-  rwa [h] at this
+theorem isIdempotentElem_lastNodes : IsIdempotentElem (lastNodes X) :=
+  isIdempotentElem_of_length_le_one (fun i hi ↦ by
+    rw [word_lastNodes_of_mem X hi]
+    cases ((ofMerge X).word i).getLast? <;> simp) fun i hi ↦ word_lastNodes_of_notMem X hi
 
 variable (Y) in
-/-- What the last node of `X` makes of `Y` is the part of `X * Y` from that node on. -/
-theorem lastNode_mul : lastNode X * Y = toMerge ((ofMerge (X * Y)).drop fun i ↦
-    if i = m then ((ofMerge X).word i).length - 1 else ((ofMerge X).word i).length) := by
-  have ho (i : ι) : offset X Y i = (if i = m then ((ofMerge X).word i).length - 1
-      else ((ofMerge X).word i).length) + offset (lastNode X) Y i := by
-    rcases eq_or_ne i m with rfl | hi
-    · simp [offset, ← List.mergeOffset_eq_add]
-    · simp [offset, hi]
+/-- What the last nodes of `X` make of `Y` is the part of `X * Y` from those nodes on. -/
+theorem lastNodes_mul : lastNodes X * Y = toMerge ((ofMerge (X * Y)).drop fun i ↦
+    if i ∈ M then ((ofMerge X).word i).length - 1 else ((ofMerge X).word i).length) := by
+  have ho (i : ι) : offset X Y i = (if i ∈ M then ((ofMerge X).word i).length - 1
+      else ((ofMerge X).word i).length) + offset (lastNodes X) Y i := by
+    by_cases hi : i ∈ M
+    · simp [hi, word_lastNodes_of_mem, ← List.mergeOffset_eq_add]
+    · simp [hi, word_lastNodes_of_notMem]
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
-  · rcases eq_or_ne i m with rfl | hi
-    · simp [List.drop_mergeAppend]
-    · simp [hi]
-  · simp only [link_drop, link_ofMerge_mul, not_link_lastNode, false_or, ho]
-    refine ⟨fun ⟨p, q, hl, hr, hs⟩ ↦ .inr ⟨p, q, hl, by omega, by omega⟩, ?_⟩
-    rintro (hl | ⟨p, q, hl, hr, hs⟩)
-    · have h₁ := hl.lt_left
-      have h₂ := hl.lt_right
-      have h₃ := hl.ne
-      split_ifs at h₁ h₂ with hi hj hj
-      · exact absurd (hi.trans hj.symm) h₃
-      all_goals omega
-    · exact ⟨p, q, hl, by omega, by omega⟩
+  · by_cases hi : i ∈ M
+    · simp [hi, word_lastNodes_of_mem, List.drop_mergeAppend]
+    · simp [hi, word_lastNodes_of_notMem]
+  · simp only [link_drop, link_ofMerge_mul, ho]
+    refine or_congr (by simp [lastNodes]) ⟨?_, ?_⟩
+    · exact fun ⟨p, q, hl, hr, hs⟩ ↦ ⟨p, q, hl, by omega, by omega⟩
+    · exact fun ⟨p, q, hl, hr, hs⟩ ↦ ⟨p, q, hl, by omega, by omega⟩
 
-/-- A representation is cancelled on the left up to the last node of its melody. -/
-theorem mul_left_eq_mul_left_iff : X * Y = X * Z ↔ lastNode X * Y = lastNode X * Z := by
-  refine ⟨fun h ↦ by rw [lastNode_mul, lastNode_mul, h], fun h ↦ ?_⟩
-  rw [← mul_lastNode X, mul_assoc, h, mul_assoc]
+/-- A representation is cancelled on the left up to its last nodes. -/
+theorem mul_left_eq_mul_left_iff : X * Y = X * Z ↔ lastNodes X * Y = lastNodes X * Z := by
+  refine ⟨fun h ↦ by rw [lastNodes_mul, lastNodes_mul, h], fun h ↦ ?_⟩
+  rw [← mul_lastNodes X, mul_assoc, h, mul_assoc]
 
-/-- A representation is cancelled on the right up to the first node of its melody. -/
-theorem mul_right_eq_mul_right_iff : Y * X = Z * X ↔ Y * firstNode X = Z * firstNode X := by
+/-- A representation is cancelled on the right up to its first nodes. -/
+theorem mul_right_eq_mul_right_iff : Y * X = Z * X ↔ Y * firstNodes X = Z * firstNodes X := by
   rw [← star_inj, star_mul, star_mul, mul_left_eq_mul_left_iff, ← star_inj, star_mul, star_mul,
-    star_star, star_star, firstNode]
+    star_star, star_star, firstNodes]
 
 variable {X} in
 /-- A representation with a melody is not irreducible, since it absorbs its last node. -/
-theorem not_irreducible (h : (ofMerge X).word m ≠ []) : ¬ Irreducible X := fun hX ↦ by
-  rcases hX.isUnit_or_isUnit (mul_lastNode X).symm with hu | hu
-  · exact hX.not_isUnit hu
-  · obtain ⟨Y, hY⟩ := hu.exists_right_inv
-    have := congrArg (fun W ↦ (ofMerge W).word m) hY
-    simp only [word_ofMerge_mul_self, ofMerge_one, word_one] at this
-    have := List.prefix_nil.1 (this ▸ List.prefix_mergeAppend _ _)
-    simp [h] at this
+theorem not_irreducible {m : ι} (hm : m ∈ M) (h : (ofMerge X).word m ≠ []) : ¬ Irreducible X :=
+  fun hX ↦ by
+    rcases hX.isUnit_or_isUnit (mul_lastNodes X).symm with hu | hu
+    · exact hX.not_isUnit hu
+    · obtain ⟨Y, hY⟩ := hu.exists_right_inv
+      have := congrArg (fun W ↦ (ofMerge W).word m) hY
+      simp only [word_ofMerge_mul_of_mem hm, ofMerge_one, word_one, word_lastNodes_of_mem X hm]
+        at this
+      have := List.prefix_nil.1 (this ▸ List.prefix_mergeAppend _ _)
+      simp [h] at this
 
-/-! ### Parts that share a node -/
+/-! ### Cutting into two parts -/
 
-/-- A representation is the product of two parts that share the melody node at `c m`, if each of its
-lines is in one of them. -/
-theorem toMerge_take_mul_toMerge_drop {X : AR τ} {c : ι → ℕ} (hm : c m < (X.word m).length)
-    (h : ∀ ⦃i j p q⦄, X.Link i j p q → (p < Function.update c m (c m + 1) i ∧
-      q < Function.update c m (c m + 1) j) ∨ (c i ≤ p ∧ c j ≤ q)) :
-    (toMerge (X.take (Function.update c m (c m + 1))) * toMerge (X.drop c) : WithMerge m τ) =
-      toMerge X := by
+/-- A representation is the product of the part before `c'` and the part from `c` on, if on each
+tier the parts share the node at the cut, or do not share it and have no equal nodes there to merge,
+and each line is in one of the parts. -/
+theorem toMerge_take_mul_toMerge_drop {X : AR τ} {c c' : ι → ℕ}
+    (hc : ∀ i, (i ∈ M ∧ c' i = c i + 1 ∧ c i < (X.word i).length) ∨ (c' i = c i ∧
+      (i ∈ M → ∀ a ∈ ((X.word i).take (c i)).getLast?, a ∉ ((X.word i).drop (c i)).head?)))
+    (h : ∀ ⦃i j p q⦄, X.Link i j p q → (p < c' i ∧ q < c' j) ∨ (c i ≤ p ∧ c j ≤ q)) :
+    (toMerge (X.take c') * toMerge (X.drop c) : WithMerge M τ) = toMerge X := by
   have ho {i : ι} (hi : c i ≤ (X.word i).length) :
-      offset (toMerge (X.take (Function.update c m (c m + 1))) : WithMerge m τ)
-        (toMerge (X.drop c)) i = c i := by
-    rcases eq_or_ne i m with rfl | him
-    · simp [offset, List.mergeOffset_take_succ_drop hm]
-    · simp [offset, him, hi]
+      offset (toMerge (X.take c') : WithMerge M τ) (toMerge (X.drop c)) i = c i := by
+    rcases hc i with ⟨hm, hc, hlt⟩ | ⟨hc, hne⟩
+    · simp [hm, hc, List.mergeOffset_take_succ_drop hlt]
+    · by_cases hm : i ∈ M
+      · simp [hm, hc, List.mergeOffset_of_forall (hne hm), hi]
+      · simp [hm, hc, hi]
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
-  · rcases eq_or_ne i m with rfl | hi
-    · simp [List.mergeAppend_take_succ_drop hm]
-    · simp [hi]
+  · rcases hc i with ⟨hm, hc, hlt⟩ | ⟨hc, hne⟩
+    · simp [hm, hc, List.mergeAppend_take_succ_drop hlt]
+    · by_cases hm : i ∈ M
+      · simp [hm, hc, List.mergeAppend_of_forall (hne hm)]
+      · simp [hm, hc]
   · simp only [link_ofMerge_mul, link_take, link_drop]
     constructor
     · rintro (hl | ⟨p, q, hl, rfl, rfl⟩)
@@ -197,369 +210,427 @@ theorem toMerge_take_mul_toMerge_drop {X : AR τ} {c : ι → ℕ} (hm : c m < (
       · rw [ho (by omega), Nat.add_sub_cancel' hp]
       · rw [ho (by omega), Nat.add_sub_cancel' hq]
 
-end
-
 /-! ### Factors with one slot -/
 
-section OneSlot
+variable {t : ι}
 
-variable {τ : Tier → Type*} [DecidableEq (τ upper)]
-
-private def cutAt (k n : ℕ) : Tier → ℕ
-  | upper => k
-  | lower => n
-
-private theorem update_cutAt (k n : ℕ) :
-    Function.update (cutAt k n) upper (k + 1) = cutAt (k + 1) n := by
-  funext i
-  cases i <;> simp [cutAt]
-
-/-- A representation with a slot that obeys the No-Crossing Constraint is a product of
-representations with one slot, whose melodies are parts of its melody. -/
-theorem exists_list_prod_eq {X : AR τ} (hX : X.NoCrossing) (hl : X.word lower ≠ []) :
-    ∃ l : List (AR τ), (∀ P ∈ l, (P.word lower).length = 1 ∧ P.word upper <:+: X.word upper) ∧
-      (l.map (toMerge : AR τ → WithMerge upper τ)).prod = toMerge X := by
-  induction hn : (X.word lower).length using Nat.strong_induction_on generalizing X with
+/-- A paddle wheel with a slot that obeys the No-Crossing Constraint is a product of paddle wheels
+with one slot, whose melodies are parts of its melodies. -/
+theorem exists_list_prod_eq (hM : ∀ i, i ∈ M ↔ i ≠ t) {X : AR τ} (hX : X.NoCrossing)
+    (hw : X.IsPaddleWheel t) (hl : X.word t ≠ []) :
+    ∃ l : List (AR τ), (∀ P ∈ l, ((P.word t).length = 1 ∧ P.IsPaddleWheel t) ∧
+        ∀ i ≠ t, P.word i <:+: X.word i) ∧
+      (l.map (toMerge : AR τ → WithMerge M τ)).prod = toMerge X := by
+  classical
+  induction hn : (X.word t).length using Nat.strong_induction_on generalizing X with
   | _ n ih =>
   have hpos := List.length_pos_iff.2 hl
-  by_cases h1 : (X.word lower).length = 1
-  · exact ⟨[X], by simp [h1], by simp⟩
-  have hcross := (noCrossing_iff_of_ne (i := upper) (j := lower) nofun).1 hX
-  -- the rest of `X`, from the melody position `k` and the second slot on
-  have key (k k' : ℕ) (hp : (toMerge (X.take (cutAt k' 1)) * toMerge (X.drop (cutAt k 1)) :
-      WithMerge upper τ) = toMerge X) : ∃ l : List (AR τ),
-        (∀ P ∈ l, (P.word lower).length = 1 ∧ P.word upper <:+: X.word upper) ∧
-          (l.map (toMerge : AR τ → WithMerge upper τ)).prod = toMerge X := by
-    have hlen : ((X.drop (cutAt k 1)).word lower).length = (X.word lower).length - 1 := by
-      simp [cutAt]
-    have hN : (X.drop (cutAt k 1)).NoCrossing :=
-      (noCrossing_iff_of_ne (i := upper) (j := lower) nofun).2 fun p q p' q' h h' hlt ↦ by
-        rw [link_drop] at h h'
-        have := hcross h h' (by omega)
-        omega
-    obtain ⟨l, hl, hprod⟩ := ih _ (by omega) hN (List.length_pos_iff.1 (by omega)) hlen
-    refine ⟨X.take (cutAt k' 1) :: l, List.forall_mem_cons.2 ⟨⟨?_, ?_⟩, fun P hP ↦ ⟨(hl P hP).1,
-      (hl P hP).2.trans (List.drop_suffix _ _).isInfix⟩⟩, by
-        rw [List.map_cons, List.prod_cons, hprod, hp]⟩
-    · simp only [word_take, cutAt, List.length_take]
-      omega
-    · exact (List.take_prefix _ _).isInfix
-  rcases eq_or_ne (X.word upper) [] with hu | hu
-  · refine key 0 0 ?_
-    rw [toMerge_mul_toMerge (by simp [hu]), take_mul_drop]
-    refine fun i j p q h ↦ absurd h ?_
-    cases i <;> cases j
-    · exact fun h ↦ h.ne rfl
-    · exact fun h ↦ by simpa [hu] using h.lt_left
-    · exact fun h ↦ by simpa [hu] using h.lt_right
-    · exact fun h ↦ h.ne rfl
-  obtain ⟨k, hk, hk₀, hk₁⟩ : ∃ k < (X.word upper).length,
-      (∀ p, X.Link upper lower p 0 → p ≤ k) ∧
-        ∀ p q, X.Link upper lower p q → 1 ≤ q → k ≤ p := by
-    by_cases h0 : ∃ p, X.Link upper lower p 0
-    · have hb : ∀ p, X.Link upper lower p 0 → p ≤ (X.word upper).length := fun p h ↦ h.lt_left.le
-      classical
-      obtain ⟨p₀, hp₀⟩ := h0
-      have hs := Nat.findGreatest_spec (P := fun p ↦ X.Link upper lower p 0) (hb _ hp₀) hp₀
-      refine ⟨_, hs.lt_left, fun p h ↦ Nat.le_findGreatest (hb p h) h, fun p q h hq ↦ ?_⟩
+  by_cases h1 : (X.word t).length = 1
+  · exact ⟨[X], by simp [h1, hw], by simp⟩
+  -- on each melody, a node that divides those linked to the first slot from the rest
+  have hk (i : ι) : ∃ k, X.word i ≠ [] → k < (X.word i).length ∧
+      (∀ p, X.Link i t p 0 → p ≤ k) ∧ ∀ p q, X.Link i t p q → 1 ≤ q → k ≤ p := by
+    by_cases hu : X.word i = []
+    · exact ⟨0, fun h ↦ absurd hu h⟩
+    by_cases h0 : ∃ p, X.Link i t p 0
+    · obtain ⟨p₀, hp₀⟩ := h0
+      have hb : ∀ p, X.Link i t p 0 → p ≤ (X.word i).length := fun p h ↦ h.lt_left.le
+      have hs := Nat.findGreatest_spec (P := fun p ↦ X.Link i t p 0) (hb _ hp₀) hp₀
+      refine ⟨_, fun _ ↦ ⟨hs.lt_left, fun p h ↦ Nat.le_findGreatest (hb p h) h, fun p q h hq ↦ ?_⟩⟩
       by_contra! hlt
-      have := hcross h hs hlt
+      have := isChain_lines_iff.1 (hX i t) h hs hlt
       omega
-    · exact ⟨0, List.length_pos_iff.2 hu, fun p h ↦ absurd ⟨p, h⟩ h0, fun _ _ _ _ ↦ Nat.zero_le _⟩
-  refine key k (k + 1) ?_
-  have side {p q : ℕ} (h : X.Link upper lower p q) : (p < k + 1 ∧ q < 1) ∨ (k ≤ p ∧ 1 ≤ q) := by
+    · exact ⟨0, fun _ ↦ ⟨List.length_pos_iff.2 hu, fun p h ↦ absurd ⟨p, h⟩ h0,
+        fun _ _ _ _ ↦ Nat.zero_le _⟩⟩
+  choose k hk using hk
+  let c (i : ι) : ℕ := if i = t then 1 else if X.word i = [] then 0 else k i
+  let c' (i : ι) : ℕ := if i = t then 1 else if X.word i = [] then 0 else k i + 1
+  have hlen : ((X.drop c).word t).length = (X.word t).length - 1 := by simp [c]
+  obtain ⟨l, hl', hprod⟩ := ih _ (by omega) hX.drop hw.drop (List.length_pos_iff.1 (by omega)) hlen
+  refine ⟨X.take c' :: l, List.forall_mem_cons.2 ⟨⟨⟨?_, hw.take⟩, fun i _ ↦
+    (List.take_prefix _ _).isInfix⟩, fun P hP ↦ ⟨(hl' P hP).1, fun i hi ↦ ((hl' P hP).2 i hi).trans
+      (List.drop_suffix _ _).isInfix⟩⟩, ?_⟩
+  · simp only [word_take, c', List.length_take, ↓reduceIte]
+    omega
+  rw [List.map_cons, List.prod_cons, hprod]
+  refine toMerge_take_mul_toMerge_drop (fun i ↦ ?_) ?_
+  · by_cases hi : i = t
+    · exact .inr ⟨by simp [c, c', hi], fun h ↦ absurd hi ((hM i).1 h)⟩
+    by_cases hu : X.word i = []
+    · exact .inr ⟨by simp [c, c', hi, hu], by simp [hu]⟩
+    · exact .inl ⟨(hM i).2 hi, by simp [c, c', hi, hu], by simpa [c, hi, hu] using (hk i hu).1⟩
+  · refine hw.forall_link (P := fun i j p q ↦ (p < c' i ∧ q < c' j) ∨ (c i ≤ p ∧ c j ≤ q))
+      (fun _ _ _ _ h ↦ h.imp And.symm And.symm) fun i p q h ↦ ?_
+    have hi := h.ne
+    have hu : X.word i ≠ [] := List.ne_nil_of_length_pos (Nat.zero_lt_of_lt h.lt_left)
+    obtain ⟨-, h₀, h₁⟩ := hk i hu
+    simp only [c, c', hi, hu, ↓reduceIte]
     rcases Nat.eq_zero_or_pos q with rfl | hq
-    · exact .inl ⟨Nat.lt_succ_of_le (hk₀ p h), Nat.one_pos⟩
-    · exact .inr ⟨hk₁ p q h hq, hq⟩
-  have := toMerge_take_mul_toMerge_drop (m := upper) (X := X) (c := cutAt k 1) hk ?_
-  · simpa only [cutAt, update_cutAt] using this
-  · rw [show cutAt k 1 upper = k from rfl, update_cutAt]
-    intro i j p q h
-    cases i <;> cases j
-    · exact absurd rfl h.ne
-    · exact side h
-    · exact (side h.symm).imp And.symm And.symm
-    · exact absurd rfl h.ne
+    · exact .inl ⟨Nat.lt_succ_of_le (h₀ p h), Nat.one_pos⟩
+    · exact .inr ⟨h₁ p q h hq, hq⟩
 
-/-- In a product of representations with one slot, the nodes linked to a slot lie within a stretch
-of the melody no longer than the longest melody of a factor. -/
-theorem exists_forall_link_mem_Ico {l : List (AR τ)} {k : ℕ}
-    (h : ∀ P ∈ l, (P.word lower).length = 1 ∧ (P.word upper).length ≤ k) (q : ℕ) :
-    ∃ a, ∀ p, (ofMerge (l.map (toMerge : AR τ → WithMerge upper τ)).prod).Link upper lower p q →
+/-- In a product of representations with one slot, the nodes of a tier linked to a slot lie within a
+stretch no longer than the longest word of a factor on that tier. -/
+theorem exists_forall_link_mem_Ico (ht : t ∉ M) {i : ι} {l : List (AR τ)} {k : ℕ}
+    (h : ∀ P ∈ l, (P.word t).length = 1 ∧ (P.word i).length ≤ k) (q : ℕ) :
+    ∃ a, ∀ p, (ofMerge (l.map (toMerge : AR τ → WithMerge M τ)).prod).Link i t p q →
       p ∈ Set.Ico a (a + k) := by
   induction l generalizing q with
   | nil => exact ⟨0, fun p h ↦ by simp at h⟩
   | cons P l ih =>
     obtain ⟨⟨h₁, h₂⟩, hl⟩ := List.forall_mem_cons.1 h
     obtain ⟨a, ha⟩ := ih hl (q - 1)
-    have ho (Y : WithMerge upper τ) : offset (toMerge P) Y lower = 1 := by simp [offset, h₁]
+    have ho (Y : WithMerge M τ) : offset (toMerge P) Y t = 1 := by simp [ht, h₁]
     simp only [List.map_cons, List.prod_cons, link_ofMerge_mul, ho, Set.mem_Ico]
     rcases Nat.eq_zero_or_pos q with rfl | hq
     · refine ⟨0, fun p hp ↦ ⟨Nat.zero_le _, ?_⟩⟩
       rcases hp with hp | ⟨_, _, -, -, h⟩
       · have := hp.lt_left
-        change p < (P.word upper).length at this
+        change p < (P.word i).length at this
         omega
       · omega
-    · refine ⟨offset (toMerge P) (l.map (toMerge : AR τ → WithMerge upper τ)).prod upper + a,
+    · refine ⟨offset (toMerge P) (l.map (toMerge : AR τ → WithMerge M τ)).prod i + a,
         fun p hp ↦ ?_⟩
       rcases hp with hp | ⟨p, q, hp, rfl, rfl⟩
       · have := hp.lt_right
-        change q < (P.word lower).length at this
+        change q < (P.word t).length at this
         omega
       · have := ha p (by simpa using hp)
         simp only [Set.mem_Ico] at this
         omega
 
-end OneSlot
-
 /-! ### Representations without floating nodes -/
 
-section NoFloating
-
-variable {τ : Tier → Type*}
-
-/-- Every node of the upper tier is linked. -/
-def _root_.Autosegmental.AR.NoFloating (X : AR τ) : Prop :=
-  ∀ p < (X.word upper).length, ∃ q, X.Link upper lower p q
-
-variable [DecidableEq (τ upper)]
-
-private theorem offset_le (X Y : WithMerge upper τ) :
-    offset X Y upper ≤ ((ofMerge X).word upper).length := by
-  simp only [offset, ↓reduceIte, List.mergeOffset]
+private theorem offset_le (X Y : WithMerge M τ) (i : ι) :
+    offset X Y i ≤ ((ofMerge X).word i).length := by
+  unfold offset List.mergeOffset
   split_ifs <;> omega
 
-variable (τ) in
+private theorem le_offset_add_one (X Y : WithMerge M τ) (i : ι) :
+    ((ofMerge X).word i).length ≤ offset X Y i + 1 := by
+  unfold offset List.mergeOffset
+  split_ifs <;> omega
+
+variable (τ M t) in
 /-- The representations without floating nodes, as a submonoid under merging concatenation. -/
-def noFloating : Submonoid (WithMerge upper τ) where
-  carrier := {X | (ofMerge X).NoFloating}
-  one_mem' p hp := by simp at hp
-  mul_mem' {X Y} hX hY p hp := by
-    by_cases h : p < ((ofMerge X).word upper).length
-    · exact (hX p h).imp fun q hq ↦ link_ofMerge_mul.2 (.inl hq)
-    · have := offset_le X Y
+def noFloating : Submonoid (WithMerge M τ) where
+  carrier := {X | (ofMerge X).NoFloating t}
+  one_mem' i _ p hp := by simp at hp
+  mul_mem' {X Y} hX hY i hi p hp := by
+    by_cases h : p < ((ofMerge X).word i).length
+    · exact (hX i hi p h).imp fun q hq ↦ link_ofMerge_mul.2 (.inl hq)
+    · have := offset_le X Y i
       rw [length_word_ofMerge_mul] at hp
-      obtain ⟨q, hq⟩ := hY (p - offset X Y upper) (by omega)
+      obtain ⟨q, hq⟩ := hY i hi (p - offset X Y i) (by omega)
       exact ⟨_, link_ofMerge_mul.2 (.inr ⟨_, _, hq, by omega, rfl⟩)⟩
 
-@[simp] theorem mem_noFloating {X : WithMerge upper τ} :
-    X ∈ noFloating τ ↔ (ofMerge X).NoFloating := .rfl
+@[simp] theorem mem_noFloating {X : WithMerge M τ} :
+    X ∈ noFloating τ M t ↔ (ofMerge X).NoFloating t := .rfl
 
-private theorem lastNode_mul_eq_or (X Y : WithMerge upper τ) : lastNode X * Y = Y ∨
-      ¬ (ofMerge (lastNode X * Y)).NoFloating ∧
-        lastNode X * Y = toMerge (ofMerge (lastNode X) * ofMerge Y) := by
-  by_cases h : ((ofMerge X).word upper).getLast? = ((ofMerge Y).word upper).head?
-  · left
-    conv_rhs => rw [← firstNode_mul Y]
-    rw [firstNode_eq, ← h, lastNode]
-  rcases ha : ((ofMerge X).word upper).getLast? with _ | a
-  · left
-    convert one_mul Y using 2
-    refine ofMerge_injective <| AR.eq_one_iff.2 fun i ↦ ?_
-    cases i <;> simp [lastNode, ha]
-  right
-  have he : lastNode X * Y = toMerge (ofMerge (lastNode X) * ofMerge Y) := by
-    refine toMerge_mul_toMerge ?_
-    change ∀ a ∈ ((ofMerge (lastNode X)).word upper).getLast?, _
-    rw [word_lastNode_self, ha]
-    rintro _ ⟨⟩ hb
-    exact h (ha.trans hb.symm)
-  refine ⟨fun hf ↦ ?_, he⟩
-  obtain ⟨q, hq⟩ := hf 0 (by rw [he]; simp [ha])
-  rw [he] at hq
-  rcases (link_mul ..).1 hq with hq | ⟨h₀, -⟩
-  · exact not_link_lastNode _ _ _ _ _ hq
-  · simp [ha] at h₀
+variable (τ M t) in
+/-- The paddle wheels, as a submonoid under merging concatenation. -/
+def paddleWheel : Submonoid (WithMerge M τ) where
+  carrier := {X | (ofMerge X).IsPaddleWheel t}
+  one_mem' i j p q h := by simp at h
+  mul_mem' hX hY i j p q h := by
+    rcases link_ofMerge_mul.1 h with h | ⟨_, _, h, -, -⟩
+    exacts [hX h, hY h]
 
-end NoFloating
+@[simp] theorem mem_paddleWheel {X : WithMerge M τ} :
+    X ∈ paddleWheel τ M t ↔ (ofMerge X).IsPaddleWheel t := .rfl
 
-section Associated
+variable (τ M t) in
+/-- The paddle wheels that obey the No-Crossing Constraint, are OCP-clean, and have no floating
+node. -/
+def associated : Submonoid (WithMerge M τ) :=
+  noCrossing τ M ⊓ clean τ M ⊓ paddleWheel τ M t ⊓ noFloating τ M t
 
-universe u
-variable {α β : Type u} [DecidableEq α]
+theorem mem_associated {X : WithMerge M τ} : X ∈ associated τ M t ↔
+    (((ofMerge X).NoCrossing ∧ ∀ m ∈ M, (ofMerge X).IsCleanAt m) ∧ (ofMerge X).IsPaddleWheel t) ∧
+      (ofMerge X).NoFloating t := .rfl
 
-variable (α β) in
-/-- The representations on two tiers that obey the No-Crossing Constraint, are OCP-clean, and have
-no floating node. -/
-def associated : Submonoid (WithMerge upper (TwoTier α β)) :=
-  noCrossing _ _ ⊓ clean _ _ ⊓ noFloating _
+omit [DecidablePred (· ∈ M)] [∀ i, DecidableEq (τ i)] in
+variable (τ M t) in
+/-- A label for one slot and a clean word on each merging tier. -/
+def Contours : Type _ :=
+  {as : ∀ i, List (τ i) // (as t).length = 1 ∧ ∀ m ∈ M, OCP.IsClean (as m)}
 
-theorem mem_associated {X : WithMerge upper (TwoTier α β)} : X ∈ associated α β ↔
-    ((ofMerge X).NoCrossing ∧ (ofMerge X).IsCleanAt upper) ∧ (ofMerge X).NoFloating := .rfl
+variable [DecidableEq ι]
 
-theorem toMerge_primitive_mem_associated {as : List α} (h : OCP.IsClean as) (b : β) :
-    toMerge (primitive as b) ∈ associated α β :=
-  ⟨⟨noCrossing_primitive as b, h⟩, fun _ hp ↦ ⟨0, link_primitive.2 ⟨hp, rfl⟩⟩⟩
+theorem toMerge_linkAll_mem_associated (x : Contours τ M t) :
+    toMerge (linkAll t x.1) ∈ associated τ M t :=
+  ⟨⟨⟨(isPaddleWheel_linkAll t x.1).noCrossing x.2.1.le, x.2.2⟩, isPaddleWheel_linkAll t x.1⟩,
+    noFloating_linkAll (List.ne_nil_of_length_pos (by rw [x.2.1]; exact Nat.one_pos))⟩
 
-private theorem link_primitive_mul {as : List α} {b : β} {X : WithMerge upper (TwoTier α β)}
-    {p : ℕ} : (ofMerge (toMerge (primitive as b) * X)).Link upper lower p 0 ↔ p < as.length := by
-  rw [link_ofMerge_mul]
-  refine (or_iff_left ?_).trans (link_primitive.trans (and_iff_left rfl))
-  rintro ⟨p, q, -, -, h⟩
-  simp [offset] at h
+section Injective
 
-private theorem primitive_mul_inj {as as' : List α} {b b' : β}
-    {X X' : WithMerge upper (TwoTier α β)} (hX : (ofMerge X).NoFloating)
-    (hX' : (ofMerge X').NoFloating)
-    (h : toMerge (primitive as b) * X = toMerge (primitive as' b') * X') :
-    as = as' ∧ b = b' ∧ X = X' := by
-  have hlen : as.length = as'.length := eq_of_forall_lt_iff fun p ↦ by
-    rw [← link_primitive_mul (b := b) (X := X), h, link_primitive_mul]
-  have hu := congrArg (fun W ↦ (ofMerge W).word upper) h
-  have hl := congrArg (fun W ↦ (ofMerge W).word lower) h
-  simp only [word_ofMerge_mul_self, word_ofMerge_mul_of_ne (show lower ≠ upper by decide)] at hu hl
-  obtain rfl : as = as' := (List.prefix_of_prefix_length_le (List.prefix_mergeAppend as _)
-    (hu ▸ List.prefix_mergeAppend as' _) hlen.le).eq_of_length hlen
-  obtain rfl : b = b' := (List.cons.inj hl).1
-  refine ⟨rfl, rfl, ?_⟩
-  rw [mul_left_eq_mul_left_iff] at h
-  rcases lastNode_mul_eq_or (toMerge (primitive as b)) X with h₁ | ⟨h₁, h₂⟩ <;>
-    rcases lastNode_mul_eq_or (toMerge (primitive as b)) X' with h₃ | ⟨h₃, h₄⟩
-  · rw [← h₁, h, h₃]
-  · exact absurd (by rwa [← h, h₁]) h₃
-  · exact absurd (by rwa [h, h₃]) h₁
-  · rw [h₂, h₄] at h
-    exact ofMerge_injective (mul_left_cancel (congrArg ofMerge h))
+variable {as : ∀ i, List (τ i)} {X : WithMerge M τ}
 
-variable (α β) in
-/-- The merging concatenation of a string of clean melodies, each on its slot. -/
-def ofContours : FreeMonoid ({as : List α // OCP.IsClean as} × β) →* associated α β :=
-  FreeMonoid.lift fun x ↦ ⟨_, toMerge_primitive_mem_associated x.1.2 x.2⟩
+private theorem offset_linkAll (ht : t ∉ M) (h1 : (as t).length = 1) :
+    offset (toMerge (linkAll t as)) X t = 1 := by simp [ht, h1]
 
-theorem ofContours_injective : Function.Injective (ofContours α β) := by
+private theorem link_linkAll_mul (ht : t ∉ M) (h1 : (as t).length = 1) {i : ι} (hi : i ≠ t)
+    {p : ℕ} : (ofMerge (toMerge (linkAll t as) * X)).Link i t p 0 ↔ p < (as i).length := by
+  rw [link_ofMerge_mul, offset_linkAll ht h1, ofMerge_toMerge, link_linkAll]
+  refine ⟨?_, fun h ↦ .inl ⟨hi, h, by omega, .inr rfl⟩⟩
+  rintro (h | ⟨_, _, -, -, h⟩)
+  · exact h.2.1
+  · omega
+
+private theorem drop_linkAll_mul (ht : t ∉ M) (h1 : (as t).length = 1) :
+    (ofMerge (toMerge (linkAll t as) * X)).drop (offset (toMerge (linkAll t as)) X) =
+      ofMerge X := by
+  refine AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
+  · by_cases hi : i ∈ M <;> simp [hi, List.drop_mergeOffset_mergeAppend]
+  · rw [link_drop, link_ofMerge_mul]
+    constructor
+    · rintro (h | ⟨p, q, h, hp, hq⟩)
+      · obtain ⟨-, h₂, h₃, rfl | rfl⟩ := link_linkAll.1 h
+        · rw [offset_linkAll ht h1] at h₂
+          omega
+        · rw [offset_linkAll ht h1] at h₃
+          omega
+      · obtain rfl : p = r := by omega
+        obtain rfl : q = s := by omega
+        exact h
+    · exact fun h ↦ .inr ⟨_, _, h, rfl, rfl⟩
+
+/-- The last node of a tier of the first factor is merged when it is linked to a later slot. -/
+private theorem offset_lt_iff (ht : t ∉ M) (h1 : (as t).length = 1)
+    (hX : (ofMerge X).NoFloating t) {i : ι} (hi : i ≠ t) (h0 : 0 < (as i).length) :
+    offset (toMerge (linkAll t as)) X i < (as i).length ↔
+      ∃ q, 1 ≤ q ∧ (ofMerge (toMerge (linkAll t as) * X)).Link i t ((as i).length - 1) q := by
+  constructor
+  · intro h
+    have hle := le_offset_add_one (toMerge (linkAll t as)) X i
+    rw [ofMerge_toMerge, word_linkAll] at hle
+    have hpos : 0 < ((ofMerge X).word i).length := by
+      by_contra! hn
+      have hn := List.length_eq_zero_iff.1 (Nat.le_zero.1 hn)
+      have hne : (as i).getLast? ≠ none := by
+        simpa using List.length_pos_iff.1 h0
+      by_cases hm : i ∈ M <;> simp [hm, hn, List.mergeOffset, hne] at h
+    obtain ⟨q, hq⟩ := hX i hi 0 hpos
+    exact ⟨1 + q, by omega, link_ofMerge_mul.2 (.inr ⟨0, q, hq, by omega, by
+      rw [offset_linkAll ht h1]⟩)⟩
+  · rintro ⟨q, hq, h⟩
+    rcases link_ofMerge_mul.1 h with h | ⟨p, _, -, hp, -⟩
+    · have := (link_linkAll.1 h).2.2.1
+      omega
+    · omega
+
+private theorem linkAll_mul_inj (ht : t ∉ M) {as' : ∀ i, List (τ i)} {X' : WithMerge M τ}
+    (h1 : (as t).length = 1) (h1' : (as' t).length = 1) (hX : (ofMerge X).NoFloating t)
+    (hX' : (ofMerge X').NoFloating t)
+    (h : toMerge (linkAll t as) * X = toMerge (linkAll t as') * X') : as = as' ∧ X = X' := by
+  have hlen (i : ι) : (as i).length = (as' i).length := by
+    by_cases hi : i = t
+    · rw [hi, h1, h1']
+    · exact eq_of_forall_lt_iff fun p ↦ by
+        rw [← link_linkAll_mul (X := X) ht h1 hi, h, link_linkAll_mul ht h1' hi]
+  have hpre (as : ∀ i, List (τ i)) (X : WithMerge M τ) (i : ι) :
+      as i <+: (ofMerge (toMerge (linkAll t as) * X)).word i := by
+    by_cases hi : i ∈ M
+    · simpa [hi] using List.prefix_mergeAppend _ _
+    · simp [hi]
+  obtain rfl : as = as' := funext fun i ↦ (List.prefix_of_prefix_length_le (hpre as X i)
+    (h ▸ hpre as' X' i) (hlen i).le).eq_of_length (hlen i)
+  refine ⟨rfl, ofMerge_injective ?_⟩
+  have ho : offset (toMerge (linkAll t as)) X = offset (toMerge (linkAll t as)) X' :=
+    funext fun i ↦ by
+      by_cases hi : i = t
+      · rw [hi, offset_linkAll ht h1, offset_linkAll ht h1]
+      have hle := offset_le (toMerge (linkAll t as)) X i
+      have hle' := offset_le (toMerge (linkAll t as)) X' i
+      have hge := le_offset_add_one (toMerge (linkAll t as)) X i
+      have hge' := le_offset_add_one (toMerge (linkAll t as)) X' i
+      rw [ofMerge_toMerge, word_linkAll] at hle hle' hge hge'
+      rcases Nat.eq_zero_or_pos (as i).length with h0 | h0
+      · omega
+      have := (offset_lt_iff ht h1 hX hi h0).trans (h ▸ (offset_lt_iff ht h1 hX' hi h0).symm)
+      omega
+  rw [← drop_linkAll_mul (X := X) ht h1, h, ho, drop_linkAll_mul ht h1]
+
+end Injective
+
+variable (τ M t) in
+/-- The merging concatenation of a string of slots, each linked to clean melodies. -/
+def ofContours : FreeMonoid (Contours τ M t) →* associated τ M t :=
+  FreeMonoid.lift fun x ↦ ⟨_, toMerge_linkAll_mem_associated x⟩
+
+@[simp] theorem coe_ofContours_of (x : Contours τ M t) :
+    (ofContours τ M t (.of x) : WithMerge M τ) = toMerge (linkAll t x.1) := rfl
+
+theorem ofContours_injective (ht : t ∉ M) : Function.Injective (ofContours τ M t) := by
+  have hne (x : Contours τ M t) (l : FreeMonoid (Contours τ M t)) :
+      ofContours τ M t (.of x * l) ≠ 1 := fun h ↦ by
+    have := congrArg (fun W ↦ ((ofMerge W.1).word t).length) h
+    simp [ht, x.2.1] at this
   intro l l' h
   induction l using FreeMonoid.inductionOn' generalizing l' with
   | one =>
     induction l' using FreeMonoid.inductionOn' with
     | one => rfl
-    | of_mul x l' =>
-      have := congrArg (fun W ↦ (ofMerge W.1).word lower) h
-      simp [ofContours] at this
+    | of_mul x l' => exact absurd (h.symm.trans (map_one _)) (hne x l')
   | of_mul x l ih =>
     induction l' using FreeMonoid.inductionOn' with
-    | one =>
-      have := congrArg (fun W ↦ (ofMerge W.1).word lower) h
-      simp [ofContours] at this
+    | one => exact absurd (h.trans (map_one _)) (hne x l)
     | of_mul x' l' =>
       rw [map_mul, map_mul] at h
-      obtain ⟨h₁, h₂, h₃⟩ := primitive_mul_inj (ofContours α β l).2.2 (ofContours α β l').2.2
-        (congrArg Subtype.val h)
-      rw [ih (Subtype.ext h₃), show x = x' from Prod.ext (Subtype.ext h₁) h₂]
+      obtain ⟨h₁, h₂⟩ := linkAll_mul_inj ht x.2.1 x'.2.1 (ofContours τ M t l).2.2
+        (ofContours τ M t l').2.2 (congrArg Subtype.val h)
+      rw [ih (Subtype.ext h₂), show x = x' from Subtype.ext h₁]
 
-theorem ofContours_surjective : Function.Surjective (ofContours α β) := by
-  suffices ∀ X : AR (TwoTier α β), toMerge X ∈ associated α β →
-      ∃ l, (ofContours α β l).1 = toMerge X from
+omit [∀ i, DecidableEq (τ i)] [DecidableEq ι] in
+private theorem exists_forall_link_zero_iff {X : AR τ} (hX : X.NoCrossing) (hF : X.NoFloating t)
+    {i : ι} (hi : i ≠ t) : ∃ k, ∀ p, X.Link i t p 0 ↔ p < k := by
+  classical
+  have hex : ∃ p, ¬ X.Link i t p 0 := ⟨_, fun h ↦ h.lt_left.false⟩
+  refine ⟨Nat.find hex, fun p ↦ ⟨fun h ↦ ?_, fun h ↦ not_not.1 (Nat.find_min hex h)⟩⟩
+  by_contra! hle
+  have hne := Nat.find_spec hex
+  have hlt : Nat.find hex < p := hle.lt_of_ne fun he ↦ hne (he ▸ h)
+  obtain ⟨q, hq⟩ := hF i hi _ (hlt.trans h.lt_left)
+  obtain rfl : q = 0 := Nat.le_zero.1 (isChain_lines_iff.1 (hX i t) hq h hlt)
+  exact hne hq
+
+theorem ofContours_surjective (hM : ∀ i, i ∈ M ↔ i ≠ t) :
+    Function.Surjective (ofContours τ M t) := by
+  classical
+  suffices ∀ X : AR τ, toMerge X ∈ associated τ M t → ∃ l, (ofContours τ M t l).1 = toMerge X from
     fun X ↦ (this (ofMerge X.1) X.2).imp fun _ ↦ Subtype.ext
   intro X
-  induction hn : (X.word lower).length using Nat.strong_induction_on generalizing X with
+  induction hn : (X.word t).length using Nat.strong_induction_on generalizing X with
   | _ n ih =>
-  rintro ⟨⟨hN, hC⟩, hF⟩
+  rintro ⟨⟨⟨hN, hC⟩, hW⟩, hF⟩
   change X.NoCrossing at hN
-  change X.IsCleanAt upper at hC
-  change X.NoFloating at hF
-  have hcross := (noCrossing_iff_of_ne (i := upper) (j := lower) nofun).1 hN
-  rcases hw : X.word lower with _ | ⟨b, v⟩
+  change ∀ m ∈ M, X.IsCleanAt m at hC
+  change X.IsPaddleWheel t at hW
+  change X.NoFloating t at hF
+  rcases Nat.eq_zero_or_pos (X.word t).length with h0 | h0
   · refine ⟨1, congrArg toMerge (AR.eq_one_iff.2 fun i ↦ ?_).symm⟩
-    cases i
+    by_cases hi : i = t
+    · exact hi ▸ List.length_eq_zero_iff.1 h0
     · by_contra hu
-      obtain ⟨q, hq⟩ := hF 0 (List.length_pos_iff.2 hu)
-      simpa [hw] using hq.lt_right
-    · exact hw
-  -- the nodes linked to the first slot are the first `k`
-  obtain ⟨k, hk⟩ : ∃ k, ∀ p, X.Link upper lower p 0 ↔ p < k := by
-    have hex : ∃ p, ¬ X.Link upper lower p 0 := ⟨_, fun h ↦ h.lt_left.false⟩
-    refine ⟨Nat.find hex, fun p ↦ ⟨fun h ↦ ?_, fun h ↦ not_not.1 (Nat.find_min hex h)⟩⟩
-    by_contra! hle
-    have hne := Nat.find_spec hex
-    have hlt : Nat.find hex < p := hle.lt_of_ne fun he ↦ hne (he ▸ h)
-    obtain ⟨q, hq⟩ := hF _ (hlt.trans h.lt_left)
-    obtain rfl : q = 0 := Nat.le_zero.1 (hcross hq h hlt)
-    exact hne hq
-  have hkl : k ≤ (X.word upper).length := by
+      obtain ⟨q, hq⟩ := hF i hi 0 (List.length_pos_iff.2 hu)
+      have := hq.lt_right
+      omega
+  -- the nodes linked to the first slot are the first `k i` of each tier `i`
+  choose! k hk using fun i (hi : i ≠ t) ↦ exists_forall_link_zero_iff hN hF hi
+  have hkl {i : ι} (hi : i ≠ t) : k i ≤ (X.word i).length := by
     by_contra! h
-    exact ((hk _).2 h).lt_left.false
-  have hhead : X.take (cutAt k 1) = primitive ((X.word upper).take k) b := by
-    refine ext_of_upper_lower rfl (by simp [cutAt, hw]) fun p q ↦ ?_
-    rw [link_take, link_primitive, List.length_take, min_eq_left hkl]
+    exact ((hk i hi _).2 h).lt_left.false
+  -- the last of them is shared when it is also linked to a later slot
+  let S (i : ι) : Prop := 0 < k i ∧ ∃ q, 1 ≤ q ∧ X.Link i t (k i - 1) q
+  let c (i : ι) : ℕ := if i = t then 1 else if S i then k i - 1 else k i
+  let c' (i : ι) : ℕ := if i = t then 1 else k i
+  have hct : c t = 1 := by simp [c]
+  have hct' : c' t = 1 := by simp [c']
+  have hhead : X.take c' = linkAll t fun i ↦ (X.word i).take (c' i) := by
+    refine AR.ext rfl fun i j p q ↦ ?_
+    rw [link_take, link_linkAll]
+    simp only [List.length_take]
     constructor
-    · rintro ⟨-, hp, hq⟩
-      exact ⟨hp, Nat.lt_one_iff.1 hq⟩
-    · rintro ⟨hp, rfl⟩
-      exact ⟨(hk p).2 hp, hp, Nat.one_pos⟩
-  have key (c : ℕ) (hc : ∀ p, c ≤ p → p < (X.word upper).length →
-      ∃ q, 1 ≤ q ∧ X.Link upper lower p q)
-      (hp : (toMerge (X.take (cutAt k 1)) * toMerge (X.drop (cutAt c 1)) :
-        WithMerge upper (TwoTier α β)) = toMerge X) : ∃ l, (ofContours α β l).1 = toMerge X := by
-    obtain ⟨l, hl⟩ := ih _ (by rw [← hn]; simp [cutAt, hw]) (X.drop (cutAt c 1)) rfl
-      ⟨⟨(noCrossing_iff_of_ne (i := upper) (j := lower) nofun).2 fun p q p' q' h h' hlt ↦ by
-          rw [ofMerge_toMerge, link_drop] at h h'
-          have := hcross h h' (by omega)
-          omega,
-        List.IsChain.drop hC c⟩, fun p hp ↦ by
-          simp only [word_drop, List.length_drop] at hp
-          obtain ⟨q, hq, hl⟩ := hc (c + p) (by omega) (by simp only [cutAt] at hp; omega)
-          exact ⟨q - 1, link_drop.2 (by
-            change X.Link upper lower (c + p) (1 + (q - 1))
-            rwa [Nat.add_sub_cancel' hq])⟩⟩
-    refine ⟨.of (⟨(X.word upper).take k, List.IsChain.take hC k⟩, b) * l, ?_⟩
-    rw [map_mul, Submonoid.coe_mul, hl, ← hp, hhead]
-    rfl
-  have hge {p : ℕ} (hkp : k ≤ p) (hpl : p < (X.word upper).length) :
-      ∃ q, 1 ≤ q ∧ X.Link upper lower p q := by
-    obtain ⟨q, hq⟩ := hF p hpl
-    refine ⟨q, Nat.one_le_iff_ne_zero.2 ?_, hq⟩
-    rintro rfl
-    exact hkp.not_gt ((hk p).1 hq)
-  by_cases hs : ∃ q, 0 < k ∧ 1 ≤ q ∧ X.Link upper lower (k - 1) q
-  · obtain ⟨q₀, hk0, hq₀, hl₀⟩ := hs
-    refine key (k - 1) (fun p hp hpl ↦ ?_) ?_
-    · rcases hp.eq_or_lt with rfl | hp
-      exacts [⟨q₀, hq₀, hl₀⟩, hge (by omega) hpl]
-    have side {p q : ℕ} (h : X.Link upper lower p q) : (p < k ∧ q < 1) ∨ (k - 1 ≤ p ∧ 1 ≤ q) := by
+    · rintro ⟨h, hp, hq⟩
+      have := h.lt_left
+      have := h.lt_right
+      exact ⟨h.ne, by omega, by omega, hW h⟩
+    · rintro ⟨hij, hp, hq, rfl | rfl⟩
+      · obtain rfl : p = 0 := by omega
+        have hj : q < k j := by simpa [c', hij.symm] using (lt_min_iff.1 hq).1
+        exact ⟨((hk j hij.symm q).2 hj).symm, by omega, by omega⟩
+      · obtain rfl : q = 0 := by omega
+        have hi : p < k i := by simpa [c', hij] using (lt_min_iff.1 hp).1
+        exact ⟨(hk i hij p).2 hi, by omega, by omega⟩
+  have hprod : (toMerge (X.take c') * toMerge (X.drop c) : WithMerge M τ) = toMerge X := by
+    refine toMerge_take_mul_toMerge_drop (fun i ↦ ?_) ?_
+    · by_cases hi : i = t
+      · exact .inr ⟨by simp [c, c', hi], fun h ↦ absurd hi ((hM i).1 h)⟩
+      have := hkl hi
+      by_cases hs : S i
+      · have := hs.1
+        refine .inl ⟨(hM i).2 hi, ?_, ?_⟩ <;> simp only [c, c', hi, hs, ↓reduceIte] <;> omega
+      · refine .inr ⟨by simp [c, c', hi, hs], fun hm a ha hb ↦ ?_⟩
+        have hclean := hC i hm
+        rw [IsCleanAt, ← List.take_append_drop (c i) (X.word i)] at hclean
+        exact (List.isChain_append.1 hclean).2.2 a ha a hb rfl
+    · refine hW.forall_link (P := fun i j p q ↦ (p < c' i ∧ q < c' j) ∨ (c i ≤ p ∧ c j ≤ q))
+        (fun _ _ _ _ h ↦ h.imp And.symm And.symm) fun i p q h ↦ ?_
+      have hi := h.ne
+      rw [hct, hct']
       rcases Nat.eq_zero_or_pos q with rfl | hq
-      · exact .inl ⟨(hk p).1 h, Nat.one_pos⟩
-      · refine .inr ⟨?_, hq⟩
+      · exact .inl ⟨by simpa [c', hi] using (hk i hi p).1 h, Nat.one_pos⟩
+      refine .inr ⟨?_, hq⟩
+      have hcross : k i - 1 ≤ p := by
         by_contra! hlt
-        have := hcross h ((hk (k - 1)).2 (by omega)) hlt
+        have := isChain_lines_iff.1 (hN i t) h ((hk i hi (k i - 1)).2 (by omega)) hlt
         omega
-    have hu : Function.update (cutAt (k - 1) 1) upper (k - 1 + 1) = cutAt k 1 := by
-      rw [update_cutAt, Nat.sub_add_cancel hk0]
-    have := toMerge_take_mul_toMerge_drop (m := upper) (X := X) (c := cutAt (k - 1) 1)
-      (by change k - 1 < _; omega) ?_
-    · rwa [show cutAt (k - 1) 1 upper = k - 1 from rfl, hu] at this
-    · rw [show cutAt (k - 1) 1 upper = k - 1 from rfl, hu]
-      intro i j p q h
-      cases i <;> cases j
-      · exact absurd rfl h.ne
-      · exact side h
-      · exact (side h.symm).imp And.symm And.symm
-      · exact absurd rfl h.ne
-  · refine key k (fun p ↦ hge) ?_
-    have side {p q : ℕ} (h : X.Link upper lower p q) : p < k ↔ q < 1 := by
-      refine ⟨fun hp ↦ ?_, fun hq ↦ (hk p).1 (by rwa [Nat.lt_one_iff.1 hq] at h)⟩
-      by_contra! hq
-      refine hs ⟨q, by omega, hq, ?_⟩
-      rcases (show p ≤ k - 1 by omega).eq_or_lt with rfl | hlt
-      · exact h
-      · have := hcross h ((hk (k - 1)).2 (by omega)) hlt
+      simp only [c, hi, ↓reduceIte]
+      split_ifs with hs
+      · exact hcross
+      · by_contra! hlt
+        exact hs ⟨by omega, q, hq, by rwa [show k i - 1 = p by omega]⟩
+  have hlen' : ((X.drop c).word t).length = (X.word t).length - 1 := by simp [hct]
+  have hF' : (X.drop c).NoFloating t := fun i hi p hp ↦ by
+    simp only [word_drop, List.length_drop] at hp
+    have hlt : c i + p < (X.word i).length := by omega
+    suffices ∃ q, 1 ≤ q ∧ X.Link i t (c i + p) q by
+      obtain ⟨q, hq, h⟩ := this
+      exact ⟨q - 1, link_drop.2 (by rwa [hct, Nat.add_sub_cancel' hq])⟩
+    obtain ⟨q, hq⟩ := hF i hi _ hlt
+    rcases Nat.eq_zero_or_pos q with rfl | hq₀
+    · have hlt := (hk i hi _).1 hq
+      by_cases hs : S i
+      · obtain ⟨h₀, q, hq, h⟩ := hs
+        have hs : S i := ⟨h₀, q, hq, h⟩
+        simp only [c, hi, hs, ↓reduceIte] at hlt ⊢
+        exact ⟨q, hq, by rwa [show k i - 1 + p = k i - 1 by omega]⟩
+      · simp only [c, hi, hs, ↓reduceIte] at hlt
         omega
-    rw [toMerge_mul_toMerge, take_mul_drop]
-    · intro i j p q h
-      cases i <;> cases j
-      · exact absurd rfl h.ne
-      · exact side h
-      · exact (side h.symm).symm
-      · exact absurd rfl h.ne
-    · have := (List.isChain_append.1 ((List.take_append_drop k (X.word upper)).symm ▸ hC :
-        OCP.IsClean ((X.word upper).take k ++ (X.word upper).drop k))).2.2
-      exact fun a ha hb ↦ this a ha a hb rfl
+    · exact ⟨q, hq₀, hq⟩
+  obtain ⟨l, hl⟩ := ih _ (by omega) (X.drop c) hlen'
+    ⟨⟨⟨hN.drop, fun m hm ↦ List.IsChain.drop (hC m hm) _⟩, hW.drop⟩, hF'⟩
+  refine ⟨.of ⟨fun i ↦ (X.word i).take (c' i), by simp only [hct', List.length_take]; omega,
+    fun m hm ↦ List.IsChain.take (hC m hm) _⟩ * l, ?_⟩
+  rw [map_mul, Submonoid.coe_mul, hl, coe_ofContours_of, ← hprod, hhead]
+
+variable (τ) in
+/-- If all tiers but `t` merge, the paddle wheels that obey the No-Crossing Constraint, are
+OCP-clean, and have no floating node are the strings over the slots with clean melodies. -/
+noncomputable def associatedEquiv (hM : ∀ i, i ∈ M ↔ i ≠ t) :
+    FreeMonoid (Contours τ M t) ≃* associated τ M t :=
+  .ofBijective (ofContours τ M t)
+    ⟨ofContours_injective fun h ↦ (hM t).1 h rfl, ofContours_surjective hM⟩
+
+end
+
+/-! ### Two tiers -/
+
+section TwoTier
+
+universe u
+variable {α β : Type u} [DecidableEq α]
+
+omit [DecidableEq α] in
+variable (α β) in
+/-- On two tiers, a slot with a clean melody is a pair of a melody and a slot. -/
+def contoursEquiv :
+    {as : List α // OCP.IsClean as} × β ≃ Contours (TwoTier α β) {upper} lower where
+  toFun x := ⟨fun | upper => x.1.1 | lower => [x.2], rfl, by rintro _ rfl; exact x.1.2⟩
+  invFun x := (⟨x.1 upper, x.2.2 _ rfl⟩, (x.1 lower).head (List.ne_nil_of_length_pos (by
+    rw [x.2.1]; exact Nat.one_pos)))
+  left_inv _ := rfl
+  right_inv x := Subtype.ext <| funext fun
+    | upper => rfl
+    | lower => by
+      obtain ⟨b, hb⟩ := List.length_eq_one_iff.1 x.2.1
+      simp [hb]
 
 /-- Collapsing a melody over one slot collapses the melody. -/
-theorem collapseHom_primitive (as : List α) (b : β) :
-    collapseHom upper (primitive as b) = toMerge (primitive (as.destutter (· ≠ ·)) b) := by
-  refine ofMerge_injective <| ext_of_upper_lower (word_collapse_self _ _)
-    (word_collapse_of_ne _ _ nofun) fun p q ↦ ?_
+theorem collapseHom_primitive [DecidableEq β] (as : List α) (b : β) :
+    collapseHom {upper} (primitive as b) = toMerge (primitive (as.destutter (· ≠ ·)) b) := by
+  refine ofMerge_injective <| ext_of_upper_lower (word_collapse_of_mem _ rfl)
+    (word_collapse_of_notMem _ nofun) fun p q ↦ ?_
   simp only [ofMerge_collapseHom, link_collapse_upper_lower, link_primitive, word_primitive_upper]
   constructor
   · rintro ⟨k, ⟨hk, rfl⟩, rfl⟩
@@ -568,14 +639,24 @@ theorem collapseHom_primitive (as : List α) (b : β) :
     obtain ⟨k, hk, rfl⟩ := List.exists_runIdx_eq hp
     exact ⟨k, ⟨hk, rfl⟩, rfl⟩
 
-variable (α β) in
-/-- The representations that obey the No-Crossing Constraint, are OCP-clean, and have no floating
-node are the strings over the pairs of a clean melody and a slot. -/
-noncomputable def associatedEquiv :
-    FreeMonoid ({as : List α // OCP.IsClean as} × β) ≃* associated α β :=
-  .ofBijective (ofContours α β) ⟨ofContours_injective, ofContours_surjective⟩
+variable [DecidableEq β]
 
-end Associated
+variable (α β) in
+/-- The merging concatenation of a string of clean melodies, each on its slot. -/
+def ofMelodies : FreeMonoid ({as : List α // OCP.IsClean as} × β) →*
+    associated (TwoTier α β) {upper} lower :=
+  (ofContours _ _ _).comp (FreeMonoid.map (contoursEquiv α β))
+
+@[simp] theorem coe_ofMelodies_of (x : {as : List α // OCP.IsClean as} × β) :
+    (ofMelodies α β (.of x) : WithMerge {upper} (TwoTier α β)) =
+      toMerge (primitive x.1.1 x.2) :=
+  congrArg toMerge (primitive_eq_linkAll x.1.1 x.2).symm
+
+theorem ofMelodies_injective : Function.Injective (ofMelodies α β) :=
+  (ofContours_injective (by simp)).comp fun v w h ↦ FreeMonoid.toListEquiv.injective <|
+    List.map_injective_iff.2 (contoursEquiv α β).injective (congrArg FreeMonoid.toList h)
+
+end TwoTier
 
 end WithMerge
 

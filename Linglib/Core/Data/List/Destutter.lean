@@ -156,6 +156,10 @@ theorem drop_mergeAppend (xs ys : List α) :
     simp only [Option.toList_some, getLast?_singleton]
     split_ifs <;> simp
 
+theorem drop_length_sub_one_eq_toList (xs : List α) :
+    xs.drop (xs.length - 1) = xs.getLast?.toList := by
+  simpa using drop_mergeAppend xs []
+
 theorem mergeOffset_eq_add (xs ys : List α) :
     mergeOffset xs ys = xs.length - 1 + mergeOffset xs.getLast?.toList ys := by
   rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩
@@ -263,6 +267,21 @@ theorem destutter_ne_append (xs ys : List α) :
       · subst h
         simpa using ih
       · rw [ite_eq_left h, ite_eq_left h, ih, ht, mergeAppend_cons_cons]
+
+/-- Merging equal elements at the seam leaves the destuttered list as it is. -/
+theorem destutter_mergeAppend (xs ys : List α) :
+    (mergeAppend xs ys).destutter (· ≠ ·) = (xs ++ ys).destutter (· ≠ ·) := by
+  rw [mergeAppend]
+  split_ifs with h
+  · rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩ <;> rcases ys with _ | ⟨y, ys⟩
+    · rfl
+    · simp at h
+    · simp at h
+    · obtain rfl : a = y := by simpa using h
+      simp only [concat_eq_append, append_assoc, singleton_append, tail_cons]
+      rw [destutter_ne_append, destutter_ne_append l (a :: a :: ys), destutter_cons_cons]
+      simp [destutter_cons']
+  · rfl
 
 protected theorem IsChain.destutter_ne_append (hx : xs.IsChain (· ≠ ·)) (hy : ys.IsChain (· ≠ ·)) :
     (xs ++ ys).destutter (· ≠ ·) = mergeAppend xs ys := by
@@ -438,6 +457,32 @@ theorem runIdx_append_right {a : ℕ} (ha : a < ys.length) :
     destutter_ne_append, length_mergeAppend, length_destutter_take_succ ha,
     mergeOffset_congr_right hhead] at h
   omega
+
+theorem runIdx_mergeAppend_mergeIdx {p : ℕ} (hp : p < xs.length + ys.length) :
+    runIdx (mergeAppend xs ys) (mergeIdx xs ys p) = runIdx (xs ++ ys) p := by
+  rcases lt_or_ge p xs.length with h | h
+  · obtain ⟨zs, hz⟩ := prefix_mergeAppend xs ys
+    rw [mergeIdx_of_lt h, ← hz, runIdx_append_left h, runIdx_append_left h]
+  · obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le h
+    have ha : a < ys.length := by omega
+    have htake : (mergeAppend xs ys).take (mergeOffset xs ys + a + 1) =
+        mergeAppend xs (ys.take (a + 1)) := by
+      rcases ys with _ | ⟨y, ys⟩
+      · simp at ha
+      unfold mergeAppend mergeOffset
+      simp only [head?_cons, take_succ_cons, tail_cons]
+      split_ifs with hs
+      · rcases xs.eq_nil_or_concat with rfl | ⟨l, b, rfl⟩
+        · simp at hs
+        · rw [show (l.concat b).length - 1 + a + 1 = (l.concat b).length + a by simp; omega,
+            take_length_add_append]
+      · rw [Nat.add_assoc, take_length_add_append, take_succ_cons]
+    rw [mergeIdx_length_add, runIdx, runIdx, htake, destutter_mergeAppend, Nat.add_assoc,
+      take_length_add_append]
+
+theorem runIdx_destutter_runIdx (h : k < xs.length) :
+    runIdx (xs.destutter (· ≠ ·)) (runIdx xs k) = runIdx xs k :=
+  (isChain_destutter _ _).runIdx_eq (runIdx_lt_length_destutter xs h)
 
 end RunIndex
 

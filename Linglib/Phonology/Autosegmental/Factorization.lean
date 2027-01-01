@@ -187,6 +187,11 @@ theorem irreducible_iff_isCut : Irreducible X ↔ X ≠ 1 ∧ ∀ c, X.IsCut c �
     simp only [isUnit_iff_eq_one, eq_one_iff, ← List.length_eq_zero_iff]
     exact (h _ (isCut_mul Y Z) (by simp)).imp id fun h i ↦ by simpa using h i
 
+theorem NoCrossing.drop (h : X.NoCrossing) : (X.drop c).NoCrossing := fun i j ↦
+  isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
+    have := isChain_lines_iff.1 (h i j) (link_drop.1 h₁) (link_drop.1 h₂) (by omega)
+    omega
+
 theorem NoCrossing.of_mul_left (h : (X * Y).NoCrossing) : X.NoCrossing := fun i j ↦
   (h i j).mono fun _ hx ↦ by
     simp only [lines_mul, Finset.coe_union]

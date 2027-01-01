@@ -111,15 +111,15 @@ def chain (w : QR T) (p : ℕ) : ℕ := List.runIdx (tones w) p
 
 /-- (16): the autosegmental representation with an autosegment for each chain of corresponding
 subsegments, linked to the vowels of the subsegments in the chain. -/
-def toAR : QR T →* WithMerge upper (TwoTier T Unit) := (WithMerge.collapseHom upper).comp split
+def toAR : QR T →* WithMerge {upper} (TwoTier T Unit) := (WithMerge.collapseHom {upper}).comp split
 
 theorem word_upper_toAR (w : QR T) :
     (toAR w).ofMerge.word upper = (tones w).destutter (· ≠ ·) :=
-  (word_collapse_self _ _).trans (by rw [word_upper_split])
+  (word_collapse_of_mem _ rfl).trans (by rw [word_upper_split])
 
 theorem length_word_lower_toAR (w : QR T) :
     ((toAR w).ofMerge.word lower).length = w.toList.length :=
-  (congrArg _ (word_collapse_of_ne _ _ (by decide))).trans (length_word_lower_split w)
+  (congrArg _ (word_collapse_of_notMem _ (by decide))).trans (length_word_lower_split w)
 
 theorem link_toAR {w : QR T} {r i : ℕ} : (toAR w).ofMerge.Link upper lower r i ↔
     i < w.toList.length ∧ ∃ j < 3, chain w (3 * i + j) = r := by
@@ -145,10 +145,12 @@ def contour (s : Fin 3 → T) : {as : List T // OCP.IsClean as} × Unit :=
   (⟨(List.ofFn s).destutter (· ≠ ·), List.isChain_destutter _ _⟩, ())
 
 theorem toAR_eq (w : QR T) :
-    toAR w = (WithMerge.ofContours T Unit (FreeMonoid.map contour w)).1 := by
-  refine DFunLike.congr_fun (f := toAR) (g := (WithMerge.associated T Unit).subtype.comp
-    ((WithMerge.ofContours T Unit).comp (FreeMonoid.map contour))) ?_ w
-  exact FreeMonoid.hom_eq fun s ↦ WithMerge.collapseHom_primitive _ _
+    toAR w = (WithMerge.ofMelodies T Unit (FreeMonoid.map contour w)).1 := by
+  refine DFunLike.congr_fun (f := toAR)
+    (g := (WithMerge.associated (TwoTier T Unit) {upper} lower).subtype.comp
+      ((WithMerge.ofMelodies T Unit).comp (FreeMonoid.map contour))) ?_ w
+  exact FreeMonoid.hom_eq fun s ↦
+    (WithMerge.collapseHom_primitive _ _).trans (WithMerge.coe_ofMelodies_of (contour s)).symm
 
 /-- (10): the strings of subsegments that vowels with one, two, and three tones have. -/
 def IsCanonical (s : Fin 3 → T) : Prop := s 0 = s 1 → s 1 = s 2
@@ -231,7 +233,7 @@ variable [DecidableEq T]
 
 /-- The tier of an element and its place there, all members of a chain having one place. -/
 def merged {w : QR T} (v : QModel w) : Tier × ℕ :=
-  (v.1, repointIdx upper (chain w) v.1 v.2)
+  (v.1, if v.1 = upper then chain w v.2 else v.2)
 
 instance (w : QR T) : (qLanguage T).Structure (QModel w) where
   RelMap
@@ -291,7 +293,8 @@ theorem realize_dom_mergeChains {w : QR T} {v : QModel w} {c : Unit} :
 theorem merged_mono {w : QR T} {u v : QModel w} (h : u.1 = v.1) (h' : (u.2 : ℕ) ≤ v.2) :
     (merged u).2 ≤ (merged v).2 := by
   simp only [merged, h]
-  exact repointIdx_monotone (chain_monotone w) _ h'
+  split_ifs
+  exacts [chain_monotone w h', h']
 
 theorem mergeChains_injective {w : QR T} :
     Function.Injective fun v : (mergeChains T).Output (QModel w) ↦ merged v.val := by
@@ -373,7 +376,8 @@ theorem getElem?_merged {w : QR T} (v : QModel w) :
     change ((toAR w).ofMerge.word upper)[chain w p]? = _
     rw [word_upper_toAR, chain, List.getElem?_destutter_runIdx (by rwa [word_upper_split] at hp),
       word_upper_split]
-  · exact h lower hp (congrArg (·[p]?) (word_collapse_of_ne (split w) upper (i := lower) nofun))
+  · exact h lower hp (congrArg (·[p]?)
+      (word_collapse_of_notMem (split w) (M := {upper}) (i := lower) nofun))
 
 theorem succ_merged_iff {w : QR T} (u v : (mergeChains T).Output (QModel w)) :
     (∃ z : QModel w, merged u.val = merged z ∧ z.1 = v.val.1 ∧ (v.val.2 : ℕ) = z.2 + 1) ↔
@@ -400,7 +404,7 @@ theorem succ_merged_iff {w : QR T} (u v : (mergeChains T).Output (QModel w)) :
       by_contra! h0
       have : (merged v.val).2 ≤ 0 := by
         have h0 : (v.val.2 : ℕ) = 0 := by omega
-        simp only [merged, h0, repointIdx]
+        simp only [merged, h0]
         split_ifs
         exacts [(List.runIdx_zero _).le, le_rfl]
       omega
@@ -408,12 +412,16 @@ theorem succ_merged_iff {w : QR T} (u v : (mergeChains T).Output (QModel w)) :
     have hz : (v.val.2 : ℕ) = z.2 + 1 := (Nat.sub_add_cancel hpos).symm
     exact ⟨z, Prod.ext h (by have := step z rfl hz; omega), rfl, hz⟩
 
+private theorem collapseIdx_split (w : QR T) (i : Tier) (p : ℕ) :
+    (split w).collapseIdx {upper} i p = if i = upper then chain w p else p := by
+  cases i <;> simp [collapseIdx, chain, word_upper_split]
+
 theorem link_merged_iff {w : QR T} (u v : QModel w) :
     (∃ y z : QModel w, merged u = merged y ∧ merged v = merged z ∧
       (split w).Link y.1 z.1 y.2 z.2) ↔
       (toAR w).ofMerge.Link (merged u).1 (merged v).1 (merged u).2 (merged v).2 := by
   refine Iff.trans ?_ link_collapse.symm
-  rw [word_upper_split]
+  simp only [collapseIdx_split]
   constructor
   · rintro ⟨y, z, hy, hz, h⟩
     rw [hy, hz]
@@ -713,7 +721,8 @@ theorem relMap_qAssoc {w : QR T} {x : Fin 2 → QModel w} {y z : Tier × ℕ}
 theorem relMap_qCorr {w : QR T} {x : Fin 2 → QModel w} {y z : Tier × ℕ}
     (h : Pos.place (x 0) = y) (h' : Pos.place (x 1) = z) :
     RelMap (L := qLanguage T) QRel.corr x ↔
-      (y.1, repointIdx upper (chain w) y.1 y.2) = (z.1, repointIdx upper (chain w) z.1 z.2) :=
+      (y.1, if y.1 = upper then chain w y.2 else y.2) =
+        (z.1, if z.1 = upper then chain w z.2 else z.2) :=
   h ▸ h' ▸ Iff.rfl
 
 /-- The formula that an element has a given label. -/
@@ -842,7 +851,7 @@ theorem exists_sentence_of_isCanonical (φ : (qLanguage T).Sentence) :
 
 theorem toAR_eq_toAR_iff {w w' : QR T} :
     toAR w = toAR w' ↔ w.toList.map contour = w'.toList.map contour := by
-  rw [toAR_eq, toAR_eq, Subtype.val_injective.eq_iff, WithMerge.ofContours_injective.eq_iff]
+  rw [toAR_eq, toAR_eq, Subtype.val_injective.eq_iff, WithMerge.ofMelodies_injective.eq_iff]
   exact FreeMonoid.toListEquiv.injective.eq_iff.symm
 
 theorem toAR_injOn : Set.InjOn (toAR (T := T)) {w | ∀ s ∈ w.toList, IsCanonical s} := by
@@ -875,9 +884,9 @@ theorem length_contour_mem_Icc (s : Fin 3 → T) : (contour s).1.1.length ∈ Se
   · exact (List.destutter_sublist _ _).length_le.trans_eq List.length_ofFn
 
 theorem exists_toAR_eq_iff {l : FreeMonoid ({as : List T // OCP.IsClean as} × Unit)} :
-    (∃ w, toAR w = (WithMerge.ofContours T Unit l).1) ↔
+    (∃ w, toAR w = (WithMerge.ofMelodies T Unit l).1) ↔
       ∀ c ∈ l.toList, c.1.1.length ∈ Set.Icc 1 3 := by
-  simp only [toAR_eq, Subtype.val_injective.eq_iff, WithMerge.ofContours_injective.eq_iff]
+  simp only [toAR_eq, Subtype.val_injective.eq_iff, WithMerge.ofMelodies_injective.eq_iff]
   constructor
   · rintro ⟨w, rfl⟩ c hc
     obtain ⟨s, -, rfl⟩ := List.mem_map.1 hc

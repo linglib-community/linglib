@@ -23,6 +23,10 @@ of a tier, so that for representations occurrence and containment are one relati
 Both factors of a concatenation are contained in it. A structure that maps into a concatenation,
 and only to positions of one of the two factors, maps into that factor.
 
+This structure keeps the order of a tier and reads a line in both directions, on any family of
+tiers. The Kripke model of a representation on a tree of tiers keeps only the dominance of one
+position by another, and is the structure of its modal language.
+
 ## Main definitions
 
 * `Autosegmental.language τ`: the signature of representations with labels `τ`.

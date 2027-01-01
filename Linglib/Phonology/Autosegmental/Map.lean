@@ -18,7 +18,7 @@ the words `w` and the lines of `X`, each moved along `f`. Given a map of alphabe
 `g i : τ i → τ' i` for each tier, the relabelling `X.mapRange g` applies `g i` to each label of tier
 `i` and keeps the lines. Given a map of tiers `h : κ → ι`, the restriction `X.comapDomain h` is the
 representation on the tiers `κ` whose tier `k` is tier `h k` of `X`, with the lines of `X` between
-these tiers. Repointing a tier reads it as another word and moves the positions of that tier alone.
+these tiers.
 
 A monotone map of positions preserves the No-Crossing Constraint. Relabelling and restriction are
 monoid homomorphisms, and both preserve it.
@@ -38,29 +38,7 @@ vertices. The names `mapRange` and `comapDomain` follow `DFinsupp.mapRange` and
 
 @[expose] public section
 
-namespace Autosegmental
-
-section RepointIdx
-variable {ι : Type*} [DecidableEq ι] (m : ι)
-
-/-- Positions on tier `m` move along `f`; positions on the other tiers stay. -/
-def repointIdx (f : ℕ → ℕ) (i : ι) (p : ℕ) : ℕ := if i = m then f p else p
-
-variable {m} {f : ℕ → ℕ}
-
-@[simp] theorem repointIdx_self (p : ℕ) : repointIdx m f m p = f p := by simp [repointIdx]
-
-@[simp] theorem repointIdx_of_ne {i : ι} (h : i ≠ m) (p : ℕ) : repointIdx m f i p = p := by
-  simp [repointIdx, h]
-
-theorem repointIdx_monotone (hf : Monotone f) (i : ι) : Monotone (repointIdx m f i) := by
-  unfold repointIdx
-  split_ifs
-  exacts [hf, monotone_id]
-
-end RepointIdx
-
-namespace AR
+namespace Autosegmental.AR
 
 variable {ι κ κ' : Type*} {τ τ' τ'' : ι → Type*}
 
@@ -121,42 +99,6 @@ variable (X) in
   ext rfl fun i j p q ↦ by simp [link_map]
 
 end Map
-
-/-! ### Repointing a tier -/
-
-section Repoint
-variable {ι : Type*} [DecidableEq ι] {τ : ι → Type*} (X : AR τ) (m : ι)
-  (w : List (τ m)) {f : ℕ → ℕ} (hf : ∀ p < (X.word m).length, f p < w.length)
-
-/-- `X` with tier `m` read as the word `w` and its positions moved along `f`, the lines
-following the positions they join. -/
-def repoint : AR τ :=
-  X.map (Function.update X.word m w) (repointIdx m f) fun i p hp ↦ by
-    unfold repointIdx
-    split_ifs with h
-    · subst h
-      simpa using hf p hp
-    · simpa [Function.update_of_ne h] using hp
-
-@[simp] theorem word_repoint_self : (X.repoint m w hf).word m = w := by simp [repoint]
-
-@[simp] theorem word_repoint_of_ne {i : ι} (h : i ≠ m) : (X.repoint m w hf).word i = X.word i := by
-  simp [repoint, h]
-
-variable {X m w}
-
-/-- The lines of a repointing are the repointed lines. -/
-theorem link_repoint {i j : ι} {r s : ℕ} :
-    (X.repoint m w hf).Link i j r s ↔
-      ∃ p q, X.Link i j p q ∧ repointIdx m f i p = r ∧ repointIdx m f j q = s :=
-  link_map
-
-/-- A monotone repointing preserves the NCC. -/
-theorem NoCrossing.repoint (hmono : Monotone f) (h : X.NoCrossing) :
-    (X.repoint m w hf).NoCrossing :=
-  NoCrossing.map _ _ _ (fun i ↦ (repointIdx_monotone hmono i).monotoneOn _) h
-
-end Repoint
 
 /-! ### Relabelling -/
 
@@ -272,6 +214,4 @@ theorem comapDomain_mapRange (g : ∀ i, τ i → τ' i) :
 
 end ComapDomain
 
-end AR
-
-end Autosegmental
+end Autosegmental.AR

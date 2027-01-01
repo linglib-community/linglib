@@ -17,7 +17,7 @@ public import Linglib.Phonology.Subregular.Stringset.StrictlyLocal
 
 Let `g` give each symbol of an alphabet, and the boundary marker, a primitive autosegmental
 representation. The realization of a string is the concatenation of the primitives of its symbols
-between two boundaries, in which equal neighbours on the melody tier `m` merge. A language is
+between two boundaries, in which equal neighbours on the melody tiers in `M` merge. A language is
 autosegmental strictly `k`-local over `g` when it consists of the strings whose realizations
 contain none of a set of connected graphs on at most `k` nodes.
 
@@ -29,8 +29,8 @@ of strictly local languages, which is the way to show that a language is not in 
 
 ## Main definitions
 
-* `Language.forbiddenSubgraph m g B`: the strings whose realizations contain no graph of `B`.
-* `Language.IsAutosegmentalStrictlyLocal m g k L`: some set of connected graphs on at most `k`
+* `Language.forbiddenSubgraph M g B`: the strings whose realizations contain no graph of `B`.
+* `Language.IsAutosegmentalStrictlyLocal M g k L`: some set of connected graphs on at most `k`
   nodes defines `L`.
 
 ## Main results
@@ -64,40 +64,40 @@ universe u v
 
 namespace Language
 
-variable {ι : Type u} {τ : ι → Type v} [DecidableEq ι] {α : Type*} {m : ι}
-  [DecidableEq (τ m)] {g : Option α → AR τ} {k : ℕ} {L : Language α}
+variable {ι : Type u} {τ : ι → Type v} {α : Type*} {M : Set ι}
+  [DecidablePred (· ∈ M)] [∀ i, DecidableEq (τ i)] {g : Option α → AR τ} {k : ℕ} {L : Language α}
 
 /-! ### Forbidden subgraph grammars -/
 
-variable (m g) in
+variable (M g) in
 /-- The strings whose realizations between boundaries contain none of a set of graphs. -/
 def forbiddenSubgraph (B : List (Graph τ k)) : Language α :=
   {w | ∀ G ∈ B, ¬ (language τ).IsContained (Fin G.factor.n)
-    (WithMerge.realize m g (boundary 2 w)).Model}
+    (WithMerge.realize M g (boundary 2 w)).Model}
 
 theorem mem_forbiddenSubgraph {B : List (Graph τ k)} {w : List α} :
-    w ∈ forbiddenSubgraph m g B ↔ ∀ G ∈ B, ¬ (language τ).IsContained (Fin G.factor.n)
-      (WithMerge.realize m g (boundary 2 w)).Model :=
+    w ∈ forbiddenSubgraph M g B ↔ ∀ G ∈ B, ¬ (language τ).IsContained (Fin G.factor.n)
+      (WithMerge.realize M g (boundary 2 w)).Model :=
   .rfl
 
-instance [∀ i, DecidableEq (τ i)] (B : List (Graph τ k)) (w : List α) :
-    Decidable (w ∈ forbiddenSubgraph m g B) :=
+instance [DecidableEq ι] (B : List (Graph τ k)) (w : List α) :
+    Decidable (w ∈ forbiddenSubgraph M g B) :=
   decidable_of_iff' _ mem_forbiddenSubgraph
 
 theorem map_mem_forbiddenSubgraph {β : Type*} {f : β → α} {B : List (Graph τ k)} {w : List β} :
-    w.map f ∈ forbiddenSubgraph m g B ↔ w ∈ forbiddenSubgraph m (fun s ↦ g (s.map f)) B := by
-  have h : WithMerge.realize m g (boundary 2 (w.map f)) =
-      WithMerge.realize m (fun s ↦ g (s.map f)) (boundary 2 w) := by
+    w.map f ∈ forbiddenSubgraph M g B ↔ w ∈ forbiddenSubgraph M (fun s ↦ g (s.map f)) B := by
+  have h : WithMerge.realize M g (boundary 2 (w.map f)) =
+      WithMerge.realize M (fun s ↦ g (s.map f)) (boundary 2 w) := by
     simp [WithMerge.realize, boundary, Function.comp_def]
   rw [mem_forbiddenSubgraph, mem_forbiddenSubgraph, h]
 
 /-- The reversal of a language defined by forbidden graphs is defined by their mirror images, over
 the mirror images of the primitives. -/
-theorem reverse_forbiddenSubgraph (B : List (Graph τ k)) : (forbiddenSubgraph m g B).reverse =
-    forbiddenSubgraph m (fun s ↦ star (g s)) (B.map .reverse) := by
+theorem reverse_forbiddenSubgraph (B : List (Graph τ k)) : (forbiddenSubgraph M g B).reverse =
+    forbiddenSubgraph M (fun s ↦ star (g s)) (B.map .reverse) := by
   ext w
-  have h : WithMerge.realize m (fun s ↦ star (g s)) (boundary 2 w) =
-      star (WithMerge.realize m g (boundary 2 w.reverse)) := by
+  have h : WithMerge.realize M (fun s ↦ star (g s)) (boundary 2 w) =
+      star (WithMerge.realize M g (boundary 2 w.reverse)) := by
     rw [WithMerge.star_realize]
     simp [boundary]
   rw [mem_reverse, mem_forbiddenSubgraph, mem_forbiddenSubgraph, h, List.forall_mem_map]
@@ -105,15 +105,15 @@ theorem reverse_forbiddenSubgraph (B : List (Graph τ k)) : (forbiddenSubgraph m
 
 /-! ### The class -/
 
-variable (m g k L) in
+variable (M g k L) in
 /-- A language is autosegmental strictly `k`-local when it consists of the strings whose
 realizations between boundaries contain none of some set of connected graphs on at most `k`
 nodes. -/
 def IsAutosegmentalStrictlyLocal : Prop :=
-  IsExtent ((language τ).Omits (fun w : List α ↦ (WithMerge.realize m g (boundary 2 w)).Model) k) L
+  IsExtent ((language τ).Omits (fun w : List α ↦ (WithMerge.realize M g (boundary 2 w)).Model) k) L
 
 theorem isAutosegmentalStrictlyLocal_forbiddenSubgraph (B : List (Graph τ k)) :
-    (forbiddenSubgraph m g B).IsAutosegmentalStrictlyLocal m g k :=
+    (forbiddenSubgraph M g B).IsAutosegmentalStrictlyLocal M g k :=
   ⟨{f | ∃ G ∈ B, G.factor = f}, by
     ext w
     simp [forbiddenSubgraph, mem_lowerPolar_iff, Omits]⟩
@@ -124,18 +124,18 @@ private theorem boundary_two_append (u x v : List α) : boundary 2 (u ++ x ++ v)
 
 namespace IsAutosegmentalStrictlyLocal
 
-theorem mem_of_isContained (h : L.IsAutosegmentalStrictlyLocal m g k) {v w : List α}
-    (hvw : (language τ).IsContained (WithMerge.realize m g (boundary 2 v)).Model
-      (WithMerge.realize m g (boundary 2 w)).Model) (hw : w ∈ L) : v ∈ L := by
+theorem mem_of_isContained (h : L.IsAutosegmentalStrictlyLocal M g k) {v w : List α}
+    (hvw : (language τ).IsContained (WithMerge.realize M g (boundary 2 v)).Model
+      (WithMerge.realize M g (boundary 2 w)).Model) (hw : w ∈ L) : v ∈ L := by
   obtain ⟨F, rfl⟩ := h
   exact fun f hf hfv ↦ hw hf (hfv.trans hvw)
 
 /-- Two members that share `k - 1` or more symbols cross over there, if the realization of the
 string that results merges nothing. -/
-theorem append_append_mem (h : L.IsAutosegmentalStrictlyLocal m g k)
-    (hg : ∀ s i, (g s).word i ≠ []) (hgm : ∀ s, (g s).IsCleanAt m) {u₁ v₁ u₂ v₂ x : List α}
+theorem append_append_mem (h : L.IsAutosegmentalStrictlyLocal M g k)
+    (hg : ∀ s i, (g s).word i ≠ []) (hgm : ∀ s, ∀ m ∈ M, (g s).IsCleanAt m) {u₁ v₁ u₂ v₂ x : List α}
     (hx : k ≤ x.length + 1) (h₁ : u₁ ++ x ++ v₁ ∈ L) (h₂ : u₂ ++ x ++ v₂ ∈ L)
-    (hc : ((boundary 2 (u₁ ++ x ++ v₂)).map g).prod.IsCleanAt m) : u₁ ++ x ++ v₂ ∈ L := by
+    (hc : ∀ m ∈ M, ((boundary 2 (u₁ ++ x ++ v₂)).map g).prod.IsCleanAt m) : u₁ ++ x ++ v₂ ∈ L := by
   obtain ⟨F, rfl⟩ := h
   intro f hf hcon
   beta_reduce at hcon
@@ -154,7 +154,7 @@ end IsAutosegmentalStrictlyLocal
 
 /-! ### Concatenation without merging -/
 
-omit [DecidableEq ι] in
+omit [∀ i, DecidableEq (τ i)] in
 /-- Without merging, a language defined by forbidden connected graphs on at most `k` nodes is
 strictly `k`-local. -/
 theorem isStrictlyLocal_of_isExtent_omits (hg : ∀ s i, (g s).word i ≠ []) (hk : 2 ≤ k)
