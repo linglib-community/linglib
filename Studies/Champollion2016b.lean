@@ -23,21 +23,19 @@ public import Mathlib.Data.Set.Card
 Noun coordination has collective readings, as in *ten men and women got married*, and Champollion
 derives them from the intersective *and*. A raised noun is a quantifier over pluralities, and
 *Minimization* keeps its minimal witness sets, which for the meet of two raised nouns are the
-minimal elements of the set product of their generators, the collective *and* of Heycock and
-Zamparelli. With *Choice Closure* above Minimization, *a doctor and lawyer met* holds of any
+singletons of their common members and the pairs of a member of one alone with a member of the
+other alone. For disjoint nouns these are the sets that the collective *and* of Heycock and
+Zamparelli gives. With *Choice Closure* above Minimization, *a doctor and lawyer met* holds of any
 doctor–lawyer pair and *ten men and women got married* of ten-person man–woman mixtures; above *no*
 it gives a reading the constraint on its scope excludes. *Or* is never collective, *every* gives
 *and* and *or* one reading, and the collective entry overgenerates on conjuncts that are not upward
 entailing.
 
-## Main results
-
-* `Champollion2016b.minimal_some_inf_some_iff`: Minimization of two raised nouns gives the
-  collective *and* of Heycock and Zamparelli.
-* `Champollion2016b.holds_lf56`: the truth conditions of *a doctor and lawyer met*.
-* `Champollion2016b.holds_lf81`: the truth conditions of *ten men and women got married*.
-* `Champollion2016b.minimal_some_sup_some_iff`: *or* is never collective.
-* `Champollion2016b.holds_lf95_iff_holds_lf96`: *every* gives *and* and *or* one reading.
+Three results are not in the paper. A distributive predicate does not see Minimization, so that
+*a man and woman had a beer* has its truth conditions for any two nouns. *Every* with Minimization
+quantifies over both nouns exactly when neither is properly contained in the other, and with Choice
+Closure above Minimization it does so for any two nonempty nouns. The collective entry entails its
+first conjunct, whatever the second, exactly when the first is upward entailing.
 
 ## Implementation notes
 
@@ -52,6 +50,8 @@ entailing.
 * Heycock and Zamparelli's common nouns denote sets of singletons. Their counterexamples are stated
   for the individuals those singletons contain, which the singleton map carries over since it
   preserves unions.
+* The reading of *every linguist and philosopher* about all linguists and all philosophers has
+  Choice Raising for its Raising step, as *a doctor and lawyer* does, since the nouns overlap.
 
 ## TODO
 
@@ -90,12 +90,8 @@ theorem image_singleton_sups (N N' : Set E) :
     (fun x ↦ ({x} : Set E)) '' N ⊻ (fun x ↦ ({x} : Set E)) '' N' =
       {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}} := by
   ext P
-  simp only [mem_sups, mem_image]
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨x, hx, y, hy, rfl⟩
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact ⟨_, ⟨x, hx, rfl⟩, _, ⟨y, hy, rfl⟩, rfl⟩
+  simp only [mem_sups, exists_mem_image, singleton_union, eq_comm]
+  rfl
 
 -- p. 580
 theorem minimal_some_inf_some_iff {N N' P : Set E} :
@@ -147,6 +143,13 @@ theorem minimal_individual_inf_individual_iff {x y : E} {P : Set E} :
   rw [individual_eq_every, individual_eq_every, ← Det.every_union, Det.minimal_every_iff,
     singleton_union]
 
+-- (53)
+theorem exists_minimal_individual_inf_individual_iff {N P : Set E} {j : E} (hN : N.Nonempty) :
+    (∃ f : ChoiceFunction E, Minimal (individual j ⊓ individual (f N)) P) ↔
+      ∃ x ∈ N, P = {j, x} := by
+  simp only [minimal_individual_inf_individual_iff]
+  exact ChoiceFunction.exists_apply_iff_of_nonempty hN fun x ↦ P = {j, x}
+
 -- (57)
 theorem exists₂_minimal_individual_inf_individual_iff {N N' P : Set E} (hN : N.Nonempty)
     (hN' : N'.Nonempty) :
@@ -154,6 +157,61 @@ theorem exists₂_minimal_individual_inf_individual_iff {N N' P : Set E} (hN : N
       ∃ x ∈ N, ∃ y ∈ N', P = {x, y} := by
   simp only [minimal_individual_inf_individual_iff]
   exact ChoiceFunction.exists₂_apply_iff hN hN' fun x y ↦ P = {x, y}
+
+-- Not in the paper: a distributive predicate does not see Minimization.
+theorem some_minimal_powerset_iff {N N' V : Set E} :
+    Det.some {P | Minimal (Det.some N ⊓ Det.some N') P} (𝒫 V \ {∅}) ↔
+      Det.some N V ∧ Det.some N' V := by
+  refine ⟨fun ⟨P, hP, hV, _⟩ ↦ ⟨hP.prop.1.mono (inter_subset_inter_right _ hV),
+    hP.prop.2.mono (inter_subset_inter_right _ hV)⟩, ?_⟩
+  rintro ⟨⟨x, hx, hxV⟩, y, hy, hyV⟩
+  by_cases hx' : x ∈ N'
+  · exact ⟨{x}, minimal_some_inf_some_iff.2 (.inl ⟨x, ⟨hx, hx'⟩, rfl⟩),
+      singleton_subset_iff.2 hxV, (singleton_nonempty x).ne_empty⟩
+  by_cases hy' : y ∈ N
+  · exact ⟨{y}, minimal_some_inf_some_iff.2 (.inl ⟨y, ⟨hy', hy⟩, rfl⟩),
+      singleton_subset_iff.2 hyV, (singleton_nonempty y).ne_empty⟩
+  exact ⟨{x, y}, minimal_some_inf_some_iff.2 (.inr ⟨x, ⟨hx, hx'⟩, y, ⟨hy, hy'⟩, rfl⟩),
+    pair_subset hxV hyV, (insert_nonempty x _).ne_empty⟩
+
+theorem sUnion_singletons (N : Set E) : ⋃₀ {P | ∃ x ∈ N, P = {x}} = N := by
+  ext z
+  simp
+
+theorem sUnion_pairs {N N' : Set E} (hN : N.Nonempty) (hN' : N'.Nonempty) :
+    ⋃₀ {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}} = N ∪ N' := by
+  obtain ⟨x₀, hx₀⟩ := hN
+  obtain ⟨y₀, hy₀⟩ := hN'
+  refine Subset.antisymm ?_ (union_subset (fun z hz ↦ ⟨_, ⟨z, hz, y₀, hy₀, rfl⟩, mem_insert z _⟩)
+    fun z hz ↦ ⟨_, ⟨x₀, hx₀, z, hz, rfl⟩, mem_insert_of_mem x₀ rfl⟩)
+  rintro z ⟨_, ⟨x, hx, y, hy, rfl⟩, rfl | rfl⟩
+  exacts [.inl hx, .inr hy]
+
+theorem inter_subset_sUnion_minimal {N N' : Set E} :
+    N ∩ N' ⊆ ⋃₀ {P | Minimal (Det.some N ⊓ Det.some N') P} :=
+  fun x hx ↦ ⟨{x}, minimal_some_inf_some_iff.2 (.inl ⟨x, hx, rfl⟩), rfl⟩
+
+theorem sUnion_minimal_eq_union_iff {N N' : Set E} :
+    ⋃₀ {P | Minimal (Det.some N ⊓ Det.some N') P} = N ∪ N' ↔ (N ⊆ N' ↔ N' ⊆ N) := by
+  simp only [minimal_some_inf_some_iff]
+  refine ⟨fun h ↦ ⟨fun hs y hy ↦ ?_, fun hs y hy ↦ ?_⟩, fun h ↦ Subset.antisymm ?_ fun z hz ↦ ?_⟩
+  · obtain ⟨_, ⟨x, hx, rfl⟩ | ⟨x, hx, -⟩, hyP⟩ := h.symm.subset (.inr hy)
+    exacts [hyP ▸ hx.1, (hx.2 (hs hx.1)).elim]
+  · obtain ⟨_, ⟨x, hx, rfl⟩ | ⟨_, _, z, hz, -⟩, hyP⟩ := h.symm.subset (.inl hy)
+    exacts [hyP ▸ hx.2, (hz.2 (hs hz.1)).elim]
+  · rintro z ⟨_, ⟨x, hx, rfl⟩ | ⟨x, hx, y, hy, rfl⟩, hz⟩
+    · exact .inl (hz ▸ hx.1)
+    · rcases hz with rfl | rfl
+      exacts [.inl hx.1, .inr hy.1]
+  · by_cases hb : z ∈ N ∩ N'
+    · exact ⟨{z}, .inl ⟨z, hb, rfl⟩, rfl⟩
+    rcases hz with hz | hz
+    · have hzN' : z ∉ N' := fun h ↦ hb ⟨hz, h⟩
+      obtain ⟨y, hy⟩ := not_subset.1 fun hs ↦ hzN' (h.2 hs hz)
+      exact ⟨_, .inr ⟨z, ⟨hz, hzN'⟩, y, hy, rfl⟩, mem_insert z _⟩
+    · have hzN : z ∉ N := fun h ↦ hb ⟨h, hz⟩
+      obtain ⟨x, hx⟩ := not_subset.1 fun hs ↦ hzN (h.1 hs hz)
+      exact ⟨_, .inr ⟨x, hx, z, ⟨hz, hzN⟩, rfl⟩, mem_insert_of_mem x rfl⟩
 
 /-! ### Plurals -/
 
@@ -170,9 +228,10 @@ theorem mem_sups_powerset_iff {N N' P : Set E} :
     refine ⟨P ∩ N, ⟨inter_subset_right, hPN⟩, P ∩ N', ⟨inter_subset_right, hPN'⟩, ?_⟩
     exact (inter_union_distrib_left P N N').symm.trans (inter_eq_left.2 hP)
 
--- (68), p. 592: determiner doubling counts `n` of each noun
+-- (68): nouns raised to take the determiner and intersected; *five men and women* is ten people
 theorem ncard_inter_union_of_exactly {N N' P : Set E} (h : Disjoint N N') {n : ℕ} (hn : n ≠ 0)
-    (hP : Det.exactly n N P ∧ Det.exactly n N' P) : (P ∩ (N ∪ N')).ncard = n + n := by
+    (hP : (Function.eval N ⊓ Function.eval N' : Det E → Quantifier E) (Det.exactly n) P) :
+    (P ∩ (N ∪ N')).ncard = n + n := by
   have h₁ : (P ∩ N).ncard = n := by rw [inter_comm]; exact hP.1
   have h₂ : (P ∩ N').ncard = n := by rw [inter_comm]; exact hP.2
   rw [inter_union_distrib_left, ncard_union_eq (h.mono inter_subset_right inter_subset_right)
@@ -207,7 +266,7 @@ theorem minimal_some_sup_some_iff {N N' P : Set E} :
 theorem determinerFitting_some_iff {A B : Set (Set E)} (hB : ∅ ∉ B) :
     determinerFitting Det.some A B ↔ Det.some A B := by
   refine ⟨fun ⟨_, _, P, hP, _⟩ ↦ ⟨P, hP⟩, fun ⟨P, hA, hB'⟩ ↦ ?_⟩
-  obtain ⟨x, hx⟩ := nonempty_iff_ne_empty.mpr fun h ↦ hB (h ▸ hB')
+  obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 fun h ↦ hB (h ▸ hB')
   exact ⟨x, ⟨P, hA, hx⟩, P, ⟨hA, hB'⟩, hx⟩
 
 -- (94)
@@ -217,47 +276,29 @@ theorem determinerFitting_no_powerset_iff (N : Set E) (S : Set (Set E)) :
     (singleton_nonempty x).ne_empty⟩, mem_singleton x⟩ ⟨P, ⟨⟨hPN, Set.Nonempty.ne_empty ⟨x, hxP⟩⟩,
     hPS⟩, hxP⟩, fun h x _ ⟨P, ⟨⟨hPN, _⟩, hPS⟩, hxP⟩ ↦ h ⟨x, hPN hxP, P, hPS, hxP, hPN⟩⟩
 
--- (95b), (96b)
-theorem determinerFitting_every_pairs_iff {N N' : Set E} (hN : N.Nonempty) (hN' : N'.Nonempty)
-    (V : Set E) : determinerFitting Det.every {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}} (𝒫 V \ {∅}) ↔
-      Det.every (N ∪ N') V := by
-  obtain ⟨x₀, hx₀⟩ := hN
-  obtain ⟨y₀, hy₀⟩ := hN'
-  refine ⟨fun hD z hz ↦ ?_, fun hS z ⟨_, ⟨x, hx, y, hy, rfl⟩, hz⟩ ↦ ⟨_, ⟨⟨x, hx, y, hy, rfl⟩,
-    insert_subset (hS (Or.inl hx)) (singleton_subset_iff.2 (hS (Or.inr hy))),
-    (insert_nonempty x _).ne_empty⟩, hz⟩⟩
-  have hz' : z ∈ ⋃₀ {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}} := by
-    rcases hz with hz | hz
-    exacts [⟨_, ⟨z, hz, y₀, hy₀, rfl⟩, mem_insert z _⟩,
-      ⟨_, ⟨x₀, hx₀, z, hz, rfl⟩, mem_insert_of_mem x₀ rfl⟩]
-  obtain ⟨_, ⟨-, hP, -⟩, hzP⟩ := hD hz'
-  exact hP hzP
+theorem determinerFitting_every_powerset_iff (A : Set (Set E)) (V : Set E) :
+    determinerFitting Det.every A (𝒫 V \ {∅}) ↔ Det.every (⋃₀ A) V :=
+  ⟨fun h _ hz ↦ let ⟨_, ⟨_, hP, _⟩, hzP⟩ := h hz; hP hzP, fun h z ⟨P, hP, hz⟩ ↦
+    ⟨P, ⟨hP, fun _ hw ↦ h ⟨P, hP, hw⟩, Set.Nonempty.ne_empty ⟨z, hz⟩⟩, hz⟩⟩
 
-/- Without dogs, (95b) holds whatever is licensed. -/
-example (N V : Set E) :
-    determinerFitting Det.every {P | ∃ x ∈ N, ∃ y ∈ (∅ : Set E), P = {x, y}} (𝒫 V \ {∅}) := by
-  rintro z ⟨_, ⟨_, -, _, hy, -⟩, -⟩
-  exact hy.elim
+-- p. 562: for an upward entailing determiner, the intersective reading entails the collective one
+theorem determinerFitting_of_inter {D : Det E} (hC : D.Conservative) (hR : D.RestrictorMonotone)
+    (hS : D.ScopeMonotone) {N N' V : Set E} (h : D (N ∩ N') V) :
+    determinerFitting D {P | Minimal (Det.some N ⊓ Det.some N') P} (𝒫 V \ {∅}) :=
+  have hsub : N ∩ N' ∩ V ⊆
+      ⋃₀ ({P | Minimal (Det.some N ⊓ Det.some N') P} ∩ (𝒫 V \ {∅})) := fun x hx ↦
+    ⟨{x}, ⟨minimal_some_inf_some_iff.2 (.inl ⟨x, hx.1, rfl⟩), singleton_subset_iff.2 hx.2,
+      (singleton_nonempty x).ne_empty⟩, rfl⟩
+  hR _ inter_subset_sUnion_minimal (hS _ hsub ((hC _ _).1 h))
 
--- (99b)–(99e)
-theorem determinerFitting_every_singletons_iff (M V : Set E) :
-    determinerFitting Det.every {P | ∃ x ∈ M, P = {x}} (𝒫 V \ {∅}) ↔ Det.every M V := by
-  refine ⟨fun hD z hz ↦ ?_, fun hS z ⟨_, ⟨x, hx, rfl⟩, hz⟩ ↦ ⟨{x}, ⟨⟨x, hx, rfl⟩,
-    singleton_subset_iff.2 (hS hx), (singleton_nonempty x).ne_empty⟩, hz⟩⟩
-  obtain ⟨_, ⟨-, hP, -⟩, hzP⟩ := hD ⟨{z}, ⟨z, hz, rfl⟩, mem_singleton z⟩
-  exact hP hzP
-
--- (97b)
-theorem determinerFitting_some_pairs_iff (N N' V : Set E) :
-    determinerFitting Det.some {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}} (𝒫 V \ {∅}) ↔
-      Det.some N V ∧ Det.some N' V := by
-  rw [determinerFitting_some_iff (B := 𝒫 V \ {∅}) fun h ↦ h.2 rfl]
-  constructor
-  · rintro ⟨_, ⟨x, hx, y, hy, rfl⟩, hV, -⟩
-    exact ⟨⟨x, hx, hV (mem_insert x _)⟩, y, hy, hV (mem_insert_of_mem x rfl)⟩
-  · rintro ⟨⟨x, hx, hxV⟩, y, hy, hyV⟩
-    exact ⟨_, ⟨x, hx, y, hy, rfl⟩, insert_subset hxV (singleton_subset_iff.2 hyV),
-      (insert_nonempty x _).ne_empty⟩
+-- p. 562: for a determiner downward entailing in its restrictor, as *every*, it is the opposite
+theorem inter_of_determinerFitting {D : Det E} (hR : D.RestrictorAntitone) (hS : D.ScopeMonotone)
+    {N N' V : Set E}
+    (h : determinerFitting D {P | Minimal (Det.some N ⊓ Det.some N') P} (𝒫 V \ {∅})) :
+    D (N ∩ N') V :=
+  have hsub : ⋃₀ ({P | Minimal (Det.some N ⊓ Det.some N') P} ∩ (𝒫 V \ {∅})) ⊆ V :=
+    fun _ ⟨_, ⟨_, hP, _⟩, hx⟩ ↦ hP hx
+  hS _ hsub (hR _ inter_subset_sUnion_minimal h)
 
 /-! ### Logical forms
 
@@ -406,6 +447,12 @@ def lf95 : Tree Unit Word := fitted (.every e) (tree% [min (raised (.and ett))])
 /-- The LF (96a) of *every cat or dog is licensed*. -/
 def lf96 : Tree Unit Word := tree% [[⟨.every e⟩ [noun₁ [⟨.or et⟩ noun₂]]] atom]
 
+/-- The LF of *every linguist and philosopher knows the Gödel Theorem* for its reading (107a). -/
+def lf107a : Tree Unit Word := tree% [[⟨.every e⟩ [noun₁ [⟨.and et⟩ noun₂]]] atom]
+
+/-- The LF of *every linguist and philosopher knows the Gödel Theorem* for its reading (107b). -/
+def lf107b : Tree Unit Word := fitted (.every e) closedAbove
+
 /-- The LF (97a) of *a cat and dog came running in*. -/
 def lf97 : Tree Unit Word := fitted (.a e) (tree% [min (raised (.and ett))])
 
@@ -479,12 +526,10 @@ theorem holds_lf24 (h : Disjoint N N') : ⟦lf24⟧ ↔ ∃ x ∈ N, ∃ y ∈ N
   · rintro ⟨x, hx, y, hy, hR, hS⟩
     exact ⟨_, ⟨(minimal_some_inf_some_iff_of_disjoint h).2 ⟨x, hx, y, hy, rfl⟩, hR⟩, hS⟩
 
--- (29)
-theorem holds_lf29 (h : Disjoint N N') : ⟦lf29⟧ ↔ ∃ x ∈ N, ∃ y ∈ N', x ∈ V ∧ y ∈ V := by
-  simp [lf29, raised, plural]
-  refine (toCont_some_toCont _ _).trans <|
-    (some_setOf_iff (fun _ ↦ minimal_some_inf_some_iff_of_disjoint h) _).trans ?_
-  simp [insert_subset_iff, ← nonempty_iff_ne_empty]
+-- (26), (29)
+theorem holds_lf29 : ⟦lf29⟧ ↔ Det.some N V ∧ Det.some N' V := by
+  simp [lf29, raised, plural, -ne_empty_iff_nonempty]
+  exact (toCont_some_toCont _ _).trans some_minimal_powerset_iff
 
 /-- With Choice Closure above Minimization, *a doctor and lawyer met* (56) holds when a doctor and
 a lawyer met, whatever professions they share (58). -/
@@ -591,12 +636,16 @@ theorem holds_lf83 (hN : ∃ A ⊆ N, A.ncard = 2) (hN' : ∃ B ⊆ N', B.ncard 
     · rw [show B = ∅ from h, ncard_empty] at hB3
       exact three_ne_zero hB3.symm
 
+theorem holds_lf95_iff_every_sUnion :
+    ⟦lf95⟧ ↔ Det.every (⋃₀ {P | Minimal (Det.some N ⊓ Det.some N') P}) V := by
+  simp [lf95, fitted, raised, plural, -ne_empty_iff_nonempty]
+  exact determinerFitting_every_powerset_iff _ V
+
 -- (95)
 theorem holds_lf95 (h : Disjoint N N') (hN : N.Nonempty) (hN' : N'.Nonempty) :
     ⟦lf95⟧ ↔ Det.every (N ∪ N') V := by
-  simp [lf95, fitted, raised, plural, -ne_empty_iff_nonempty]
-  exact (determinerFitting_congr (fun _ ↦ minimal_some_inf_some_iff_of_disjoint h) _).trans
-    (determinerFitting_every_pairs_iff hN hN' V)
+  rw [holds_lf95_iff_every_sUnion]
+  simp only [minimal_some_inf_some_iff_of_disjoint h, sUnion_pairs hN hN']
 
 -- (96)
 theorem holds_lf96 : ⟦lf96⟧ ↔ Det.every (N ∪ N') V := by
@@ -609,11 +658,31 @@ theorem holds_lf95_iff_holds_lf96 (h : Disjoint N N') (hN : N.Nonempty) (hN' : N
     ⟦lf95⟧ ↔ ⟦lf96⟧ :=
   (holds_lf95 g h hN hN').trans (holds_lf96 g).symm
 
+/-- Not in the paper: for any two nouns, (95) and (96) agree on every predicate exactly when
+neither noun is properly contained in the other. -/
+theorem forall_holds_lf95_iff_holds_lf96 :
+    (∀ V, Holds N N' V R S g lf95 ↔ Holds N N' V R S g lf96) ↔ (N ⊆ N' ↔ N' ⊆ N) := by
+  simp only [holds_lf95_iff_every_sUnion, holds_lf96, ← sUnion_minimal_eq_union_iff]
+  exact ⟨fun h ↦ Det.every_injective (funext fun V ↦ propext (h V)), fun h V ↦ by rw [h]⟩
+
+-- (107a)
+theorem holds_lf107a : ⟦lf107a⟧ ↔ Det.every (N ∩ N') V := by
+  simp [lf107a]
+  rfl
+
+-- (107b)
+theorem holds_lf107b (hN : N.Nonempty) (hN' : N'.Nonempty) :
+    ⟦lf107b⟧ ↔ Det.every (N ∪ N') V := by
+  simp [lf107b, fitted, closedAbove, crAnd, plural, -toCont_individual, -ne_empty_iff_nonempty]
+  refine (determinerFitting_congr (A' := {P | ∃ x ∈ N, ∃ y ∈ N', P = {x, y}})
+    (fun _ ↦ exists₂_minimal_individual_inf_individual_iff hN hN') _).trans ?_
+  exact (determinerFitting_every_powerset_iff _ V).trans (by rw [sUnion_pairs hN hN'])
+
 -- (97)
-theorem holds_lf97 (h : Disjoint N N') : ⟦lf97⟧ ↔ Det.some N V ∧ Det.some N' V := by
+theorem holds_lf97 : ⟦lf97⟧ ↔ Det.some N V ∧ Det.some N' V := by
   simp [lf97, fitted, raised, plural, -ne_empty_iff_nonempty]
-  exact (determinerFitting_congr (fun _ ↦ minimal_some_inf_some_iff_of_disjoint h) _).trans
-    (determinerFitting_some_pairs_iff N N' V)
+  exact (determinerFitting_some_iff (B := 𝒫 V \ {∅}) fun h ↦ h.2 rfl).trans
+    some_minimal_powerset_iff
 
 -- (98)
 theorem holds_lf98 : ⟦lf98⟧ ↔ Det.some (N ∪ N') V := by
@@ -621,23 +690,23 @@ theorem holds_lf98 : ⟦lf98⟧ ↔ Det.some (N ∪ N') V := by
   rfl
 
 /- A cat that came running in, and no dog that did: (98) holds and (97) does not. -/
-example (h : Disjoint N N') {x : E} (hx : x ∈ N) (hxV : x ∈ V) (hN'V : Disjoint N' V) :
+example {x : E} (hx : x ∈ N) (hxV : x ∈ V) (hN'V : Disjoint N' V) :
     ⟦lf98⟧ ∧ ¬ ⟦lf97⟧ := by
-  rw [holds_lf98, holds_lf97 g h]
+  rw [holds_lf98, holds_lf97]
   exact ⟨⟨x, Or.inl hx, hxV⟩, fun ⟨_, y, hy, hyV⟩ ↦ disjoint_left.mp hN'V hy hyV⟩
 
 -- (99)
 theorem holds_lf99 : ⟦lf99⟧ ↔ Det.every (N ∪ N') V := by
   simp [lf99, fitted, raised, plural, -ne_empty_iff_nonempty]
   exact (determinerFitting_congr (fun _ ↦ minimal_some_sup_some_iff (N := N) (N' := N')) _).trans
-    (determinerFitting_every_singletons_iff (N ∪ N') V)
+    ((determinerFitting_every_powerset_iff _ V).trans (by rw [sUnion_singletons]))
 
 -- (99a)
 theorem holds_lf99Printed_iff : ⟦lf99Printed⟧ ↔ ⟦lf99⟧ := by
   rw [holds_lf99]
   simp [lf99Printed, fitted, plural, -ne_empty_iff_nonempty]
-  refine (determinerFitting_congr (fun P ↦ ?_) _).trans
-    (determinerFitting_every_singletons_iff (N ∪ N') V)
+  refine (determinerFitting_congr (A' := {P | ∃ x ∈ N ∪ N', P = {x}}) (fun P ↦ ?_) _).trans
+    ((determinerFitting_every_powerset_iff _ V).trans (by rw [sUnion_singletons]))
   show Minimal (Det.some N) P ∨ Minimal (Det.some N') P ↔ _
   rw [Det.minimal_some_iff, Det.minimal_some_iff]
   simp only [mem_ofPred_eq, mem_union, or_and_right, exists_or]
@@ -652,12 +721,18 @@ variable {α : Type*}
 theorem inter_subset_sups [Lattice α] (Q Q' : Set α) : Q ∩ Q' ⊆ Q ⊻ Q' :=
   fun a h ↦ ⟨a, h.1, a, h.2, sup_idem a⟩
 
--- p. 608
+/-- Not in the paper: the collective entry entails its first conjunct, whatever the second, exactly
+when the first is upward entailing. -/
+theorem forall_sups_subset_iff [Lattice α] {Q : Set α} : (∀ Q', Q ⊻ Q' ⊆ Q) ↔ IsUpperSet Q := by
+  refine ⟨fun h a b hab ha ↦ h univ ⟨a, ha, b, trivial, sup_eq_right.2 hab⟩, ?_⟩
+  rintro h Q' _ ⟨a, ha, b, -, rfl⟩
+  exact h le_sup_left ha
+
 theorem sups_eq_inter [Lattice α] {Q Q' : Set α} (hQ : IsUpperSet Q) (hQ' : IsUpperSet Q') :
-    Q ⊻ Q' = Q ∩ Q' := by
-  refine Subset.antisymm ?_ (inter_subset_sups Q Q')
-  rintro _ ⟨a, ha, b, hb, rfl⟩
-  exact ⟨hQ le_sup_left ha, hQ' le_sup_right hb⟩
+    Q ⊻ Q' = Q ∩ Q' :=
+  (subset_inter (forall_sups_subset_iff.2 hQ Q')
+    (sups_comm (s := Q) (t := Q') ▸ forall_sups_subset_iff.2 hQ' Q)).antisymm
+      (inter_subset_sups Q Q')
 
 -- (102), (20)
 theorem sups_setOf_ncard_eq_one {N N' : Set E} (h : Disjoint N N') :
@@ -674,8 +749,7 @@ theorem sups_setOf_ncard_eq_one {N N' : Set E} (h : Disjoint N N') :
   rw [hsing, hsing, image_singleton_sups]
   exact Set.ext fun _ ↦ (minimal_some_inf_some_iff_of_disjoint h).symm
 
-/-- When a man and a woman alone smiled, the collective entry of *No man and no woman smiled* (103a)
-holds and the intersective one fails. -/
+-- (103a): a man and a woman alone smiled, and only the collective entry makes the sentence true
 theorem sups_noMan_noWoman {N N' : Set E} (h : Disjoint N N') {x y : E} (hx : x ∈ N)
     (hy : y ∈ N') :
     {x, y} ∈ {P : Set E | Det.no N P} ⊻ {P | Det.no N' P} ∧
