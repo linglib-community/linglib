@@ -1,0 +1,958 @@
+{
+  "features": [
+    {
+      "key": "movement",
+      "lean": "movement",
+      "type": "Movement",
+      "doc": "The movements across a clause boundary that the paper compares.",
+      "levels": [
+        {
+          "name": "ordinary",
+          "label": "ordinary LDS",
+          "doc": "long-distance scrambling of a phrase that is not a *wh*-phrase"
+        },
+        {
+          "name": "wh",
+          "label": "wh LDS",
+          "doc": "long-distance scrambling of a *wh*-phrase"
+        },
+        {
+          "name": "relative",
+          "label": "relativization",
+          "doc": "long-distance relativization"
+        }
+      ]
+    },
+    {
+      "key": "moved",
+      "lean": "role",
+      "type": "Role",
+      "doc": "What moves.",
+      "levels": [
+        {
+          "name": "argument",
+          "label": "argument",
+          "doc": "an argument"
+        },
+        {
+          "name": "adverbial",
+          "label": "adverbial",
+          "doc": "an adverbial of time or place"
+        }
+      ]
+    },
+    {
+      "key": "domain",
+      "lean": "domain",
+      "type": "Domain",
+      "doc": "The constituent that the movement leaves.",
+      "levels": [
+        {
+          "name": "declarative",
+          "label": "declarative clause",
+          "doc": "a declarative complement clause"
+        },
+        {
+          "name": "interrogative",
+          "label": "interrogative clause",
+          "doc": "an interrogative complement clause"
+        },
+        {
+          "name": "adjunct",
+          "label": "adjunct clause",
+          "doc": "an adjunct clause"
+        },
+        {
+          "name": "complexNP",
+          "label": "complex noun phrase",
+          "doc": "a noun phrase with a clause inside it"
+        }
+      ]
+    },
+    {
+      "key": "landing",
+      "lean": "landing",
+      "type": "Landing",
+      "doc": "The clause in which a scrambled phrase lands, and its place beside a thematic topic.",
+      "levels": [
+        {
+          "name": "matrix",
+          "label": "matrix clause",
+          "doc": "a matrix clause without a thematic topic"
+        },
+        {
+          "name": "aboveTopic",
+          "label": "above a thematic topic",
+          "doc": "a matrix clause, before its thematic topic"
+        },
+        {
+          "name": "belowTopic",
+          "label": "below a thematic topic",
+          "doc": "a matrix clause, after its thematic topic"
+        },
+        {
+          "name": "relativeNominative",
+          "label": "relative clause, nominative subject",
+          "doc": "a relative clause with a nominative subject"
+        },
+        {
+          "name": "relativeGenitive",
+          "label": "relative clause, genitive subject",
+          "doc": "a relative clause with a genitive subject"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The paper's sentences with movement out of a clause, and one *wh*-question without it."
+  },
+  "examples": [
+    {
+      "id": "gong2026_2b",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(2b)"},
+      "language": "halh1238",
+      "primaryText": "Ene em-iig emč-∅ namaig uu-san gej khel-sen.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ene", "this"], ["em-iig", "medicine-ACC"], ["emč-∅", "doctor-NOM"], ["namaig", "1SG.ACC"],
+        ["uu-san", "drink-PST"], ["gej", "C"], ["khel-sen.", "say-PST"]
+      ],
+      "translation": "The doctor said that I took this medicine.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "The overt pronoun üüniig in the place of the gap is ungrammatical.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_3",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(3)"},
+      "language": "halh1238",
+      "primaryText": "Süütei tsai-g Bat-∅ bidniig uu-kh gej bai-kh-a-d öröö-n-d or-j ir-sen.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Süütei", "milk"], ["tsai-g", "tea-ACC"], ["Bat-∅", "Bat-NOM"], ["bidniig", "1PL.ACC"],
+        ["uu-kh", "drink-NPST.PTCP"], ["gej", "C"], ["bai-kh-a-d", "COP-NPST.PTCP-EP-DAT"],
+        ["öröö-n-d", "room-EP-DAT"], ["or-j", "enter-CVB"], ["ir-sen.", "come-PST"]
+      ],
+      "translation": "Milk tea, Bat entered the room while we were about to drink ___.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "adjunct clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_4",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(4)"},
+      "language": "halh1238",
+      "primaryText": "Ter nom-ig Bat-∅ öčigdör khudalda-j aw-san khün-iig khai-j bai-na.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ter", "that"], ["nom-ig", "book-ACC"], ["Bat-∅", "Bat-NOM"], ["öčigdör", "yesterday"],
+        ["khudalda-j", "deal-CVB"], ["aw-san", "buy-PST.PTCP"], ["khün-iig", "person-ACC"],
+        ["khai-j", "search-CVB"], ["bai-na.", "COP-NPST"]
+      ],
+      "translation": "That book, Bat is looking for the person who bought ___ yesterday.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "complex noun phrase"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_5",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(5)"},
+      "language": "halh1238",
+      "primaryText": "Myagmar garig-t Bayar-∅ Dulmaa-g ir-ne gej bodo-j bai-na.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Myagmar", "Tuesday"], ["garig-t", "day-DAT"], ["Bayar-∅", "Bayar-NOM"],
+        ["Dulmaa-g", "Dulmaa-ACC"], ["ir-ne", "come-NPST"], ["gej", "C"], ["bodo-j", "think-CVB"],
+        ["bai-na.", "COP-NPST"]
+      ],
+      "translation": "On Tuesday, Bayar is thinking that Dulmaa will come ___.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Ambiguous. Judged with the adverbial modifying the embedded clause.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_6",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(6)"},
+      "language": "halh1238",
+      "primaryText": "Gowi-d Bayar-∅ Čingis khaan-ig oršuul-san gej bod-dog.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Gowi-d", "Gobi-DAT"], ["Bayar-∅", "Bayar-NOM"], ["Čingis", "Chinggis"],
+        ["khaan-ig", "Khan-ACC"], ["oršuul-san", "bury-PST"], ["gej", "C"],
+        ["bod-dog.", "think-HABIT"]
+      ],
+      "translation": "In the Gobi, Bayar thinks that Chinggis Khan was buried ___.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_7",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(7)"},
+      "language": "halh1238",
+      "primaryText": "Ulaanbaatar zočid buudl-in ömnö Dorj-∅ Tuya-g ter khun-tei ünseltse-j bai-san gej bodo-j bai-na.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ulaanbaatar zočid buudl-in", "Ulaanbaatar Hotel-GEN"], ["ömnö", "front"],
+        ["Dorj-∅", "Dorj-NOM"], ["Tuya-g", "Tuya-ACC"], ["ter", "that"],
+        ["khun-tei", "person-COMIT"], ["ünseltse-j", "kiss-CVB"], ["bai-san", "COP-PST"],
+        ["gej", "C"], ["bodo-j", "think-CVB"], ["bai-na.", "COP-NPST"]
+      ],
+      "translation": "In front of the Ulaanbaatar Hotel, Dorj is thinking that Tuya was kissing that person ___.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_10",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(10)"},
+      "language": "halh1238",
+      "primaryText": "Ter nom-ig Bat-∅ khen-∅ öčigdör aw-san be gej nad-aas asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ter", "that"], ["nom-ig", "book-ACC"], ["Bat-∅", "Bat-NOM"], ["khen-∅", "who-NOM"],
+        ["öčigdör", "yesterday"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["nad-aas", "1SG-ABL"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "That book, Bat asked me who bought ___ yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_11",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(11)"},
+      "language": "halh1238",
+      "primaryText": "Ter nom-ig Jon-∅ Meri-g öčigdör unši-j duus-san esekh-iig med-meer bai-na.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ter", "that"], ["nom-ig", "book-ACC"], ["Jon-∅", "John-NOM"], ["Meri-g", "Mary-ACC"],
+        ["öčigdör", "yesterday"], ["unši-j", "read-CVB"], ["duus-san", "finish-PST"],
+        ["esekh-iig", "whether-ACC"], ["med-meer", "know-wish"], ["bai-na.", "COP-NPST"]
+      ],
+      "translation": "That book, John wants to know whether Mary finished reading ___ yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "The embedded clause is a whether-clause.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_12",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(12)"},
+      "language": "halh1238",
+      "primaryText": "Ulaanbaatar zočid buudl-in ömnö Dorj-∅ Tuyaa-g khen-tei ünseltse-j bai-san be gej (khuwiin mördögč-öös-öö) asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ulaanbaatar zočid buudl-in", "Ulaanbaatar Hotel-GEN"], ["ömnö", "front"],
+        ["Dorj-∅", "Dorj-NOM"], ["Tuyaa-g", "Tuyaa-ACC"], ["khen-tei", "who-COMIT"],
+        ["ünseltse-j", "kiss-CVB"], ["bai-san", "COP-PST"], ["be", "Q"], ["gej", "C"],
+        ["(khuwiin", "private"], ["mördögč-öös-öö)", "detective-ABL-REFL.POSS"],
+        ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "In front of the Ulaanbaatar Hotel, Dorj asked (the private detective) who Tuyaa was kissing ___.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_13",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(13)"},
+      "language": "halh1238",
+      "primaryText": "Irekh jil Bayar-∅ khen-∅ tögsö-kh we gej nad-aas asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Irekh", "next"], ["jil", "year"], ["Bayar-∅", "Bayar-NOM"], ["khen-∅", "who-NOM"],
+        ["tögsö-kh", "graduate-NPST.PTCP"], ["we", "Q"], ["gej", "C"], ["nad-aas", "1SG-ABL"],
+        ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "Next year, Bayar asked me who will graduate ___.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_14",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(14)"},
+      "language": "halh1238",
+      "primaryText": "Yamar nom-ig Bold-∅ Zayaa-g aw-san be gej asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yamar", "what.kind.of"], ["nom-ig", "book-ACC"], ["Bold-∅", "Bold-NOM"],
+        ["Zayaa-g", "Zayaa-ACC"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "Bold asked what book Zayaa bought.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Judged with embedded scope of the wh-phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_fn8i",
+      "source": {"bibkey": "gong-2026", "paperLabel": "fn. 8 (i)"},
+      "language": "halh1238",
+      "primaryText": "Ali nom-ig Bayar-∅ Dulmaa-g öčigdör nom-in delgüür-ees aw-san be gej nadaas asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ali", "which"], ["nom-ig", "book-ACC"], ["Bayar-∅", "Bayar-NOM"],
+        ["Dulmaa-g", "Dulmaa-ACC"], ["öčigdör", "yesterday"], ["nom-in", "book-GEN"],
+        ["delgüür-ees", "store-ABL"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["nadaas", "1SG.ABL"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "Which book, Bayar asked me (that) Dulmaa bought from the bookstore yesterday.",
+      "context": "",
+      "judgment": "marginal",
+      "alsoJudged": ["acceptable"],
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Judged with embedded scope of the wh-phrase. Marked ?/ok.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_15b",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(15b)"},
+      "language": "halh1238",
+      "primaryText": "Yamar nom-ig či Dorj-iig öčigdör unš-san gej khel-sen be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yamar", "what.kind.of"], ["nom-ig", "book-ACC"], ["či", "2SG.NOM"],
+        ["Dorj-iig", "Dorj-ACC"], ["öčigdör", "yesterday"], ["unš-san", "read-PST"], ["gej", "C"],
+        ["khel-sen", "say-PST"], ["be?", "Q"]
+      ],
+      "translation": "What book did you say that Dorj read yesterday?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "The wh-phrase has matrix scope.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_16",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(16)"},
+      "language": "halh1238",
+      "primaryText": "Khaana suragčid-∅ Čingis khaan-ig oršuul-san be gej bagš-aas asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khaana", "where"], ["suragčid-∅", "students-NOM"], ["Čingis", "Chinggis"],
+        ["khaan-ig", "Khan-ACC"], ["oršuul-san", "bury-PST"], ["be", "Q"], ["gej", "C"],
+        ["bagš-aas", "teacher-ABL"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "The students asked the teacher where Chinggis Khan was buried.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Judged with embedded scope of the wh-phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_17",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(17)"},
+      "language": "halh1238",
+      "primaryText": "Khezee suragčid-∅ Čingis khaan-ig tör-sön be gej bagš-aas asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khezee", "when"], ["suragčid-∅", "students-NOM"], ["Čingis", "Chinggis"],
+        ["khaan-ig", "Khan-ACC"], ["tör-sön", "born-PST"], ["be", "Q"], ["gej", "C"],
+        ["bagš-aas", "teacher-ABL"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "The students asked the teacher when Chinggis Khan was born.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Judged with embedded scope of the wh-phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_19",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(19)"},
+      "language": "halh1238",
+      "primaryText": "Khaana bagš-∅ Čingis khaan-ig oršuul-san gej khel-sen be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khaana", "where"], ["bagš-∅", "teacher-NOM"], ["Čingis", "Chinggis"],
+        ["khaan-ig", "Khan-ACC"], ["oršuul-san", "bury-PST"], ["gej", "C"], ["khel-sen", "say-PST"],
+        ["be?", "Q"]
+      ],
+      "translation": "Where did the teacher say that Chinggis Khan was buried ___?",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "The wh-phrase has matrix scope.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_20",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(20)"},
+      "language": "halh1238",
+      "primaryText": "Khezee bagš-∅ Čingis khaan-ig tör-sön gej khel-sen be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khezee", "when"], ["bagš-∅", "teacher-NOM"], ["Čingis", "Chinggis"],
+        ["khaan-ig", "Khan-ACC"], ["tör-sön", "born-PST"], ["gej", "C"], ["khel-sen", "say-PST"],
+        ["be?", "Q"]
+      ],
+      "translation": "When did the teacher say that Chinggis Khan was born ___?",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "declarative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "The wh-phrase has matrix scope.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_21",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(21)"},
+      "language": "halh1238",
+      "primaryText": "Paris-t yerönkhiilögč-∅ Meri-g delgüür khes-č bai-kh-a-d (ni) ogtsro-son.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Paris-t", "Paris-DAT"], ["yerönkhiilögč-∅", "president-NOM"], ["Meri-g", "Mary-ACC"],
+        ["delgüür", "shop"], ["khes-č", "wander-CVB"], ["bai-kh-a-d", "COP-NPST.PTCP-EP-DAT"],
+        ["(ni)", "3.POSS"], ["ogtsro-son.", "resign-PST"]
+      ],
+      "translation": "The president resigned when Mary was shopping in Paris.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "adjunct clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_23",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(23)"},
+      "language": "halh1238",
+      "primaryText": "Öčigdör Bat-∅ ter nom-ig khudalda-j aw-san khün-iig khai-j bai-na.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Öčigdör", "yesterday"], ["Bat-∅", "Bat-NOM"], ["ter", "that"], ["nom-ig", "book-ACC"],
+        ["khudalda-j", "deal-CVB"], ["aw-san", "buy-PST.PTCP"], ["khün-iig", "person-ACC"],
+        ["khai-j", "search-CVB"], ["bai-na.", "COP-NPST"]
+      ],
+      "translation": "Bat is looking for the person who bought that book yesterday.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "adverbial"],
+        ["domain", "complex noun phrase"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_26a",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(26a)"},
+      "language": "halh1238",
+      "primaryText": "Khen-tei tsagdaa-g-iin gazr-in darga-∅ Jon-ig uulza-j bai-kh-a-d öröön-d or-j ir-sen be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-tei", "who-COMIT"], ["tsagdaa-g-iin", "police-EP-GEN"], ["gazr-in", "place-GEN"],
+        ["darga-∅", "chief-NOM"], ["Jon-ig", "John-ACC"], ["uulza-j", "meet-CVB"],
+        ["bai-kh-a-d", "be-EP-NPST-DAT"], ["öröön-d", "room-DAT"], ["or-j", "enter-CVB"],
+        ["ir-sen", "come-PST"], ["be?", "Q"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "adjunct clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_26b",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(26b)"},
+      "language": "halh1238",
+      "primaryText": "Khaana yerönkhiilögč-∅ Meri-g delgüür khes-č bai-kha-d (ni) ogtsro-son be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khaana", "where"], ["yerönkhiilögč-∅", "president-NOM"], ["Meri-g", "Mary-ACC"],
+        ["delgüür", "shop"], ["khes-č", "wander-CVB"], ["bai-kha-d", "be-NPST.PTCP-DAT"],
+        ["(ni)", "3.POSS"], ["ogtsro-son", "resign-PST"], ["be?", "Q"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "adjunct clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_27a",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(27a)"},
+      "language": "halh1238",
+      "primaryText": "Khen-tei či yerönkhiilögč-∅ uulz-san gekh yaria-g sons-son be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-tei", "who-COMIT"], ["či", "2SG.NOM"], ["yerönkhiilögč-∅", "president-NOM"],
+        ["uulz-san", "meet-PST"], ["gekh", "C"], ["yaria-g", "rumor-ACC"], ["sons-son", "hear-PST"],
+        ["be?", "Q"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "complex noun phrase"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_27b",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(27b)"},
+      "language": "halh1238",
+      "primaryText": "Khezee či yerönkhiilögč-∅ ogtsor-no gekh yaria-g sons-son be?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khezee", "when"], ["či", "2SG.NOM"], ["yerönkhiilögč-∅", "president-NOM"],
+        ["ogtsor-no", "resign-NPST"], ["gekh", "C"], ["yaria-g", "rumor-ACC"],
+        ["sons-son", "hear-PST"], ["be?", "Q"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "adverbial"],
+        ["domain", "complex noun phrase"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_28",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(28)"},
+      "language": "halh1238",
+      "primaryText": "Ene nögöö bagš-iin ter nom-ig khen aw-san be gej asuu-san gazar.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ene", "this"], ["nögöö", "one"], ["bagš-iin", "teacher-GEN"], ["ter", "that"],
+        ["nom-ig", "book-ACC"], ["khen", "who"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["asuu-san", "ask-PST.PTCP"], ["gazar.", "place"]
+      ],
+      "translation": "This is the place where the teacher asked who bought that book ___.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "relativization"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"]
+      ],
+      "comment": "Judged with the gap in the embedded question.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_29",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(29)"},
+      "language": "halh1238",
+      "primaryText": "Ene nögöö bagš-iin ter nom-ig khen aw-san be gej asuu-san ödör.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ene", "this"], ["nögöö", "one"], ["bagš-iin", "teacher-GEN"], ["ter", "that"],
+        ["nom-ig", "book-ACC"], ["khen", "who"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["asuu-san", "ask-PST.PTCP"], ["ödör.", "day"]
+      ],
+      "translation": "This is the day when the teacher asked who bought that book ___.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "relativization"],
+        ["moved", "adverbial"],
+        ["domain", "interrogative clause"]
+      ],
+      "comment": "Judged with the gap in the embedded question.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_30",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(30)"},
+      "language": "halh1238",
+      "primaryText": "Ene nögöö minii Dorj-iig yaagaad aw-san be gej asuu-san nom.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ene", "this"], ["nögöö", "one"], ["minii", "1SG.GEN"], ["Dorj-iig", "Dorj-ACC"],
+        ["yaagaad", "why"], ["aw-san", "buy-PST"], ["be", "Q"], ["gej", "C"],
+        ["asuu-san", "ask-PST.PTCP"], ["nom.", "book"]
+      ],
+      "translation": "This is the book that I asked why Dorj bought ___.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "relativization"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_41",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(41)"},
+      "language": "halh1238",
+      "primaryText": "Samar-t Yör-∅ bol nadad Anya-g maš durtai gej ürgelj khel-deg.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Samar-t", "peanut-DAT"], ["Yör-∅", "Yor-NOM"], ["bol", "TOP"], ["nadad", "1SG.DAT"],
+        ["Anya-g", "Anya-ACC"], ["maš", "very"], ["durtai", "like"], ["gej", "C"],
+        ["ürgelj", "often"], ["khel-deg.", "say-HABIT"]
+      ],
+      "translation": "Peanuts, speaking of Yor, she often says to me that Anya likes (them) very much.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "above a thematic topic"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_42",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(42)"},
+      "language": "halh1238",
+      "primaryText": "Yör-∅ bol, samar-t, nadad Anya-g maš durtai gej ürgelj khel-deg.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yör-∅", "Yor-NOM"], ["bol,", "TOP"], ["samar-t,", "peanut-DAT"], ["nadad", "1SG.DAT"],
+        ["Anya-g", "Anya-ACC"], ["maš", "very"], ["durtai", "like"], ["gej", "C"],
+        ["ürgelj", "often"], ["khel-deg.", "say-HABIT"]
+      ],
+      "translation": "Speaking of Yor, peanuts, she often says to me that Anya likes (them) very much.",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "below a thematic topic"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_50",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(50)"},
+      "language": "halh1238",
+      "primaryText": "Meri-tei, Bill-∅ Jon-ig gerle-sen gej khel-sen gazar-∅ bol ter baar yum.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Meri-tei,", "Mary-COMIT"], ["Bill-∅", "Bill-NOM"], ["Jon-ig", "John-ACC"],
+        ["gerle-sen", "get.married-PST"], ["gej", "C"], ["khel-sen", "say-PST.PTCP"],
+        ["gazar-∅", "place-NOM"], ["bol", "TOP"], ["ter", "that"], ["baar", "bar"], ["yum.", "PART"]
+      ],
+      "translation": "The place where Mary, Bill said that John married ___ is that bar.",
+      "context": "",
+      "judgment": "marginal",
+      "alsoJudged": ["questionable"],
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "relative clause, nominative subject"]
+      ],
+      "comment": "Marked ?/??.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_51",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(51)"},
+      "language": "halh1238",
+      "primaryText": "Meri-tei, Bill-iin Jon-ig gerle-sen gej khel-sen gazar-∅ bol ter baar yum.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Meri-tei,", "Mary-COMIT"], ["Bill-iin", "Bill-GEN"], ["Jon-ig", "John-ACC"],
+        ["gerle-sen", "get.married-PST"], ["gej", "C"], ["khel-sen", "say-PST.PTCP"],
+        ["gazar-∅", "place-NOM"], ["bol", "TOP"], ["ter", "that"], ["baar", "bar"], ["yum.", "PART"]
+      ],
+      "translation": "The place where Mary, Bill said that John married ___ is that bar.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "ordinary LDS"],
+        ["moved", "argument"],
+        ["domain", "declarative clause"],
+        ["landing", "relative clause, genitive subject"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_54nom",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(54)"},
+      "language": "halh1238",
+      "primaryText": "Khen-tei Bayar-∅ Jon-ig gerle-sen be gej asuu-san gazar-∅ bol ter baar yum.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-tei", "who-COMIT"], ["Bayar-∅", "Bayar-NOM"], ["Jon-ig", "John-ACC"],
+        ["gerle-sen", "get.married-PST"], ["be", "Q"], ["gej", "C"], ["asuu-san", "ask-PST.PTCP"],
+        ["gazar-∅", "place-NOM"], ["bol", "TOP"], ["ter", "that"], ["baar", "bar"], ["yum.", "PART"]
+      ],
+      "translation": "The place where who, Bayar asked John married ___ is that bar.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "relative clause, nominative subject"]
+      ],
+      "comment": "The paper prints both cases of the subject in one example.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_54gen",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(54)"},
+      "language": "halh1238",
+      "primaryText": "Khen-tei Bayar-iin Jon-ig gerle-sen be gej asuu-san gazar-∅ bol ter baar yum.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-tei", "who-COMIT"], ["Bayar-iin", "Bayar-GEN"], ["Jon-ig", "John-ACC"],
+        ["gerle-sen", "get.married-PST"], ["be", "Q"], ["gej", "C"], ["asuu-san", "ask-PST.PTCP"],
+        ["gazar-∅", "place-NOM"], ["bol", "TOP"], ["ter", "that"], ["baar", "bar"], ["yum.", "PART"]
+      ],
+      "translation": "The place where who, Bayar asked John married ___ is that bar.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "relative clause, genitive subject"]
+      ],
+      "comment": "The paper prints both cases of the subject in one example.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_55",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(55)"},
+      "language": "halh1238",
+      "primaryText": "Khen-tei Bayar-∅ Jon-ig gerle-sen be gej asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-tei", "who-COMIT"], ["Bayar-∅", "Bayar-NOM"], ["Jon-ig", "John-ACC"],
+        ["gerle-sen", "get.married-PST"], ["be", "Q"], ["gej", "C"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "Who, Bayar asked John married ___.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["movement", "wh LDS"],
+        ["moved", "argument"],
+        ["domain", "interrogative clause"],
+        ["landing", "matrix clause"]
+      ],
+      "comment": "Judged with embedded scope of the wh-phrase.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "gong2026_72",
+      "source": {"bibkey": "gong-2026", "paperLabel": "(72)"},
+      "language": "halh1238",
+      "primaryText": "Khen-∅ Zayaa-g ter nom-ig unš-san be gej asuu-san.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Khen-∅", "who-NOM"], ["Zayaa-g", "Zayaa-ACC"], ["ter", "that"], ["nom-ig", "book-ACC"],
+        ["unš-san", "read-PST"], ["be", "Q"], ["gej", "C"], ["asuu-san.", "ask-PST"]
+      ],
+      "translation": "Who asked that Zayaa read that book.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The wh-phrase has not moved. Judged with embedded scope.",
+      "verified": "text-layer"
+    }
+  ]
+}
