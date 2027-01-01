@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Brasoveanu2010
-public import Linglib.Semantics.Dynamic.Plural
+public import Linglib.Semantics.Dynamic.Plural.Quantification
 public import Linglib.Semantics.Quantifier.Basic
 import Mathlib.Tactic.Set
 import Mathlib.Tactic.FinCases
@@ -27,6 +27,8 @@ has an output under the distributivity operators (75) and none under (74).
 
 * A row is an assignment `Dref → Part E`, and ★ is `⊥`; lexical relations are predicates of `E`, so
   they are false of ★ (fn. 5).
+* The determiner (77) is the one the library defines, whose distributivity operator is shown equal
+  to (75). The operators (72) and (74), and the results about (74), are the paper's own.
 * The lexical entries keep the distributivity operators that (85), (86), (95), and (96) omit as
   redundant, and `every` is (83), with the operators (74) that the paper substitutes for those of
   (75) on a non-empty restrictor (`determiner_every_iff`). The truth conditions hold without the
@@ -44,6 +46,7 @@ has an output under the distributivity operators (75) and none under (74).
 * [brasoveanu-2010]
 * [karttunen-1976]
 * [muskens-1996]
+* [nouwen-2003]
 * [van-den-berg-1996]
 -/
 
@@ -235,16 +238,185 @@ theorem structCol_structSubAll : structCol ∈ structSubAll Dref.u₃ Dref.u₁ 
 theorem structCol_keeps_dep : dep Dref.u₃ Dref.u₂ structCol ⊆ dep Dref.u₁ Dref.u₂ structCol :=
   dep_subset_of_structSub structCol_structSubAll.1
 
+/-! ### Distributivity operators (72)–(75) -/
+
+section Distributivity
+
+variable {R S ι : Type*} [RegisterStructure R S (Part E)] {u u' : R} {w : ι → R} {I J K : Set S}
+  {D : Update (Set S)}
+
+/-- (72): `dist_u(D)` keeps the values of `u`, and `D` relates the cell of each value in the input
+to its cell in the output. -/
+def dist (u : R) (D : Update (Set S)) : Update (Set S) :=
+  {(I, J) | value u I = value u J ∧
+    ∀ x ∈ value u I, cell u (.some x) I ~[D] cell u (.some x) J}
+
+/-- (74): under `_u(D)` the rows where `u` is ★ pass unchanged, `u` has a value, and `D` updates the
+rest distributively over `u`. -/
+def distribSome (u : R) (D : Update (Set S)) : Update (Set S) :=
+  {(I, J) | cell u ⊥ I = cell u ⊥ J ∧ (value u I).Nonempty ∧
+    nonDummy u I ~[dist u D] nonDummy u J}
+
+/-- (75): `⟨u⟩(D)` is `_u(D)` where `u` has a value, and the identity on a state where it has
+none. -/
+def distribOrId (u : R) (D : Update (Set S)) : Update (Set S) :=
+  {(I, J) | cell u ⊥ I = cell u ⊥ J ∧ (value u I = ∅ → I = J) ∧
+    ((value u I).Nonempty → nonDummy u I ~[dist u D] nonDummy u J)}
+
+theorem mem_distribSome :
+    I ~[distribSome u D] J ↔ cell u ⊥ I = cell u ⊥ J ∧ (value u I).Nonempty ∧
+    value u I = value u J ∧ ∀ x ∈ value u I, cell u (.some x) I ~[D] cell u (.some x) J := by
+  simp only [distribSome, dist, Set.mem_ofPred_eq, value_nonDummy, cell_some_nonDummy]
+
+-- (74) is distributivity together with the test that `u` has a value
+theorem distribSome_eq (u : R) (D : Update (Set S)) :
+    distribSome u D = test {I | (value u I).Nonempty} ○ distrib u D := by
+  ext ⟨I, J⟩
+  rw [mem_test_comp, mem_distribSome, mem_distrib, Set.mem_ofPred_eq]
+  tauto
+
+theorem distribSome_subset (u : R) (D : Update (Set S)) : distribSome u D ⊆ distrib u D :=
+  fun _ h ↦ ⟨(mem_distribSome.1 h).1, (mem_distribSome.1 h).2.2⟩
+
+theorem mem_distrib_iff :
+    I ~[distrib u D] J ↔ I ~[distribSome u D] J ∨ value u I = ∅ ∧ I = J := by
+  rw [distribSome_eq, mem_test_comp, Set.mem_ofPred_eq]
+  rcases (value u I).eq_empty_or_nonempty with h | h
+  · simp [mem_distrib_of_value_eq_empty h, h]
+  · simp [h, h.ne_empty]
+
+/-- The operator (75) is distributivity as [nouwen-2003] defines it. -/
+theorem distribOrId_eq (u : R) (D : Update (Set S)) : distribOrId u D = distrib u D := by
+  ext ⟨I, J⟩
+  rw [mem_distrib_iff]
+  rcases (value u I).eq_empty_or_nonempty with h | h
+  · simp only [distribOrId, distribSome, Set.mem_ofPred_eq, h, Set.not_nonempty_empty]
+    grind
+  · simp only [distribOrId, distribSome, Set.mem_ofPred_eq, h, h.ne_empty]
+    tauto
+
+theorem distribSome_test (u : R) (C : Condition (Set S)) :
+    distribSome u (test C) =
+      test {I : Set S | (value u I).Nonempty ∧ ∀ x ∈ value u I, cell u (.some x) I ∈ C} := by
+  rw [distribSome_eq, distrib_test, test_comp_test]
+  rfl
+
+-- p. 470
+theorem distribSome_test_atom_self (P : (Fin 1 → E) → Prop) (u : R) :
+    distribSome u (test (atom P ![u])) = test (atom P ![u] : Condition (Set S)) := by
+  rw [distribSome_test]
+  congr 1
+  ext I
+  simp only [mem_atom_vec1, Set.mem_ofPred_eq]
+  refine and_congr_right fun _ ↦ forall₂_congr fun x hx ↦ ?_
+  simp [value_cell hx]
+
+theorem _root_.DynamicSemantics.Plural.Preserves.distribSome (hD : Preserves w D) :
+    Preserves w (distribSome u D) :=
+  fun _ _ h ↦ hD.distrib (distribSome_subset _ _ h)
+
+-- p. 468: `_u'` requires the nuclear scope dref to have a value, which is among the restrictor's
+theorem not_mem_max_comp_maxSub_distribSome {q : Quantifier.Det E} {P P' : R → Update (Set S)}
+    (hq : ∀ A B, q A B → Disjoint A B) (hP' : Preserves ![u', u] (P' u')) :
+    ¬I ~[max u (distribSome u (P u)) ○ maxSub u' u (distribSome u' (P' u')) ○
+      test (det q u u')] J := by
+  intro h
+  obtain ⟨⟨K, -, hKJ⟩, hdet⟩ := mem_comp_test.1 h
+  obtain ⟨L, -, hLJ⟩ := max_subset _ _ hKJ
+  obtain ⟨-, hne, hv, -⟩ := mem_distribSome.1 (mem_test_comp.1 hLJ).2
+  obtain ⟨x, hx⟩ := hv ▸ hne
+  exact Set.disjoint_left.1 (hq _ _ hdet) (value_subset_of_mem_maxSub hP'.distribSome hKJ hx) hx
+
+private theorem nonDummy_eq_empty_of_distrib (h : I ~[distrib u D] J)
+    (h' : ¬I ~[distribSome u D] J) : nonDummy u J = ∅ := by
+  obtain ⟨hv, rfl⟩ := (mem_distrib_iff.1 h).resolve_left h'
+  exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦ (nonDummy_nonempty_iff.1 hne).ne_empty hv
+
+theorem mem_max_distrib_iff (hI : ∃ K, I ~[intro u ○ distribSome u D] K) :
+    I ~[max u (distrib u D)] J ↔ I ~[max u (distribSome u D)] J := by
+  refine mem_max_iff_of_subset (distribSome_subset _ _) (fun K hK hK' ↦ ?_) ?_
+  · obtain ⟨L, hIL, hLK⟩ := hK
+    exact nonDummy_eq_empty_of_distrib hLK fun h ↦ hK' ⟨L, hIL, h⟩
+  · obtain ⟨K, L, hIL, hLK⟩ := hI
+    obtain ⟨-, hne, hv, -⟩ := mem_distribSome.1 hLK
+    exact ⟨K, ⟨L, hIL, hLK⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
+
+-- p. 470: on a non-empty restrictor, (74) can replace (75) in the generalized determiner when the
+-- static determiner is false of an empty nuclear scope
+theorem mem_determiner_iff {q : Quantifier.Det E} {P P' : R → Update (Set S)}
+    (hq : ∀ A : Set E, A.Nonempty → ¬q A ∅) (huu' : u ≠ u')
+    (hI : ∃ K, I ~[intro u ○ distribSome u (P u)] K) :
+    I ~[determiner q u u' P P'] J ↔
+      I ~[max u (distribSome u (P u)) ○ maxSub u' u (distribSome u' (P' u')) ○
+        test (det q u u')] J := by
+  have hres (K : Set S) := mem_max_distrib_iff (J := K) hI
+  have hscope (K : Set S) (hK : (value u K).Nonempty) :
+      K ~[maxSub u' u (distrib u' (P' u'))] J ∧ J ∈ det q u u' ↔
+        K ~[maxSub u' u (distribSome u' (P' u'))] J ∧ J ∈ det q u u' := by
+    by_cases hex : ∃ K', K ~[intro u' ○ (test (structSubAll u' u) ○ distribSome u' (P' u'))] K'
+    · rw [maxSub, maxSub, mem_max_iff_of_subset
+        (comp_subset_comp_right (distribSome_subset _ _))
+        (fun K' ⟨L, hKL, M, hLM, hMK⟩ hK'' ↦
+          nonDummy_eq_empty_of_distrib hMK fun h ↦ hK'' ⟨L, hKL, M, hLM, h⟩)]
+      obtain ⟨K', L, hKL, M, ⟨rfl, hC⟩, hLK'⟩ := hex
+      obtain ⟨-, hne, hv, -⟩ := mem_distribSome.1 hLK'
+      exact ⟨K', ⟨L, hKL, L, ⟨rfl, hC⟩, hLK'⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
+    · refine ⟨fun ⟨hJ, hdet⟩ ↦ absurd ?_ (hq (value u J) ?_), fun ⟨hJ, _⟩ ↦
+        absurd ⟨J, max_subset _ _ hJ⟩ hex⟩
+      all_goals obtain ⟨L, hKL, M, ⟨rfl, hC⟩, hLJ⟩ := max_subset _ _ hJ
+      all_goals rcases mem_distrib_iff.1 hLJ with h | ⟨h, rfl⟩
+      · exact absurd ⟨J, L, hKL, L, ⟨rfl, hC⟩, h⟩ hex
+      · simpa [h] using hdet
+      · exact absurd ⟨J, L, hKL, L, ⟨rfl, hC⟩, h⟩ hex
+      · rwa [value_intro_of_ne huu' hKL]
+  have hval (K : Set S) (hK : I ~[max u (distribSome u (P u))] K) : (value u K).Nonempty := by
+    obtain ⟨L, -, hLK⟩ := max_subset _ _ hK
+    obtain ⟨-, hne, hv, -⟩ := mem_distribSome.1 hLK
+    exact hv ▸ hne
+  simp only [determiner, mem_comp_test]
+  constructor
+  · rintro ⟨⟨K, hK, hKJ⟩, hdet⟩
+    have hK' := (hres K).1 hK
+    obtain ⟨hKJ', hdet'⟩ := (hscope K (hval K hK')).1 ⟨hKJ, hdet⟩
+    exact ⟨⟨K, hK', hKJ'⟩, hdet'⟩
+  · rintro ⟨⟨K, hK, hKJ⟩, hdet⟩
+    obtain ⟨hKJ', hdet'⟩ := (hscope K (hval K hK)).2 ⟨hKJ, hdet⟩
+    exact ⟨⟨K, (hres K).2 hK, hKJ'⟩, hdet'⟩
+
+theorem mem_maxSub_distribSome_of_forall_cell (huu' : u ≠ u') (hD : Preserves ![u', u] D)
+    {B : Set E} {O : E → Set S} (hBne : B.Nonempty) (hB : B ⊆ value u K)
+    (hO : ∀ x ∈ B, (extend · u' (.some x)) '' cell u (.some x) K ~[D] O x)
+    (hmax : ∀ x ∈ B, ∀ O', (extend · u' (.some x)) '' cell u (.some x) K ~[D] O' →
+      O x ⊆ O' → O' ⊆ O x)
+    (hnot : ∀ x ∈ value u K, x ∉ B → (extend · u' (.some x)) '' cell u (.some x) K ∉ D.dom) :
+    K ~[maxSub u' u (distribSome u' D)]
+      ((extend · u' ⊥) '' {k ∈ K | ∀ x ∈ B, val u k ≠ .some x} ∪ ⋃ x ∈ B, O x) := by
+  have h := mem_maxSub_distrib_of_forall_cell huu' hD hB hO hmax hnot
+  obtain ⟨M, hKM, hMJ⟩ := max_subset _ _ h
+  obtain ⟨hss, hMJ⟩ := mem_test_comp.1 hMJ
+  have hsub : test (structSubAll u' u) ○ distribSome u' D ⊆
+      test (structSubAll u' u) ○ distrib u' D :=
+    fun _ ⟨N, h₁, h₂⟩ ↦ ⟨N, h₁, distribSome_subset _ _ h₂⟩
+  refine mem_max_of_subset hsub h
+    ⟨M, hKM, mem_test_comp.2 ⟨hss, (mem_distrib_iff.1 hMJ).resolve_right fun ⟨he, hMJ⟩ ↦ ?_⟩⟩
+  obtain ⟨x, hx⟩ := hBne
+  have : x ∈ value u' M := by
+    rw [hMJ, value_eq_of_mem_maxSub_distrib huu' hD h]
+    exact ⟨hB hx, _, hO x hx⟩
+  exact Set.notMem_empty x (he ▸ this)
+
+end Distributivity
+
 /-! ### Quantificational subordination (§2.5, §2.6) -/
 
 /-- (83): `every^{u, u'⊑u}`, with the distributivity operators (74) that the paper substitutes
 for those of (75) on a non-empty restrictor. -/
 def every (d d' : Dref) (P : Pred E) : Quant E := fun P' ↦
-  max d (distrib d (P d)) ○ maxSub d' d (distrib d' (P' d')) ○ test (det Det.every d d')
+  max d (distribSome d (P d)) ○ maxSub d' d (distribSome d' (P' d')) ○ test (det Det.every d d')
 
 /-- On a non-empty restrictor, (83) is the generalized determiner (77) at `EVERY` (p. 470). -/
 theorem determiner_every_iff {d d' : Dref} (hd : d ≠ d') {P P' : Pred E} {I J : Set (Row E)}
-    (hI : ∃ K, I ~[intro d ○ distrib d (P d)] K) :
+    (hI : ∃ K, I ~[intro d ○ distribSome d (P d)] K) :
     I ~[determiner Det.every d d' P P'] J ↔ I ~[every d d' P P'] J :=
   mem_determiner_iff (fun _ ⟨_, hx⟩ h ↦ h hx) hd hI
 
@@ -257,36 +429,34 @@ theorem value_eq_empty_of_mem_no {d d' : Dref} {P P' : Pred E} {I J : Set (Row E
   value_eq_empty_of_mem_determiner (fun _ _ ↦ Det.no_iff_disjoint.1) hP' h
 
 -- p. 468: with (74) in place of (75) a `no`-quantification has no output
-theorem not_mem_no_distrib {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
+theorem not_mem_no_distribSome {d d' : Dref} {P P' : Pred E} {I J : Set (Row E)}
     (hP' : Preserves ![d', d] (P' d')) :
-    ¬I ~[max d (distrib d (P d)) ○ maxSub d' d (distrib d' (P' d')) ○ test (det Det.no d d')] J :=
-  not_mem_max_comp_maxSub_distrib (fun _ _ ↦ Det.no_iff_disjoint.1) hP'
+    ¬I ~[max d (distribSome d (P d)) ○ maxSub d' d (distribSome d' (P' d')) ○
+      test (det Det.no d d')] J :=
+  not_mem_max_comp_maxSub_distribSome (fun _ _ ↦ Det.no_iff_disjoint.1) hP'
 
 -- with (75), *no `P` is `Q`* is true where some individual is `P` and none is both
 theorem mem_dom_no_noun {d d' : Dref} (hd : d ≠ d') {P Q : E → Prop} {I : Set (Row E)}
     (hI : I.Nonempty) (hP : ∃ x, P x) (hno : ∀ x, P x → ¬Q x) :
     I ∈ (no d d' (noun P) (noun Q)).dom := by
   set K : Set (Row E) := Set.image2 (fun i x ↦ extend i d (.some x)) I {x | P x} with hK
-  have hIK : I ~[intro d] K := by
-    obtain ⟨x₀, hx₀⟩ := hP
-    exact ⟨fun i hi ↦ ⟨_, ⟨i, hi, x₀, hx₀, rfl⟩, .some x₀, rfl⟩,
-      fun _ ⟨i, hi, x, _, hj⟩ ↦ ⟨i, hi, .some x, hj.symm⟩⟩
+  have hIK : I ~[intro d] K := image2_mem_intro hP
   have hnd : nonDummy d K = K :=
     Set.ext fun k ↦ ⟨And.left, fun hk ↦ ⟨hk, by
       obtain ⟨i, -, x, -, rfl⟩ := hk
       simp⟩⟩
   have hmax : I ~[max d (test (atom (fun x ↦ P (x 0)) ![d]))] K :=
     (mem_max_test_atom_self_iff hI (by simpa using hP)).2 ⟨hIK, by simpa [hK] using hnd⟩
-  have hres : I ~[max d (distribOrId d (noun P d))] K := by
-    refine (mem_max_distribOrId_iff ⟨K, ?_⟩).2 ?_ <;> rw [noun, distrib_test_atom_self]
+  have hres : I ~[max d (distrib d (noun P d))] K := by
+    refine (mem_max_distrib_iff ⟨K, ?_⟩).2 ?_ <;> rw [noun, distribSome_test_atom_self]
     exacts [max_subset _ _ hmax, hmax]
   have hscope (L : Set (Row E))
-      (hL : K ~[intro d' ○ (test (structSubAll d' d) ○ distribOrId d' (noun Q d'))] L) :
+      (hL : K ~[intro d' ○ (test (structSubAll d' d) ○ distrib d' (noun Q d'))] L) :
       value d' L = ∅ := by
     obtain ⟨M, hKM, hM⟩ := hL
     obtain ⟨hss, hML⟩ := mem_test_comp.1 hM
-    rcases mem_distribOrId_iff.1 hML with h | ⟨h, rfl⟩
-    · rw [noun, distrib_test] at h
+    rcases mem_distrib_iff.1 hML with h | ⟨h, rfl⟩
+    · rw [noun, distribSome_test] at h
       obtain ⟨rfl, ⟨x, hx⟩, hc⟩ := h
       have hQ := (mem_atom_vec1.1 (hc x hx)).2
       rw [value_cell hx] at hQ
@@ -295,7 +465,7 @@ theorem mem_dom_no_noun {d d' : Dref} (hd : d ≠ d') {P Q : E → Prop} {I : Se
       rw [val_extend_self, Part.some_inj] at hxy
       exact absurd (hQ x rfl) (hno x (hxy ▸ hy))
     · exact h
-  have hsub := mem_maxSub_distribOrId_of_forall_value_eq_empty hscope
+  have hsub := mem_maxSub_distrib_of_forall_value_eq_empty hscope
   exact ⟨_, mem_comp_test.2 ⟨⟨K, hres, hsub⟩, by
     rw [mem_det, hscope _ (max_subset _ _ hsub)]
     simp [Det.no]⟩⟩
@@ -311,7 +481,7 @@ def courtAt₂ (R : E → E → E → Prop) (Q' Q'' : Quant E) : Pred E :=
 /-- (90): `always^{u⊑u'}` quantifies universally over a structured subset of the dref it
 retrieves. -/
 def always (d d' : Dref) : Quant E := fun P ↦
-  maxSub d d' (distrib d (P d)) ○ test (det Det.every d' d)
+  maxSub d d' (distribSome d (P d)) ○ test (det Det.every d' d)
 
 /-- (92): `come-to-banquet-of¹` gives its subject scope over the adverb. -/
 def come₁ (R : E → E → Prop) (Q Q' : Quant E) : Update (Set (Row E)) :=
@@ -392,8 +562,8 @@ theorem courtAt₁_output (hJ : {iStar} ~[courtSentence M courtAt₁] J) :
     ∃ w, M.woman w ∧ (∀ c, M.convention c → M.courtAt M.harvey w c) ∧
       value Dref.u₃ J = {c | M.convention c} ∧ value Dref.u₄ J = {w} ∧
       ∀ c, M.convention c → value Dref.u₄ (cell Dref.u₃ (.some c) J) = {w} := by
-  simp only [courtSentence, name, courtAt₁, indef, every, noun, distrib_test_atom_self] at hJ
-  simp only [distrib_test] at hJ
+  simp only [courtSentence, name, courtAt₁, indef, every, noun, distribSome_test_atom_self] at hJ
+  simp only [distribSome_test] at hJ
   obtain ⟨J₁, hJ₁, J₂, hJ₂, hJ₃⟩ := hJ
   obtain ⟨-, hN⟩ := mem_comp_test.1 hJ₁
   simp only [mem_comp_test] at hJ₂
@@ -434,7 +604,7 @@ theorem courtAt₁_output (hJ : {iStar} ~[courtSentence M courtAt₁] J) :
 theorem courtAt₂_output (hJ : {iStar} ~[courtSentence M courtAt₂] J) :
     value Dref.u₃ J = {c | M.convention c} ∧ ∀ c, M.convention c →
       ∃ w, M.woman w ∧ M.courtAt M.harvey w c ∧ value Dref.u₄ (cell Dref.u₃ (.some c) J) = {w} := by
-  simp only [courtSentence, name, courtAt₂, indef, every, noun, distrib_test_atom_self] at hJ
+  simp only [courtSentence, name, courtAt₂, indef, every, noun, distribSome_test_atom_self] at hJ
   obtain ⟨J₁, hJ₁, hJ₃⟩ := hJ
   obtain ⟨-, hN⟩ := mem_comp_test.1 hJ₁
   obtain ⟨⟨J₃, hmax, hsub⟩, hev⟩ := mem_comp_test.1 hJ₃
@@ -449,14 +619,14 @@ theorem courtAt₂_output (hJ : {iStar} ~[courtSentence M courtAt₂] J) :
   have hv₁ : value Dref.u₁ J = {M.harvey} := by
     rw [(((preserves_test ![Dref.u₁] _).max (by decide)).comp
       ((((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
-        (preserves_test _ _)).comp (preserves_test _ _)).distrib).maxSub
+        (preserves_test _ _)).comp (preserves_test _ _)).distribSome).maxSub
           (by decide))).value_eq ⟨J₃, hmax, hsub⟩]
     exact hN
-  obtain ⟨-, -, hv₃, hcells⟩ := mem_distrib.1 hdist
+  obtain ⟨-, -, hv₃, hcells⟩ := mem_distribSome.1 hdist
   have hv₂₃ : value Dref.u₃ K₀ ⊆ value Dref.u₂ K₀ := value_subset_of_structSub hss.1
   have hv₂J : value Dref.u₂ J = value Dref.u₂ K₀ :=
     (((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
-      (preserves_test _ _)).comp (preserves_test _ _)).distrib).value_eq hdist
+      (preserves_test _ _)).comp (preserves_test _ _)).distribSome).value_eq hdist
   have hc₃ (c : E) (hc : M.convention c) : c ∈ value Dref.u₃ K₀ :=
     hv₃ ▸ @hev c (by rw [hv₂J, hv₂]; exact hc)
   refine ⟨Set.ext fun c ↦ ⟨fun hc ↦ ?_, fun hc ↦ hv₃ ▸ hc₃ c hc⟩, fun c hc ↦ ?_⟩
@@ -490,8 +660,8 @@ theorem exists_courtAt₁_output (hc : ∃ c, M.convention c) {w : E} (hw : M.wo
     simp [J₃, hc, eq_comm]
   have hv₄₂ : value Dref.u₄ {r₂} = {w} := value_singleton_of_eq (by simp [r₂])
   refine ⟨copy Dref.u₃ Dref.u₂ J₃, ?_, by rw [value_copy_of_ne (by decide), hv₄]⟩
-  simp only [courtSentence, name, courtAt₁, indef, every, noun, distrib_test_atom_self]
-  simp only [distrib_test]
+  simp only [courtSentence, name, courtAt₁, indef, every, noun, distribSome_test_atom_self]
+  simp only [distribSome_test]
   refine ⟨{r₁}, mem_comp_test.2 ⟨?_, ?_⟩, {r₂}, ?_, mem_comp_test.2 ⟨⟨J₃, ?_, ?_⟩, ?_⟩⟩
   · simpa [iStar_eq_row, r₁] using singleton_mem_intro (iStar : Row E) Dref.u₁ (.some M.harvey)
   · exact value_singleton_of_eq (by simp [r₁])
@@ -601,7 +771,7 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
         tuples_singleton_of_eq (y := ![M.harvey, f c, c]) fun k ↦ by fin_cases k <;> rfl]
       simpa using (hf c hc).2
   refine ⟨J, ?_, ?_, fun c hc ↦ ?_⟩
-  · simp only [courtSentence, name, courtAt₂, indef, every, noun, distrib_test_atom_self]
+  · simp only [courtSentence, name, courtAt₂, indef, every, noun, distribSome_test_atom_self]
     refine ⟨{r₁}, mem_comp_test.2 ⟨?_, ?_⟩, mem_comp_test.2 ⟨⟨J₃, ?_, ?_⟩, ?_⟩⟩
     · simpa [iStar_eq_row, r₁] using singleton_mem_intro (iStar : Row E) Dref.u₁ (.some M.harvey)
     · exact value_singleton_of_eq (by simp [r₁])
@@ -633,7 +803,7 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
         exact Set.ext fun j ↦ Set.mem_iUnion₂.trans
           ⟨fun ⟨c, hc, h⟩ ↦ ⟨c, hc, h⟩, fun ⟨c, hc, h⟩ ↦ ⟨c, hc, h⟩⟩
       rw [← hJ]
-      refine mem_maxSub_distrib_of_forall_cell (by decide)
+      refine mem_maxSub_distribSome_of_forall_cell (by decide)
         ((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
           (preserves_test _ _)).comp (preserves_test _ _)) hc hv₂.ge
         (fun c hc ↦ by rw [hCc c hc]; exact hD c hc) (fun c hc O' hO' hsub o ho ↦ ?_)
@@ -676,7 +846,7 @@ theorem mem_dom_prettySentence :
 
 /-- The universal adverb over a test entailing `COME{u₄, u₅}`. -/
 private abbrev alwaysCome (C : Condition (Set (Row E))) : Update (Set (Row E)) :=
-  maxSub Dref.u₅ Dref.u₃ (distrib Dref.u₅ (test C)) ○ test (det Det.every Dref.u₃ Dref.u₅)
+  maxSub Dref.u₅ Dref.u₃ (distribSome Dref.u₅ (test C)) ○ test (det Det.every Dref.u₃ Dref.u₅)
 
 private theorem always_come {C : Condition (Set (Row E))}
     (hC : C ⊆ atom (fun x ↦ M.come (x 0) (x 1)) ![Dref.u₄, Dref.u₅])
@@ -684,7 +854,7 @@ private theorem always_come {C : Condition (Set (Row E))}
     ∀ c ∈ value Dref.u₃ J, ∃ w ∈ value Dref.u₄ (cell Dref.u₃ (.some c) J), M.come w c := by
   obtain ⟨J', hJJ'⟩ := h
   obtain ⟨hmax, hev⟩ := mem_comp_test.1 hJJ'
-  rw [distrib_test] at hmax
+  rw [distribSome_test] at hmax
   obtain ⟨K, -, hK⟩ := max_subset _ _ hmax
   obtain ⟨hss, rfl, hC5⟩ := mem_test_comp.1 hK
   have hv₃ := ((preserves_test ![Dref.u₃] _).maxSub (by decide)).value_eq hmax
@@ -705,7 +875,7 @@ private theorem always_come_of {C : Condition (Set (Row E))} (hne : (value Dref.
     (hC : ∀ c ∈ value Dref.u₃ J, cell Dref.u₅ (.some c) (copy Dref.u₅ Dref.u₃ J) ∈ C) :
     J ∈ (alwaysCome C).dom := by
   refine ⟨copy Dref.u₅ Dref.u₃ J, mem_comp_test.2 ⟨?_, ?_⟩⟩
-  · rw [distrib_test]
+  · rw [distribSome_test]
     refine mem_maxSub_test_copy (by decide) ⟨?_, fun c hc ↦ hC c ?_⟩
     · rwa [value_copy_self]
     · rwa [value_copy_self] at hc
