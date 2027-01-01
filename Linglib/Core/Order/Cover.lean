@@ -49,3 +49,12 @@ theorem CovBy.not_le_of_ne [PartialOrder α] {a b c : α} (hab : a ⋖ b) (hac :
 
 /-- An element is branching when at least two elements cover it. -/
 @[expose] def IsBranching [Preorder α] (a : α) : Prop := {b | a ⋖ b}.Nontrivial
+
+@[simp] theorem OrderIso.isBranching_apply_iff {β : Type*} [Preorder α] [Preorder β] (e : α ≃o β)
+    {a : α} : IsBranching (e a) ↔ IsBranching a := by
+  rw [IsBranching, IsBranching, ← Set.image_nontrivial e.injective]
+  congr! 1
+  ext b
+  obtain ⟨b, rfl⟩ := e.surjective b
+  rw [e.injective.mem_set_image]
+  exact apply_covBy_apply_iff e

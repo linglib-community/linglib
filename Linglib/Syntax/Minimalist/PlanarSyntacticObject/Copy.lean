@@ -26,6 +26,8 @@ and not conversely. What lies in a lower copy is silent, and the other leaves ar
 
 * `Minimalist.PlanarSyntacticObject.isLowerCopy_commands_of_chain`: under command bounded by a set
   of positions, a copy whose mother is no boundary commands the copies inside its mother's sister.
+* `Minimalist.PlanarSyntacticObject.exists_orderIso_isLowerCopy`: the planar forms of a syntactic
+  object have the same lower copies under c-command.
 
 ## Implementation notes
 
@@ -104,6 +106,31 @@ theorem isLowerCopy_commands_of_chain {S : Set t.toTree.Positions}
   have hxg : x ≤ g :=
     IsForestOrder.le_of_lt_of_covBy hm (lt_of_le_of_ne hxm fun e ↦ hmS (e ▸ hx))
   exact hxg.trans (hd.le.trans hdp.le)
+
+section OrderIso
+
+variable {s : PlanarSyntacticObject α} (e : s.toTree.Positions ≃o t.toTree.Positions)
+  (he : ∀ x, t.termAt (e x) = s.termAt x)
+include he
+
+/-- An isomorphism of positions that keeps the terms and c-command keeps the lower copies. -/
+theorem isLowerCopy_cCommands_apply_iff {x : s.toTree.Positions} :
+    t.IsLowerCopy PhraseStructure.CCommands (e x) ↔
+      s.IsLowerCopy PhraseStructure.CCommands x := by
+  refine e.surjective.exists.trans ?_
+  simp only [chain_iff, he, cCommands_apply_iff]
+  rfl
+
+end OrderIso
+
+/-- Which copies are lower copies under c-command does not depend on the order of daughters. -/
+theorem exists_orderIso_isLowerCopy {s : PlanarSyntacticObject α}
+    (h : s.toSyntacticObject = t.toSyntacticObject) :
+    ∃ e : s.toTree.Positions ≃o t.toTree.Positions, (∀ x, t.termAt (e x) = s.termAt x) ∧
+      ∀ x, t.IsLowerCopy PhraseStructure.CCommands (e x) ↔
+        s.IsLowerCopy PhraseStructure.CCommands x :=
+  let ⟨e, he⟩ := exists_orderIso h
+  ⟨e, he, fun _ ↦ isLowerCopy_cCommands_apply_iff e he⟩
 
 /-! ### Silence -/
 
