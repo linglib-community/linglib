@@ -1,0 +1,454 @@
+{
+  "features": [
+    {
+      "key": "expression",
+      "lean": "expressions",
+      "type": "Expression",
+      "doc": "The adverbs and the quantified subject whose order is at issue, from left to right.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "possibly",
+          "label": "possibly",
+          "doc": "*muligens* ‘possibly’"
+        },
+        {
+          "name": "allegedly",
+          "label": "allegedly",
+          "doc": "*allegedly*"
+        },
+        {
+          "name": "negation",
+          "label": "not",
+          "doc": "*ikke* ‘not’"
+        },
+        {
+          "name": "always",
+          "label": "always",
+          "doc": "*alltid* ‘always’"
+        },
+        {
+          "name": "never",
+          "label": "never",
+          "doc": "*aldri* ‘never’"
+        },
+        {
+          "name": "often",
+          "label": "often",
+          "doc": "*often*"
+        },
+        {
+          "name": "rarely",
+          "label": "rarely",
+          "doc": "*rarely*"
+        },
+        {
+          "name": "already",
+          "label": "already",
+          "doc": "*already*"
+        },
+        {
+          "name": "notYet",
+          "label": "not yet",
+          "doc": "*not yet*"
+        },
+        {
+          "name": "few",
+          "label": "few students",
+          "doc": "the subject *few students*"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the thesis that order an adverb and a scope-bearing expression."
+  },
+  "examples": [
+    {
+      "id": "nilsen2003_4a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(4a)"},
+      "language": "norw1258",
+      "primaryText": "Ståle har muligens ikke spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["har", "has"], ["muligens", "possibly"], ["ikke", "not"],
+        ["spist", "eaten"], ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "Stanley possibly hasn't eaten his wheaties.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "possibly"],
+        ["expression", "not"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_4b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(4b)"},
+      "language": "norw1258",
+      "primaryText": "Ståle har ikke muligens spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["har", "has"], ["ikke", "not"], ["muligens", "possibly"],
+        ["spist", "eaten"], ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "possibly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_5a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(5a)"},
+      "language": "norw1258",
+      "primaryText": "Ståle hadde ikke alltid spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["hadde", "had"], ["ikke", "not"], ["alltid", "always"], ["spist", "eaten"],
+        ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "Stanley hadn't always eaten his wheaties.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "always"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_5b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(5b)"},
+      "language": "norw1258",
+      "primaryText": "Ståle hadde alltid ikke spist hvetekakene sine.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ståle", "S"], ["hadde", "had"], ["alltid", "always"], ["ikke", "not"], ["spist", "eaten"],
+        ["hvetekakene", "the-wheaties"], ["sine", "his"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "always"],
+        ["expression", "not"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_6a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(6a)"},
+      "language": "stan1293",
+      "primaryText": "This is a fun, free game where you're always possibly a click away from winning $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "always"],
+        ["expression", "possibly"]
+      ],
+      "comment": "The source found the sentence on the internet, and repeats it as (52a).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_6b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(6b)"},
+      "language": "stan1293",
+      "primaryText": "This is a fun, free game where you're never possibly further than a click away from winning $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "never"],
+        ["expression", "possibly"]
+      ],
+      "comment": "Repeated as (52b).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_7a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(7a)"},
+      "language": "norw1258",
+      "primaryText": "Dette er et morsomt, gratis spill hvor spillerne alltid muligens er et klikk fra å vinne $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dette", "this"], ["er", "is"], ["et", "a"], ["morsomt,", "fun"], ["gratis", "free"],
+        ["spill", "game"], ["hvor", "where"], ["spillerne", "the-players"], ["alltid", "always"],
+        ["muligens", "possibly"], ["er", "are"], ["et", "one"], ["klikk", "click"], ["fra", "from"],
+        ["å", "to"], ["vinne", "win"], ["$1000", "$1000"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "always"],
+        ["expression", "possibly"]
+      ],
+      "comment": "The translation of (6a). Repeated as (53a).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_7b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(7b)"},
+      "language": "norw1258",
+      "primaryText": "Dette er et morsomt, gratis spill hvor spillerne aldri muligens er lenger enn et klikk fra å vinne $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dette", "this"], ["er", "is"], ["et", "a"], ["morsomt,", "fun"], ["gratis", "free"],
+        ["spill", "game"], ["hvor", "where"], ["spillerne", "the-players"], ["aldri", "never"],
+        ["muligens", "possibly"], ["er", "are"], ["lenger", "further"], ["enn", "than"],
+        ["et", "one"], ["klikk", "click"], ["fra", "from"], ["å", "to"], ["vinne", "win"],
+        ["$1000", "$1000"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "never"],
+        ["expression", "possibly"]
+      ],
+      "comment": "Repeated as (53d).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_51a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(51a)"},
+      "language": "stan1293",
+      "primaryText": "His retaliations killed or endangered innocents and often possibly had little effect in locating terrorists.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "often"],
+        ["expression", "possibly"]
+      ],
+      "comment": "The source found the sentence on the internet.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_51b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(51b)"},
+      "language": "stan1293",
+      "primaryText": "His retaliations killed or endangered innocents and rarely possibly had an effect in locating terrorists.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "rarely"],
+        ["expression", "possibly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_54a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(54a)"},
+      "language": "stan1293",
+      "primaryText": "In Wall Street, Enron was already allegedly going bankrupt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "already"],
+        ["expression", "allegedly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_54b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(54b)"},
+      "language": "stan1293",
+      "primaryText": "In Wall Street, Enron was allegedly already going bankrupt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "allegedly"],
+        ["expression", "already"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_55a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(55a)"},
+      "language": "stan1293",
+      "primaryText": "On Wall Street, Enron was not yet allegedly going bankrupt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not yet"],
+        ["expression", "allegedly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_55b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(55b)"},
+      "language": "stan1293",
+      "primaryText": "On Wall Street, Enron was allegedly not yet going bankrupt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "allegedly"],
+        ["expression", "not yet"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_71a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(71a)"},
+      "language": "stan1293",
+      "primaryText": "Jospin didn't possibly win.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "possibly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_95",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(95)"},
+      "language": "stan1293",
+      "primaryText": "Stanley didn't possibly eat his wheaties.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "possibly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_96",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(96)"},
+      "language": "stan1293",
+      "primaryText": "Few students possibly ate their wheaties.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few students"],
+        ["expression", "possibly"]
+      ],
+      "comment": "The judgment is for the reading in which the subject has wide scope.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_98a",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(98a)"},
+      "language": "stan1293",
+      "primaryText": "This is a fun, free game where you're not possibly further than a click away from winning $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "possibly"]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "nilsen2003_98b",
+      "source": {"bibkey": "nilsen-2003", "paperLabel": "(98b)"},
+      "language": "stan1293",
+      "primaryText": "This is a fun, free game where you're not always possibly a click away from winning $1000!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["expression", "always"],
+        ["expression", "possibly"]
+      ],
+      "comment": "The source gives only the part from \"where\" on, as the continuation of (98a).",
+      "verified": "text-layer"
+    }
+  ]
+}

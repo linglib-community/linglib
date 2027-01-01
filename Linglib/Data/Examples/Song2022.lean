@@ -17,51 +17,6 @@ this module; declarations live in `namespace Song2022.Examples`.
 
 namespace Song2022.Examples
 
-def ex_3a_possibly_not : Datum :=
-  { id := "song2022_3a_possibly_not"
-    source := ⟨"nilsen-2003", "(4a)"⟩
-    language := "norw1258"
-    primaryText := "Ståle har muligens ikke spist hvetekakene sine."
-    glossedWords := [⟨['S', 't', 'å', 'l', 'e'], ['S'], [⟨['S', 't', 'å', 'l', 'e'], ['S'], none⟩]⟩, ⟨['h', 'a', 'r'], ['h', 'a', 's'], [⟨['h', 'a', 'r'], ['h', 'a', 's'], none⟩]⟩, ⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], [⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], none⟩]⟩, ⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], [⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], none⟩]⟩, ⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], [⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], none⟩]⟩, ⟨['h', 'v', 'e', 't', 'e', 'k', 'a', 'k', 'e', 'n', 'e'], ['t', 'h', 'e', '-', 'w', 'h', 'e', 'a', 't', 'i', 'e', 's'], []⟩, ⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], [⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], none⟩]⟩]
-    judgment := .acceptable
-    paperFeatures := [("item", "possibly"), ("item", "not"), ("direction", "descending")] }
-
-def ex_3a_not_possibly : Datum :=
-  { id := "song2022_3a_not_possibly"
-    source := ⟨"nilsen-2003", "(4b)"⟩
-    language := "norw1258"
-    primaryText := "Ståle har ikke muligens spist hvetekakene sine."
-    glossedWords := [⟨['S', 't', 'å', 'l', 'e'], ['S'], [⟨['S', 't', 'å', 'l', 'e'], ['S'], none⟩]⟩, ⟨['h', 'a', 'r'], ['h', 'a', 's'], [⟨['h', 'a', 'r'], ['h', 'a', 's'], none⟩]⟩, ⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], [⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], none⟩]⟩, ⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], [⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], none⟩]⟩, ⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], [⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], none⟩]⟩, ⟨['h', 'v', 'e', 't', 'e', 'k', 'a', 'k', 'e', 'n', 'e'], ['t', 'h', 'e', '-', 'w', 'h', 'e', 'a', 't', 'i', 'e', 's'], []⟩, ⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], [⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], none⟩]⟩]
-    judgment := .ungrammatical
-    paperFeatures := [("item", "not"), ("item", "possibly"), ("direction", "descending")] }
-
-def ex_3b_not_always : Datum :=
-  { id := "song2022_3b_not_always"
-    source := ⟨"nilsen-2003", "(5a)"⟩
-    language := "norw1258"
-    primaryText := "Ståle hadde ikke alltid spist hvetekakene sine."
-    glossedWords := [⟨['S', 't', 'å', 'l', 'e'], ['S'], [⟨['S', 't', 'å', 'l', 'e'], ['S'], none⟩]⟩, ⟨['h', 'a', 'd', 'd', 'e'], ['h', 'a', 'd'], [⟨['h', 'a', 'd', 'd', 'e'], ['h', 'a', 'd'], none⟩]⟩, ⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], [⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], none⟩]⟩, ⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], [⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], none⟩]⟩, ⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], [⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], none⟩]⟩, ⟨['h', 'v', 'e', 't', 'e', 'k', 'a', 'k', 'e', 'n', 'e'], ['t', 'h', 'e', '-', 'w', 'h', 'e', 'a', 't', 'i', 'e', 's'], []⟩, ⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], [⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], none⟩]⟩]
-    judgment := .acceptable
-    paperFeatures := [("item", "not"), ("item", "always"), ("direction", "descending")] }
-
-def ex_3b_always_not : Datum :=
-  { id := "song2022_3b_always_not"
-    source := ⟨"nilsen-2003", "(5b)"⟩
-    language := "norw1258"
-    primaryText := "Ståle hadde alltid ikke spist hvetekakene sine."
-    glossedWords := [⟨['S', 't', 'å', 'l', 'e'], ['S'], [⟨['S', 't', 'å', 'l', 'e'], ['S'], none⟩]⟩, ⟨['h', 'a', 'd', 'd', 'e'], ['h', 'a', 'd'], [⟨['h', 'a', 'd', 'd', 'e'], ['h', 'a', 'd'], none⟩]⟩, ⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], [⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], none⟩]⟩, ⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], [⟨['i', 'k', 'k', 'e'], ['n', 'o', 't'], none⟩]⟩, ⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], [⟨['s', 'p', 'i', 's', 't'], ['e', 'a', 't', 'e', 'n'], none⟩]⟩, ⟨['h', 'v', 'e', 't', 'e', 'k', 'a', 'k', 'e', 'n', 'e'], ['t', 'h', 'e', '-', 'w', 'h', 'e', 'a', 't', 'i', 'e', 's'], []⟩, ⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], [⟨['s', 'i', 'n', 'e'], ['h', 'i', 's'], none⟩]⟩]
-    judgment := .ungrammatical
-    paperFeatures := [("item", "always"), ("item", "not"), ("direction", "descending")] }
-
-def ex_3c : Datum :=
-  { id := "song2022_3c"
-    source := ⟨"nilsen-2003", "(7a)"⟩
-    language := "norw1258"
-    primaryText := "Dette er et morsomt, gratis spill hvor spillerne alltid muligens er et klikk fra å vinne $1000!"
-    glossedWords := [⟨['D', 'e', 't', 't', 'e'], ['t', 'h', 'i', 's'], [⟨['D', 'e', 't', 't', 'e'], ['t', 'h', 'i', 's'], none⟩]⟩, ⟨['e', 'r'], ['i', 's'], [⟨['e', 'r'], ['i', 's'], none⟩]⟩, ⟨['e', 't'], ['a'], [⟨['e', 't'], ['a'], none⟩]⟩, ⟨['m', 'o', 'r', 's', 'o', 'm', 't', ','], ['f', 'u', 'n'], [⟨['m', 'o', 'r', 's', 'o', 'm', 't'], ['f', 'u', 'n'], none⟩]⟩, ⟨['g', 'r', 'a', 't', 'i', 's'], ['f', 'r', 'e', 'e'], [⟨['g', 'r', 'a', 't', 'i', 's'], ['f', 'r', 'e', 'e'], none⟩]⟩, ⟨['s', 'p', 'i', 'l', 'l'], ['g', 'a', 'm', 'e'], [⟨['s', 'p', 'i', 'l', 'l'], ['g', 'a', 'm', 'e'], none⟩]⟩, ⟨['h', 'v', 'o', 'r'], ['w', 'h', 'e', 'r', 'e'], [⟨['h', 'v', 'o', 'r'], ['w', 'h', 'e', 'r', 'e'], none⟩]⟩, ⟨['s', 'p', 'i', 'l', 'l', 'e', 'r', 'n', 'e'], ['t', 'h', 'e', '-', 'p', 'l', 'a', 'y', 'e', 'r', 's'], []⟩, ⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], [⟨['a', 'l', 'l', 't', 'i', 'd'], ['a', 'l', 'w', 'a', 'y', 's'], none⟩]⟩, ⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], [⟨['m', 'u', 'l', 'i', 'g', 'e', 'n', 's'], ['p', 'o', 's', 's', 'i', 'b', 'l', 'y'], none⟩]⟩, ⟨['e', 'r'], ['a', 'r', 'e'], [⟨['e', 'r'], ['a', 'r', 'e'], none⟩]⟩, ⟨['e', 't'], ['o', 'n', 'e'], [⟨['e', 't'], ['o', 'n', 'e'], none⟩]⟩, ⟨['k', 'l', 'i', 'k', 'k'], ['c', 'l', 'i', 'c', 'k'], [⟨['k', 'l', 'i', 'k', 'k'], ['c', 'l', 'i', 'c', 'k'], none⟩]⟩, ⟨['f', 'r', 'a'], ['f', 'r', 'o', 'm'], [⟨['f', 'r', 'a'], ['f', 'r', 'o', 'm'], none⟩]⟩, ⟨['å'], ['t', 'o'], [⟨['å'], ['t', 'o'], none⟩]⟩, ⟨['v', 'i', 'n', 'n', 'e'], ['w', 'i', 'n'], [⟨['v', 'i', 'n', 'n', 'e'], ['w', 'i', 'n'], none⟩]⟩, ⟨['$', '1', '0', '0', '0'], ['$', '1', '0', '0', '0'], [⟨['$', '1', '0', '0', '0'], ['$', '1', '0', '0', '0'], none⟩]⟩]
-    judgment := .acceptable
-    paperFeatures := [("item", "always"), ("item", "possibly"), ("direction", "descending")] }
-
 def ex_4a_wh_che : Datum :=
   { id := "song2022_4a_wh_che"
     source := ⟨"song-2022", "(4a)"⟩
@@ -133,16 +88,10 @@ def ju_wa : Datum :=
     judgment := .ungrammatical
     paperFeatures := [("item", "progressive"), ("item", "first person"), ("direction", "ascending")] }
 
-def all : List Datum := [ex_3a_possibly_not, ex_3a_not_possibly, ex_3b_not_always, ex_3b_always_not, ex_3c, ex_4a_wh_che, ex_4a_che_wh, ex_4b_che_topic, ex_4b_topic_che, ex_4c, ex_5a, ex_5b, ju_wa]
+def all : List Datum := [ex_4a_wh_che, ex_4a_che_wh, ex_4b_che_topic, ex_4b_topic_che, ex_4c, ex_5a, ex_5b, ju_wa]
 
 /-- The expressions of the example whose order is at issue, from left to right. -/
 inductive Item where
-  /-- possibly: *muligens* ‘possibly’ -/
-  | possibly
-  /-- not: *ikke* ‘not’ -/
-  | negation
-  /-- always: *alltid* ‘always’ -/
-  | always
   /-- wh-phrase: an embedded *wh*-phrase -/
   | wh
   /-- complementizer: *che* ‘that’ -/
@@ -159,8 +108,7 @@ inductive Item where
 
 /-- The values a row records under `item`. -/
 def items (e : Datum) : List Item :=
-  (e.features "item").filterMap (List.lookup · [("possibly", .possibly), ("not", .negation), ("always", .always), ("wh-phrase", .wh),
-    ("complementizer", .complementizer), ("dislocated phrase", .dislocated),
+  (e.features "item").filterMap (List.lookup · [("wh-phrase", .wh), ("complementizer", .complementizer), ("dislocated phrase", .dislocated),
     ("desiderative", .desiderative), ("first person", .firstPerson),
     ("progressive", .progressive)])
 
@@ -178,11 +126,6 @@ def direction (e : Datum) : Option Direction :=
 
 /-- The paper's examples of transitivity failure. -/
 inductive Example where
-  | ex_3a_possibly_not
-  | ex_3a_not_possibly
-  | ex_3b_not_always
-  | ex_3b_always_not
-  | ex_3c
   | ex_4a_wh_che
   | ex_4a_che_wh
   | ex_4b_che_topic
@@ -195,17 +138,11 @@ inductive Example where
 
 /-- Every example of the file, in its order. -/
 def Example.all : List Example :=
-  [.ex_3a_possibly_not, .ex_3a_not_possibly, .ex_3b_not_always, .ex_3b_always_not, .ex_3c,
-    .ex_4a_wh_che, .ex_4a_che_wh, .ex_4b_che_topic, .ex_4b_topic_che, .ex_4c, .ex_5a, .ex_5b,
+  [.ex_4a_wh_che, .ex_4a_che_wh, .ex_4b_che_topic, .ex_4b_topic_che, .ex_4c, .ex_5a, .ex_5b,
     .ju_wa]
 
 /-- The row of an example. -/
 def Example.datum : Example → Datum
-  | .ex_3a_possibly_not => _root_.Song2022.Examples.ex_3a_possibly_not
-  | .ex_3a_not_possibly => _root_.Song2022.Examples.ex_3a_not_possibly
-  | .ex_3b_not_always => _root_.Song2022.Examples.ex_3b_not_always
-  | .ex_3b_always_not => _root_.Song2022.Examples.ex_3b_always_not
-  | .ex_3c => _root_.Song2022.Examples.ex_3c
   | .ex_4a_wh_che => _root_.Song2022.Examples.ex_4a_wh_che
   | .ex_4a_che_wh => _root_.Song2022.Examples.ex_4a_che_wh
   | .ex_4b_che_topic => _root_.Song2022.Examples.ex_4b_che_topic
@@ -220,11 +157,6 @@ theorem Example.map_datum_all :
 
 /-- The values the example records under `item`. -/
 def Example.items : Example → List Item
-  | .ex_3a_possibly_not => [.possibly, .negation]
-  | .ex_3a_not_possibly => [.negation, .possibly]
-  | .ex_3b_not_always => [.negation, .always]
-  | .ex_3b_always_not => [.always, .negation]
-  | .ex_3c => [.always, .possibly]
   | .ex_4a_wh_che => [.wh, .complementizer]
   | .ex_4a_che_wh => [.complementizer, .wh]
   | .ex_4b_che_topic => [.complementizer, .dislocated]
@@ -240,11 +172,6 @@ theorem Example.items_datum :
 
 /-- The value the example records under `direction`. -/
 def Example.direction : Example → Option Direction
-  | .ex_3a_possibly_not => some .descending
-  | .ex_3a_not_possibly => some .descending
-  | .ex_3b_not_always => some .descending
-  | .ex_3b_always_not => some .descending
-  | .ex_3c => some .descending
   | .ex_4a_wh_che => some .descending
   | .ex_4a_che_wh => some .descending
   | .ex_4b_che_topic => some .descending
