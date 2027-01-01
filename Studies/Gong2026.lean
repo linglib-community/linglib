@@ -2,6 +2,7 @@ module
 
 public import Linglib.Data.Examples.Gong2026
 public import Linglib.Syntax.Command.Closeness
+public import Linglib.Syntax.Minimalist.Probe.Basic
 public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Copy
 
 /-!
@@ -363,16 +364,18 @@ def Bears (c : FeatureClass) (p : t.toTree.Positions) : Prop :=
 instance (c : FeatureClass) : DecidablePred (Bears t c) := fun _ ↦
   inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
-/-- The goals of a probe for a class of features on a head. -/
-def goals (h : Item) (c : FeatureClass) : Set t.toTree.Positions :=
-  {p | Bears t c p ∧ ∃ k, t.termAt k = .leaf h ∧ PhraseStructure.CCommands k p}
+/-- The positions that a head c-commands. -/
+def domain (h : Item) : Set t.toTree.Positions :=
+  {p | ∃ k, t.termAt k = .leaf h ∧ PhraseStructure.CCommands k p}
 
-instance (h : Item) (c : FeatureClass) : DecidablePred (· ∈ goals t h c) := fun _ ↦
-  inferInstanceAs (Decidable (_ ∧ ∃ _, _))
+instance (h : Item) : DecidablePred (· ∈ domain t h) := fun _ ↦
+  inferInstanceAs (Decidable (∃ _, _))
 
-/-- The goal of a probe is the closest one by c-command. -/
-def IsGoal (h : Item) (c : FeatureClass) : t.toTree.Positions → Prop :=
-  MinimalFor (· ∈ goals t h c) (ancestors {p | IsBranching p})
+/-- The goal of a probe for a class of features is a position with a feature of the class that the
+probe inspects when closeness is measured by c-command. -/
+def IsGoal (h : Item) (c : FeatureClass) (p : t.toTree.Positions) : Prop :=
+  p ∈ (Probe.relativized (Bears t c)).inspected (ancestors {p | IsBranching p}) (domain t h) ∧
+    Bears t c p
 
 variable {t}
 
@@ -386,9 +389,11 @@ theorem Bears.isMax {c : FeatureClass} {p : t.toTree.Positions} (h : Bears t c p
 
 /-- (65): a goal is found if and only if no other goal intervenes. -/
 theorem isGoal_iff {h : Item} {c : FeatureClass} {p : t.toTree.Positions} :
-    IsGoal t h c p ↔ p ∈ goals t h c ∧ ∀ b ∈ goals t h c,
+    IsGoal t h c p ↔ (p ∈ domain t h ∧ Bears t c p) ∧ ∀ b, b ∈ domain t h ∧ Bears t c b →
       ¬ (PhraseStructure.CCommands b p ∧ ¬ PhraseStructure.CCommands p b) :=
-  minimalFor_ancestors_iff fun _ ha _ _ hne hle ↦ hne (ha.1.isMax.eq_of_le hle)
+  Probe.mem_inspected_and_sat_iff.trans <|
+    minimalFor_ancestors_iff (S := {p | p ∈ domain t h ∧ Bears t c p})
+      fun _ ha _ _ hne hle ↦ hne (ha.2.isMax.eq_of_le hle)
 
 instance (h : Item) (c : FeatureClass) : DecidablePred (IsGoal t h c) := fun _ ↦
   decidable_of_iff _ isGoal_iff.symm
