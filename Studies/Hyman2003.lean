@@ -47,6 +47,8 @@ templatic order or with the reciprocal doubled, a mirror override that the templ
   TEMPLATE, so neither ever licenses an output.
 * Baker's rules run on Chichewa with the Chamorro-type causative and the passive of the first
   object, the asymmetric-object setting of the passives of §3.
+* Hyman compares the template with suffixes in the order of scope. That the Chichewa order is not
+  built in order of scope even when affixes may attach on either side of the root is added here.
 
 ## TODO
 
@@ -549,6 +551,23 @@ theorem word_injective (root : Morph) {μ : Ext → Morph} (hμi : Function.Inje
     (hμ : ∀ x, (μ x).kind.side? = some .after) :
     Function.Injective fun i : Input ↦ i.word root μ := fun i j h ↦
   List.map_injective_iff.2 hμi (by simpa [word_eq root hμ] using h)
+
+/-- A word with its extensions after the root is built by attaching them in order of scope only if
+they are in that order, whichever side each extension may attach on. -/
+theorem eq_of_attachAll_eq {root : Morph} {μ : Ext → Morph} (hμi : Function.Injective μ)
+    (hroot : ∀ x, μ x ≠ root) {side : Morph → Morph.Side} {i : Input} {c : Candidate}
+    (h : Morph.attachAll (some ∘ side) root (i.map μ) = root :: c.map μ) : c = i :=
+  List.map_injective_iff.2 hμi
+    ((Morph.attachAll_some_comp_eq_cons_iff (by simpa using fun x _ ↦ hroot x)).1 h).1
+
+-- §3: the one output for the causative of an applicative, passivized, is not built in its scope.
+theorem chichewa_output_ne_attachAll {root : Morph} {μ : Ext → Morph}
+    (hμi : Function.Injective μ) (hroot : ∀ x, μ x ≠ root) (side : Morph → Morph.Side) :
+    ∀ c ∈ chichewa.outputs [.A, .C, .P],
+      Morph.attachAll (some ∘ side) root ([.A, .C, .P].map μ) ≠ root :: c.map μ := by
+  rw [scope_not_recoverable.2]
+  simp only [Finset.mem_singleton, forall_eq]
+  exact fun h ↦ absurd (eq_of_attachAll_eq hμi hroot h) (by decide)
 
 -- §1, the pressure to be fixed: the templatic realization depends only on the extensions.
 theorem templatic_eq_templatic_iff {i j : Input} :
