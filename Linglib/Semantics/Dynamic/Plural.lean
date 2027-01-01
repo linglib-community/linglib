@@ -16,11 +16,11 @@ individuals in its column, and the *dependency* between two drefs is the set of 
 values in one row. After *every student wrote a paper* the state stores the students, the papers,
 and which student wrote which paper. A register may also hold the dummy ★, which is `⊥` in `Part E`.
 
-Every CDRT update lifts to plural states *cumulatively*, so that each input row has a successor
-among the output rows and each output row a predecessor among the input rows. An atomic condition
-holds distributively of the rows where its drefs have values. *Structured inclusion* `u' ⋐ u` says
-that in every row `u'` has the value of `u` or ★, so the subset keeps only dependencies of the
-superset.
+An update of assignments lifts to plural states *cumulatively*, so that each input row has a
+successor among the output rows and each output row a predecessor among the input rows. Dref
+introduction is such a lift. An atomic condition is a test on the whole state, which holds
+distributively of the rows where its drefs have values. *Structured inclusion* `u' ⋐ u` says that in
+every row `u'` has the value of `u` or ★, so the subset keeps only dependencies of the superset.
 
 Quantification is decomposed into three parts. *Maximization* `max^u(D)` introduces `u`, updates
 with `D`, and keeps the outputs whose rows valuing `u` are maximal. *Distributivity* `_u(D)` updates
@@ -60,13 +60,23 @@ Brasoveanu's states are total assignments into the individuals and ★, and van 
 partial. Here a state is a register structure with contents in `Part E`, and ★ is the undefined
 value.
 
+Plural states, maximization, distributivity, and the dependency-preserving subset are van den
+Berg's. The formulas are those of Brasoveanu's version, which differs in introducing a dref
+cumulatively, where van den Berg and Nouwen pair every row with every new value, and in evaluating
+atomic conditions row by row, where theirs are collective. The variant `⟨u⟩(D)` of distributivity is
+Nouwen's operator, which adds to van den Berg's the requirement that `u` keep its values.
+
 Maximization keeps local maxima, so it may have several outputs.
 
 ## References
 
 * [M. H. van den Berg, *Some aspects of the internal structure of discourse: the dynamics of nominal
   anaphora* (1996)][van-den-berg-1996]
+* [R. W. F. Nouwen, *Plural pronominal anaphora in context: dynamic aspects of quantification*
+  (2003)][nouwen-2003]
 * [A. Brasoveanu, *Structured nominal and modal reference* (2007)][brasoveanu-2007]
+* [A. Brasoveanu, *Donkey pluralities: plural information states versus non-atomic individuals*
+  (2008)][brasoveanu-2008]
 * [A. Brasoveanu, *Decomposing modal quantification* (2010)][brasoveanu-2010]
 * [S. Beck and U. Sauerland, *Cumulation is needed: A reply to Winter (2000)*
   (2000)][beck-sauerland-2000]
@@ -163,8 +173,6 @@ among the rows of the input. It is Brasoveanu's lift ([brasoveanu-2010] (18)), a
 sense of [beck-sauerland-2000]. -/
 abbrev cumul (D : Update S) : Update (Set S) := hausdorffEntourage D
 
-/-- The cumulative lift of a test is the test that every row of the plural state satisfies the
-condition ([brasoveanu-2010] (22)). -/
 theorem cumul_test (C : Condition S) : cumul (test C) = test {I | I ⊆ C} := by
   ext ⟨I, J⟩
   simp only [mem_hausdorffEntourage, preimage_test, image_test, mem_test]
@@ -566,8 +574,8 @@ theorem nonDummy_subset_of_mem_max (hC : SupClosed C) (hJ : I ~[max u (test C)] 
     (nonDummy_mono Set.subset_union_right hk)
 
 /-- Maximization of a dref's own atomic condition pairs every input row with every individual
-that satisfies it (p. 466): its outputs are the introductions of `u` whose non-dummy rows are
-exactly those pairs. -/
+that satisfies it, which [brasoveanu-2008] calls distributive maximization: its outputs are the
+introductions of `u` whose non-dummy rows are exactly those pairs. -/
 theorem mem_max_test_atom_self_iff {P : (Fin 1 → E) → Prop} (hI : I.Nonempty) (hP : ∃ x, P ![x]) :
     I ~[max u (test (atom P ![u]))] J ↔
       I ~[intro u] J ∧
@@ -715,16 +723,11 @@ theorem not_mem_max_comp_maxSub_distrib {q : Quantifier.Det E} {P P' : R → Upd
   obtain ⟨x, hx⟩ := hv ▸ hne
   exact Set.disjoint_left.1 (hq _ _ hdet) (value_subset_of_mem_maxSub hP'.distrib hKJ hx) hx
 
-/-- An output of introducing `u` and updating under `⟨u⟩` that `_u` does not reach leaves `u`
-without a value. -/
-private theorem nonDummy_eq_empty_of_distribOrId {C : Condition (Set S)}
-    (hK : I ~[intro u ○ (test C ○ distribOrId u D)] K)
-    (hK' : ¬I ~[intro u ○ (test C ○ distrib u D)] K) : nonDummy u K = ∅ := by
-  obtain ⟨L, hIL, M, ⟨rfl, hC⟩, hLK⟩ := hK
-  rcases mem_distribOrId_iff.1 hLK with h | ⟨h, rfl⟩
-  · exact absurd ⟨L, hIL, L, ⟨rfl, hC⟩, h⟩ hK'
-  · exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦
-      (Set.nonempty_iff_ne_empty.1 (nonDummy_nonempty_iff.1 hne)) h
+/-- In an output of `⟨u⟩(D)` that is none of `_u(D)`, the dref `u` has no value. -/
+private theorem nonDummy_eq_empty_of_distribOrId (h : I ~[distribOrId u D] J)
+    (h' : ¬I ~[distrib u D] J) : nonDummy u J = ∅ := by
+  obtain ⟨hv, rfl⟩ := (mem_distribOrId_iff.1 h).resolve_left h'
+  exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦ (nonDummy_nonempty_iff.1 hne).ne_empty hv
 
 /-- Where `_u(D)` has an output after `u` is introduced, maximization over `⟨u⟩(D)` is
 maximization over `_u(D)`. -/
@@ -732,10 +735,7 @@ theorem mem_max_distribOrId_iff (hI : ∃ K, I ~[intro u ○ distrib u D] K) :
     I ~[max u (distribOrId u D)] J ↔ I ~[max u (distrib u D)] J := by
   refine mem_max_iff_of_subset (distrib_subset_distribOrId _ _) (fun K hK hK' ↦ ?_) ?_
   · obtain ⟨L, hIL, hLK⟩ := hK
-    rcases mem_distribOrId_iff.1 hLK with h | ⟨h, rfl⟩
-    · exact absurd ⟨L, hIL, h⟩ hK'
-    · exact Set.not_nonempty_iff_eq_empty.1 fun hne ↦
-        (Set.nonempty_iff_ne_empty.1 (nonDummy_nonempty_iff.1 hne)) h
+    exact nonDummy_eq_empty_of_distribOrId hLK fun h ↦ hK' ⟨L, hIL, h⟩
   · obtain ⟨K, L, hIL, hLK⟩ := hI
     obtain ⟨-, hne, hv, -⟩ := mem_distrib.1 hLK
     exact ⟨K, ⟨L, hIL, hLK⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
@@ -775,7 +775,8 @@ theorem mem_determiner_iff {q : Quantifier.Det E} {P P' : R → Update (Set S)}
     by_cases hex : ∃ K', K ~[intro u' ○ (test (structSubAll u' u) ○ distrib u' (P' u'))] K'
     · rw [maxSub, maxSub, mem_max_iff_of_subset
         (comp_subset_comp_right (distrib_subset_distribOrId _ _))
-        (fun K' hK' hK'' ↦ nonDummy_eq_empty_of_distribOrId hK' hK'')]
+        (fun K' ⟨L, hKL, M, hLM, hMK⟩ hK'' ↦
+          nonDummy_eq_empty_of_distribOrId hMK fun h ↦ hK'' ⟨L, hKL, M, hLM, h⟩)]
       obtain ⟨K', L, hKL, M, ⟨rfl, hC⟩, hLK'⟩ := hex
       obtain ⟨-, hne, hv, -⟩ := mem_distrib.1 hLK'
       exact ⟨K', ⟨L, hKL, L, ⟨rfl, hC⟩, hLK'⟩, nonDummy_nonempty_iff.2 (hv ▸ hne)⟩
@@ -1066,7 +1067,6 @@ theorem mem_determiner_iff_inter {q : Quantifier.Det E} {P P' : R → Update (Se
   simp only [determiner, mem_comp_test, mem_det]
   refine and_congr_right fun ⟨K, _, hKJ⟩ ↦ ?_
   rw [Set.inter_eq_right.2 (value_subset_of_mem_maxSub hP'.distribOrId hKJ)]
-
 
 end
 
