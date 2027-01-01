@@ -5,9 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.OrdConnected
 public import Linglib.Syntax.Spine.Complement
-public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -22,9 +20,6 @@ adverb class. A head is below another if it is merged lower.
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
 heads lower in the order, so the clause truncated at a head contains exactly those.
 
-The kinds of head that the labels name, mood, modality, tense, aspect, and Voice, are not intervals
-of the hierarchy: the anterior tense and the volitional modality lie among the aspects.
-
 ## Main definitions
 
 * `Cartography.Head`: the heads of the hierarchy, with their linear order.
@@ -35,7 +30,6 @@ of the hierarchy: the anterior tense and the volitional modality lie among the a
 
 * `Cartography.Head.mem_below_hierarchy_iff`: the heads below a head on the hierarchy are the heads
   lower in the order.
-* `Cartography.Head.not_isContiguous_family`: the kinds of head are not intervals of the hierarchy.
 
 ## Implementation notes
 
@@ -153,13 +147,6 @@ theorem pairwise_hierarchy : hierarchy.heads.Pairwise (· < ·) := by decide
 /-- The heads below a head on the hierarchy are the heads lower in the order. -/
 theorem mem_below_hierarchy_iff {c h : Head} : c ∈ hierarchy.below h ↔ c < h :=
   (Spine.mem_below_iff pairwise_hierarchy (mem_hierarchy h)).trans (and_iff_right (mem_hierarchy c))
-
-/-- No order on the kinds of head is coarsened by the hierarchy
-(`isContiguous_iff_exists_monotone`): the anterior tense and the volitional modality sit among the
-aspects. -/
-theorem not_isContiguous_family : ¬ IsContiguous family := by
-  unfold IsContiguous
-  decide
 
 end Head
 
