@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Autosegmental.Merge
-public import Linglib.Phonology.Autosegmental.Model
+public import Linglib.Phonology.Autosegmental.WithMerge.Basic
+public import Linglib.Phonology.Autosegmental.Model.Basic
 public import Linglib.Phonology.Autosegmental.Realization
 
 /-!
@@ -152,7 +152,7 @@ theorem isContained_ofMerge_mul_right (X Y : WithMerge m τ) :
   refine isContained_iff_exists_offset.2
     ⟨0, fun i ↦ ?_, fun i j p q h ↦ link_ofMerge_mul.2 (.inl h)⟩
   rcases eq_or_ne i m with rfl | hi
-  · simpa using OCP.prefix_mergeAppend _ _
+  · simpa using List.prefix_mergeAppend _ _
   · simp [hi]
 
 theorem isContained_ofMerge_mul_left (X Y : WithMerge m τ) :
@@ -160,7 +160,7 @@ theorem isContained_ofMerge_mul_left (X Y : WithMerge m τ) :
   refine isContained_iff_exists_offset.2 ⟨offset X Y, fun i ↦ ?_, fun i j p q h ↦
     link_ofMerge_mul.2 (.inr ⟨p, q, h, Nat.add_comm .., Nat.add_comm ..⟩)⟩
   rcases eq_or_ne i m with rfl | hi
-  · simp [offset, OCP.drop_mergeOffset_mergeAppend]
+  · simp [offset, List.drop_mergeOffset_mergeAppend]
   · simp [hi, offset]
 
 variable {g : S → AR τ}

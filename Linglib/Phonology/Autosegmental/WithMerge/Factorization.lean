@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Idempotent
 public import Linglib.Phonology.Autosegmental.Factorization
-public import Linglib.Phonology.Autosegmental.Reversal
+public import Linglib.Phonology.Autosegmental.WithMerge.Star
 public import Linglib.Phonology.Autosegmental.TwoTier
 
 /-!
@@ -125,11 +125,11 @@ theorem lastNode_mul : lastNode X * Y = toMerge ((ofMerge (X * Y)).drop fun i �
   have ho (i : ι) : offset X Y i = (if i = m then ((ofMerge X).word i).length - 1
       else ((ofMerge X).word i).length) + offset (lastNode X) Y i := by
     rcases eq_or_ne i m with rfl | hi
-    · simp [offset, ← OCP.mergeOffset_eq_add]
+    · simp [offset, ← List.mergeOffset_eq_add]
     · simp [offset, hi]
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
-    · simp [OCP.drop_mergeAppend]
+    · simp [List.drop_mergeAppend]
     · simp [hi]
   · simp only [link_drop, link_ofMerge_mul, not_link_lastNode, false_or, ho]
     refine ⟨fun ⟨p, q, hl, hr, hs⟩ ↦ .inr ⟨p, q, hl, by omega, by omega⟩, ?_⟩
@@ -160,7 +160,7 @@ theorem not_irreducible (h : (ofMerge X).word m ≠ []) : ¬ Irreducible X := fu
   · obtain ⟨Y, hY⟩ := hu.exists_right_inv
     have := congrArg (fun W ↦ (ofMerge W).word m) hY
     simp only [word_ofMerge_mul_self, ofMerge_one, word_one] at this
-    have := List.prefix_nil.1 (this ▸ OCP.prefix_mergeAppend _ _)
+    have := List.prefix_nil.1 (this ▸ List.prefix_mergeAppend _ _)
     simp [h] at this
 
 /-! ### Parts that share a node -/
@@ -176,11 +176,11 @@ theorem toMerge_take_mul_toMerge_drop {X : AR τ} {c : ι → ℕ} (hm : c m < (
       offset (toMerge (X.take (Function.update c m (c m + 1))) : WithMerge m τ)
         (toMerge (X.drop c)) i = c i := by
     rcases eq_or_ne i m with rfl | him
-    · simp [offset, OCP.mergeOffset_take_succ_drop hm]
+    · simp [offset, List.mergeOffset_take_succ_drop hm]
     · simp [offset, him, hi]
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
-    · simp [OCP.mergeAppend_take_succ_drop hm]
+    · simp [List.mergeAppend_take_succ_drop hm]
     · simp [hi]
   · simp only [link_ofMerge_mul, link_take, link_drop]
     constructor
@@ -327,7 +327,7 @@ variable [DecidableEq (τ upper)]
 
 private theorem offset_le (X Y : WithMerge upper τ) :
     offset X Y upper ≤ ((ofMerge X).word upper).length := by
-  simp only [offset, ↓reduceIte, OCP.mergeOffset]
+  simp only [offset, ↓reduceIte, List.mergeOffset]
   split_ifs <;> omega
 
 variable (τ) in
@@ -409,8 +409,8 @@ private theorem primitive_mul_inj {as as' : List α} {b b' : β}
   have hu := congrArg (fun W ↦ (ofMerge W).word upper) h
   have hl := congrArg (fun W ↦ (ofMerge W).word lower) h
   simp only [word_ofMerge_mul_self, word_ofMerge_mul_of_ne (show lower ≠ upper by decide)] at hu hl
-  obtain rfl : as = as' := (List.prefix_of_prefix_length_le (OCP.prefix_mergeAppend as _)
-    (hu ▸ OCP.prefix_mergeAppend as' _) hlen.le).eq_of_length hlen
+  obtain rfl : as = as' := (List.prefix_of_prefix_length_le (List.prefix_mergeAppend as _)
+    (hu ▸ List.prefix_mergeAppend as' _) hlen.le).eq_of_length hlen
   obtain rfl : b = b' := (List.cons.inj hl).1
   refine ⟨rfl, rfl, ?_⟩
   rw [mul_left_eq_mul_left_iff] at h
@@ -563,9 +563,9 @@ theorem collapseHom_primitive (as : List α) (b : β) :
   simp only [ofMerge_collapseHom, link_collapse_upper_lower, link_primitive, word_primitive_upper]
   constructor
   · rintro ⟨k, ⟨hk, rfl⟩, rfl⟩
-    exact ⟨OCP.runIdx_lt_length_destutter _ hk, rfl⟩
+    exact ⟨List.runIdx_lt_length_destutter _ hk, rfl⟩
   · rintro ⟨hp, rfl⟩
-    obtain ⟨k, hk, rfl⟩ := OCP.exists_runIdx_eq hp
+    obtain ⟨k, hk, rfl⟩ := List.exists_runIdx_eq hp
     exact ⟨k, ⟨hk, rfl⟩, rfl⟩
 
 variable (α β) in

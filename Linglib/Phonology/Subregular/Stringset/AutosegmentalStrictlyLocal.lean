@@ -6,10 +6,10 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Concept
-public import Linglib.Phonology.Autosegmental.Graph
-public import Linglib.Phonology.Autosegmental.Locality
-public import Linglib.Phonology.Autosegmental.Merge
-public import Linglib.Phonology.Autosegmental.Reversal
+public import Linglib.Phonology.Autosegmental.Model.Graph
+public import Linglib.Phonology.Autosegmental.Model.Locality
+public import Linglib.Phonology.Autosegmental.WithMerge.Basic
+public import Linglib.Phonology.Autosegmental.WithMerge.Star
 public import Linglib.Phonology.Subregular.Stringset.StrictlyLocal
 
 /-!

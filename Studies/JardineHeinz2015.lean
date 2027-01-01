@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Set.Finite.Lattice
-public import Linglib.Phonology.Autosegmental.MergeFactorization
+public import Linglib.Phonology.Autosegmental.WithMerge.Factorization
 public import Linglib.Phonology.Tone.Basic
 
 /-!

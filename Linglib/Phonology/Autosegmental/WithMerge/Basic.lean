@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Group.Submonoid.Operations
-public import Linglib.Phonology.Autosegmental.OCP
+public import Linglib.Phonology.Autosegmental.Collapse
 
 /-!
 # Merging concatenation of autosegmental representations
@@ -15,7 +15,7 @@ Jardine and Heinz concatenate two representations by bridging them and merging t
 melody tier, the last node of the first factor and the first node of the second become one node
 when they bear the same label, and that node keeps the lines of both. `AR.WithMerge m τ` is `AR τ`
 with this concatenation at melody tier `m` as its multiplication, the repointing of the bridging
-concatenation along `OCP.mergeIdx`; a string realizes as the product of its symbols' primitives.
+concatenation along `List.mergeIdx`; a string realizes as the product of its symbols' primitives.
 
 The merge happens at the seam only, so a primitive that itself violates the OCP keeps its
 violation. Collapsing every run after concatenating would merge it away. The two realizations
@@ -99,7 +99,7 @@ variable [DecidableEq ι] [DecidableEq (τ m)] (X Y : WithMerge m τ)
 
 /-- Where tier `i` of the second factor starts in a merging concatenation. -/
 def offset (i : ι) : ℕ :=
-  if i = m then OCP.mergeOffset ((ofMerge X).word m) ((ofMerge Y).word m)
+  if i = m then List.mergeOffset ((ofMerge X).word m) ((ofMerge Y).word m)
   else ((ofMerge X).word i).length
 
 section
@@ -107,25 +107,25 @@ variable {X Y}
 
 private theorem repointIdx_mergeIdx_of_lt {i : ι} {p : ℕ}
     (hp : p < ((ofMerge X).word i).length) :
-    repointIdx m (OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i p = p := by
+    repointIdx m (List.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i p = p := by
   rcases eq_or_ne i m with rfl | hi
-  · exact (repointIdx_self p).trans (OCP.mergeIdx_of_lt hp)
+  · exact (repointIdx_self p).trans (List.mergeIdx_of_lt hp)
   · exact repointIdx_of_ne hi p
 
 private theorem repointIdx_runIdx_append_left {X Y : AR τ} {i : ι} {p : ℕ}
     (hp : p < (X.word i).length) :
-    repointIdx m (OCP.runIdx (X.word m ++ Y.word m)) i p =
-      repointIdx m (OCP.runIdx (X.word m)) i p := by
+    repointIdx m (List.runIdx (X.word m ++ Y.word m)) i p =
+      repointIdx m (List.runIdx (X.word m)) i p := by
   rcases eq_or_ne i m with rfl | hi
   · simp only [repointIdx_self]
-    exact OCP.runIdx_append_left hp
+    exact List.runIdx_append_left hp
   · simp [hi]
 
 private theorem repointIdx_mergeIdx_add (i : ι) (p : ℕ) :
-    repointIdx m (OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i
+    repointIdx m (List.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i
       (((ofMerge X).word i).length + p) = offset X Y i + p := by
   rcases eq_or_ne i m with rfl | hi
-  · rw [repointIdx_self, OCP.mergeIdx_length_add]
+  · rw [repointIdx_self, List.mergeIdx_length_add]
     simp [offset]
   · simp [offset, hi]
 
@@ -136,19 +136,19 @@ merged, the last node of `X` and the first node of `Y` becoming one node when th
 same label. -/
 instance : Mul (WithMerge m τ) where
   mul X Y := toMerge <| (ofMerge X * ofMerge Y).repoint m
-    (OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
-    (f := OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
-    fun _ hp ↦ OCP.mergeIdx_lt (by simpa using hp)
+    (List.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
+    (f := List.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
+    fun _ hp ↦ List.mergeIdx_lt (by simpa using hp)
 
 theorem ofMerge_mul : ofMerge (X * Y) = (ofMerge X * ofMerge Y).repoint m
-    (OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
-    (f := OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
-    (fun _ hp ↦ OCP.mergeIdx_lt (by simpa using hp)) := rfl
+    (List.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
+    (f := List.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
+    (fun _ hp ↦ List.mergeIdx_lt (by simpa using hp)) := rfl
 
 variable {X Y}
 
 @[simp] theorem word_ofMerge_mul_self :
-    (ofMerge (X * Y)).word m = OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m) := by
+    (ofMerge (X * Y)).word m = List.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m) := by
   rw [ofMerge_mul]
   exact AR.word_repoint_self ..
 
@@ -186,13 +186,13 @@ variable {Z : WithMerge m τ}
 private theorem offset_mul_left (i : ι) :
     offset (X * Y) Z i = offset X (Y * Z) i + offset Y Z i := by
   rcases eq_or_ne i m with rfl | hi
-  · simp [offset, OCP.mergeOffset_mergeAppend_left]
+  · simp [offset, List.mergeOffset_mergeAppend_left]
   · simp [offset, hi]
 
 private theorem offset_mul_right {i : ι} (h : 0 < ((ofMerge Y).word i).length) :
     offset X (Y * Z) i = offset X Y i := by
   rcases eq_or_ne i m with rfl | hi
-  · simp [offset, OCP.mergeOffset_mergeAppend_right (List.length_pos_iff.mp h)]
+  · simp [offset, List.mergeOffset_mergeAppend_right (List.length_pos_iff.mp h)]
   · simp [offset, hi]
 
 end Offset
@@ -217,7 +217,7 @@ instance : Monoid (WithMerge m τ) where
   mul_assoc X Y Z := by
     refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
     · rcases eq_or_ne i m with rfl | hi
-      · simp [OCP.mergeAppend_assoc]
+      · simp [List.mergeAppend_assoc]
       · simp [hi]
     simp only [link_ofMerge_mul]
     constructor
@@ -244,13 +244,13 @@ Theorem 4. -/
 theorem noCrossing_ofMerge_mul (hX : (ofMerge X).NoCrossing) (hY : (ofMerge Y).NoCrossing) :
     (ofMerge (X * Y)).NoCrossing := by
   rw [ofMerge_mul]
-  exact (hX.mul hY).repoint _ OCP.mergeIdx_monotone
+  exact (hX.mul hY).repoint _ List.mergeIdx_monotone
 
 /-- Merging concatenation of OCP-clean factors is OCP-clean, the inductive step of
 [jardine-heinz-2015] Theorem 5. -/
 theorem isCleanAt_ofMerge_mul (hX : (ofMerge X).IsCleanAt m) (hY : (ofMerge Y).IsCleanAt m) :
     (ofMerge (X * Y)).IsCleanAt m := by
-  simpa [AR.IsCleanAt] using OCP.isClean_mergeAppend hX hY
+  simpa [AR.IsCleanAt] using hX.mergeAppend hY
 
 variable (m τ) in
 /-- The representations that obey the No-Crossing Constraint, as a submonoid under merging
@@ -279,12 +279,12 @@ section Collapse
 variable {X Y : AR τ}
 
 private theorem repointIdx_runIdx_append_right {i : ι} {p : ℕ} (hp : p < (Y.word i).length) :
-    repointIdx m (OCP.runIdx (X.word m ++ Y.word m)) i ((X.word i).length + p) =
+    repointIdx m (List.runIdx (X.word m ++ Y.word m)) i ((X.word i).length + p) =
       offset (toMerge (X.collapse m) : WithMerge m τ) (toMerge (Y.collapse m)) i +
-        repointIdx m (OCP.runIdx (Y.word m)) i p := by
+        repointIdx m (List.runIdx (Y.word m)) i p := by
   rcases eq_or_ne i m with rfl | hi
   · simp only [repointIdx_self, offset, ↓reduceIte, AR.word_collapse_self]
-    exact OCP.runIdx_append_right hp
+    exact List.runIdx_append_right hp
   · simp [offset, hi]
 
 variable (X Y) in
@@ -293,7 +293,7 @@ theorem collapse_mul :
       (toMerge (X.collapse m) * toMerge (Y.collapse m) : WithMerge m τ) := by
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
-    · simp [OCP.destutter_append]
+    · simp [List.destutter_ne_append]
     · simp [hi]
   simp only [AR.link_collapse, link_ofMerge_mul, AR.word_mul]
   constructor
@@ -337,11 +337,11 @@ theorem toMerge_mul_toMerge {X Y : AR τ}
     (toMerge X * toMerge Y : WithMerge m τ) = toMerge (X * Y) := by
   have ho (i : ι) : offset (toMerge X : WithMerge m τ) (toMerge Y) i = (X.word i).length := by
     rcases eq_or_ne i m with rfl | hi
-    · simp [offset, OCP.mergeOffset_of_forall h]
+    · simp [offset, List.mergeOffset_of_forall h]
     · simp [offset, hi]
   refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
-    · simp [OCP.mergeAppend_of_forall h]
+    · simp [List.mergeAppend_of_forall h]
     · simp [hi]
   · simp only [link_ofMerge_mul, ho, AR.link_mul]
     refine or_congr_right ⟨?_, fun ⟨hp, hq, hl⟩ ↦ ⟨_, _, hl, by omega, by omega⟩⟩

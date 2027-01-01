@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Fintype.Basic
-public import Linglib.Phonology.Autosegmental.OCP
+public import Linglib.Phonology.Autosegmental.Collapse
 public import Linglib.Phonology.Autosegmental.Realization
 public import Linglib.Phonology.Tone.Basic
 
@@ -111,7 +111,7 @@ theorem word_collapse_prod_map_toAR_upper (w : List AssociationState) :
   rw [AR.word_collapse_self, word_prod_map_toAR_upper]
   split_ifs with h
   · obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (List.count_pos_iff.2 h).ne'
-    rw [hn, OCP.destutter_replicate_succ]
+    rw [hn, List.destutter_ne_replicate_succ]
   · rw [List.count_eq_zero_of_not_mem h]
     rfl
 
@@ -119,7 +119,7 @@ theorem link_collapse_prod_map_toAR (w : List AssociationState) (k j : ℕ) :
     ((w.map toAR).prod.collapse .upper).Link .upper .lower k j ↔ k = 0 ∧ w[j]? = some .H := by
   rw [AR.link_collapse]
   simp only [repointIdx_self, repointIdx_of_ne (by decide : Tier.lower ≠ Tier.upper),
-    link_prod_map_toAR, word_prod_map_toAR_upper, OCP.runIdx_replicate]
+    link_prod_map_toAR, word_prod_map_toAR_upper, List.runIdx_replicate]
   constructor
   · rintro ⟨p, q, ⟨-, h⟩, rfl, rfl⟩
     exact ⟨rfl, h⟩

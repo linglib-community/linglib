@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.ModelTheory.Transduction
-public import Linglib.Phonology.Autosegmental.MergeFactorization
-public import Linglib.Phonology.Autosegmental.Model
+public import Linglib.Phonology.Autosegmental.WithMerge.Factorization
+public import Linglib.Phonology.Autosegmental.Model.Basic
 public import Linglib.Phonology.Tone.Basic
 
 /-!
@@ -107,7 +107,7 @@ variable [DecidableEq T]
 
 /-- The chain of correspondence that a subsegment belongs to. Adjacent subsegments correspond when
 they have the same tone. -/
-def chain (w : QR T) (p : ℕ) : ℕ := OCP.runIdx (tones w) p
+def chain (w : QR T) (p : ℕ) : ℕ := List.runIdx (tones w) p
 
 /-- (16): the autosegmental representation with an autosegment for each chain of corresponding
 subsegments, linked to the vowels of the subsegments in the chain. -/
@@ -131,11 +131,11 @@ theorem link_toAR {w : QR T} {r i : ℕ} : (toAR w).ofMerge.Link upper lower r i
   · rintro ⟨hi, j, hj, rfl⟩
     exact ⟨_, ⟨hi, by omega⟩, rfl⟩
 
-theorem chain_monotone (w : QR T) : Monotone (chain w) := OCP.runIdx_monotone _
+theorem chain_monotone (w : QR T) : Monotone (chain w) := List.runIdx_monotone _
 
 theorem chain_succ {w : QR T} {p : ℕ} (h : p + 1 < 3 * w.toList.length) :
     chain w (p + 1) = chain w p ∨ chain w (p + 1) = chain w p + 1 := by
-  rw [chain, OCP.runIdx_succ (by simpa using h)]
+  rw [chain, List.runIdx_succ (by simpa using h)]
   split_ifs <;> simp [chain]
 
 /-! ### The contours of vowels -/
@@ -159,7 +159,7 @@ theorem chain_eq_iff {w : QR T} {p q : ℕ} (hp : p + 1 < 3 * w.toList.length) (
     chain w p = chain w q ↔ (tones w)[p]? = (tones w)[q]? := by
   subst hq
   have h : p + 1 < (tones w).length := by simpa using hp
-  rw [chain, chain, OCP.runIdx_succ h, List.getElem?_eq_getElem h,
+  rw [chain, chain, List.runIdx_succ h, List.getElem?_eq_getElem h,
     List.getElem?_eq_getElem (by omega), Option.some_inj]
   split_ifs with h <;> simp [h]
 
@@ -334,7 +334,7 @@ theorem merged_lt {w : QR T} (v : QModel w) :
     (merged v).2 < ((toAR w).ofMerge.word (merged v).1).length := by
   obtain ⟨_ | _, p, hp⟩ := v
   · rw [merged_upper, word_upper_toAR]
-    exact OCP.runIdx_lt_length_destutter _ (by rwa [word_upper_split] at hp)
+    exact List.runIdx_lt_length_destutter _ (by rwa [word_upper_split] at hp)
   · rw [merged_lower, length_word_lower_toAR]
     exact hp.trans_eq (length_word_lower_split w)
 
@@ -343,7 +343,7 @@ theorem exists_merged_eq {w : QR T} (i : Tier) (p : ℕ)
   cases i with
   | upper =>
     rw [word_upper_toAR] at hp
-    obtain ⟨k, hk, rfl⟩ := OCP.exists_runIdx_eq hp
+    obtain ⟨k, hk, rfl⟩ := List.exists_runIdx_eq hp
     exact ⟨⟨upper, k, by rwa [word_upper_split]⟩, merged_upper _⟩
   | lower =>
     exact ⟨⟨lower, p, hp.trans_eq ((length_word_lower_toAR w).trans
@@ -371,7 +371,7 @@ theorem getElem?_merged {w : QR T} (v : QModel w) :
   obtain ⟨_ | _, p, hp⟩ := v
   · refine h upper hp ?_
     change ((toAR w).ofMerge.word upper)[chain w p]? = _
-    rw [word_upper_toAR, chain, OCP.getElem?_destutter_runIdx (by rwa [word_upper_split] at hp),
+    rw [word_upper_toAR, chain, List.getElem?_destutter_runIdx (by rwa [word_upper_split] at hp),
       word_upper_split]
   · exact h lower hp (congrArg (·[p]?) (word_collapse_of_ne (split w) upper (i := lower) nofun))
 
@@ -402,7 +402,7 @@ theorem succ_merged_iff {w : QR T} (u v : (mergeChains T).Output (QModel w)) :
         have h0 : (v.val.2 : ℕ) = 0 := by omega
         simp only [merged, h0, repointIdx]
         split_ifs
-        exacts [(OCP.runIdx_zero _).le, le_rfl]
+        exacts [(List.runIdx_zero _).le, le_rfl]
       omega
     let z : QModel w := ⟨v.val.1, v.val.2 - 1, (Nat.sub_le _ _).trans_lt v.val.2.2⟩
     have hz : (v.val.2 : ℕ) = z.2 + 1 := (Nat.sub_add_cancel hpos).symm
@@ -768,7 +768,7 @@ noncomputable def splitVowelsIso {w : QR T} (hw : ∀ s ∈ w.toList, IsCanonica
           BoundedFormula.realize_inf, tn hi 0 hx, realize_aLabel, Sum.elim_inr, sn]
         refine Iff.trans ?_ (tone i hi j fun y ↦
           ((toAR w).ofMerge.word y.1)[y.2]?.map (Sigma.mk _) = some _).symm
-        rw [word_upper_toAR, chain, OCP.getElem?_destutter_runIdx (by rw [length_tones]; omega),
+        rw [word_upper_toAR, chain, List.getElem?_destutter_runIdx (by rw [length_tones]; omega),
           word_upper_split]
     · obtain ⟨i, hi, hx⟩ := exists_place_eq (x 0)
       rcases hc : (x 0).copy with _ | j

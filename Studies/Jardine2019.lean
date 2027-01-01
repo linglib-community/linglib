@@ -281,7 +281,7 @@ private theorem isContained_plateau_boundary_iff {w : List Symbol} (hw : .fallin
   rw [isContained_plateau_iff, upperWord_eq, hword, ← hmap, ← hsub]
   refine ⟨fun ⟨a, h₀, h₁, h₂⟩ ↦ ?_, fun h ↦ exists_consecutive_of_sublist
     (List.isChain_destutter _ _) (fun z hz ↦ ?_)
-    ((OCP.IsClean.sublist_destutter_iff (by decide)).2 h)⟩
+    ((List.IsChain.sublist_destutter_ne_iff (by decide)).2 h)⟩
   · refine List.Sublist.trans ?_ (List.destutter_sublist (· ≠ ·) _)
     convert (List.take_sublist 3 _).trans (List.drop_sublist a _) using 1
     refine List.ext_getElem? fun i ↦ ?_
