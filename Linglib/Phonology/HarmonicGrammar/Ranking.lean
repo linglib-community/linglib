@@ -25,10 +25,13 @@ With real or natural weights the two agree only on bounded violations. If no con
 more than `m` times, the *exponential weighting* in base `m + 1` selects the optimal candidates of
 the ranking.
 
+Some comparisons come out the same under every positive weighting whose weights descend along the
+ranking. They are those in which, down to each rank, the better candidate has in total at most as
+many violations as the worse one.
+
 Not every weighting comes from a ranking, since two constraints can *gang up* on a third of greater
-weight. Japanese loanwords keep a voiced geminate, and keep a pair of voiced obstruents, but devoice
-a voiced geminate in a word with another voiced obstruent. A ranking that lets faithfulness beat
-each markedness constraint alone also lets it beat both together.
+weight. No ranking allows this, because the violation profiles better than a single violation of a
+constraint are closed under addition.
 
 ## Main definitions
 
@@ -47,12 +50,15 @@ each markedness constraint alone also lets it beat both together.
 * `OptimalityTheory.Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly
   ordered group selects the optimal candidates of every tableau if and only if its weights are
   positive and in Archimedean classes ordered by rank.
+* `OptimalityTheory.Ranking.Enumeration.forall_penalty_lt_iff`: a profile has a lower penalty than
+  another under every positive weighting that descends along the ranking if and only if the profiles
+  differ and no partial sum of the first exceeds that of the second.
+* `OptimalityTheory.Ranking.Enumeration.add_lt_single`: two profiles that are each better than a
+  single violation of a constraint are together better than it.
 * `OptimalityTheory.Ranking.Enumeration.exists_argmin_ne_optimal`: no weighting in an Archimedean
   monoid does so for two or more constraints.
 * `OptimalityTheory.ConstraintSystem.exists_weightedLanguage_eq_language`: with finitely many
   inputs, the language of each ranking is the weighted language of a positive weighting in `ℕ`.
-* `OptimalityTheory.ConstraintSystem.exists_weightedLanguage_ne_language`: a gang effect gives a
-  weighted language that is the language of no ranking.
 
 ## Implementation notes
 
@@ -64,15 +70,17 @@ the group `Lex (Fin n → ℤ)`; the failure in an Archimedean monoid needs no g
 
 Strictly ranked strata of weighted constraints have been proposed, to keep faithfulness and
 markedness constraints from ganging up, as has a grammar in which strictly dominating grammatical
-constraints combine with weighted pragmatic ones. A weighting in a linearly ordered group whose
-weights fall into `k` Archimedean classes should select the same candidates on every tableau as a
-weighting in `Lex (Fin k → ℝ)`: the constraints in `k` ranked strata, with real weights within each,
-by the Hahn embedding of the group the weights generate. Rankings would be the case of strata of one
-constraint, and real weightings the case of one stratum. This is not yet stated.
+constraints combine with weighted pragmatic ones. Both are weightings in `Lex (Fin k → ℝ)` whose
+weights each have a single nonzero coordinate. By the Hahn embedding, every weighting in a linearly
+ordered group should select the same candidates as one in `Lex (Fin k → ℝ)`, with `k` the number of
+Archimedean classes of nonzero elements in the group that the weights generate. That number can
+exceed the number of classes of the weights themselves, as it does for the weights `(1, 0)` and
+`(1, 1)` in `Lex (Fin 2 → ℤ)`. This is not yet stated.
 
 ## References
 
 * [prince-smolensky-1993]
+* [prince-2002b]
 * [smolensky-legendre-2006]
 * [pater-2009]
 * [bane-riggle-2010]
@@ -370,6 +378,178 @@ theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Ta
     fun p _ ↦ sum_nsmul_expWeighting_lt σ m p).mono
       (Set.image_subset_iff.2 fun c hc p ↦ hm c hc (σ p))
 
+/-! ### Descending weights -/
+
+section Descending
+
+variable {u v : Lex (Fin n → ℕ)}
+
+private theorem sum_nsmul_lt_of_accumulation [PartialOrder M] [IsOrderedCancelAddMonoid M]
+    {u v : Fin n → ℕ} {x : Fin n → M} {y : M} {d : ℕ} (hx : StrictAnti x)
+    (hpos : ∀ p, 0 < x p) (hy : 0 < y) (hxy : ∀ p, x p < y)
+    (h : ∀ k, ∑ p ∈ Iic k, u p ≤ d + ∑ p ∈ Iic k, v p) (hne : d ≠ 0 ∨ u ≠ v) :
+    ∑ p, u p • x p < d • y + ∑ p, v p • x p := by
+  induction n generalizing y d with
+  | zero =>
+    obtain hd | hd := hne
+    · simpa using nsmul_pos hy hd
+    · exact absurd (Subsingleton.elim u v) hd
+  | succ n ih =>
+    have h0 : u 0 ≤ d + v 0 := by
+      have hI : Iic (0 : Fin (n + 1)) = {0} := by ext; simp
+      simpa [hI] using h 0
+    obtain ⟨e, he⟩ := Nat.exists_eq_add_of_le h0
+    have htail (k : Fin n) : ∑ p ∈ Iic k, u p.succ ≤ e + ∑ p ∈ Iic k, v p.succ := by
+      have := h k.succ
+      have hI (f : Fin (n + 1) → ℕ) :
+          ∑ p ∈ Iic k.succ, f p = f 0 + ∑ p ∈ Iic k, f p.succ := by
+        simp only [← filter_ge_eq_Iic, sum_filter, Fin.sum_univ_succ, Fin.succ_le_succ_iff]
+        simp
+      rw [hI, hI] at this
+      omega
+    simp only [Fin.sum_univ_succ]
+    have key : d • x 0 + v 0 • x 0 = u 0 • x 0 + e • x 0 := by rw [← add_nsmul, ← add_nsmul, he]
+    have hle : d • x 0 ≤ d • y := nsmul_le_nsmul_right (hxy 0).le d
+    have hrest (hne' : e ≠ 0 ∨ (fun p : Fin n ↦ u p.succ) ≠ fun p ↦ v p.succ) :=
+      ih (hx.comp_strictMono (Fin.strictMono_succ)) (fun p ↦ hpos p.succ) (hpos 0)
+        (fun p ↦ hx (Fin.succ_pos p)) htail hne'
+    by_cases hcase : e ≠ 0 ∨ (fun p : Fin n ↦ u p.succ) ≠ fun p ↦ v p.succ
+    · calc _ < u 0 • x 0 + (e • x 0 + ∑ p : Fin n, v p.succ • x p.succ) :=
+            (add_lt_add_iff_left _).2 (hrest hcase)
+        _ = d • x 0 + (v 0 • x 0 + ∑ p : Fin n, v p.succ • x p.succ) := by
+            rw [← add_assoc, ← key, add_assoc]
+        _ ≤ _ := by gcongr
+    · push Not at hcase
+      obtain ⟨rfl, ht⟩ := hcase
+      have hd : d ≠ 0 := by
+        rintro rfl
+        refine (hne.resolve_left (by simp)) (funext fun p ↦ ?_)
+        cases p using Fin.cases with
+        | zero => omega
+        | succ p => exact congrFun ht p
+      have ht' (p : Fin n) : u p.succ = v p.succ := congrFun ht p
+      simp only [ht', zero_nsmul, add_zero] at key ⊢
+      rw [← key, add_assoc]
+      exact add_lt_add_of_lt_of_le (nsmul_lt_nsmul_right hd (hxy 0)) le_rfl
+
+theorem lt_of_sum_Iic_le (hne : u ≠ v)
+    (h : ∀ k, ∑ p ∈ Iic k, ofLex u p ≤ ∑ p ∈ Iic k, ofLex v p) : u < v := by
+  refine hne.lt_or_gt.resolve_right ?_
+  rintro ⟨k, hk, hlt⟩
+  exact (h k).not_gt (sum_lt_sum (fun p hp ↦ (mem_Iic.1 hp).lt_or_eq.elim (fun hp ↦ (hk p hp).le)
+    fun hp ↦ hp ▸ hlt.le) ⟨k, mem_Iic.2 le_rfl, hlt⟩)
+
+/-- A violation profile has a lower penalty than another under every positive weighting whose
+weights descend along the ranking iff the two differ and no partial sum of the first, down to any
+rank, exceeds that of the second. This is the *Anything Goes* theorem of [prince-2002b]. -/
+theorem forall_penalty_lt_iff [PartialOrder M] [IsOrderedCancelAddMonoid M]
+    (hM : ∃ ε : M, 0 < ε) (σ : Ranking.Enumeration ι n) :
+    (∀ w : ι → M, (∀ i, 0 < w i) → StrictAnti (w ∘ σ) → σ.penalty w u < σ.penalty w v) ↔
+      u ≠ v ∧ ∀ k, ∑ p ∈ Iic k, ofLex u p ≤ ∑ p ∈ Iic k, ofLex v p := by
+  obtain ⟨ε, hε⟩ := hM
+  -- a descending weighting with `B` added to the weights of the constraints up to rank `k`
+  let x (B : ℕ) (k p : Fin n) : ℕ := (if p ≤ k then B else 0) + (p.rev + 1)
+  have hx (B : ℕ) (k : Fin n) : StrictAnti (x B k) := fun p q hpq ↦ by
+    have : (q.rev : ℕ) < p.rev := Fin.rev_lt_rev.2 hpq
+    simp only [x]
+    split_ifs <;> omega
+  have hpen (B : ℕ) (k : Fin n) (a : Lex (Fin n → ℕ)) :
+      σ.penalty (fun i ↦ x B k (σ.symm i) • ε) a =
+        ((∑ p ∈ Iic k, ofLex a p) * B + ∑ p, ofLex a p * (p.rev + 1)) • ε := by
+    simp only [penalty_apply, Equiv.symm_apply_apply, smul_smul, sum_nsmul_assoc, x, mul_add,
+      sum_add_distrib, mul_ite, mul_zero, ← filter_ge_eq_Iic, sum_filter, sum_mul, ite_mul,
+      zero_mul]
+  constructor
+  · intro h
+    have h' (B : ℕ) (k : Fin n) := h (fun i ↦ x B k (σ.symm i) • ε)
+      (fun i ↦ nsmul_pos hε (by simp [x])) fun p q hpq ↦ by
+        simpa using nsmul_lt_nsmul_left hε (hx B k hpq)
+    refine ⟨?_, fun k ↦ ?_⟩
+    · rintro rfl
+      exact (h (fun i ↦ ((σ.symm i).rev + 1 : ℕ) • ε) (fun i ↦ nsmul_pos hε (by simp))
+        fun p q hpq ↦ by
+          have : (q.rev : ℕ) < p.rev := Fin.rev_lt_rev.2 hpq
+          simpa using nsmul_lt_nsmul_left hε (Nat.succ_lt_succ this)).false
+    · by_contra! hk
+      have := h' (∑ p, ofLex v p * (p.rev + 1)) k
+      rw [hpen, hpen] at this
+      refine this.not_ge (nsmul_le_nsmul_left hε.le ?_)
+      have := Nat.mul_le_mul_right (∑ p, ofLex v p * (p.rev + 1)) (Nat.succ_le_of_lt hk)
+      rw [Nat.succ_mul] at this
+      omega
+  · rintro ⟨hne, h⟩ w hw hanti
+    have := sum_nsmul_lt_of_accumulation (d := 0) (y := ∑ p, w (σ p) + ε) hanti (fun p ↦ hw _)
+      (add_pos_of_nonneg_of_pos (sum_nonneg fun p _ ↦ (hw _).le) hε)
+      (fun p ↦ lt_add_of_le_of_pos (single_le_sum (fun p _ ↦ (hw (σ p)).le) (mem_univ p)) hε)
+      (by simpa using h) (.inr fun e ↦ hne (ofLex.injective e))
+    simpa [penalty_apply] using this
+
+private theorem mem_argmin_comp_iff {α β γ : Type*} [Preorder γ] [DecidableLE γ] {s : Finset α}
+    {g : α → β} {f : β → γ} {c : α} (hc : c ∈ s) (h : ∀ d ∈ s, g c ≠ g d → f (g c) < f (g d))
+    {d : α} : d ∈ s.argmin (fun a ↦ f (g a)) ↔ d ∈ s ∧ g c = g d := by
+  rw [mem_argmin]
+  refine and_congr_right fun hd ↦ ⟨fun hmin ↦ ?_, fun e b hb ↦ ?_⟩
+  · by_contra hne
+    exact (h d hd hne).not_ge (hmin c hc)
+  · obtain hb' | hb' := eq_or_ne (g c) (g b)
+    · rw [← e, hb']
+    · exact e ▸ (h b hb hb').le
+
+/-- If down to each rank a candidate has in total at most as many violations as every other, then
+every positive weighting whose weights descend along the ranking selects the optimal candidates
+([prince-2002b]). -/
+theorem argmin_eq_optimal_of_sum_Iic_le [Fintype ι] [PartialOrder M] [IsOrderedCancelAddMonoid M]
+    [DecidableLE M] (σ : Ranking.Enumeration ι n) {w : ι → M} (hw : ∀ i, 0 < w i)
+    (hanti : StrictAnti (w ∘ σ)) {T : Tableau C ι} {s : Finset C} {c : C} (hc : c ∈ s)
+    (h : ∀ d ∈ s, ∀ k, ∑ p ∈ Iic k, T c (σ p) ≤ ∑ p ∈ Iic k, T d (σ p)) :
+    s.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T s := by
+  simp only [← penalty_profile σ]
+  ext d
+  rw [mem_argmin_comp_iff hc fun d hd hne ↦ ?_]
+  · exact (mem_argmin_comp_iff (f := id) hc fun d hd hne ↦ lt_of_sum_Iic_le hne (h d hd)).symm
+  · obtain ⟨p, -⟩ := Function.ne_iff.1 fun e ↦ hne (ofLex.injective e)
+    exact (forall_penalty_lt_iff ⟨_, hw (σ p)⟩ σ).2 ⟨hne, h d hd⟩ w hw hanti
+
+end Descending
+
+/-! ### Gang effects -/
+
+theorem lt_single_iff {u : Lex (Fin n → ℕ)} {p : Fin n} :
+    u < toLex (Pi.single p 1) ↔ ∀ q ≤ p, ofLex u q = 0 := by
+  constructor
+  · rintro ⟨q, hq, hlt⟩
+    have hlt' : ofLex u q < (Pi.single p 1 : Fin n → ℕ) q := hlt
+    obtain rfl : q = p := by by_contra hne; simp [hne] at hlt'
+    intro r hr
+    obtain rfl | hr := hr.eq_or_lt
+    · simpa using hlt'
+    · exact (hq r hr).trans (by simp [hr.ne])
+  · exact fun h ↦ ⟨p, fun j hj ↦ (h j hj.le).trans (by simp [hj.ne]), by
+      change ofLex u p < (Pi.single p 1 : Fin n → ℕ) p
+      simp [h p le_rfl]⟩
+
+/-- No gang effect arises under a ranking: two profiles that are each better than a single violation
+of a constraint are together better than it. Under a weighting, two weights below a third can have a
+sum above it ([pater-2009]). -/
+theorem add_lt_single {p : Fin n} {u v : Lex (Fin n → ℕ)} (hu : u < toLex (Pi.single p 1))
+    (hv : v < toLex (Pi.single p 1)) : u + v < toLex (Pi.single p 1) := by
+  rw [lt_single_iff] at *
+  exact fun q hq ↦ by
+    change ofLex u q + ofLex v q = 0
+    rw [hu q hq, hv q hq]
+
+/-- If a candidate's violations split into two parts, each better than a single violation of `i`
+under a ranking, then together they are better than it. -/
+theorem profileAddEquiv_add_lt_single [DecidableEq ι] (σ : Ranking.Enumeration ι n) {i : ι}
+    {a b : ι → ℕ} (ha : σ.profileAddEquiv a < σ.profileAddEquiv (Pi.single i 1))
+    (hb : σ.profileAddEquiv b < σ.profileAddEquiv (Pi.single i 1)) :
+    σ.profileAddEquiv (a + b) < σ.profileAddEquiv (Pi.single i 1) := by
+  have h : σ.profileAddEquiv (Pi.single i 1) = toLex (Pi.single (σ.symm i) 1) :=
+    ofLex.injective <| funext fun p ↦ by
+      simp [Pi.single_apply, Equiv.eq_symm_apply]
+  rw [map_add, h]
+  exact add_lt_single (h ▸ ha) (h ▸ hb)
+
 /-! ### Weightings in an Archimedean monoid -/
 
 /-- No weighting in an Archimedean monoid selects the optimal candidates of every tableau under a
@@ -426,58 +606,6 @@ theorem exists_weightedLanguage_eq_language [Finite I] (S : ConstraintSystem I O
     S.weightedLanguage_expWeighting r fun i o ho k ↦ ?_⟩
   exact (le_sup (mem_univ k)).trans <| (le_sup (f := fun o ↦ univ.sup (S.marks i o)) ho).trans <|
     le_sup (f := fun i ↦ (S.gen i).sup fun o ↦ univ.sup (S.marks i o)) (mem_univ i)
-
-/-- Two constraints can gang up on a third of greater weight: some system whose marks are at most
-one has, under a positive weighting, a weighted language that is the language of no ranking
-([pater-2009]). -/
-theorem exists_weightedLanguage_ne_language [DecidableEq ι] {a b c : ι} (hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) :
-    ∃ (S : ConstraintSystem (Fin 3) Bool ι) (w : ι → ℕ), (∀ k, 0 < w k) ∧
-      (∀ i o k, S.marks i o k ≤ 1) ∧
-      ∀ {m} (r : Ranking.Enumeration ι m), S.weightedLanguage w ≠ S.language r := by
-  -- `a` is faithfulness, violated by `false`; the faithful `true` violates both `b` and `c` at
-  -- input `0`, only `b` at input `1` and only `c` at input `2`; the weights double Pater's
-  let S : ConstraintSystem (Fin 3) Bool ι :=
-    ⟨fun _ ↦ {true, false}, fun i o k ↦ if o then
-      (if i ≠ 2 ∧ k = b then 1 else 0) + (if i ≠ 1 ∧ k = c then 1 else 0)
-      else if k = a then 1 else 0⟩
-  let w : ι → ℕ := fun k ↦ if k = a then 3 else 2
-  refine ⟨S, w, fun k ↦ ?_, fun i o k ↦ ?_, fun r h ↦ ?_⟩
-  · simp only [w]; split_ifs <;> norm_num
-  · cases o <;> simp only [S] <;> split_ifs <;> simp_all
-  have h0 : true ∉ S.language r 0 := by
-    rw [← h]
-    simp [weightedLanguage, mem_argmin, S, Fintype.linearCombination_apply, add_mul,
-      sum_add_distrib]
-    simp [w, hab.symm, hac.symm]
-  have h1 : false ∉ S.language r 1 := by
-    rw [← h]
-    simp [weightedLanguage, mem_argmin, S, Fintype.linearCombination_apply]
-    simp [w, hab.symm]
-  have h2 : false ∉ S.language r 2 := by
-    rw [← h]
-    simp [weightedLanguage, mem_argmin, S, Fintype.linearCombination_apply]
-    simp [w, hac.symm]
-  -- each loser is beaten by a constraint that dominates every constraint preferring it
-  have p0 := (Ranking.Enumeration.mem_optimal_iff_pair (σ := r) (T := S.marks 0) rfl).not.1 h0
-  have p1 := (Ranking.Enumeration.mem_optimal_iff_pair (σ := r) (T := S.marks 1)
-    (pair_comm _ _)).not.1 h1
-  have p2 := (Ranking.Enumeration.mem_optimal_iff_pair (σ := r) (T := S.marks 2)
-    (pair_comm _ _)).not.1 h2
-  rw [not_not, Ranking.Enumeration.profile_lt_iff_exists_dominates] at p0 p1 p2
-  obtain ⟨k0, hk0, hd0⟩ := p0
-  obtain ⟨k1, hk1, hd1⟩ := p1
-  obtain ⟨k2, hk2, hd2⟩ := p2
-  have e1 : k1 = a := by by_contra hk; simp [S, hk] at hk1
-  have e2 : k2 = a := by by_contra hk; simp [S, hk] at hk2
-  have hab' := e1 ▸ hd1 b (by simp [S, hab.symm])
-  have hac' := e2 ▸ hd2 c (by simp [S, hac.symm])
-  have hka := hd0 a (by simp [S, hab, hac])
-  obtain rfl | rfl : k0 = b ∨ k0 = c := by
-    by_contra hk
-    simp [S, (not_or.1 hk).1, (not_or.1 hk).2] at hk0
-  · exact lt_asymm hab' hka
-  · exact lt_asymm hac' hka
 
 end ConstraintSystem
 

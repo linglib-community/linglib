@@ -1,0 +1,727 @@
+{
+  "description": "The Japanese loanwords of Pater's argument from cumulative devoicing: words with two voiced obstruents, near-minimal pairs of voiced and voiceless geminates, and words with a voiced geminate and another voiced obstruent, each related to its variant with the geminate devoiced.",
+  "ParameterTable": [
+    {
+      "ID": "bagi_",
+      "Name": "baɡiː",
+      "Description": "buggy"
+    },
+    {
+      "ID": "bogi_",
+      "Name": "boɡiː",
+      "Description": "bogey"
+    },
+    {
+      "ID": "bobu",
+      "Name": "bobu",
+      "Description": "Bob"
+    },
+    {
+      "ID": "bagu",
+      "Name": "baɡu",
+      "Description": "bug"
+    },
+    {
+      "ID": "dagu",
+      "Name": "daɡu",
+      "Description": "Doug"
+    },
+    {
+      "ID": "giga",
+      "Name": "ɡiɡa",
+      "Description": "giga"
+    },
+    {
+      "ID": "web_u",
+      "Name": "webːu",
+      "Description": "web"
+    },
+    {
+      "ID": "wip_u",
+      "Name": "wipːu",
+      "Description": "whipped (cream)"
+    },
+    {
+      "ID": "sunob_u",
+      "Name": "sunobːu",
+      "Description": "snob"
+    },
+    {
+      "ID": "sutop_u",
+      "Name": "sutopːu",
+      "Description": "stop"
+    },
+    {
+      "ID": "hab_uru",
+      "Name": "habːuru",
+      "Description": "Hubble"
+    },
+    {
+      "ID": "kap_uru",
+      "Name": "kapːuru",
+      "Description": "couple"
+    },
+    {
+      "ID": "kid_o",
+      "Name": "kidːo",
+      "Description": "kid"
+    },
+    {
+      "ID": "kit_o",
+      "Name": "kitːo",
+      "Description": "kit"
+    },
+    {
+      "ID": "red_o",
+      "Name": "redːo",
+      "Description": "red"
+    },
+    {
+      "ID": "autoret_o",
+      "Name": "autoretːo",
+      "Description": "outlet"
+    },
+    {
+      "ID": "hed_o",
+      "Name": "hedːo",
+      "Description": "head"
+    },
+    {
+      "ID": "met_o",
+      "Name": "metːo",
+      "Description": "helmet"
+    },
+    {
+      "ID": "gud_o",
+      "Name": "ɡudːo",
+      "Description": "good"
+    },
+    {
+      "ID": "gut_o",
+      "Name": "ɡutːo",
+      "Description": "good"
+    },
+    {
+      "ID": "bed_o",
+      "Name": "bedːo",
+      "Description": "bed"
+    },
+    {
+      "ID": "bet_o",
+      "Name": "betːo",
+      "Description": "bed"
+    },
+    {
+      "ID": "dored_o",
+      "Name": "doredːo",
+      "Description": "dredlocks"
+    },
+    {
+      "ID": "doret_o",
+      "Name": "doretːo",
+      "Description": "dredlocks"
+    },
+    {
+      "ID": "bad_o",
+      "Name": "badːo",
+      "Description": "bad"
+    },
+    {
+      "ID": "bat_o",
+      "Name": "batːo",
+      "Description": "bad"
+    },
+    {
+      "ID": "deibid_o",
+      "Name": "deibidːo",
+      "Description": "David"
+    },
+    {
+      "ID": "deibit_o",
+      "Name": "deibitːo",
+      "Description": "David"
+    },
+    {
+      "ID": "dog_u",
+      "Name": "doɡːu",
+      "Description": "dog"
+    },
+    {
+      "ID": "dok_u",
+      "Name": "dokːu",
+      "Description": "dog"
+    },
+    {
+      "ID": "bag_u",
+      "Name": "baɡːu",
+      "Description": "bag"
+    },
+    {
+      "ID": "bak_u",
+      "Name": "bakːu",
+      "Description": "bag"
+    },
+    {
+      "ID": "bud_a",
+      "Name": "budːa",
+      "Description": "Buddha"
+    },
+    {
+      "ID": "but_a",
+      "Name": "butːa",
+      "Description": "Buddha"
+    },
+    {
+      "ID": "dorag_u",
+      "Name": "doraɡːu",
+      "Description": "drug"
+    },
+    {
+      "ID": "dorak_u",
+      "Name": "dorakːu",
+      "Description": "drug"
+    },
+    {
+      "ID": "big_u",
+      "Name": "biɡːu",
+      "Description": "big"
+    },
+    {
+      "ID": "bik_u",
+      "Name": "bikːu",
+      "Description": "big"
+    }
+  ],
+  "LexemeTable": [
+    {
+      "ID": "bagi_",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bagi_"
+    },
+    {
+      "ID": "bogi_",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bogi_"
+    },
+    {
+      "ID": "bobu",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bobu"
+    },
+    {
+      "ID": "bagu",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bagu"
+    },
+    {
+      "ID": "dagu",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dagu"
+    },
+    {
+      "ID": "giga",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "giga"
+    },
+    {
+      "ID": "web_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "web_u"
+    },
+    {
+      "ID": "wip_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "wip_u"
+    },
+    {
+      "ID": "sunob_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "sunob_u"
+    },
+    {
+      "ID": "sutop_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "sutop_u"
+    },
+    {
+      "ID": "hab_uru",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "hab_uru"
+    },
+    {
+      "ID": "kap_uru",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "kap_uru"
+    },
+    {
+      "ID": "kid_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "kid_o"
+    },
+    {
+      "ID": "kit_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "kit_o"
+    },
+    {
+      "ID": "red_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "red_o"
+    },
+    {
+      "ID": "autoret_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "autoret_o"
+    },
+    {
+      "ID": "hed_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "hed_o"
+    },
+    {
+      "ID": "met_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "met_o"
+    },
+    {
+      "ID": "gud_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "gud_o"
+    },
+    {
+      "ID": "gut_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "gut_o"
+    },
+    {
+      "ID": "bed_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bed_o"
+    },
+    {
+      "ID": "bet_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bet_o"
+    },
+    {
+      "ID": "dored_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dored_o"
+    },
+    {
+      "ID": "doret_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "doret_o"
+    },
+    {
+      "ID": "bad_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bad_o"
+    },
+    {
+      "ID": "bat_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bat_o"
+    },
+    {
+      "ID": "deibid_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "deibid_o"
+    },
+    {
+      "ID": "deibit_o",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "deibit_o"
+    },
+    {
+      "ID": "dog_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dog_u"
+    },
+    {
+      "ID": "dok_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dok_u"
+    },
+    {
+      "ID": "bag_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bag_u"
+    },
+    {
+      "ID": "bak_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bak_u"
+    },
+    {
+      "ID": "bud_a",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bud_a"
+    },
+    {
+      "ID": "but_a",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "but_a"
+    },
+    {
+      "ID": "dorag_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dorag_u"
+    },
+    {
+      "ID": "dorak_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "dorak_u"
+    },
+    {
+      "ID": "big_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "big_u"
+    },
+    {
+      "ID": "bik_u",
+      "Language_ID": "nucl1643",
+      "Parameter_ID": "bik_u"
+    }
+  ],
+  "FormTable": [
+    {
+      "ID": "pater2009_bagi_",
+      "Lexeme_ID": "bagi_",
+      "Form": "baɡiː",
+      "Segments": ["b", "a", "ɡ", "iː"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_bogi_",
+      "Lexeme_ID": "bogi_",
+      "Form": "boɡiː",
+      "Segments": ["b", "o", "ɡ", "iː"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_bobu",
+      "Lexeme_ID": "bobu",
+      "Form": "bobu",
+      "Segments": ["b", "o", "b", "u"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_bagu",
+      "Lexeme_ID": "bagu",
+      "Form": "baɡu",
+      "Segments": ["b", "a", "ɡ", "u"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_dagu",
+      "Lexeme_ID": "dagu",
+      "Form": "daɡu",
+      "Segments": ["d", "a", "ɡ", "u"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_giga",
+      "Lexeme_ID": "giga",
+      "Form": "ɡiɡa",
+      "Segments": ["ɡ", "i", "ɡ", "a"],
+      "Source": ["pater-2009[(19)]"]
+    },
+    {
+      "ID": "pater2009_web_u",
+      "Lexeme_ID": "web_u",
+      "Form": "webːu",
+      "Segments": ["w", "e", "bː", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_wip_u",
+      "Lexeme_ID": "wip_u",
+      "Form": "wipːu",
+      "Segments": ["w", "i", "pː", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_sunob_u",
+      "Lexeme_ID": "sunob_u",
+      "Form": "sunobːu",
+      "Segments": ["s", "u", "n", "o", "bː", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_sutop_u",
+      "Lexeme_ID": "sutop_u",
+      "Form": "sutopːu",
+      "Segments": ["s", "u", "t", "o", "pː", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_hab_uru",
+      "Lexeme_ID": "hab_uru",
+      "Form": "habːuru",
+      "Segments": ["h", "a", "bː", "u", "r", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_kap_uru",
+      "Lexeme_ID": "kap_uru",
+      "Form": "kapːuru",
+      "Segments": ["k", "a", "pː", "u", "r", "u"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_kid_o",
+      "Lexeme_ID": "kid_o",
+      "Form": "kidːo",
+      "Segments": ["k", "i", "dː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_kit_o",
+      "Lexeme_ID": "kit_o",
+      "Form": "kitːo",
+      "Segments": ["k", "i", "tː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_red_o",
+      "Lexeme_ID": "red_o",
+      "Form": "redːo",
+      "Segments": ["r", "e", "dː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_autoret_o",
+      "Lexeme_ID": "autoret_o",
+      "Form": "autoretːo",
+      "Segments": ["a", "u", "t", "o", "r", "e", "tː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_hed_o",
+      "Lexeme_ID": "hed_o",
+      "Form": "hedːo",
+      "Segments": ["h", "e", "dː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_met_o",
+      "Lexeme_ID": "met_o",
+      "Form": "metːo",
+      "Segments": ["m", "e", "tː", "o"],
+      "Source": ["pater-2009[(20)]"]
+    },
+    {
+      "ID": "pater2009_gud_o",
+      "Lexeme_ID": "gud_o",
+      "Form": "ɡudːo",
+      "Segments": ["ɡ", "u", "dː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_gut_o",
+      "Lexeme_ID": "gut_o",
+      "Form": "ɡutːo",
+      "Segments": ["ɡ", "u", "tː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bed_o",
+      "Lexeme_ID": "bed_o",
+      "Form": "bedːo",
+      "Segments": ["b", "e", "dː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bet_o",
+      "Lexeme_ID": "bet_o",
+      "Form": "betːo",
+      "Segments": ["b", "e", "tː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dored_o",
+      "Lexeme_ID": "dored_o",
+      "Form": "doredːo",
+      "Segments": ["d", "o", "r", "e", "dː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_doret_o",
+      "Lexeme_ID": "doret_o",
+      "Form": "doretːo",
+      "Segments": ["d", "o", "r", "e", "tː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bad_o",
+      "Lexeme_ID": "bad_o",
+      "Form": "badːo",
+      "Segments": ["b", "a", "dː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bat_o",
+      "Lexeme_ID": "bat_o",
+      "Form": "batːo",
+      "Segments": ["b", "a", "tː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_deibid_o",
+      "Lexeme_ID": "deibid_o",
+      "Form": "deibidːo",
+      "Segments": ["d", "e", "i", "b", "i", "dː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_deibit_o",
+      "Lexeme_ID": "deibit_o",
+      "Form": "deibitːo",
+      "Segments": ["d", "e", "i", "b", "i", "tː", "o"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dog_u",
+      "Lexeme_ID": "dog_u",
+      "Form": "doɡːu",
+      "Segments": ["d", "o", "ɡː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dok_u",
+      "Lexeme_ID": "dok_u",
+      "Form": "dokːu",
+      "Segments": ["d", "o", "kː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bag_u",
+      "Lexeme_ID": "bag_u",
+      "Form": "baɡːu",
+      "Segments": ["b", "a", "ɡː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bak_u",
+      "Lexeme_ID": "bak_u",
+      "Form": "bakːu",
+      "Segments": ["b", "a", "kː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bud_a",
+      "Lexeme_ID": "bud_a",
+      "Form": "budːa",
+      "Segments": ["b", "u", "dː", "a"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_but_a",
+      "Lexeme_ID": "but_a",
+      "Form": "butːa",
+      "Segments": ["b", "u", "tː", "a"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dorag_u",
+      "Lexeme_ID": "dorag_u",
+      "Form": "doraɡːu",
+      "Segments": ["d", "o", "r", "a", "ɡː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dorak_u",
+      "Lexeme_ID": "dorak_u",
+      "Form": "dorakːu",
+      "Segments": ["d", "o", "r", "a", "kː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_big_u",
+      "Lexeme_ID": "big_u",
+      "Form": "biɡːu",
+      "Segments": ["b", "i", "ɡː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bik_u",
+      "Lexeme_ID": "bik_u",
+      "Form": "bikːu",
+      "Segments": ["b", "i", "kː", "u"],
+      "Source": ["pater-2009[(21)]"]
+    }
+  ],
+  "FormRelationTable": [
+    {
+      "ID": "pater2009_gud_o_gut_o",
+      "Form_ID": "pater2009_gud_o",
+      "Target_ID": "pater2009_gut_o",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bed_o_bet_o",
+      "Form_ID": "pater2009_bed_o",
+      "Target_ID": "pater2009_bet_o",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dored_o_doret_o",
+      "Form_ID": "pater2009_dored_o",
+      "Target_ID": "pater2009_doret_o",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bad_o_bat_o",
+      "Form_ID": "pater2009_bad_o",
+      "Target_ID": "pater2009_bat_o",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_deibid_o_deibit_o",
+      "Form_ID": "pater2009_deibid_o",
+      "Target_ID": "pater2009_deibit_o",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dog_u_dok_u",
+      "Form_ID": "pater2009_dog_u",
+      "Target_ID": "pater2009_dok_u",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bag_u_bak_u",
+      "Form_ID": "pater2009_bag_u",
+      "Target_ID": "pater2009_bak_u",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_bud_a_but_a",
+      "Form_ID": "pater2009_bud_a",
+      "Target_ID": "pater2009_but_a",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_dorag_u_dorak_u",
+      "Form_ID": "pater2009_dorag_u",
+      "Target_ID": "pater2009_dorak_u",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    },
+    {
+      "ID": "pater2009_big_u_bik_u",
+      "Form_ID": "pater2009_big_u",
+      "Target_ID": "pater2009_bik_u",
+      "Relation": "devoicing",
+      "Source": ["pater-2009[(21)]"]
+    }
+  ]
+}
