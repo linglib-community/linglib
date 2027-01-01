@@ -4,6 +4,7 @@ public import Linglib.Languages.Romance.French.Conjugation
 public import Linglib.Morphology.Inflection.Paradigm.Word
 public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Category.Verb.Basic
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # French verbs

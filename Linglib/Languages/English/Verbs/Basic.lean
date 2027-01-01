@@ -9,6 +9,7 @@ public import Linglib.Syntax.Clause.Complementation
 public import Linglib.Languages.English.Inflection
 public import Linglib.Languages.English.Adpositions
 public import Linglib.Languages.English.Verbs.Infinitive
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # English verbs

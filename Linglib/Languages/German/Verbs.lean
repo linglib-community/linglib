@@ -9,6 +9,7 @@ public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Voice.Basic
 public import Linglib.Syntax.Voice.ParticipantCoding
 public import Linglib.Syntax.Voice.Alternation
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # German verbs

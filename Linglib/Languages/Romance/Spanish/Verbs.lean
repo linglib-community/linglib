@@ -2,6 +2,7 @@ module
 
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Languages.Romance.Spanish.Voice
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # Spanish verbs
