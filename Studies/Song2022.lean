@@ -83,7 +83,7 @@ theorem not_isTrans_selects : ¬ IsTrans Item Selects := fun h ↦ by
   obtain ⟨-, h₁, h₂⟩ := selects_quechua
   exact (by decide +kernel : ¬ Selects .firstPerson .progressive) (h.trans _ _ _ h₁ h₂)
 
-/-- No linear order of the heads contains selection in Norwegian, and none contains it in Quechua. -/
+/-- No linear order of the heads contains selection in Norwegian, and none does in Quechua. -/
 theorem not_isLinearOrder {s : Item → Item → Prop} [IsLinearOrder Item s] :
     ¬ (s .possibly .negation ∧ s .negation .always ∧ s .always .possibly) ∧
       ¬ (s .progressive .firstPerson ∧ s .firstPerson .desiderative ∧
