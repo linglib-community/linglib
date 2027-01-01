@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.ConstituentStructure
 public import Mathlib.Data.Fintype.EquivFin
@@ -25,8 +24,6 @@ whose exponent is already supplied, on the view that a root brings its phonology
 
 * `DistributedMorphology.Root`: a root, individuated by an index alone.
 * `DistributedMorphology.Cat`: the category of a terminal, a root's or a functional head's.
-* `DistributedMorphology.Morpheme`: a terminal at PF, its features with the exponent Vocabulary
-  Insertion substitutes for its variable Q.
 * `DistributedMorphology.ComplexHead`: a root with the heads adjoined above it.
 * `DistributedMorphology.ComplexHead.word`: the complex head after some steps of Merger.
 
@@ -37,7 +34,8 @@ The operations on complex heads are in their own files: Vocabulary Items and the
 contexts rules read in `Neighborhood.lean`, the last cycle of a complex head in `Locality.lean`, the
 locality of allomorphy across phrases in `PhrasalLocality.lean`, the configurations in which a Root
 is categorized in `RootCategorization.lean`, gender on *n* in `Gender.lean`, and contextual meaning
-in `Allosemy.lean`.
+in `Allosemy.lean`. The orders a complex head allows for its terminals are those of affixes attached
+to a root, in `Morphology/Morph/Attach.lean`.
 
 ## References
 
@@ -51,8 +49,6 @@ in `Allosemy.lean`.
 @[expose] public section
 
 namespace DistributedMorphology
-
-open Morphology (Morph)
 
 /-! ### Roots and categories -/
 
@@ -83,38 +79,6 @@ inductive Cat
   | head (c : Minimalist.Cat)
   | f
   deriving DecidableEq, Repr
-
-/-! ### Morphemes -/
-
-/-- A morpheme at PF carries its features, the value of its Q variable (`none` before Vocabulary
-Insertion, the exponent after), and the side on which it is linearized. -/
-@[ext]
-structure Morpheme (F E : Type*) where
-  /-- The synsem and diacritic features. -/
-  feats : Finset F
-  /-- The Q variable is `none` until an exponent is substituted for it. -/
-  exp : Option E := none
-  /-- The side of its host the morpheme is linearized on. -/
-  side : Morph.Side := .after
-
-namespace Morpheme
-
-variable {F E : Type*}
-
-/-- Morphemes are compared field by field, so two feature sets listed in different orders are
-equal. -/
-instance [DecidableEq F] [DecidableEq E] : DecidableEq (Morpheme F E) :=
-  fun _ _ ↦ decidable_of_iff _ Morpheme.ext_iff.symm
-
-/-- The morpheme has been realized. -/
-def IsRealized (s : Morpheme F E) : Prop := s.exp.isSome
-
-instance (s : Morpheme F E) : Decidable s.IsRealized := inferInstanceAs (Decidable (_ = true))
-
-/-- Substitute the exponent for Q. -/
-def realize (s : Morpheme F E) (e : E) : Morpheme F E := { s with exp := some e }
-
-end Morpheme
 
 /-! ### Complex heads -/
 

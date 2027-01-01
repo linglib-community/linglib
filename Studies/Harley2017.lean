@@ -6,6 +6,7 @@ public import Linglib.Morphology.DistributedMorphology.Basic
 public import Linglib.Syntax.Spine.Basic
 public import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 public import Studies.Pylkkanen2008
+public import Mathlib.Data.List.SplitBy
 
 /-!
 # Harley (2017): The "bundling" hypothesis and the disparate functions of little v
