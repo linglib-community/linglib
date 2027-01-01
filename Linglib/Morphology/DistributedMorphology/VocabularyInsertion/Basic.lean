@@ -18,8 +18,8 @@ more specific than another exactly when its site is larger. Form and meaning sha
 alloseme being an item whose exponent is a denotation (`DistributedMorphology/Allosemy.lean`). The
 items of List 2 compete for insertion at each terminal, and the Subset Principle picks the
 applicable item whose site is largest. The competition is the shared exponence engine's selection
-by specificity, so it inherits that engine's laws: Impoverishment changes the winner only by
-deleting a feature the winning item mentions, and an antihomophonous vocabulary realizes no ABA
+by specificity, so it inherits that engine's laws: deleting features changes the winner only if it
+deletes one that the winning item mentions, and an antihomophonous vocabulary realizes no ABA
 pattern across nested neighborhoods.
 
 ## Main definitions
@@ -52,6 +52,7 @@ pattern across nested neighborhoods.
 * [halle-1997]
 * [mcginnis-2013]
 * [arregi-nevins-2012]
+* [noyer-1998]
 -/
 
 @[expose] public section
@@ -257,9 +258,10 @@ theorem winner?_eq_of_subset (hsub : n' ⊆ n) (h : winner? items n = some i) (h
     winner? items n' = some i :=
   RuleSet.selectBy_eq_some_of_applies (fun _ _ hs ↦ VocabularyItem.applies_mono hs hsub) h hi
 
-/-- **Retreat to the general case.** Shrinking the neighborhood, deleting features by
-Impoverishment, can only make the winner weakly less specific, which is why impoverishment yields
-syncretism with a more general exponent rather than a different specific one. -/
+/-- **Retreat to the general case.** Deleting features from a neighborhood can only make the winner
+weakly less specific, so Impoverishment that only deletes yields syncretism with a more general
+exponent. Impoverishment followed by a redundancy rule, which inserts the unmarked value of a
+deleted feature ([noyer-1998]), can also yield a more specific one. -/
 theorem winner?_retreat (hsub : n' ⊆ n) (h' : winner? items n' = some i') :
     ∃ i, winner? items n = some i ∧ i'.specificity ≤ i.specificity := by
   have hi' : Applies i' n := VocabularyItem.applies_mono (RuleSet.selectMinimal_applies h') hsub
