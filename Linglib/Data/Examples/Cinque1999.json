@@ -217,11 +217,6 @@
           "doc": "a possibility marker"
         },
         {
-          "name": "volition",
-          "label": "volition",
-          "doc": "a volition marker"
-        },
-        {
           "name": "habitual",
           "label": "habitual",
           "doc": "a habitual marker"
@@ -230,6 +225,11 @@
           "name": "frequentative",
           "label": "frequentative",
           "doc": "a frequentative marker"
+        },
+        {
+          "name": "volition",
+          "label": "volition",
+          "doc": "a volition marker"
         },
         {
           "name": "anterior",

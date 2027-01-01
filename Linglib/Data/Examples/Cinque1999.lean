@@ -1475,12 +1475,12 @@ inductive Marker where
   | necessity
   /-- possibility: a possibility marker -/
   | possibility
-  /-- volition: a volition marker -/
-  | volition
   /-- habitual: a habitual marker -/
   | habitual
   /-- frequentative: a frequentative marker -/
   | frequentative
+  /-- volition: a volition marker -/
+  | volition
   /-- anterior: an anterior marker -/
   | anterior
   /-- perfect: a perfect marker -/
@@ -1499,8 +1499,8 @@ inductive Marker where
 def markers (e : Datum) : List Marker :=
   (e.features "marker").filterMap (List.lookup · [("speech act", .speechAct), ("evaluative", .evaluative), ("evidential", .evidential),
     ("epistemic", .epistemic), ("past", .past), ("future", .future), ("irrealis", .irrealis),
-    ("necessity", .necessity), ("possibility", .possibility), ("volition", .volition),
-    ("habitual", .habitual), ("frequentative", .frequentative), ("anterior", .anterior),
+    ("necessity", .necessity), ("possibility", .possibility), ("habitual", .habitual),
+    ("frequentative", .frequentative), ("volition", .volition), ("anterior", .anterior),
     ("perfect", .perfect), ("retrospective", .retrospective), ("progressive", .progressive),
     ("prospective", .prospective), ("passive", .passive)])
 

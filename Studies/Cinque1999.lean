@@ -15,22 +15,24 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Cinque (1999): Adverbs and functional heads
 
-In Cinque's universal hierarchy the functional heads of the clause have one order in every language.
-Cinque matches the order of adverb classes against the order of the functional heads that morphology
-and scope reveal, and pairs each adverb class with one head, as its specifier. The heads are listed
-from the lower completive aspect at the bottom to the speech-act mood at the top, each with its
-adverb class. A head is below another if it is merged lower.
+Cinque orders two kinds of expression separately. Adverbs fall into classes that occur in one order,
+which is found from pairs that are acceptable in one order and not in the other. Functional heads,
+realized as suffixes, particles, and auxiliaries, also occur in one order, where that of suffixes
+mirrors that of the heads. Cinque then matches the two hierarchies: each adverb class is the
+specifier of one head, and the matching preserves the order. Here each hierarchy is stated on its
+own expressions and tested on its own evidence, and the matching is an order-preserving, one-to-one
+map from each into the heads of the clause.
+
+The second claim is that the hierarchy is universal. Each language gives evidence for a part of the
+order only, and one order of the heads fits the evidence of every language.
 
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
 heads lower in the order, so the clause truncated at a head contains exactly those.
 
-The evidence for the order is pairs and short sequences: adverbs that can occur in one order and not
-the other, particles and auxiliaries, whose order is that of the heads, and suffixes, whose order is
-the reverse. An order of the heads fits the evidence if the heads of every accepted example rise in
-it. The hierarchy fits, and the examples whose adverbs and markers all have heads in it are accepted
-exactly when they rise. What the evidence settles is the preorder its pairs generate. A comparison
-outside that preorder comes out differently in different linear orders that fit, as with volitional
-modality and perfect aspect.
+The last section asks a question that is not Cinque's: which comparisons the pooled evidence
+settles. It settles those in the preorder its pairs generate, which are the ones that hold in every
+linear order that fits. Any other comparison comes out differently in different linear orders that
+fit, as with volitional modality and perfect aspect.
 
 ## Implementation notes
 
@@ -51,9 +53,12 @@ modality and perfect aspect.
   leaves open, are not among them. Nor are the examples of adverbs that cannot occur together in
   either order, as French *pas* and *plus*, and of the root modals that have no head in the list.
 * The unmarked examples and those marked `?` are the accepted ones. The adverbs *mica* and *pas*,
-  *saggiamente*, and *ora* have no head in the list.
-* Cinque argues from pairs by transitivity. Reading the settled comparisons as those that hold in
-  every linear order fitting the evidence is this file's.
+  *saggiamente*, and *ora* have a place among the adverbs and no head in the list.
+* No example orders an adverb against an affix, particle, or auxiliary, so the two bodies of
+  evidence are disjoint.
+* The distinction between higher and lower adverbs of the same form, as *di nuovo* 'again', is
+  Cinque's and is made in the data.
+* Cinque's stronger claim, that every language has all the heads, is not formalized.
 
 ## References
 
@@ -165,9 +170,50 @@ theorem mem_below_hierarchy_iff {c h : Head} : c ∈ hierarchy.below h ↔ c < h
 
 end Head
 
-/-! ### The evidence -/
+/-! ### The order of adverbs and the order of heads -/
 
 open Examples (AdverbClass Marker Example)
+
+/-- An adverb class is below another if it is lower in the hierarchy of adverbs. -/
+instance : LinearOrder AdverbClass :=
+  LinearOrder.lift' (fun c ↦ OrderDual.toDual c.ctorIdx) (by decide)
+
+/-- An affix, particle, or auxiliary is below another if it realizes a lower head. -/
+instance : LinearOrder Marker := LinearOrder.lift' (fun m ↦ OrderDual.toDual m.ctorIdx) (by decide)
+
+namespace Examples.Example
+
+/-- The adverb classes of an example from the lowest to the highest, which is from right to left. -/
+def ascendingAdverbs (e : Example) : List AdverbClass := e.adverbs.reverse
+
+/-- The markers of an example from the lowest to the highest, which is from left to right for
+suffixes and from right to left for particles and auxiliaries. -/
+def ascendingMarkers (e : Example) : List Marker :=
+  if e.direction = some .ascending then e.markers else e.markers.reverse
+
+/-- An example is accepted if it is unmarked or marked `?`. -/
+def Accepted (e : Example) : Prop :=
+  e.datum.judgment = .acceptable ∨ e.datum.judgment = .marginal
+
+instance : DecidablePred Accepted := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+
+end Examples.Example
+
+/-- An example that orders adverbs is accepted iff they rise in the hierarchy of adverbs. -/
+theorem accepted_iff_pairwise_ascendingAdverbs :
+    ∀ e : Example, e.adverbs ≠ [] → (e.Accepted ↔ e.ascendingAdverbs.Pairwise (· < ·)) := by
+  decide +kernel
+
+/-- An example that orders affixes, particles, or auxiliaries is accepted iff they rise in the
+hierarchy of heads. -/
+theorem accepted_iff_pairwise_ascendingMarkers :
+    ∀ e : Example, e.markers ≠ [] → (e.Accepted ↔ e.ascendingMarkers.Pairwise (· < ·)) := by
+  decide +kernel
+
+theorem adverbs_eq_nil_or_markers_eq_nil : ∀ e : Example, e.adverbs = [] ∨ e.markers = [] := by
+  decide +kernel
+
+/-! ### Matching the two hierarchies -/
 
 /-- The head whose specifier an adverb class occupies, if the hierarchy has one. -/
 def Examples.AdverbClass.head : AdverbClass → Option Head
@@ -222,26 +268,68 @@ def Examples.Marker.head : Marker → Head
   | .prospective => .aspProspective
   | .passive => .voice
 
-namespace Examples.Example
+private theorem head_lt_head_iff_aux : ∀ c d : AdverbClass,
+    ∀ h ∈ c.head.toList, ∀ k ∈ d.head.toList, (h < k ↔ c < d) := by decide +kernel
 
-/-- The heads of an example from the lowest to the highest on its surface order: adverbs, particles,
-and auxiliaries from right to left, and suffixes from left to right. -/
-def heads (e : Example) : List Head :=
-  (e.adverbs.filterMap AdverbClass.head).reverse ++
-    if e.direction = some .ascending then e.markers.map Marker.head
-    else (e.markers.map Marker.head).reverse
+/-- The matching of adverb classes with heads preserves the order and is one-to-one. -/
+theorem head_lt_head_iff {c d : AdverbClass} {h k : Head} (hc : c.head = some h)
+    (hd : d.head = some k) : h < k ↔ c < d :=
+  head_lt_head_iff_aux c d h (by simp [hc]) k (by simp [hd])
 
-/-- An example is accepted if it is unmarked or marked `?`. -/
-def Accepted (e : Example) : Prop :=
-  e.datum.judgment = .acceptable ∨ e.datum.judgment = .marginal
+/-- The matching of markers with the heads they realize preserves the order and is one-to-one. -/
+theorem strictMono_head : StrictMono Marker.head := by decide +kernel
 
-instance : DecidablePred Accepted := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+/-- An adverb class is attested below another if it comes right after it in an accepted example. -/
+def AdverbBelow (c d : AdverbClass) : Prop :=
+  ∃ e : Example, e.Accepted ∧ [c, d] <:+: e.ascendingAdverbs
 
-end Examples.Example
+/-- A marker is attested below another if it realizes the next lower head in an accepted example. -/
+def MarkerBelow (m n : Marker) : Prop :=
+  ∃ e : Example, e.Accepted ∧ [m, n] <:+: e.ascendingMarkers
 
-/-- The pairs the evidence gives: `a` is right below `b` in some accepted example. -/
+theorem lt_of_transGen_adverbBelow {c d : AdverbClass} (h : Relation.TransGen AdverbBelow c d) :
+    c < d :=
+  Relation.transGen_minimal (r' := (· < ·)) (fun _ _ ⟨e, he, hl⟩ ↦ List.pairwise_pair.1
+    (((accepted_iff_pairwise_ascendingAdverbs e fun h ↦ by
+      simp [Example.ascendingAdverbs, h] at hl).1 he).sublist hl.sublist)) _ _ h
+
+theorem lt_of_transGen_markerBelow {m n : Marker} (h : Relation.TransGen MarkerBelow m n) :
+    m < n :=
+  Relation.transGen_minimal (r' := (· < ·)) (fun _ _ ⟨e, he, hl⟩ ↦ List.pairwise_pair.1
+    (((accepted_iff_pairwise_ascendingMarkers e fun h ↦ by
+      simp [Example.ascendingMarkers, h] at hl).1 he).sublist hl.sublist)) _ _ h
+
+/-- The two bodies of evidence never conflict under the matching: if the adverbs put one class below
+another, the markers do not put the matching heads in the opposite order. -/
+theorem not_transGen_markerBelow {c d : AdverbClass} {m n : Marker} (hc : c.head = some m.head)
+    (hd : d.head = some n.head) (h : Relation.TransGen AdverbBelow c d) :
+    ¬ Relation.TransGen MarkerBelow n m := fun h' ↦
+  ((head_lt_head_iff hc hd).2 (lt_of_transGen_adverbBelow h)).asymm
+    (strictMono_head (lt_of_transGen_markerBelow h'))
+
+-- Both put past tense below epistemic modality and irrealis mood below future tense.
+theorem adverbBelow_and_markerBelow :
+    (AdverbBelow .thenPast .probably ∧ MarkerBelow .past .epistemic) ∧
+      AdverbBelow .perhaps .thenFuture ∧ MarkerBelow .irrealis .future := by
+  unfold AdverbBelow MarkerBelow
+  decide +kernel
+
+/-! ### Universality -/
+
+/-- The heads of an example from the lowest to the highest. -/
+def Examples.Example.heads (e : Example) : List Head :=
+  e.ascendingAdverbs.filterMap AdverbClass.head ++ e.ascendingMarkers.map Marker.head
+
+/-- The pairs the evidence of a language gives: `a` is right below `b` in some accepted example. -/
+def AttestedIn (g : Glottocode) (a b : Head) : Prop :=
+  ∃ e : Example, e.datum.language = g ∧ e.Accepted ∧ [a, b] <:+: e.heads
+
+/-- The pairs the evidence of all languages gives. -/
 def Attested (a b : Head) : Prop :=
   ∃ e : Example, e.Accepted ∧ [a, b] <:+: e.heads
+
+theorem attested_iff_exists_attestedIn {a b : Head} : Attested a b ↔ ∃ g, AttestedIn g a b :=
+  ⟨fun ⟨e, h⟩ ↦ ⟨_, e, rfl, h⟩, fun ⟨_, e, _, h⟩ ↦ ⟨e, h⟩⟩
 
 /-- A transitive relation contains the attested pairs iff the heads of every accepted example rise
 in it. -/
@@ -252,15 +340,17 @@ theorem attested_le_iff {s : Head → Head → Prop} [IsTrans Head s] :
   rintro h a b ⟨e, he, l₁, l₂, hl⟩
   exact h e he (l₁ := l₁) (l₂ := l₂) (by simp [← hl])
 
-/-- An example whose adverbs and markers all have heads is accepted iff its heads rise in the
-hierarchy. -/
-theorem accepted_iff_pairwise_heads :
-    ∀ e : Example, (∀ c ∈ e.adverbs, c.head ≠ none) → (e.Accepted ↔ e.heads.Pairwise (· < ·)) := by
-  decide +kernel
-
 /-- The hierarchy fits the evidence. -/
 theorem attested_le_lt : Attested ≤ ((· < ·) : Head → Head → Prop) :=
   attested_le_iff.2 (by decide +kernel)
+
+/-- One order of the heads fits the evidence of every language. -/
+theorem exists_isLinearOrder_forall_attestedIn_le :
+    ∃ s : Head → Head → Prop, IsLinearOrder Head s ∧ ∀ g, AttestedIn g ≤ s :=
+  ⟨(· ≤ ·), inferInstance,
+    fun g a b h ↦ (attested_le_lt a b (attested_iff_exists_attestedIn.2 ⟨g, h⟩)).le⟩
+
+/-! ### What the evidence settles -/
 
 instance : IsPartialOrder Head (Relation.ReflTransGen Attested) where
   refl _ := .refl
