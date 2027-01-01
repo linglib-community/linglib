@@ -24,6 +24,10 @@ and `Ty.combine` is the book's procedure for listing them.
 * `Interpreter.effectDriven`: the book's interpreter, which admits every mode `Ty.combine` finds
   and at an island only those with an evaluated result.
 
+## Main results
+
+* `Interpreter.Ty.combineAux_eq_combine`: what the search finds does not depend on its bound.
+
 ## Implementation notes
 
 `Ty.combine` follows the book's interpreter rule for rule and in its order. The two Eject rules
@@ -32,8 +36,6 @@ size.
 
 ## TODO
 
-* That `Ty.combineAux` is the same at every bound from `3 * (l.size + r.size) + 3` on is not
-  proved.
 * A statement of what `Ty.combine` does find, every mode in which no Join or Lower is applied to
   a Join or a Lower, is not proved.
 
@@ -107,6 +109,14 @@ end Mode
 
 section Combine
 
+/-- One for a function into a reader, which Eject applies to, and zero for any other type. -/
+private def Ty.ejects : Ty B → ℕ
+  | .fn _ (.comp (.R _) _) => 1
+  | _ => 0
+
+private theorem Ty.ejects_le_one (a : Ty B) : a.ejects ≤ 1 := by
+  unfold Ty.ejects; split <;> simp
+
 variable [DecidableEq B] {Rule : Ty B → Ty B → Ty B → Type}
   (find : (l r : Ty B) → List (Σ u, Rule l r u))
 
@@ -174,6 +184,33 @@ of type `r`: each way of peeling effects off the two types down to a basic rule,
 and its Lower where the result allows one. -/
 def Ty.combine (l r : Ty B) : List (Σ u, Mode Rule l r u) :=
   Ty.combineAux find (3 * (l.size + r.size) + 3) l r
+
+private theorem Ty.combineAux_congr : ∀ {k k' : ℕ} {l r : Ty B},
+    3 * (l.size + r.size) + l.ejects + r.ejects < k →
+    3 * (l.size + r.size) + l.ejects + r.ejects < k' →
+      Ty.combineAux find k l r = Ty.combineAux find k' l r
+  | 0, _, _, _, h, _ | _, 0, _, _, _, h => absurd h (Nat.not_lt_zero _)
+  | k + 1, k' + 1, l, r, hk, hk' => by
+    have ih (l' r' : Ty B) (h : 3 * (l'.size + r'.size) + l'.ejects + r'.ejects <
+        3 * (l.size + r.size) + l.ejects + r.ejects) :
+        Ty.combineAux find k l' r' = Ty.combineAux find k' l' r' :=
+      Ty.combineAux_congr (by omega) (by omega)
+    have e (a : Ty B) := a.ejects_le_one
+    simp only [Ty.combineAux]
+    congr 1
+    iterate 8 refine congrArg₂ _ ?_ ?_
+    · rfl
+    all_goals
+      split
+      · rw [ih _ _ (by grind [Ty.size, Eff.size, Ty.ejects])]
+      · rfl
+
+/-- The search does not depend on its bound: past the one `Ty.combine` uses, it finds no more. -/
+theorem Ty.combineAux_eq_combine {k : ℕ} {l r : Ty B} (h : 3 * (l.size + r.size) + 3 ≤ k) :
+    Ty.combineAux find k l r = Ty.combine find l r := by
+  have := l.ejects_le_one
+  have := r.ejects_le_one
+  exact Ty.combineAux_congr find (by omega) (by omega)
 
 end Combine
 
