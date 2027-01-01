@@ -285,14 +285,6 @@ end Presupposition
 
 /-! ### Natural classes from semantic maps -/
 
-/-- In a semantic map, every flavor of a profile with more than one makes a connected pair with
-another flavor of the profile. -/
-theorem exists_connected_pair {α : Type*} {G : SimpleGraph α} {s : Set α}
-    (hs : (G.induce s).Connected) (hs' : s.Nontrivial) {a : α} (ha : a ∈ s) :
-    ∃ b ∈ s, b ≠ a ∧ (G.induce {a, b}).Connected := by
-  obtain ⟨b, hb, hab⟩ := exists_adj_mem_of_induce_preconnected hs.preconnected hs' ha
-  exact ⟨b, hb, hab.ne', induce_pair_connected_of_adj hab⟩
-
 /-- Each pair of the four flavors is the profile of some item, so a semantic map on which the
 profile of every item is connected links every two flavors. -/
 theorem adj_of_isSupport {G : SimpleGraph ModalFlavor}
@@ -330,7 +322,7 @@ theorem mapClasses_ne_bestFour (G : SimpleGraph ModalFlavor) : mapClasses G four
   intro h
   have hr : ({.deontic, .teleological, .circumstantial} : Finset ModalFlavor) ∈
       mapClasses G four := h ▸ by decide
-  obtain ⟨b, hb, hne, hc⟩ := exists_connected_pair (a := .circumstantial)
+  obtain ⟨b, hb, hne, hc⟩ := exists_induce_pair_connected (u := .circumstantial)
     (mem_mapClasses.1 hr).2 ⟨.deontic, by simp, .teleological, by simp, by decide⟩ (by simp)
   have hm : ({.circumstantial, b} : Finset ModalFlavor) ∈ mapClasses G four := by
     rw [mem_mapClasses, Finset.coe_pair]

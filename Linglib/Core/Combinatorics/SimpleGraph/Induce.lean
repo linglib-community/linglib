@@ -40,6 +40,8 @@ connected graph are the nonempty intervals.
   and contains `a` and `b` meets `c` exactly when removing `c` separates `a` from `b`.
 * `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in a set with more than one
   element that induces a preconnected graph, every vertex has a neighbour in the set.
+* `SimpleGraph.exists_induce_pair_connected`: in a set with more than one element that induces a
+  connected graph, every vertex lies in a pair that induces a connected graph.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
 * `SimpleGraph.induce_triple_connected_of_adj`: three vertices on a path induce a connected graph.
@@ -110,6 +112,13 @@ theorem exists_adj_mem_of_induce_preconnected (hs : (G.induce s).Preconnected)
   have := hs'.coe_sort
   obtain ⟨v, h⟩ := hs.exists_adj_of_nontrivial ⟨u, hu⟩
   exact ⟨v, v.2, h⟩
+
+/-- In a set with more than one element that induces a connected graph, every vertex induces a
+connected graph with some other vertex of the set. -/
+theorem exists_induce_pair_connected (hs : (G.induce s).Connected) (hs' : s.Nontrivial) {u : V}
+    (hu : u ∈ s) : ∃ v ∈ s, v ≠ u ∧ (G.induce {u, v}).Connected :=
+  let ⟨v, hv, huv⟩ := exists_adj_mem_of_induce_preconnected hs.preconnected hs' hu
+  ⟨v, hv, huv.ne', induce_pair_connected_of_adj huv⟩
 
 /-- A set with more than one element that induces a preconnected graph contains, with a vertex
 whose only neighbour is `v`, the vertex `v`. -/
