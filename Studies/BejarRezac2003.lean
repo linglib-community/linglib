@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Minimalist.Probe.Minimal
+public import Linglib.Syntax.Minimalist.Probe.Licensing
 public import Linglib.Syntax.Minimalist.Probe.Phi
 
 /-!
