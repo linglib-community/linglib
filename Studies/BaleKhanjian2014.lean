@@ -7,7 +7,6 @@ public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Mode
-public import Linglib.Semantics.Composition.CallByValue
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.LiftRel
@@ -308,13 +307,21 @@ noncomputable def Item.val (B : Finset α) : {a : Ty Base} → Item a → a.Dom 
       Part.restrict (sup {x | X x}).Nonempty (.some (· ∈ sup {x | X x})) fun _ ↦ trivial
   | _, .plusDef => .some fun X ↦ iota {x | X x}
 
-/-- The meanings of a tree over the boys `B`: every constituent is a partial value, and a
-function applies to its sister where both are defined. -/
+/-- The rules: every constituent is a partial value, and sisters combine by functional application
+where both are defined, a partial result flattened. -/
+def rules : Interpreter (effectGrammar (application (B := Base))) Node where
+  unary _ _ := []
+  binary
+    | _, .comp .M l, .comp .M r => (Application.rules l r).map fun
+        | ⟨.comp .M u, p⟩ => ⟨.comp .M u, .join trivial (.ap trivial (.basic p))⟩
+        | ⟨u, p⟩ => ⟨.comp .M u, .ap trivial (.basic p)⟩
+    | _, _, _ => []
+
+/-- The meanings of a tree over the boys `B`. -/
 noncomputable def meanings (B : Finset α) (t : Tree Cat Morpheme) :
     List (Σ a : Ty Base, a.Dom (domains α).Dom) :=
   match t.toConstituentStructure? with
-  | some s => (partialValued application).values
-      (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B) items s
+  | some s => rules.values (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B) items s
   | none => []
 
 /-- A partial value that is defined. -/
@@ -344,17 +351,17 @@ abbrev backPartial (a b : Ty Base) : Mode (application (B := Base)).Binary
 theorem eval_back {a b : Ty Base} (x : Part (a.Dom (domains α).Dom))
     (f : Part (a.Dom (domains α).Dom → b.Dom (domains α).Dom)) :
     (back a b).eval (domains α).Dom x f = x.bind fun v ↦ f.map fun g ↦ g v := by
-  rw [Mode.eval_ap_basic]; rfl
+  simp [Mode.eval, Eff.seq, Eff.map, Part.bind_map]
 
 theorem eval_forth {a b : Ty Base} (f : Part (a.Dom (domains α).Dom → b.Dom (domains α).Dom))
     (x : Part (a.Dom (domains α).Dom)) :
     (forth a b).eval (domains α).Dom f x = f.bind fun g ↦ x.map fun v ↦ g v := by
-  rw [Mode.eval_ap_basic]; rfl
+  simp [Mode.eval, Eff.seq, Eff.map, Part.bind_map]
 
 theorem eval_backPartial {a b : Ty Base} (x : Part (a.Dom (domains α).Dom))
     (f : Part (a.Dom (domains α).Dom → Part (b.Dom (domains α).Dom))) :
     (backPartial a b).eval (domains α).Dom x f = x.bind fun v ↦ f.bind fun g ↦ g v := by
-  rw [Mode.eval_join_ap_basic]; rfl
+  simp [Mode.eval, Eff.join, Eff.seq, Eff.map, Part.bind_assoc, Part.bind_map]
 
 /-- The value of the number phrase. -/
 noncomputable def numPVal (B : Finset α) (n : NumberHead) : Part (Finset α → Prop) :=
@@ -623,11 +630,7 @@ theorem eval_forthPartial {a b : Ty Base}
     (f : Part (a.Dom (domains α).Dom → Part (b.Dom (domains α).Dom)))
     (x : Part (a.Dom (domains α).Dom)) :
     (forthPartial a b).eval (domains α).Dom f x = f.bind fun g ↦ x.bind fun v ↦ g v := by
-  rw [Mode.eval_join_ap_basic]; rfl
-
-/-- The rules of the partial-valued interpreter. -/
-abbrev rules : Interpreter (effectGrammar (application (B := Base))) Node :=
-  partialValued application
+  simp [Mode.eval, Eff.join, Eff.seq, Eff.map, Part.bind_assoc, Part.bind_map]
 
 theorem Good.combine {d₁ d₂ : Σ a : Ty Base, a.Dom (domains α).Dom} (h₁ : Good B d₁)
     (h₂ : Good B d₂)
