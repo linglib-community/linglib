@@ -5,12 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.Finset.Lattice.Fold
 public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Syntax.Person.Role
 public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Concept
+public import Mathlib.Order.Hom.BoundedLattice
 
 /-!
 # The person feature geometry
@@ -144,15 +144,16 @@ theorem Bears.participant {s : Finset Role} {f : Feature} (h : Bears s f) :
 theorem Feature.le_iff_forall_bears {f g : Feature} : f ≤ g ↔ ∀ s, Bears s g → Bears s f := by
   revert f g; decide
 
-/-- The features of the inventory `F` a participant set bears, the features about any of its
-roles. The bundle of a union is the union of the bundles. -/
-def bundle (F : Features) : SupBotHom (Finset Role) Features :=
-  supBotLift fun r ↦ F.filter (r ∈ ·.roles)
+/-- The features of the inventory `F` a participant set bears. The bundle of a union is the union
+of the bundles. -/
+def bundle (F : Features) : SupBotHom (Finset Role) Features where
+  toFun s := {f ∈ F | Bears s f}
+  map_sup' _ _ := by ext; simp [bears_union, and_or_left]
+  map_bot' := by ext; simp [Bears]
 
 @[simp] theorem mem_bundle {F : Features} {s : Finset Role} {f : Feature} :
-    f ∈ bundle F s ↔ f ∈ F ∧ Bears s f := by
-  simp only [bundle, supBotLift_apply, mem_sup, mem_filter, Bears, not_disjoint_iff]
-  exact ⟨fun ⟨r, hr, hf, hrf⟩ ↦ ⟨hf, r, hr, hrf⟩, fun ⟨hf, r, hr, hrf⟩ ↦ ⟨r, hr, hf, hrf⟩⟩
+    f ∈ bundle F s ↔ f ∈ F ∧ Bears s f :=
+  mem_filter
 
 /-- The three features tell every participant set from every other. -/
 theorem bundle_univ_injective : Function.Injective (bundle univ) := by decide
