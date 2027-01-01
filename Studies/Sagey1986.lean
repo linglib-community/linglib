@@ -264,7 +264,8 @@ theorem spread_place :
       Set.EqOn (Segment.spread node .place src tgt) tgt
         ↑({.continuant, .consonantal} ∪ featureClass node .softPalate ∪
           featureClass node .laryngeal : Finset Feature) :=
-  ⟨spread_eqOn, Finset.eqOn_piecewise_of_disjoint (by decide)⟩
+  ⟨spread_eqOn, fun _ hf ↦
+    Finset.piecewise_eq_of_notMem _ _ _ (Finset.disjoint_right.1 (by decide) hf)⟩
 
 /-- Place assimilation gives the target the articulators of the trigger, all of them when the
 trigger is complex. -/
@@ -278,7 +279,7 @@ theorem spread_supralaryngeal :
         ↑({.nasal, .lateral} : Finset Feature) ∧
       Set.EqOn (Segment.spread node .supralaryngeal src tgt) tgt
         ↑(featureClass node .laryngeal) :=
-  ⟨Finset.eqOn_piecewise_of_subset (by decide),
+  ⟨fun _ hf ↦ Finset.piecewise_eq_of_mem _ _ _ (Finset.mem_of_subset (by decide) hf),
     spread_eqOn_of_incompRel ⟨by decide, by decide⟩⟩
 
 /-- The prefix nasal of Kpelle, with no place of its own. -/
