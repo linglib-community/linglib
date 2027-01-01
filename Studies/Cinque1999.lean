@@ -5,7 +5,11 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Order.Extension.Linear
+public import Linglib.Data.Examples.Cinque1999
 public import Linglib.Syntax.Spine.Complement
+public import Mathlib.Data.List.Chain
+public import Mathlib.Order.RelClasses
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -20,6 +24,14 @@ adverb class. A head is below another if it is merged lower.
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
 heads lower in the order, so the clause truncated at a head contains exactly those.
 
+The evidence for the order is pairs and short sequences: adverbs that can occur in one order and not
+the other, particles and auxiliaries, whose order is that of the heads, and suffixes, whose order is
+the reverse. An order of the heads fits the evidence if the heads of every accepted example rise in
+it. The hierarchy fits, and the examples whose adverbs and markers all have heads in it are accepted
+exactly when they rise. What the evidence settles is the preorder its pairs generate. A comparison
+outside that preorder comes out differently in different linear orders that fit, as with volitional
+modality and perfect aspect.
+
 ## Implementation notes
 
 * The order is Cinque's second approximation of the hierarchy. His first approximation has a root
@@ -33,6 +45,15 @@ heads lower in the order, so the clause truncated at a head contains exactly tho
   formalized here.
 * Cinque marks the pairing of *characteristically* with generic or progressive aspect, and the head
   of *always*, as uncertain.
+* The examples are those of the chapters on adverbs, on the order of functional heads, and on the
+  matching of the two that bear on the order of two heads. Examples with *ora* and the higher
+  adverbs, which Cinque attributes to a topic position, and the Fula suffixes, whose order he
+  leaves open, are not among them. Nor are the examples of adverbs that cannot occur together in
+  either order, as French *pas* and *plus*, and of the root modals that have no head in the list.
+* The unmarked examples and those marked `?` are the accepted ones. The adverbs *mica* and *pas*,
+  *saggiamente*, and *ora* have no head in the list.
+* Cinque argues from pairs by transitivity. Reading the settled comparisons as those that hold in
+  every linear order fitting the evidence is this file's.
 
 ## References
 
@@ -143,5 +164,139 @@ theorem mem_below_hierarchy_iff {c h : Head} : c ∈ hierarchy.below h ↔ c < h
   (Spine.mem_below_iff pairwise_hierarchy (mem_hierarchy h)).trans (and_iff_right (mem_hierarchy c))
 
 end Head
+
+/-! ### The evidence -/
+
+open Examples (AdverbClass Marker Example)
+
+/-- The head whose specifier an adverb class occupies, if the hierarchy has one. -/
+def Examples.AdverbClass.head : AdverbClass → Option Head
+  | .frankly => some .moodSpeechAct
+  | .fortunately => some .moodEvaluative
+  | .evidently => some .moodEvidential
+  | .probably => some .modEpistemic
+  | .thenPast => some .tPast
+  | .thenFuture => some .tFuture
+  | .perhaps => some .moodIrrealis
+  | .necessarily => some .modNecessity
+  | .usually => some .aspHabitual
+  | .againHigh => some .aspRepetitiveI
+  | .oftenHigh => some .aspFrequentativeI
+  | .intentionally => some .modVolitional
+  | .quicklyHigh => some .aspCelerativeI
+  | .already => some .tAnterior
+  | .noLonger => some .aspTerminative
+  | .still => some .aspContinuative
+  | .always => some .aspPerfect
+  | .just => some .aspRetrospective
+  | .soon => some .aspProximative
+  | .briefly => some .aspDurative
+  | .almost => some .aspProspective
+  | .completelyHigh => some .aspSgCompletiveI
+  | .everything => some .aspPlCompletive
+  | .well => some .voice
+  | .quicklyLow => some .aspCelerativeII
+  | .againLow => some .aspRepetitiveII
+  | .oftenLow => some .aspFrequentativeII
+  | .completelyLow => some .aspSgCompletiveII
+  | .now | .wisely | .negation => none
+
+/-- The head an affix, particle, or verb realizes. -/
+def Examples.Marker.head : Marker → Head
+  | .speechAct => .moodSpeechAct
+  | .evaluative => .moodEvaluative
+  | .evidential => .moodEvidential
+  | .epistemic => .modEpistemic
+  | .past => .tPast
+  | .future => .tFuture
+  | .irrealis => .moodIrrealis
+  | .necessity => .modNecessity
+  | .possibility => .modPossibility
+  | .volition => .modVolitional
+  | .habitual => .aspHabitual
+  | .frequentative => .aspFrequentativeI
+  | .anterior => .tAnterior
+  | .perfect => .aspPerfect
+  | .retrospective => .aspRetrospective
+  | .progressive => .aspGenericProgressive
+  | .prospective => .aspProspective
+  | .passive => .voice
+
+namespace Examples.Example
+
+/-- The heads of an example from the lowest to the highest on its surface order: adverbs, particles,
+and auxiliaries from right to left, and suffixes from left to right. -/
+def heads (e : Example) : List Head :=
+  (e.adverbs.filterMap AdverbClass.head).reverse ++
+    if e.direction = some .ascending then e.markers.map Marker.head
+    else (e.markers.map Marker.head).reverse
+
+/-- An example is accepted if it is unmarked or marked `?`. -/
+def Accepted (e : Example) : Prop :=
+  e.datum.judgment = .acceptable ∨ e.datum.judgment = .marginal
+
+instance : DecidablePred Accepted := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+
+end Examples.Example
+
+/-- The pairs the evidence gives: `a` is right below `b` in some accepted example. -/
+def Attested (a b : Head) : Prop :=
+  ∃ e : Example, e.Accepted ∧ [a, b] <:+: e.heads
+
+/-- A transitive relation contains the attested pairs iff the heads of every accepted example rise
+in it. -/
+theorem attested_le_iff {s : Head → Head → Prop} [IsTrans Head s] :
+    Attested ≤ s ↔ ∀ e : Example, e.Accepted → e.heads.Pairwise s := by
+  simp_rw [← List.isChain_iff_pairwise, List.isChain_iff_forall_rel_of_append_cons_cons]
+  refine ⟨fun h e he a b l₁ l₂ hl ↦ h a b ⟨e, he, l₁, l₂, by simp [hl]⟩, ?_⟩
+  rintro h a b ⟨e, he, l₁, l₂, hl⟩
+  exact h e he (l₁ := l₁) (l₂ := l₂) (by simp [← hl])
+
+/-- An example whose adverbs and markers all have heads is accepted iff its heads rise in the
+hierarchy. -/
+theorem accepted_iff_pairwise_heads :
+    ∀ e : Example, (∀ c ∈ e.adverbs, c.head ≠ none) → (e.Accepted ↔ e.heads.Pairwise (· < ·)) := by
+  decide +kernel
+
+/-- The hierarchy fits the evidence. -/
+theorem attested_le_lt : Attested ≤ ((· < ·) : Head → Head → Prop) :=
+  attested_le_iff.2 (by decide +kernel)
+
+instance : IsPartialOrder Head (Relation.ReflTransGen Attested) where
+  refl _ := .refl
+  trans _ _ _ := .trans
+  antisymm := (exists_isLinearOrder_iff.1
+    ⟨((· ≤ ·) : Head → Head → Prop), inferInstance, fun a b h ↦ (attested_le_lt a b h).le⟩).antisymm
+
+/-- The evidence settles that `a` is below `b` iff `a` is below `b` in every linear order that
+fits. -/
+theorem reflTransGen_attested_iff {a b : Head} : Relation.ReflTransGen Attested a b ↔
+    ∀ s : Head → Head → Prop, IsLinearOrder Head s → Attested ≤ s → s a b := by
+  refine rel_iff_forall_isLinearOrder.trans (forall₂_congr fun s _ ↦ ?_)
+  exact imp_congr_left ⟨fun h a b hab ↦ h a b (.single hab),
+    fun h a b hab ↦ Relation.reflTransGen_iff_forall_total.1 hab s inferInstance inferInstance h⟩
+
+/-- If every accepted example that has a head of `S` has only heads of `S` above it, nothing in `S`
+is settled to be below a head outside `S`. -/
+theorem not_reflTransGen_attested {S : List Head} {a b : Head}
+    (hS : ∀ e : Example, e.Accepted → e.heads.Pairwise fun x y ↦ x ∈ S → y ∈ S)
+    (ha : a ∈ S) (hb : b ∉ S) : ¬ Relation.ReflTransGen Attested a b := fun h ↦
+  have : IsPreorder Head fun x y ↦ x ∈ S → y ∈ S :=
+    { refl := fun _ ↦ id, trans := fun _ _ _ h h' ↦ h' ∘ h }
+  hb (Relation.reflTransGen_iff_forall_total.1 h _ this ⟨fun _ _ ↦ by tauto⟩
+    (attested_le_iff.2 hS) ha)
+
+/-- The evidence leaves the order of volitional modality and perfect aspect open. -/
+theorem not_reflTransGen_modVolitional_aspPerfect :
+    ¬ Relation.ReflTransGen Attested .modVolitional .aspPerfect ∧
+      ¬ Relation.ReflTransGen Attested .aspPerfect .modVolitional :=
+  ⟨not_reflTransGen_attested (S := [.modVolitional, .aspFrequentativeI, .aspRepetitiveI,
+      .aspHabitual, .modPossibility, .modNecessity, .moodIrrealis, .tFuture, .tPast,
+      .modEpistemic, .moodEvidential, .moodEvaluative, .moodSpeechAct])
+      (by decide +kernel) (by decide) (by decide),
+    not_reflTransGen_attested (S := [.aspPerfect, .aspContinuative, .aspTerminative, .tAnterior,
+      .aspCelerativeI, .aspFrequentativeI, .aspRepetitiveI, .aspHabitual, .tFuture, .tPast,
+      .modEpistemic, .moodEvidential, .moodEvaluative, .moodSpeechAct])
+      (by decide +kernel) (by decide) (by decide)⟩
 
 end Cinque1999
