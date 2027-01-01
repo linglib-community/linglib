@@ -15,7 +15,7 @@ public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Basic
 
 The positions of a planar syntactic object, the paths to the vertices of its constituency tree,
 form a rooted tree (`RoseTree.Positions`). Each carries a term, the object at that address. Which
-daughter heads a position is not part of the object but of a head function (`Head.lean`).
+daughter heads a position is not part of the object but of a head function.
 
 The positions of a Merge are a root with the positions of the two objects above it, in no order. Two
 planar forms of one syntactic object therefore have isomorphic positions with the same terms, and
@@ -34,6 +34,8 @@ isomorphism is not unique, since exchanging two identical daughters gives anothe
   one per position.
 * `Minimalist.PlanarSyntacticObject.exists_orderIso`: the planar forms of a syntactic object have
   isomorphic positions, with the same terms.
+* `Minimalist.PlanarSyntacticObject.exists_daughters`: a position that is not a leaf has two
+  daughters, and its term is their Merge.
 * `Minimalist.PlanarSyntacticObject.isBranching_of_not_isMax`: a position that is not a leaf
   branches.
 * `Minimalist.PlanarSyntacticObject.cCommands_of_covBy`: a daughter c-commands what its mother
@@ -115,6 +117,44 @@ theorem length_children_subtree (hp : ¬ IsMax p) : p.subtree.children.length = 
   have h := length_children_toTree (t.planarTermAt p)
   rw [toTree_planarTermAt] at h
   exact h.resolve_left (by simpa using hp)
+
+/-- A position that is not a leaf has exactly two daughters, and its term is their Merge. -/
+theorem exists_daughters (hp : ¬ IsMax p) :
+    ∃ d e, p ⋖ d ∧ p ⋖ e ∧ d ≠ e ∧ (∀ x, p ⋖ x → x = d ∨ x = e) ∧
+      t.termAt p = t.termAt d * t.termAt e := by
+  have h2 := length_children_subtree hp
+  have hv (i : ℕ) (hi : i < 2) : p.val * .of i ∈ t.toTree.validPaths :=
+    mul_of_mem_validPaths.2 ⟨_, p.getElem?_eq, by omega⟩
+  refine ⟨⟨_, hv 0 (by omega)⟩, ⟨_, hv 1 (by omega)⟩,
+    Positions.covBy_iff_exists_lt.2 ⟨0, by omega, rfl⟩,
+    Positions.covBy_iff_exists_lt.2 ⟨1, by omega, rfl⟩, fun h ↦ ?_, fun x hx ↦ ?_, ?_⟩
+  · simpa using congrArg (fun q : t.toTree.Positions ↦ q.val.toList) h
+  · obtain ⟨i, hi, hx⟩ := Positions.covBy_iff_exists_lt.1 hx
+    obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
+    exacts [.inl (Subtype.ext hx), .inr (Subtype.ext hx)]
+  · have key (i : ℕ) (hi : i < 2) : (t.planarTermAt ⟨_, hv i hi⟩).toTree ∈
+        (t.planarTermAt p).toTree.children[i]? := by
+      rw [toTree_planarTermAt, toTree_planarTermAt, ← getElem?_of]
+      have h := Positions.getElem?_eq (⟨_, hv i hi⟩ : t.toTree.Positions)
+      rwa [getElem?_mul, p.getElem?_eq] at h
+    have h0 := key 0 (by omega)
+    have h1 := key 1 (by omega)
+    unfold termAt
+    generalize t.planarTermAt p = q at h0 h1
+    match q with
+    | .of a => exact absurd h0 (by rintro ⟨⟩)
+    | .mul l r =>
+      rw [← toTree_injective (Option.some.inj h0), ← toTree_injective (Option.some.inj h1)]
+      rfl
+
+/-- The term at a leaf is an item. -/
+theorem exists_termAt_eq_leaf (hp : IsMax p) : ∃ a, t.termAt p = .leaf a := by
+  have h := Positions.isMax_iff.1 hp
+  rw [← toTree_planarTermAt] at h
+  unfold termAt
+  match t.planarTermAt p, h with
+  | .of a, _ => exact ⟨a, rfl⟩
+  | .mul _ _, h => exact absurd h (by simp [toTree, RoseTree.children])
 
 /-- A position that is not a leaf branches. -/
 theorem isBranching_of_not_isMax (hp : ¬ IsMax p) : IsBranching p :=
