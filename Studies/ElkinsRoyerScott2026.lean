@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Verbal.Voice.Denotation
+public import Linglib.Syntax.Minimalist.Voice.Denotation
 public import Linglib.Languages.Mayan.Mam.Verbs
 public import Linglib.Data.Examples.ElkinsRoyerScott2026
 

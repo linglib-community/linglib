@@ -10,7 +10,7 @@ public import Mathlib.Logic.Relation
 public import Linglib.Syntax.Minimalist.SyntacticObject.Term
 
 /-!
-# Workspaces
+# Merge on workspaces
 
 A workspace is a finite collection of syntactic objects in which an object may be repeated, a
 forest of binary unordered trees. Merge acts on workspaces. External Merge replaces two members

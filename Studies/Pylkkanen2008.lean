@@ -10,8 +10,8 @@ public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Minimalist.SyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Projection.Extended
-public import Linglib.Syntax.Minimalist.Verbal.Applicative
-public import Linglib.Syntax.Minimalist.Verbal.Voice.Denotation
+public import Linglib.Syntax.Minimalist.Applicative
+public import Linglib.Syntax.Minimalist.Voice.Denotation
 public import Linglib.Data.Examples.Pylkkanen2008
 
 /-!

@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.KeineBhatt2025
 public import Linglib.Syntax.Binding.Tree
 public import Linglib.Syntax.Minimalist.SyntacticObject.Copy
-public import Linglib.Syntax.Minimalist.Workspace.Basic
+public import Linglib.Syntax.Minimalist.Merge
 public import Mathlib.Tactic.Abel
 
 /-!

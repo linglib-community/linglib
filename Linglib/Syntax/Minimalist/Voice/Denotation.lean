@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Verbal.Voice.Basic
+public import Linglib.Syntax.Minimalist.Voice.Basic
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Sorts

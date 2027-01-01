@@ -1,7 +1,7 @@
 module
 
+public import Linglib.Syntax.Minimalist.FeatureBundle
 public import Linglib.Syntax.Minimalist.Probe.Licensing
-public import Linglib.Syntax.Minimalist.Probe.Phi
 
 /-!
 # Béjar and Rezac 2003: person licensing and the Person Case Constraint

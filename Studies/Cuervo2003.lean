@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Cuervo2003
-public import Linglib.Syntax.Minimalist.Verbal.Applicative
+public import Linglib.Syntax.Minimalist.Applicative
 public import Linglib.Languages.Romance.Spanish.Verbs
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Syntax.Category.Verb.Basic
