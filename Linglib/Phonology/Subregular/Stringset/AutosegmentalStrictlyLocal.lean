@@ -9,6 +9,7 @@ public import Mathlib.Order.Concept
 public import Linglib.Phonology.Autosegmental.Graph
 public import Linglib.Phonology.Autosegmental.Locality
 public import Linglib.Phonology.Autosegmental.Merge
+public import Linglib.Phonology.Autosegmental.Reversal
 public import Linglib.Phonology.Subregular.Stringset.StrictlyLocal
 
 /-!
@@ -34,6 +35,8 @@ of strictly local languages, which is the way to show that a language is not in 
 
 ## Main results
 
+* `Language.reverse_forbiddenSubgraph`: the reversal of a language defined by forbidden graphs is
+  defined by their mirror images.
 * `Language.IsAutosegmentalStrictlyLocal.mem_of_isContained`: a string whose realization is
   contained in that of a member is a member.
 * `Language.IsAutosegmentalStrictlyLocal.append_append_mem`: crossover of two members that share
@@ -80,6 +83,25 @@ theorem mem_forbiddenSubgraph {B : List (Graph τ k)} {w : List α} :
 instance [∀ i, DecidableEq (τ i)] (B : List (Graph τ k)) (w : List α) :
     Decidable (w ∈ forbiddenSubgraph m g B) :=
   decidable_of_iff' _ mem_forbiddenSubgraph
+
+theorem map_mem_forbiddenSubgraph {β : Type*} {f : β → α} {B : List (Graph τ k)} {w : List β} :
+    w.map f ∈ forbiddenSubgraph m g B ↔ w ∈ forbiddenSubgraph m (fun s ↦ g (s.map f)) B := by
+  have h : WithMerge.realize m g (boundary 2 (w.map f)) =
+      WithMerge.realize m (fun s ↦ g (s.map f)) (boundary 2 w) := by
+    simp [WithMerge.realize, boundary, Function.comp_def]
+  rw [mem_forbiddenSubgraph, mem_forbiddenSubgraph, h]
+
+/-- The reversal of a language defined by forbidden graphs is defined by their mirror images, over
+the mirror images of the primitives. -/
+theorem reverse_forbiddenSubgraph (B : List (Graph τ k)) : (forbiddenSubgraph m g B).reverse =
+    forbiddenSubgraph m (fun s ↦ star (g s)) (B.map .reverse) := by
+  ext w
+  have h : WithMerge.realize m (fun s ↦ star (g s)) (boundary 2 w) =
+      star (WithMerge.realize m g (boundary 2 w.reverse)) := by
+    rw [WithMerge.star_realize]
+    simp [boundary]
+  rw [mem_reverse, mem_forbiddenSubgraph, mem_forbiddenSubgraph, h, List.forall_mem_map]
+  exact forall₂_congr fun G _ ↦ not_congr G.isContained_reverse_star_iff.symm
 
 /-! ### The class -/
 

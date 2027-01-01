@@ -29,8 +29,8 @@ multiplicative map on the well-formed bistrings that end in an association.
 
 ## Implementation notes
 
-* A coding function on all well-formed bistrings is required to be multiplicative only on them, and
-  nothing is required of the code of the empty bistring.
+* A compositional code is a multiplicative map from the monoid of well-formed bistrings, and nothing
+  is required of the code of the empty bistring.
 * The coder is defined on a relation between two initial segments of `ℕ`, so that the code of a
   factor of a product is the code of the product's relation inside the factor's positions. Kornai's
   coder starts at the first positions of both tapes, so the code says nothing about a bistring with
@@ -65,15 +65,12 @@ variable {τ : Tier → Type*}
 
 /-- No coding function that is compositional on the well-formed bistrings is invertible on them,
 given two symbols of the upper alphabet and one of the lower. -/
-theorem not_injOn_of_map_mul {α : Type*} [Nontrivial (τ upper)] [Nonempty (τ lower)]
-    (f : AR τ → FreeMonoid α)
-    (hf : ∀ X Y : AR τ, X.NoCrossing → Y.NoCrossing → f (X * Y) = f X * f Y) :
-    ¬ Set.InjOn f {X | X.NoCrossing} := fun h ↦
-  let g : (∀ i, FreeMonoid (τ i)) →ₙ* FreeMonoid α :=
-    { toFun w := f (AR.ofWordsHom w)
-      map_mul' v w := by rw [map_mul]; exact hf _ _ (by simp) (by simp) }
-  FreeMonoid.not_injective_pi g (i := upper) (j := lower) nofun fun _ _ hvw ↦
-    AR.ofWordsHom_injective (h (by simp) (by simp) hvw)
+theorem not_injective_of_mulHom {α : Type*} [Nontrivial (τ upper)] [Nonempty (τ lower)]
+    (f : AR.NoCrossing.submonoid τ →ₙ* FreeMonoid α) : ¬ Function.Injective f := fun h ↦
+  let g := AR.ofWordsHom.codRestrict (AR.NoCrossing.submonoid τ) fun w ↦
+    AR.noCrossing_ofWords fun i ↦ (w i).toList
+  FreeMonoid.not_injective_pi (f.comp g.toMulHom) (i := upper) (j := lower) nofun
+    (h.comp fun _ _ hvw ↦ AR.ofWordsHom_injective (congrArg Subtype.val hvw))
 
 end
 

@@ -132,7 +132,8 @@ theorem irreducible_extend (hij : i ≠ j) (hZ : Z.Link i j 0 0) :
   have h1 : extend i a as Z ≠ 1 := fun h ↦ by simpa [word_extend_self] using AR.eq_one_iff.1 h i
   have h2 : Z ≠ 1 := fun h ↦ by simp [AR.eq_one_iff.1 h i] at hZi
   simp only [h1, h2, ne_eq, not_false_eq_true, true_and, hall, isCut_iff_of_ne hij,
-    link_extend hij hZ, word_extend_self, word_extend_of_ne hij, List.length_append, List.length_cons]
+    link_extend hij hZ, word_extend_self, word_extend_of_ne hij, List.length_append,
+    List.length_cons]
   constructor
   · intro h c hc hle
     have h00 := hc hZ
@@ -460,10 +461,15 @@ def isolateTier (X : AR τ) : FreeMonoid Tier :=
   if X.word lower = [] then .of upper else if X.word upper = [] then .of lower else 1
 
 variable (τ) in
+/-- The graph of a sequence of embracements. -/
+def graphHom : FreeMonoid (Embracement τ) →* AR.NoCrossing.submonoid τ :=
+  FreeMonoid.lift fun X ↦ ⟨X.1, X.2.1⟩
+
+variable (τ) in
 /-- The graph of a sequence of embracements, and the order of the tiers of its isolates that no
 component embraces. -/
-def inertialGraph : FreeMonoid (Embracement τ) →* AR τ × FreeMonoid Tier :=
-  .prod (FreeMonoid.lift Subtype.val) (FreeMonoid.lift fun X ↦ isolateTier X.1)
+def inertialGraph : FreeMonoid (Embracement τ) →* AR.NoCrossing.submonoid τ × FreeMonoid Tier :=
+  (graphHom τ).prod (FreeMonoid.lift fun X ↦ isolateTier X.1)
 
 /-- Corollary 1: a graph and the order of its isolates determine the sequence of embracements. -/
 theorem inertialGraph_injective : Function.Injective (inertialGraph τ) := by
@@ -473,23 +479,26 @@ theorem inertialGraph_injective : Function.Injective (inertialGraph τ) := by
     induction l' using FreeMonoid.inductionOn' with
     | one => rfl
     | of_mul X l' _ =>
-      have := congrArg Prod.fst h
-      simp only [inertialGraph, map_one, map_mul, MonoidHom.prod_apply, Prod.fst_one, Prod.fst_mul,
+      have := congrArg (fun x ↦ (x.1 : AR τ)) h
+      simp only [inertialGraph, graphHom, Submonoid.coe_mul, Submonoid.coe_one,
+        map_one, map_mul, MonoidHom.prod_apply, Prod.fst_one, Prod.fst_mul,
         FreeMonoid.lift_eval_of] at this
       exact absurd (IsUnit.of_mul_eq_one _ this.symm) X.2.2.not_isUnit
   | of_mul X l ih =>
     induction l' using FreeMonoid.inductionOn' with
     | one =>
-      have := congrArg Prod.fst h
-      simp only [inertialGraph, map_one, map_mul, MonoidHom.prod_apply, Prod.fst_one, Prod.fst_mul,
+      have := congrArg (fun x ↦ (x.1 : AR τ)) h
+      simp only [inertialGraph, graphHom, Submonoid.coe_mul, Submonoid.coe_one,
+        map_one, map_mul, MonoidHom.prod_apply, Prod.fst_one, Prod.fst_mul,
         FreeMonoid.lift_eval_of] at this
       exact absurd (IsUnit.of_mul_eq_one _ this) X.2.2.not_isUnit
     | of_mul X' l' _ =>
       obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 h
-      simp only [inertialGraph, map_mul, MonoidHom.prod_apply, Prod.fst_mul, Prod.snd_mul,
+      simp only [inertialGraph, graphHom, map_mul, MonoidHom.prod_apply, Prod.fst_mul, Prod.snd_mul,
         FreeMonoid.lift_eval_of] at h₁ h₂
       obtain rfl : X = X' := by
-        refine Subtype.ext ((AR.eq_or_disjoint_support_of_mul_eq_mul X.2.2 X'.2.2 h₁).resolve_right
+        refine Subtype.ext ((AR.eq_or_disjoint_support_of_mul_eq_mul X.2.2 X'.2.2
+          (congrArg Subtype.val h₁)).resolve_right
           fun hd ↦ ?_)
         have hne (Y : Embracement τ) : Y.1.word upper ≠ [] ∨ Y.1.word lower ≠ [] := by
           by_contra! h'
@@ -505,10 +514,13 @@ theorem inertialGraph_injective : Function.Injective (inertialGraph τ) := by
       rw [ih (Prod.ext (mul_left_cancel h₁) (mul_left_cancel h₂))]
 
 /-- Every well-formed graph is a concatenation of embracements. -/
-theorem exists_inertialGraph_fst_eq (hX : X.NoCrossing) : ∃ l, (inertialGraph τ l).1 = X := by
+theorem graphHom_surjective : Function.Surjective (graphHom τ) := by
+  rintro ⟨X, hX⟩
   obtain ⟨l, hl, rfl⟩ := X.exists_list_prod_eq
   lift l to List (Embracement τ) using fun Y hY ↦ ⟨AR.noCrossing_prod_iff.1 hX Y hY, hl Y hY⟩
-  exact ⟨.ofList l, FreeMonoid.lift_ofList ..⟩
+  refine ⟨.ofList l, Subtype.ext ?_⟩
+  rw [graphHom, FreeMonoid.lift_ofList, Submonoid.coe_list_prod, List.map_map]
+  rfl
 
 /-! ### The visual code -/
 

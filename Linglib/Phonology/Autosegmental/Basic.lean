@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Algebra.Group.Embedding
+public import Mathlib.Algebra.Group.Submonoid.BigOperators
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Pi
@@ -37,6 +38,7 @@ in Yli-Jyrä's definition of an autosegmental graph. Concatenation preserves the
 * `AR.assoc X`: the graph on the positions of `X` whose edges are its lines.
 * `AR.ofWordsHom`: the representations with no lines, as a monoid hom from the families of words.
 * `AR.NoCrossing X`: between any two tiers, no two lines of `X` cross.
+* `AR.NoCrossing.submonoid τ`: the representations that obey the No-Crossing Constraint.
 * `AR.fromRel w L`: the words `w`, with a line wherever `L` holds in either direction.
 
 ## Main results
@@ -437,10 +439,19 @@ theorem isChain_lines_mul {i j : ι} (hX : IsChain (· ≤ ·) (X.lines i j : Se
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
   fun i j ↦ isChain_lines_mul (hX i j) (hY i j)
 
+variable (τ) in
+/-- The representations that obey the No-Crossing Constraint, as a submonoid. -/
+def NoCrossing.submonoid : Submonoid (AR τ) where
+  carrier := {X | X.NoCrossing}
+  mul_mem' := .mul
+  one_mem' := .one
+
+@[simp] theorem NoCrossing.mem_submonoid : X ∈ submonoid τ ↔ X.NoCrossing := .rfl
+
 /-- A product of representations obeying the No-Crossing Constraint obeys it ([jardine-2016b],
 Theorem 4). -/
 theorem NoCrossing.prod {l : List (AR τ)} (h : ∀ X ∈ l, X.NoCrossing) : l.prod.NoCrossing :=
-  List.prod_induction _ (fun _ _ ↦ .mul) .one h
+  list_prod_mem (S := submonoid τ) h
 
 /-! ### Representations from words and a relation -/
 

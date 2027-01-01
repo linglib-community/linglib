@@ -158,6 +158,15 @@ theorem head?_mergeAppend (hxs : xs ≠ []) : (mergeAppend xs ys).head? = xs.hea
   unfold mergeAppend
   split_ifs <;> exact List.head?_append_of_ne_nil _ hxs
 
+theorem reverse_mergeAppend (xs ys : List α) :
+    (mergeAppend xs ys).reverse = mergeAppend ys.reverse xs.reverse := by
+  unfold mergeAppend
+  rw [List.getLast?_reverse, List.head?_reverse]
+  by_cases h : xs.getLast? = ys.head?
+  · rw [ite_eq_left h, ite_eq_left h.symm]
+    rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩ <;> rcases ys with _ | ⟨y, ys⟩ <;> simp_all
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), List.reverse_append]
+
 theorem mergeAppend_assoc (xs ys zs : List α) :
     mergeAppend (mergeAppend xs ys) zs = mergeAppend xs (mergeAppend ys zs) := by
   rcases eq_or_ne ys [] with rfl | hys

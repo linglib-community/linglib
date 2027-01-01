@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Group.Irreducible.Lemmas
+public import Mathlib.Algebra.Group.Submonoid.Saturation
 public import Mathlib.Algebra.PresentedMonoid.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Linglib.Phonology.Autosegmental.Basic
@@ -227,6 +228,9 @@ theorem exists_list_prod_eq [Finite ι] :
   obtain ⟨l, hl, rfl⟩ := ih _ (by omega) Y rfl
   obtain ⟨m, hm, rfl⟩ := ih _ (by omega) Z rfl
   exact ⟨l ++ m, fun Y h ↦ (List.mem_append.1 h).elim (hl Y) (hm Y), List.prod_append⟩
+
+theorem NoCrossing.mulSaturated_submonoid : (submonoid τ).MulSaturated :=
+  fun _ _ ↦ noCrossing_mul_iff.1
 
 theorem noCrossing_prod_iff {l : List (AR τ)} : l.prod.NoCrossing ↔ ∀ X ∈ l, X.NoCrossing := by
   induction l with
