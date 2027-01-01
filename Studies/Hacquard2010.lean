@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Aspect.Actuality
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
-public import Linglib.Syntax.Cartography.Clause
+public import Studies.Cinque1999
 public import Linglib.Data.Examples.Hacquard2010
 
 /-!
@@ -40,7 +40,8 @@ necessity, provided that the goal can be reached from the circumstances of the e
 * An event without content has no epistemic modal base. The content function is partial, and the
   possibility modal is then false.
 * The hierarchy of Cinque places the volitional root modal head below habitual aspect and leaves the
-  obligation and ability heads unplaced.
+  obligation and ability heads unplaced. His evidence does not order the volitional head and perfect
+  aspect, so only the position of the modals relative to tense is compared with it.
 
 ## References
 
@@ -315,10 +316,22 @@ theorem not_box_and_diamond_not (hC : e ∈ (compatible con).dom) :
 
 /-! ### The hierarchy of functional heads -/
 
-/-- Of the modal heads of Cinque's hierarchy, the epistemic one alone is above tense. -/
-theorem tPast_lt_iff_eq_modEpistemic {h : Cartography.Head} (hm : h.family = .modality) :
-    .tPast < h ↔ h = .modEpistemic := by
-  revert h
-  decide
+open Cinque1999 in
+/-- In every linear order of Cinque's heads that fits his evidence, the epistemic modal alone is
+above tense. -/
+theorem tPast_rel_iff_eq_modEpistemic {s : Head → Head → Prop} [IsLinearOrder Head s]
+    (hs : Attested ≤ s) {h : Head} (hm : h.family = .modality) :
+    s .tPast h ↔ h = .modEpistemic := by
+  have he : s .tPast .modEpistemic := hs _ _ ⟨.ch4_25a, by decide, by decide⟩
+  have hn : s .modNecessity .tPast := hs _ _ ⟨.ch4_32c, by decide, by decide⟩
+  have hp : s .modPossibility .modNecessity := hs _ _ ⟨.ch4_4a, by decide, by decide⟩
+  have hv : s .modVolitional .modPossibility := hs _ _ ⟨.ch4_5a, by decide, by decide⟩
+  have not_of {x} (hx : s x .tPast) (hne : x ≠ .tPast) : ¬ s .tPast x := fun h ↦
+    hne (antisymm_of s hx h)
+  cases h <;> cases hm
+  · exact iff_of_false (not_of (trans_of s hv (trans_of s hp hn)) (by decide)) (by decide)
+  · exact iff_of_false (not_of (trans_of s hp hn) (by decide)) (by decide)
+  · exact iff_of_false (not_of hn (by decide)) (by decide)
+  · exact iff_of_true he rfl
 
 end Hacquard2010

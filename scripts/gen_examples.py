@@ -530,13 +530,15 @@ def emit_index(decl: dict, author_year: str, local_ids: list) -> str:
     lines.append(cur)
     listed = "\n    ".join(lines)
     arms = "\n".join(f"  | .{i} => _root_.{author_year}.Examples.{i}" for i in local_ids)
-    return (f"/-- {decl['doc']} -/\ninductive {t} where\n{ctors}\n"
+    # Lean's default recursion depth covers the instances of about 128 constructors.
+    deep = "set_option maxRecDepth 4000 in\n" if len(local_ids) > 128 else ""
+    return (f"{deep}/-- {decl['doc']} -/\ninductive {t} where\n{ctors}\n"
             f"  deriving DecidableEq, Repr, Fintype\n\n"
             f"/-- Every example of the file, in its order. -/\n"
             f"def {t}.all : List {t} :=\n  [{listed}]\n\n"
             f"/-- The row of an example. -/\n"
             f"def {t}.datum : {t} → Datum\n{arms}\n\n"
-            f"theorem {t}.map_datum_all :\n"
+            f"{deep}theorem {t}.map_datum_all :\n"
             f"    {t}.all.map {t}.datum = _root_.{author_year}.Examples.all := rfl")
 
 

@@ -184,6 +184,8 @@ instance : IsPartialOrder ι r.toRel where
 
 instance : Std.Total r.toRel := ⟨fun _ _ => le_total _ _⟩
 
+instance : IsLinearOrder ι r.toRel where
+
 theorem toRel_iff {i j : ι} : r.toRel i j ↔ i = j ∨ r.Dominates i j := by
   unfold toRel Dominates
   rw [le_iff_lt_or_eq, or_comm, r.symm.injective.eq_iff]

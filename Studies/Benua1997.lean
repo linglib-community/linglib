@@ -92,12 +92,12 @@ def aerSigma : List Seg → ℕ
 
 /-- The ranking (15), `OO-IDENT[BK] >> *ær]σ >> IO-IDENT[BK]`. -/
 def ranking : List (ParadigmConstraint Seg) :=
-  [ooIdentity (Correspondence.Coindexation.identViolFeature back), markedness aerSigma,
-   ioFaith (Correspondence.Coindexation.identViolFeature back)]
+  [ooIdentity (Candidate.ident fun x y ↦ back x = back y), markedness aerSigma,
+   ioFaith (Candidate.ident fun x y ↦ back x = back y)]
 
 /-- The paradigms of (16) pair the base *L[a]rry* or *L[æ]rry* with the diminutive *L[a]r* or
 *L[æ]r*, from the inputs `/læri/` and `/læri + TRUNC/`. -/
-def cand : Cand4 → Correspondence.Coindexation Role Seg
+def cand : Cand4 → Subparadigm Seg
   | .a => paradigm [.l, .ae, .r, .i] [.l, .a, .r, .i] [.l, .ae, .r, .i] [.l, .a, .r]
       (diagonalPairs 4) (diagonalPairs 3)
   | .b => paradigm [.l, .ae, .r, .i] [.l, .a, .r, .i] [.l, .ae, .r, .i] [.l, .ae, .r]
@@ -205,9 +205,9 @@ theorem nvOral_filter (w : List Segment) :
 /-- The ranking (51), `*NVORAL >> OO-IDENT[NAS] >> *VNAS >> IO-IDENT[NAS]`. -/
 def ranking : List (ParadigmConstraint Segment) :=
   [markedness nvOral,
-   ooIdentity (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal),
+   ooIdentity (Candidate.ident fun x y : Segment ↦ x .nasal = y .nasal),
    markedness vNas,
-   ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]
+   ioFaith (Candidate.ident fun x y : Segment ↦ x .nasal = y .nasal)]
 
 /-- The four rich inputs of (43) for *ŋãtur* 'arrange', `/ŋatur/`, `/ŋãtur/`, `/ŋatũr/`, and
 `/ŋãtũr/`. -/
@@ -225,8 +225,8 @@ def word : Cand4 → List Segment
 theorem allophony : ∀ input ∈ inputs,
     Constraint.eval {.a, .b, .c, .d}
       [Constraint.comap word nvOral, Constraint.comap word vNas,
-       fun w ↦ (Correspondence.Coindexation.parallel input (word w)).identViolFeature
-         (fun x : Segment ↦ x .nasal) .lhs .rhs] =
+       fun w ↦ (Candidate.parallel input (word w)).ident
+         fun x y : Segment ↦ x .nasal = y .nasal] =
       {Cand4.d} := by
   decide +kernel
 
@@ -236,7 +236,7 @@ def infixIO : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 0), (3, 3), (4, 4), (5, 
 
 /-- The paradigms of (48) pair the base *ɲiar* or *ɲĩãr* with the plural *ɲ-ãl-iar* or
 *ɲ-ãl-ĩãr*, from the inputs `/ɲĩãr/` and `/ãl + ɲĩãr/`. -/
-def plural : Cand4 → Correspondence.Coindexation Role Segment
+def plural : Cand4 → Subparadigm Segment
   | .a => paradigm [«ɲ», «ĩ», «ã», r] [«ɲ», i, a, r] [«ã», l, «ɲ», «ĩ», «ã», r]
       [«ɲ», «ã», l, i, a, r] (diagonalPairs 4) infixIO 2
   | .b => paradigm [«ɲ», «ĩ», «ã», r] [«ɲ», i, a, r] [«ã», l, «ɲ», «ĩ», «ã», r]
@@ -258,7 +258,7 @@ def umIO : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 0), (3, 3), (4, 4), (5, 5),
 /-- The paradigms of (51) share the canonical base *dɤhɤs*, and the infixed word's vowels are
 oral or nasal in the infix and in the root: *d-um-ɤhɤs*, *d-ũm-ɤhɤs*, *d-um-ɤ̃hɤ̃s*, and
 *d-ũm-ɤ̃hɤ̃s*. -/
-def approach : Cand4 → Correspondence.Coindexation Role Segment
+def approach : Cand4 → Subparadigm Segment
   | .a => paradigm base base input [d, u, m, «ɤ», h, «ɤ», s] (diagonalPairs 5) umIO 2
   | .b => paradigm base base input [d, «ũ», m, «ɤ», h, «ɤ», s] (diagonalPairs 5) umIO 2
   | .c => paradigm base base input [d, u, m, «ɤ̃», h, «ɤ̃», s] (diagonalPairs 5) umIO 2
@@ -277,7 +277,7 @@ theorem normalApplication :
 
 /-- The paradigms of (52) and (53) set the base *dɤ̃hɤ̃s*, which would overapply to restore
 identity, against the canonical *dɤhɤs*. -/
-def baseChoice : Cand2 → Correspondence.Coindexation Role Segment
+def baseChoice : Cand2 → Subparadigm Segment
   | .a => paradigm approach.base [d, «ɤ̃», h, «ɤ̃», s] approach.input
       [d, u, m, «ɤ̃», h, «ɤ̃», s] (diagonalPairs 5) umIO 2
   | .b => approach .c
@@ -292,10 +292,10 @@ theorem base_priority :
 -- p. 72: the base does not misapply wherever OO-IDENT[NAS] is ranked among the constraints of (44)
 theorem base_priority_of_rank {top rest : List (ParadigmConstraint Segment)}
     (h : top ++ rest = [markedness nvOral, markedness vNas,
-      ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]) :
+      ioFaith (Candidate.ident fun x y : Segment ↦ x .nasal = y .nasal)]) :
     Cand2.a ∉ Constraint.evalOn baseChoice {.a, .b} (Constraint.recursions [.base, .derived]
-      (top ++ ooIdentity (Correspondence.Coindexation.identViolFeature
-        fun x : Segment ↦ x .nasal) :: rest)) := fun ha ↦ by
+      (top ++ ooIdentity (Candidate.ident fun x y : Segment ↦ x .nasal = y .nasal) :: rest)) :=
+    fun ha ↦ by
   have := Constraint.evalOn_recursions_cons_subset ha
   rw [List.map_append, List.map_cons,
     Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl, ← List.map_append, h] at this
@@ -404,26 +404,26 @@ def spir (w : List Seg) : ℕ := w.count .spirant
 /-- The OO-Identity constraint proper to the relation `rel` is vacuous on a subparadigm bearing
 another relation, so that affixes subcategorizing for different relations share one hierarchy. -/
 def ooIdentityOf (rel : Relation)
-    (f : Correspondence.Coindexation Role Seg → Role → Role → ℕ) (r : Relation) :
+    (f : Constraint (Candidate Seg)) (r : Relation) :
     ParadigmConstraint Seg :=
   if r = rel then ooIdentity f else fun _ _ ↦ 0
 
 /-- The epenthesis hierarchy of (88), `SON-CON >> OOJ-DEP >> *COMPLEX-CODA >> IO-DEP`. -/
 def epenthesis (r : Relation) : List (ParadigmConstraint Seg) :=
-  [markedness sonCon, ooIdentityOf .jussive (fun c r₁ r₂ ↦ (c.rel r₁ r₂).depViol) r,
+  [markedness sonCon, ooIdentityOf .jussive (·.corr.depViol) r,
    markedness complexCoda,
-   ioFaith fun c r₁ r₂ ↦ (c.rel r₁ r₂).depViol]
+   ioFaith (·.corr.depViol)]
 
 /-- The spirantization hierarchy of (136). -/
 def spirantization (r : Relation) : List (ParadigmConstraint Seg) :=
-  [ooIdentityOf .jussive (Correspondence.Coindexation.identViolFeature continuant) r,
+  [ooIdentityOf .jussive (Candidate.ident fun x y ↦ continuant x = continuant y) r,
    markedness vStop, markedness spir,
-   ooIdentityOf .imperative (Correspondence.Coindexation.identViolFeature continuant) r,
-   ioFaith (Correspondence.Coindexation.identViolFeature continuant)]
+   ooIdentityOf .imperative (Candidate.ident fun x y ↦ continuant x = continuant y) r,
+   ioFaith (Candidate.ident fun x y ↦ continuant x = continuant y)]
 
 /-- The jussive paradigms of (82), from `/ya-šbē/` and `/ya-šbē-TRUNC/`, pair the base
 *yi.šə.bē* or *yiš.bē* with the jussive *yi.šeb* or *yišb*. -/
-def captive : Cand4 → Correspondence.Coindexation Role Seg
+def captive : Cand4 → Subparadigm Seg
   | .a => paradigm input [.glide, .vowel, .sibilant, .vowel, .stop, .vowel] input
       [.glide, .vowel, .sibilant, .vowel, .stop] epenthetic epenthetic
   | .b => paradigm input [.glide, .vowel, .sibilant, .vowel, .stop, .vowel] input
@@ -461,7 +461,7 @@ theorem epenthesis_not_underapplies_nonrecursive
 
 /-- The paradigms of (87), from `/ya-glē/`, pair the base *yi.ɣə.lē* or *yiɣ.lē* with the
 jussive *yi.ɣel* or *yiɣl*. -/
-def uncover : Cand3 → Correspondence.Coindexation Role Seg
+def uncover : Cand3 → Subparadigm Seg
   | .a => paradigm input [.glide, .vowel, .spirant, .vowel, .liquid, .vowel] input
       [.glide, .vowel, .spirant, .vowel, .liquid] captive.epenthetic captive.epenthetic
   | .b => paradigm input [.glide, .vowel, .spirant, .liquid, .vowel] input
@@ -482,7 +482,7 @@ theorem tetru :
 
 /-- The 2fs paradigms of (114), from `/šamaʕ-tī/` and its truncation, have a stop or a spirant
 as the base's coronal and as the 2fs stem's after the epenthetic vowel. -/
-def heard : Cand3 → Correspondence.Coindexation Role Seg
+def heard : Cand3 → Subparadigm Seg
   | .a => paradigm input (stem .spirant .vowel) input (stem .vowel .spirant) (diagonalPairs 7)
       truncated
   | .b => paradigm input (stem .stop .vowel) input (stem .vowel .spirant) (diagonalPairs 7)
@@ -512,7 +512,7 @@ theorem spirantization_overapplies_nonrecursive :
 
 /-- The imperative paradigms of (134), from `/ya-ktōb/`, pair the base *yikθōβ* or *yixtōβ* with
 the imperative *kəθōβ* or *xətōβ*. -/
-def write : Cand3 → Correspondence.Coindexation Role Seg
+def write : Cand3 → Subparadigm Seg
   | .a => paradigm input [.glide, .vowel, .stop, .spirant, .vowel, .spirant] input
       [.stop, .vowel, .spirant, .vowel, .spirant] (diagonalPairs 6) imperativeIO
   | .b => paradigm input [.glide, .vowel, .spirant, .stop, .vowel, .spirant] input
@@ -536,7 +536,7 @@ theorem imperative_normalApplication :
 
 /-- The imperative paradigms of (135), from `/ya-ydaʕ/`, pair the coalesced base *yēδaʕ* with
 the imperative *δaʕ* or *daʕ*. -/
-def know : Cand2 → Correspondence.Coindexation Role Seg
+def know : Cand2 → Subparadigm Seg
   | .a => paradigm input base input [.spirant, .vowel, .guttural] coalesced truncated
   | .b => paradigm input base input [.stop, .vowel, .guttural] coalesced truncated
 where

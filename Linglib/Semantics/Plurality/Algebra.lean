@@ -20,8 +20,8 @@ individuals, `*` reduces to distribution over members.
 * `Mereology.IsDistr P`: `P` holds of atoms only.
 * `Mereology.Inv h P`: `P` does not distinguish `h`-equivalent individuals.
 * `Mereology.D P x`: Link's 1987 distributive operator.
-* `Mereology.Materialization E M`: a `SupHom E M`, with `Mereology.mPart` and
-  `Mereology.mEquiv` the preorder and equivalence it induces on `E`.
+* `Mereology.mPart`, `Mereology.mEquiv`: the preorder and the equivalence that a materialization, a
+  `SupHom` from individuals to portions of matter, induces on individuals.
 
 ## Main results
 
@@ -111,29 +111,28 @@ section Constitution
 
 variable {M : Type*} [SemilatticeSup M]
 
-/-- A materialization (D.22) is a sum-preserving map from individuals to their portions of
-matter. -/
-abbrev Materialization (E M : Type*) [SemilatticeSup E] [OrderBot E] [SemilatticeSup M] :=
-  SupHom E M
+omit [OrderBot E]
 
-/-- `x` is a material part of `y` (D.23) when the matter of `x` is part of the matter of `y`. -/
-def mPart (h : Materialization E M) (x y : E) : Prop :=
+/-- `x` is a material part of `y` (D.23) under a materialization `h` (D.22), a sum-preserving map
+from individuals to their portions of matter, when the matter of `x` is part of the matter of
+`y`. -/
+def mPart (h : SupHom E M) (x y : E) : Prop :=
   h x ≤ h y
 
 /-- `x` and `y` are materially equivalent (D.24) when they are made of the same matter. -/
-def mEquiv (h : Materialization E M) (x y : E) : Prop :=
+def mEquiv (h : SupHom E M) (x y : E) : Prop :=
   h x = h y
 
-theorem mPart_of_le (h : Materialization E M) (hxy : x ≤ y) : mPart h x y :=
+theorem mPart_of_le (h : SupHom E M) (hxy : x ≤ y) : mPart h x y :=
   OrderHomClass.mono h hxy
 
-theorem equivalence_mEquiv (h : Materialization E M) : Equivalence (mEquiv h) :=
+theorem equivalence_mEquiv (h : SupHom E M) : Equivalence (mEquiv h) :=
   ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩
 
-theorem mEquiv_iff (h : Materialization E M) : mEquiv h x y ↔ mPart h x y ∧ mPart h y x :=
+theorem mEquiv_iff (h : SupHom E M) : mEquiv h x y ↔ mPart h x y ∧ mPart h y x :=
   le_antisymm_iff
 
-theorem Inv.iff_of_mEquiv {h : Materialization E M} (hP : Inv (⇑h) P) (hxy : mEquiv h x y) :
+theorem Inv.iff_of_mEquiv {h : SupHom E M} (hP : Inv (⇑h) P) (hxy : mEquiv h x y) :
     P x ↔ P y :=
   hP x y hxy
 

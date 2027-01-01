@@ -171,10 +171,13 @@ def volere : Verb where
   attitude := some (.preferential .positive)
 
 /-- *sperare* 'hope' takes a *che* clause in the subjunctive, the indicative being marginal for
-some speakers. -/
+some speakers, and an infinitive with *di* under subject control ([maiden-robustelli-2007]
+§17.10). -/
 def sperare : Verb where
   morphs := [.root "sperare"]
-  valency := .ofFrame ArgumentFrame.subjunctiveClause
+  valency := .ofFrames
+    [ArgumentFrame.subjunctiveClause, ArgumentFrame.infinitival.markedBy di.toMarker]
+    (controllers := [none, some 0])
   attitude := some (.preferential .positive)
 
 /-- *intendere* 'intend' takes a bare infinitive under subject control and no finite complement,
@@ -513,6 +516,7 @@ example : (perfect .be).words.filterMap
   decide
 
 example : convincere.valency.typers [che, di, a] = [di, a] ∧
+    sperare.valency.typers [che, di, a] = [che, di] ∧
     volere.valency.typers [che, di, a] = [che] ∧ intendere.valency.typers [che, di, a] = [] := by
   decide
 

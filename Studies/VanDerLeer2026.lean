@@ -2,35 +2,31 @@ module
 
 public import Linglib.Discourse.Commitment.Space
 public import Linglib.Discourse.CommonGround
-public import Linglib.Discourse.Commitment.Frame
+public import Linglib.Discourse.Commitment.Proposition
+public import Linglib.Logic.Modal.Definability
 public import Studies.Yamada2012
 
 /-!
 # van der Leer (2026): Speech Act Logic
 
 Van der Leer's Speech Act Logic is a propositional dynamic logic of speech acts over commitment
-states, with belief $B_a$ and commitment $C_{a,b}$ as modal operators. A proposition is given by its
-truth set in each state, since the truth of $C_{a,b}\pi$ changes when the commitments do, and it is
-$C_{a,b}$-free when that set does not depend on $O_{a,b}$. An assertion is Krifka's performative
-update. It commits the speaker to a $C_{a,b}$-free content, a commitment that Sincerity passes on to
-belief and that survives every later act when the content mentions no commitment. The acts transform
-a commitment space in the sense of Cohen and Krifka, a root state with its cooperative
-continuations, and of the thesis's three levels of discourse expectation a cooperative act is
-admissible and every act possible, but not conversely. After an assertion the addressee's
-confirmation is cooperative and the denial is not.
-
-## Main results
-
-* `VanDerLeer2026.commits_assert`: an assertion commits the speaker to a content that does not
-  mention the commitment.
-* `VanDerLeer2026.committed_believes_of_sincere`: Sincerity passes the commitment on to belief.
-* `VanDerLeer2026.commits_update`: the commitment survives every later act.
-* `VanDerLeer2026.admissible_of_cooperative`: a cooperative act is admissible.
-* `VanDerLeer2026.cooperative_assert_of_not_committed`,
-  `VanDerLeer2026.not_cooperative_assert_compl`: confirmation is cooperative and denial is not.
+states, with belief $B_a$ and commitment $C_{a,b}$ as modal operators. Belief is serial, transitive,
+and Euclidean, and commitment need not be serial, so that an agent can be committed to a
+contradiction. Under Sincerity an agent believes what it is committed to, under Competence every
+agent believes what any agent believes, and under both the addressee believes what the speaker is
+committed to. A proposition is given by its truth set in each state, since the truth of $C_{a,b}\pi$
+changes when the commitments do, and it is $C_{a,b}$-free when that set does not depend on
+$O_{a,b}$. An assertion is Krifka's performative update. It commits the speaker to a $C_{a,b}$-free
+content, a commitment that Sincerity passes on to belief and that survives every later act when the
+content mentions no commitment. The acts transform a commitment space in the sense of Cohen and
+Krifka, a root state with its cooperative continuations, and of the thesis's three levels of
+discourse expectation a cooperative act is admissible and every act possible, but not conversely.
+After an assertion the addressee's confirmation is cooperative and the denial is not.
 
 ## Implementation notes
 
+* A proposition at a state is a set of worlds, so a state has no valuation. That there is a world is
+  a hypothesis of the results that need it.
 * The basic language is embedded by its semantics: a proposition is a function from states to
   world-sets, an atom a constant one, and negation and conjunction the pointwise complement and
   meet. `IsFree a b π` holds of every formula in which $C_{a,b}$ does not occur, by `isFree_const`,
@@ -55,15 +51,13 @@ confirmation is cooperative and the denial is not.
 
 ## References
 
-* [T. van der Leer, *Commitments, beliefs and expectations in conversation*
-  (2026)][van-der-leer-2026]
-* [T. Yamada, *Dynamic Logic of Propositional Commitments* (2012)][yamada-2012]
-* [C. Bary, *Speech acts, common ground and commitments* (2025)][bary-2025]
-* [M. Krifka, *Performative updates and the modeling of speech acts* (2024)][krifka-2024a]
-* [M. Krifka, *Structure and interpretation of declarative sentences* (2024)][krifka-2024b]
-* [A. Cohen and M. Krifka, *Superlative quantifiers and meta-speech acts* (2014)][cohen-krifka-2014]
-* [M. Krifka, *Bias in Commitment Space Semantics: Declarative Questions, Negated Questions, and
-  Question Tags* (2015)][krifka-2015]
+* [van-der-leer-2026]
+* [yamada-2012]
+* [bary-2025]
+* [krifka-2024a]
+* [krifka-2024b]
+* [cohen-krifka-2014]
+* [krifka-2015]
 -/
 
 @[expose] public section
@@ -71,11 +65,162 @@ confirmation is cooperative and the denial is not.
 namespace VanDerLeer2026
 
 open Commitment
-open ModalLogic (IsK45Frame box_D box_four box_five box_le_box_left not_box box_iUnion)
+open ModalLogic (IsKD45Frame IsK45Frame box_D box_four box_five box_le_box_left not_box box_iUnion)
 open scoped ModalLogic
 open SetRel
 
 variable {W A : Type*}
+
+/-! ### Commitment states -/
+
+/-- A belief–commitment frame has a KD45 belief accessibility for each agent and a K45
+commitment accessibility for each ordered pair of agents (Definition 2, where it is a
+*commitment state*). -/
+@[ext]
+structure Frame (W A : Type*) where
+  /-- `a`'s doxastic accessibility. -/
+  belief : A → SetRel W W
+  /-- The commitment accessibility of `a` towards `b` relates `w` to the worlds that satisfy
+  everything `a` is committed to towards `b` at `w`. -/
+  commitment : A × A → SetRel W W
+  belief_kd45 : ∀ a, IsKD45Frame (belief a)
+  commitment_k45 : ∀ k, IsK45Frame (commitment k)
+
+namespace Frame
+
+variable (c : Frame W A) (a b : A) (π τ : Set W) (w : W)
+
+instance (a : A) : IsKD45Frame (c.belief a) := c.belief_kd45 a
+
+instance (k : A × A) : IsK45Frame (c.commitment k) := c.commitment_k45 k
+
+instance {κ : Type*} {O : κ → SetRel W W} {k k' : κ} {φ : Set W} [IsK45Frame (O k')] :
+    IsK45Frame (perform O k φ k') where
+  trans _ _ _ h₁ h₂ := ⟨(O k').trans h₁.1 h₂.1, h₂.2⟩
+  eucl := fun _ ⟨w, h₁, h₂⟩ ↦ ⟨IsK45Frame.eucl ⟨w, h₁.1, h₂.1⟩, h₂.2⟩
+
+/-- Every world is accessible from every world. -/
+instance : Inhabited (Frame W A) :=
+  ⟨{ belief _ := .univ
+     commitment _ := .univ
+     belief_kd45 _ := { eucl := Set.subset_univ _, serial := fun w ↦ ⟨w, trivial⟩ }
+     commitment_k45 _ := { eucl := Set.subset_univ _ } }⟩
+
+/-- The update `c⌈π⌉_{a,b}` is the performative update of `O_{a,b}` by `π`, which keeps the pairs
+`(w, v)` with `v ∈ π` and leaves the other relations unchanged (Definition 4).
+-/
+def restrictCommitment : Frame W A where
+  belief := c.belief
+  commitment := perform c.commitment (a, b) π
+  belief_kd45 := c.belief_kd45
+  commitment_k45 _ := inferInstance
+
+@[simp] theorem restrictCommitment_belief : (c.restrictCommitment a b π).belief = c.belief := rfl
+
+@[simp] theorem restrictCommitment_commitment :
+    (c.restrictCommitment a b π).commitment = perform c.commitment (a, b) π := rfl
+
+theorem restrictCommitment_self (v : W) :
+    w ~[(c.restrictCommitment a b π).commitment (a, b)] v ↔ w ~[c.commitment (a, b)] v ∧ v ∈ π := by
+  simp
+
+theorem restrictCommitment_other {k : A × A} (h : k ≠ (a, b)) :
+    (c.restrictCommitment a b π).commitment k = c.commitment k :=
+  perform_of_ne h
+
+theorem restrictCommitment_commitment_le (k : A × A) :
+    (c.restrictCommitment a b π).commitment k ⊆ c.commitment k :=
+  perform_subset k
+
+theorem restrictCommitment_restrictCommitment :
+    (c.restrictCommitment a b π).restrictCommitment a b τ = c.restrictCommitment a b (π ∩ τ) :=
+  Frame.ext rfl perform_perform
+
+theorem restrictCommitment_comm (a' b' : A) :
+    (c.restrictCommitment a b π).restrictCommitment a' b' τ =
+      (c.restrictCommitment a' b' τ).restrictCommitment a b π :=
+  Frame.ext rfl perform_comm
+
+theorem restrictCommitment_mono (h : π ⊆ τ) (k : A × A) :
+    (c.restrictCommitment a b π).commitment k ⊆ (c.restrictCommitment a b τ).commitment k :=
+  perform_mono h k
+
+/-! ### Modal operators -/
+
+/-- An agent `a` believes `π` at `w` when `π` holds at every `B_a`-accessible world
+(Definition 3). -/
+def Believes : Prop :=
+  □[c.belief a] (· ∈ π) w
+
+/-- An agent `a` is committed towards `b` to `π` at `w` when `π` holds at every
+`O_{a,b}`-accessible world (Definition 3). -/
+def Committed : Prop :=
+  □[c.commitment (a, b)] (· ∈ π) w
+
+theorem setOf_committed : {w | c.Committed a b π w} = ((a, b) ⊢[c.commitment] π) := rfl
+
+/-- The performative update commits `a` towards `b` to `π`, `c⌈π⌉_{a,b} ⊨ C_{a,b} π`
+(Theorem 25 at the level of states). -/
+theorem committed_restrictCommitment : (c.restrictCommitment a b π).Committed a b π w :=
+  fun _ h ↦ h.2 rfl
+
+theorem restrictCommitment_eq_self : c.restrictCommitment a b π = c ↔ ∀ w, c.Committed a b π w :=
+  ⟨fun h ↦ Set.eq_univ_iff_forall.1 (perform_eq_self_iff.1 (congrArg Frame.commitment h)),
+    fun h ↦ Frame.ext rfl (perform_eq_self_iff.2 (Set.eq_univ_iff_forall.2 h))⟩
+
+theorem restrictCommitment_restrictCommitment_eq_self_iff (a' b' : A) :
+    (c.restrictCommitment a b π).restrictCommitment a' b' τ = c ↔
+      c.restrictCommitment a b π = c ∧ c.restrictCommitment a' b' τ = c := by
+  simp only [restrictCommitment_eq_self]
+  refine ⟨fun h ↦ ⟨fun w v hv ↦ ?_, fun w v hv ↦ ?_⟩, fun h ↦ ?_⟩
+  · rw [← h] at hv
+    exact hv.1.2 rfl
+  · rw [← h] at hv
+    exact hv.2 rfl
+  · rw [(c.restrictCommitment_eq_self a b π).2 h.1, (c.restrictCommitment_eq_self a' b' τ).2 h.2]
+
+/-! ### Frame conditions linking belief and commitment -/
+
+/-- A frame is sincere when belief is contained in commitment for every pair of agents, so that
+an agent believes what it is committed to (Definition 5). -/
+def Sincere : Prop :=
+  ∀ x y, c.belief x ⊆ c.commitment (x, y)
+
+/-- A frame is competent when, for every pair `(x, y)`, the worlds `y` considers possible are
+among those `x` considers possible, so that `y` believes what `x` believes
+(Definition 5). -/
+def Competent : Prop :=
+  ∀ x y, c.belief y ⊆ c.belief x
+
+variable {c a b π w}
+
+/-- Under Sincerity, commitment entails belief (Theorem 26(1)). -/
+theorem Sincere.believes_of_committed (h : c.Sincere) : c.Committed a b π w → c.Believes a π w :=
+  fun hcom v hbel ↦ hcom v (h a b hbel)
+
+/-- Under Competence, `a`'s belief entails `b`'s (Theorem 26(2)). -/
+theorem Competent.believes_of_believes (h : c.Competent) : c.Believes a π w → c.Believes b π w :=
+  fun hbel v hbelB ↦ hbel v (h a b hbelB)
+
+/-- Under Sincerity and Competence, `a`'s commitment towards `b` entails `b`'s belief, the
+informative update (Theorem 26(3)). -/
+theorem Sincere.believes_of_committed_of_competent (hsin : c.Sincere) (hcomp : c.Competent) :
+    c.Committed a b π w → c.Believes b π w :=
+  fun hcom ↦ hcomp.believes_of_believes (hsin.believes_of_committed hcom)
+
+theorem sincere_restrictCommitment_iff :
+    (c.restrictCommitment a b π).Sincere ↔ c.Sincere ∧ ∀ w, c.Believes a π w := by
+  refine ⟨fun h ↦ ⟨fun x y ↦ (h x y).trans (c.restrictCommitment_commitment_le a b π (x, y)),
+    fun w ↦ h.believes_of_committed (c.committed_restrictCommitment a b π w)⟩, ?_⟩
+  rintro ⟨hs, hb⟩ x y p hp
+  exact ⟨hs x y hp, fun e ↦ by obtain ⟨rfl, rfl⟩ := Prod.mk.inj e; exact hb p.1 p.2 hp⟩
+
+/-- Competence relates every pair of agents in both directions, so it holds iff all agents share
+one belief relation. -/
+theorem competent_iff : c.Competent ↔ ∀ x y, c.belief x = c.belief y :=
+  ⟨fun h x y ↦ (h y x).antisymm (h x y), fun h x y ↦ (h x y).superset⟩
+
+end Frame
 
 /-! ### Beliefs and commitments -/
 
@@ -326,7 +471,7 @@ theorem le_restrictCommitment_of_mem {x : Frame W A} {d e : A} {σ : Set W}
   by_cases heq : x.restrictCommitment d e σ = x
   · rw [heq]
   exact .inr (lt_restrictCommitment_iff.2 ⟨fun h ↦ heq ((x.restrictCommitment_eq_self d e σ).2 h),
-    fun k ↦ Set.nonempty_iff_ne_empty.2
+    fun k ↦ Set.ne_empty_iff_nonempty.1
       (not_violation_of_mem C k.1 k.2 hmem fun h ↦ heq (hroot h))⟩)
 
 /-- In `C[assert_{a,b}(π)]` the root commits `a` to `π` towards `b`, and the continuations are the
@@ -585,7 +730,7 @@ theorem cooperative_assert_of_not_committed [Nonempty W] (hπ : IsFree a b π) (
   refine ⟨fun e ↦ h₂ ?_, _, Set.mem_insert_of_mem _ ⟨hmem, by rw [hπ']⟩,
     ⟨le_rfl, lt_of_le_of_ne (fun k ↦ (C.root.restrictCommitment a b
       (π C.root)).restrictCommitment_commitment_le b a (π C.root) k) fun e ↦ h₂ ?_,
-      fun k ↦ Set.nonempty_iff_ne_empty.2 (not_violation_of_mem C k.1 k.2 hmem fun e ↦ h₂ ?_)⟩,
+      fun k ↦ Set.ne_empty_iff_nonempty.1 (not_violation_of_mem C k.1 k.2 hmem fun e ↦ h₂ ?_)⟩,
     hr.le⟩
   · rw [← hr, e]
     exact h₁

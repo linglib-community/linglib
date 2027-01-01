@@ -92,37 +92,37 @@ A candidate is an input and an output related as Pater's subscripts relate them,
 correspondence from the input to the output. -/
 
 /-- A candidate, a correspondence from the input to the output. -/
-abbrev Cand := Correspondence.Coindexation BinaryRole Segment
+abbrev Cand := Candidate Segment
 
 /-- *NC̥: a nasal before a voiceless obstruent. -/
 def nc : Constraint Cand :=
   (Constraint.ofForbiddenPairs fun a b : Segment ↦
-    a .nasal = true ∧ b .sonorant = false ∧ b .voice = false).comap (·.string .rhs)
+    a .nasal = true ∧ b .sonorant = false ∧ b .voice = false).comap (·.output)
 
 /-- NASASSIM (36): a nasal not homorganic with the consonant after it. -/
 def nasAssim : Constraint Cand :=
   (Constraint.ofForbiddenPairs fun a b : Segment ↦
-    a .nasal = true ∧ b.IsConsonantal ∧ ¬ a.Homorganic b).comap (·.string .rhs)
+    a .nasal = true ∧ b.IsConsonantal ∧ ¬ a.Homorganic b).comap (·.output)
 
 /-- *PL/LAB², the self-conjunction of *PL/LAB (15): two labial consonants or glides in a
 word, the non-syllabic segments with labial place. -/
 def plab2 : Constraint Cand := fun c ↦
-  if 2 ≤ (c.string .rhs).countP (fun s : Segment ↦ s .syllabic = false ∧ s .labial = true)
+  if 2 ≤ c.output.countP (fun s : Segment ↦ s .syllabic = false ∧ s .labial = true)
   then 1 else 0
 
 /-- MAX: an input segment with no output correspondent. -/
-def maxIO : Constraint Cand := fun c ↦ (c.rel .lhs .rhs).maxViol
+def maxIO : Constraint Cand := fun c ↦ c.corr.maxViol
 
 /-- UNIFORMITY: an output segment with two input correspondents. -/
-def uniformity : Constraint Cand := fun c ↦ (c.rel .lhs .rhs).uniformityViol
+def uniformity : Constraint Cand := fun c ↦ c.corr.uniformityViol
 
 /-- IDENT[PHAREXP]: corresponding segments that differ in [Pharyngeal Expansion]. -/
 def identPharExp : Constraint Cand := fun c ↦
-  c.identViolFeature (fun s ↦ decide (PharExp s)) .lhs .rhs
+  c.ident fun x y ↦ (PharExp x ↔ PharExp y)
 
 /-- IDENT[PLACE]: corresponding segments that differ in place. -/
 def identPlace : Constraint Cand := fun c ↦
-  c.identViolFeature (Segment.restrict FeatureClass.place) .lhs .rhs
+  c.ident fun x y ↦ x.restrict FeatureClass.place = y.restrict FeatureClass.place
 
 /-! ### The Prosodic Word
 
@@ -140,22 +140,22 @@ instance : DecidablePred InPrWd := fun _ ↦ inferInstanceAs (Decidable (_ ≠ _
 /-- The output segment at `j` is in the Prosodic Word when one of its input correspondents
 belongs to a morph inside it, `kinds` giving the morph of each input segment. -/
 def OutInPrWd (kinds : List Morph.Kind) (c : Cand) (j : ℕ) : Prop :=
-  ∃ x ∈ c.rel .lhs .rhs, (x.2 : ℕ) = j ∧ ∃ k ∈ kinds[(x.1 : ℕ)]?, InPrWd k
+  ∃ x ∈ c.corr, (x.2 : ℕ) = j ∧ ∃ k ∈ kinds[(x.1 : ℕ)]?, InPrWd k
 
 instance (kinds : List Morph.Kind) (c : Cand) : DecidablePred (OutInPrWd kinds c) := fun j ↦
-  inferInstanceAs (Decidable (∃ x ∈ c.rel .lhs .rhs, (x.2 : ℕ) = j ∧
+  inferInstanceAs (Decidable (∃ x ∈ c.corr, (x.2 : ℕ) = j ∧
     ∃ k ∈ kinds[(x.1 : ℕ)]?, InPrWd k))
 
 /-- CRISPEDGE[PRWD] (32): homorganic neighbours on the two sides of an edge of the Prosodic
 Word, whose place is linked across it. -/
 def crispEdge (kinds : List Morph.Kind) : Constraint Cand := fun c ↦
-  (pairs (c.string .rhs)).zipIdx.countP fun q ↦
+  (pairs c.output).zipIdx.countP fun q ↦
     ¬ (OutInPrWd kinds c q.2 ↔ OutInPrWd kinds c (q.2 + 1)) ∧ q.1.1.Homorganic q.1.2
 
 /-- UNIFORMITY of roots: an output segment with two input correspondents in a root. -/
 def uniformityRt (kinds : List Morph.Kind) : Constraint Cand := fun c ↦
   Correspondence.uniformityViol
-    ((c.rel .lhs .rhs).filter fun x : Fin _ × Fin _ ↦ kinds[(x.1 : ℕ)]? = some .root)
+    (c.corr.filter fun x : Fin _ × Fin _ ↦ kinds[(x.1 : ℕ)]? = some .root)
 
 /-- The outcomes of Pater's tableaux: fusion of the nasal and the consonant into one nasal,
 assimilation of the nasal, and the faithful cluster. -/
@@ -170,7 +170,7 @@ assimilates to, which is also the fused nasal. -/
 def junctureCorr (N x y : Segment) : Outcome → Cand
   | .fuse => .coalesce [N, x] 0 y
   | .assimilate => .parallel [N, x] [y, x]
-  | .faithful => .identity [N, x]
+  | .faithful => .id [N, x]
 
 /-! ### Indonesian -/
 
@@ -200,7 +200,7 @@ def ranking (kinds : List Morph.Kind) : List (Constraint Cand) :=
 they have one output. -/
 def winningOutput (N x : Segment) (s : Finset Outcome) : Option (List Segment) :=
   match (([Outcome.fuse, .assimilate, .faithful].filter (· ∈ s)).map
-      fun o ↦ (corr N x o).string .rhs).dedup with
+      fun o ↦ (corr N x o).output).dedup with
   | [w] => some w
   | _ => none
 
@@ -263,8 +263,7 @@ def edges (n : ℕ) : UmOutcome → List (ℕ × ℕ)
 
 /-- The candidates of *-um-* before the root `x :: w`. -/
 def corr (x : Segment) (w : List Segment) (o : UmOutcome) : Cand :=
-  .ofPairs (fun | .lhs => u :: m :: x :: w | .rhs => output x w o)
-    [(.lhs, .rhs, edges w.length o)]
+  ⟨u :: m :: x :: w, output x w o, .ofPairs (edges w.length o)⟩
 
 /-- The candidates of *-um-* before `root`. -/
 def cands : List Segment → List Cand

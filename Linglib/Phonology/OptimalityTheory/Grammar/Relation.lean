@@ -126,14 +126,14 @@ private theorem forall_isFeasible_ofRel_iff [Fintype ι]
     · have hα : simpleERC a b ∈ ERC.ofRel r := ⟨a, b, hrel, rfl⟩
       obtain ⟨w, hwS, hwW⟩ :=
         (Grammar.Enumeration.isFeasible_ofERCs_singleton_iff (hsat _ hα) S).mp (h _ hα)
-          ⟨b, hbS, simpleERC_apply_L hab⟩
-      rwa [(simpleERC_eq_W_iff w).mp hwW] at hwS
+          ⟨b, hbS, simpleERC_apply_right hab⟩
+      rwa [(simpleERC_eq_one_iff w).mp hwW] at hwS
   · rw [Grammar.Enumeration.isFeasible_ofERCs_singleton_iff (hsat α hα)]
     obtain ⟨a, b, hrel, rfl⟩ := hα
     rintro ⟨l, hlS, hlL⟩
     have hab : a ≠ b := by rintro rfl; exact simpleERC_self_isTrivial a l hlL
-    rw [(simpleERC_eq_L_iff hab l).mp hlL] at hlS
-    exact ⟨a, h a b hrel hlS, simpleERC_apply_W⟩
+    rw [(simpleERC_eq_neg_one_iff hab l).mp hlL] at hlS
+    exact ⟨a, h a b hrel hlS, simpleERC_apply_left⟩
 
 /-- The feasible sets of the grammar of a relation are the sets containing every constraint
 that the relation ranks above one of their members: the order ideals of a partial order
@@ -178,7 +178,7 @@ constraints. -/
 theorem Grammar.Enumeration.exists_notMem_range_ofRel :
     ∃ G : Grammar.Enumeration (Fin 3) 3,
       G.extent.Nonempty ∧ G ∉ Set.range Grammar.Enumeration.ofRel := by
-  let α : ERC (Fin 3) := ![.W, .W, .L]
+  let α : ERC (Fin 3) := ![1, 1, -1]
   have key : ∀ a b : Fin 3,
       (∀ σ : Ranking.Enumeration (Fin 3) 3, α.SatisfiedBy σ → σ.toRel a b) → a = b := by
     decide +kernel

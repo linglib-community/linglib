@@ -73,13 +73,17 @@ def amuTo (noun : String) (c : ProForm.OntologicalCategory) : IndefinitePronoun 
 
 /-! ### The person row -/
 
-/-- Bare *nwukwu* 'who' used as an indefinite. -/
+/-- Bare *nwukwu* 'who' used as a general indefinite, from the specific functions through indirect
+negation. It is not a polarity item. -/
 def nwukwu : IndefinitePronoun := ⟨Pronouns.nwukwu⟩
 
 /-- *nwukwu-nka*, the interrogative with *-nka*. -/
 def nwukwuNka : IndefinitePronoun := nka Pronouns.nwukwu
 
-/-- *nwukwu-to* 'nobody', the interrogative with *-to* 'also'. -/
+/-- *nwukwu-to* 'anybody', 'nobody', the interrogative with the additive particle *-to* 'also', used
+under indirect negation, under direct negation with a negated verb, as in *Ku sonye-nun nwukwu-to an
+po-ass-ta* 'The girl did not see anybody', and in the standard of comparison ([haspelmath-1997]
+Fig. A.39, (A292)–(A294)). -/
 def nwukwuTo : IndefinitePronoun :=
   { IndefinitePronoun.ofProForm (· ++ [.suff "to"]) Pronouns.nwukwu with script := some "누구도" }
 
@@ -87,7 +91,9 @@ def nwukwuTo : IndefinitePronoun :=
 omitted, and *-to*. -/
 def amuSalamTo : IndefinitePronoun := amuTo "salam" .person
 
-/-- *nwukwu-na*, the interrogative with *-na*. -/
+/-- *nwukwu-na* 'anybody', the interrogative with *-na*, the free-choice item of *Nwukwu-na i
+muncey-lul phul swu-iss-ta* 'Anybody can solve this problem' ([haspelmath-1997] (A291)). *-na* is
+the adversative mood of the copula and also means 'or'; it is not an additive particle. -/
 def nwukwuNa : IndefinitePronoun := { na Pronouns.nwukwu with script := some "누구나" }
 
 /-- *nwukwu-tunci*, the interrogative with *-tunci*. -/

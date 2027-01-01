@@ -56,19 +56,22 @@ def maxAt : Constraint (Finset ℕ) := fun D ↦ (D.filter P).card
 
 /-- On the deletion of one position from a string, `maxAt P` counts the input segments in `P`
 that have no correspondent in the output. -/
-theorem maxAt_singleton_eq_maxViolOn {α : Type*} {s : List α} (k : Fin s.length) :
-    maxAt P {(k : ℕ)} =
-      ((Correspondence.Coindexation.eraseIdx s k).rel .lhs .rhs).maxViolOn
-        fun k : Fin _ ↦ P k := by
-  rw [maxAt_singleton, Correspondence.Coindexation.maxViolOn_eraseIdx]
+theorem maxAt_singleton_eq_card_unmatched {α : Type*} {s : List α} (k : Fin s.length) :
+    maxAt P {(k : ℕ)} = ((Candidate.eraseIdx s k).corr.unmatched.filter
+      fun k : Fin _ ↦ P k).card := by
+  rw [maxAt, ← Candidate.map_unmatched_eraseIdx, Finset.filter_map,
+    Finset.card_map]
+  rfl
 
 /-- On the deletion of the positions `D` from a string, `maxAt P` counts the input segments in `P`
 that have no correspondent in the output. -/
-theorem maxAt_eq_maxViolOn {α : Type*} {s : List α} {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) :
-    maxAt P D =
-      ((Correspondence.Coindexation.eraseIdxs s D).rel .lhs .rhs).maxViolOn
-        fun k : Fin _ ↦ P k :=
-  (Correspondence.Coindexation.maxViolOn_eraseIdxs hD P).symm
+theorem maxAt_eq_card_unmatched {α : Type*} {s : List α} {D : Finset ℕ}
+    (hD : ∀ k ∈ D, k < s.length) :
+    maxAt P D = ((Candidate.eraseIdxs s D).corr.unmatched.filter
+      fun k : Fin _ ↦ P k).card := by
+  conv_lhs => rw [← Candidate.map_unmatched_eraseIdxs hD]
+  rw [maxAt, Finset.filter_map, Finset.card_map]
+  rfl
 
 end MaxAt
 

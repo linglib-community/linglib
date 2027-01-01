@@ -26,6 +26,9 @@ Akan palatalizes a velar before a front vowel, as in *tɕɛ*, but not when a cor
 syllable, as in *kɛsɪ*. A ranking that palatalizes leaves the reduplicant of *kɪ–ka* unpalatalized
 exactly when it blocks palatalization in *kɛsɪ* and has IDENT-BR dominate PAL.
 
+The full model also relates the input to the reduplicant. If the input agrees with the base in a
+feature and the base with the reduplicant, the input agrees with the reduplicant by transitivity.
+
 Autosegmental association is a special case of correspondence, with LINEARITY the analogue of the
 prohibition on crossing lines. The lines between two tiers are a correspondence between their
 positions, and a representation obeys the No-Crossing Constraint exactly when each of these
@@ -41,6 +44,11 @@ correspondences satisfies LINEARITY.
 * `McCarthyPrince1995.Akan.judgments`: the outputs are the acceptable forms.
 
 ## Implementation notes
+
+The step from two agreements to the third takes the third correspondence to run through the other
+two. The paper assumes a generic situation, without unattested relations among constraints and
+candidates, and does not name this condition. Here it is a hypothesis, since the three
+correspondences of a candidate are independent in general.
 
 Javanese is analysed with suffixing reduplication. Its prefixing alternative, where DEP-BR does the
 work of MAX-BR, is not formalized. A coda is counted as a consonant that no vowel follows, which
@@ -104,7 +112,7 @@ end Surface
 
 section Strings
 
-open Correspondence Correspondence.Coindexation
+open Correspondence Candidate
 
 /-- The input /paukta/ of (11b). -/
 def paukta : List Char := ['p', 'a', 'u', 'k', 't', 'a']
@@ -113,28 +121,64 @@ def paukta : List Char := ['p', 'a', 'u', 'k', 't', 'a']
 *paukta* has none, *paʔukta* has an epenthetic *ʔ*, *pukta* loses *a*, *pautta* has a non-identical
 correspondent of *k*, and no segment of *blurk* has a correspondent. -/
 theorem violations_paukta :
-    let violations (c : Coindexation BinaryRole Char) :=
-      ((c.rel .lhs .rhs).maxViol, (c.rel .lhs .rhs).depViol, c.identViolFeature id .lhs .rhs)
-    violations (identity paukta) = (0, 0, 0) ∧
+    let violations (c : Candidate Char) := (c.corr.maxViol, c.corr.depViol, c.ident (· = ·))
+    violations (Candidate.id paukta) = (0, 0, 0) ∧
       violations (insertIdx paukta 2 'ʔ') = (0, 1, 0) ∧
       violations (eraseIdx paukta ⟨1, by decide⟩) = (1, 0, 0) ∧
-      violations (ofOutput paukta ((indexed paukta).set 3 (.ofIndex 't' 3))) = (0, 0, 1) ∧
-      violations (ofOutput paukta (['b', 'l', 'u', 'r', 'k'].map (⟨·, []⟩))) = (6, 5, 0) := by
+      violations (parallel paukta ['p', 'a', 'u', 't', 't', 'a']) = (0, 0, 1) ∧
+      violations ⟨paukta, ['b', 'l', 'u', 'r', 'k'], ∅⟩ = (6, 5, 0) := by
   decide
 
 -- (A.4a): of the deletions from *xyz*, only *xz* violates I-CONTIG
-example (i : Fin 3) : ((eraseIdx ['x', 'y', 'z'] i).rel .lhs .rhs).contigIViol = 0 ↔ i ≠ 1 :=
+example (i : Fin 3) : (eraseIdx ['x', 'y', 'z'] i).corr.contigIViol = 0 ↔ i ≠ 1 :=
   contigIViol_eraseIdx_eq_zero_iff.trans (by revert i; decide)
 
 -- (A.4b): of the insertions of *y* into *xz*, only *xyz* violates O-CONTIG
-example (i : Fin 3) : ((insertIdx ['x', 'z'] i 'y').rel .lhs .rhs).contigOViol = 0 ↔ i ≠ 1 :=
+example (i : Fin 3) : (insertIdx ['x', 'z'] i 'y').corr.contigOViol = 0 ↔ i ≠ 1 :=
   contigOViol_insertIdx_eq_zero_iff.trans (by revert i; decide)
 
 -- (A.5): deleting the final segment keeps the left edges in correspondence and not the right
-example : ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorLViol = 0 ∧
-    ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorRViol = 1 := by decide
+example : (eraseIdx ['x', 'y', 'z'] 2).corr.anchorLViol = 0 ∧
+    (eraseIdx ['x', 'y', 'z'] 2).corr.anchorRViol = 1 := by decide
 
 end Strings
+
+/-! ### Transitivity of identity -/
+
+section Transitivity
+
+open Correspondence
+
+variable {α F : Type*} [DecidableEq F] {i b r : List α}
+  {IB : Correspondence (Fin i.length) (Fin b.length)}
+  {IR : Correspondence (Fin i.length) (Fin r.length)}
+  {BR : Correspondence (Fin b.length) (Fin r.length)} (f : α → F)
+
+-- (148a.ii): I=B and B=R give I=R, if input and reduplicant correspond only through the base
+theorem identIR_of_identIB_of_identBR (h : IR ⊆ IB.comp BR)
+    (hIB : Candidate.ident (fun x y ↦ f x = f y) ⟨i, b, IB⟩ = 0)
+    (hBR : Candidate.ident (fun x y ↦ f x = f y) ⟨b, r, BR⟩ = 0) :
+    Candidate.ident (fun x y ↦ f x = f y) ⟨i, r, IR⟩ = 0 := by
+  refine identViol_eq_zero_iff.2 fun i k hik ↦ ?_
+  obtain ⟨j, hij, hjk⟩ := mem_comp.1 (h hik)
+  exact (identViol_eq_zero_iff.1 hIB hij).trans (identViol_eq_zero_iff.1 hBR hjk)
+
+-- (148a.i): I=B and I=R give B=R, if base and reduplicant correspond only through the input
+theorem identBR_of_identIB_of_identIR (h : BR ⊆ IB.inv.comp IR)
+    (hIB : Candidate.ident (fun x y ↦ f x = f y) ⟨i, b, IB⟩ = 0)
+    (hIR : Candidate.ident (fun x y ↦ f x = f y) ⟨i, r, IR⟩ = 0) :
+    Candidate.ident (fun x y ↦ f x = f y) ⟨b, r, BR⟩ = 0 := by
+  refine identViol_eq_zero_iff.2 fun j k hjk ↦ ?_
+  obtain ⟨i, hji, hik⟩ := mem_comp.1 (h hjk)
+  exact (identViol_eq_zero_iff.1 hIB (mem_inv.1 hji)).symm.trans (identViol_eq_zero_iff.1 hIR hik)
+
+-- Without the condition on the third correspondence the step fails: the base [t] and the
+-- reduplicant [a] of /ta/ correspond to each other and to different segments of the input
+example : Candidate.ident (· = ·) ⟨['t', 'a'], ['t'], .ofPairs [(0, 0)]⟩ = 0 ∧
+    Candidate.ident (· = ·) ⟨['t', 'a'], ['a'], .ofPairs [(1, 0)]⟩ = 0 ∧
+    Candidate.ident (· = ·) ⟨['t'], ['a'], .ofPairs [(0, 0)]⟩ = 1 := by decide
+
+end Transitivity
 
 /-! ### Association as correspondence -/
 
@@ -146,35 +190,23 @@ theorem noCrossing_iff_linearityViol_eq_zero {ι : Type*} {τ : ι → Type*}
 
 /-! ### Outputs of the basic model -/
 
-/-- An output form of the basic model: a base, a reduplicant, and the correspondence between
-them. -/
-structure Form (α : Type*) where
-  /-- The base, the output of the stem. -/
-  base : List α
-  /-- The reduplicant, the output of the reduplicative affix. -/
-  reduplicant : List α
-  /-- The positions of the base and of the reduplicant that correspond. -/
-  pairs : List (ℕ × ℕ)
-  deriving DecidableEq
+/-- An output form of the basic model is a candidate whose underlying string is the base, the
+output of the stem, and whose surface string is the reduplicant, the output of the reduplicative
+affix. -/
+abbrev Form (α : Type*) := Candidate α
 
 namespace Form
 
 variable {α : Type*}
 
-/-- The form whose base and reduplicant correspond position by position. -/
-def aligned (base reduplicant : List α) : Form α :=
-  ⟨base, reduplicant, Correspondence.diagonalPairs (min base.length reduplicant.length)⟩
+/-- The base. -/
+abbrev base (c : Form α) : List α := c.input
+
+/-- The reduplicant. -/
+abbrev reduplicant (c : Form α) : List α := c.output
 
 /-- An unreduplicated word, a form with no reduplicant. -/
-def ofWord (w : List α) : Form α := ⟨w, [], []⟩
-
-/-- The correspondence of a form with the input `stem`: the stem and the base correspond position
-by position, the base and the reduplicant as the form says. -/
-def correspondence (stem : List α) (c : Form α) :
-    Correspondence.Coindexation ReduplicationRole α :=
-  .ofPairs (fun | .input => stem | .base => c.base | .reduplicant => c.reduplicant)
-    [(.input, .base, Correspondence.diagonalPairs (min stem.length c.base.length)),
-      (.base, .reduplicant, c.pairs)]
+def ofWord (w : List α) : Form α := ⟨w, [], ∅⟩
 
 end Form
 
@@ -237,18 +269,18 @@ def Input.stem : Input → List Seg
   | .reduplicated => [.b, .schwa, .d, .a, .h]
 
 /-- *ara–e*, with intervocalic *h* lost. -/
-def deleted : Form Seg := .ofWord [.a, .r, .a]
+def deleted : Form Seg := Form.ofWord [.a, .r, .a]
 
 /-- *arah–e*, with *h* kept. -/
-def retained : Form Seg := .ofWord [.a, .r, .a, .h]
+def retained : Form Seg := Form.ofWord [.a, .r, .a, .h]
 
 /-- (6): the candidates for /bəḍah–RED–e/. Overapplication is *bəḍa–bəḍa–e*, with *h* lost from
 base and reduplicant, underapplication *bəḍah–bəḍah–e*, with *h* kept in both, and normal
 application *bəḍah–bəḍa–e*, with *h* lost where it is intervocalic. -/
 def candidate : Examples.Application → Form Seg
-  | .over => .aligned [.b, .schwa, .d, .a] [.b, .schwa, .d, .a]
-  | .under => .aligned Input.reduplicated.stem Input.reduplicated.stem
-  | .normal => .aligned Input.reduplicated.stem [.b, .schwa, .d, .a]
+  | .over => .parallel [.b, .schwa, .d, .a] [.b, .schwa, .d, .a]
+  | .under => .parallel Input.reduplicated.stem Input.reduplicated.stem
+  | .normal => .parallel Input.reduplicated.stem [.b, .schwa, .d, .a]
 
 /-- The tableaux (36) and (39). The surface string is the base followed by the reduplicant and
 the suffix, and MAX-BR assesses only the input with a reduplicative affix. -/
@@ -259,9 +291,9 @@ def system : ConstraintSystem Input (Form Seg) Con where
   marks i c
     | .maxBR => match i with
       | .word => 0
-      | .reduplicated => ((c.correspondence i.stem).rel .base .reduplicant).maxViol
-    | .noVhV => intervocalic Seg.IsVowel .h (c.base ++ c.reduplicant ++ [.e])
-    | .maxIO => ((c.correspondence i.stem).rel .input .base).maxViol
+      | .reduplicated => c.corr.maxViol
+    | .noVhV => intervocalic Seg.IsVowel .h (Form.base c ++ Form.reduplicant c ++ [.e])
+    | .maxIO => (Candidate.parallel i.stem (Form.base c)).corr.maxViol
 
 -- (39)
 theorem marks_reduplicated :
@@ -374,22 +406,23 @@ inductive Input where
 def stem : List Seg := [.t, .a, .g, .t, .a, .g]
 
 /-- *tagtag*, the faithful word. -/
-def faithful : Form Seg := .ofWord stem
+def faithful : Form Seg := Form.ofWord stem
 
 /-- *tagta*, the word without its final coda. -/
-def codaless : Form Seg := .ofWord [.t, .a, .g, .t, .a]
+def codaless : Form Seg := Form.ofWord [.t, .a, .g, .t, .a]
 
 /-- *tagta–tagta*, with the final coda lost from the base too. -/
-def unfaithfulBase : Form Seg := .aligned [.t, .a, .g, .t, .a] [.t, .a, .g, .t, .a]
+def unfaithfulBase : Form Seg := .parallel [.t, .a, .g, .t, .a] [.t, .a, .g, .t, .a]
 
 /-- *tagtag–tagtag*, an exact copy. -/
-def exactCopy : Form Seg := .aligned stem stem
+def exactCopy : Form Seg := .parallel stem stem
 
 /-- *tagta–tagtag*, with a reduplicant that lacks the final coda. -/
-def codalessReduplicant : Form Seg := .aligned stem [.t, .a, .g, .t, .a]
+def codalessReduplicant : Form Seg := .parallel stem [.t, .a, .g, .t, .a]
 
 /-- *tata–tagtag*, with a reduplicant that skips the medial coda of the base as well. -/
-def skippingReduplicant : Form Seg := ⟨stem, [.t, .a, .t, .a], [(0, 0), (1, 1), (3, 2), (4, 3)]⟩
+def skippingReduplicant : Form Seg := ⟨stem, [.t, .a, .t, .a],
+  .ofPairs [(0, 0), (1, 1), (3, 2), (4, 3)]⟩
 
 /-- The tableaux (16) and (106), with the candidate that CONTIG-BR excludes. The surface string
 is the reduplicant followed by the base, and the B-R constraints assess only the input with a
@@ -399,14 +432,14 @@ def system : ConstraintSystem Input (Form Seg) Con where
     | .word => {faithful, codaless}
     | .reduplicated => {unfaithfulBase, exactCopy, codalessReduplicant, skippingReduplicant}
   marks i c
-    | .maxIO => ((c.correspondence stem).rel .input .base).maxViol
-    | .noCoda => codas Seg.IsVowel (c.reduplicant ++ c.base)
+    | .maxIO => (Candidate.parallel stem (Form.base c)).corr.maxViol
+    | .noCoda => codas Seg.IsVowel (Form.reduplicant c ++ Form.base c)
     | .maxBR => match i with
       | .word => 0
-      | .reduplicated => ((c.correspondence stem).rel .base .reduplicant).maxViol
+      | .reduplicated => c.corr.maxViol
     | .contigBR => match i with
       | .word => 0
-      | .reduplicated => ((c.correspondence stem).rel .base .reduplicant).contigIViol
+      | .reduplicated => c.corr.contigIViol
 
 -- (106), and the reduplicant *tata* of the discussion of (15)
 theorem marks_reduplicated :
@@ -530,16 +563,16 @@ def stem : Examples.Input → List Segment
 
 /-- The word of an input with its initial velar as given. -/
 def word (i : Examples.Input) : Examples.Velar → Form Segment
-  | .plain => .ofWord (stem i)
-  | .palatalized => .ofWord (tcCurl :: (stem i).tail)
+  | .plain => Form.ofWord (stem i)
+  | .palatalized => Form.ofWord (tcCurl :: (stem i).tail)
 
 /-- (130): the candidates for /RED–ka/. Overapplication is *tɕɪ–tɕa*, palatalized in reduplicant
 and base, normal application *tɕɪ–ka*, palatalized before the front vowel only, and
 underapplication the unpalatalized *kɪ–ka*. -/
 def candidate : Examples.Application → Form Segment
-  | .over => .aligned [tcCurl, a] [tcCurl, smallCapitalI]
-  | .normal => .aligned [k, a] [tcCurl, smallCapitalI]
-  | .under => .aligned [k, a] [k, smallCapitalI]
+  | .over => .parallel [tcCurl, a] [tcCurl, smallCapitalI]
+  | .normal => .parallel [k, a] [tcCurl, smallCapitalI]
+  | .under => .parallel [k, a] [k, smallCapitalI]
 
 /-- The tableaux (126), (128), and (131), and that of *kita*. The surface string is the
 reduplicant followed by the base. -/
@@ -548,12 +581,11 @@ def system : ConstraintSystem Examples.Input (Form Segment) Con where
     | .bite => Finset.univ.image candidate
     | i => Finset.univ.image (word i)
   marks i c
-    | .ocp => ocpCoronal (c.reduplicant ++ c.base)
-    | .identBR => (c.correspondence (stem i)).maxViolFeature
-        (fun s : Segment ↦ s .coronal = false) .base .reduplicant
-    | .pal => pal (c.reduplicant ++ c.base)
-    | .identIO => (c.correspondence (stem i)).maxViolFeature
-        (fun s : Segment ↦ s .coronal = false) .input .base
+    | .ocp => ocpCoronal (Form.reduplicant c ++ Form.base c)
+    | .identBR => c.ident fun x y : Segment ↦ x .coronal = false → y .coronal = false
+    | .pal => pal (Form.reduplicant c ++ Form.base c)
+    | .identIO => (Candidate.parallel (stem i) (Form.base c)).ident
+        fun x y : Segment ↦ x .coronal = false → y .coronal = false
 
 /-- The attested output of each input: *tɕɛ*, *kɛsɪ*, *kita*, and *kɪ–ka*. -/
 def attested : Examples.Input → Form Segment

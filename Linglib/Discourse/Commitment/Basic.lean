@@ -20,8 +20,6 @@ and leaves the commitment sets of the other holders unchanged.
 * `State κ W`: a commitment state with holders `κ` and worlds `W`.
 * `State.contents K k`: the propositions `k` is committed to in `K`.
 * `State.commitmentSet K k`: the worlds that belong to every member of `K.contents k`.
-* `State.Sincere K M w`: every holder `k` holds at `w`, under the attitude `M k`, each proposition
-  in `K.contents k`.
 
 ## Main results
 
@@ -37,7 +35,6 @@ and leaves the commitment sets of the other holders unchanged.
 * [gunlogson-2001]
 * [farkas-bruce-2010]
 * [condoravdi-lauer-2012]
-* [van-der-leer-2026]
 -/
 
 @[expose] public section
@@ -96,14 +93,6 @@ theorem commitmentSet_insert_of_ne (h : k' ≠ k) :
     (insert (k, φ) K).commitmentSet k' = K.commitmentSet k' := by
   rw [commitmentSet, contents_insert_of_ne h]
   rfl
-
-/-! ### Sincerity -/
-
-/-- A commitment state `K` is **sincere** at `w` with respect to the attitudes `M` when every holder
-`k` holds at `w`, under the attitude `M k`, each proposition `k` is committed to. -/
-def Sincere (K : State κ W) (M : κ → W → Set (Set W)) (w : W) : Prop :=
-  ∀ k p, k ~[K] p → p ∈ M k w
-
 
 end State
 

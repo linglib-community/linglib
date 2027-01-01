@@ -9,7 +9,7 @@ public import Linglib.Languages.English.FocusParticles
 public import Linglib.Languages.Japanese.Coordination
 public import Linglib.Languages.Japanese.Determiners
 public import Linglib.Languages.Latin.Coordination
-public import Linglib.Semantics.Quantifier.Determiner
+public import Linglib.Syntax.Category.Determiner.Denotation
 public import Linglib.Languages.Japanese.FocusParticles
 public import Linglib.Languages.Hungarian.Coordination
 public import Linglib.Languages.Hungarian.FocusParticles

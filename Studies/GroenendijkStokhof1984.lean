@@ -19,12 +19,13 @@ the information inside one cell, and answers it partially when it rules out a ce
 ## Implementation notes
 
 Extensions are topical properties `E → Set W` and attitudes are `SetRel W W` read through
-`SetRel.core`. Mathlib's order on `Setoid` is the dissertation's inclusion of questions
-(`Setoid.le_iff_forall_classes`), whose dual atoms are the bipartitions (`Setoid.isCoatom_iff`). The
-domain of individuals is fixed across indices, as the dissertation assumes in accepting (X); the
+`SetRel.core`. Mathlib's infimum and order on `Setoid` are the dissertation's intersection and
+inclusion of questions, a cell of the infimum being the intersection of the cells
+(`Setoid.cell_inf`), and the dual atoms of the order are the bipartitions (`Setoid.isCoatom_iff`).
+The domain of individuals is fixed across indices, as the dissertation assumes in accepting (X); the
 update of information is classical, and giving an answer leaves out chapter IV's presupposition that
-the question is open. The mention-some question is the one the set of its answers generates. Two printed
-claims are corrected, the equation for the answers compatible with a conjunction
+the question is open. The mention-some question is the one the set of its answers generates. Two
+printed claims are corrected, the equation for the answers compatible with a conjunction
 (`TwoCells.determined_inter_ne`) and the cells that *(at least) an M G's* rules out in figure 15
 (`Figure15.indefinite_partial_false`). Page numbers are the dissertation's printed ones.
 
@@ -92,7 +93,8 @@ theorem whichDeRe_eq_ofProps (G P : E → Set W) (w : W) :
 -- p. 220
 theorem who_eq_iInf_polar (P : E → Set W) : who P = ⨅ x, Setoid.polar (P x) :=
   Setoid.ext fun _ _ ↦
-    who_iff.trans (Setoid.iInf_iff.trans (forall_congr' fun _ ↦ Setoid.polar_iff)).symm
+    who_iff.trans ((Setoid.sInf_iff.trans Set.forall_mem_range).trans
+      (forall_congr' fun _ ↦ Setoid.polar_iff)).symm
 
 -- (5)
 theorem who_le_polar (P : E → Set W) (x : E) : who P ≤ Setoid.polar (P x) :=
@@ -103,11 +105,11 @@ theorem who_determines (P : E → Set W) (x : E) : (who P).Determines (P x) := w
 /-- *Who walks* and *who doesn't walk* are one question, so that knowing the answer to either is
 knowing the answer to the other (chapter II, (X)). -/
 theorem who_compl (P : E → Set W) : who (fun x ↦ (P x)ᶜ) = who P :=
-  Setoid.ker_comp_of_injective (extension P) compl_injective
+  Setoid.ext fun _ _ ↦ by simp only [who_iff, Set.mem_compl_iff, not_iff_not]
 
 theorem who_comp_of_surjective {E' : Type*} {f : E' → E} (hf : Function.Surjective f)
     (P : E → Set W) : who (P ∘ f) = who P :=
-  Setoid.ker_comp_of_injective (extension P) (Set.preimage_injective.2 hf)
+  Setoid.ext fun _ _ ↦ by simp only [who_iff, Function.comp_apply, hf.forall]
 
 /-- *Who walks* entails *which girl walks* read de re (chapter II, (XI)). -/
 theorem who_le_whichDeRe (G P : E → Set W) (w : W) : who P ≤ whichDeRe G P w :=
@@ -131,7 +133,8 @@ theorem whichDeDicto_inf_who_le (G P : E → Set W) :
 -- pp. 447–449
 theorem iInf_who (R : E → E → Set W) : ⨅ x, who (R x) = who fun p : E × E ↦ R p.1 p.2 := by
   ext v u
-  simp only [Setoid.iInf_iff, who_iff, Prod.forall]
+  refine Setoid.sInf_iff.trans (Set.forall_mem_range.trans ?_)
+  simp only [who_iff, Prod.forall]
 
 /-! ### Knowing the answer -/
 

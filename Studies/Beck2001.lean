@@ -6,6 +6,7 @@ public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Semantics.Reference.Definite.Basic
 public import Linglib.Semantics.Quantifier.Defs
 public import Linglib.Core.Data.Part.Iota
+public import Linglib.Core.Order.Setoid.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Order.SuccPred.Relation
@@ -715,7 +716,6 @@ def HitsInPairs (x y : Fin 4) : Prop := x ≠ y ∧ x.val / 2 = y.val / 2
 
 /-- The partition of the men by a function, the salient division of a context. -/
 def menBy (f : Fin 4 → ℕ) : Finpartition (Finset.univ : Finset (Fin 4)) :=
-  letI : DecidableRel (Setoid.ker f).r := fun _ _ ↦ inferInstanceAs (Decidable (_ = _))
   .ofSetoid (Setoid.ker f)
 
 -- (12), (88), p. 94: the partition that teams the men up satisfies (88), and another does not

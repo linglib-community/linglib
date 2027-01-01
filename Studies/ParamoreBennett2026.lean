@@ -615,7 +615,7 @@ def ntPlace : List Segment → ℕ
 
 /-- (7c): the ranking OO-IDENT-PLACE ≫ NT PLACE ASSIMILATION. -/
 def ranking : List (ParadigmConstraint Segment) :=
-  [ooIdentity (Correspondence.Coindexation.identViolFeature place), markedness ntPlace]
+  [ooIdentity (OptimalityTheory.Candidate.ident fun x y ↦ place x = place y), markedness ntPlace]
 
 /-- The candidates of (7c). -/
 inductive Candidate
@@ -626,14 +626,14 @@ inductive Candidate
   deriving DecidableEq, Repr
 
 /-- (7c): the suffixed word with its base [nimi], whose final vowel has no correspondent. -/
-def suffixed : Candidate → Correspondence.Coindexation Role Segment
+def suffixed : Candidate → Subparadigm Segment
   | .assimilated => paradigm [n, i, m, i] [n, i, m, i] [n, i, m, i, t, «ɛ»] [n, i, n, t, «ɛ»]
       (diagonalPairs 4) [(0, 0), (1, 1), (2, 2), (4, 3), (5, 4)]
   | .unassimilated => paradigm [n, i, m, i] [n, i, m, i] [n, i, m, i, t, «ɛ»] [n, i, m, t, «ɛ»]
       (diagonalPairs 4) [(0, 0), (1, 1), (2, 2), (4, 3), (5, 4)]
 
 /-- The two strings as words without a base. -/
-def simplex : Candidate → Correspondence.Coindexation Role Segment
+def simplex : Candidate → Subparadigm Segment
   | .assimilated => paradigm [n, i, m, t, «ɛ»] [n, i, n, t, «ɛ»] [] [] (diagonalPairs 5) []
   | .unassimilated => paradigm [n, i, m, t, «ɛ»] [n, i, m, t, «ɛ»] [] [] (diagonalPairs 5) []
 
@@ -649,8 +649,9 @@ theorem assimilation_simplex :
     Constraint.evalOn simplex {.assimilated, .unassimilated} (ranking.map (· .base)) =
       {.assimilated} := by
   rw [show ranking.map (· .base) = [] ++ ooIdentity
-    (Correspondence.Coindexation.identViolFeature place) .base :: [markedness ntPlace .base]
-      from rfl, Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl]
+      (OptimalityTheory.Candidate.ident fun x y ↦ place x = place y) .base ::
+        [markedness ntPlace .base] from rfl,
+    Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl]
   decide +kernel
 
 end BerbiceDutch

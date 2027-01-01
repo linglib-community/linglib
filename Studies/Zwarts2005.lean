@@ -206,11 +206,10 @@ theorem mem_paths_to_from [Preorder α] (place : Option Locative.Configuration �
         p ∈ fromPP (place (some .exterior) G))) := by
   refine ⟨fun f hf l hl ↦ ?_, fun f hf l hl ↦ ?_⟩
   · simp only [English.Adpositions.to_, Finset.mem_insert, Finset.mem_singleton] at hf
-    rcases hf with rfl | rfl | rfl
+    rcases hf with rfl | rfl | rfl | rfl
     · obtain rfl := Option.some.inj hl
       exact Iff.rfl
-    · cases hl
-    · cases hl
+    all_goals cases hl
   · simp only [English.Adpositions.from_, Finset.mem_singleton] at hf
     subst hf
     obtain rfl := Option.some.inj hl

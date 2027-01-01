@@ -129,7 +129,7 @@ theorem Usable.eq_true_of_assert (h : Usable q (fun v ↦ (p v).assert) w) :
 is true does not address the issue. -/
 theorem not_addressesIssue_of_mem_saturation (hw : w ∈ q.saturation (posExt p))
     (he : e w = .true) (hpe : posExt p ⊆ negExt e) : ¬ AddressesIssue q e :=
-  fun h ↦ let ⟨v, hv, hvw⟩ := hw
+  fun h ↦ let ⟨v, hv, hvw⟩ := Setoid.mem_saturation.1 hw
     addressesIssue_iff.1 h w v (q.symm' hvw) he (hpe hv)
 
 end Trivalent

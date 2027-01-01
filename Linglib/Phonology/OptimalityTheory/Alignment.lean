@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Basic
 public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
 public import Linglib.Core.Data.List.Edge
 

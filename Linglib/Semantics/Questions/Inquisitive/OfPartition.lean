@@ -176,26 +176,6 @@ theorem isInquisitive_fromSetoid_of_two_classes
 
 /-! ### Refinement and entailment -/
 
-/-- The embedding reflects the order: a setoid is finer than another
-iff its issue entails the other's — Groenendijk–Stokhof's "partition
-refinement is question entailment". -/
-theorem fromSetoid_le_iff (r₁ r₂ : Setoid W) :
-    fromSetoid r₁ ≤ fromSetoid r₂ ↔ r₁ ≤ r₂ := by
-  constructor
-  -- the doubleton {x, y} resolves fromSetoid r₁, hence fromSetoid r₂
-  · intro hle x y hxy
-    have hpair : ({x, y} : Set W) ∈ fromSetoid r₁ :=
-      Or.inr ⟨_, r₁.mem_classes y,
-        Set.insert_subset_iff.mpr ⟨hxy, Set.singleton_subset_iff.mpr (r₁.refl' y)⟩⟩
-    rcases hle hpair with hempty | ⟨c, hc, hsub⟩
-    · exact absurd (hempty ▸ Set.mem_insert x {y}) (Set.notMem_empty x)
-    · exact r₂.rel_iff_exists_classes.mpr
-        ⟨c, hc, hsub (Set.mem_insert x _), hsub (Set.mem_insert_of_mem x rfl)⟩
-  -- a state in an r₁-cell is in the surrounding r₂-cell
-  · rintro hle q (rfl | ⟨c, ⟨v, rfl⟩, hqc⟩)
-    · exact (fromSetoid r₂).empty_mem
-    · exact Or.inr ⟨_, r₂.mem_classes v, fun z hz => hle (hqc hz)⟩
-
 /-- A question entails a partition question exactly when any two worlds that some state resolving
 it holds together lie in one cell. -/
 theorem le_fromSetoid_iff {P : Proposition (Set W)} {r : Setoid W} :
@@ -203,6 +183,12 @@ theorem le_fromSetoid_iff {P : Proposition (Set W)} {r : Setoid W} :
   ⟨fun h w v hwv ↦ mem_fromSetoid.1 (h hwv) w (by simp) v (by simp), fun h _ hs ↦
     mem_fromSetoid.2 fun x hx y hy ↦
       h x y (P.isLowerSet (by rintro z (rfl | rfl) <;> assumption) hs)⟩
+
+/-- One partition question entails another exactly when its partition is finer. -/
+theorem fromSetoid_le_iff (r₁ r₂ : Setoid W) : fromSetoid r₁ ≤ fromSetoid r₂ ↔ r₁ ≤ r₂ :=
+  le_fromSetoid_iff.trans
+    ⟨fun h x y hxy ↦ h x y (mem_fromSetoid.2 (by simp [hxy, r₁.symm' hxy])),
+      fun h _ _ hwv ↦ h (mem_fromSetoid.1 hwv _ (by simp) _ (by simp))⟩
 
 /-- `fromSetoid` is an order embedding of the setoids into the questions. -/
 def fromSetoidEmbedding : Setoid W ↪o Proposition (Set W) :=

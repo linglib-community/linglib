@@ -24,10 +24,8 @@ import Linglib.Core.Data.Fintype.List
 import Linglib.Core.Data.List.Chain
 import Linglib.Core.Data.List.DropRight
 import Linglib.Core.Data.List.TakeDrop
-import Linglib.Core.Data.Multiset.Dominates
 import Linglib.Core.Data.RoseTree.Basic
 import Linglib.Core.Data.RoseTree.Get
-import Linglib.Core.Data.Setoid.Basic
 import Linglib.Core.GroupTheory.Congruence.Hom
 import Linglib.Logic.Assignment
 import Linglib.Logic.ComparativeProbability.Defs
@@ -100,7 +98,6 @@ import Linglib.Data.WALS.Features.F106A
 import Linglib.Data.WALS.Features.F121A
 import Linglib.Discourse.Coherence
 import Linglib.Discourse.Commitment.Basic
-import Linglib.Discourse.Commitment.Frame
 import Linglib.Discourse.Gameboard.Basic
 import Linglib.Discourse.Gameboard.Defs
 import Linglib.Morphology.DistributedMorphology.Allosemy
@@ -109,7 +106,6 @@ import Linglib.Morphology.DistributedMorphology.Locality
 import Linglib.Morphology.DistributedMorphology.Neighborhood
 import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 import Linglib.Morphology.Exponence.Basic
-import Linglib.Morphology.Exponence.Elsewhere
 import Linglib.Morphology.Exponence.Select
 import Linglib.Morphology.Morphotactics.RelevanceHierarchy
 import Linglib.Morphology.Root.Basic
@@ -166,7 +162,6 @@ import Linglib.Semantics.Tense.Embedding
 import Linglib.Semantics.Tense.Perspective
 import Linglib.Semantics.Tense.Pronoun
 import Linglib.Semantics.Tense.Reichenbach
-import Linglib.Syntax.Anaphora.Basic
 import Linglib.Syntax.Binding.Basic
 import Linglib.Syntax.CCG.Cat
 import Linglib.Syntax.CCG.Derivation

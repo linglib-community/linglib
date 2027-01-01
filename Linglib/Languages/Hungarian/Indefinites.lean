@@ -10,7 +10,11 @@ Hungarian has five indefinite series, all built on the interrogatives. The gener
 *valaki* 'someone', the negative *sem*-series *senki* 'nobody', the free-choice *akár*- and
 *bár*-series *akárki* and *bárki* 'anyone', and the marginal *né*-series *néhány* 'some, a few'. A
 negative pronoun requires clausemate negation, *nem* or, after a preverbal negative pronoun, *sem*,
-as in *Itt senki sem beszél magyarul* 'No one speaks Hungarian here'.
+as in *Itt senki sem beszél magyarul* 'No one speaks Hungarian here'. Under negation in a higher
+clause it gives way to *valaki is*. Kenesei et al. (§1.4.3, §1.4.5) call *senki* and *semmi*
+universal negative polarity items. Haspelmath (A.26.3) finds the *akár*- and *bár*-series mainly in
+the free-choice function, but also in comparatives, under indirect negation, and, with an emphatic
+value, in conditionals, and stars both under direct negation and in questions.
 
 ## Main definitions
 
@@ -71,13 +75,19 @@ def né : InterrogativePronoun → IndefinitePronoun :=
 /-- *valaki* 'someone' is the *vala*-member of *ki* 'who'. -/
 def valaki : IndefinitePronoun := vala ki
 
-/-- *senki* 'nobody' is the negative member of *ki* 'who', with the prefix *sen-*. -/
+/-- *senki* 'nobody' is the negative member of *ki* 'who', with the prefix *sen-*. It is a strict
+negative-concord item, which needs clausemate negation. -/
 def senki : IndefinitePronoun := sem "sen" ki
 
-/-- *akárki* 'anyone' is the *akár*-member of *ki* 'who'. -/
+/-- *akárki* 'anyone' is the *akár*-member of *ki* 'who', a free-choice item, as in *Akárki jöhet a
+konferenciára* 'Anyone may come to the conference' and *Akár-ki tanul-hat-ott* 'Anybody could
+learn' (A200). Its series is also used in comparatives (A201), under negation in a higher clause
+(A202), and, emphatically, in conditionals (A203), but not under direct negation (A199a) or in
+questions (A204) ([haspelmath-1997] A.26.3). -/
 def akárki : IndefinitePronoun := akár ki
 
-/-- *bárki* 'anyone' is the *bár*-member of *ki* 'who'. -/
+/-- *bárki* 'anyone' is the *bár*-member of *ki* 'who', a free-choice item whose series is used as
+the *akár*-series is ([haspelmath-1997] A.26.3). -/
 def bárki : IndefinitePronoun := bár ki
 
 /-! ### The series -/

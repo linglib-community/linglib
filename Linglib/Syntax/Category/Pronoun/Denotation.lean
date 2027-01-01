@@ -1,9 +1,8 @@
 module
 
-public import Mathlib.Basic.Rel
 public import Linglib.Semantics.Denotation
 public import Linglib.Semantics.Reference.Context.Participants
-public import Linglib.Semantics.Reference.Definite.Basic
+public import Linglib.Semantics.Reference.Definite.Description
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
 public import Linglib.Syntax.Person.Deixis
 
@@ -22,8 +21,6 @@ own participants gives the personal pronoun's person.
 
 ## Main definitions
 
-* `SpeechAct.Context.near c χ`: the relation locating a referent at a participant set when it is
-  in the vicinity `χ` of a referent with those participants.
 * `DemonstrativePronoun.denote`: the demonstrative's `Definite`.
 
 ## Main results
@@ -35,15 +32,13 @@ own participants gives the personal pronoun's person.
 
 Context is the entity assignment `ℕ → E` and the world coordinate is the resource situation `W`. A
 demonstrative also reads a relation `N : SetRel (Finset Role) E` locating referents at participant
-sets. Harbour leaves the anchoring referent free; `SpeechAct.Context.near` closes it existentially,
-his reading of English *here* as the vicinity of any group containing the speaker. The participant
-sets a demonstrative covers are those of its person feature value. A demonstrative without a deictic
-contrast covers every participant set and so presupposes only that its referent is located
-somewhere: its deictic centre is the whole discourse space, as Terenghi puts it. Harbour and Moroney
-put the deictic condition inside the restriction, where it can select among the restrictor's
-satisfiers; here it is a presupposition on the indexed referent of the strong-article description,
-and the two coincide whenever the index supplies a referent that meets the condition. Distance,
-visibility, and elevation enter through the relation.
+sets. The participant sets a demonstrative covers are those of its person feature value. A
+demonstrative without a deictic contrast covers every participant set and so presupposes only that
+its referent is located somewhere: its deictic centre is the whole discourse space, as Terenghi puts
+it. Harbour and Moroney put the deictic condition inside the restriction, where it can select among
+the restrictor's satisfiers; here it is a presupposition on the indexed referent of the
+strong-article description, and the two coincide whenever the index supplies a referent that meets
+the condition. Distance, visibility, and elevation enter through the relation.
 
 ## TODO
 
@@ -66,24 +61,6 @@ open scoped SetRel
 
 variable {E W : Type} (R : (ℕ → E) → W → Set E) (d : ℕ)
 
-/-- The referents whose participants form one of the sets `S` are the image of `S` under the
-relation of a referent to its participants. -/
-theorem _root_.SpeechAct.Context.image_inv_graph_participants {P T : Type} [PartialOrder E]
-    (c : Context W E P T) (S : Set (Finset Role)) :
-    (Function.graph c.participants).inv.image S = c.participants ⁻¹' S := by
-  rw [SetRel.image_inv, Set.preimage_eq]
-
-/-- At a context, a referent is near a participant set when it is in the vicinity `χ` of a
-referent with those participants: Harbour's spatial head applied to a person. -/
-noncomputable def _root_.SpeechAct.Context.near {P T : Type} [PartialOrder E] (c : Context W E P T)
-    (χ : SetRel E E) : SetRel (Finset Role) E :=
-  (Function.graph c.participants).inv ○ χ
-
-@[simp] theorem _root_.SpeechAct.Context.image_near {P T : Type} [PartialOrder E]
-    (c : Context W E P T) (χ : SetRel E E) (S : Set (Finset Role)) :
-    (c.near χ).image S = χ.image (c.participants ⁻¹' S) := by
-  rw [SpeechAct.Context.near, SetRel.image_comp, c.image_inv_graph_participants]
-
 variable (N : SetRel (Finset Role) E)
 
 /-- The participant sets a demonstrative covers: those of its feature value, and every set for a
@@ -92,7 +69,8 @@ def _root_.DemonstrativePronoun.participantSets (dem : DemonstrativePronoun) :
     Finset (Finset Role) :=
   dem.deixis.elim Finset.univ (·.participantSets)
 
-/-- A demonstrative denotes the referent of the demonstrative description at discourse index `d` where the indexed referent `g d` is located at one of its participant sets, and nothing
+/-- A demonstrative denotes the referent of the demonstrative description at discourse index `d`
+where the indexed referent `g d` is located at one of its participant sets, and nothing
 elsewhere. -/
 noncomputable def _root_.DemonstrativePronoun.denote (dem : DemonstrativePronoun) :
     Definite (ℕ → E) W E :=
@@ -122,4 +100,3 @@ theorem _root_.DemonstrativePronoun.eq_of_mem_denote {dem₁ dem₂ : Demonstrat
     (hy : y ∈ dem₂.denote R d N g s) : x = y :=
   Part.mem_unique (DemonstrativePronoun.mem_denote.1 hx).2
     (DemonstrativePronoun.mem_denote.1 hy).2
-

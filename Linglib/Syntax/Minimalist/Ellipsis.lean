@@ -6,13 +6,16 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.Part
+public import Linglib.Core.Data.Set.Function
 public import Linglib.Core.Order.BoundedComplete
-public import Linglib.Syntax.Anaphora.Basic
+public import Linglib.Syntax.Ellipsis
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Complement
+public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Basic
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Ellipsis
@@ -28,7 +31,15 @@ itself and the adjuncts of its complement survive.
 The *identity condition* requires the elided phrase to agree with its antecedent at every deleted
 site. A mismatch, as of voice, is therefore tolerated if and only if the ellipsis spares its site.
 Ranero's *nondistinctness* condition weakens agreement to the absence of a clash and compares the
-two phrases only in the argument domain, the deleted sites up to Voice.
+two phrases only in the argument domain, the deleted sites up to Voice. Both say that a set of
+silent sites is recoverable from the antecedent.
+
+Hankamer and Sag divide anaphoric processes into two kinds. A *surface* anaphor is derived by
+deletion under identity with a linguistic antecedent, so its site keeps the structure of the elided
+phrase, as in VP-ellipsis, sluicing, NP-ellipsis, and argument ellipsis. A *deep* anaphor is a
+pro-form with no internal structure, as are null complement anaphora, *pro*, empty nouns, and
+*do it*. The division is of anaphoric processes and not of nominals, and is independent of the
+binding classes.
 
 ## Main definitions
 
@@ -39,6 +50,7 @@ two phrases only in the argument domain, the deleted sites up to Voice.
   `Minimalist.Ellipsis.argumentDomain`, and the nondistinctness condition
   `Minimalist.Ellipsis.Nondistinct`.
 * `Minimalist.AgainReading`: the two readings of *again* and their adjunction sites.
+* `Anaphor.Depth`: the depth of an anaphoric process, deep or surface.
 * `Minimalist.NullSite`: a null site of a spine, an [E] deletion domain, or a null pro-form, with
   `Minimalist.NullSite.depth`, its depth as an anaphor.
 
@@ -65,6 +77,12 @@ the spine lacks is ranked above every site of the spine and so is never deleted.
 from [E] carries a site of its deletion domain, since a head at the bottom of a spine has no
 complement to silence; with that witness every surface site leaves a site unpronounced.
 
+Depth is defined by internal structure alone. The other properties that Hankamer and Sag associated
+with it, such as pragmatic control and the missing-antecedent phenomenon, are tests for that
+structure. Merchant keeps extraction, agreement, and inverse scope as diagnostics of ellipsis and
+sets pragmatic control aside, since an ellipsis can be pragmatically controlled under limited
+conditions. Landau adds a test that decides depth where extraction and agreement cannot.
+
 ## TODO
 
 * The licensing condition on [E], that the elided complement be given, and the semantic identity
@@ -81,9 +99,19 @@ complement to silence; with that witness every surface site leaves a site unpron
 * [liptak-saab-2014]
 * [benz-salzmann-2025]
 * [hankamer-sag-1976]
+* [merchant-2013-diagnosing]
+* [landau-2026]
 -/
 
 @[expose] public section
+
+/-- The depth of an anaphoric process [hankamer-sag-1976]. A `surface` anaphor is derived by
+deletion under identity and keeps the structure of the elided phrase; a `deep` anaphor is a
+pro-form without internal structure. -/
+inductive Anaphor.Depth where
+  | deep
+  | surface
+  deriving DecidableEq, Repr, Fintype
 
 namespace Spine
 
@@ -213,16 +241,15 @@ theorem Identical.of_le {α : Type*} {a t : Site → α} (h : e.Identical a t) (
     e'.Identical a t :=
   h.mono (domain_mono hle)
 
+/-- Merchant's identity condition is recoverability under equality of content. -/
+theorem identical_iff_recoverable {α : Type*} (a t : Site → α) :
+    e.Identical a t ↔ _root_.Ellipsis.Recoverable Eq Eq a t e.domain :=
+  _root_.Ellipsis.recoverable_eq_iff.symm
+
 /-- A mismatch at a single site is tolerated exactly when the ellipsis spares that site. -/
 theorem identical_update_iff {α : Type*} (a : Site → α) (x : Site) (v : α) :
-    e.Identical a (Function.update a x v) ↔ a x = v ∨ e.Spares x := by
-  refine ⟨fun h ↦ or_iff_not_imp_right.2 fun hx ↦ ?_, ?_⟩
-  · simpa using h (not_not.1 hx)
-  · rintro (rfl | hx) y hy
-    · rw [Function.update_eq_self]
-    · refine (Function.update_of_ne (fun hyx : y = x ↦ hx ?_) _ _).symm
-      rw [← hyx]
-      exact hy
+    e.Identical a (Function.update a x v) ↔ a x = v ∨ e.Spares x :=
+  Set.eqOn_update_iff a x v
 
 instance {α : Type*} [DecidableEq α] (a t : Site → α) : Decidable (e.Identical a t) :=
   decidable_of_iff (∀ x ∈ s.sites, e.Deletes x → a x = t x)
@@ -250,6 +277,11 @@ domain. A feature one of them lacks is no clash. -/
 def Nondistinct (e : Ellipsis s) (a t : Site → α) : Prop :=
   ∀ ⦃x⦄, x ∈ e.argumentDomain → Compat (a x) (t x)
 
+/-- Nondistinctness is recoverability of the argument domain under the absence of a clash. -/
+theorem nondistinct_iff_recoverable (a t : Site → α) :
+    e.Nondistinct a t ↔ _root_.Ellipsis.Recoverable Eq Compat a t e.argumentDomain :=
+  _root_.Ellipsis.recoverable_eq_iff.symm
+
 theorem Identical.nondistinct (h : e.Identical a t) : e.Nondistinct a t := fun _ hx ↦
   h hx.1 ▸ compat_self _
 
@@ -259,8 +291,9 @@ theorem nondistinct_of_le (h : a ≤ t) : e.Nondistinct a t := fun _ _ ↦ .of_l
 /-- A mismatch at a single site is tolerated exactly when the two bundles there do not clash or
 the site lies outside the argument domain. -/
 theorem nondistinct_update_iff (a : Site → α) (x : Site) (v : α) :
-    e.Nondistinct a (Function.update a x v) ↔ Compat (a x) v ∨ x ∉ e.argumentDomain := by
-  grind [Nondistinct, compat_self]
+    e.Nondistinct a (Function.update a x v) ↔ Compat (a x) v ∨ x ∉ e.argumentDomain :=
+  have : Std.Refl (α := α) Compat := ⟨compat_self⟩
+  Set.forall_mem_rel_update_iff Compat a x v
 
 instance [DecidableRel (α := α) Compat] (a t : Site → α) : Decidable (e.Nondistinct a t) :=
   decidable_of_iff

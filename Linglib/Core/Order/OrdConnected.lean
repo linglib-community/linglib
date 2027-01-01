@@ -12,10 +12,9 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Order-connected sets and contiguous maps
 
-A set is *order-connected* if it contains every point between two of its points. An order-connected
-finset containing `⊤` is an interval `Icc a ⊤`. A map is *contiguous* if its fibres are
-order-connected. Over a linear order with finite lower intervals, a map is contiguous if and only if
-some monotone map to `ℕ` has the same kernel.
+A set is *order-connected* if it contains every point between two of its points. A map is
+*contiguous* if its fibres are order-connected. Over a linear order with finite lower intervals, a
+map is contiguous if and only if some monotone map to `ℕ` has the same kernel.
 
 ## Main definitions
 
@@ -32,14 +31,10 @@ some monotone map to `ℕ` has the same kernel.
 
 * `isContiguous_iff_ordConnected_preimage`: contiguity in terms of fibres.
 * `Monotone.isContiguous`: monotone maps are contiguous.
-* `List.isContiguous_get_replicate_append`, `List.isContiguous_get_flatMap_replicate`: contiguity of
-  a list built from blocks.
 * `isContiguous_iff_exists_monotone`: contiguous maps are those with the kernel of a monotone map to
   `ℕ`.
-* `Finset.eq_Icc_top_of_ordConnected_coe`: an order-connected finset containing `⊤` is `Icc a ⊤`.
 * `Set.ordConnectedHull_eq_Icc`: the hull of a set with a least and a greatest element is the
   interval between them.
-* `Set.OrdConnected.isUpperSet_of_top_mem`: an order-connected set containing `⊤` is an upper set.
 * `isLowerSet_iff_ordConnected_and_bot_mem`: the nonempty lower sets are the order-connected sets
   containing `⊥`.
 * `Set.strictMono_or_strictAnti_iff_ordConnectedAlong`: the maps along which every covering pair is
@@ -102,11 +97,6 @@ theorem Set.ordConnectedHull_eq_Icc {α : Type*} [Preorder α] {s : Set α} {a b
   exact ⟨fun ⟨_, hy, _, hz, hyx, hxz⟩ ↦ ⟨(ha.2 hy).trans hyx, hxz.trans (hb.2 hz)⟩,
     fun h ↦ ⟨a, ha.1, b, hb.1, h.1, h.2⟩⟩
 
-/-- An order-connected set containing the top element is an upper set. -/
-theorem Set.OrdConnected.isUpperSet_of_top_mem {α : Type*} [Preorder α] [OrderTop α]
-    {s : Set α} (hs : s.OrdConnected) (ht : ⊤ ∈ s) : IsUpperSet s :=
-  fun _ _ hab ha ↦ hs.out ha ht ⟨hab, le_top⟩
-
 /-- A nonempty set is a lower set exactly when it is order-connected and contains the bottom
 element. -/
 theorem isLowerSet_iff_ordConnected_and_bot_mem {α : Type*} [Preorder α] [OrderBot α]
@@ -125,16 +115,6 @@ instance decidableOrdConnectedCoe [Preorder α] [DecidableEq α] [LocallyFiniteO
     simp only [Set.ordConnected_iff, Set.subset_def, Set.mem_Icc, mem_coe, mem_Icc, and_imp]
     exact ⟨fun h x hx y hy _ z hxz hzy ↦ h x hx y hy z hxz hzy,
       fun h x hx y hy z hxz hzy ↦ h x hx y hy (hxz.trans hzy) z hxz hzy⟩
-
-variable [LinearOrder α] [LocallyFiniteOrder α] {s : Finset α}
-
-/-- An order-connected finset containing the top element is the closed interval from its least
-element up to the top. -/
-theorem eq_Icc_top_of_ordConnected_coe [OrderTop α] (hc : (s : Set α).OrdConnected) (ht : ⊤ ∈ s) :
-    s = Icc (s.min' ⟨⊤, ht⟩) ⊤ := by
-  ext p
-  simp only [mem_Icc, le_top, and_true]
-  exact ⟨min'_le _ _, fun h ↦ hc.out (min'_mem _ _) ht ⟨h, le_top⟩⟩
 
 end Finset
 
@@ -250,38 +230,6 @@ theorem IsContiguous.exists_closureOperator {ι F : Type*} [LinearOrder ι] [Wel
   rcases le_total j (k i) with h | h
   · exact ((hker i j).1 (hp hij h (hk i).symm)).le
   · exact h.trans (hle j)
-
-/-- A block of copies of `a` before a contiguous list that does not contain `a` is contiguous. -/
-theorem List.isContiguous_get_replicate_append {α : Type*} {a : α} {L : List α} (n : ℕ)
-    (hL : IsContiguous L.get) (ha : a ∉ L) : IsContiguous (List.replicate n a ++ L).get := by
-  intro i j k hij hjk h
-  have hi := i.2; have hj := j.2; have hk := k.2
-  simp only [List.length_append, List.length_replicate] at hi hj hk
-  simp only [List.get_eq_getElem, List.getElem_append, List.length_replicate,
-    List.getElem_replicate] at h ⊢
-  have hij' : i.1 ≤ j.1 := hij
-  have hjk' : j.1 ≤ k.1 := hjk
-  by_cases h1 : i.1 < n
-  · by_cases h3 : k.1 < n
-    · simp only [h1, show j.1 < n by omega, ↓reduceDIte]
-    · simp only [h1, h3, ↓reduceDIte] at h
-      exact absurd (h ▸ List.getElem_mem _) ha
-  · simp only [h1, show ¬ k.1 < n by omega, ↓reduceDIte] at h
-    simp only [h1, show ¬ j.1 < n by omega, ↓reduceDIte]
-    exact @hL ⟨i - n, by omega⟩ ⟨j - n, by omega⟩ ⟨k - n, by omega⟩
-      (by simp [Fin.le_def]; omega) (by simp [Fin.le_def]; omega) h
-
-/-- Blocks of copies of distinct elements, one after another, form a contiguous list. -/
-theorem List.isContiguous_get_flatMap_replicate {α : Type*} {l : List (ℕ × α)}
-    (h : (l.map Prod.snd).Nodup) :
-    IsContiguous (l.flatMap fun p ↦ List.replicate p.1 p.2).get := by
-  induction l with
-  | nil => exact fun i ↦ i.elim0
-  | cons p l ih =>
-    rw [List.map_cons, List.nodup_cons] at h
-    refine List.isContiguous_get_replicate_append _ (ih h.2) fun hm ↦ h.1 ?_
-    obtain ⟨q, hq, hpq⟩ := List.mem_flatMap.mp hm
-    exact (List.eq_of_mem_replicate hpq) ▸ List.mem_map_of_mem hq
 
 /-! ### Sets order-connected along a map -/
 

@@ -32,11 +32,11 @@ positions. A vowel in such a position can resist elision though general MAX is r
 
 ## Implementation notes
 
-The input has no syllables. A candidate is a correspondence, which the faithfulness constraints
-read, with a syllabified form of its output, which the markedness constraints read. Each repair
-leaves the two vowels, or what remains of them, in the syllable of the first vowel, except that an
-inserted consonant begins the syllable of the second. The tableau has elision of the first vowel
-alone, and `tableau30` leaves out the candidate that elides the second.
+The input has no syllables. A candidate is two strings and a correspondence, which the faithfulness
+constraints read, with a syllabified form of its output, which the markedness constraints read. Each
+repair leaves the two vowels, or what remains of them, in the syllable of the first vowel, except
+that an inserted consonant begins the syllable of the second. The tableau has elision of the first
+vowel alone, and `tableau30` leaves out the candidate that elides the second.
 
 The glide is the first vowel made [−syllabic], its other features unchanged, so it is fixed by the
 form. Coalescence and epenthesis take the segment they introduce as a parameter. \*CG reads a
@@ -80,15 +80,12 @@ inductive Con
   | dep
   deriving DecidableEq, Fintype
 
-/-- A candidate consists of a correspondence from the input to the output and the syllables of the
-output. -/
-structure Candidate where
-  /-- The correspondence from the input to the output. -/
-  corr : Coindexation BinaryRole Segment
+/-- A candidate with the syllables of its output. -/
+structure Candidate extends OptimalityTheory.Candidate Segment where
   /-- The syllabified output. -/
-  output : List SyllabifiedSegment
-  /-- The two have the same output string. -/
-  map_segment_output : output.map (·.segment) = corr.string .rhs
+  syllabified : List SyllabifiedSegment
+  /-- The syllabified output has the segments of the output. -/
+  map_segment_syllabified : syllabified.map (·.segment) = output
 
 /-- The constraint \*CG, against a consonantal segment before a glide, a [−syllabic, −consonantal]
 segment. -/
@@ -98,12 +95,12 @@ def noCG : Constraint (List SyllabifiedSegment) :=
 
 /-- The violations of a candidate, where `d` is the constraint that drives the repairs. -/
 def marks (d : Constraint (List SyllabifiedSegment)) (x : Candidate) : Con → ℕ
-  | .hiatus => d x.output
-  | .noDiph => noDiph x.output
-  | .max => (x.corr.rel .lhs .rhs).maxViol
-  | .noCG => noCG x.output
-  | .uniformity => (x.corr.rel .lhs .rhs).uniformityViol
-  | .dep => (x.corr.rel .lhs .rhs).depViol
+  | .hiatus => d x.syllabified
+  | .noDiph => noDiph x.syllabified
+  | .max => x.corr.maxViol
+  | .noCG => noCG x.syllabified
+  | .uniformity => x.corr.uniformityViol
+  | .dep => x.corr.depViol
 
 /-! ### The candidates -/
 
@@ -135,9 +132,9 @@ def elided : ElidedVowel → ℕ
 theorem elided_lt (e : ElidedVowel) : elided l e < (input l r a b).length := by
   cases e <;> simp [elided]
 
-/-- The correspondence of each outcome. -/
-def corr : Outcome → Coindexation BinaryRole Segment
-  | .faithful | .diphthong => .identity (input l r a b)
+/-- The candidate of each outcome, before syllables are assigned. -/
+def segmental : Outcome → OptimalityTheory.Candidate Segment
+  | .faithful | .diphthong => .id (input l r a b)
   | .elide e => .eraseIdx (input l r a b) ⟨elided l e, elided_lt l r a b e⟩
   | .glide => .parallel (input l r a b) (input l r (glideOf a) b)
   | .coalesce => .coalesce (input l r a b) l.length v
@@ -145,14 +142,14 @@ def corr : Outcome → Coindexation BinaryRole Segment
 
 /-- The candidate of each outcome. -/
 def cand (o : Outcome) : Candidate where
-  corr := corr l r a b v c o
-  output := output l r a b v c i o
-  map_segment_output := by
+  toCandidate := segmental l r a b v c o
+  syllabified := output l r a b v c i o
+  map_segment_syllabified := by
     have hl : l.length = (l.map (·.segment)).length := by simp
-    rcases o with _ | _ | (_ | _) | _ | _ | _ <;> simp only [corr, output, input, elided,
-      Coindexation.string_identity, Coindexation.eraseIdx_string_rhs,
-      Coindexation.string_parallel_rhs,
-      Coindexation.coalesce_string_rhs, Coindexation.insertIdx_string_rhs, hl]
+    rcases o with _ | _ | (_ | _) | _ | _ | _ <;> simp only [segmental, output, input, elided,
+      OptimalityTheory.Candidate.id, OptimalityTheory.Candidate.eraseIdx,
+      OptimalityTheory.Candidate.parallel, OptimalityTheory.Candidate.coalesce,
+      OptimalityTheory.Candidate.insertIdx, hl]
     case coalesce => simp [List.drop_append]
     all_goals simp [List.eraseIdx_append_of_length_le, List.insertIdx_append_of_length_le,
       List.insertIdx_succ_cons]
@@ -339,12 +336,7 @@ theorem marks_cand (hd : d = noHiatus ∨ d = onset) {o : Outcome}
     case glide => simp [common, cost, output, add_comm, (ho rfl).1]
     all_goals simp [common, cost, output]
   all_goals
-    cases o <;> simp [marks, cand, corr, cost, common, Coindexation.maxViol_eraseIdx,
-      Coindexation.depViol_eraseIdx, Coindexation.uniformityViol_eraseIdx,
-      Coindexation.maxViol_insertIdx, Coindexation.depViol_insertIdx,
-      Coindexation.uniformityViol_insertIdx, Coindexation.maxViol_coalesce,
-      Coindexation.depViol_coalesce, Coindexation.uniformityViol_coalesce,
-      Coindexation.maxViol_parallel, Coindexation.depViol_parallel]
+    cases o <;> simp [marks, cand, segmental, cost, common]
 
 omit hc in
 theorem marks_glide_le (hd : d = noHiatus ∨ d = onset) (hC : ¬ AfterC l) :
@@ -366,7 +358,7 @@ theorem marks_glide_le (hd : d = noHiatus ∨ d = onset) (hC : ¬ AfterC l) :
     simp only [marks, cand, h₃]
     simp [common, output, hC]
   all_goals
-    simp [marks, cand, corr, common, Coindexation.maxViol_parallel, Coindexation.depViol_parallel]
+    simp [marks, cand, segmental, common]
 
 /-! ### The winners -/
 
@@ -416,7 +408,7 @@ variable {ι : Type*} (P : ι → ℕ → Prop) [∀ p, DecidablePred (P p)]
 constraints of tableau (30). -/
 def joint (d : Constraint (List SyllabifiedSegment)) (x : Candidate) : Con ⊕ ι → ℕ
   | .inl j => marks d x j
-  | .inr p => (x.corr.rel .lhs .rhs).maxViolOn fun k : Fin _ ↦ P p k
+  | .inr p => (x.corr.unmatched.filter fun k : Fin _ ↦ P p k).card
 
 /-- `protects P k` holds of the MAX constraints that protect the position `k`, general MAX
 among them. -/
@@ -437,8 +429,9 @@ theorem joint_elide (hd : d = noHiatus ∨ d = onset) (e : ElidedVowel) :
   rcases j with j | p
   · simp [joint, marks_cand ha hb hv hc hd (o := .elide e) (by simp), protects, cost,
       Pi.single_apply]
-  · simpa [joint, protects, cand, corr] using
-      Coindexation.maxViolOn_eraseIdx (s := input l r a b) (i := ⟨_, elided_lt l r a b e⟩) (P p)
+  · simpa [joint, protects, cand, segmental] using
+      (Constraint.maxAt_singleton_eq_card_unmatched (P p) (s := input l r a b)
+        ⟨_, elided_lt l r a b e⟩).symm
 
 theorem joint_of_cost_ne_max [DecidableEq ι] (hd : d = noHiatus ∨ d = onset) (hC : AfterC l)
     {o : Outcome} (ho : cost o ≠ .max) :
@@ -448,10 +441,9 @@ theorem joint_of_cost_ne_max [DecidableEq ι] (hd : d = noHiatus ∨ d = onset) 
   funext j
   rcases j with j | p
   · simp [joint, hm, Pi.single_apply]
-  · have h : (((cand l r a b v c false o).corr).rel .lhs .rhs).maxViol = 0 := by
+  · have h : (cand l r a b v c false o).corr.maxViol = 0 := by
       simpa [marks, common, ho.symm] using congrFun hm .max
-    simpa [joint, h] using maxViolOn_le_maxViol (fun k : Fin _ ↦ P p k)
-      ((cand l r a b v c false o).corr.rel .lhs .rhs)
+    simp [joint, Finset.card_eq_zero.1 h]
 
 /-- An elision beats a candidate that deletes nothing iff the constraint that the candidate
 violates dominates every MAX constraint that protects the elided vowel. -/
@@ -590,8 +582,8 @@ theorem optimal_elide_kuAbo {n : ℕ} (σ : Ranking.Enumeration (Con ⊕ Casali1
 /-- The candidates for a form that begins with the vowel `a`: the faithful one, and for `true` the
 one that inserts the consonant `c` before it. -/
 def initialCand (r : List SyllabifiedSegment) (a c : Segment) : Bool → Candidate
-  | false => ⟨.identity (a :: r.map (·.segment)), ⟨a, true⟩ :: r, by simp⟩
-  | true => ⟨.insertIdx (a :: r.map (·.segment)) 0 c, ⟨c, true⟩ :: ⟨a, false⟩ :: r, by simp⟩
+  | false => ⟨.id (a :: r.map (·.segment)), ⟨a, true⟩ :: r, rfl⟩
+  | true => ⟨.insertIdx (a :: r.map (·.segment)) 0 c, ⟨c, true⟩ :: ⟨a, false⟩ :: r, rfl⟩
 
 section initial
 
@@ -600,7 +592,7 @@ include ha hc
 
 private theorem marks_initialCand (e : Bool) : marks d (initialCand r a c e) =
     fun
-      | .hiatus => d (initialCand r a c e).output
+      | .hiatus => d (initialCand r a c e).syllabified
       | .noDiph => noDiph (⟨a, true⟩ :: r)
       | .noCG => noCG (⟨a, true⟩ :: r)
       | .dep => if e then 1 else 0
@@ -609,8 +601,7 @@ private theorem marks_initialCand (e : Bool) : marks d (initialCand r a c e) =
   have sa : a .syllabic = true := ha.1
   funext j
   cases e <;> cases j <;> cases r <;>
-    simp [marks, initialCand, noDiph, noCG, hc', sa, Coindexation.maxViol_insertIdx,
-      Coindexation.depViol_insertIdx, Coindexation.uniformityViol_insertIdx]
+    simp [marks, initialCand, noDiph, noCG, hc', sa]
 
 /-- With ONSET, a consonant is inserted before a word-initial vowel iff ONSET dominates DEP. -/
 theorem optimal_initial_onset_iff :

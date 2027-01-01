@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Reference.CovertShift
+public import Linglib.Syntax.Category.Determiner.Blocking
 public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Reference.Kind

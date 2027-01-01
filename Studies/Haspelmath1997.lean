@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.SimpleGraph.BlockGraph
 public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
@@ -51,11 +52,22 @@ specificity and the scope of negation. The functions sharing a value of a featur
 area, and the features tell every function apart but question, conditional, and comparative. An
 original free-choice indefinite extended toward the specific end loses one feature at each step.
 
+These features explain why the functions are arranged as they are. They do not define the series:
+no combination of their values is the region of Modern Greek *-dhipote*, which has conditional and
+comparative and lacks question. Haspelmath argues separately against the structuralist analyses that
+do classify the series of a language by binary oppositions. One of his objections is that
+an added opposition predicts combinations that do not occur. We show that some such prediction
+cannot be avoided by a choice of features. If each attested region is a combination of feature
+values, then so are question with comparative alone and conditional with indirect negation alone.
+The map excludes both, and neither is attested. The cause is the loop of these four functions on the
+map, which lacks the lines across it.
+
 ## Main results
 
 * `Haspelmath1997.excluded_connected`: the two principles are independent of adjacency.
 * `Haspelmath1997.contiguous`: the functions sharing a value of a feature form a contiguous area.
 * `Haspelmath1997.features_eq_iff`: which functions the features tell apart.
+* `Haspelmath1997.mem_of_isPiSystem`: the two regions that features allow and the map excludes.
 * `Haspelmath1997.sample_connected`: the paradigms verify the adjacency requirement.
 * `Haspelmath1997.acceptable_covers`, `Haspelmath1997.ungrammatical_excludes`: the figures cover the
   acceptable examples and exclude the starred ones.
@@ -322,6 +334,66 @@ theorem isSupport_implicationalMap : implicationalMap.IsSupport attestedRegions 
   simp only [isSupport_attestedRegions_iff, SimpleGraph.connected_iff_exists_forall_reachable]
   decide +kernel
 
+/-! ### The loop of the map
+
+Question, conditional, comparative, and indirect negation form a loop on the map in which neither
+question and comparative nor conditional and indirect negation are joined. The regions that
+combinations of feature values pick out are closed under intersection, whatever the features, and
+the connected regions of a map with such a loop are not. The comparison is with features as a
+definition of the series, which is not the use the book makes of the features of the map. A
+disjunction of feature values or a rule with exceptions is not covered. -/
+
+section Loop
+
+open HaspelmathFunction
+
+/-- Any family of regions closed under nonempty intersection, such as the regions picked out by the
+combinations of values of some features, that has the attested combinations also has the region of
+question and comparative and the region of conditional and indirect negation. -/
+theorem mem_of_isPiSystem {F : Set (Set HaspelmathFunction)} (hF : IsPiSystem F)
+    (h : attestedRegions ⊆ F) : {question, comparative} ∈ F ∧ {conditional, indirectNeg} ∈ F := by
+  have key {a b c : Finset HaspelmathFunction} (ha : a ∈ attestedCombinations.map (·.2))
+      (hb : b ∈ attestedCombinations.map (·.2)) (hc : c.Nonempty) (habc : a ∩ b = c) :
+      (c : Set HaspelmathFunction) ∈ F := by
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.1 ha
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
+    subst habc
+    rw [Finset.coe_inter]
+    exact hF _ (h ⟨x, hx, rfl⟩) _ (h ⟨y, hy, rfl⟩) (mod_cast hc)
+  constructor
+  · simpa using key (a := region [4, 5, 8, 9]) (b := region [4, 6, 8])
+      (c := {question, comparative}) (by decide) (by decide) (by decide) (by decide)
+  · simpa using key (a := region [3, 4, 5, 6]) (b := region [5, 6, 8])
+      (c := {conditional, indirectNeg}) (by decide) (by decide) (by decide) (by decide)
+
+-- so a series with exactly one of these pairs would decide against the map, and none is attested
+theorem not_connected_loop :
+    ¬ (implicationalMap.induce {question, comparative}).Connected ∧
+      ¬ (implicationalMap.induce {conditional, indirectNeg}).Connected := by
+  constructor <;> rw [SimpleGraph.induce_pair_connected_iff (by decide)] <;> decide
+
+theorem not_isBlockGraph_implicationalMap : ¬ implicationalMap.IsBlockGraph := fun h ↦
+  not_connected_loop.1 (mem_of_isPiSystem (SimpleGraph.isPiSystem_induce_connected_iff.2 h)
+    isSupport_implicationalMap).1
+
+/-- A combination of values of the features behind the map has all three of question, conditional,
+and comparative or none. -/
+theorem undistinguished_of_mem_generatePiSystem {s : Set HaspelmathFunction}
+    (hs : s ∈ generatePiSystem {t | ∃ φ : Feature, t = ↑φ.marked ∨ t = ↑φ.unmarked}) :
+    ∀ f ∈ undistinguished, ∀ g ∈ undistinguished, f ∈ s → g ∈ s := by
+  induction hs using generatePiSystem_induction with
+  | base s hs =>
+    obtain ⟨φ, rfl | rfl⟩ := hs <;> simp only [Finset.mem_coe] <;> revert φ <;> decide
+  | inter s _ t _ _ ihs iht => exact fun f hf g hg h ↦ ⟨ihs f hf g hg h.1, iht f hf g hg h.2⟩
+
+-- Modern Greek *-dhipote* has conditional and comparative and lacks question
+theorem dhipote_notMem_generatePiSystem : (region [5, 8, 9] : Set HaspelmathFunction) ∉
+    generatePiSystem {t | ∃ φ : Feature, t = ↑φ.marked ∨ t = ↑φ.unmarked} := fun h ↦
+  absurd (undistinguished_of_mem_generatePiSystem h conditional (by decide) question (by decide)
+    (by decide)) (by decide)
+
+end Loop
+
 theorem attested_principles :
     ∀ c ∈ attestedCombinations, Principle1 c.2 ∧ Principle2 c.2 := by
   decide
@@ -538,44 +610,38 @@ theorem mo_comparative_with_negation :
 
 /-! ### The book's examples -/
 
-/-- The paradigm of a language of the sample, by Glottocode; Latin, Yakut, and Kannada have no
-example rows. -/
-def paradigm? (l : Glottocode) : Option (List Series) :=
-  List.lookup l [(.english, english), (.russian, russian), (.latvian, latvian),
+/-- The paradigms of the sample by Glottocode; Latin, Yakut, and Kannada have no example rows. -/
+def paradigms : List (Glottocode × List Series) :=
+  [(.english, english), (.russian, russian), (.latvian, latvian),
     (.german, german), (.japanese, japanese), (.mandarinChinese, mandarin),
     (.turkish, turkish), (.hindi, hindi), (.french, french), (.italian, italian),
     (.finnish, finnish), (.korean, korean), (.hungarian, hungarian), (.georgian, georgian),
     (.huaylasAncashQuechua, quechua), (.swahili, swahili)]
 
-/-- The region the figure of an example's language draws for a series. -/
-def region? (e : Datum) (label : String) : Option (Finset HaspelmathFunction) :=
-  (paradigm? e.language).bind fun p ↦ (p.find? (·.name = label)).map (·.functions)
+/-- The region the figure of a language draws for a series. -/
+def region? (l : Glottocode) (label : String) : Option (Finset HaspelmathFunction) :=
+  (paradigms.lookup l).bind fun p ↦ (p.find? (·.name = label)).map (·.functions)
+
+/-- The function an example illustrates. -/
+def function? (e : Datum) : Option HaspelmathFunction :=
+  (Examples.function e).map fun
+    | .specificKnown => .specificKnown
+    | .specificUnknown => .specificUnknown
+    | .irrealis => .irrealis
+    | .question => .question
+    | .conditional => .conditional
+    | .indirectNeg => .indirectNeg
+    | .directNeg => .directNeg
+    | .comparative => .comparative
+    | .freeChoice => .freeChoice
 
 /-- The figure draws the series over the function the example illustrates. -/
 def Covers (e : Datum) (label : String) : Prop :=
-  ∃ f ∈ (Examples.function e).map fun
-    | .specificKnown => .specificKnown
-    | .specificUnknown => .specificUnknown
-    | .irrealis => .irrealis
-    | .question => .question
-    | .conditional => .conditional
-    | .indirectNeg => .indirectNeg
-    | .directNeg => .directNeg
-    | .comparative => .comparative
-    | .freeChoice => .freeChoice, ∃ r ∈ region? e label, f ∈ r
+  ∃ f ∈ function? e, ∃ r ∈ region? e.language label, f ∈ r
 
 /-- The figure leaves the function the example illustrates outside the series. -/
 def Excludes (e : Datum) (label : String) : Prop :=
-  ∃ f ∈ (Examples.function e).map fun
-    | .specificKnown => .specificKnown
-    | .specificUnknown => .specificUnknown
-    | .irrealis => .irrealis
-    | .question => .question
-    | .conditional => .conditional
-    | .indirectNeg => .indirectNeg
-    | .directNeg => .directNeg
-    | .comparative => .comparative
-    | .freeChoice => .freeChoice, ∃ r ∈ region? e label, f ∉ r
+  ∃ f ∈ function? e, ∃ r ∈ region? e.language label, f ∉ r
 
 instance (e : Datum) (label : String) : Decidable (Covers e label) :=
   inferInstanceAs (Decidable (∃ f ∈ _, ∃ r ∈ _, _))
@@ -595,5 +661,37 @@ theorem ungrammatical_excludes :
     ∀ e ∈ Examples.all, e.judgment = .ungrammatical → e.context = "" →
       ∀ l ∈ e.features "series", Excludes e l := by
   decide +kernel
+
+/-- The sets of functions a series may have by the examples alone: those with the function of every
+acceptable example and without that of every example ungrammatical out of context. -/
+def exampleCandidates (l : Glottocode) (label : String) : Set (Set HaspelmathFunction) :=
+  {s | ∀ e ∈ Examples.all, e.language = l → label ∈ e.features "series" → ∀ f ∈ function? e,
+    (e.judgment = .acceptable → f ∈ s) ∧ (e.judgment = .ungrammatical → e.context = "" → f ∉ s)}
+
+theorem region?_mem_exampleCandidates {l : Glottocode} {label : String}
+    {r : Finset HaspelmathFunction} (hr : r ∈ region? l label) :
+    (r : Set HaspelmathFunction) ∈ exampleCandidates l label := by
+  rintro e he rfl hl f hf
+  refine ⟨fun ha ↦ ?_, fun hu hc ↦ ?_⟩
+  · obtain ⟨f', hf', r', hr', h⟩ := acceptable_covers e he ha label hl
+    cases Option.mem_unique hf hf'; cases Option.mem_unique hr hr'
+    exact h
+  · obtain ⟨f', hf', r', hr', h⟩ := ungrammatical_excludes e he hu hc label hl
+    cases Option.mem_unique hf hf'; cases Option.mem_unique hr hr'
+    exact h
+
+/-- The examples alone do not refute the map: on the functions they leave open, every series can be
+completed to a connected region. -/
+theorem isPartialSupport_exampleCandidates :
+    implicationalMap.IsPartialSupport
+      {c | ∃ l label, (region? l label).isSome ∧ c = exampleCandidates l label} := by
+  rintro _ ⟨l, label, h, rfl⟩
+  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.1 h
+  refine ⟨r, region?_mem_exampleCandidates hr, ?_⟩
+  obtain ⟨p, hp, hr⟩ := Option.bind_eq_some_iff.1 hr
+  obtain ⟨e, he, rfl⟩ := Option.map_eq_some_iff.1 hr
+  have hsample : ∀ x ∈ paradigms, x.2 ∈ sample := by simp [paradigms, sample]
+  obtain ⟨_, _, hp, -⟩ := List.lookup_eq_some_iff.1 hp
+  exact sample_connected p (hsample (l, p) (by simp [hp])) e (List.mem_of_find?_eq_some he)
 
 end Haspelmath1997

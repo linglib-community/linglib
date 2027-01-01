@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Category.Verb.Defs
-public import Linglib.Syntax.Voice.Defs
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Morphology.Morph.Basic
 
 /-!
@@ -20,6 +20,7 @@ constructions of its two diatheses and is done separately.
 
 ## Main definitions
 
+* `Voice`: an initial and a derived diathesis, with a pivot and a marker.
 * `Voice.of`: the voice with given frames and links.
 * `Voice.image`, `Voice.preimages`, `Voice.newSlots`: the participants of a voice.
 * `Voice.marked`: the voice with a marker.
@@ -47,6 +48,25 @@ constructions of its two diatheses and is done separately.
 -/
 
 @[expose] public section
+
+/-- A voice relates an initial and a derived diathesis of its participants, privileges a slot of
+the derived diathesis as its pivot, and is coded by a marker on the verb; its classification is
+computed from the two diatheses. -/
+structure Voice where
+  /-- The number of participants. -/
+  arity : ℕ
+  /-- The initial diathesis. -/
+  initial : Diathesis arity
+  /-- The derived diathesis, which leaves out the participants the voice suppresses. -/
+  derived : Diathesis arity
+  /-- The syntactically privileged term of the derived construction is by default its first core
+  slot (S or A), unless a symmetrical voice selects another, and is `none` for an impersonal
+  construction ([creissels-2024] §8.1.7). -/
+  pivot : Option ArgumentFrame.Slot := derived.coreSlots.head?
+  /-- The morphs (affixes or an auxiliary) coding the voice on the verb, in surface order; empty
+      for a zero-marked or an unmarked voice. -/
+  marker : List Morphology.Morph := []
+  deriving DecidableEq, Repr
 
 namespace Voice
 
@@ -278,4 +298,5 @@ instance (w : Verb) (v : Voice) : Decidable (w.Marks v) :=
 theorem _root_.Verb.Marks.alternates {w : Verb} {v : Voice} (h : w.Marks v) : w.Alternates v :=
   let ⟨c, hc, d, hd, hr, _⟩ := h
   ⟨c, hc, d, hd, hr⟩
+
 end Voice

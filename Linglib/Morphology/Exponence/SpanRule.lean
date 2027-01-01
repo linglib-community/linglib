@@ -18,8 +18,10 @@ initial span of the hierarchy, optionally conditioned on a higher head, and appl
 threshold.
 
 In *good*, *better*, *best* one rule realizes the root in the positive and another from the
-comparative up. The pattern AAB, in which only the superlative is suppletive, is excluded under
-conditions on the rule set.
+comparative up. If no two rules share an exponent, a form never recurs across a different one. If
+in addition every threshold below that of a rule is the threshold of some rule, a form that fills
+two grades fills every grade above them, which excludes the pattern AAB, in which only the
+superlative is suppletive.
 
 ## Main definitions
 
@@ -34,7 +36,8 @@ conditions on the rule set.
   contiguous patterns.
 * `Morphology.SpanRule.threshold_le_of_realize_eq`: a grounded rule set that realizes two grades
   alike has no threshold above the lower.
-* `Morphology.SpanRule.realize_const_of_markedness`: markedness with adjacency excludes AAB.
+* `Morphology.SpanRule.exists_realize_eq_iff`: markedness with adjacency allows exactly the
+  paradigms in which each form fills a single grade or every grade from some grade up.
 
 ## References
 
@@ -91,13 +94,6 @@ theorem applySet_ssubset_iff : applySet it ⊂ applySet jt ↔ jt.threshold < it
   Set.Ici_ssubset_Ici
 
 /-! ### Conditions on rule sets -/
-
-/-- Every rule expones the bare root, so the rule set has no portmanteaux. -/
-def Terminal (v : RuleSet (SpanRule n F)) : Prop :=
-  ∀ it ∈ v, (it.spans : ℕ) = 0
-
-instance (v : RuleSet (SpanRule n F)) : Decidable (Terminal v) := by
-  unfold Terminal; infer_instance
 
 /-- Conditioning heads cover the exponed span, the adjacency condition on contextual allomorphy
 that [bobaljik-2012] tentatively adopts. -/
@@ -179,34 +175,6 @@ theorem realize_const_of_cap {m : Fin n} (hcap : ∀ it ∈ v, it.threshold ≤ 
   RuleSet.realizeMinimal_congr <| List.filter_congr fun it hit ↦ by
     simp [le_trans (hcap it hit) hg, le_trans (hcap it hit) hg']
 
-private theorem threshold_le_one {it : SpanRule 3 F} (h0 : (it.spans : ℕ) = 0)
-    (hc : ∀ c : Fin 3, it.context = some c → it.spans ⋖ c) : it.threshold ≤ 1 := by
-  rcases hcx : it.context with - | c
-  · simp [threshold, hcx, Fin.le_def, h0]
-  · have h := hc c hcx
-    simp only [Fin.covBy_iff, Nat.covBy_iff_add_one_eq, h0] at h
-    simp [threshold, hcx, Fin.le_def, h0, ← h]
-
-/-- Terminal rules with adjacent contexts have thresholds at most the first head, so the
-comparative and superlative cells coincide and only AAA and ABB root patterns are generable. -/
-theorem realize_const_of_terminal_adjacent {v : RuleSet (SpanRule 3 F)}
-    (hT : Terminal v) (hA : Adjacent v) : realize v 1 = realize v 2 :=
-  realize_const_of_cap (fun it hit ↦ threshold_le_one (hT it hit) (hA it hit)) le_rfl
-    (by decide)
-
-/-- Under adjacency a superlative distinct from the comparative is realized by a portmanteau, as
-Latin *opt-* and Welsh *gor-* are ([bobaljik-2012] §5.3.1). -/
-theorem exists_portmanteau_of_ne {v : RuleSet (SpanRule 3 F)} (hA : Adjacent v)
-    (h12 : realize v 1 ≠ realize v 2) :
-    ∃ it, v.selectBy threshold 2 = some it ∧ 0 < (it.spans : ℕ) := by
-  rcases hw : v.selectBy threshold 2 with - | w
-  · refine absurd ?_ h12
-    simp [RuleSet.realizeMinimal, hw, RuleSet.selectMinimal_eq_none_of_applies
-      (fun _ _ hs ↦ le_trans hs (by decide : (1 : Fin 3) ≤ 2)) hw]
-  · refine ⟨w, rfl, Nat.pos_of_ne_zero fun h0 ↦ h12 ?_⟩
-    exact realize_eq_of_threshold_le hw
-      (threshold_le_one h0 (hA w (RuleSet.selectMinimal_mem hw))) (by decide)
-
 /-! ### Grounded rule sets -/
 
 /-- In a grounded rule set, the rule selected at a grade that some threshold reaches has that
@@ -240,16 +208,75 @@ theorem threshold_le_of_realize_eq (hv : v.Antihomophonous) (hG : Grounded v) (h
       (hlt.trans_le (RuleSet.le_of_selectBy_eq_some hw hit h')) le_rfl
       (h.trans (realize_eq_of_threshold_le hw le_rfl (RuleSet.selectMinimal_applies hw)).symm)
 
-/-- *AAB ([bobaljik-2012] §5.3.1): over three grades, an antihomophonous rule set meeting the
-markedness condition with adjacent contexts that realizes the positive and the comparative alike
-realizes the comparative and the superlative alike. Under adjacency the markedness condition is
-grounding, which excludes AAB without adjacency. -/
-theorem realize_const_of_markedness {v : RuleSet (SpanRule 3 F)}
-    (hv : v.Antihomophonous) (hM : Markedness v) (hA : Adjacent v)
-    (h01 : realize v 0 = realize v 1) : realize v 1 = realize v 2 :=
-  realize_const_of_cap
-    (fun _ ↦ threshold_le_of_realize_eq hv ((markedness_iff_grounded hA).1 hM) (by decide) h01)
-    (by decide) (by decide)
+/-- A grounded antihomophonous rule set that realizes two grades alike realizes every grade above
+the lower one in the same way. -/
+theorem realize_eq_of_grounded (hv : v.Antihomophonous) (hG : Grounded v) (hg : g < g')
+    (h : realize v g = realize v g') {k : Fin n} (hk : g ≤ k) : realize v k = realize v g :=
+  realize_const_of_cap (fun _ ↦ threshold_le_of_realize_eq hv hG hg h) hk le_rfl
+
+/-- The rules that introduce each form of `p` at the first grade that has it. -/
+private theorem exists_realize_eq {p : Fin n → F}
+    (h : ∀ ⦃i j k⦄, i < j → p i = p j → i ≤ k → p k = p i) :
+    ∃ v : RuleSet (SpanRule n F), v.Antihomophonous ∧ Adjacent v ∧ Markedness v ∧
+      realize v = some ∘ p := by
+  classical
+  let v : RuleSet (SpanRule n F) :=
+    ((List.finRange n).filter fun i ↦ ∀ j < i, p j ≠ p i).map fun i ↦ ⟨p i, i, none⟩
+  have hmem (it) : it ∈ v ↔ ∃ i, (∀ j < i, p j ≠ p i) ∧ (⟨p i, i, none⟩ : SpanRule n F) = it := by
+    simp [v]
+  have hthr (i : Fin n) : (⟨p i, i, none⟩ : SpanRule n F).threshold = i := by simp [threshold]
+  have hA : Adjacent v := fun it hit c hc ↦ by
+    obtain ⟨i, -, rfl⟩ := (hmem _).1 hit
+    simp at hc
+  refine ⟨v, fun a ha b hb he ↦ ?_, hA, (markedness_iff_grounded hA).2 (grounded_iff.2
+    fun it hit k hk ↦ ?_), funext fun g ↦ ?_⟩
+  · obtain ⟨i, hi, rfl⟩ := (hmem _).1 ha
+    obtain ⟨j, hj, rfl⟩ := (hmem _).1 hb
+    have he : p i = p j := he
+    obtain rfl : i = j := le_antisymm (not_lt.1 fun hl ↦ hi j hl he.symm)
+      (not_lt.1 fun hl ↦ hj i hl he)
+    rfl
+  · obtain ⟨i, hi, rfl⟩ := (hmem _).1 hit
+    rw [hthr] at hk
+    exact ⟨_, (hmem _).2 ⟨k, fun j hj he ↦
+      hi j (hj.trans hk) (h hj he (hj.trans hk).le).symm, rfl⟩, hthr k⟩
+  · obtain ⟨f, hf, hmin⟩ := wellFounded_lt.has_min {i | p i = p g} ⟨g, rfl⟩
+    have hf : p f = p g := hf
+    refine (RuleSet.realize_eq_of_forall_le (f := threshold)
+      ((hmem _).2 ⟨f, fun j hj he ↦ hmin j (he.trans hf) hj, rfl⟩)
+      ((hthr f).trans_le (not_lt.1 (hmin g rfl))) (fun s hs hsg ↦ ?_) fun s hs _ he ↦ ?_).trans
+      (congrArg some hf)
+    · obtain ⟨i, hi, rfl⟩ := (hmem _).1 hs
+      rw [applies_iff, hthr] at hsg
+      rw [hthr, hthr]
+      exact not_lt.1 fun hl ↦ hi f hl (h (hl.trans_le hsg) hf hl.le).symm
+    · obtain ⟨i, hi, rfl⟩ := (hmem _).1 hs
+      rw [hthr, hthr] at he
+      rw [he]
+
+/-- The antihomophonous rule sets with adjacent contexts that meet the markedness condition realize
+exactly the paradigms in which each form fills a single grade or every grade from some grade up. -/
+theorem exists_realize_eq_iff {p : Fin n → F} :
+    (∃ v : RuleSet (SpanRule n F), v.Antihomophonous ∧ Adjacent v ∧ Markedness v ∧
+      realize v = some ∘ p) ↔ ∀ i, (p ⁻¹' {p i}).Subsingleton ∨ IsUpperSet (p ⁻¹' {p i}) := by
+  refine ⟨fun ⟨v, hv, hA, hM, h⟩ i ↦ or_iff_not_imp_left.2 fun hs a b hab ha ↦ ?_,
+    fun h ↦ exists_realize_eq fun i j k hij he hik ↦ ?_⟩
+  · have key {x y k : Fin n} (hxy : x < y) (he : p x = p y) (hk : x ≤ k) : p k = p x := by
+      have := realize_eq_of_grounded hv ((markedness_iff_grounded hA).1 hM) (g := x) (g' := y)
+        (k := k) hxy
+      rw [h] at this
+      exact Option.some_injective _ (this (congrArg some he) hk)
+    obtain ⟨x, y, hx, hy, hlt⟩ : ∃ x y, p x = p i ∧ p y = p i ∧ x < y := by
+      obtain ⟨x, hx, y, hy, hxy⟩ := Set.not_subsingleton_iff.1 hs
+      exact (lt_or_gt_of_ne hxy).elim (⟨x, y, hx, hy, ·⟩) (⟨y, x, hy, hx, ·⟩)
+    have ha : p a = p i := ha
+    change p b = p i
+    obtain rfl | hab := hab.eq_or_lt
+    · exact ha
+    obtain hxb | hbx := le_or_gt x b
+    · exact (key hlt (hx.trans hy.symm) hxb).trans hx
+    · exact (key (hab.trans hbx) (ha.trans hx.symm) hab.le).trans ha
+  · exact (h i).elim (fun hs ↦ absurd (hs rfl he.symm) hij.ne) fun hu ↦ hu hik rfl
 
 end SpanRule
 

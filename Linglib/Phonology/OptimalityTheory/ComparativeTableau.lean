@@ -54,29 +54,29 @@ variable {ι : Type*} {n : ℕ}
 def ercOfProfiles (winner loser : ι → ℕ) : ERC ι :=
   fun k => SignType.sign ((loser k : ℤ) - (winner k : ℤ))
 
-theorem ercOfProfiles_eq_W_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .W ↔ w k < l k := by
-  simp only [ercOfProfiles, SignType.pos_eq_one, sign_eq_one_iff]; omega
+theorem ercOfProfiles_eq_one_iff (w l : ι → ℕ) (k : ι) :
+    ercOfProfiles w l k = 1 ↔ w k < l k := by
+  simp only [ercOfProfiles, sign_eq_one_iff]; omega
 
-theorem ercOfProfiles_eq_L_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .L ↔ l k < w k := by
-  simp only [ercOfProfiles, SignType.neg_eq_neg_one, sign_eq_neg_one_iff]; omega
+theorem ercOfProfiles_eq_neg_one_iff (w l : ι → ℕ) (k : ι) :
+    ercOfProfiles w l k = -1 ↔ l k < w k := by
+  simp only [ercOfProfiles, sign_eq_neg_one_iff]; omega
 
-theorem ercOfProfiles_eq_e_iff (w l : ι → ℕ) (k : ι) :
-    ercOfProfiles w l k = .e ↔ w k = l k := by
-  simp only [ercOfProfiles, SignType.zero_eq_zero, sign_eq_zero_iff]; omega
+theorem ercOfProfiles_eq_zero_iff (w l : ι → ℕ) (k : ι) :
+    ercOfProfiles w l k = 0 ↔ w k = l k := by
+  simp only [ercOfProfiles, sign_eq_zero_iff]; omega
 
 @[simp] theorem mem_W_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
     k ∈ (ercOfProfiles w l).W ↔ w k < l k :=
-  ERC.mem_W.trans (ercOfProfiles_eq_W_iff w l k)
+  ERC.mem_W.trans (ercOfProfiles_eq_one_iff w l k)
 
 @[simp] theorem mem_L_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
     k ∈ (ercOfProfiles w l).L ↔ l k < w k :=
-  ERC.mem_L.trans (ercOfProfiles_eq_L_iff w l k)
+  ERC.mem_L.trans (ercOfProfiles_eq_neg_one_iff w l k)
 
 @[simp] theorem mem_support_ercOfProfiles [Fintype ι] {w l : ι → ℕ} {k : ι} :
     k ∈ (ercOfProfiles w l).support ↔ w k ≠ l k :=
-  ERC.mem_support.trans (ercOfProfiles_eq_e_iff w l k).not
+  ERC.mem_support.trans (ercOfProfiles_eq_zero_iff w l k).not
 
 /-- Exchanging the winner and the loser negates the ERC. The result is Prince's *negative* of an ERC
 (Prince's (20)). -/
@@ -86,12 +86,12 @@ theorem ercOfProfiles_swap (w l : ι → ℕ) :
   rw [Pi.neg_apply, ercOfProfiles, ercOfProfiles, ← neg_sub, Left.sign_neg]
 
 theorem lex_nonneg_ercOfProfiles_iff (w l : ViolationProfile n) :
-    toLex (fun _ => (0 : ERCVal)) ≤ toLex (ercOfProfiles (ofLex w) (ofLex l)) ↔ w ≤ l :=
+    toLex (fun _ => (0 : SignType)) ≤ toLex (ercOfProfiles (ofLex w) (ofLex l)) ↔ w ≤ l :=
   Pi.toLex_le_toLex_iff_forall.trans <|
     (forall_congr' fun p => imp_congr
-      ((ERCVal.lt_zero_iff _).trans (ercOfProfiles_eq_L_iff w l p))
+      (SignType.neg_iff.trans (ercOfProfiles_eq_neg_one_iff w l p))
       (exists_congr fun q => and_congr_right fun _ =>
-        (ERCVal.zero_lt_iff _).trans (ercOfProfiles_eq_W_iff w l q))).trans
+        SignType.pos_iff.trans (ercOfProfiles_eq_one_iff w l q))).trans
     (Pi.toLex_le_toLex_iff_forall (x := ofLex w) (y := ofLex l)).symm
 
 /-- A ranking satisfies the ERC of a winner and a loser iff the marks of the winner, read in the
@@ -108,7 +108,7 @@ theorem lex_pos_ercOfProfiles_iff_lt (r : Ranking.Enumeration ι n) (w l : ι �
   rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
   refine and_congr (satisfiedBy_ercOfProfiles_iff_le r w l) (not_congr ?_)
   simp only [toLex_inj, funext_iff]
-  exact forall_congr' fun p ↦ eq_comm.trans (ercOfProfiles_eq_e_iff w l (r p))
+  exact forall_congr' fun p ↦ eq_comm.trans (ercOfProfiles_eq_zero_iff w l (r p))
 
 /-- A candidate is optimal under a ranking iff the ranking satisfies its ERC against every
 competitor. -/
@@ -126,8 +126,8 @@ theorem Ranking.Enumeration.exists_dominates_of_mem_optimal {C : Type*} {T : Tab
     (hj : T d j < T c j) : ∃ i, T c i < T d i ∧ σ.Dominates i j :=
   ((ERC.satisfiedBy_iff_dominance σ _).1
     (((σ.mem_optimal_iff_satisfiedBy T s c).1 h).2 d hd) j
-    ((ercOfProfiles_eq_L_iff _ _ j).2 hj)).imp fun _ hw ↦
-      ⟨(ercOfProfiles_eq_W_iff _ _ _).1 hw.1, hw.2⟩
+    ((ercOfProfiles_eq_neg_one_iff _ _ j).2 hj)).imp fun _ hw ↦
+      ⟨(ercOfProfiles_eq_one_iff _ _ _).1 hw.1, hw.2⟩
 
 /-- If `i` is the only constraint preferring an optimal candidate `c` to a competitor `d`, then `i`
 dominates every constraint preferring `d`. -/

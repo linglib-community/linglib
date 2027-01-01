@@ -5,12 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.SuccPred.LinearLocallyFinite
 public import Mathlib.Order.SuccPred.Relation
+public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
 public import Linglib.Core.Order.ForestOrder
 
 /-!
@@ -34,10 +34,17 @@ connected graph are the nonempty intervals.
 
 * `SimpleGraph.exists_adj_of_induce_preconnected`: a set that induces a preconnected graph and
   meets both `t` and its complement has an edge from `t` to the complement.
-* `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in such a set with more than one element,
-  every vertex has a neighbour in the set.
+* `SimpleGraph.inter_nonempty_of_induce_preconnected`: if every edge out of `t` ends in `c`, such a
+  set meets `c`.
+* `SimpleGraph.forall_induce_connected_inter_nonempty_iff`: every set that induces a connected graph
+  and contains `a` and `b` meets `c` exactly when removing `c` separates `a` from `b`.
+* `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in a set with more than one
+  element that induces a preconnected graph, every vertex has a neighbour in the set.
+* `SimpleGraph.exists_induce_pair_connected`: in a set with more than one element that induces a
+  connected graph, every vertex lies in a pair that induces a connected graph.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
+* `SimpleGraph.induce_triple_connected_of_adj`: three vertices on a path induce a connected graph.
 * `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a forest, the sets that
   induce a connected graph are the nonempty, order-connected, codirected sets.
 * `SimpleGraph.induce_hasse_connected_iff_exists_isLeast`: when `<` is well-founded, they are the
@@ -76,6 +83,28 @@ theorem exists_adj_of_induce_preconnected (hs : (G.induce s).Preconnected) {t : 
     hs.exists_adj_of_mem_of_notMem (t := Subtype.val ⁻¹' t) (u := ⟨u, hu⟩) (w := ⟨w, hw⟩) hut hwt
   exact ⟨a, a.2, b, b.2, ha, hb, hab⟩
 
+/-- If every edge out of `t` ends in `c`, a set that induces a preconnected graph and meets both `t`
+and its complement meets `c`. -/
+theorem inter_nonempty_of_induce_preconnected (hs : (G.induce s).Preconnected) {t c : Set V}
+    {u w : V} (hu : u ∈ s) (hut : u ∈ t) (hw : w ∈ s) (hwt : w ∉ t)
+    (h : ∀ a ∈ t, ∀ b ∉ t, G.Adj a b → b ∈ c) : (s ∩ c).Nonempty :=
+  let ⟨a, _, b, hb, ha, hbt, hab⟩ := exists_adj_of_induce_preconnected hs hu hut hw hwt
+  ⟨b, hb, h a ha b hbt hab⟩
+
+/-- Every set that induces a connected graph and contains `a` and `b` meets `c` exactly when
+removing `c` separates `a` from `b`. -/
+theorem forall_induce_connected_inter_nonempty_iff {c : Set V} {a b : V} (ha : a ∉ c) (hb : b ∉ c) :
+    (∀ s, (G.induce s).Connected → a ∈ s → b ∈ s → (s ∩ c).Nonempty) ↔
+      ¬ (G.induce cᶜ).Reachable ⟨a, ha⟩ ⟨b, hb⟩ := by
+  refine ⟨fun h ⟨p⟩ ↦ ?_, fun h s hs has hbs ↦ ?_⟩
+  · let q := p.map (Embedding.induce cᶜ).toHom
+    obtain ⟨x, hx, hxc⟩ := h _ q.connected_induce_support q.start_mem_support q.end_mem_support
+    obtain ⟨y, -, rfl⟩ := List.mem_map.1 (Walk.support_map _ p ▸ hx)
+    exact y.2 hxc
+  · by_contra hn
+    have hsub : s ⊆ cᶜ := fun x hx hxc ↦ hn ⟨x, hx, hxc⟩
+    exact h ((hs.preconnected ⟨a, has⟩ ⟨b, hbs⟩).map (induceHomOfLE G hsub).toHom)
+
 /-- In a set with more than one element that induces a preconnected graph, every vertex has a
 neighbour in the set. -/
 theorem exists_adj_mem_of_induce_preconnected (hs : (G.induce s).Preconnected)
@@ -83,6 +112,13 @@ theorem exists_adj_mem_of_induce_preconnected (hs : (G.induce s).Preconnected)
   have := hs'.coe_sort
   obtain ⟨v, h⟩ := hs.exists_adj_of_nontrivial ⟨u, hu⟩
   exact ⟨v, v.2, h⟩
+
+/-- In a set with more than one element that induces a connected graph, every vertex induces a
+connected graph with some other vertex of the set. -/
+theorem exists_induce_pair_connected (hs : (G.induce s).Connected) (hs' : s.Nontrivial) {u : V}
+    (hu : u ∈ s) : ∃ v ∈ s, v ≠ u ∧ (G.induce {u, v}).Connected :=
+  let ⟨v, hv, huv⟩ := exists_adj_mem_of_induce_preconnected hs.preconnected hs' hu
+  ⟨v, hv, huv.ne', induce_pair_connected_of_adj huv⟩
 
 /-- A set with more than one element that induces a preconnected graph contains, with a vertex
 whose only neighbour is `v`, the vertex `v`. -/
@@ -98,6 +134,13 @@ theorem induce_pair_connected_iff {u v : V} (h : u ≠ v) :
   obtain ⟨a, -, b, hb, rfl, hba, hab⟩ := exists_adj_of_induce_preconnected hc.preconnected
     (t := {u}) (Set.mem_insert _ _) rfl (by simp) h.symm
   exact hb.resolve_left hba ▸ hab
+
+/-- Three vertices on a path induce a connected graph. -/
+theorem induce_triple_connected_of_adj {u v w : V} (huv : G.Adj u v) (hvw : G.Adj v w) :
+    (G.induce {u, v, w}).Connected := by
+  have := induce_union_connected (induce_pair_connected_of_adj huv).preconnected
+    (induce_pair_connected_of_adj hvw).preconnected ⟨v, by simp⟩
+  rwa [Set.insert_union, Set.singleton_union, Set.insert_eq_of_mem (Set.mem_insert v _)] at this
 
 /-! ### Hasse diagrams -/
 
@@ -137,24 +180,6 @@ theorem Reachable.exists_Icc_subset [PartialOrder α] [IsForestOrder α] {x y : 
         · exact hx ⟨h, hc.2⟩
       · exact ⟨m, hm, hmx, IsForestOrder.le_of_lt_of_covBy hzy h, hx,
           (Set.Icc_subset_Icc_right hzy.le).trans hy⟩
-
-theorem isAcyclic_hasse_of_predOrder (α : Type*) [PartialOrder α] [PredOrder α] :
-    (hasse α).IsAcyclic := by
-  refine isAcyclic_iff_forall_adj_isBridge.mpr fun u v huv ↦ ?_
-  wlog h : u ⋖ v generalizing u v
-  · have := this v u huv.symm (huv.resolve_left h)
-    rwa [Sym2.eq_swap]
-  -- the only edge into the elements above `v` is the one from `u`
-  refine isBridge_iff.mpr fun ⟨w⟩ ↦ ?_
-  obtain ⟨⟨⟨x, y⟩, hd⟩, -, h₁, h₂⟩ :=
-    w.exists_boundary_dart (Set.Ici v)ᶜ h.lt.not_ge (by simp)
-  simp only [Set.mem_compl_iff, Set.mem_Ici, not_not] at h₁ h₂
-  simp only [deleteEdges_adj, hasse_adj, Set.mem_singleton_iff] at hd
-  obtain ⟨hd | hd, hne⟩ := hd
-  · obtain rfl | h' := h₂.eq_or_lt
-    · exact hne (by rw [← hd.pred_eq, h.pred_eq])
-    · exact h₁ (hd.pred_eq ▸ Order.le_pred_of_lt h')
-  · exact h₁ (h₂.trans hd.le)
 
 section PredOrder
 

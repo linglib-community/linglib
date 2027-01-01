@@ -55,7 +55,7 @@ instance : DecidablePred Epistemic :=
 
 /-- The forces a modal item expresses under a flavour. -/
 def forcesOf (m : ModalItem) (fl : ModalFlavor) : Finset ModalForce :=
-  (m.meaning.filter (·.flavor = fl)).image Prod.fst
+  (m.meaning.filter (·.2 = fl)).image Prod.fst
 
 /-- The quantificational forces a modal item expresses, its weak necessity quantifying universally:
 the two-way scale of necessity and possibility along which [nauze-2008] and [matthewson-2016]

@@ -5,7 +5,7 @@ public import Mathlib.Data.List.Permutation
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Tactic.IntervalCases
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Syntax.Number.System
+public import Linglib.Syntax.Number.Basic
 public import Mathlib.Order.Concept
 public import Studies.Corbett2000
 public import Linglib.Data.Examples.Readers
@@ -46,6 +46,8 @@ the more specific bundles true of a referent are those with the smaller regions.
 * `Harbour2014.Setting.system`: the number system a setting generates.
 * `Harbour2014.Setting.regions`: the inhabited regions of a setting under a given order of
   composition.
+* `Harbour2014.universals`, `Harbour2014.SatisfiesUniversals`: the implicational universals of
+  number, and the sets of values that satisfy them.
 * `Harbour2014.Generates`, `Harbour2014.Requires`: the legitimate settings as a formal context, and
   the order of its attribute concepts that (34) reads off them, one number requiring another.
 
@@ -87,7 +89,7 @@ the more specific bundles true of a referent are those with the smaller regions.
 namespace Harbour2014
 
 open Mereology
-open Number (Activation Bundle Feature Setting SatisfiesUniversals restrictAtomic restrictMinimal
+open Number (Activation Bundle Feature Setting restrictAtomic restrictMinimal
   restrictAdditive additiveIn)
 
 /-! ### Person lattices and their strata (§2, (12)) -/
@@ -941,6 +943,42 @@ theorem length_approximative_le_two : ∀ σ : Setting, ∀ c : Convention, c.Fi
 theorem length_values_le_six : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
     (Setting.values σ c 0).length ≤ 6 := by
   decide +kernel
+
+/-! ### The implicational universals
+
+Not every set of values is a number system: a value may require another, as the dual requires the
+singular and the paucal the plural. -/
+
+/-- An implication says that a system with its antecedent has one of its consequents. -/
+structure Implication where
+  /-- The number that requires another. -/
+  antecedent : Number
+  /-- The numbers one of which it requires. -/
+  consequents : Finset Number
+  deriving DecidableEq
+
+/-- A system satisfies an implication when, with its antecedent, it has one of its
+consequents. -/
+def Implication.Holds (u : Implication) (s : Finset Number) : Prop :=
+  u.antecedent ∈ s → ∃ v ∈ u.consequents, v ∈ s
+
+instance (u : Implication) (s : Finset Number) : Decidable (u.Holds s) :=
+  inferInstanceAs (Decidable (u.antecedent ∈ s → ∃ v ∈ u.consequents, v ∈ s))
+
+/-- Table 1: the implicational universals of number; the greater and the
+global plural have an implication each. -/
+def universals : List Implication :=
+  [⟨.trial, {.dual}⟩, ⟨.dual, {.singular}⟩, ⟨.singular, {.plural}⟩,
+    ⟨.plural, {.singular, .minimal}⟩, ⟨.unitAugmented, {.augmented}⟩,
+    ⟨.minimal, {.augmented, .plural}⟩, ⟨.augmented, {.minimal}⟩, ⟨.greaterPaucal, {.paucal}⟩,
+    ⟨.paucal, {.plural}⟩, ⟨.greaterPlural, {.plural, .augmented}⟩,
+    ⟨.globalPlural, {.plural, .augmented}⟩]
+
+/-- A system satisfies the universals when it satisfies each implication. -/
+def SatisfiesUniversals (s : Finset Number) : Prop := ∀ u ∈ universals, u.Holds s
+
+instance (s : Finset Number) : Decidable (SatisfiesUniversals s) :=
+  inferInstanceAs (Decidable (∀ u ∈ universals, u.Holds s))
 
 /-- Every legitimate setting satisfies Table 1 except `{±additive(*), ±minimal*}`, two lacunae of
 Table 3 whose unit augmented has no augmented. -/

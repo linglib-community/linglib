@@ -1,0 +1,622 @@
+{
+  "description": "The markers of Haspelmath (2003) by the functions of the maps of Figs. 8.1 and 8.12, read from the page images. A row is a function the chapter gives a marker, in an example, in the text, or by the boundary of a figure. A row judged ungrammatical is a function the text denies it. A function with no row is one the text says nothing of, also where a figure's boundary leaves it out, as that of ek does beneficiary. The Nkore-Kiga preposition na of (20) is not entered.",
+  "CellTable": [
+    {
+      "ID": "direction",
+      "Name": "direction",
+      "Features": ""
+    },
+    {
+      "ID": "recipient",
+      "Name": "recipient",
+      "Features": ""
+    },
+    {
+      "ID": "purpose",
+      "Name": "purpose",
+      "Features": ""
+    },
+    {
+      "ID": "experiencer",
+      "Name": "experiencer",
+      "Features": ""
+    },
+    {
+      "ID": "predicative_possessor",
+      "Name": "predicative possessor",
+      "Features": ""
+    },
+    {
+      "ID": "external_possessor",
+      "Name": "external possessor",
+      "Features": ""
+    },
+    {
+      "ID": "beneficiary",
+      "Name": "beneficiary",
+      "Features": ""
+    },
+    {
+      "ID": "judicantis",
+      "Name": "judicantis",
+      "Features": ""
+    },
+    {
+      "ID": "co_agent",
+      "Name": "co-agent",
+      "Features": ""
+    },
+    {
+      "ID": "comitative",
+      "Name": "comitative",
+      "Features": ""
+    },
+    {
+      "ID": "conjunctive",
+      "Name": "conjunctive",
+      "Features": ""
+    },
+    {
+      "ID": "instrumental",
+      "Name": "instrumental",
+      "Features": ""
+    },
+    {
+      "ID": "passive_agent",
+      "Name": "passive agent",
+      "Features": ""
+    },
+    {
+      "ID": "cause",
+      "Name": "cause",
+      "Features": ""
+    },
+    {
+      "ID": "source",
+      "Name": "source",
+      "Features": ""
+    }
+  ],
+  "ParameterTable": [
+    {
+      "ID": "dat",
+      "Name": "typical dative functions",
+      "Description": "A marker discussed with the map of Fig. 8.1."
+    },
+    {
+      "ID": "ins",
+      "Name": "instrumental and related functions",
+      "Description": "A marker discussed with the map of Fig. 8.12."
+    }
+  ],
+  "LexemeTable": [
+    {
+      "ID": "eng_to",
+      "Language_ID": "stan1293",
+      "Parameter_ID": "dat",
+      "Name": "to"
+    },
+    {
+      "ID": "fra_a",
+      "Language_ID": "stan1290",
+      "Parameter_ID": "dat",
+      "Name": "à"
+    },
+    {
+      "ID": "fra_dative",
+      "Language_ID": "stan1290",
+      "Parameter_ID": "dat",
+      "Name": "me, te, lui, nous, vous, leur"
+    },
+    {
+      "ID": "deu_zu",
+      "Language_ID": "stan1295",
+      "Parameter_ID": "dat",
+      "Name": "zu"
+    },
+    {
+      "ID": "deu_dative",
+      "Language_ID": "stan1295",
+      "Parameter_ID": "dat",
+      "Name": "dative"
+    },
+    {
+      "ID": "eng_with",
+      "Language_ID": "stan1293",
+      "Parameter_ID": "ins",
+      "Name": "with"
+    },
+    {
+      "ID": "fra_par",
+      "Language_ID": "stan1290",
+      "Parameter_ID": "ins",
+      "Name": "par"
+    },
+    {
+      "ID": "deu_aus",
+      "Language_ID": "stan1295",
+      "Parameter_ID": "ins",
+      "Name": "aus"
+    },
+    {
+      "ID": "deu_von",
+      "Language_ID": "stan1295",
+      "Parameter_ID": "ins",
+      "Name": "von"
+    },
+    {
+      "ID": "eng_for",
+      "Language_ID": "stan1293",
+      "Parameter_ID": "ins",
+      "Name": "for"
+    },
+    {
+      "ID": "ita_per",
+      "Language_ID": "ital1282",
+      "Parameter_ID": "ins",
+      "Name": "per"
+    },
+    {
+      "ID": "crs_ek",
+      "Language_ID": "sese1246",
+      "Parameter_ID": "ins",
+      "Name": "ek"
+    },
+    {
+      "ID": "rus_s",
+      "Language_ID": "russ1263",
+      "Parameter_ID": "ins",
+      "Name": "s"
+    },
+    {
+      "ID": "rus_instrumental",
+      "Language_ID": "russ1263",
+      "Parameter_ID": "ins",
+      "Name": "instrumental"
+    }
+  ],
+  "FormTable": [
+    {
+      "ID": "haspelmath2003_eng_to_direction",
+      "Lexeme_ID": "eng_to",
+      "Cell": "direction",
+      "Form": "to",
+      "Comment": "Goethe went to Leipzig as a student.",
+      "Source": ["haspelmath-2003[(2a), p. 212]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_recipient",
+      "Lexeme_ID": "eng_to",
+      "Cell": "recipient",
+      "Form": "to",
+      "Comment": "Eve gave the apple to Adam.",
+      "Source": ["haspelmath-2003[(2b), p. 212]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_experiencer",
+      "Lexeme_ID": "eng_to",
+      "Cell": "experiencer",
+      "Form": "to",
+      "Comment": "This seems outrageous to me.",
+      "Source": ["haspelmath-2003[(2c), p. 212]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_purpose",
+      "Lexeme_ID": "eng_to",
+      "Cell": "purpose",
+      "Form": "to",
+      "Comment": "I left the party early to get home in time.",
+      "Source": ["haspelmath-2003[(2d), p. 212]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_predicative_possessor",
+      "Lexeme_ID": "eng_to",
+      "Cell": "predicative_possessor",
+      "Form": "to",
+      "Judgment": "ungrammatical",
+      "Comment": "*This dog is to me.",
+      "Source": ["haspelmath-2003[p. 213]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_beneficiary",
+      "Lexeme_ID": "eng_to",
+      "Cell": "beneficiary",
+      "Form": "to",
+      "Judgment": "ungrammatical",
+      "Comment": "I'll buy a bike {for/*to} you.",
+      "Source": ["haspelmath-2003[p. 213]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_to_judicantis",
+      "Lexeme_ID": "eng_to",
+      "Cell": "judicantis",
+      "Form": "to",
+      "Judgment": "ungrammatical",
+      "Comment": "That's too warm {for/*to} me.",
+      "Source": ["haspelmath-2003[p. 213]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_direction",
+      "Lexeme_ID": "fra_a",
+      "Cell": "direction",
+      "Form": "à",
+      "Comment": "à Leipzig",
+      "Source": ["haspelmath-2003[p. 217; Fig. 8.2]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_recipient",
+      "Lexeme_ID": "fra_a",
+      "Cell": "recipient",
+      "Form": "à",
+      "Comment": "à Adam",
+      "Source": ["haspelmath-2003[p. 217; Fig. 8.2]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_experiencer",
+      "Lexeme_ID": "fra_a",
+      "Cell": "experiencer",
+      "Form": "à",
+      "Comment": "Inside the boundary of the figure; the text gives no example.",
+      "Source": ["haspelmath-2003[Fig. 8.2]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_predicative_possessor",
+      "Lexeme_ID": "fra_a",
+      "Cell": "predicative_possessor",
+      "Form": "à",
+      "Comment": "Ce chien est à moi 'This dog is mine'.",
+      "Source": ["haspelmath-2003[p. 215; Fig. 8.2]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_purpose",
+      "Lexeme_ID": "fra_a",
+      "Cell": "purpose",
+      "Form": "à",
+      "Judgment": "ungrammatical",
+      "Comment": "*J'ai quitté la fête tôt à arriver à la maison en bon temps.",
+      "Source": ["haspelmath-2003[p. 215]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_beneficiary",
+      "Lexeme_ID": "fra_a",
+      "Cell": "beneficiary",
+      "Form": "à",
+      "Judgment": "ungrammatical",
+      "Comment": "The text says that à is impossible in the benefactive sense.",
+      "Source": ["haspelmath-2003[p. 218]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_a_external_possessor",
+      "Lexeme_ID": "fra_a",
+      "Cell": "external_possessor",
+      "Form": "à",
+      "Judgment": "ungrammatical",
+      "Comment": "The text says that à is impossible in the external-possessor sense.",
+      "Source": ["haspelmath-2003[p. 218]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_recipient",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "recipient",
+      "Form": "lui",
+      "Comment": "Inside the boundary of the figure; the text gives no example.",
+      "Source": ["haspelmath-2003[Fig. 8.5]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_experiencer",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "experiencer",
+      "Form": "lui",
+      "Comment": "Inside the boundary of the figure; the text gives no example.",
+      "Source": ["haspelmath-2003[Fig. 8.5]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_beneficiary",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "beneficiary",
+      "Form": "lui",
+      "Comment": "Je lui ai trouvé un emploi 'I found a job for her'.",
+      "Source": ["haspelmath-2003[p. 218; Fig. 8.5]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_external_possessor",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "external_possessor",
+      "Form": "lui",
+      "Comment": "On lui a cassé la jambe 'They broke his leg'.",
+      "Source": ["haspelmath-2003[p. 218; Fig. 8.5]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_direction",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "direction",
+      "Form": "lui",
+      "Judgment": "ungrammatical",
+      "Comment": "*Je lui vais 'I go to him'.",
+      "Source": ["haspelmath-2003[p. 218]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_dative_predicative_possessor",
+      "Lexeme_ID": "fra_dative",
+      "Cell": "predicative_possessor",
+      "Form": "m'",
+      "Judgment": "ungrammatical",
+      "Comment": "*Ce livre m'est 'This book is mine'.",
+      "Source": ["haspelmath-2003[p. 218]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_zu_purpose",
+      "Lexeme_ID": "deu_zu",
+      "Cell": "purpose",
+      "Form": "zu",
+      "Comment": "Anna ging zum Spielen in den Garten 'Anna went into the garden to play'.",
+      "Source": ["haspelmath-2003[p. 217]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_zu_direction",
+      "Lexeme_ID": "deu_zu",
+      "Cell": "direction",
+      "Form": "zu",
+      "Comment": "Ich gehe zu Anna 'I'm going to Anna's place'.",
+      "Source": ["haspelmath-2003[p. 217]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_zu_recipient",
+      "Lexeme_ID": "deu_zu",
+      "Cell": "recipient",
+      "Form": "zu",
+      "Judgment": "ungrammatical",
+      "Comment": "The text says that zu does not express recipient.",
+      "Source": ["haspelmath-2003[p. 217]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_dative_recipient",
+      "Lexeme_ID": "deu_dative",
+      "Cell": "recipient",
+      "Form": "mir",
+      "Comment": "The text says that German uses the dative case for recipient; the form is that of p. 213.",
+      "Source": ["haspelmath-2003[p. 217]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_dative_beneficiary",
+      "Lexeme_ID": "deu_dative",
+      "Cell": "beneficiary",
+      "Form": "mir",
+      "Comment": "The text says that the German dative case has both the recipient and the beneficiary function; the form is that of p. 213.",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_dative_judicantis",
+      "Lexeme_ID": "deu_dative",
+      "Cell": "judicantis",
+      "Form": "mir",
+      "Comment": "Das ist mir zu warm 'That's too warm for me'.",
+      "Source": ["haspelmath-2003[p. 213]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_with_instrumental",
+      "Lexeme_ID": "eng_with",
+      "Cell": "instrumental",
+      "Form": "with",
+      "Comment": "Kanzi cracked the nut with a nutcracker.",
+      "Source": ["haspelmath-2003[(18a), p. 226; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_with_comitative",
+      "Lexeme_ID": "eng_with",
+      "Cell": "comitative",
+      "Form": "with",
+      "Comment": "Sancho Pansa has arrived with Don Quijote.",
+      "Source": ["haspelmath-2003[(18b), p. 226; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_with_co_agent",
+      "Lexeme_ID": "eng_with",
+      "Cell": "co_agent",
+      "Form": "with",
+      "Comment": "X fought with Y.",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_par_passive_agent",
+      "Lexeme_ID": "fra_par",
+      "Cell": "passive_agent",
+      "Form": "par",
+      "Comment": "par des chiens 'by some dogs'",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_fra_par_cause",
+      "Lexeme_ID": "fra_par",
+      "Cell": "cause",
+      "Form": "par",
+      "Comment": "par hazard (so printed) 'by accident'",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_aus_source",
+      "Lexeme_ID": "deu_aus",
+      "Cell": "source",
+      "Form": "aus",
+      "Comment": "aus Paris 'from Paris'",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_aus_cause",
+      "Lexeme_ID": "deu_aus",
+      "Cell": "cause",
+      "Form": "aus",
+      "Comment": "aus Hass 'out of hatred'",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_von_source",
+      "Lexeme_ID": "deu_von",
+      "Cell": "source",
+      "Form": "von",
+      "Comment": "Ich bekomme eine Pension von der Regierung 'I get a pension from the government'.",
+      "Source": ["haspelmath-2003[(22a), p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_deu_von_passive_agent",
+      "Lexeme_ID": "deu_von",
+      "Cell": "passive_agent",
+      "Form": "von",
+      "Comment": "Ich wurde von Hunden gebissen 'I have been bitten by dogs'.",
+      "Source": ["haspelmath-2003[(22b), p. 228; Fig. 8.13]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_for_beneficiary",
+      "Lexeme_ID": "eng_for",
+      "Cell": "beneficiary",
+      "Form": "for",
+      "Comment": "for my mother",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_eng_for_cause",
+      "Lexeme_ID": "eng_for",
+      "Cell": "cause",
+      "Form": "for",
+      "Comment": "for this reason",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_ita_per_beneficiary",
+      "Lexeme_ID": "ita_per",
+      "Cell": "beneficiary",
+      "Form": "per",
+      "Comment": "per mia madre 'for my mother'",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_ita_per_cause",
+      "Lexeme_ID": "ita_per",
+      "Cell": "cause",
+      "Form": "per",
+      "Comment": "per questa ragione 'for this reason'",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_ita_per_passive_agent",
+      "Lexeme_ID": "ita_per",
+      "Cell": "passive_agent",
+      "Form": "per",
+      "Comment": "Questa noce è stata schiacciata per Kanzi 'This nut has been cracked by Kanzi'.",
+      "Source": ["haspelmath-2003[p. 229]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_instrumental",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "instrumental",
+      "Form": "ek",
+      "Comment": "Nou fer servolan, nou file ek difil 'We made a kite, we let it fly with a string'.",
+      "Source": ["haspelmath-2003[(21a), p. 227; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_comitative",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "comitative",
+      "Form": "ek",
+      "Comment": "Mon 'n travay ek Sye Raim 'I have worked with Mr. Rahim'.",
+      "Source": ["haspelmath-2003[(21b), p. 227; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_conjunctive",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "conjunctive",
+      "Form": "ek",
+      "Comment": "dan zil Kosmoledo ek Asonpsyon 'on the islands of Cosmoledo and Assomption'",
+      "Source": ["haspelmath-2003[(21c), p. 227; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_passive_agent",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "passive_agent",
+      "Form": "ek",
+      "Comment": "Mon 'n ganny morde ek lisyen 'I have been bitten by dogs'.",
+      "Source": ["haspelmath-2003[(21d), p. 227; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_source",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "source",
+      "Form": "ek",
+      "Comment": "Mon ganny pansyon ek gouvernman 'I get a pension from the government'.",
+      "Source": ["haspelmath-2003[(21e), p. 228; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_cause",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "cause",
+      "Form": "ek",
+      "Comment": "Pa kapab reste laba ek moustik 'It was impossible to stay there because of the mosquitoes'.",
+      "Source": ["haspelmath-2003[(21f), p. 228; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_recipient",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "recipient",
+      "Form": "ek",
+      "Comment": "Mon 'n donn larzan ek li 'I gave the money to him'.",
+      "Source": ["haspelmath-2003[(21g), p. 228; Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_crs_ek_co_agent",
+      "Lexeme_ID": "crs_ek",
+      "Cell": "co_agent",
+      "Form": "ek",
+      "Comment": "Inside the boundary of the figure; the text gives no example.",
+      "Source": ["haspelmath-2003[Fig. 8.14]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_s_comitative",
+      "Lexeme_ID": "rus_s",
+      "Cell": "comitative",
+      "Form": "s",
+      "Comment": "Sančo Pansa prišel s Don Kixotom 'Sancho Pansa has arrived with Don Quijote'.",
+      "Source": ["haspelmath-2003[(19b), p. 227; Fig. 8.15]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_s_conjunctive",
+      "Lexeme_ID": "rus_s",
+      "Cell": "conjunctive",
+      "Form": "so",
+      "Comment": "starik so staruxoj 'the old man and (lit. with) the old woman'",
+      "Source": ["haspelmath-2003[n. 8, p. 227; Fig. 8.15]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_s_co_agent",
+      "Lexeme_ID": "rus_s",
+      "Cell": "co_agent",
+      "Form": "s",
+      "Comment": "Inside the boundary of the figure; the text gives no example.",
+      "Source": ["haspelmath-2003[Fig. 8.15]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_instrumental_instrumental",
+      "Lexeme_ID": "rus_instrumental",
+      "Cell": "instrumental",
+      "Form": "-em",
+      "Comment": "Kanzi raskolol orex kamn-em 'Kanzi cracked the nut with a stone'.",
+      "Source": ["haspelmath-2003[(19a), p. 227; Fig. 8.15]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_instrumental_passive_agent",
+      "Lexeme_ID": "rus_instrumental",
+      "Cell": "passive_agent",
+      "Form": "-om",
+      "Comment": "Orex byl raskolot Konstantin-om 'the nut was cracked by Konstantin'.",
+      "Source": ["haspelmath-2003[p. 228; Fig. 8.15]"]
+    },
+    {
+      "ID": "haspelmath2003_rus_instrumental_comitative",
+      "Lexeme_ID": "rus_instrumental",
+      "Cell": "comitative",
+      "Form": "-om",
+      "Judgment": "ungrammatical",
+      "Comment": "The text says that the instrumental case expresses the instrument but that the comitative function requires the preposition s.",
+      "Source": ["haspelmath-2003[pp. 226-227]"]
+    }
+  ]
+}

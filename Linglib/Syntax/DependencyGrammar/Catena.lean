@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.SimpleGraph.BlockGraph
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.SuccPred.OrdConnected
 public import Linglib.Syntax.WordOrder.Arcs
@@ -38,6 +39,8 @@ adjacency are the unbroken stretches. The existence of a root is then automatic.
   head in the set.
 * `DependencyGrammar.isCatena_iff_card_arcs`: a catena is a set with one arc fewer than words.
 * `DependencyGrammar.isConstituent_iff`: a constituent is a catena closed under dependents.
+* `DependencyGrammar.isCatena_iff_exists_sdiff`: a catena is a constituent less the constituents of
+  some of its words other than the root.
 * `DependencyGrammar.IsCatena.inter`: two catenae that meet do so in a catena.
 * `DependencyGrammar.card_isConstituent`: a tree has as many constituents as words.
 * `DependencyGrammar.card_isCatena`: the catenae with a given root are counted by a product over the
@@ -102,10 +105,33 @@ theorem isConstituent_iff : IsConstituent s ↔ IsCatena s ∧ ∀ ⦃a b⦄, a 
       · have hp := Order.pred_covBy_of_not_isMin hlt.not_isMin
         exact h (ih _ hp.lt (Order.le_pred_of_lt hlt)) hp
 
+/-- A set of words is a catena exactly when it is what is left of a constituent once the
+constituents of some of its words other than the root are taken out. Taking out a word without its
+dependents need not leave a catena. -/
+theorem isCatena_iff_exists_sdiff :
+    IsCatena s ↔ ∃ a, ∃ t ⊆ Set.Ioi a, s = Set.Ici a \ ⋃ b ∈ t, Set.Ici b := by
+  rw [isCatena_iff]
+  constructor
+  · rintro ⟨hs, a, ha, hmin⟩
+    refine ⟨a, Set.Ioi a \ s, Set.sdiff_subset, Set.Subset.antisymm (fun x hx ↦ ⟨hmin hx, ?_⟩)
+      fun x hx ↦ by_contra fun hxs ↦ hx.2 ?_⟩
+    · simp only [Set.mem_iUnion, not_exists]
+      exact fun r hr h ↦ hr.2 (hs.out ha hx ⟨hr.1.le, h⟩)
+    · exact Set.mem_biUnion ⟨hx.1.lt_of_ne fun h ↦ hxs (h ▸ ha), hxs⟩ Set.self_mem_Ici
+  · rintro ⟨a, t, ht, rfl⟩
+    refine ⟨⟨fun x hx y hy z hz ↦ ⟨hx.1.trans hz.1, fun h ↦ hy.2 ?_⟩⟩,
+      a, ⟨le_rfl, fun h ↦ ?_⟩, fun x hx ↦ hx.1⟩
+    · simp only [Set.mem_iUnion] at h ⊢
+      exact h.imp fun r ⟨hr, h⟩ ↦ ⟨hr, le_trans h hz.2⟩
+    · simp only [Set.mem_iUnion] at h
+      obtain ⟨r, hr, h⟩ := h
+      exact (ht hr).not_ge h
+
+omit [Finite α] in
 theorem IsCatena.inter (hs : IsCatena s) (ht : IsCatena t) (h : (s ∩ t).Nonempty) :
-    IsCatena (s ∩ t) := by
-  rw [isCatena_iff] at *
-  exact ⟨hs.1.inter ht.1, hs.1.exists_isLeast_inter ht.1 hs.2 ht.2 h⟩
+    IsCatena (s ∩ t) :=
+  SimpleGraph.isPiSystem_induce_connected_iff.2
+    (SimpleGraph.isAcyclic_hasse_of_predOrder α).isBlockGraph s hs t ht h
 
 instance [DecidableLE α] [Fintype α] [DecidableEq α] (s : Finset α) :
     Decidable (IsCatena (s : Set α)) :=

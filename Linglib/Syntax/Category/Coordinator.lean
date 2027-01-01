@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Morph.Basic
+public import Linglib.Semantics.Coordination.Basic
 public import Linglib.Syntax.Case.Function
 public import Mathlib.Data.Fin.VecNotation
 
@@ -19,8 +20,8 @@ relation of its form to a comitative marker of the language.
 
 ## Main definitions
 
-* `Coordinator.Role`: the semantic type of a coordinator.
 * `Coordinator`: the morph and semantic type of a coordinator.
+* `Coordinator.denote`: what a coordinator denotes, the operation of its semantic type.
 * `Coordinator.Pattern`: the sides of each coordinand on which the coordinators of a binary
   coordination stand.
 * `Coordinator.Correlative`: a pair of correlative coordinators with the single coordinator of the
@@ -48,23 +49,6 @@ relation of its form to a comitative marker of the language.
 
 @[expose] public section
 
-namespace Coordinator
-
-/-- A coordinator's semantic type is conjunction, disjunction, adversative, or negative
-coordination. -/
-inductive Role where
-  /-- Conjunction, English *and*. -/
-  | conjunctive
-  /-- Disjunction, English *or*. -/
-  | disjunctive
-  /-- Adversative coordination, English *but*. -/
-  | adversative
-  /-- Negative coordination, English *nor*, Latin *neque*. -/
-  | negative
-  deriving DecidableEq, Repr
-
-end Coordinator
-
 /-- A coordinator of a language. Its denotation is not stored, since its semantic type fixes it,
 `Coordinator.denote`. -/
 structure Coordinator where
@@ -73,6 +57,10 @@ structure Coordinator where
   /-- The semantic type. -/
   role : Coordinator.Role
   deriving DecidableEq, Repr
+
+/-- A coordinator denotes the operation of its semantic type. -/
+abbrev Coordinator.denote {α : Type*} [CompleteBooleanAlgebra α] (c : Coordinator) :
+    Set α → α := c.role.denote
 
 /-- The pattern of a binary coordination gives each coordinand the sides on which a coordinator
 stands by it, none when it is bare, so that A co-B is `![∅, {.before}]` and A-co B-co is

@@ -8,11 +8,15 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 
 Ancash Quechua uses its bare interrogatives as indefinites, as *pi* 'who', and derives one series
 from them, the non-specific *-pis*-series (*pi-pis*), with *-pis* 'also, even'. The members are
-those of Haspelmath's table. *Pi-pis* is also `Quechua.PolarityItems.piPis`.
+those of Haspelmath's table (A.37). The *-pis*-series is used in all the non-specific functions:
+questions, conditionals, both negation functions (direct negation with the discontinuous negator
+*mana … -tsu*, A279), comparatives (A277), and free choice (A278). It is thus both a negative
+polarity item and a free-choice item, on Lahiri's pattern of an indefinite with 'even'.
 
 ## References
 
 * [haspelmath-1997]
+* [lahiri-1998]
 -/
 
 @[expose] public section

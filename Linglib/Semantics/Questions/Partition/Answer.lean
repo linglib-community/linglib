@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Questions.Partition.Basic
-public import Mathlib.Order.Closure
 
 /-!
 # Information and the answers to a partition question
@@ -14,8 +13,8 @@ Information `J` is *closer to an answer* than weaker information `K` if `J` rule
 `K` leaves open. This is how Groenendijk and Stokhof define a partial answer. For *who came?*, the
 information that Ann did not come is closer to an answer than no information.
 
-The *saturation* of a set of worlds is the union of the cells that it meets. Saturation is a closure
-operator, and the sets it fixes are those that `Q` determines.
+The *saturation* of a set of worlds is the union of the cells that it meets. It is the smallest set
+that contains the given one and that `Q` determines.
 
 ## Main definitions
 
@@ -36,55 +35,35 @@ variable {W : Type*} {Q : Setoid W} {p q : Set W} {w v : W}
 
 /-! ### Saturation -/
 
-/-- The saturation of a set of worlds is the union of the cells it meets. -/
-def saturation (Q : Setoid W) (s : Set W) : Set W := {v | ∃ w ∈ s, Q w v}
+/-- The saturation of a set of worlds is the union of the cells it meets, the preimage of its image
+in the quotient. -/
+def saturation (Q : Setoid W) (s : Set W) : Set W := Quotient.mk Q ⁻¹' (Quotient.mk Q '' s)
 
-@[simp] theorem mem_saturation {s : Set W} : v ∈ Q.saturation s ↔ ∃ w ∈ s, Q w v := Iff.rfl
+@[simp] theorem mem_saturation {s : Set W} : v ∈ Q.saturation s ↔ ∃ w ∈ s, Q w v :=
+  exists_congr fun _ ↦ and_congr_right fun _ ↦ Quotient.eq
 
 instance [Fintype W] [DecidableRel Q] {s : Set W} [DecidablePred (· ∈ s)] :
     DecidablePred (· ∈ Q.saturation s) :=
-  fun v ↦ inferInstanceAs (Decidable (∃ w, w ∈ s ∧ Q w v))
+  fun _ ↦ decidable_of_iff _ mem_saturation.symm
 
 theorem subset_saturation (Q : Setoid W) (s : Set W) : s ⊆ Q.saturation s :=
-  fun w hw ↦ ⟨w, hw, Q.refl' w⟩
+  Set.subset_preimage_image _ s
 
-@[simp] theorem saturation_bot (s : Set W) : (⊥ : Setoid W).saturation s = s := by
-  ext w
-  simp [saturation]
+@[simp] theorem saturation_bot (s : Set W) : (⊥ : Setoid W).saturation s = s :=
+  Set.preimage_image_eq s fun _ _ ↦ Quotient.exact
 
 theorem determines_saturation (Q : Setoid W) (s : Set W) : Q.Determines (Q.saturation s) :=
-  determines_iff.2 fun _ _ h ↦ ⟨fun ⟨w, hw, hwu⟩ ↦ ⟨w, hw, Q.trans' hwu h⟩,
-    fun ⟨w, hw, hwv⟩ ↦ ⟨w, hw, Q.trans' hwv (Q.symm' h)⟩⟩
+  Q.determines_preimage_mk _
 
 theorem Determines.saturation_subset {s : Set W} (hp : Q.Determines p) (h : s ⊆ p) :
     Q.saturation s ⊆ p :=
-  fun _ ⟨_, hw, hwv⟩ ↦ (hp.iff hwv).1 (h hw)
+  (Set.preimage_mono (Set.image_mono h)).trans hp.preimage_image_mk.subset
 
 /-- A coarser question saturates a set to a larger one. -/
 theorem saturation_mono_left {Q' : Setoid W} (h : Q' ≤ Q) (s : Set W) :
-    Q'.saturation s ⊆ Q.saturation s :=
-  fun _ ⟨w, hw, hwv⟩ ↦ ⟨w, hw, h hwv⟩
-
-/-- Saturation as a closure operator on sets of worlds, whose closed sets are those the question
-determines. -/
-def saturationClosure (Q : Setoid W) : ClosureOperator (Set W) :=
-  .ofPred Q.saturation Q.Determines Q.subset_saturation Q.determines_saturation
-    fun _ _ h hp ↦ hp.saturation_subset h
-
-@[simp] theorem saturationClosure_apply (s : Set W) : Q.saturationClosure s = Q.saturation s := rfl
-
-@[simp] theorem isClosed_saturationClosure : Q.saturationClosure.IsClosed p ↔ Q.Determines p :=
-  Iff.rfl
-
-@[gcongr] theorem saturation_mono {s t : Set W} (h : s ⊆ t) : Q.saturation s ⊆ Q.saturation t :=
-  Q.saturationClosure.monotone h
-
-theorem Determines.saturation_eq (hp : Q.Determines p) : Q.saturation p = p :=
-  (isClosed_saturationClosure.2 hp).closure_eq
-
-theorem Determines.saturation_subset_iff {s : Set W} (hp : Q.Determines p) :
-    Q.saturation s ⊆ p ↔ s ⊆ p :=
-  (isClosed_saturationClosure.2 hp).closure_le_iff
+    Q'.saturation s ⊆ Q.saturation s := fun _ hv ↦
+  let ⟨w, hw, hwv⟩ := mem_saturation.1 hv
+  mem_saturation.2 ⟨w, hw, h hwv⟩
 
 /-- Two sets have disjoint saturations exactly when the saturation of one misses the other. -/
 theorem disjoint_saturation_right {s t : Set W} :

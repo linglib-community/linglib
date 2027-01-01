@@ -104,17 +104,18 @@ vowel. -/
 def marks : ElidedVowel → Option Prominence → ℕ :=
   positionalMax (protects ms) fun e ↦ {position ms i e}
 
-theorem marks_eq_maxViolOn (c : Option Prominence) (e : ElidedVowel)
+theorem marks_eq_card_unmatched (c : Option Prominence) (e : ElidedVowel)
     (h : position ms i e < ms.form.length) :
     marks ms i e c =
-      ((Correspondence.Coindexation.eraseIdx ms.form ⟨_, h⟩).rel .lhs .rhs).maxViolOn
-        fun k : Fin _ ↦ protects ms c k :=
-  Constraint.maxAt_singleton_eq_maxViolOn _ ⟨position ms i e, h⟩
+      ((Candidate.eraseIdx ms.form ⟨_, h⟩).corr.unmatched.filter
+        fun k : Fin _ ↦ protects ms c k).card :=
+  Constraint.maxAt_singleton_eq_card_unmatched _ ⟨position ms i e, h⟩
 
 theorem marks_none (e : ElidedVowel) (h : position ms i e < ms.form.length) :
     marks ms i e none =
-      ((Correspondence.Coindexation.eraseIdx ms.form ⟨_, h⟩).rel .lhs .rhs).maxViol :=
-  (marks_eq_maxViolOn ms i none e h).trans (Correspondence.maxViolOn_true _)
+      (Candidate.eraseIdx ms.form ⟨_, h⟩).corr.maxViol :=
+  (marks_eq_card_unmatched ms i none e h).trans
+    (congrArg _ (Finset.filter_true_of_mem fun _ _ ↦ trivial))
 
 /-- `violations ms i e` is the set of constraints that the elision `e` violates, those protecting
 the position of the elided vowel. It is a row of the paper's table of violations. -/

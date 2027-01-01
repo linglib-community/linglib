@@ -2,8 +2,10 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Core.Order.OrdConnected
+public import Linglib.Data.Wordlist.Haspelmath2003
 public import Linglib.Syntax.Case.Function
 public import Studies.Blake1994
+public import Linglib.Languages.English.Adpositions
 public import Linglib.Languages.Japanese.Case
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
@@ -16,26 +18,32 @@ connected subgraph. Haspelmath gives one map of the functions datives typically 
 the instrumental and its neighbours.
 
 A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area with
-purpose and another function has direction. Of the three orders of purpose, direction and recipient,
-French *à* is a contiguous area on two and German *zu* on two, and the map has the one order on
-which both are. Its two lines are in every map on which both are, since each is the pair of
-functions one of them has. The passive agent is linked to the instrumental, the cause, and the
-source only, so a contiguous area with the passive agent and another function has one of them.
+purpose and another function has direction. English *to* is a contiguous area on each of the three
+orders of purpose, direction, and recipient, French *à* on two, and German *zu* on two, and the map
+has the one order on which all three are. Its two lines are in every map on which *à* and *zu* are
+contiguous areas, since each line is the pair of functions one of them has. The passive agent is
+linked to the instrumental, the cause, and the source only, so a contiguous area with the passive
+agent and another function has one of them.
 
 ## Implementation notes
 
-A map has its own functions, at the grain at which some language tells them apart, so each map is a
-graph on its own type of nodes, and `ofFunction` gives the node a function of a case or adposition
-belongs to. Direction is motion to a goal in any configuration, and the source of the instrumental
-map covers the giver of *a pension from the government* with the place of *aus Paris*.
+Both maps are graphs on the functions of cases and adpositions, and a function on no line of a map
+is an isolated vertex of it. A map tells apart only what some language tells apart, so `area` takes
+the general form of each function: direction is motion to a goal in any configuration. The source of
+the instrumental map covers the giver of *a pension from the government* with the place of
+*aus Paris*.
 
 The chapter's universal for a chain of three functions, that a gram with the outer two has the
 middle one, is formalized where the map has no other way round: for purpose behind direction and for
 direction behind recipient. Both maps have a circle, and on each a gram of the chapter has two
 functions of the circle without one between them.
 
-The areas are the closed curves of the figures. An implicational hierarchy is the stronger statement
-that a pattern reaches back to the start of a chain, the lower sets among the areas of a linear map.
+The data record the functions the chapter gives a gram, in an example, in the text, or inside a
+boundary of a figure, and separately those the text denies it. Where a boundary leaves out a
+function the text does not mention, as that of *ek* leaves out the beneficiary, the function counts
+as not recorded. A semantic map is refuted when no choice on the functions not recorded makes every
+gram a contiguous area. An implicational hierarchy is the stronger statement that a pattern reaches
+back to the start of a chain, the lower sets among the areas of a linear map.
 
 A language file states functions of a case and is silent on the rest, and a set of functions that is
 not a contiguous area may be part of one. The theorems on the Latin dative and *ni* therefore state
@@ -43,9 +51,8 @@ what every contiguous area containing the stated functions contains.
 
 ## TODO
 
-The grams of the figures are stated here as drawn. Of the language files' own cases and adpositions
-only the Latin dative and Japanese *ni* list the functions of these maps from a grammar; the English
-prepositions of the figures do not yet.
+The French, German, Russian, and Seychelles Creole grams of the chapter have no functions in the
+language files to compare with.
 
 ## References
 
@@ -61,50 +68,31 @@ prepositions of the figures do not yet.
 
 namespace Haspelmath2003
 
-open SimpleGraph
+open SimpleGraph Case.Function
 
-/-! ### The map of typical dative functions -/
+/-! ### The semantic map of typical dative functions -/
 
-/-- The functions of the map of typical dative functions (Fig. 8.1). -/
-inductive DativeFunction where
-  | direction
-  | purpose
-  | recipient
-  | experiencer
-  | predicativePossessor
-  | externalPossessor
-  | beneficiary
-  | judicantis
-  deriving DecidableEq, Fintype, Repr
+/-- The direction of motion, a goal with its configuration left open. -/
+abbrev direction : Case.Function := .spatial none .goal
 
-namespace DativeFunction
+/-- The source, with its configuration left open. -/
+abbrev source : Case.Function := .spatial none .source
 
-/-- The node a function belongs to, a goal in any configuration to direction. -/
-def ofFunction : Case.Function → Option DativeFunction
-  | .spatial _ .goal => some direction
-  | .purpose => some purpose
-  | .argument .R => some recipient
-  | .experiencer => some experiencer
-  | .predicativePossessor => some predicativePossessor
-  | .externalPossessor => some externalPossessor
-  | .beneficiary => some beneficiary
-  | .judicantis => some judicantis
-  | _ => none
+/-- The recipient. -/
+abbrev recipient : Case.Function := .argument .R
 
-/-- The functions of the map among the functions of a case or adposition. -/
-def area (fs : Finset Case.Function) : Finset DativeFunction :=
-  Finset.univ.filter fun n ↦ ∃ f ∈ fs, ofFunction f = some n
+/-- The functions on the lines `E` of a semantic map among the functions `fs` of a case or
+adposition, each in its general form. -/
+def area (E : Finset (Sym2 Case.Function)) (fs : Finset Case.Function) : Finset Case.Function :=
+  {f ∈ fs.image general | ∃ e ∈ E, f ∈ e}
 
-end DativeFunction
-
-open DativeFunction in
-/-- The eight lines of the map of typical dative functions (Fig. 8.1). -/
-def dativeEdges : Finset (Sym2 DativeFunction) :=
+/-- The eight lines of the semantic map of typical dative functions (Fig. 8.1). -/
+def dativeEdges : Finset (Sym2 Case.Function) :=
   {s(direction, recipient), s(direction, purpose), s(recipient, experiencer),
     s(recipient, predicativePossessor), s(predicativePossessor, externalPossessor),
     s(externalPossessor, beneficiary), s(recipient, beneficiary), s(beneficiary, judicantis)}
 
-/-- The map of typical dative functions (Fig. 8.1).
+/-- The semantic map of typical dative functions (Fig. 8.1).
 
 ```
             predicative possessor —— external possessor
@@ -114,79 +102,18 @@ direction ——— recipient ——————————— beneficiary —�
  purpose        experiencer
 ```
 -/
-abbrev dativeMap : SimpleGraph DativeFunction := .fromEdgeSet ↑dativeEdges
+abbrev dativeMap : SimpleGraph Case.Function := .fromEdgeSet ↑dativeEdges
 
-section
-open DativeFunction
+/-! ### The semantic map of instrumental and related functions -/
 
-/-- English *to* (Fig. 8.1). -/
-def englishTo : Finset DativeFunction := {experiencer, recipient, direction, purpose}
-
-/-- French *à* (Figs. 8.2, 8.5), which is not used for purpose but may be used for predicative
-possession. -/
-def frenchÀ : Finset DativeFunction := {predicativePossessor, experiencer, recipient, direction}
-
-/-- The French dative clitics (Fig. 8.5), which do not express direction or predicative
-possession but have the benefactive and external-possessor senses. -/
-def frenchDative : Finset DativeFunction :=
-  {externalPossessor, experiencer, beneficiary, recipient}
-
-/-- German *zu*, which expresses purpose and direction but not recipient (p. 217). -/
-def germanZu : Finset DativeFunction := {purpose, direction}
-
-end
-
-/-- English *to*, French *à*, the French dative clitics and German *zu* each cover a contiguous
-area of the map of dative functions. -/
-theorem connected_dativeGrams :
-    ∀ g ∈ [englishTo, frenchÀ, frenchDative, germanZu], (dativeMap.induce ↑g).Connected := by
-  decide +kernel
-
-/-! ### The map of instrumental and related functions -/
-
-/-- The functions of the map of instrumental and related functions (Fig. 8.12). -/
-inductive InstrumentalFunction where
-  | recipient
-  | beneficiary
-  | cause
-  | coAgent
-  | conjunctive
-  | comitative
-  | instrumental
-  | passiveAgent
-  | source
-  deriving DecidableEq, Fintype, Repr
-
-namespace InstrumentalFunction
-
-/-- The node a function belongs to, a source in any configuration to source. -/
-def ofFunction : Case.Function → Option InstrumentalFunction
-  | .argument .R => some recipient
-  | .beneficiary => some beneficiary
-  | .cause => some cause
-  | .coAgent => some coAgent
-  | .conjunctive => some conjunctive
-  | .comitative => some comitative
-  | .instrumental => some instrumental
-  | .passiveAgent => some passiveAgent
-  | .spatial _ .source => some source
-  | _ => none
-
-/-- The functions of the map among the functions of a case or adposition. -/
-def area (fs : Finset Case.Function) : Finset InstrumentalFunction :=
-  Finset.univ.filter fun n ↦ ∃ f ∈ fs, ofFunction f = some n
-
-end InstrumentalFunction
-
-open InstrumentalFunction in
-/-- The ten lines of the map of instrumental and related functions (Fig. 8.12). -/
-def instrumentalEdges : Finset (Sym2 InstrumentalFunction) :=
+/-- The ten lines of the semantic map of instrumental and related functions (Fig. 8.12). -/
+def instrumentalEdges : Finset (Sym2 Case.Function) :=
   {s(recipient, beneficiary), s(beneficiary, cause), s(recipient, coAgent),
     s(coAgent, comitative), s(conjunctive, comitative), s(comitative, instrumental),
     s(instrumental, passiveAgent), s(passiveAgent, cause), s(passiveAgent, source),
     s(cause, source)}
 
-/-- The map of instrumental and related functions (Fig. 8.12).
+/-- The semantic map of instrumental and related functions (Fig. 8.12).
 
 ```
                recipient ——— beneficiary ——————————— cause
@@ -196,50 +123,103 @@ def instrumentalEdges : Finset (Sym2 InstrumentalFunction) :=
 conjunctive —— comitative —— instrumental —— passive agent —— source
 ```
 -/
-abbrev instrumentalMap : SimpleGraph InstrumentalFunction := .fromEdgeSet ↑instrumentalEdges
+abbrev instrumentalMap : SimpleGraph Case.Function := .fromEdgeSet ↑instrumentalEdges
 
-section
-open InstrumentalFunction
+/-! ### The grams of the chapter
 
-/-- English *with* (Fig. 8.13). -/
-def englishWith : Finset InstrumentalFunction := {coAgent, comitative, instrumental}
+The data list, for each gram, the functions the chapter gives it and the functions the text denies
+it. On any other function the chapter is silent. -/
 
-/-- French *par* (Fig. 8.13). -/
-def frenchPar : Finset InstrumentalFunction := {passiveAgent, cause}
+/-- The function a cell of the data stands for. -/
+def Wordlist.Cell.function : Wordlist.Cell → Case.Function
+  | .direction => Haspelmath2003.direction
+  | .recipient => Haspelmath2003.recipient
+  | .purpose => Case.Function.purpose
+  | .experiencer => Case.Function.experiencer
+  | .predicative_possessor => Case.Function.predicativePossessor
+  | .external_possessor => Case.Function.externalPossessor
+  | .beneficiary => Case.Function.beneficiary
+  | .judicantis => Case.Function.judicantis
+  | .co_agent => Case.Function.coAgent
+  | .comitative => Case.Function.comitative
+  | .conjunctive => Case.Function.conjunctive
+  | .instrumental => Case.Function.instrumental
+  | .passive_agent => Case.Function.passiveAgent
+  | .cause => Case.Function.cause
+  | .source => Haspelmath2003.source
 
-/-- German *aus* (Fig. 8.13). -/
-def germanAus : Finset InstrumentalFunction := {cause, source}
+namespace Wordlist.Lexeme
 
-/-- German *von* (Fig. 8.13). -/
-def germanVon : Finset InstrumentalFunction := {passiveAgent, source}
+variable (l : Wordlist.Lexeme)
 
-/-- Seychelles Creole *ek* (Fig. 8.14), every function of the map but beneficiary. -/
-def seychellesEk : Finset InstrumentalFunction :=
-  {recipient, coAgent, conjunctive, comitative, instrumental, passiveAgent, cause, source}
+/-- The functions the chapter gives the gram, in the text or by the boundary of a figure. -/
+def covers : Finset Case.Function :=
+  (Finset.univ.filter (l.forms · ≠ [])).image Cell.function
 
-/-- Russian *s* 'with' (Fig. 8.15). -/
-def russianS : Finset InstrumentalFunction := {conjunctive, coAgent, comitative}
+/-- The functions the text denies the gram. -/
+def excludes : Finset Case.Function :=
+  (Finset.univ.filter (l.marked · ≠ [])).image Cell.function
 
-/-- The Russian instrumental case (Fig. 8.15). -/
-def russianInstrumental : Finset InstrumentalFunction := {instrumental, passiveAgent}
+/-- The sets of functions the gram may have by what the chapter says: those with every function it
+gives the gram and none it denies it. -/
+def candidates : Set (Set Case.Function) := Set.Icc ↑l.covers (↑l.excludes)ᶜ
 
-end
+theorem disjoint_covers_excludes : Disjoint l.covers l.excludes := by
+  revert l; decide +kernel
 
-/-- English *with*, French *par*, German *aus* and *von*, Seychelles Creole *ek*, Russian *s*, and
-the Russian instrumental each cover a contiguous area of the map of instrumental functions. -/
-theorem connected_instrumentalGrams :
-    ∀ g ∈ [englishWith, frenchPar, germanAus, germanVon, seychellesEk, russianS,
-        russianInstrumental],
-      (instrumentalMap.induce ↑g).Connected := by
-  decide +kernel
+theorem covers_mem_candidates : (l.covers : Set Case.Function) ∈ l.candidates :=
+  ⟨le_rfl, Set.subset_compl_iff_disjoint_right.2 (mod_cast l.disjoint_covers_excludes)⟩
 
-/-! ### What the maps predict -/
+variable {l}
+
+/-- Among functions each of which the chapter gives or denies the gram, only one set is left. -/
+theorem image_inter_candidates {F : Finset Case.Function} (hF : F ⊆ l.covers ∪ l.excludes) :
+    (· ∩ (F : Set Case.Function)) '' l.candidates = {↑(l.covers ∩ F)} := by
+  refine Set.eq_singleton_iff_unique_mem.2
+    ⟨⟨_, l.covers_mem_candidates, by simp⟩, ?_⟩
+  rintro _ ⟨t, ⟨hc, he⟩, rfl⟩
+  ext f
+  simp only [Set.mem_inter_iff, Finset.coe_inter, Finset.mem_coe]
+  refine and_congr_left fun hf ↦ ⟨fun ht ↦ ?_, fun h ↦ hc h⟩
+  exact (Finset.mem_union.1 (hF hf)).resolve_right (he ht)
+
+end Wordlist.Lexeme
+
+open Wordlist (Lexeme)
+
+/-- The grams discussed with the semantic map of typical dative functions; the others are discussed
+with the map of instrumental and related functions. -/
+def dativeGrams : Finset Lexeme := {.eng_to, .fra_a, .fra_dative, .deu_zu, .deu_dative}
+
+/-- The functions the chapter gives a gram are a contiguous area of the semantic map it is discussed
+with. -/
+theorem isSupport_covers :
+    dativeMap.IsSupport ((fun l : Lexeme ↦ ↑l.covers) '' ↑dativeGrams) ∧
+      instrumentalMap.IsSupport ((fun l : Lexeme ↦ ↑l.covers) '' ↑dativeGramsᶜ) := by
+  refine ⟨Set.forall_mem_image.2 ?_, Set.forall_mem_image.2 ?_⟩ <;> simp only [Finset.mem_coe] <;>
+    decide +kernel
+
+-- so neither semantic map is refuted, whatever the functions on which the chapter is silent
+theorem isPartialSupport_candidates :
+    dativeMap.IsPartialSupport (Lexeme.candidates '' ↑dativeGrams) ∧
+      instrumentalMap.IsPartialSupport (Lexeme.candidates '' ↑dativeGramsᶜ) :=
+  isSupport_covers.imp
+    (fun h ↦ Set.forall_mem_image.2 fun l hl ↦
+      ⟨_, l.covers_mem_candidates, h _ (Set.mem_image_of_mem _ hl)⟩)
+    (fun h ↦ Set.forall_mem_image.2 fun l hl ↦
+      ⟨_, l.covers_mem_candidates, h _ (Set.mem_image_of_mem _ hl)⟩)
+
+/-- What the two semantic maps share is one line, from recipient to beneficiary. -/
+theorem dativeMap_inf_instrumentalMap :
+    dativeMap ⊓ instrumentalMap = edge recipient beneficiary := by
+  rw [← fromEdgeSet_inter, ← Finset.coe_inter, show dativeEdges ∩ instrumentalEdges =
+    {s(recipient, beneficiary)} by decide +kernel, Finset.coe_singleton, edge]
+
+/-! ### What the semantic maps predict -/
 
 section Predictions
 
-open DativeFunction
-
-variable {t : Set DativeFunction} {f : DativeFunction}
+variable {t : Set Case.Function} {f : Case.Function}
 
 /-- A gram with purpose and another function has direction: with no line from purpose to
 recipient, no gram expresses the two without direction (p. 218). -/
@@ -250,72 +230,98 @@ theorem direction_mem_of_purpose_mem (h : (dativeMap.induce t).Connected) (ht : 
 -- p. 233, the chain of direction, recipient, and predicative possessor
 theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd : direction ∈ t)
     (hf : f ∈ t) (hne : f ≠ direction) (hne' : f ≠ purpose) : recipient ∈ t := by
-  obtain ⟨a, -, b, hb, ha, hb', hab⟩ :=
-    exists_adj_of_induce_preconnected h.preconnected (t := {direction, purpose}) hd (by simp) hf
-      (by simp [hne, hne'])
-  have key : ∀ a b, a = direction ∨ a = purpose → ¬ (b = direction ∨ b = purpose) →
-      dativeMap.Adj a b → b = recipient := by decide
-  exact key a b ha hb' hab ▸ hb
+  simpa using inter_nonempty_of_induce_preconnected h.preconnected (t := {direction, purpose})
+    (c := {recipient}) hd (by simp) hf (by simp [hne, hne']) (by decide)
 
-/-- The chain of three functions with `b` in the middle. -/
-abbrev chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=
-  .fromEdgeSet ↑({s(a, b), s(b, c)} : Finset (Sym2 DativeFunction))
+/-- English *to* alone fits each of the three orders of purpose, direction, and recipient. -/
+theorem to_connected : ∀ G ∈ [edge purpose direction ⊔ edge direction recipient,
+      edge direction purpose ⊔ edge purpose recipient,
+      edge direction recipient ⊔ edge recipient purpose],
+    (G.induce ↑(Lexeme.eng_to.covers ∩ {purpose, direction, recipient})).Connected := by
+  have key {a b c : Case.Function} (hab : a ≠ b) (hbc : b ≠ c)
+      (h : Lexeme.eng_to.covers ∩ {purpose, direction, recipient} = {a, b, c}) :
+      ((edge a b ⊔ edge b c).induce
+        ↑(Lexeme.eng_to.covers ∩ {purpose, direction, recipient})).Connected := by
+    rw [h, Finset.coe_insert, Finset.coe_insert, Finset.coe_singleton]
+    exact induce_triple_connected_of_adj (by simp [edge_adj, hab]) (by simp [edge_adj, hbc])
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨key (by decide) (by decide) (by decide), key (by decide) (by decide) (by decide),
+    key (by decide) (by decide) (by decide)⟩
 
-theorem isLeast_chain {a b c : DativeFunction} (hab : a ≠ b) (hbc : b ≠ c) :
-    IsLeast {G : SimpleGraph DativeFunction | G.IsSupport {{a, b}, {b, c}}} (chain a b c) := by
-  refine isLeast_isSupport_iff.2 ⟨?_, fun x y hxy ↦ ?_⟩
-  · simp [IsSupport, induce_pair_connected_iff, hab, hbc]
-  · have h := (fromEdgeSet_adj _).1 hxy
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
-      Sym2.eq_iff] at h
-    rcases h.1 with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [Set.pair_comm]
+/-- What the chapter says of *zu* and *à* among purpose, direction, and recipient. -/
+def zuÀ : Set (Set (Set Case.Function)) :=
+  (fun l : Lexeme ↦ (· ∩ ↑({purpose, direction, recipient} : Finset Case.Function)) ''
+    l.candidates) '' {.deu_zu, .fra_a}
 
-/-- Among purpose, direction and recipient, *zu* has purpose and direction and *à* has direction and
-recipient. The chain with direction in the middle is the least map on which both are contiguous
-areas: every such map has its two lines. -/
-theorem isLeast_chain_purpose_direction_recipient :
-    IsLeast {G : SimpleGraph DativeFunction | G.IsSupport
-      {↑germanZu, ↑(frenchÀ ∩ {purpose, direction, recipient})}}
-      (chain purpose direction recipient) := by
-  have hà : frenchÀ ∩ {purpose, direction, recipient} = {direction, recipient} := by decide
-  simpa [hà, germanZu] using isLeast_chain (a := purpose) (b := direction) (c := recipient)
-    (by decide) (by decide)
+/-- Among purpose, direction, and recipient, *zu* has purpose and direction but not recipient, and
+*à* has direction and recipient but not purpose. The chain with direction in the middle is the least
+semantic map this leaves possible: every other one has its two lines. -/
+theorem isLeast_purpose_direction_recipient :
+    IsLeast {G : SimpleGraph Case.Function | G.IsPartialSupport zuÀ}
+      (edge purpose direction ⊔ edge direction recipient) := by
+  have h : zuÀ = (fun s ↦ {s}) '' {{purpose, direction}, {direction, recipient}} := by
+    rw [zuÀ, Set.image_pair, Set.image_pair, Lexeme.image_inter_candidates (by decide +kernel),
+      Lexeme.image_inter_candidates (by decide +kernel),
+      show Lexeme.deu_zu.covers ∩ {purpose, direction, recipient} = {purpose, direction} by
+        decide +kernel,
+      show Lexeme.fra_a.covers ∩ {purpose, direction, recipient} = {direction, recipient} by
+        decide +kernel]
+    simp
+  simpa only [h, isPartialSupport_image_singleton] using
+    isLeast_isSupport_edge_sup_edge (a := purpose) (b := direction) (c := recipient) (by decide)
+      (by decide)
 
 -- (4), p. 217: the other two orders of the three functions, and the map
 theorem arrangement :
-    ¬ chain purpose direction recipient ≤ chain direction purpose recipient ∧
-      ¬ chain purpose direction recipient ≤ chain direction recipient purpose ∧
-      chain purpose direction recipient ≤ dativeMap := by
-  simp only [SimpleGraph.le_iff_adj]
-  decide
+    ¬ edge purpose direction ⊔ edge direction recipient ≤
+        edge direction purpose ⊔ edge purpose recipient ∧
+      ¬ edge purpose direction ⊔ edge direction recipient ≤
+        edge direction recipient ⊔ edge recipient purpose ∧
+      edge purpose direction ⊔ edge direction recipient ≤ dativeMap := by
+  simp [dativeEdges]
+
+-- so *zu* and *à* refute the other two orders, which *to* alone does not
+theorem not_isPartialSupport_zuÀ :
+    ¬ (edge direction purpose ⊔ edge purpose recipient).IsPartialSupport zuÀ ∧
+      ¬ (edge direction recipient ⊔ edge recipient purpose).IsPartialSupport zuÀ :=
+  ⟨fun h ↦ arrangement.1 (isLeast_purpose_direction_recipient.2 h),
+    fun h ↦ arrangement.2.1 (isLeast_purpose_direction_recipient.2 h)⟩
 
 -- With a line added from recipient to purpose, any two of purpose, direction, and recipient are
 -- a contiguous area, so the map excludes no gram (Fig. 8.4).
 theorem vacuous : ∀ a ∈ [purpose, direction, recipient], ∀ b ∈ [purpose, direction, recipient],
-    a ≠ b → ((chain purpose direction recipient ⊔ fromEdgeSet {s(recipient, purpose)}).induce
+    a ≠ b → ((edge purpose direction ⊔ edge direction recipient ⊔ edge recipient purpose).induce
       {a, b}).Connected := by
-  decide
+  intro a ha b hb hab
+  rw [induce_pair_connected_iff hab]
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;> simp_all [edge_adj]
 
 end Predictions
 
 /-! ### Circles
 
-Each map has a circle, recipient, predicative possessor, external possessor, and beneficiary on
-the first and recipient, beneficiary, cause, passive agent, instrumental, comitative, and co-agent
-on the second, and a gram can cover two functions of a circle the other way round: the French
-dative clitics have recipient and external possessor without predicative possessor, and *ek* has
-recipient and cause without beneficiary. -/
+Each semantic map has a circle, recipient, predicative possessor, external possessor, and
+beneficiary on the first and recipient, beneficiary, cause, passive agent, instrumental, comitative,
+and co-agent on the second, and a gram can cover two functions of a circle the other way round: the
+French dative clitics have recipient and external possessor without predicative possessor, and *ek*
+has recipient and cause without beneficiary. -/
 
 theorem around :
-    (.recipient ∈ frenchDative ∧ .externalPossessor ∈ frenchDative ∧
-        .predicativePossessor ∉ frenchDative) ∧
-      .recipient ∈ seychellesEk ∧ .cause ∈ seychellesEk ∧ .beneficiary ∉ seychellesEk := by
-  decide
+    (recipient ∈ Lexeme.fra_dative.covers ∧ externalPossessor ∈ Lexeme.fra_dative.covers ∧
+        predicativePossessor ∈ Lexeme.fra_dative.excludes) ∧
+      recipient ∈ Lexeme.crs_ek.covers ∧ cause ∈ Lexeme.crs_ek.covers ∧
+        beneficiary ∉ Lexeme.crs_ek.covers := by
+  decide +kernel
 
-/-! ### Two cases of the language files
+/-! ### The language files
 
-The chapter places no Latin or Japanese gram on its maps. In the prose of the grammar the Latin
-dative has every function of the first map but direction, which is left to the poets. Its use
+Of the functions the chapter gives English *to*, *with*, and *for*, the entries of the language file
+lack only the purpose of the *to* before a verb and the co-agent, for which the chapter has no
+cross-linguistic evidence.
+
+The chapter places no Latin or Japanese gram on its semantic maps. In the prose of the grammar the
+Latin dative has every function of the first map but direction, which is left to the poets. Its use
 for purpose is confined to gerund and gerundive clauses and is not frequent; a contiguous area
 with it has direction, and without it the functions stated are the recipient with the five
 functions linked to it or to beneficiary. The Japanese dative particle *ni* marks the goal and
@@ -324,9 +330,16 @@ which the second map joins only through other functions. -/
 
 section Languages
 
-open InstrumentalFunction
+variable {t : Set Case.Function}
 
-variable {t : Set InstrumentalFunction}
+open English.Adpositions in
+/-- On the two semantic maps the language file gives English *to*, *with*, and *for* the functions
+the chapter gives them, but for the purpose of *to* and the co-agent of *with*. -/
+theorem english_functions :
+    area dativeEdges to_.functions = Lexeme.eng_to.covers.erase purpose ∧
+      area instrumentalEdges with_.functions = Lexeme.eng_with.covers.erase coAgent ∧
+      area instrumentalEdges for_.functions = Lexeme.eng_for.covers := by
+  decide +kernel
 
 -- The passive agent is linked to the instrumental, the cause, and the source only (Fig. 8.12).
 theorem instrumental_or_cause_or_source_mem_of_passiveAgent_mem
@@ -340,33 +353,35 @@ theorem instrumental_or_cause_or_source_mem_of_passiveAgent_mem
 -- The functions stated for the Latin dative are those of the map but direction; every contiguous
 -- area containing them has direction, and without purpose they are a contiguous area.
 theorem latin_dative :
-    DativeFunction.area (Latin.Case.functions .dat) = Finset.univ.erase .direction ∧
-      (∀ t : Set DativeFunction, (dativeMap.induce t).Connected →
-        ↑(DativeFunction.area (Latin.Case.functions .dat)) ⊆ t → .direction ∈ t) ∧
+    area dativeEdges (Latin.Case.functions .dat) =
+        (area dativeEdges Finset.univ).erase direction ∧
+      (∀ t : Set Case.Function, (dativeMap.induce t).Connected →
+        ↑(area dativeEdges (Latin.Case.functions .dat)) ⊆ t → direction ∈ t) ∧
       (dativeMap.induce
-        ↑((DativeFunction.area (Latin.Case.functions .dat)).erase .purpose)).Connected := by
-  have h : DativeFunction.area (Latin.Case.functions .dat) = Finset.univ.erase .direction := by
-    decide
+        ↑((area dativeEdges (Latin.Case.functions .dat)).erase .purpose)).Connected := by
+  have h : area dativeEdges (Latin.Case.functions .dat) =
+      (area dativeEdges Finset.univ).erase direction := by decide +kernel
   refine ⟨h, fun t hc ht ↦ ?_, ?_⟩
   · rw [h] at ht
     exact direction_mem_of_purpose_mem hc
-      ⟨.purpose, ht (by decide), .recipient, ht (by decide), by decide⟩ (ht (by decide))
+      ⟨purpose, ht (by decide), recipient, ht (by decide), by decide⟩ (ht (by decide))
   · rw [h]; decide
 
 -- The functions stated for *ni* on the map of dative functions are direction and recipient.
 theorem japanese_ni :
-    DativeFunction.area (Japanese.Case.functions .dat) = {.direction, .recipient} ∧
-      (dativeMap.induce ↑(DativeFunction.area (Japanese.Case.functions .dat))).Connected := by
+    area dativeEdges (Japanese.Case.functions .dat) = {direction, recipient} ∧
+      (dativeMap.induce ↑(area dativeEdges (Japanese.Case.functions .dat))).Connected := by
   decide
 
 /-- The Latin dative and Japanese *ni* are stated to mark the recipient and the passive agent
 and none of the instrumental, the cause, and the source, one of which every contiguous area with
 the two has. -/
 theorem dative_passiveAgent :
-    ∀ fs ∈ [Latin.Case.functions .dat, Japanese.Case.functions .dat],
-      (recipient ∈ area fs ∧ passiveAgent ∈ area fs) ∧
-        (instrumental ∉ area fs ∧ cause ∉ area fs ∧ source ∉ area fs) ∧
-        ∀ t : Set InstrumentalFunction, (instrumentalMap.induce t).Connected → ↑(area fs) ⊆ t →
+    ∀ fs ∈ [area instrumentalEdges (Latin.Case.functions .dat),
+        area instrumentalEdges (Japanese.Case.functions .dat)],
+      (recipient ∈ fs ∧ passiveAgent ∈ fs) ∧
+        (instrumental ∉ fs ∧ cause ∉ fs ∧ source ∉ fs) ∧
+        ∀ t : Set Case.Function, (instrumentalMap.induce t).Connected → ↑fs ⊆ t →
           instrumental ∈ t ∨ cause ∈ t ∨ source ∈ t := by
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
   refine ⟨⟨?_, by decide, ?_⟩, ?_, by decide, ?_⟩
@@ -379,7 +394,7 @@ end Languages
 
 /-! ### Hierarchies
 
-An implicational hierarchy differs from a map in that one item predicts all items up to the
+An implicational hierarchy differs from a semantic map in that one item predicts all items up to the
 beginning of the hierarchy, not just a contiguous part of it (p. 238). [blake-1994]'s case
 hierarchy is one: a case system conforms to it exactly when the positions it fills are none or a
 contiguous area of the chain of positions that contains the first, the nominative. -/

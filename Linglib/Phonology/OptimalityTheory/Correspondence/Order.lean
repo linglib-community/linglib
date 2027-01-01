@@ -14,18 +14,30 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 /-!
 # LINEARITY, CONTIGUITY, and ANCHORING
 
-The faithfulness constraints that read the order of the positions. LINEARITY requires a
-correspondence to preserve precedence, so that its pairs are a chain in the product order
-(`Correspondence.linearityViol_eq_zero_iff`), CONTIGUITY that its domain or its range be an interval
-(`Correspondence.contigIViol_eq_zero_iff`,
-`Correspondence.contigOViol_eq_zero_iff`), and ANCHORING that the first or the last positions of
-the two structures correspond. A correspondence that violates none of MAX, DEP, INTEGRITY,
-UNIFORMITY, and LINEARITY is the graph of an order isomorphism
-(`Correspondence.isFaithful_iff_exists_orderIso`).
+Some faithfulness constraints read the order of the positions. LINEARITY requires a
+correspondence to preserve precedence, CONTIGUITY requires its domain or its range to be an
+interval, and ANCHORING requires the first or the last positions of the two structures to
+correspond.
 
-LINEARITY is not preserved by composition in general: coalescence followed by breaking can
+LINEARITY is not preserved by composition in general, since coalescence followed by breaking can
 reverse precedence. It is preserved when the first correspondence does not coalesce or the second
-does not break (`Correspondence.linearityViol_comp_eq_zero`).
+does not break.
+
+## Main definitions
+
+* `Correspondence.linearityViol`: the inversions of a correspondence.
+* `Correspondence.contigIViol`, `Correspondence.contigOViol`: I-CONTIG and O-CONTIG.
+* `Correspondence.anchorLViol`, `Correspondence.anchorRViol`: L-ANCHOR and R-ANCHOR.
+* `Correspondence.IsFaithful`: no violation of MAX, DEP, INTEGRITY, UNIFORMITY, or LINEARITY.
+
+## Main results
+
+* `Correspondence.linearityViol_eq_zero_iff`: LINEARITY is satisfied when the pairs of the
+  correspondence are a chain in the product order.
+* `Correspondence.linearityViol_comp_eq_zero`, `Correspondence.linearityViol_comp_le`: LINEARITY of
+  a composite.
+* `Correspondence.isFaithful_iff_exists_orderIso`: the faithful correspondences are the graphs of
+  the order isomorphisms.
 
 ## Implementation notes
 
@@ -37,8 +49,7 @@ is I-CONTIG of the converse.
 
 * [J. J. McCarthy and A. Prince, *Faithfulness and Reduplicative Identity*
   (1995)][mccarthy-prince-1995]
-* [A. Payne, M. H. Vu and J. Heinz, *A Formal Analysis of Correspondence Theory*
-  (2017)][payne-vu-heinz-2017]
+* [G. Magri, *Idempotency in Optimality Theory* (2018)][magri-2018]
 -/
 
 @[expose] public section
@@ -89,6 +100,17 @@ theorem linearityViol_comp_eq_zero [Fintype κ] [LinearOrder μ] {R : Correspond
   rw [linearityViol_eq_zero_iff] at *
   rw [uniformityViol_eq_zero_iff, integrityViol_eq_zero_iff] at h
   exact rel_comp R S ▸ hR.relComp hS h
+
+/-- A composite has no more inversions than its first correspondence, provided the second has none
+and does not break. -/
+theorem linearityViol_comp_le [Fintype κ] [LinearOrder μ] {R : Correspondence ι κ}
+    {S : Correspondence κ μ} (hS : S.linearityViol = 0) (hb : S.integrityViol = 0) :
+    (R.comp S).linearityViol ≤ R.linearityViol := by
+  rw [linearityViol_eq_zero_iff, isChain_iff_monovaryOn] at hS
+  refine card_filter_product_comp_le hb fun i j k i' j' k' hk hk' ⟨hi, hlt⟩ ↦ ⟨hi, ?_⟩
+  refine lt_of_le_of_ne (not_lt.1 fun hj ↦ hlt.not_ge (hS hk hk' hj)) fun e ↦ hlt.ne ?_
+  obtain rfl : j' = j := e
+  exact (integrityViol_eq_zero_iff S).1 hb hk' hk
 
 end Linearity
 
@@ -149,9 +171,9 @@ variable [Fintype ι] [LinearOrder ι] [Fintype κ] [LinearOrder κ] {R : Corres
 def anchorLViol (R : Correspondence ι κ) : ℕ :=
   if ∀ i j, (∀ k, i ≤ k) → (∀ k, j ≤ k) → (i, j) ∈ R then 0 else 1
 
-/-- R-ANCHOR is violated once unless the rightmost positions of the two strings correspond. -/
-def anchorRViol (R : Correspondence ι κ) : ℕ :=
-  if ∀ i j, (∀ k, k ≤ i) → (∀ k, k ≤ j) → (i, j) ∈ R then 0 else 1
+/-- R-ANCHOR is violated once unless the rightmost positions of the two strings correspond. It is
+L-ANCHOR for the reverse orders. -/
+def anchorRViol (R : Correspondence ι κ) : ℕ := anchorLViol (ι := ιᵒᵈ) (κ := κᵒᵈ) R
 
 variable (R) in
 theorem anchorLViol_eq_zero_iff :
@@ -162,10 +184,8 @@ theorem anchorLViol_eq_zero_iff :
 
 variable (R) in
 theorem anchorRViol_eq_zero_iff :
-    R.anchorRViol = 0 ↔ ∀ ⦃i j⦄, IsTop i → IsTop j → i ~[R.rel] j := by
-  rw [anchorRViol, ite_eq_left_iff]
-  simp only [one_ne_zero, imp_false, not_not]
-  exact ⟨fun h i j ↦ h i j, fun h i j ↦ @h i j⟩
+    R.anchorRViol = 0 ↔ ∀ ⦃i j⦄, IsTop i → IsTop j → i ~[R.rel] j :=
+  anchorLViol_eq_zero_iff (ι := ιᵒᵈ) (κ := κᵒᵈ) R
 
 /-! ### Faithfulness as order isomorphism -/
 

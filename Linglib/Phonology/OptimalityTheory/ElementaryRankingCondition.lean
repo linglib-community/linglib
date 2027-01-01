@@ -17,8 +17,7 @@ preferring the loser.
 
 ## Main definitions
 
-* `OptimalityTheory.ERCVal`, `OptimalityTheory.ERC ι`: the values `W`, `L`, and `e`, and sign
-  vectors over the constraints `ι`.
+* `OptimalityTheory.ERC ι`: the sign vectors over the constraints `ι`.
 * `OptimalityTheory.ERC.SatisfiedBy r α`: the ranking `r` satisfies the ERC `α`;
   `ERC.linearExtensions E` is the set of rankings satisfying every ERC in a finite set `E`.
 * `OptimalityTheory.ERC.W`, `OptimalityTheory.ERC.L`, `OptimalityTheory.ERC.support`: the
@@ -46,7 +45,7 @@ preferring the loser.
 
 ## Implementation notes
 
-* `ERCVal` is mathlib's `SignType`, with `W = 1`, `L = -1`, and `e = 0`, so that the ERC of two
+* The values `W`, `L`, and `e` of an ERC are the signs `1`, `-1`, and `0`, so that the ERC of two
   violation vectors is a coordinatewise `SignType.sign`, Prince's negative of an ERC is `-α`, and
   satisfaction and the classes of ERCs are decidable through the instances of `SignType`.
 * `ERC.IsTrivial` requires that an ERC have no `L`, Prince's class `W*`, whereas Prince calls an ERC
@@ -78,27 +77,12 @@ namespace OptimalityTheory
 
 variable {ι : Type*} {n : ℕ}
 
-/-! ### The three values -/
-
-/-- An ERC value: `W` (winner-preferring), `L` (loser-preferring), or `e` (neutral), as
-mathlib's `SignType` (`ERCVal.W`, `ERCVal.L`, `ERCVal.e`). -/
-abbrev ERCVal := SignType
-
-namespace ERCVal
-
-/-- The winner-preferring value (`1`). -/
-@[match_pattern] abbrev W : ERCVal := .pos
-/-- The loser-preferring value (`-1`). -/
-@[match_pattern] abbrev L : ERCVal := .neg
-/-- The neutral value (`0`). -/
-@[match_pattern] abbrev e : ERCVal := .zero
-
-end ERCVal
-
 /-! ### Elementary ranking conditions -/
 
-/-- An *elementary ranking condition* over the constraints `ι` is a sign vector `ι → ERCVal`. -/
-abbrev ERC (ι : Type*) := ι → ERCVal
+/-- An *elementary ranking condition* over the constraints `ι` is a sign vector, which is `1` (`W`)
+at a constraint preferring the winner, `-1` (`L`) at one preferring the loser, and `0` (`e`) at a
+neutral one. -/
+abbrev ERC (ι : Type*) := ι → SignType
 
 namespace ERC
 
@@ -107,34 +91,22 @@ variable (α : ERC ι)
 /-- An ERC is *trivial* when it has no `L`-constraint, so that every ranking satisfies it:
 Prince's class `W*`. Prince's own term is wider and covers every ERC that lacks a `W` or an
 `L`. -/
-def IsTrivial : Prop := ∀ k, α k ≠ .L
+def IsTrivial : Prop := ∀ k, α k ≠ -1
 
 instance [Fintype ι] : Decidable α.IsTrivial := Fintype.decidableForallFintype
 
 /-- An ERC is *contradictory* when it has an `L`-constraint but no `W`-constraint: Prince's
 class `L⁺`. -/
-def IsContradictory : Prop := (∀ k, α k ≠ .W) ∧ (∃ k, α k = .L)
+def IsContradictory : Prop := (∀ k, α k ≠ 1) ∧ (∃ k, α k = -1)
 
 instance [Fintype ι] : Decidable α.IsContradictory := inferInstanceAs (Decidable (_ ∧ _))
 
 /-- A *simple* ERC has exactly one `W` and one `L`. -/
-def IsSimple : Prop := (∃! w, α w = .W) ∧ (∃! l, α l = .L)
+def IsSimple : Prop := (∃! w, α w = 1) ∧ (∃! l, α l = -1)
 
 end ERC
 
 /-! ### ERC satisfaction -/
-
-@[simp] theorem ERCVal.lt_zero_iff (x : ERCVal) : x < 0 ↔ x = .L := by
-  revert x; decide
-
-@[simp] theorem ERCVal.zero_lt_iff (x : ERCVal) : 0 < x ↔ x = .W := by
-  revert x; decide
-
-private theorem ERCVal.eq_L_of_le {x : ERCVal} (h : x ≤ .L) : x = .L := by
-  revert x; decide
-
-private theorem ERCVal.eq_W_of_le {x : ERCVal} (h : .W ≤ x) : x = .W := by
-  revert x; decide
 
 namespace ERC
 
@@ -147,14 +119,14 @@ def SatisfiedBy : Prop := toLex 0 ≤ toLex (α ∘ r)
 /-- A ranking satisfies an ERC iff its earliest non-neutral constraint, when one exists, is
 winner-preferring, which is Prince's description of satisfaction by a left-to-right sweep. -/
 theorem satisfiedBy_iff_lead :
-    α.SatisfiedBy r ↔ ∀ he : ∃ p, α (r p) ≠ .e, α (r (Fin.find _ he)) = .W := by
+    α.SatisfiedBy r ↔ ∀ he : ∃ p, α (r p) ≠ 0, α (r (Fin.find _ he)) = 1 := by
   rw [SatisfiedBy, Pi.toLex_le_toLex_iff_forall]
   refine ⟨fun h he ↦ by_contra fun hW ↦ ?_, fun hlead j hj ↦ ?_⟩
   · obtain ⟨i, hlt, hi⟩ := h _ <| lt_of_le_of_ne
-      (not_lt.1 fun h0 ↦ hW ((ERCVal.zero_lt_iff _).1 h0)) (Fin.find_spec he)
+      (not_lt.1 fun h0 ↦ hW (SignType.pos_iff.1 h0)) (Fin.find_spec he)
     exact Fin.find_min he hlt hi.ne'
-  · have he : ∃ p, α (r p) ≠ .e := ⟨j, hj.ne⟩
-    have hW := (ERCVal.zero_lt_iff _).2 (hlead he)
+  · have he : ∃ p, α (r p) ≠ 0 := ⟨j, hj.ne⟩
+    have hW := SignType.pos_iff.2 (hlead he)
     exact ⟨Fin.find _ he, (Fin.find_le_of_pos he hj.ne).lt_of_ne fun h ↦
       absurd (h ▸ hW) hj.asymm, hW⟩
 
@@ -166,15 +138,15 @@ theorem satisfiedBy_iff_not_lex : α.SatisfiedBy r ↔ ¬ Pi.Lex r.Dominates (·
 /-- Satisfaction in Prince's `∀∃` form (3), in which every loser-preferring constraint is dominated
 by some winner-preferring one. -/
 theorem satisfiedBy_iff_dominance :
-    α.SatisfiedBy r ↔ ∀ c, α c = .L → ∃ w, α w = .W ∧ r.Dominates w c :=
+    α.SatisfiedBy r ↔ ∀ c, α c = -1 → ∃ w, α w = 1 ∧ r.Dominates w c :=
   (satisfiedBy_iff_not_lex r α).trans <| Pi.not_lex_iff_forall_exists.trans <| by
-    simp only [Pi.zero_apply, ERCVal.lt_zero_iff, ERCVal.zero_lt_iff]
+    simp only [Pi.zero_apply, SignType.neg_iff, SignType.pos_iff]
 
 /-- An ERC *holds* of a relation on the constraints when every loser-preferring constraint is
 below some winner-preferring one, the `∀∃` form of an elementary ranking condition in
 [prince-2002]. Of the dominance of a ranking it is satisfaction, and of a partial order it is
 satisfaction by every ranking that extends the order. -/
-def Holds (R : ι → ι → Prop) (α : ERC ι) : Prop := ∀ j, α j = .L → ∃ i, α i = .W ∧ R i j
+def Holds (R : ι → ι → Prop) (α : ERC ι) : Prop := ∀ j, α j = -1 → ∃ i, α i = 1 ∧ R i j
 
 instance [Fintype ι] (R : ι → ι → Prop) [DecidableRel R] : Decidable (α.Holds R) :=
   inferInstanceAs (Decidable (∀ _, _ → ∃ _, _))
@@ -190,30 +162,28 @@ theorem satisfiedBy_iff_holds : α.SatisfiedBy r ↔ α.Holds r.Dominates :=
 /-- A satisfied ERC whose only winner-preferring constraint is `i` puts `i` above each of its
 loser-preferring constraints: a ranking argument. -/
 theorem SatisfiedBy.dominates {r : Ranking.Enumeration ι n} {α : ERC ι} {i j : ι}
-    (h : α.SatisfiedBy r) (hi : ∀ k, α k = .W → k = i) (hj : α j = .L) : r.Dominates i j := by
+    (h : α.SatisfiedBy r) (hi : ∀ k, α k = 1 → k = i) (hj : α j = -1) : r.Dominates i j := by
   obtain ⟨w, hw, hd⟩ := (satisfiedBy_iff_holds r α).1 h j hj
   exact hi w hw ▸ hd
 
 /-! ### Fusion -/
 
-/-- The fusion of two ERC values ([prince-2002]): `L` absorbs, `e` is the identity, and each
-value is idempotent. -/
-def _root_.OptimalityTheory.ERCVal.fuse : ERCVal → ERCVal → ERCVal
-  | .L, _ | _, .L => .L
-  | .W, _ | _, .W => .W
-  | .e, .e => .e
-
-/-- The fusion of two ERCs, coordinatewise. -/
-def fuse (α β : ERC ι) : ERC ι := fun k ↦ (α k).fuse (β k)
+/-- The fusion of two ERCs ([prince-2002]), coordinatewise: `L` absorbs, `e` is the identity, and
+each value is idempotent. -/
+def fuse (α β : ERC ι) : ERC ι := fun k ↦
+  match α k, β k with
+  | .neg, _ | _, .neg => -1
+  | .pos, _ | _, .pos => 1
+  | .zero, .zero => 0
 
 variable {r α} {β : ERC ι} {k : ι}
 
-theorem fuse_eq_L_iff : α.fuse β k = .L ↔ α k = .L ∨ β k = .L := by
+theorem fuse_eq_neg_one_iff : α.fuse β k = -1 ↔ α k = -1 ∨ β k = -1 := by
   unfold fuse
   cases α k <;> cases β k <;> decide
 
-theorem fuse_eq_W_iff :
-    α.fuse β k = .W ↔ (α k = .W ∨ β k = .W) ∧ α k ≠ .L ∧ β k ≠ .L := by
+theorem fuse_eq_one_iff :
+    α.fuse β k = 1 ↔ (α k = 1 ∨ β k = 1) ∧ α k ≠ -1 ∧ β k ≠ -1 := by
   unfold fuse
   cases α k <;> cases β k <;> decide
 
@@ -223,17 +193,17 @@ theorem SatisfiedBy.fuse (hα : α.SatisfiedBy r) (hβ : β.SatisfiedBy r) :
   rw [satisfiedBy_iff_holds] at hα hβ ⊢
   intro j hj
   -- some constraint preferring a winner dominates `j`
-  obtain ⟨i₀, hi₀, hi₀j⟩ : ∃ i, (α i = .W ∨ β i = .W) ∧ r.Dominates i j := by
-    rcases fuse_eq_L_iff.1 hj with h | h
+  obtain ⟨i₀, hi₀, hi₀j⟩ : ∃ i, (α i = 1 ∨ β i = 1) ∧ r.Dominates i j := by
+    rcases fuse_eq_neg_one_iff.1 hj with h | h
     · exact (hα j h).imp fun i hi ↦ ⟨Or.inl hi.1, hi.2⟩
     · exact (hβ j h).imp fun i hi ↦ ⟨Or.inr hi.1, hi.2⟩
   -- take the most dominant such constraint
-  let P : Finset (Fin n) := {p | α (r p) = .W ∨ β (r p) = .W}
+  let P : Finset (Fin n) := {p | α (r p) = 1 ∨ β (r p) = 1}
   have hP : P.Nonempty := ⟨r.symm i₀, by simpa [P] using hi₀⟩
   have hmem := P.min'_mem hP
-  have hmin : ∀ i, (α i = .W ∨ β i = .W) → P.min' hP ≤ r.symm i := fun i hi ↦
+  have hmin : ∀ i, (α i = 1 ∨ β i = 1) → P.min' hP ≤ r.symm i := fun i hi ↦
     P.min'_le _ (by simpa [P] using hi)
-  refine ⟨r (P.min' hP), fuse_eq_W_iff.2 ⟨by simpa [P] using hmem, fun h ↦ ?_, fun h ↦ ?_⟩, ?_⟩
+  refine ⟨r (P.min' hP), fuse_eq_one_iff.2 ⟨by simpa [P] using hmem, fun h ↦ ?_, fun h ↦ ?_⟩, ?_⟩
   · obtain ⟨i, hi, hd⟩ := hα _ h
     exact absurd (hmin i (Or.inl hi)) (not_le.2 (by simpa [Ranking.Enumeration.Dominates] using hd))
   · obtain ⟨i, hi, hd⟩ := hβ _ h
@@ -260,14 +230,14 @@ instance : Decidable (α.SatisfiedBy r) :=
 /-- Satisfaction in Prince's `∃∀` form (4), in which some winner-preferring constraint dominates
 every loser-preferring one. The two forms agree because the ranking is total. -/
 theorem satisfiedBy_iff_exists_dominant [NeZero n] :
-    α.SatisfiedBy r ↔ ∃ d, ∀ c, α c = .L → (α d = .W ∧ r.Dominates d c) :=
+    α.SatisfiedBy r ↔ ∃ d, ∀ c, α c = -1 → (α d = 1 ∧ r.Dominates d c) :=
   ⟨fun h ↦ (h.lt_or_eq : toLex 0 < toLex (α ∘ r) ∨ _).elim
     (fun h ↦ by
       obtain ⟨i, hi, hd⟩ := ((Pi.toLex_comp_lt_toLex_comp_iff r (v := 0) (w := α)).trans
         (Pi.lex_iff_exists_forall (r := r.Dominates))).1 h
-      exact ⟨i, fun c hc ↦ ⟨(ERCVal.zero_lt_iff _).1 hi, hd c ((ERCVal.lt_zero_iff _).2 hc)⟩⟩)
+      exact ⟨i, fun c hc ↦ ⟨SignType.pos_iff.1 hi, hd c (SignType.neg_iff.2 hc)⟩⟩)
     fun h ↦ ⟨r 0, fun c hc ↦ by
-      have h0 : (0 : ERCVal) = α c := by simpa using congrFun (toLex_inj.1 h) (r.symm c)
+      have h0 : (0 : SignType) = α c := by simpa using congrFun (toLex_inj.1 h) (r.symm c)
       exact absurd (h0.trans hc) (by decide)⟩,
   fun ⟨d, hd⟩ ↦ (satisfiedBy_iff_dominance r α).2 fun c hc ↦ ⟨d, hd c hc⟩⟩
 
@@ -282,8 +252,8 @@ theorem SatisfiedBy.mono {α β : ERC ι} {r : Ranking.Enumeration ι n} (h : α
     β.SatisfiedBy r := by
   rw [satisfiedBy_iff_dominance] at h ⊢
   intro c hc
-  obtain ⟨w, hw, hd⟩ := h c (ERCVal.eq_L_of_le ((hαβ c).trans_eq hc))
-  exact ⟨w, ERCVal.eq_W_of_le (hw.symm.trans_le (hαβ w)), hd⟩
+  obtain ⟨w, hw, hd⟩ := h c (SignType.le_neg_one_iff.1 ((hαβ c).trans_eq hc))
+  exact ⟨w, SignType.one_le_iff.1 (hw.symm.trans_le (hαβ w)), hd⟩
 
 /-! ### The winner- and loser-preferring constraints -/
 
@@ -292,21 +262,21 @@ section Support
 variable [Fintype ι] {α : ERC ι} {k : ι}
 
 /-- `W(α)`, the winner-preferring constraints of an ERC ([merchant-riggle-2016]). -/
-def W (α : ERC ι) : Finset ι := {k | α k = .W}
+def W (α : ERC ι) : Finset ι := {k | α k = 1}
 
 /-- `L(α)`, the loser-preferring constraints of an ERC ([merchant-riggle-2016]). -/
-def L (α : ERC ι) : Finset ι := {k | α k = .L}
+def L (α : ERC ι) : Finset ι := {k | α k = -1}
 
 /-- The non-neutral constraints of an ERC, its support as a sign vector. -/
-def support (α : ERC ι) : Finset ι := {k | α k ≠ .e}
+def support (α : ERC ι) : Finset ι := {k | α k ≠ 0}
 
-@[simp] theorem mem_W : k ∈ α.W ↔ α k = .W := by
+@[simp] theorem mem_W : k ∈ α.W ↔ α k = 1 := by
   rw [W, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ k)
 
-@[simp] theorem mem_L : k ∈ α.L ↔ α k = .L := by
+@[simp] theorem mem_L : k ∈ α.L ↔ α k = -1 := by
   rw [L, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ k)
 
-@[simp] theorem mem_support : k ∈ α.support ↔ α k ≠ .e := by
+@[simp] theorem mem_support : k ∈ α.support ↔ α k ≠ 0 := by
   rw [support, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ k)
 
 theorem W_subset_support : α.W ⊆ α.support := fun k hk ↦
@@ -321,7 +291,6 @@ theorem L_subset_support : α.L ⊆ α.support := fun k hk ↦
 @[simp] theorem W_neg : (-α).W = α.L := by
   ext k
   rw [mem_W, mem_L, Pi.neg_apply, neg_eq_iff_eq_neg]
-  rfl
 
 end Support
 
@@ -338,7 +307,7 @@ variable [Fintype ι] {α : ERC ι} {r : Ranking.Enumeration ι n}
 
 /-- A ranking satisfies an ERC with a non-neutral constraint iff its earliest non-neutral
 constraint is winner-preferring. -/
-theorem satisfiedBy_iff_exists_isMinOn (hα : ∃ k, α k ≠ .e) :
+theorem satisfiedBy_iff_exists_isMinOn (hα : ∃ k, α k ≠ 0) :
     α.SatisfiedBy r ↔ ∃ x ∈ α.W, IsMinOn r.symm α.support x := by
   obtain ⟨k, hk⟩ := hα
   rw [satisfiedBy_iff_dominance]
@@ -360,7 +329,7 @@ satisfaction, which holds of no ranking when every constraint is neutral. -/
 theorem lex_pos_iff_exists_isMinOn :
     toLex 0 < toLex (α ∘ r) ↔ ∃ x ∈ α.W, IsMinOn r.symm α.support x := by
   refine ⟨fun h ↦ ?_, fun ⟨x, hx, hmin⟩ ↦ ?_⟩
-  · have hα : ∃ k, α k ≠ .e := by
+  · have hα : ∃ k, α k ≠ 0 := by
       by_contra! h0
       exact h.ne (congrArg toLex (funext fun p ↦ (h0 (r p)).symm))
     exact (satisfiedBy_iff_exists_isMinOn hα).1 h.le
@@ -372,7 +341,7 @@ theorem lex_pos_iff_exists_isMinOn :
 /-- An ERC with a non-neutral constraint and its negative hold under no common ranking, since
 they share their earliest non-neutral constraint, which prefers the winner of only one of
 them. -/
-theorem not_satisfiedBy_neg (hα : ∃ k, α k ≠ .e) (h : α.SatisfiedBy r) : ¬ (-α).SatisfiedBy r := by
+theorem not_satisfiedBy_neg (hα : ∃ k, α k ≠ 0) (h : α.SatisfiedBy r) : ¬ (-α).SatisfiedBy r := by
   obtain ⟨x, hx, hxm⟩ := (satisfiedBy_iff_exists_isMinOn hα).1 h
   rw [satisfiedBy_iff_exists_isMinOn (by simpa using hα), support_neg, W_neg]
   rintro ⟨y, hy, hym⟩
@@ -390,7 +359,7 @@ theorem card_filter_satisfiedBy_mul_card [DecidableEq ι] (α : ERC ι) :
   rcases α.support.eq_empty_or_nonempty with hs | ⟨k, hk⟩
   · have hW : α.W = ∅ := subset_empty.1 (hs ▸ W_subset_support)
     rw [hs, hW, card_empty, mul_zero, mul_zero]
-  · have hα : ∃ k, α k ≠ .e := ⟨k, mem_support.1 hk⟩
+  · have hα : ∃ k, α k ≠ 0 := ⟨k, mem_support.1 hk⟩
     have := Equiv.card_filter_isMinOn_symm_univ_mul_card (β := Fin n) α.support α.W
     rw [Finset.inter_eq_left.2 W_subset_support] at this
     convert this using 3
@@ -455,8 +424,8 @@ assumes both ERCs nontrivial, with a `W` and an `L` each, whereas the proof need
 the entailing ERC and an `L` in the entailed one: a coordinate on which `α` exceeds `β` yields a
 ranking satisfying `α` alone, which puts that coordinate first and a `W` of `α` or an `L` of `β`
 second. -/
-theorem linearExtensions_singleton_subset_iff {α β : ERC ι} (hα : ∃ k, α k = .W)
-    (hβ : ∃ k, β k = .L) (hn : Fintype.card ι = n := by simp) :
+theorem linearExtensions_singleton_subset_iff {α β : ERC ι} (hα : ∃ k, α k = 1)
+    (hβ : ∃ k, β k = -1) (hn : Fintype.card ι = n := by simp) :
     linearExtensions (n := n) {α} ⊆ linearExtensions {β} ↔ α ≤ β := by
   refine ⟨fun hsub i ↦ le_of_not_gt fun hlt ↦ ?_, linearExtensions_singleton_subset_of_le⟩
   have h' (r : Ranking.Enumeration ι n) (hr : α.SatisfiedBy r) : β.SatisfiedBy r := by
@@ -470,13 +439,13 @@ theorem linearExtensions_singleton_subset_iff {α β : ERC ι} (hα : ∃ k, α 
     · exact lt_asymm (hp x hxp) hx
   obtain ⟨w, hw⟩ := hα
   obtain ⟨l, hl⟩ := hβ
-  have hcases : ∀ x y : ERCVal, y < x → (y = .L ∧ x ≠ .L) ∨ (x = .W ∧ y ≠ .W) := by decide
+  have hcases : ∀ x y : SignType, y < x → (y = -1 ∧ x ≠ -1) ∨ (x = 1 ∧ y ≠ 1) := by decide
   rcases hcases _ _ hlt with ⟨hβi, hαi⟩ | ⟨hαi, hβi⟩
   · -- `i` first: `β` fails at `i`, and `α` holds through `i` or through `w` second
     obtain ⟨r, h₁, h₂⟩ := exists_ranking_first_second hn i w
     have hαr : α.SatisfiedBy r := (satisfiedBy_iff_dominance r α).2 fun c hc ↦ by
       have hci : c ≠ i := fun e ↦ hαi (e ▸ hc)
-      by_cases hαW : α i = .W
+      by_cases hαW : α i = 1
       · exact ⟨i, hαW, h₁ c hci⟩
       · exact ⟨w, hw, h₂ c hci fun e ↦ by simp [e, hw] at hc⟩
     obtain ⟨x, -, hx⟩ := (satisfiedBy_iff_dominance r β).1 (h' r hαr) i hβi
@@ -486,7 +455,7 @@ theorem linearExtensions_singleton_subset_iff {α β : ERC ι} (hα : ∃ k, α 
     have hαr : α.SatisfiedBy r := (satisfiedBy_iff_dominance r α).2 fun c hc ↦
       ⟨i, hαi, h₁ c fun e ↦ by simp [e, hαi] at hc⟩
     have hβr := (satisfiedBy_iff_dominance r β).1 (h' r hαr)
-    by_cases hβL : β i = .L
+    by_cases hβL : β i = -1
     · obtain ⟨x, -, hx⟩ := hβr i hβL
       exact first h₁ x hx
     · obtain ⟨x, hxW, hx⟩ := hβr l hl
@@ -505,25 +474,25 @@ end ERC
 /-- The ERC requiring constraint `i` to dominate constraint `j`, with every other constraint
 neutral. -/
 def simpleERC [DecidableEq ι] (i j : ι) : ERC ι :=
-  fun k => if k = i then .W else if k = j then .L else .e
+  fun k => if k = i then 1 else if k = j then -1 else 0
 
 section Simple
 
 variable [DecidableEq ι] {i j : ι}
 
-theorem simpleERC_eq_W_iff (k : ι) :
-    simpleERC i j k = .W ↔ k = i := by
+theorem simpleERC_eq_one_iff (k : ι) :
+    simpleERC i j k = 1 ↔ k = i := by
   simp only [simpleERC]; split_ifs with h₁ h₂ <;> simp_all
 
-theorem simpleERC_eq_L_iff (hij : i ≠ j) (k : ι) :
-    simpleERC i j k = .L ↔ k = j := by
+theorem simpleERC_eq_neg_one_iff (hij : i ≠ j) (k : ι) :
+    simpleERC i j k = -1 ↔ k = j := by
   simp only [simpleERC]; split_ifs with h₁ h₂ <;> simp_all
 
-@[simp] theorem simpleERC_apply_W : simpleERC i j i = .W :=
-  (simpleERC_eq_W_iff i).mpr rfl
+@[simp] theorem simpleERC_apply_left : simpleERC i j i = 1 :=
+  (simpleERC_eq_one_iff i).mpr rfl
 
-theorem simpleERC_apply_L (hij : i ≠ j) : simpleERC i j j = .L :=
-  (simpleERC_eq_L_iff hij j).mpr rfl
+theorem simpleERC_apply_right (hij : i ≠ j) : simpleERC i j j = -1 :=
+  (simpleERC_eq_neg_one_iff hij j).mpr rfl
 
 theorem simpleERC_self_isTrivial (i : ι) : (simpleERC i i).IsTrivial := fun k => by
   simp only [simpleERC]; split_ifs <;> decide
@@ -533,11 +502,11 @@ theorem simpleERC_satisfiedBy_iff (hij : i ≠ j) (r : Ranking.Enumeration ι n)
   rw [ERC.satisfiedBy_iff_dominance]
   constructor
   · intro h
-    obtain ⟨w, hw, hdom⟩ := h j ((simpleERC_eq_L_iff hij j).mpr rfl)
-    rwa [(simpleERC_eq_W_iff w).mp hw] at hdom
+    obtain ⟨w, hw, hdom⟩ := h j ((simpleERC_eq_neg_one_iff hij j).mpr rfl)
+    rwa [(simpleERC_eq_one_iff w).mp hw] at hdom
   · intro hdom l hl
-    rw [(simpleERC_eq_L_iff hij l).mp hl]
-    exact ⟨i, simpleERC_apply_W, hdom⟩
+    rw [(simpleERC_eq_neg_one_iff hij l).mp hl]
+    exact ⟨i, simpleERC_apply_left, hdom⟩
 
 theorem simpleERC_satisfiedBy_toRel_iff (i j : ι) (r : Ranking.Enumeration ι n) :
     (simpleERC i j).SatisfiedBy r ↔ r.toRel i j := by
@@ -551,8 +520,8 @@ theorem simpleERC_consistent [Fintype ι] (hij : i ≠ j) (hn : Fintype.card ι 
   ⟨r, by simp [(simpleERC_satisfiedBy_iff hij r).mpr hr]⟩
 
 theorem simpleERC_isSimple (hij : i ≠ j) : (simpleERC i j).IsSimple :=
-  ⟨⟨i, simpleERC_apply_W, fun y hy => (simpleERC_eq_W_iff y).mp hy⟩,
-   ⟨j, simpleERC_apply_L hij, fun y hy => (simpleERC_eq_L_iff hij y).mp hy⟩⟩
+  ⟨⟨i, simpleERC_apply_left, fun y hy => (simpleERC_eq_one_iff y).mp hy⟩,
+   ⟨j, simpleERC_apply_right hij, fun y hy => (simpleERC_eq_neg_one_iff hij y).mp hy⟩⟩
 
 theorem simpleERC_isSimple_or_isTrivial (i j : ι) :
     (simpleERC i j).IsSimple ∨ (simpleERC i j).IsTrivial := by

@@ -86,19 +86,19 @@ open Classical in
 loser, and the constraints outside the carrier as neutral. -/
 noncomputable def ofRootedCircuit {A : Antimatroid ι} (rc : A.RootedCircuit) :
     ERC ι :=
-  fun k ↦ if k ∈ rc.carrier ∧ k ≠ rc.root then .W else if k = rc.root then .L else .e
+  fun k ↦ if k ∈ rc.carrier ∧ k ≠ rc.root then 1 else if k = rc.root then -1 else 0
 
 /-- The ERCs of an antimatroid, one for each of its rooted circuits. -/
 noncomputable def ofAntimatroid (A : Antimatroid ι) : Set (ERC ι) :=
   Set.range (ofRootedCircuit (A := A))
 
-@[simp] theorem ofRootedCircuit_eq_L_iff (rc : A.RootedCircuit) (k : ι) :
-    ofRootedCircuit rc k = .L ↔ k = rc.root := by
-  unfold ofRootedCircuit; grind
+@[simp] theorem ofRootedCircuit_eq_neg_one_iff (rc : A.RootedCircuit) (k : ι) :
+    ofRootedCircuit rc k = -1 ↔ k = rc.root := by
+  unfold ofRootedCircuit; split_ifs <;> simp_all
 
-@[simp] theorem ofRootedCircuit_eq_W_iff (rc : A.RootedCircuit) (k : ι) :
-    ofRootedCircuit rc k = .W ↔ k ∈ rc.carrier ∧ k ≠ rc.root := by
-  unfold ofRootedCircuit; grind
+@[simp] theorem ofRootedCircuit_eq_one_iff (rc : A.RootedCircuit) (k : ι) :
+    ofRootedCircuit rc k = 1 ↔ k ∈ rc.carrier ∧ k ≠ rc.root := by
+  unfold ofRootedCircuit; split_ifs <;> simp_all
 
 theorem ofRootedCircuit_eq_simpleERC [DecidableEq ι] (rc : A.RootedCircuit) {w l : ι}
     (hcarrier : rc.carrier = {w, l}) (hroot : rc.root = l) (hwl : w ≠ l) :
@@ -157,7 +157,7 @@ theorem le_iff_forall_isFeasible : G ≤ H ↔ ∀ S, G.IsFeasible S → H.IsFea
 /-- An ERC belongs to a grammar iff every feasible set that contains one of its loser-preferring
 constraints contains one of its winner-preferring constraints. -/
 theorem mem_intent_iff_forall_isFeasible {α : ERC ι} :
-    α ∈ G.intent ↔ ∀ S, G.IsFeasible S → ∀ l ∈ S, α l = .L → ∃ w ∈ S, α w = .W := by
+    α ∈ G.intent ↔ ∀ S, G.IsFeasible S → ∀ l ∈ S, α l = -1 → ∃ w ∈ S, α w = 1 := by
   refine ⟨fun hα S hS l hl hL ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨r, hr, k, rfl⟩ := hS
     obtain ⟨w, hw, hd⟩ := (satisfiedBy_iff_dominance r α).1 (G.rel_extent_intent hr hα) l hL
@@ -173,7 +173,7 @@ theorem mem_intent_iff_forall_isFeasible {α : ERC ι} :
 private theorem mem_intent_of_forall_notMem [DecidableEq ι]
     {τ : Ranking.Enumeration ι n} {k : Fin (n + 1)} {x : ι} (hxk : x ∈ τ.take k)
     (hx : ∀ F, G.IsFeasible F → F ⊆ ↑(τ.take k) → x ∉ F) :
-    (fun c ↦ if c = x then .L else if τ.Dominates x c then .W else .e : ERC ι) ∈ G.intent := by
+    (fun c ↦ if c = x then -1 else if τ.Dominates x c then 1 else 0 : ERC ι) ∈ G.intent := by
   rw [mem_intent_iff_forall_isFeasible]
   intro F hF l hl hL
   obtain rfl : l = x := by
@@ -207,7 +207,7 @@ constraint of the ERC whenever it contains a loser-preferring one. -/
 theorem isFeasible_ofERCs_singleton_iff {α : ERC ι}
     (hα : ∃ r : Ranking.Enumeration ι n, SatisfiedBy r α) (S : Finset ι) :
     (ofERCs {α} : Grammar.Enumeration ι n).IsFeasible ↑S ↔
-      ((∃ l ∈ S, α l = .L) → ∃ w ∈ S, α w = .W) := by
+      ((∃ l ∈ S, α l = -1) → ∃ w ∈ S, α w = 1) := by
   classical
   constructor
   · rintro ⟨r, hr, k, hk⟩ ⟨l, hlS, hlL⟩
@@ -217,7 +217,7 @@ theorem isFeasible_ofERCs_singleton_iff {α : ERC ι}
   · intro hloc
     obtain ⟨r₀, hr₀⟩ := hα
     let key : ι → ℕ ×ₗ (ℕ ×ₗ Fin n) := fun i ↦
-      toLex (if i ∈ S then 0 else 1, toLex (if α i = .W then 0 else 1, r₀.symm i))
+      toLex (if i ∈ S then 0 else 1, toLex (if α i = 1 then 0 else 1, r₀.symm i))
     obtain ⟨r, hr⟩ := Ranking.Enumeration.exists_dominates_iff key (fun i j h ↦ r₀.symm.injective
       (congrArg Prod.snd (toLex_inj.mp (congrArg Prod.snd (toLex_inj.mp h))))) r₀.card_eq
     obtain ⟨k, hk⟩ := r.exists_take_eq S fun i hi j hj ↦
@@ -416,11 +416,11 @@ theorem exists_forall_isFeasible_singleton_not_isFeasible :
       (∀ α ∈ E, (ofERCs {α} : Grammar.Enumeration (Fin 4) 4).IsFeasible (S : Set (Fin 4))) ∧
         ¬ (ofERCs (E : Set (ERC (Fin 4))) : Grammar.Enumeration (Fin 4) 4).IsFeasible ↑S := by
   obtain ⟨r, hr⟩ : (linearExtensions (n := 4) ({
-      fun i ↦ if i = 0 then .W else if i = 1 then .L else if i = 2 then .W else .e,
-      fun i ↦ if i = 0 then .L else if i = 1 then .W else if i = 2 then .e else .W} :
+      fun i ↦ if i = 0 then 1 else if i = 1 then -1 else if i = 2 then 1 else 0,
+      fun i ↦ if i = 0 then -1 else if i = 1 then 1 else if i = 2 then 0 else 1} :
         Finset (ERC (Fin 4)))).Nonempty := by decide +kernel
-  refine ⟨{fun i ↦ if i = 0 then .W else if i = 1 then .L else if i = 2 then .W else .e,
-    fun i ↦ if i = 0 then .L else if i = 1 then .W else if i = 2 then .e else .W}, {0, 1},
+  refine ⟨{fun i ↦ if i = 0 then 1 else if i = 1 then -1 else if i = 2 then 1 else 0,
+    fun i ↦ if i = 0 then -1 else if i = 1 then 1 else if i = 2 then 0 else 1}, {0, 1},
     ⟨r, fun _ hα ↦ mem_linearExtensions.mp hr _ hα⟩, fun α hα ↦ ?_,
     by rw [isFeasible_ofERCs_coe_iff]; decide +kernel⟩
   rw [isFeasible_ofERCs_singleton_iff ⟨r, mem_linearExtensions.mp hr α hα⟩]
@@ -468,15 +468,15 @@ theorem mem_extent_ofAntimatroid (hE : A.E = Set.univ) :
       obtain ⟨rc, hroot, hcarrier⟩ := A.exists_rootedCircuit_of_critical
         (hE ▸ Set.finite_univ) Set.sdiff_subset ⟨hE ▸ Set.mem_univ _, hxP⟩ hcrit
       obtain ⟨w, hwW, hdom⟩ := (satisfiedBy_iff_dominance r _).mp (hsat _ ⟨rc, rfl⟩) rc.root
-        ((ofRootedCircuit_eq_L_iff rc rc.root).mpr rfl)
-      have hwP : w ∉ P := (hcarrier ((ofRootedCircuit_eq_W_iff rc w).mp hwW).1).2
+        ((ofRootedCircuit_eq_neg_one_iff rc rc.root).mpr rfl)
+      have hwP : w ∉ P := (hcarrier ((ofRootedCircuit_eq_one_iff rc w).mp hwW).1).2
       refine hwP ?_
       rw [hroot] at hdom
       simpa [P, Ranking.Enumeration.Dominates] using hdom
   · rintro hfeas α ⟨rc, rfl⟩
     rw [satisfiedBy_iff_dominance]
     intro l hl
-    obtain rfl := (ofRootedCircuit_eq_L_iff rc l).mp hl
+    obtain rfl := (ofRootedCircuit_eq_neg_one_iff rc l).mp hl
     set P : Set ι := ↑(r.take (r.symm rc.root).succ)
     have hmem : rc.root ∈ P ∩ rc.carrier := ⟨by simp [P], rc.root_mem⟩
     obtain ⟨w, hwmem, hwne⟩ : ∃ w ∈ P ∩ rc.carrier, w ≠ rc.root := by
@@ -484,7 +484,7 @@ theorem mem_extent_ofAntimatroid (hE : A.E = Set.univ) :
       push Not at hall
       exact rc.not_free ⟨_, hfeas _,
         Set.Subset.antisymm (Set.singleton_subset_iff.mpr hmem) fun w hw ↦ hall w hw⟩
-    refine ⟨w, (ofRootedCircuit_eq_W_iff rc w).mpr ⟨hwmem.2, hwne⟩, Fin.lt_def.mpr ?_⟩
+    refine ⟨w, (ofRootedCircuit_eq_one_iff rc w).mpr ⟨hwmem.2, hwne⟩, Fin.lt_def.mpr ?_⟩
     have hwlt : (r.symm w : ℕ) < r.symm rc.root + 1 := by simpa [P] using hwmem.1
     have hne : (r.symm w : ℕ) ≠ r.symm rc.root := fun h ↦ hwne (r.symm.injective (Fin.ext h))
     omega

@@ -6,8 +6,9 @@ public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Core.Order.OfLowerSets.Filter
 public import Linglib.Core.Order.SupClosed
 public import Linglib.Logic.Nonmonotonic.Ordering
+public import Linglib.Semantics.Questions.Partition.Answer
+public import Linglib.Semantics.Questions.Partition.OfProps
 public import Mathlib.Data.Set.Card
-public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -61,6 +62,8 @@ fail to give a compliant one where a compliant expressible order exists.
   and it passes to the relation *below or indistinguishable* to build the ordering source of an
   expressible order. Here that relation is the preorder itself. Nothing depends on the choice, since
   the truth of a counterfactual depends only on the strict part of the order.
+* Indistinguishability is the partition question that `L` raises, and the classes and saturations
+  are those of that question.
 * The truth condition is `Conditional.variablyStrictImp` at a single order with every world
   accessible, stated without the index of evaluation.
 * The closure of `L` under complement and arbitrary intersection is taken as two hypotheses.
@@ -94,12 +97,10 @@ variable {W : Type*} {L : Set (Set W)} {w z : W}
 
 /-- Definition (10): two worlds are indistinguishable when they satisfy the same expressible
 propositions. -/
-def indistinguishable (L : Set (Set W)) : Setoid W := Setoid.ker fun w ↦ {P ∈ L | w ∈ P}
+abbrev indistinguishable (L : Set (Set W)) : Setoid W := Setoid.ofProps L
 
 theorem indistinguishable_iff : indistinguishable L w z ↔ ∀ P ∈ L, w ∈ P ↔ z ∈ P :=
-  ⟨fun (h : {P ∈ L | w ∈ P} = {P ∈ L | z ∈ P}) P hP ↦
-      ⟨fun hw ↦ ((Set.ext_iff.1 h P).1 ⟨hP, hw⟩).2, fun hz ↦ ((Set.ext_iff.1 h P).2 ⟨hP, hz⟩).2⟩,
-    fun h ↦ Set.ext fun P ↦ and_congr_right fun hP ↦ h P hP⟩
+  Setoid.ofProps_iff
 
 -- (10): with `L` closed under complement, indistinguishability is the ordering `L` generates
 theorem le_iff_indistinguishable (hc : ∀ P ∈ L, Pᶜ ∈ L) :
@@ -235,47 +236,25 @@ def Compliant (L : Set (Set W)) (p q : Preorder W) : Prop :=
 
 /-! ### The optimal order (§3.2) -/
 
-/-- The class of the worlds indistinguishable from `x`. -/
-def cell (L : Set (Set W)) (x : W) : Set W := {w | indistinguishable L w x}
-
-@[simp] theorem mem_cell : w ∈ cell L x ↔ indistinguishable L w x := Iff.rfl
-
-theorem mem_cell_self (x : W) : x ∈ cell L x := (indistinguishable L).refl x
-
-theorem cell_congr (h : indistinguishable L x y) : cell L x = cell L y :=
-  Set.ext fun _ ↦ ⟨fun hw ↦ (indistinguishable L).trans hw h,
-    fun hw ↦ (indistinguishable L).trans hw ((indistinguishable L).symm h)⟩
-
-/-- The class of the worlds indistinguishable from some member of `Y`. -/
-def saturation (L : Set (Set W)) (Y : Set W) : Set W := {w | ∃ y ∈ Y, indistinguishable L w y}
-
 theorem mem_congr (hP : P ∈ L) (h : indistinguishable L w z) : w ∈ P ↔ z ∈ P :=
   indistinguishable_iff.1 h P hP
 
-theorem saturation_mem (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L) (Y : Set W) :
-    saturation L Y ∈ L :=
-  (mem_iff_forall_indistinguishable hc hI).2 fun _ _ h ⟨y, hy, hw⟩ ↦
-    ⟨y, hy, (indistinguishable L).trans ((indistinguishable L).symm h) hw⟩
-
-theorem cell_mem (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L) (x : W) : cell L x ∈ L :=
-  (mem_iff_forall_indistinguishable hc hI).2 fun _ _ h hw ↦
-    (indistinguishable L).trans ((indistinguishable L).symm h) hw
-
-theorem cell_union_cell_mem (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L) (x y : W) :
-    cell L x ∪ cell L y ∈ L :=
-  (mem_iff_forall_indistinguishable hc hI).2 fun _ _ h ↦
-    Or.imp (mem_congr (cell_mem hc hI x) h).1 (mem_congr (cell_mem hc hI y) h).1
+theorem mem_of_determines (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L)
+    (h : (indistinguishable L).Determines P) : P ∈ L :=
+  (mem_iff_forall_indistinguishable hc hI).2 fun _ _ hwz ↦ (h.iff hwz).1
 
 /-- Lemma (18): the optimal order puts `x` below `y` when *if `[x]` or `[y]`, then `[x]`* is
 true. -/
 @[reducible] def optimal (L : Set (Set W)) (p : Preorder W) : Preorder W :=
-  @Preorder.lift _ _ (@isPreferential_atBotOn _ _ p id).toPreorder (cell L)
+  @Preorder.lift _ _ (@isPreferential_atBotOn _ _ p id).toPreorder (indistinguishable L).cell
 
 theorem optimal_le_iff :
-    (optimal L p).le x y ↔ IsTrue p (cell L x ∪ cell L y) (cell L x) := Iff.rfl
+    (optimal L p).le x y ↔
+      IsTrue p ((indistinguishable L).cell x ∪ (indistinguishable L).cell y)
+        ((indistinguishable L).cell x) := Iff.rfl
 
 theorem optimal_le_of_indistinguishable (h : indistinguishable L x y) : (optimal L p).le x y := by
-  rw [optimal_le_iff, cell_congr h, Set.union_self]
+  rw [optimal_le_iff, Setoid.cell_eq_of_rel h, Set.union_self]
   exact self_mem_atBotOn
 
 theorem le_optimal (hc : ∀ P ∈ L, Pᶜ ∈ L) : ≤[L] ≤ optimal L p := fun _ _ h ↦
@@ -310,8 +289,9 @@ theorem optimal_lt_iff_of_le (hc : ∀ P ∈ L, Pᶜ ∈ L) (hq : ≤[L] ≤ q) 
     refine lt_of_le_not_ge (hxv.trans hvy) fun hyx ↦ hne ?_
     exact (indistinguishable L).symm (hvx y ((indistinguishable L).refl y) (hyx.trans hxv))
   · exact (indistinguishable L).symm hxy
-  · refine ⟨x, .inl (mem_cell_self x), hu.elim (fun hu ↦ hle ((indistinguishable L).symm hu))
-      fun hu ↦ h.le.trans (hle ((indistinguishable L).symm hu)), fun w hw hwx ↦ ?_⟩
+  · refine ⟨x, .inl ((indistinguishable L).mem_cell_self x),
+      hu.elim (fun hu ↦ hle ((indistinguishable L).symm hu)) fun hu ↦
+        h.le.trans (hle ((indistinguishable L).symm hu)), fun w hw hwx ↦ ?_⟩
     exact hw.resolve_right fun hwy ↦
       h.not_ge ((hle ((indistinguishable L).symm hwy)).trans hwx)
 
@@ -322,7 +302,9 @@ theorem exists_compliant_iff_optimal (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S 
   refine ⟨fun ⟨q, hq, h⟩ P hP Q hQ ↦ (h P hP Q hQ).trans ?_, fun h ↦ ⟨_, le_optimal hc, h⟩⟩
   refine forall_isTrue_iff_iff_lt.2 (fun x y ↦ ?_) P Q
   rw [← optimal_lt_iff_of_le hc hq, optimal_lt_iff, optimal_lt_iff, optimal_le_iff,
-    optimal_le_iff, h _ (cell_union_cell_mem hc hI x y) _ (cell_mem hc hI x)]
+    optimal_le_iff,
+    h _ (mem_of_determines hc hI ((Setoid.determines_cell x).union (Setoid.determines_cell y))) _
+      (mem_of_determines hc hI (Setoid.determines_cell x))]
 
 /-! ### The orders with no compliant expressible order (§4) -/
 
@@ -378,29 +360,34 @@ theorem exists_isTrue_and_not_optimal_iff (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : �
       obtain ⟨v, hva, hvy, -⟩ := exists_le_of_optimal_le hay ((indistinguishable L).refl y)
       exact haQ ((mem_congr hQ hva).1 (hyQ v ((mem_congr hP hva).2 haP) hvy))
   · rintro ⟨x, Y, h⟩
-    refine ⟨saturation L (insert x Y), saturation_mem hc hI _, saturation L Y,
-      saturation_mem hc hI _, isTrue_iff_lt.2 fun u hu ↦ ?_, fun h' ↦ ?_⟩
-    · have hmem {y : W} (hy : y ∈ Y) : y ∈ saturation L (insert x Y) :=
-        ⟨y, .inr hy, (indistinguishable L).refl y⟩
-      have hself {y : W} (hy : y ∈ Y) : y ∈ saturation L Y := ⟨y, hy, (indistinguishable L).refl y⟩
-      have hbelow {y z : W} (hy : y ∈ Y) (hz : z ∈ saturation L (insert x Y)) (hzy : p.lt z y) :
-          z ∈ saturation L Y := by
+    refine ⟨(indistinguishable L).saturation (insert x Y),
+      mem_of_determines hc hI (Setoid.determines_saturation _ _),
+      (indistinguishable L).saturation Y,
+      mem_of_determines hc hI (Setoid.determines_saturation _ _),
+      isTrue_iff_lt.2 fun u hu ↦ ?_, fun h' ↦ ?_⟩
+    · have hmem {y : W} (hy : y ∈ Y) : y ∈ (indistinguishable L).saturation (insert x Y) :=
+        ⟨y, .inr hy, rfl⟩
+      have hself {y : W} (hy : y ∈ Y) : y ∈ (indistinguishable L).saturation Y := ⟨y, hy, rfl⟩
+      have hbelow {y z : W} (hy : y ∈ Y)
+          (hz : z ∈ (indistinguishable L).saturation (insert x Y)) (hzy : p.lt z y) :
+          z ∈ (indistinguishable L).saturation Y := by
         obtain ⟨a, rfl | ha, hza⟩ := hz
-        exacts [absurd hzy (h.not_lt z hza y hy), ⟨a, ha, hza⟩]
+        exacts [absurd hzy (h.not_lt z (hs (Quotient.exact hza)) y hy), ⟨a, ha, hza⟩]
       by_cases hx : ∃ z, indistinguishable L z x ∧ (z = u ∨ p.lt z u)
       · obtain ⟨z, hz, hzu⟩ := hx
         obtain ⟨y, hy, hyz⟩ := h.exists_lt z hz
         exact ⟨y, hmem hy, .inr (hzu.elim (· ▸ hyz) (lt_trans hyz)), hself hy,
           fun w hw ↦ hbelow hy hw⟩
-      · have hu' {w : W} (hw : w ∈ saturation L (insert x Y)) (hwu : w = u ∨ p.lt w u) :
-            w ∈ saturation L Y := by
+      · have hu' {w : W} (hw : w ∈ (indistinguishable L).saturation (insert x Y))
+            (hwu : w = u ∨ p.lt w u) :
+            w ∈ (indistinguishable L).saturation Y := by
           obtain ⟨a, rfl | ha, hwa⟩ := hw
-          exacts [absurd ⟨w, hwa, hwu⟩ hx, ⟨a, ha, hwa⟩]
+          exacts [absurd ⟨w, hs (Quotient.exact hwa), hwu⟩ hx, ⟨a, ha, hwa⟩]
         exact ⟨u, hu, .inl rfl, hu' hu (.inl rfl), fun w hw hwu ↦ hu' hw (.inr hwu)⟩
-    · obtain ⟨v, hv, hvx, hvY⟩ := h' x ⟨x, .inl rfl, (indistinguishable L).refl x⟩
+    · obtain ⟨v, hv, hvx, hvY⟩ := h' x ⟨x, .inl rfl, rfl⟩
       obtain ⟨y, hy, hvy⟩ := hvY v hv ((optimal L p).le_refl v)
       exact h.not_optimal_le y hy
-        ((optimal L p).le_trans _ _ _ (optimal_le_of_indistinguishable (hs hvy)) hvx)
+        ((optimal L p).le_trans _ _ _ (optimal_le_of_indistinguishable (Quotient.exact hvy)) hvx)
 
 -- Result (31): a false counterfactual becomes true
 theorem exists_not_isTrue_and_optimal_iff (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L) :
@@ -439,28 +426,32 @@ theorem exists_not_isTrue_and_optimal_iff (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : �
         (p.le_trans _ _ _ (le_of_lt hzx') hx'.2.1)⟩
     exact (mem_congr hQ hxy).1 (hXQ hx)
   · rintro ⟨X, Y, h⟩
-    refine ⟨saturation L (X ∪ Y), saturation_mem hc hI _, saturation L X,
-      saturation_mem hc hI _, fun h' ↦ ?_, fun u hu ↦ ?_⟩
+    refine ⟨(indistinguishable L).saturation (X ∪ Y),
+      mem_of_determines hc hI (Setoid.determines_saturation _ _),
+      (indistinguishable L).saturation X,
+      mem_of_determines hc hI (Setoid.determines_saturation _ _), fun h' ↦ ?_, fun u hu ↦ ?_⟩
     · obtain ⟨x, hx⟩ := h.nonempty
       obtain ⟨v, -, hvx, ⟨x', hx', hvx'⟩, hv⟩ :=
-        isTrue_iff_lt.1 h' x ⟨x, .inl hx, (indistinguishable L).refl x⟩
+        isTrue_iff_lt.1 h' x ⟨x, .inl hx, rfl⟩
       obtain ⟨y, hy, hyv⟩ : ∃ y ∈ Y, p.lt y v := by
         rcases hvx with rfl | hvx
-        exacts [h.exists_lt_left v hx, h.exists_lt_of_lt v ⟨x', hx', hvx'⟩ ⟨x, hx, hvx⟩]
-      obtain ⟨a, ha, hya⟩ := hv y ⟨y, .inr hy, (indistinguishable L).refl y⟩ hyv
-      exact h.not_indistinguishable a ha y hy (hs hya)
-    · have hbelow {x z : W} (hx : x ∈ X) (hz : z ∈ saturation L (X ∪ Y))
-          (hzx : (optimal L p).le z x) : z ∈ saturation L X := by
+        exacts [h.exists_lt_left v hx,
+          h.exists_lt_of_lt v ⟨x', hx', hs (Quotient.exact hvx')⟩ ⟨x, hx, hvx⟩]
+      obtain ⟨a, ha, hya⟩ := hv y ⟨y, .inr hy, rfl⟩ hyv
+      exact h.not_indistinguishable a ha y hy (Quotient.exact hya)
+    · have hbelow {x z : W} (hx : x ∈ X) (hz : z ∈ (indistinguishable L).saturation (X ∪ Y))
+          (hzx : (optimal L p).le z x) : z ∈ (indistinguishable L).saturation X := by
         obtain ⟨a, ha | ha, hza⟩ := hz
         · exact ⟨a, ha, hza⟩
-        · exact absurd ((optimal L p).le_trans _ _ _ (optimal_le_of_indistinguishable (hs hza)) hzx)
+        · exact absurd ((optimal L p).le_trans _ _ _
+            (optimal_le_of_indistinguishable (Quotient.exact hza)) hzx)
             (h.not_optimal_le x hx a ha)
       obtain ⟨a, ha, hua⟩ := hu
       obtain ⟨x, hx, hxa⟩ : ∃ x ∈ X, (optimal L p).le x a :=
         ha.elim (fun ha ↦ ⟨a, ha, (optimal L p).le_refl a⟩)
           fun ha ↦ (h.exists_lt_right a ha).imp fun _ h ↦ ⟨h.1, h.2.2⟩
-      exact ⟨x, ⟨x, .inl hx, (indistinguishable L).refl x⟩, (optimal L p).le_trans _ _ _ hxa
-        (optimal_le_of_indistinguishable (hs hua)), fun w hw ↦ hbelow hx hw⟩
+      exact ⟨x, ⟨x, .inl hx, rfl⟩, (optimal L p).le_trans _ _ _ hxa
+        (optimal_le_of_indistinguishable (Quotient.exact hua)), fun w hw ↦ hbelow hx hw⟩
 
 /-- An order has a compliant expressible order just in case it is neither divergent nor
 alternating. -/
@@ -487,8 +478,9 @@ theorem isTrue_of_isTrue_optimal (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ 
       ⟨hA, w, hwA, hwP, p.le_trans _ _ _ hw hz'z⟩
     have heq : T z' = T z := Set.eq_of_subset_of_ncard_le hsub
       (not_lt.1 (hmin z' ⟨hz'P, p.le_trans _ _ _ hz'z hzu⟩)) (hT z)
-    obtain ⟨-, w, hwa, -, hw⟩ : cell L a ∈ T z' :=
-      heq ▸ ⟨cell_mem hc hI a, a, mem_cell_self a, haP, haz⟩
+    obtain ⟨-, w, hwa, -, hw⟩ : (indistinguishable L).cell a ∈ T z' :=
+      heq ▸ ⟨mem_of_determines hc hI (Setoid.determines_cell a), a,
+        (indistinguishable L).mem_cell_self a, haP, haz⟩
     exact ⟨w, hwa, hw⟩
   refine ⟨z, hzP, hzu, fun w hwP hwz ↦ ?_⟩
   obtain ⟨v, hvP, hvw, hvQ⟩ := h w hwP
@@ -627,17 +619,19 @@ theorem mem_iff_of_apply_eq (hP : P ∈ determinedBy f) (h : f x = f y) : x ∈ 
   mem_congr hP (indistinguishable_determinedBy_iff.2 h)
 
 theorem saturation_determinedBy (Y : Set W) :
-    saturation (determinedBy f) Y = f ⁻¹' (f '' Y) := by
+    (indistinguishable (determinedBy f)).saturation Y = f ⁻¹' (f '' Y) := by
   ext w
-  simp only [saturation, indistinguishable_determinedBy_iff, Set.mem_ofPred_eq, Set.mem_preimage,
-    Set.mem_image, eq_comm]
+  simp only [Setoid.mem_saturation, indistinguishable_determinedBy_iff, Set.mem_preimage,
+    Set.mem_image]
 
 /-! ### Other procedures (§3.3) -/
 
 -- (20): with every proposition replaced by its saturation, the order is expressible
 theorem le_ofLowerSets_image_saturation (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : ∀ S ⊆ L, ⋂₀ S ∈ L)
-    (O : Set (Set W)) : ≤[L] ≤ ≤[saturation L '' O] :=
-  ofLowerSets_anti (Set.image_subset_iff.2 fun P _ ↦ saturation_mem hc hI P)
+    (O : Set (Set W)) : ≤[L] ≤ ≤[(indistinguishable L).saturation '' O] :=
+  ofLowerSets_anti (Set.image_subset_iff.2 fun P _ ↦
+    mem_of_determines (P := (indistinguishable L).saturation P) hc hI
+      (Setoid.determines_saturation _ _))
 
 -- (21): with the inexpressible propositions dropped, the order is expressible
 theorem le_ofLowerSets_inter (O : Set (Set W)) : ≤[L] ≤ ≤[O ∩ L] :=
@@ -650,7 +644,8 @@ theorem infClosure_pair (P Q : Set W) : infClosure {P, Q} = {P, Q, P ∩ Q} := b
     Set.mem_insert_iff, or_assoc]
 
 theorem image_saturation_le_iff {O : Set (Set W)} :
-    (x ≤[saturation (determinedBy f) '' O] y) ↔ ∀ P ∈ O, f y ∈ f '' P → f x ∈ f '' P := by
+    (x ≤[(indistinguishable (determinedBy f)).saturation '' O] y) ↔
+      ∀ P ∈ O, f y ∈ f '' P → f x ∈ f '' P := by
   simp only [ofLowerSets_image_le_iff, saturation_determinedBy, Set.mem_preimage]
 
 theorem compliant_of_lt_iff {p q : Preorder W} (h : ∀ x y, p.lt x y ↔ q.lt x y) :
@@ -664,8 +659,9 @@ theorem not_compliant_image_saturation :
     let f : Fin 4 → Fin 2 := ![0, 0, 1, 1]
     let L := determinedBy f
     let O : Set (Set (Fin 4)) := {{0, 1, 2}, {0, 1, 3}}
-    ¬ Compliant L (≤[O]) (≤[saturation L '' O]) ∧ ¬ Compliant L (≤[O]) (≤[O ∩ L]) ∧
-      Compliant L (≤[O]) (≤[saturation L '' infClosure O]) := by
+    ¬ Compliant L (≤[O]) (≤[(indistinguishable L).saturation '' O]) ∧
+      ¬ Compliant L (≤[O]) (≤[O ∩ L]) ∧
+      Compliant L (≤[O]) (≤[(indistinguishable L).saturation '' infClosure O]) := by
   intro f L O
   have hO (a b : Fin 4) : (a <[O] b) ↔ (a = 0 ∨ a = 1) ∧ (b = 2 ∨ b = 3) := by
     simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,
@@ -676,7 +672,7 @@ theorem not_compliant_image_saturation :
       ext a
       simp only [Set.mem_inter_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
       revert a; decide]
-  have hS (a b : Fin 4) : ¬ (a <[saturation L '' O] b) := by
+  have hS (a b : Fin 4) : ¬ (a <[(indistinguishable L).saturation '' O] b) := by
     simp only [O, L, f, ofLowerSets_lt_iff, image_saturation_le_iff, Set.mem_insert_iff,
       Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.image_insert_eq, Set.image_singleton]
     revert a b; decide
@@ -700,7 +696,7 @@ theorem not_compliant_image_saturation :
     simp only [isTrue_iff_lt, hp, Set.mem_univ, true_and, forall_const, Set.mem_insert_iff,
       Set.mem_singleton_iff]
     decide
-  refine ⟨fun h ↦ hF (≤[saturation L '' O]) hS ((h _ hU _ h01).1 hT),
+  refine ⟨fun h ↦ hF (≤[(indistinguishable L).saturation '' O]) hS ((h _ hU _ h01).1 hT),
     fun h ↦ hF (≤[O ∩ L]) (fun a b ↦ ?_) ((h _ hU _ h01).1 hT),
     compliant_of_lt_iff fun a b ↦ (hO a b).trans ?_⟩
   · rw [hD, ofLowerSets_empty]
@@ -717,7 +713,8 @@ theorem not_compliant_image_saturation_infClosure :
     let f : Fin 3 → Fin 2 := ![0, 0, 1]
     let L := determinedBy f
     let O : Set (Set (Fin 3)) := {{0, 2}, {1}}
-    ¬ Compliant L (≤[O]) (≤[saturation L '' infClosure O]) ∧ Compliant L (≤[O]) (≤[∅]) := by
+    ¬ Compliant L (≤[O]) (≤[(indistinguishable L).saturation '' infClosure O]) ∧
+      Compliant L (≤[O]) (≤[∅]) := by
   intro f L O
   have hO (a b : Fin 3) : ¬ (a <[O] b) := by
     simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,
@@ -726,7 +723,7 @@ theorem not_compliant_image_saturation_infClosure :
   have hC : infClosure O = {{0, 2}, {1}, ∅} := by
     rw [infClosure_pair, show ({0, 2} ∩ {1} : Set (Fin 3)) = ∅ by simp]
   have hS (a b : Fin 3) :
-      (a <[saturation L '' infClosure O] b) ↔ (a = 0 ∨ a = 1) ∧ b = 2 := by
+      (a <[(indistinguishable L).saturation '' infClosure O] b) ↔ (a = 0 ∨ a = 1) ∧ b = 2 := by
     simp only [L, f, hC, ofLowerSets_lt_iff, image_saturation_le_iff,
       Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq,
       Set.image_insert_eq, Set.image_singleton, Set.image_empty, Set.mem_empty_iff_false]
@@ -748,7 +745,8 @@ theorem not_compliant_infClosure_inter :
     let f : Fin 3 → Fin 2 := ![0, 0, 1]
     let L := determinedBy f
     let O : Set (Set (Fin 3)) := {{0}, {1}}
-    ¬ Compliant L (≤[O]) (≤[infClosure O ∩ L]) ∧ Compliant L (≤[O]) (≤[saturation L '' O]) := by
+    ¬ Compliant L (≤[O]) (≤[infClosure O ∩ L]) ∧
+      Compliant L (≤[O]) (≤[(indistinguishable L).saturation '' O]) := by
   intro f L O
   have hO (a b : Fin 3) : (a <[O] b) ↔ (a = 0 ∨ a = 1) ∧ b = 2 := by
     simp only [O, ofLowerSets_lt_iff, ofLowerSets_le_iff, Set.mem_insert_iff,

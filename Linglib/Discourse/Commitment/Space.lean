@@ -136,6 +136,11 @@ def giRootIci : GaloisInsertion (fun C : Space S ↦ OrderDual.toDual C.root)
     (fun c : Sᵒᵈ ↦ Space.Ici (OrderDual.ofDual c)) :=
   gc_root_Ici.toGaloisInsertion fun _ ↦ le_rfl
 
+/-- A commitment space is closed under further commitment if and only if it consists of all the
+states above its root. -/
+theorem isUpperSet_iff_eq_Ici : IsUpperSet (C : Set S) ↔ C = Space.Ici C.root :=
+  ⟨fun h ↦ ext fun _ ↦ ⟨C.root_le, fun hd ↦ h hd C.root_mem⟩, fun h ↦ h ▸ IsUpperSet.Ici _⟩
+
 /-! ### Meta-speech acts -/
 
 /-- The **restriction** of `C` to `D` has the root of `C` and the members of `C` that belong to `D`.
@@ -204,6 +209,15 @@ theorem mem_question {P : Set S} : d ∈ C.question P ↔ d = C.root ∨ d ∈ C
 theorem question_eq_self {P : Set S} (h : ∃ p ∈ P, p ≤ C.root) : C.question P = C :=
   ext fun _ ↦ ⟨fun hd ↦ hd.elim (· ▸ C.root_mem) And.left, fun hd ↦
     let ⟨p, hp, hle⟩ := h; .inr ⟨hd, p, hp, hle.trans (C.root_le hd)⟩⟩
+
+/-- If the states of `C` other than the root are closed under further commitment, so are those of a
+question on `C`. -/
+theorem isUpperSet_question_sdiff_root (hC : IsUpperSet ((C : Set S) \ {C.root})) (P : Set S) :
+    IsUpperSet ((C.question P : Set S) \ {C.root}) := by
+  rintro d e hde ⟨hd, hdr : d ≠ C.root⟩
+  obtain ⟨hdC, p, hp, hpd⟩ := (C.mem_question.1 hd).resolve_left hdr
+  obtain ⟨heC, her⟩ := hC hde ⟨hdC, hdr⟩
+  exact ⟨.inr ⟨heC, p, hp, hpd.trans hde⟩, her⟩
 
 /-- The question with proposals `P ∪ Q` is the union of the questions with proposals `P` and `Q`
 ([krifka-2015] (31), (34)). -/
