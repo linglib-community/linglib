@@ -1121,7 +1121,7 @@ abbrev adjectives : ParentMap (Fin 4) := ⟨![0, 0, 0, 1], 0, by decide⟩
 -- the projective orders of the tree: two of the upper verb with the lower, six of the lower verb
 -- with its adverbs
 example : Nat.card {σ : Arrangement adverbs 4 // σ.IsProjective} = 12 := by
-  rw [card_isProjective (α := adverbs) (Fintype.card_fin 4)]
+  rw [Order.card_ordConnectedAlong_Ici (α := adverbs) (Fintype.card_fin 4)]
   decide
 
 /-- Table 3, adverbs: in free word order an order with two head-final dependencies is the shorter

@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Syntax.WordOrder.ProjectiveArrangement
+public import Linglib.Core.Combinatorics.Enumerative.TreeNumbering
+public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Tactic.DeriveFintype
@@ -57,7 +58,7 @@ order of their scope, and modifiers after it in the reverse order. -/
 theorem universal20 (hσ : σ.IsProjective) (hab : a < b) :
     (σ.Precedes a ⊤ → σ.Precedes b ⊤ → σ.Precedes a b) ∧
       (σ.Precedes ⊤ a → σ.Precedes ⊤ b → σ.Precedes b a) :=
-  isProjective_iff_of_linearOrder.1 hσ hab
+  (Set.forall_ordConnectedAlong_Ici_iff σ.injective).1 hσ hab
 
 /-- Once each modifier is known to precede or to follow the noun, exactly one scope-isomorphic
 order of the phrase remains. -/
@@ -65,7 +66,7 @@ theorem existsUnique_of_training [Fintype α] (hn : Fintype.card α = n)
     (s : Set {a : α // a ≠ ⊤}) :
     ∃! σ : Arrangement α n, σ.IsProjective ∧
       ∀ a : {a : α // a ≠ ⊤}, σ.Precedes ⊤ a ↔ a ∈ s := by
-  have h := (projectiveEquivSet hn).bijective.existsUnique s
+  have h := (Order.numberingEquivSet hn).bijective.existsUnique s
   obtain ⟨σ, hσ, hu⟩ := h
   refine ⟨σ, ⟨σ.2, fun a ↦ hσ ▸ Iff.rfl⟩, fun τ ⟨hτ, h⟩ ↦ ?_⟩
   exact congrArg Subtype.val (hu ⟨τ, hτ⟩ (Set.ext h))
@@ -79,7 +80,8 @@ structure IsNounFronting (e τ : Arrangement α n) : Prop where
 language with the noun first infers the mirror image of the native order. -/
 theorem eq_mirror_of_isInitial (he : e.IsProjective) (he' : e.IsFinal ⊤) (hσ : σ.IsProjective)
     (hσ' : σ.IsInitial ⊤) : σ = e.mirror :=
-  hσ.eq_of_forall_lt_iff (isProjective_mirror.2 he) fun a ↦ by
+  Equiv.eq_of_forall_lt_imp_lt fun _ _ ↦ Set.lt_of_forall_ordConnectedAlong_Ici σ.injective
+    e.mirror.injective hσ (isProjective_mirror.2 he) fun a ↦ by
     obtain rfl | ha := eq_or_ne a ⊤
     · simp
     · exact iff_of_true (isInitial_iff.1 hσ' a ha) (isInitial_iff.1 (isInitial_mirror.2 he') a ha)
@@ -153,7 +155,7 @@ theorem not_isProjective_kikuyu : ¬ kikuyu.IsProjective :=
 
 -- Fig. 2
 theorem card_isProjective_word : Nat.card {σ : Arrangement Word 4 // σ.IsProjective} = 8 :=
-  card_isProjective_of_linearOrder rfl
+  Order.card_ordConnectedAlong_Ici_of_linearOrder rfl
 
 /-- The English and the Thai order are the only scope-isomorphic orders with the noun at an
 edge. -/
@@ -163,7 +165,7 @@ theorem isProjective_and_peripheral_iff {σ : Arrangement Word 4} :
   constructor
   · rintro ⟨h, hi | hi⟩
     · exact .inr (mirror_english ▸ eq_mirror_of_isInitial isProjective_english hf h hi)
-    · refine .inl (ext_of_lt fun x y hxy ↦ strictMono_english ?_)
+    · refine .inl (Equiv.eq_of_forall_lt_imp_lt fun x y hxy ↦ strictMono_english ?_)
       exact (isProjective_and_isFinal_top_iff.1 ⟨h, hi⟩).lt_iff_lt.1 hxy
   · rintro (rfl | rfl)
     exacts [⟨isProjective_english, .inr hf⟩, ⟨isProjective_thai, .inl (by decide)⟩]

@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Crossings
 public import Linglib.Core.Order.ForestOrder
+public import Linglib.Core.Order.OrdConnected
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Data.Finset.Lattice.Fold
@@ -50,8 +51,8 @@ is the head.
 ## Main statements
 
 * `WordOrder.Arrangement.isProjective_iff_forall_covBy`: projectivity stated arc by arc.
-* `WordOrder.Arrangement.isProjective_iff_of_linearOrder`: projective arrangements of a chain are
-  those in which lower words stand closer to the lowest one.
+* `WordOrder.Arrangement.isProjective_and_isFinal_top_iff`: the projective arrangement of a chain
+  that ends in the lowest word is the one in the order of dominance.
 * `WordOrder.Arrangement.isProjective_iff_gapDegree_eq_zero`,
   `WordOrder.Arrangement.isPlanar_iff_crossings_eq_zero`: each constraint is the least value of a
   count.
@@ -63,6 +64,11 @@ is the head.
   the root is projective.
 * `WordOrder.Arrangement.isProjective_mirror`, `WordOrder.Arrangement.isPlanar_mirror`: the mirror
   image of a sentence is projective or planar exactly when the sentence is.
+
+## Implementation notes
+
+Projectivity is the condition that every `Set.Ici v` is order-connected along `σ`, for which
+`Linglib/Core/Combinatorics/Enumerative/TreeNumbering.lean` counts the arrangements of a tree.
 
 ## References
 
@@ -82,27 +88,20 @@ variable {α : Type*} [PartialOrder α] {n : ℕ}
 
 /-- An arrangement of a tree is projective when the positions of each word and the words it
 dominates are order-connected. -/
-def IsProjective (σ : Arrangement α n) : Prop := ∀ a, (σ '' Set.Ici a).OrdConnected
+abbrev IsProjective (σ : Arrangement α n) : Prop := ∀ a, (Set.Ici a).OrdConnectedAlong σ
 
 variable {σ : Arrangement α n} {a b v w x y z : α}
 
 theorem isProjective_iff : σ.IsProjective ↔
-    ∀ a x, a ≤ x → ∀ y, a ≤ y → ∀ z, σ x ≤ σ z → σ z ≤ σ y → a ≤ z := by
-  refine forall_congr' fun a ↦ ?_
-  rw [Set.ordConnected_def]
-  constructor
-  · intro h x hx y hy z h₁ h₂
-    simpa using h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ ⟨h₁, h₂⟩
-  · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ k ⟨h₁, h₂⟩
-    obtain ⟨z, rfl⟩ := σ.surjective k
-    exact ⟨z, h x hx y hy z h₁ h₂, rfl⟩
+    ∀ a x, a ≤ x → ∀ y, a ≤ y → ∀ z, σ x ≤ σ z → σ z ≤ σ y → a ≤ z :=
+  forall_congr' fun _ ↦ Set.ordConnectedAlong_iff
 
 instance [Fintype α] [DecidableLE α] (σ : Arrangement α n) : Decidable σ.IsProjective :=
   decidable_of_iff _ isProjective_iff.symm
 
 theorem IsProjective.le_of_mem_uIcc (h : σ.IsProjective) (hx : a ≤ x) (hy : a ≤ y)
     (hz : σ z ∈ Set.uIcc (σ x) (σ y)) : a ≤ z := by
-  simpa using (h a).uIcc_subset ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ hz
+  simpa using ((Set.ordConnectedAlong_equiv_iff σ).1 (h a)).uIcc_subset ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ hz
 
 /-- An arrangement is projective exactly when every word between the ends of an arc is dominated by
 the head. -/
@@ -138,49 +137,12 @@ bottom of the tree, `⊤`. -/
 
 section LinearOrder
 
-variable {α : Type*} [LinearOrder α] [OrderTop α] {σ τ : Arrangement α n} {a b : α}
-
-/-- An arrangement of a chain is projective exactly when, on each side of the lowest word, the
-words stand closer to it the lower they are. -/
-theorem isProjective_iff_of_linearOrder : σ.IsProjective ↔ ∀ ⦃a b⦄, a < b →
-    (σ a < σ ⊤ → σ b < σ ⊤ → σ a < σ b) ∧ (σ ⊤ < σ a → σ ⊤ < σ b → σ b < σ a) := by
-  rw [isProjective_iff]
-  refine ⟨fun h a b hab ↦ ⟨fun ha _ ↦ ?_, fun ha _ ↦ ?_⟩, fun h a x hx y hy z h₁ h₂ ↦ ?_⟩
-  · by_contra hc
-    exact hab.not_ge (h b b le_rfl ⊤ le_top a (not_lt.1 hc) ha.le)
-  · by_contra hc
-    exact hab.not_ge (h b ⊤ le_top b le_rfl a ha.le (not_lt.1 hc))
-  · by_contra hz
-    have hzx := (not_le.1 hz).trans_le hx
-    have hzy := (not_le.1 hz).trans_le hy
-    rcases lt_or_gt_of_ne (σ.injective.ne (ne_top_of_lt hzx)) with hc | hc
-    · exact h₁.not_gt ((h hzx).1 hc (h₁.trans_lt hc))
-    · exact h₂.not_gt ((h hzy).2 hc (hc.trans_le h₂))
-
-/-- A projective arrangement of a chain is determined by which words follow the lowest one. -/
-theorem IsProjective.eq_of_forall_lt_iff (hσ : σ.IsProjective) (hτ : τ.IsProjective)
-    (h : ∀ a, σ ⊤ < σ a ↔ τ ⊤ < τ a) : σ = τ := by
-  have h' : ∀ a, σ a < σ ⊤ → τ a < τ ⊤ := fun a ha ↦
-    (not_lt.1 ((h a).not.1 ha.not_gt)).lt_of_ne (τ.injective.ne fun e ↦ ha.ne (congrArg σ e))
-  rw [isProjective_iff_of_linearOrder] at hσ hτ
-  refine ext_of_lt fun x y hxy ↦ ?_
-  have hne : x ≠ y := fun e ↦ hxy.ne (congrArg σ e)
-  rcases lt_trichotomy (σ x) (σ ⊤) with hx | hx | hx
-  · rcases lt_trichotomy (σ y) (σ ⊤) with hy | hy | hy
-    · exact (hτ ((lt_or_gt_of_ne hne).resolve_right fun e ↦ hxy.not_gt ((hσ e).1 hy hx))).1
-        (h' x hx) (h' y hy)
-    · exact σ.injective hy ▸ h' x hx
-    · exact (h' x hx).trans ((h y).1 hy)
-  · rw [σ.injective hx] at hxy ⊢
-    exact (h y).1 hxy
-  · have hy := hx.trans hxy
-    exact (hτ ((lt_or_gt_of_ne hne).resolve_left fun e ↦ hxy.not_gt ((hσ e).2 hx hy))).2
-      ((h y).1 hy) ((h x).1 hx)
+variable {α : Type*} [LinearOrder α] [OrderTop α] {σ : Arrangement α n}
 
 /-- In the projective arrangement of a chain that ends in the lowest word, higher words come
 first. -/
 theorem isProjective_and_isFinal_top_iff : σ.IsProjective ∧ σ.IsFinal ⊤ ↔ StrictMono σ := by
-  rw [isProjective_iff_of_linearOrder, isFinal_iff]
+  rw [IsProjective, Set.forall_ordConnectedAlong_Ici_iff σ.injective, isFinal_iff]
   refine ⟨fun ⟨h, hf⟩ a b hab ↦ ?_, fun h ↦ ⟨fun a b hab ↦ ⟨fun _ _ ↦ h hab, fun ha ↦ ?_⟩,
     fun y hy ↦ h (lt_top_iff_ne_top.2 hy)⟩⟩
   · obtain rfl | hb := eq_or_ne b ⊤
@@ -238,7 +200,7 @@ theorem gapDegreeAt_eq_zero_iff : σ.gapDegreeAt v = 0 ↔ (σ '' Set.Ici v).Ord
 /-- Projectivity is gap degree zero. -/
 theorem isProjective_iff_gapDegree_eq_zero : σ.IsProjective ↔ σ.gapDegree = 0 := by
   rw [gapDegree, ← Nat.bot_eq_zero, Finset.sup_eq_bot_iff]
-  simp [IsProjective, gapDegreeAt_eq_zero_iff]
+  simp [IsProjective, gapDegreeAt_eq_zero_iff, Set.ordConnectedAlong_equiv_iff]
 
 end GapDegree
 

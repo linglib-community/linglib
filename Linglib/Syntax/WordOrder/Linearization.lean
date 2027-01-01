@@ -5,8 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.Enumerative.TreeNumbering
 public import Linglib.Syntax.WordOrder.DirectionPattern
-public import Linglib.Syntax.WordOrder.ProjectiveArrangement
+public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.UniformOn
@@ -70,14 +71,16 @@ theorem exists_isProjective_headDirection_eq [Fintype V] [OrderBot V] [PredOrder
   -- around `v`: the dependents before `v`, then `v`, then the dependents after it
   let side (v w : V) : ℕ := if w = v then 1 else if d (v, w) = .headFinal then 0 else 2
   let key (v w : V) : ℕ ×ₗ Fin (Fintype.card V) := toLex (side v w, Fintype.equivFin V w)
-  have hkey : ∀ v, Function.Injective fun w : nbhd v ↦ key v w := fun v a b h ↦
+  have hkey : ∀ v, Function.Injective fun w : Order.coverFinset v ↦ key v w := fun v a b h ↦
     Subtype.ext ((Fintype.equivFin V).injective (Prod.ext_iff.1 (toLex.injective h)).2)
-  let o : LocalOrders V := fun v ↦ .ofInjective _ (hkey v) (Fintype.card_coe _)
-  refine ⟨arrange hn o, isProjective_arrange hn o, fun v w h ↦ ?_⟩
+  let o : Order.LocalNumbering V := fun v ↦
+    Fintype.equivFinOfInjective _ (hkey v) (Fintype.card_coe _)
+  refine ⟨Order.glueNumbering hn o, Order.ordConnectedAlong_glueNumbering hn o, fun v w h ↦ ?_⟩
   have hwv : w ≠ v := h.ne'
-  have hlt := arrange_lt_iff hn o (v := v) (x := ⟨v, by simp⟩) (y := ⟨w, by simp [h]⟩)
-  have hdir : arrange hn o v < arrange hn o w ↔ d (v, w) = .headInitial := by
-    refine hlt.trans ((Arrangement.ofInjective_lt_iff _ _).trans ?_)
+  have hlt := Order.glueNumbering_lt_iff hn o (v := v) (x := ⟨v, by simp⟩) (y := ⟨w, by simp [h]⟩)
+  have hdir : Order.glueNumbering hn o v < Order.glueNumbering hn o w ↔
+      d (v, w) = .headInitial := by
+    refine hlt.trans ((Fintype.equivFinOfInjective_lt_iff _ _).trans ?_)
     cases hd : d (v, w) <;> simp [key, side, hwv, hd, Prod.Lex.toLex_lt_toLex]
   cases hd : d (v, w)
   · exact Arrangement.headDirection_eq_headInitial.2 (hdir.2 hd)

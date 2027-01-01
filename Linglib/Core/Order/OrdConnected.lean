@@ -39,6 +39,10 @@ map is contiguous if and only if some monotone map to `ℕ` has the same kernel.
   containing `⊥`.
 * `Set.strictMono_or_strictAnti_iff_ordConnectedAlong`: the maps along which every covering pair is
   order-connected are the strictly monotone and the strictly antitone ones.
+* `Set.forall_ordConnectedAlong_Ici_iff`: the injections from a linear order with a greatest element
+  along which every `Set.Ici a` is order-connected.
+* `Set.lt_of_forall_ordConnectedAlong_Ici`: the order such an injection induces is determined by the
+  elements it puts above `⊤`.
 * `Set.not_ordConnectedAlong_of_surjective`: two Boolean maps whose values combine freely do not
   both have fibres order-connected along a map to a linear order.
 -/
@@ -280,6 +284,10 @@ theorem ordConnectedAlong_comp_equiv {γ : Type*} [Preorder β] (e : γ ≃ α) 
     {S : Set γ} : S.OrdConnectedAlong (f ∘ e) ↔ (e '' S).OrdConnectedAlong f := by
   simp [ordConnectedAlong_iff, e.forall_congr_left, e.image_eq_preimage_symm]
 
+theorem ordConnectedAlong_equiv_iff [Preorder β] (e : α ≃ β) :
+    S.OrdConnectedAlong e ↔ (e '' S).OrdConnected :=
+  (ordConnectedAlong_comp_equiv e (f := id)).trans ordConnectedAlong_id
+
 section LinearOrder
 
 variable [LinearOrder α] [LinearOrder β] {f : α → β}
@@ -356,5 +364,55 @@ theorem not_ordConnectedAlong_of_surjective [LinearOrder β] (f : α → β) {φ
   · have := ordConnectedAlong_iff.1 (hψ y) (w x y) (hw x y).2 (w (!x) y) (hw (!x) y).2 (w x (!y))
       (hm (x, !y)) hle
     simp [(hw x (!y)).2] at this
+
+/-! ### Upper sets of a linear order along a map -/
+
+section OrderTop
+
+variable {α β γ : Type*} [LinearOrder α] [OrderTop α] [LinearOrder β] [LinearOrder γ] {f : α → β}
+  {g : α → γ}
+
+/-- The sets `Set.Ici a` of a linear order with a greatest element are order-connected along an
+injection exactly when, on each side of the value of `⊤`, greater elements have nearer values. -/
+theorem forall_ordConnectedAlong_Ici_iff (hf : Function.Injective f) :
+    (∀ a, (Ici a).OrdConnectedAlong f) ↔ ∀ ⦃a b⦄, a < b →
+      (f a < f ⊤ → f b < f ⊤ → f a < f b) ∧ (f ⊤ < f a → f ⊤ < f b → f b < f a) := by
+  simp only [ordConnectedAlong_iff, mem_Ici]
+  refine ⟨fun h a b hab ↦ ⟨fun ha _ ↦ ?_, fun ha _ ↦ ?_⟩, fun h a x hx y hy z h₁ h₂ ↦ ?_⟩
+  · by_contra hc
+    exact hab.not_ge (h b b le_rfl ⊤ le_top a (not_lt.1 hc) ha.le)
+  · by_contra hc
+    exact hab.not_ge (h b ⊤ le_top b le_rfl a ha.le (not_lt.1 hc))
+  · by_contra hz
+    have hzx := (not_le.1 hz).trans_le hx
+    have hzy := (not_le.1 hz).trans_le hy
+    rcases lt_or_gt_of_ne (hf.ne (ne_top_of_lt hzx)) with hc | hc
+    · exact h₁.not_gt ((h hzx).1 hc (h₁.trans_lt hc))
+    · exact h₂.not_gt ((h hzy).2 hc (hc.trans_le h₂))
+
+/-- Two injections along which the sets `Set.Ici a` are order-connected induce the same order if
+they put the same elements above `⊤`. -/
+theorem lt_of_forall_ordConnectedAlong_Ici (hf : Function.Injective f)
+    (hg : Function.Injective g) (hf' : ∀ a, (Ici a).OrdConnectedAlong f)
+    (hg' : ∀ a, (Ici a).OrdConnectedAlong g) (h : ∀ a, f ⊤ < f a ↔ g ⊤ < g a) {x y : α}
+    (hxy : f x < f y) : g x < g y := by
+  have h' : ∀ a, f a < f ⊤ → g a < g ⊤ := fun a ha ↦
+    (not_lt.1 ((h a).not.1 ha.not_gt)).lt_of_ne (hg.ne fun e ↦ ha.ne (congrArg f e))
+  rw [forall_ordConnectedAlong_Ici_iff hf] at hf'
+  rw [forall_ordConnectedAlong_Ici_iff hg] at hg'
+  have hne : x ≠ y := fun e ↦ hxy.ne (congrArg f e)
+  rcases lt_trichotomy (f x) (f ⊤) with hx | hx | hx
+  · rcases lt_trichotomy (f y) (f ⊤) with hy | hy | hy
+    · exact (hg' ((lt_or_gt_of_ne hne).resolve_right fun e ↦ hxy.not_gt ((hf' e).1 hy hx))).1
+        (h' x hx) (h' y hy)
+    · exact hf hy ▸ h' x hx
+    · exact (h' x hx).trans ((h y).1 hy)
+  · rw [hf hx] at hxy ⊢
+    exact (h y).1 hxy
+  · have hy := hx.trans hxy
+    exact (hg' ((lt_or_gt_of_ne hne).resolve_left fun e ↦ hxy.not_gt ((hf' e).2 hx hy))).2
+      ((h y).1 hy) ((h x).1 hx)
+
+end OrderTop
 
 end Set

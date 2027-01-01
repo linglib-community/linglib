@@ -84,7 +84,7 @@ theorem isString_iff_connected {s : Set α} :
 theorem isComponent_of_isConstituent [Finite α] [PredOrder α] (hP : σ.IsProjective) {s : Set α}
     (h : IsConstituent s) : IsComponent σ s := by
   obtain ⟨v, rfl⟩ := h
-  exact ⟨isCatena_Ici v, Set.nonempty_Ici, hP v⟩
+  exact ⟨isCatena_Ici v, Set.nonempty_Ici, (Set.ordConnectedAlong_equiv_iff σ).1 (hP v)⟩
 
 end Units
 

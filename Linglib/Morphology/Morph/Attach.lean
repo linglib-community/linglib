@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Order.OrdConnected
 public import Linglib.Morphology.Morph.Basic
 public import Mathlib.Data.Set.Card
 
@@ -51,6 +52,10 @@ The order of attachment is a list, and no type of bracketed structures is define
 in which every step attaches one affix is its root with the list of its affixes, and its
 constituents are the nonempty initial segments of the root followed by the affixes. The side of an
 item is optional, since a morph bound on no side, an infix or a free form, is not attached.
+
+The characterization of the forms is a case of a theorem on linear orders. Ordered with the root
+greatest and later affixes lower, the items have the constituents as their sets `Set.Ici a`, and an
+order in which these are uninterrupted is determined by the items that follow the root.
 
 ## References
 
@@ -207,6 +212,71 @@ theorem isInfix_attachAll_append (side? : α → Option Side) (root : α) (as bs
     split
     exacts [(suffix_cons _ _).isInfix, (prefix_append _ _).isInfix, infix_rfl]
 
+section Linearization
+
+variable [DecidableEq α]
+
+/-- Two arrangements of the same distinct items that order them alike are equal. -/
+private theorem eq_of_idxOf_lt {v : List α} (hv : v.Nodup) (hw : w.Nodup) (hp : v ~ w)
+    (h : ∀ x ∈ v, ∀ y ∈ v, v.idxOf x < v.idxOf y → w.idxOf x < w.idxOf y) : v = w := by
+  refine hp.eq_of_pairwise (le := fun x y ↦ w.idxOf x < w.idxOf y)
+    (fun _ _ _ _ h₁ h₂ ↦ (h₁.asymm h₂).elim) ?_ ?_ <;>
+    refine pairwise_iff_getElem.2 fun i j hi hj hij ↦ ?_
+  · exact h _ (getElem_mem hi) _ (getElem_mem hj) (by rwa [hv.idxOf_getElem, hv.idxOf_getElem])
+  · rwa [hw.idxOf_getElem, hw.idxOf_getElem]
+
+/-- With the root as the greatest item, the constituents are the sets `Set.Ici i`, and a sequence
+in which they are uninterrupted stretches is one along which these sets are order-connected. -/
+private theorem ordConnectedAlong_idxOf {l : List α} (hw : w.Nodup) (hp : w ~ l)
+    (h : ∀ u, u <+: l → ∃ v, v ~ u ∧ v <:+: w) (i : (Fin l.length)ᵒᵈ) :
+    (Set.Ici i).OrdConnectedAlong fun j : (Fin l.length)ᵒᵈ ↦ w.idxOf l[j.ofDual] := by
+  obtain ⟨v, hv, s, t, rfl⟩ := h _ (take_prefix (i.ofDual + 1) l)
+  have hl := hp.nodup_iff.1 hw
+  have hmem (j : (Fin l.length)ᵒᵈ) : l[j.ofDual] ∈ v ↔ i ≤ j := by
+    rw [hv.mem_iff, ← OrderDual.ofDual_le_ofDual, mem_take_iff_getElem]
+    constructor
+    · rintro ⟨k, hk, e⟩
+      have := (hl.getElem_inj_iff (hi := by omega)).1 e
+      exact Fin.le_def.2 (by omega)
+    · exact fun hj ↦ ⟨j.ofDual, by have := Fin.le_def.1 hj; omega, rfl⟩
+  have hpos (x : α) (hx : x ∈ s ++ v ++ t) : x ∈ v ↔
+      s.length ≤ (s ++ v ++ t).idxOf x ∧ (s ++ v ++ t).idxOf x < s.length + v.length := by
+    have hd := nodup_append.1 hw
+    have hd' := nodup_append.1 hd.1
+    rw [idxOf_append, idxOf_append]
+    have h₁ : x ∈ s → idxOf x s < s.length := idxOf_lt_length_of_mem
+    have h₂ : x ∈ v → idxOf x v < v.length := idxOf_lt_length_of_mem
+    have h₃ : x ∈ s → x ∉ v := fun hs hv ↦ hd'.2.2 x hs x hv rfl
+    grind
+  refine Set.ordConnectedAlong_iff.2 fun a ha b hb c hac hcb ↦ ?_
+  have hm (j : (Fin l.length)ᵒᵈ) : l[j.ofDual] ∈ s ++ v ++ t := hp.mem_iff.2 (getElem_mem _)
+  have ha' := (hpos _ (hm a)).1 ((hmem a).2 ha)
+  have hb' := (hpos _ (hm b)).1 ((hmem b).2 hb)
+  exact (hmem c).1 ((hpos _ (hm c)).2 ⟨ha'.1.trans hac, hcb.trans_lt hb'.2⟩)
+
+private theorem idxOf_root_lt_iff {side : α → Side} (h : (root :: as).Nodup) (ha : a ∈ as) :
+    (attachAll (some ∘ side) root as).idxOf root < (attachAll (some ∘ side) root as).idxOf a ↔
+      side a = .after := by
+  have hr : root ∉ as := (nodup_cons.1 h).1
+  have hne : root ≠ a := fun e ↦ hr (e ▸ ha)
+  rw [attachAll_eq, idxOf_append_of_notMem (by simp [hr]), idxOf_cons_self, idxOf_append,
+    idxOf_cons_ne _ hne]
+  cases hs : side a
+  · have := idxOf_lt_length_of_mem (l := (as.filter ((some ∘ side) · = some .before)).reverse)
+      (a := a) (by simp [ha, hs])
+    simp [ha, hs] at this ⊢
+    omega
+  · simp [hs]
+
+end Linearization
+
+/-- A constituent of a structure is an uninterrupted stretch of its form. -/
+theorem exists_perm_isInfix_attachAll (side : α → Side) {u : List α} (hu : u <+: root :: as) :
+    ∃ v, v ~ u ∧ v <:+: attachAll (some ∘ side) root as := by
+  obtain rfl | ⟨u, rfl, bs, rfl⟩ := prefix_cons_iff.1 hu
+  · exact ⟨[], .refl _, nil_infix⟩
+  · exact ⟨_, attachAll_some_comp_perm side root u, isInfix_attachAll_append ..⟩
+
 /-- A sequence is the form of an attachment for some choice of sides exactly when it has as many
 items as the structure and each constituent, an initial segment of the root followed by the affixes,
 is an uninterrupted stretch of it. -/
@@ -216,48 +286,33 @@ theorem exists_attachAll_eq_iff (h : (root :: as).Nodup) :
   classical
   constructor
   · rintro ⟨side, rfl⟩
-    refine ⟨by simpa using (attachAll_some_comp_perm side root as).length_eq, fun u hu ↦ ?_⟩
-    obtain rfl | ⟨u, rfl, bs, rfl⟩ := prefix_cons_iff.1 hu
-    · exact ⟨[], .refl _, nil_infix⟩
-    · exact ⟨_, attachAll_some_comp_perm side root u, isInfix_attachAll_append ..⟩
+    exact ⟨by simpa using (attachAll_some_comp_perm side root as).length_eq,
+      fun u hu ↦ exists_perm_isInfix_attachAll side hu⟩
   · rintro ⟨hl, hw⟩
-    induction as using List.reverseRecOn generalizing w with
-    | nil =>
-      obtain ⟨v, hv, hi⟩ := hw [root] prefix_rfl
-      rw [perm_singleton.1 hv] at hi
-      exact ⟨fun _ ↦ .after, hi.eq_of_length (by simpa using hl.symm)⟩
-    | append_singleton as a ih =>
-      rw [← cons_append] at h hw
-      have ha : a ∉ root :: as := fun ha ↦ (nodup_append.1 h).2.2 a ha a (by simp) rfl
-      obtain ⟨v, hv, s, t, rfl⟩ := hw (root :: as) (prefix_append _ _)
-      obtain ⟨x, hx, hi⟩ := hw _ prefix_rfl
-      obtain rfl := hi.eq_of_length (hx.length_eq.trans (by simpa using hl.symm))
-      have hav : a ∉ v := fun h ↦ ha (hv.subset h)
-      -- the rest of the sequence is the last affix
-      have hst : s ++ t = [a] := by
-        refine perm_singleton.1 ((perm_append_left_iff v).1 ?_)
-        refine .trans ?_ (hx.trans (hv.symm.append_right [a]))
-        rw [← append_assoc]
-        exact perm_append_comm.append_right t
-      have hf : (s ++ v ++ t).filter (· ≠ a) = v := by
-        rw [filter_append, filter_append, show v.filter (· ≠ a) = v from
-          filter_eq_self.2 fun b hb ↦ decide_eq_true (ne_of_mem_of_not_mem hb hav)]
-        obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := append_eq_singleton_iff.1 hst <;> simp
-      obtain ⟨side, hside⟩ := ih (nodup_append.1 h).1 (w := v) (by simpa using hv.length_eq)
-        fun u hu ↦ by
-          obtain ⟨v', hu', hi'⟩ := hw u (hu.trans (prefix_append _ _))
-          have hv' : v'.filter (· ≠ a) = v' :=
-            filter_eq_self.2 fun b hb ↦ decide_eq_true
-              (ne_of_mem_of_not_mem (hu.subset (hu'.subset hb)) ha)
-          exact ⟨v', hu', hv' ▸ hf ▸ hi'.filter (· ≠ a)⟩
-      have key (s : Side) : attachAll (some ∘ Function.update side a s) root as = v := by
-        rw [← hside]
-        refine attachAll_congr fun b hb ↦ ?_
-        have : b ≠ a := by rintro rfl; exact ha (mem_cons_of_mem _ hb)
-        simp [this]
-      obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := append_eq_singleton_iff.1 hst
-      · exact ⟨Function.update side a .after, by rw [attachAll_concat, key]; simp [attach]⟩
-      · exact ⟨Function.update side a .before, by rw [attachAll_concat, key]; simp [attach]⟩
+    obtain ⟨v, hv, hi⟩ := hw _ prefix_rfl
+    obtain rfl := hi.eq_of_length (hv.length_eq.trans (by simpa using hl.symm))
+    -- the form with the sides of `v` and `v` itself put the same affixes after the root
+    let side (a : α) : Side := if v.idxOf root < v.idxOf a then .after else .before
+    have hp := attachAll_some_comp_perm side root as
+    have hn := hp.nodup_iff.2 h
+    refine ⟨side, (eq_of_idxOf_lt (hv.nodup_iff.2 h) hn (hv.trans hp.symm)
+      fun x hx y hy hxy ↦ ?_).symm⟩
+    obtain ⟨i, hi, rfl⟩ := getElem_of_mem (hv.mem_iff.1 hx)
+    obtain ⟨j, hj, rfl⟩ := getElem_of_mem (hv.mem_iff.1 hy)
+    have hinj {w : List α} (hw : w ~ root :: as) : Function.Injective
+        fun k : (Fin (root :: as).length)ᵒᵈ ↦ w.idxOf (root :: as)[k.ofDual] := fun k k' e ↦
+      OrderDual.ofDual.injective <| Fin.ext <| (h.getElem_inj_iff).1 <|
+        (idxOf_inj (hw.mem_iff.2 (getElem_mem _))).1 e
+    refine Set.lt_of_forall_ordConnectedAlong_Ici (hinj hv) (hinj hp)
+      (ordConnectedAlong_idxOf (hv.nodup_iff.2 h) hv hw)
+      (ordConnectedAlong_idxOf hn hp fun u ↦ exists_perm_isInfix_attachAll side) (fun k ↦ ?_)
+      (x := .toDual ⟨i, hi⟩) (y := .toDual ⟨j, hj⟩) hxy
+    change v.idxOf root < _ ↔ (attachAll (some ∘ side) root as).idxOf root < _
+    obtain ⟨_ | k, hk⟩ := k
+    · exact iff_of_false (lt_irrefl _) (lt_irrefl _)
+    · refine .trans ?_ (idxOf_root_lt_iff h (getElem_mem (Nat.lt_of_succ_lt_succ hk))).symm
+      simp only [side, ite_eq_left_iff, reduceCtorEq, imp_false, not_not]
+      rfl
 
 /-- Distinct affixes have one form for each choice of sides, so `n` of them have `2 ^ n`. -/
 theorem ncard_range_attachAll (h : (root :: as).Nodup) :
