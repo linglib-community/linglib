@@ -186,9 +186,7 @@ import Linglib.Syntax.Comparative
 import Linglib.Syntax.HPSG.Construction
 import Linglib.Syntax.Minimalist.Ellipsis
 import Linglib.Syntax.Minimalist.Probe.Basic
-import Linglib.Syntax.Minimalist.Probe.Phi
 import Linglib.Syntax.Minimalist.SyntacticObject.Basic
-import Linglib.Syntax.Minimalist.Verbal.Applicative
 import Linglib.Syntax.Reciprocal
 import Linglib.Syntax.Tree.Basic
 import Linglib.Data.Examples.StankovaSimik2025

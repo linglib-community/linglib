@@ -7,11 +7,11 @@ public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem
-public import Linglib.Syntax.Minimalist.SyntacticObject.Position
+public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Projection.Extended
-public import Linglib.Syntax.Minimalist.Verbal.Applicative
-public import Linglib.Syntax.Minimalist.Verbal.Voice.Denotation
+public import Linglib.Syntax.Minimalist.Applicative
+public import Linglib.Syntax.Minimalist.Voice.Denotation
 public import Linglib.Data.Examples.Pylkkanen2008
 
 /-!
@@ -331,13 +331,13 @@ open PhraseStructure SyntacticObject
 -- (6): the applied argument asymmetrically c-commands the direct object
 theorem wife_cCommands_food : ∃ p q : chaga.toTree.Positions,
     chaga.termAt p = leaf wife ∧ chaga.termAt q = leaf food ∧
-      chaga.toTree.CCommands p q ∧ ¬ chaga.toTree.CCommands q p := by
+      PhraseStructure.CCommands p q ∧ ¬ PhraseStructure.CCommands q p := by
   decide
 
 -- (6)
 theorem john_cCommands_theBook : ∃ p q : buyTree.toTree.Positions,
     buyTree.termAt p = leaf john ∧ buyTree.termAt q = leaf theBook ∧
-      buyTree.toTree.CCommands p q ∧ ¬ buyTree.toTree.CCommands q p := by
+      PhraseStructure.CCommands p q ∧ ¬ PhraseStructure.CCommands q p := by
   decide
 
 end CCommand

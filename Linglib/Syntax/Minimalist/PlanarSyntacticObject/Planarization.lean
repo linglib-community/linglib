@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Tactic.Ring
-public import Linglib.Syntax.Minimalist.SyntacticObject.Planar
+public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Basic
 
 /-!
 # Planarizations of syntactic objects

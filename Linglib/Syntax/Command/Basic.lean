@@ -41,6 +41,7 @@ nodes neither of which dominates the other, as in Reinhart's c-command.
   ancestors.
 * `PhraseStructure.eq_commandRelation_of_forall_covBy`: the recursive characterization of command on
   a tree.
+* `PhraseStructure.cCommands_apply_iff`: an order isomorphism preserves and reflects c-command.
 * `PhraseStructure.commands_iff_lt_of_covBy`: on a tree, command is sisterhood plus dominance.
 
 ## Implementation notes
@@ -172,6 +173,14 @@ theorem commands_preimage_iff {β : Type*} [Preorder β] (f : α ↪o β)
 /-- `a` c-commands `b` when neither dominates the other and every branching node properly
 dominating `a` dominates `b`: command under the branching nodes of the order. -/
 abbrev CCommands (a b : α) : Prop := Commands {p : α | IsBranching p} a b
+
+/-- C-command depends on the order alone, so an isomorphism preserves and reflects it. -/
+theorem cCommands_apply_iff {β : Type*} [Preorder β] (e : α ≃o β) :
+    CCommands (e a) (e b) ↔ CCommands a b := by
+  have h := commands_preimage_iff (a := a) (b := b) e.toOrderEmbedding
+    (fun _ y _ ↦ .inl (e.surjective y)) {p | IsBranching p}
+  refine h.symm.trans (iff_of_eq (congrArg (Commands · a b) (Set.ext fun _ ↦ ?_)))
+  exact e.isBranching_apply_iff
 
 end Commands
 

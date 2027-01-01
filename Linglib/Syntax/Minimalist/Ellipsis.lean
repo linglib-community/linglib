@@ -11,11 +11,9 @@ public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Syntax.Ellipsis
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Complement
-public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Basic
-public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Ellipsis
@@ -34,13 +32,6 @@ Ranero's *nondistinctness* condition weakens agreement to the absence of a clash
 two phrases only in the argument domain, the deleted sites up to Voice. Both say that a set of
 silent sites is recoverable from the antecedent.
 
-Hankamer and Sag divide anaphoric processes into two kinds. A *surface* anaphor is derived by
-deletion under identity with a linguistic antecedent, so its site keeps the structure of the elided
-phrase, as in VP-ellipsis, sluicing, NP-ellipsis, and argument ellipsis. A *deep* anaphor is a
-pro-form with no internal structure, as are null complement anaphora, *pro*, empty nouns, and
-*do it*. The division is of anaphoric processes and not of nominals, and is independent of the
-binding classes.
-
 ## Main definitions
 
 * `Spine.Site`, `Spine.rank`: the sites of a spine and their interleaved order.
@@ -50,9 +41,6 @@ binding classes.
   `Minimalist.Ellipsis.argumentDomain`, and the nondistinctness condition
   `Minimalist.Ellipsis.Nondistinct`.
 * `Minimalist.AgainReading`: the two readings of *again* and their adjunction sites.
-* `Anaphor.Depth`: the depth of an anaphoric process, deep or surface.
-* `Minimalist.NullSite`: a null site of a spine, an [E] deletion domain, or a null pro-form, with
-  `Minimalist.NullSite.depth`, its depth as an anaphor.
 
 ## Main results
 
@@ -64,8 +52,6 @@ binding classes.
 * `Minimalist.Ellipsis.eq_vpEllipsis_iff`, `Minimalist.Ellipsis.eq_vStrandingVPE_iff`,
   `Minimalist.Ellipsis.eq_vpEllipsis_iff_spares_voice`: the *again* test and the voice test, which
   place [E] on Voice or on v.
-* `Minimalist.NullSite.depth_eq_surface_iff`: a null site is a surface anaphor exactly when it
-  leaves some site unpronounced.
 
 ## Implementation notes
 
@@ -73,15 +59,7 @@ A site's rank is twice the index of its head on the spine, plus one for an adjun
 adjunction site of a phrase lies above its head and below the head that selects it, and an adjunct
 of the complement of [E] survives the ellipsis as restitutive *again* survives [E] on v. A root
 adjoined to a head, as a manner root adjoins to v, is part of that head and shares its site. A head
-the spine lacks is ranked above every site of the spine and so is never deleted. A null site built
-from [E] carries a site of its deletion domain, since a head at the bottom of a spine has no
-complement to silence; with that witness every surface site leaves a site unpronounced.
-
-Depth is defined by internal structure alone. The other properties that Hankamer and Sag associated
-with it, such as pragmatic control and the missing-antecedent phenomenon, are tests for that
-structure. Merchant keeps extraction, agreement, and inverse scope as diagnostics of ellipsis and
-sets pragmatic control aside, since an ellipsis can be pragmatically controlled under limited
-conditions. Landau adds a test that decides depth where extraction and agreement cannot.
+the spine lacks is ranked above every site of the spine and so is never deleted.
 
 ## TODO
 
@@ -98,20 +76,9 @@ conditions. Landau adds a test that decides depth where extraction and agreement
 * [sailor-2014]
 * [liptak-saab-2014]
 * [benz-salzmann-2025]
-* [hankamer-sag-1976]
-* [merchant-2013-diagnosing]
-* [landau-2026]
 -/
 
 @[expose] public section
-
-/-- The depth of an anaphoric process [hankamer-sag-1976]. A `surface` anaphor is derived by
-deletion under identity and keeps the structure of the elided phrase; a `deep` anaphor is a
-pro-form without internal structure. -/
-inductive Anaphor.Depth where
-  | deep
-  | surface
-  deriving DecidableEq, Repr, Fintype
 
 namespace Spine
 
@@ -345,56 +312,6 @@ Spanish: the noun, the categorizer, and prenominal modifiers are all deleted. -/
 def nPEllipsis : Ellipsis nominalSpine := ⟨.Num, by decide⟩
 
 end Ellipsis
-
-/-! ### Null sites and depth -/
-
-/-- A null site of a spine: the complement an [E]-bearing head leaves unpronounced, which must
-contain some site, or a null pro-form, a head without a complement, such as *pro* or an empty
-noun. -/
-inductive NullSite (s : Spine Cat) where
-  | elided (e : Ellipsis s) (h : ∃ x, e.Deletes x)
-  | proform (x : Spine.Site)
-
-namespace NullSite
-
-variable {s : Spine Cat}
-
-/-- [E]-deletion yields a surface anaphor, and a null pro-form a deep one. -/
-def depth : NullSite s → Anaphor.Depth
-  | .elided .. => .surface
-  | .proform _ => .deep
-
-/-- The sites a null site leaves unpronounced, the deletion domain of an [E]-bearing head and none
-for a pro-form. -/
-def Silences : NullSite s → Spine.Site → Prop
-  | .elided e _, x => e.Deletes x
-  | .proform _, _ => False
-
-/-- A null site is a surface anaphor exactly when it leaves some site unpronounced, the defining
-property of depth in [hankamer-sag-1976]. -/
-theorem depth_eq_surface_iff : ∀ {n : NullSite s}, n.depth = .surface ↔ ∃ x, n.Silences x
-  | .elided _ h => iff_of_true rfl h
-  | .proform _ => iff_of_false nofun fun ⟨_, h⟩ ↦ h
-
-/-- A null site is a deep anaphor exactly when it leaves no site unpronounced. -/
-theorem depth_eq_deep_iff : ∀ {n : NullSite s}, n.depth = .deep ↔ ∀ x, ¬ n.Silences x
-  | .elided _ h => iff_of_false nofun fun h' ↦ h.elim h'
-  | .proform _ => iff_of_true rfl fun _ ↦ id
-
-instance : ∀ (n : NullSite s) (x : Spine.Site), Decidable (n.Silences x)
-  | .elided e _, _ => inferInstanceAs (Decidable (e.Deletes _))
-  | .proform _, _ => inferInstanceAs (Decidable False)
-
-@[simp] theorem silences_elided {e : Ellipsis s} {h : ∃ x, e.Deletes x} {x : Spine.Site} :
-    (elided e h).Silences x ↔ e.Deletes x := .rfl
-
-/-- The head that bears [E] lies outside the site it silences, which is what lets a head moved
-there strand. -/
-theorem not_silences_ePosition {e : Ellipsis s} (h : ∃ x, e.Deletes x) :
-    ¬ (elided e h).Silences (.head e.ePosition) :=
-  e.spares_ePosition
-
-end NullSite
 
 /-! ### The two readings of *again* -/
 

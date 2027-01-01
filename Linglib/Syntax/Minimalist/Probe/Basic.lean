@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.TakeWhile
 public import Mathlib.Order.Hom.Lattice
 
 /-!
@@ -22,10 +23,11 @@ Preminger's obligatory-operations model. Probes are ordered by their two conditi
 
 * `Minimalist.Probe`: an interaction predicate and a satisfaction predicate on goals.
 * `Minimalist.Probe.relativized`, `Minimalist.Probe.ofInt`, `Minimalist.Probe.insatiable`,
-  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`, `[INT:F, SAT:⊥]`
- , and `[INT:⊤, SAT:⊤]`.
+  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`, `[INT:F, SAT:⊥]`,
+  and `[INT:⊤, SAT:⊤]`.
 * `Minimalist.Probe.search`, `Minimalist.Probe.goal`: the first satisfying goal, and that goal when
   it interacts, the goal of Agree.
+* `Minimalist.Probe.inspected`: the goals up to and including the first satisfier.
 * `Minimalist.Probe.comap`: a probe read through a map into its goals, as a probe on the positions
   of a tree reads the features of the term at each.
 * `Minimalist.Probe.comapLatticeHom`: `comap` as a lattice homomorphism.
@@ -36,6 +38,8 @@ Preminger's obligatory-operations model. Probes are ordered by their two conditi
 * `Minimalist.Probe.search_isSome`: a search succeeds iff some goal satisfies the probe.
 * `Minimalist.Probe.not_rel_of_search_eq_some`: the found goal is minimal for any precedence the
   sequence respects.
+* `Minimalist.Probe.inspected_inspected`: what a probe inspects of the goals another inspects is what
+  their join inspects.
 
 ## References
 
@@ -271,6 +275,46 @@ theorem search_isSome_mono {q : Probe α} (h : ∀ a ∈ goals, p.sat a → q.sa
     (hp : (p.search goals).isSome) : (q.search goals).isSome := by
   obtain ⟨a, ha, hva⟩ := search_isSome.1 hp
   exact search_isSome.2 ⟨a, ha, h a ha hva⟩
+
+/-! ### Inspection -/
+
+/-- The goals a probe inspects, those before the first satisfying goal together with it. -/
+def inspected (p : Probe α) (goals : List α) : List α :=
+  goals.takeWhile (¬ p.sat ·) ++ (p.search goals).toList
+
+theorem mem_of_mem_inspected {a : α} (ha : a ∈ p.inspected goals) : a ∈ goals := by
+  rcases List.mem_append.mp ha with h | h
+  · exact List.takeWhile_subset _ h
+  · cases hs : p.search goals with
+    | none => simp [hs] at h
+    | some b =>
+      simp only [hs, Option.toList_some, List.mem_singleton] at h
+      exact h ▸ mem_of_search_eq_some hs
+
+@[simp] theorem inspected_nil : p.inspected [] = [] := rfl
+
+theorem inspected_cons (a : α) (l : List α) :
+    p.inspected (a :: l) = if p.sat a then [a] else a :: p.inspected l := by
+  by_cases h : p.sat a <;> simp [inspected, search, h]
+
+/-- The goals a probe inspects are an initial stretch of its goals. -/
+theorem inspected_prefix (p : Probe α) (l : List α) : p.inspected l <+: l := by
+  induction l with
+  | nil => exact List.prefix_rfl
+  | cons a l ih =>
+    rw [inspected_cons]
+    split_ifs
+    · exact List.prefix_cons_iff.2 (.inr ⟨[], rfl, List.nil_prefix⟩)
+    · exact List.prefix_cons_iff.2 (.inr ⟨_, rfl, ih⟩)
+
+/-- What one probe inspects of the goals another inspects is what their join inspects: the goals up
+to the first that satisfies either. -/
+theorem inspected_inspected (p q : Probe α) (l : List α) :
+    p.inspected (q.inspected l) = (p ⊔ q).inspected l := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    by_cases hq : q.sat a <;> by_cases hp : p.sat a <;> simp [inspected_cons, hq, hp, ih]
 
 end Probe
 

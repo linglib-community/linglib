@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Basic
-public import Linglib.Syntax.Minimalist.Probe.Agree
+public import Linglib.Syntax.Minimalist.Probe.Basic
 
 /-!
 # The last cycle of a complex head

@@ -2,8 +2,8 @@ module
 
 public import Linglib.Data.Examples.KeineBhatt2025
 public import Linglib.Syntax.Binding.Tree
-public import Linglib.Syntax.Minimalist.SyntacticObject.Copy
-public import Linglib.Syntax.Minimalist.Workspace.Basic
+public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Copy
+public import Linglib.Syntax.Minimalist.Merge
 public import Mathlib.Tactic.Abel
 
 /-!
@@ -160,7 +160,7 @@ variable (t : Structure)
 def CaseFilter : Prop :=
   ∃ a k : t.toTree.Positions, t.termAt a = dp.toSyntacticObject ∧
     t.termAt k = .leaf .assigner ∧
-      (t.toTree.CCommands k a ∨ t.toTree.CCommands k.val.parent a)
+      (PhraseStructure.CCommands k a ∨ PhraseStructure.CCommands (Order.pred k) a)
 
 instance : Decidable (CaseFilter t) := inferInstanceAs (Decidable (∃ _, _))
 
@@ -234,8 +234,8 @@ abbrev late : Structure := clause .nominativeScrambling .argument (leaf .noun)
 its positions. -/
 theorem exists_pronounced_cCommands :
     ∃ a b : late.toTree.Positions, a ≠ b ∧ late.termAt a = .leaf .noun ∧ late.chain a b ∧
-      a ∈ late.pronounced (fun p q ↦ late.toTree.CCommands p q) ∧
-        b ∈ late.pronounced (fun p q ↦ late.toTree.CCommands p q) := by
+      a ∈ late.pronounced PhraseStructure.CCommands ∧
+        b ∈ late.pronounced PhraseStructure.CCommands := by
   decide
 
 /-- With copies ordered by precedence, the noun is pronounced once. -/

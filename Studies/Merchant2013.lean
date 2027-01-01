@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Minimalist.Ellipsis
-public import Linglib.Syntax.Minimalist.Verbal.Voice.Basic
+public import Linglib.Syntax.Minimalist.Voice.Basic
 public import Linglib.Syntax.Projection.Extended
 public import Linglib.Data.Examples.Merchant2013
 public import Linglib.Data.Examples.Readers

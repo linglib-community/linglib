@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.List.Find
 public import Mathlib.Data.List.MinMax
 public import Mathlib.Order.MinMax
+public import Mathlib.Order.Minimal
 public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
@@ -36,6 +37,8 @@ scores that agree on those comparisons have the same maximizer. Every statement 
 * `List.argmax_toLex`: breaking ties by a second score that does not increase along the list does
   not change the maximizer.
 * `List.maximum_map_of_monotone`: `maximum` commutes with a monotone `map`.
+* `List.find?_eq_some_iff_minimalFor`: on a list sorted by a key, the first element satisfying a
+  predicate is the one of least key.
 -/
 
 public section
@@ -174,6 +177,29 @@ theorem maximum_map_of_monotone {g : β → γ} (hg : Monotone g) (l : List β) 
   | cons a t ih =>
     rw [map_cons, maximum_cons, maximum_cons, ih,
       Monotone.map_max (WithBot.monotone_map_iff.mpr hg), WithBot.map_coe]
+
+/-- Over a list sorted by a key, the first element satisfying `p` is the one of least key. -/
+theorem find?_eq_some_iff_minimalFor {p : α → Prop} [DecidablePred p]
+    (h : l.Pairwise fun a b ↦ f a < f b) :
+    l.find? (p ·) = some m ↔ MinimalFor (fun a ↦ a ∈ l ∧ p a) f m := by
+  induction l with
+  | nil => simp [MinimalFor]
+  | cons x l ih =>
+    obtain ⟨hx, hl⟩ := pairwise_cons.1 h
+    by_cases hp : p x
+    · simp only [find?_cons, hp, decide_true, Option.some.injEq]
+      refine ⟨?_, fun ha ↦ ?_⟩
+      · rintro rfl
+        refine ⟨⟨mem_cons_self, hp⟩, fun b hb _ ↦ ?_⟩
+        obtain rfl | hb := mem_cons.1 hb.1
+        exacts [le_rfl, (hx b hb).le]
+      · obtain rfl | ha' := mem_cons.1 ha.1.1
+        · rfl
+        · exact absurd (ha.le ⟨mem_cons_self, hp⟩) (hx m ha').not_ge
+    · have : (fun b ↦ b ∈ x :: l ∧ p b) = fun b ↦ b ∈ l ∧ p b := by
+        funext b; simp only [mem_cons, eq_iff_iff]
+        exact ⟨fun ⟨h, hb⟩ ↦ ⟨h.resolve_left fun e ↦ hp (e ▸ hb), hb⟩, fun ⟨h, hb⟩ ↦ ⟨.inr h, hb⟩⟩
+      simp only [find?_cons, hp, decide_false, this, ih hl]
 
 end LinearOrder
 

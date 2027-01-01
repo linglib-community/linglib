@@ -1,0 +1,924 @@
+{
+  "features": [
+    {
+      "key": "control",
+      "lean": "control",
+      "type": "Control",
+      "doc": "The reading of the silent subject of the adjunct clause.",
+      "levels": [
+        {
+          "name": "obligatory",
+          "label": "obligatory",
+          "doc": "controlled by the matrix subject"
+        },
+        {
+          "name": "nonobligatory",
+          "label": "non-obligatory",
+          "doc": "referring to an arbitrary person or group"
+        }
+      ]
+    },
+    {
+      "key": "dependency",
+      "lean": "dependency",
+      "type": "Dependency",
+      "doc": "The dependency into the adjunct clause other than control.",
+      "levels": [
+        {
+          "name": "none",
+          "label": "none",
+          "doc": "no other dependency"
+        },
+        {
+          "name": "wh",
+          "label": "wh movement",
+          "doc": "movement of a *wh*-phrase out of the clause"
+        },
+        {
+          "name": "parasiticGap",
+          "label": "parasitic gap",
+          "doc": "binding of the operator that leaves a parasitic gap"
+        }
+      ]
+    },
+    {
+      "key": "nounPhrase",
+      "lean": "nounPhrase",
+      "type": "NounPhrase",
+      "doc": "Whether the matrix verb phrase has a noun phrase besides the matrix subject.",
+      "levels": [
+        {
+          "name": "absent",
+          "label": "absent",
+          "doc": "it has none"
+        },
+        {
+          "name": "present",
+          "label": "present",
+          "doc": "it has one"
+        }
+      ]
+    },
+    {
+      "key": "object",
+      "lean": "object",
+      "type": "ObjectPosition",
+      "doc": "The position of the object in a clause with movement out of the subject.",
+      "levels": [
+        {
+          "name": "inSitu",
+          "label": "in situ",
+          "doc": "after the subject"
+        },
+        {
+          "name": "scrambled",
+          "label": "scrambled",
+          "doc": "before the subject"
+        }
+      ]
+    },
+    {
+      "key": "adjuncts",
+      "lean": "adjuncts",
+      "type": "Adjuncts",
+      "doc": "The adjunct clauses of a sentence with several, from the innermost, by whether each has a parasitic gap.",
+      "levels": [
+        {
+          "name": "gapGap",
+          "label": "gap, gap",
+          "doc": "a gap in both"
+        },
+        {
+          "name": "noneGap",
+          "label": "none, gap",
+          "doc": "a gap in the outer one"
+        },
+        {
+          "name": "gapNone",
+          "label": "gap, none",
+          "doc": "a gap in the inner one"
+        },
+        {
+          "name": "gapNoneGap",
+          "label": "gap, none, gap",
+          "doc": "a gap in the innermost and the outermost of three"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The paper's sentences with dependencies into adjunct clauses and subjects."
+  },
+  "examples": [
+    {
+      "id": "newmanbranan2026_3a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(3a)"
+      },
+      "language": "stan1293",
+      "primaryText": "The flower is open to attract passing pollinators.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "obligatory"
+        ],
+        [
+          "dependency",
+          "none"
+        ],
+        [
+          "nounPhrase",
+          "absent"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_3b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(3b)"
+      },
+      "language": "stan1293",
+      "primaryText": "The door is open to listen to confessions.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "non-obligatory"
+        ],
+        [
+          "dependency",
+          "none"
+        ],
+        [
+          "nounPhrase",
+          "absent"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_4a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(4a)"
+      },
+      "language": "stan1293",
+      "primaryText": "What is the flower open to attract?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "obligatory"
+        ],
+        [
+          "dependency",
+          "wh movement"
+        ],
+        [
+          "nounPhrase",
+          "absent"
+        ]
+      ],
+      "comment": "Also (1).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_4b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(4b)"
+      },
+      "language": "stan1293",
+      "primaryText": "What is the door open to listen to?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "non-obligatory"
+        ],
+        [
+          "dependency",
+          "wh movement"
+        ],
+        [
+          "nounPhrase",
+          "absent"
+        ]
+      ],
+      "comment": "Also (2).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_6a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(6a)"
+      },
+      "language": "stan1293",
+      "primaryText": "What direction was the flower opened to in order to attract passing pollinators from?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "obligatory"
+        ],
+        [
+          "dependency",
+          "parasitic gap"
+        ],
+        [
+          "nounPhrase",
+          "present"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_6b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(6b)"
+      },
+      "language": "stan1293",
+      "primaryText": "What sort of person was the door opened to in order to listen to confessions from?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "non-obligatory"
+        ],
+        [
+          "dependency",
+          "parasitic gap"
+        ],
+        [
+          "nounPhrase",
+          "present"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_12",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(12)"
+      },
+      "language": "stan1293",
+      "primaryText": "What did Sue throw out without eating?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "obligatory"
+        ],
+        [
+          "dependency",
+          "parasitic gap"
+        ],
+        [
+          "nounPhrase",
+          "present"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_39",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(39)"
+      },
+      "language": "stan1293",
+      "primaryText": "The bus has a seat belt to wear.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "control",
+          "non-obligatory"
+        ],
+        [
+          "dependency",
+          "none"
+        ],
+        [
+          "nounPhrase",
+          "present"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_8a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(8a)"
+      },
+      "language": "stan1295",
+      "primaryText": "Was haben für Bücher den Fritz beeindruckt?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Was",
+          "what"
+        ],
+        [
+          "haben",
+          "have"
+        ],
+        [
+          "für",
+          "for"
+        ],
+        [
+          "Bücher",
+          "books.nom"
+        ],
+        [
+          "den",
+          "the"
+        ],
+        [
+          "Fritz",
+          "Fritz.acc"
+        ],
+        [
+          "beeindruckt?",
+          "impressed"
+        ]
+      ],
+      "translation": "What kind of books impressed Fritz?",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "in situ"
+        ]
+      ],
+      "comment": "From Müller (2010: (36)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_8b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(8b)"
+      },
+      "language": "stan1295",
+      "primaryText": "Was haben den Fritz für Bücher beeindruckt?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Was",
+          "what"
+        ],
+        [
+          "haben",
+          "have"
+        ],
+        [
+          "den",
+          "the"
+        ],
+        [
+          "Fritz",
+          "Fritz.acc"
+        ],
+        [
+          "für",
+          "for"
+        ],
+        [
+          "Bücher",
+          "books.nom"
+        ],
+        [
+          "beeindruckt?",
+          "impressed"
+        ]
+      ],
+      "translation": "What kind of books impressed Fritz?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "scrambled"
+        ]
+      ],
+      "comment": "From Müller (2010: (36)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_9a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(9a)"
+      },
+      "language": "czec1258",
+      "primaryText": "Stará neudeřila žádná Petra.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Stará",
+          "old.nom"
+        ],
+        [
+          "neudeřila",
+          "hit"
+        ],
+        [
+          "žádná",
+          "no.nom"
+        ],
+        [
+          "Petra.",
+          "Petr.acc"
+        ]
+      ],
+      "translation": "No old one hit Petr.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "in situ"
+        ]
+      ],
+      "comment": "From Müller (2010: (42)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_9b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(9b)"
+      },
+      "language": "czec1258",
+      "primaryText": "Stará neudeřila Petra žádná.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Stará",
+          "old.nom"
+        ],
+        [
+          "neudeřila",
+          "hit"
+        ],
+        [
+          "Petra",
+          "Petr.acc"
+        ],
+        [
+          "žádná.",
+          "no.nom"
+        ]
+      ],
+      "translation": "No old one hit Petr.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "scrambled"
+        ]
+      ],
+      "comment": "Printed with (?). From Müller (2010: (42)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_fn2_i_a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "fn. 2 (i-a)"
+      },
+      "language": "stan1295",
+      "primaryText": "Über wen hat ein Buch den Fritz beeindruckt?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Über",
+          "about"
+        ],
+        [
+          "wen",
+          "whom"
+        ],
+        [
+          "hat",
+          "has"
+        ],
+        [
+          "ein",
+          "a"
+        ],
+        [
+          "Buch",
+          "book.nom"
+        ],
+        [
+          "den",
+          "the"
+        ],
+        [
+          "Fritz",
+          "Fritz.acc"
+        ],
+        [
+          "beeindruckt?",
+          "impressed"
+        ]
+      ],
+      "translation": "About whom did a book impress Fritz?",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "in situ"
+        ]
+      ],
+      "comment": "From Müller (2010: (37)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_fn2_i_b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "fn. 2 (i-b)"
+      },
+      "language": "stan1295",
+      "primaryText": "Über wen hat den Fritz ein Buch beeindruckt?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Über",
+          "about"
+        ],
+        [
+          "wen",
+          "whom"
+        ],
+        [
+          "hat",
+          "has"
+        ],
+        [
+          "den",
+          "the"
+        ],
+        [
+          "Fritz",
+          "Fritz.acc"
+        ],
+        [
+          "ein",
+          "a"
+        ],
+        [
+          "Buch",
+          "book.nom"
+        ],
+        [
+          "beeindruckt?",
+          "impressed"
+        ]
+      ],
+      "translation": "About whom did a book impress Fritz?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "scrambled"
+        ]
+      ],
+      "comment": "From Müller (2010: (37)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_fn2_ii_a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "fn. 2 (ii-a)"
+      },
+      "language": "czec1258",
+      "primaryText": "O starých autech oslovila kniha Petra.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "O",
+          "about"
+        ],
+        [
+          "starých",
+          "old"
+        ],
+        [
+          "autech",
+          "cars"
+        ],
+        [
+          "oslovila",
+          "fascinated"
+        ],
+        [
+          "kniha",
+          "book.nom"
+        ],
+        [
+          "Petra.",
+          "Petr.acc"
+        ]
+      ],
+      "translation": "A book about old cars fascinated Petr.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "in situ"
+        ]
+      ],
+      "comment": "From Müller (2010: (44)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_fn2_ii_b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "fn. 2 (ii-b)"
+      },
+      "language": "czec1258",
+      "primaryText": "O starých autech oslovila Petra kniha.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "O",
+          "about"
+        ],
+        [
+          "starých",
+          "old"
+        ],
+        [
+          "autech",
+          "cars"
+        ],
+        [
+          "oslovila",
+          "fascinated"
+        ],
+        [
+          "Petra",
+          "Petr.acc"
+        ],
+        [
+          "kniha.",
+          "book.nom"
+        ]
+      ],
+      "translation": "A book about old cars fascinated Petr.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "scrambled"
+        ]
+      ],
+      "comment": "Printed with (?). From Müller (2010: (44)).",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_45a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(45a)"
+      },
+      "language": "stan1295",
+      "primaryText": "Was haben den Fritz denn für Bücher beeindruckt?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Was",
+          "what"
+        ],
+        [
+          "haben",
+          "have"
+        ],
+        [
+          "den",
+          "the"
+        ],
+        [
+          "Fritz",
+          "Fritz"
+        ],
+        [
+          "denn",
+          "prt"
+        ],
+        [
+          "für",
+          "for"
+        ],
+        [
+          "Bücher",
+          "books"
+        ],
+        [
+          "beeindruckt?",
+          "impressed"
+        ]
+      ],
+      "translation": "What sort of books have impressed Fritz?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "object",
+          "scrambled"
+        ]
+      ],
+      "comment": "From Müller (2010: (48c)). Its pair (45b), with the subject raised, is starred.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_40",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(40)"
+      },
+      "language": "stan1293",
+      "primaryText": "Who will you hire after interviewing if they recommend strongly?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "adjuncts",
+          "gap, gap"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_43a",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(43a)"
+      },
+      "language": "stan1293",
+      "primaryText": "Who will you hire after interviewing someone else if they recommend?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "adjuncts",
+          "none, gap"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_43b",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "(43b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Who will you hire after interviewing if they recommend someone else?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "adjuncts",
+          "gap, none"
+        ]
+      ],
+      "comment": "",
+      "verified": "text-layer"
+    },
+    {
+      "id": "newmanbranan2026_fn18",
+      "source": {
+        "bibkey": "newman-branan-2026",
+        "paperLabel": "fn. 18 (i)"
+      },
+      "language": "stan1293",
+      "primaryText": "Who will you hire without interviewing if John recommends him despite criticizing?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "adjuncts",
+          "gap, none, gap"
+        ]
+      ],
+      "comment": "Predicted by the paper and accepted by a number of the speakers the authors consulted; others diverge.",
+      "verified": "text-layer"
+    }
+  ]
+}
