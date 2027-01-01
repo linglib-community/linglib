@@ -50,6 +50,8 @@ is the head.
 ## Main statements
 
 * `WordOrder.Arrangement.isProjective_iff_forall_covBy`: projectivity stated arc by arc.
+* `WordOrder.Arrangement.isProjective_iff_of_linearOrder`: projective arrangements of a chain are
+  those in which lower words stand closer to the lowest one.
 * `WordOrder.Arrangement.isProjective_iff_gapDegree_eq_zero`,
   `WordOrder.Arrangement.isPlanar_iff_crossings_eq_zero`: each constraint is the least value of a
   count.
@@ -128,6 +130,70 @@ theorem isProjective_iff_forall_covBy [Finite α] [PredOrder α] : σ.IsProjecti
   simp only [isProjective_iff, mirror_apply, Fin.rev_le_rev]
   exact ⟨fun h a x hx y hy z h₁ h₂ ↦ h a y hy x hx z h₂ h₁,
     fun h a x hx y hy z h₁ h₂ ↦ h a y hy x hx z h₂ h₁⟩
+
+/-! ### Chains
+
+In a chain every word has one dependent at most, and the yields are nested around the word at the
+bottom of the tree, `⊤`. -/
+
+section LinearOrder
+
+variable {α : Type*} [LinearOrder α] [OrderTop α] {σ τ : Arrangement α n} {a b : α}
+
+/-- An arrangement of a chain is projective exactly when, on each side of the lowest word, the
+words stand closer to it the lower they are. -/
+theorem isProjective_iff_of_linearOrder : σ.IsProjective ↔ ∀ ⦃a b⦄, a < b →
+    (σ a < σ ⊤ → σ b < σ ⊤ → σ a < σ b) ∧ (σ ⊤ < σ a → σ ⊤ < σ b → σ b < σ a) := by
+  rw [isProjective_iff]
+  refine ⟨fun h a b hab ↦ ⟨fun ha _ ↦ ?_, fun ha _ ↦ ?_⟩, fun h a x hx y hy z h₁ h₂ ↦ ?_⟩
+  · by_contra hc
+    exact hab.not_ge (h b b le_rfl ⊤ le_top a (not_lt.1 hc) ha.le)
+  · by_contra hc
+    exact hab.not_ge (h b ⊤ le_top b le_rfl a ha.le (not_lt.1 hc))
+  · by_contra hz
+    have hzx := (not_le.1 hz).trans_le hx
+    have hzy := (not_le.1 hz).trans_le hy
+    rcases lt_or_gt_of_ne (σ.injective.ne (ne_top_of_lt hzx)) with hc | hc
+    · exact h₁.not_gt ((h hzx).1 hc (h₁.trans_lt hc))
+    · exact h₂.not_gt ((h hzy).2 hc (hc.trans_le h₂))
+
+/-- A projective arrangement of a chain is determined by which words follow the lowest one. -/
+theorem IsProjective.eq_of_forall_lt_iff (hσ : σ.IsProjective) (hτ : τ.IsProjective)
+    (h : ∀ a, σ ⊤ < σ a ↔ τ ⊤ < τ a) : σ = τ := by
+  have h' : ∀ a, σ a < σ ⊤ → τ a < τ ⊤ := fun a ha ↦
+    (not_lt.1 ((h a).not.1 ha.not_gt)).lt_of_ne (τ.injective.ne fun e ↦ ha.ne (congrArg σ e))
+  rw [isProjective_iff_of_linearOrder] at hσ hτ
+  refine ext_of_lt fun x y hxy ↦ ?_
+  have hne : x ≠ y := fun e ↦ hxy.ne (congrArg σ e)
+  rcases lt_trichotomy (σ x) (σ ⊤) with hx | hx | hx
+  · rcases lt_trichotomy (σ y) (σ ⊤) with hy | hy | hy
+    · exact (hτ ((lt_or_gt_of_ne hne).resolve_right fun e ↦ hxy.not_gt ((hσ e).1 hy hx))).1
+        (h' x hx) (h' y hy)
+    · exact σ.injective hy ▸ h' x hx
+    · exact (h' x hx).trans ((h y).1 hy)
+  · rw [σ.injective hx] at hxy ⊢
+    exact (h y).1 hxy
+  · have hy := hx.trans hxy
+    exact (hτ ((lt_or_gt_of_ne hne).resolve_left fun e ↦ hxy.not_gt ((hσ e).2 hx hy))).2
+      ((h y).1 hy) ((h x).1 hx)
+
+/-- In the projective arrangement of a chain that ends in the lowest word, higher words come
+first. -/
+theorem isProjective_and_isFinal_top_iff : σ.IsProjective ∧ σ.IsFinal ⊤ ↔ StrictMono σ := by
+  rw [isProjective_iff_of_linearOrder, isFinal_iff]
+  refine ⟨fun ⟨h, hf⟩ a b hab ↦ ?_, fun h ↦ ⟨fun a b hab ↦ ⟨fun _ _ ↦ h hab, fun ha ↦ ?_⟩,
+    fun y hy ↦ h (lt_top_iff_ne_top.2 hy)⟩⟩
+  · obtain rfl | hb := eq_or_ne b ⊤
+    exacts [hf a hab.ne, (h hab).1 (hf a (ne_top_of_lt hab)) (hf b hb)]
+  · exact absurd ha (h.monotone le_top).not_gt
+
+/-- In the projective arrangement of a chain that begins with the lowest word, higher words come
+last. -/
+theorem isProjective_and_isInitial_top_iff : σ.IsProjective ∧ σ.IsInitial ⊤ ↔ StrictAnti σ := by
+  rw [← isProjective_mirror, ← isFinal_mirror, isProjective_and_isFinal_top_iff]
+  exact ⟨fun h a b hab ↦ Fin.rev_lt_rev.1 (h hab), fun h a b hab ↦ Fin.rev_lt_rev.2 (h hab)⟩
+
+end LinearOrder
 
 /-! ### Gap degree -/
 

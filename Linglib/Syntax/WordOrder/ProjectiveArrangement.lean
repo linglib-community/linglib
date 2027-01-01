@@ -9,6 +9,7 @@ public import Linglib.Core.Order.ForestOrder
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Order.Atoms.Finite
+public import Mathlib.Data.Fintype.Order
 public import Mathlib.Data.List.Lex
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -29,11 +30,13 @@ among its dependents. Words are arranged as their places are ordered lexicograph
 * `WordOrder.LocalOrders`: a choice of an order for each word together with its dependents.
 * `WordOrder.arrange`: the arrangement with the given local orders.
 * `WordOrder.projectiveEquiv`: projective arrangements are choices of local orders.
+* `WordOrder.projectiveEquivSet`: projective arrangements of a chain are choices of sides.
 
 ## Main results
 
 * `WordOrder.isProjective_arrange`: the arrangement built from local orders is projective.
 * `WordOrder.card_isProjective`: the number of projective arrangements of a tree.
+* `WordOrder.card_isProjective_of_linearOrder`: a chain of `n` words has `2 ^ (n - 1)`.
 
 ## References
 
@@ -237,5 +240,46 @@ theorem card_isProjective : Nat.card {σ : Arrangement α n // σ.IsProjective} 
   rw [Nat.card_congr (projectiveEquiv hn), Nat.card_pi]
   refine prod_congr rfl fun v _ ↦ ?_
   rw [Nat.card_eq_fintype_card, Fintype.card_equiv (nbhd v).equivFin, Fintype.card_coe, card_nbhd]
+
+/-! ### Chains -/
+
+section LinearOrder
+
+variable {α : Type*} [LinearOrder α] [OrderTop α] [Fintype α] {n : ℕ}
+
+/-- A chain of `n` words has `2 ^ (n - 1)` projective arrangements. -/
+theorem card_isProjective_of_linearOrder (hn : Fintype.card α = n) :
+    Nat.card {σ : Arrangement α n // σ.IsProjective} = 2 ^ (n - 1) := by
+  classical
+  let _ : OrderBot α := Fintype.toOrderBot α
+  let _ : PredOrder α := PredOrder.ofLinearWellFoundedGT α
+  have h : ∀ v : α, (#{w | v ⋖ w} + 1).factorial = if v = ⊤ then 1 else 2 := fun v ↦ by
+    split_ifs with hv
+    · simp [hv, CovBy]
+    · obtain ⟨w, hw, -⟩ := exists_covBy_le_of_lt (lt_top_iff_ne_top.2 hv)
+      rw [card_eq_one.2 ⟨w, by ext x; simpa using ⟨fun h ↦ h.unique_right hw, (· ▸ hw)⟩⟩,
+        Nat.factorial_two]
+  rw [card_isProjective hn, prod_congr rfl fun v _ ↦ h v, prod_ite, prod_const_one, one_mul,
+    prod_const, filter_ne', card_erase_of_mem (mem_univ _), card_univ, hn]
+
+/-- The projective arrangements of a chain are the choices of a side of the lowest word for each
+other word. -/
+noncomputable def projectiveEquivSet (hn : Fintype.card α = n) :
+    {σ : Arrangement α n // σ.IsProjective} ≃ Set {a : α // a ≠ ⊤} :=
+  .ofBijective (fun σ ↦ {a | σ.1 ⊤ < σ.1 a}) <| by
+    classical
+    refine (Nat.bijective_iff_injective_and_card _).2 ⟨fun σ τ h ↦ Subtype.ext <|
+      σ.2.eq_of_forall_lt_iff τ.2 fun a ↦ ?_, ?_⟩
+    · obtain rfl | ha := eq_or_ne a ⊤
+      · simp
+      · exact Set.ext_iff.1 h ⟨a, ha⟩
+    · rw [card_isProjective_of_linearOrder hn, Nat.card_eq_fintype_card, Fintype.card_set,
+        Fintype.card_subtype_compl, Fintype.card_subtype_eq, hn]
+
+@[simp] theorem mem_projectiveEquivSet (hn : Fintype.card α = n)
+    {σ : {σ : Arrangement α n // σ.IsProjective}} {a : {a : α // a ≠ ⊤}} :
+    a ∈ projectiveEquivSet hn σ ↔ σ.1 ⊤ < σ.1 a := Iff.rfl
+
+end LinearOrder
 
 end WordOrder
