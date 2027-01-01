@@ -39,6 +39,7 @@ consonants, is a different object.
 * `OCP.destutter_append`: the fusion of a concatenation is the merging append of the fusions.
 * `OCP.IsClean.sublist_destutter_iff`: fusion keeps the clean subsequences of a word.
 * `OCP.runIdx_monotone`: the run index is monotone in the position.
+* `OCP.runIdx_succ`: the run index goes up by one where the label changes.
 * `OCP.getElem?_destutter_runIdx`: fusion keeps the label of each position, at its run index.
 * `OCP.runIdx_clean`: on a clean tier the run index is the position.
 * `OCP.runIdx_append_left`, `OCP.runIdx_append_right`: the run indices of a concatenation.
@@ -392,6 +393,40 @@ theorem runIdx_lt_length_destutter (xs : List α) (hk : k < xs.length) :
   have h := getElem?_destutter_runIdx hk
   rw [List.getElem?_eq_getElem hk] at h
   exact (List.getElem?_eq_some_iff.1 h).1
+
+/-- The run index of the next position is one more where the label changes, and the same where it
+does not. -/
+theorem runIdx_succ (h : k + 1 < xs.length) :
+    runIdx xs (k + 1) = runIdx xs k + if xs[k] = xs[k + 1] then 0 else 1 := by
+  induction xs generalizing k with
+  | nil => simp at h
+  | cons x xs ih =>
+    rcases xs with _ | ⟨y, xs⟩
+    · simp at h
+    rcases k with _ | k
+    · simp [runIdx_cons_cons_succ]
+    · have := ih (k := k) (by simpa using h)
+      rw [runIdx_cons_cons_succ, runIdx_cons_cons_succ, this]
+      simp only [List.getElem_cons_succ]
+      omega
+
+/-- Every node of the fusion is the run of some position. -/
+theorem exists_runIdx_eq {r : ℕ} (h : r < (xs.destutter (· ≠ ·)).length) :
+    ∃ k < xs.length, runIdx xs k = r := by
+  induction xs generalizing r with
+  | nil => simp at h
+  | cons x xs ih =>
+    rcases xs with _ | ⟨y, xs⟩
+    · exact ⟨0, by simp, by simp at h ⊢; omega⟩
+    rcases r with _ | r
+    · exact ⟨0, by simp, runIdx_zero _⟩
+    rw [List.destutter_cons_cons] at h
+    by_cases hxy : x = y
+    · subst hxy
+      obtain ⟨k, hk, hr⟩ := ih (r := r + 1) (by simpa [List.destutter_cons'] using h)
+      exact ⟨k + 1, by simpa using hk, by simpa [runIdx_cons_cons_succ] using hr⟩
+    · obtain ⟨k, hk, hr⟩ := ih (r := r) (by simpa [List.destutter_cons', hxy] using h)
+      exact ⟨k + 1, by simpa using hk, by simp [runIdx_cons_cons_succ, hxy, hr]⟩
 
 theorem destutter_replicate_succ (n : ℕ) (a : α) :
     (List.replicate (n + 1) a).destutter (· ≠ ·) = [a] := by

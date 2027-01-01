@@ -45,6 +45,7 @@ monoid on the pairs of a clean melody and a slot.
   Constraint is a product of representations with one slot.
 * `AR.WithMerge.exists_forall_link_mem_Ico`: the number of nodes linked to a slot is bounded by the
   factors.
+* `AR.WithMerge.collapseHom_primitive`: collapsing a melody over one slot collapses the melody.
 * `AR.WithMerge.associatedEquiv`: the members of `associated α β` are the strings over the pairs of
   a clean melody and a slot.
 
@@ -553,6 +554,19 @@ theorem ofContours_surjective : Function.Surjective (ofContours α β) := by
     · have := (List.isChain_append.1 ((List.take_append_drop k (X.word upper)).symm ▸ hC :
         OCP.IsClean ((X.word upper).take k ++ (X.word upper).drop k))).2.2
       exact fun a ha hb ↦ this a ha a hb rfl
+
+/-- Collapsing a melody over one slot collapses the melody. -/
+theorem collapseHom_primitive (as : List α) (b : β) :
+    collapseHom upper (primitive as b) = toMerge (primitive (as.destutter (· ≠ ·)) b) := by
+  refine ofMerge_injective <| ext_of_upper_lower (word_collapse_self _ _)
+    (word_collapse_of_ne _ _ nofun) fun p q ↦ ?_
+  simp only [ofMerge_collapseHom, link_collapse_upper_lower, link_primitive, word_primitive_upper]
+  constructor
+  · rintro ⟨k, ⟨hk, rfl⟩, rfl⟩
+    exact ⟨OCP.runIdx_lt_length_destutter _ hk, rfl⟩
+  · rintro ⟨hp, rfl⟩
+    obtain ⟨k, hk, rfl⟩ := OCP.exists_runIdx_eq hp
+    exact ⟨k, ⟨hk, rfl⟩, rfl⟩
 
 variable (α β) in
 /-- The representations that obey the No-Crossing Constraint, are OCP-clean, and have no floating
