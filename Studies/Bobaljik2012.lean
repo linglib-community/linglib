@@ -2,9 +2,12 @@ module
 
 public import Linglib.Morphology.Exponence.SpanRule
 public import Linglib.Morphology.Exponence.SupersetRule
-public import Linglib.Morphology.Inflection.Paradigm.Contiguity
+public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Logic.Relation
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic.FinCases
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Languages.Latin.Adjectives
 public import Linglib.Languages.Slavic.Russian.Adjectives
@@ -26,7 +29,11 @@ allomorph is chosen in the superlative too, so ABA needs an accidental homophony
 *Antihomophony* (44) excludes. AAB needs a superlative-conditioned allomorph with no comparative
 counterpart. This is either a root allomorph conditioned across the comparative (190), which
 adjacency excludes, or a portmanteau with no context-free counterpart (201), which the markedness
-condition (202) excludes.
+condition (202) excludes. Together the three conditions allow exactly the patterns AAA, ABB, and
+ABC.
+
+A semantic map that puts the three grades on a line excludes ABA as well, since a form covers a
+connected set of meanings. No map also excludes AAB without excluding AAA.
 
 By locality (90) a root sees the comparative only when Merger has brought it into the root's word,
 which is the Root Suppletion Generalization. The same condition limits the first generalization to
@@ -35,6 +42,8 @@ plox-oj*, whose superlative embeds the positive, is ABA without any homophony.
 
 ## Main definitions
 
+* `Bobaljik2012.Paradigm.aaa`, `Bobaljik2012.Paradigm.abb`, `Bobaljik2012.Paradigm.abc`,
+  `Bobaljik2012.Paradigm.aba`, `Bobaljik2012.Paradigm.aab`: the patterns of three cells.
 * `Bobaljik2012.ComparativeSuperlative.Part1`, `Bobaljik2012.ComparativeSuperlative.Part2`,
   `Bobaljik2012.ComparativeSuperlative.Holds`: the two parts of the first generalization, the first
   of which is the contiguity of the grades, and their conjunction.
@@ -62,6 +71,10 @@ plox-oj*, whose superlative embeds the positive, is ABA without any homophony.
 
 * `Bobaljik2012.ComparativeSuperlative.holds_iff_ker`: the first generalization holds of the AAA,
   ABB, and ABC patterns and of no other.
+* `Bobaljik2012.ComparativeSuperlative.holds_iff_exists_realize`: the patterns of which the first
+  generalization holds are those of the vocabularies that meet the three conditions.
+* `Bobaljik2012.ComparativeSuperlative.not_forall_isSupport_iff_holds`: no semantic map allows
+  exactly those patterns.
 * `Bobaljik2012.mayCondition_spine_iff`: a root sees the comparative only when Merger has brought it
   into the root's word.
 * `Bobaljik2012.csg1_of_any_ranking`: under any ranking of an antihomophonous vocabulary no ABA
@@ -75,6 +88,9 @@ Lesslessness (5) — no language has a synthetic comparative of inferiority ((27
 book's most robust generalization but is not derived here: its account, a polarity-reversing head
 under the Complexity Condition, is a sketch in the book as well. The generalizations concern
 relative superlatives only; absolute superlatives lack the comparative component and its structure.
+
+The comparison with semantic maps is not the book's, which derives both bans from the structure of
+the grades and the form of the rules.
 
 The book gives no Russian vocabulary. `russianBad` is built in the format of the Greek (93), with
 the comparative root *xud-* that §6.4.4 identifies in *xuž-e*.
@@ -90,10 +106,65 @@ the comparative root *xud-* that §6.4.4 identifies in *xuž-e*.
 namespace Bobaljik2012
 
 open Morphology
-open Morphology.SpanRule (realize Terminal Adjacent Markedness Grounded isContiguous_realize
-  exists_portmanteau_of_ne realize_const_of_markedness)
+open Morphology.SpanRule (realize Adjacent Markedness Grounded isContiguous_realize
+  threshold realize_eq_of_threshold_le)
 open Morphology.SupersetRule (spellout)
 open English.Adjectives
+
+/-! ### Three-cell patterns
+
+A paradigm has a pattern if its kernel is that of the pattern, given as form-class indices. -/
+
+namespace Paradigm
+
+/-- The AAA pattern has one form throughout (*tall – taller – tallest*). -/
+def aaa : Paradigm 3 ℕ := ![0, 0, 0]
+
+/-- In the ABB pattern the two upper cells share a form the lowest lacks
+(*good – better – best*). -/
+def abb : Paradigm 3 ℕ := ![0, 1, 1]
+
+/-- The ABC pattern has three forms (*bonus – melior – optimus*). -/
+def abc : Paradigm 3 ℕ := ![0, 1, 2]
+
+/-- In the ABA pattern the outer cells share a form the middle one lacks. -/
+def aba : Paradigm 3 ℕ := ![0, 1, 0]
+
+/-- In the AAB pattern the two lower cells share a form the highest lacks. -/
+def aab : Paradigm 3 ℕ := ![0, 0, 1]
+
+end Paradigm
+
+section Patterns
+
+variable {F G : Type*} (p : Paradigm 3 F)
+
+theorem isContiguous_fin_three_iff : IsContiguous p ↔ (p 0 = p 2 → p 0 = p 1) := by
+  simp only [IsContiguous, Fin.forall_fin_succ, Fin.le_def]
+  simp
+
+theorem ker_eq_ker_iff_fin_three (q : Paradigm 3 G) :
+    Setoid.ker p = Setoid.ker q ↔
+      (p 0 = p 1 ↔ q 0 = q 1) ∧ (p 1 = p 2 ↔ q 1 = q 2) ∧ (p 0 = p 2 ↔ q 0 = q 2) := by
+  simp only [Setoid.ext_iff, Setoid.ker_def]
+  refine ⟨fun h ↦ ⟨h 0 1, h 1 2, h 0 2⟩, fun ⟨h01, h12, h02⟩ a b ↦ ?_⟩
+  fin_cases a <;> fin_cases b <;> grind
+
+theorem ker_eq_ker_aba_iff : Setoid.ker p = Setoid.ker Paradigm.aba ↔ p 0 = p 2 ∧ p 0 ≠ p 1 := by
+  rw [ker_eq_ker_iff_fin_three]; simp [Paradigm.aba]; grind
+
+theorem ker_eq_ker_aab_iff : Setoid.ker p = Setoid.ker Paradigm.aab ↔ p 0 = p 1 ∧ p 1 ≠ p 2 := by
+  rw [ker_eq_ker_iff_fin_three]; simp [Paradigm.aab]; grind
+
+theorem ker_eq_ker_abc_iff :
+    Setoid.ker p = Setoid.ker Paradigm.abc ↔ p 0 ≠ p 1 ∧ p 1 ≠ p 2 ∧ p 0 ≠ p 2 := by
+  rw [ker_eq_ker_iff_fin_three]; simp [Paradigm.abc]
+
+theorem isContiguous_iff_ker_ne_ker_aba :
+    IsContiguous p ↔ Setoid.ker p ≠ Setoid.ker Paradigm.aba := by
+  rw [isContiguous_fin_three_iff, ne_eq, ker_eq_ker_aba_iff, not_and, not_not]
+
+end Patterns
 
 /-! ### The Comparative-Superlative Generalization
 
@@ -171,6 +242,56 @@ theorem part2_aba : Part2 Paradigm.aba := by decide
 theorem part1_aab : Part1 Paradigm.aab := by decide
 
 theorem not_part2_aab : ¬ Part2 Paradigm.aab := by decide
+
+/-- The generalization says that a root of the three grades is that of a single grade or of every
+grade from some grade up. -/
+theorem holds_iff_subsingleton_or_isUpperSet :
+    Holds p ↔ ∀ i, (p ⁻¹' {p i}).Subsingleton ∨ IsUpperSet (p ⁻¹' {p i}) := by
+  simp only [holds_iff_ne_iff_ne, Set.Subsingleton, IsUpperSet, Set.mem_preimage,
+    Set.mem_singleton_iff, Fin.forall_fin_succ, Fin.le_def]
+  simp
+  grind
+
+/-- The generalization holds of exactly the patterns that Antihomophony, adjacency, and the
+markedness condition together allow. -/
+theorem holds_iff_exists_realize :
+    Holds p ↔ ∃ v : RuleSet (SpanRule 3 F), v.Antihomophonous ∧ Adjacent v ∧ Markedness v ∧
+      realize v = some ∘ p :=
+  holds_iff_subsingleton_or_isUpperSet.trans SpanRule.exists_realize_eq_iff.symm
+
+/-! ### Semantic maps
+
+A semantic map joins meanings by lines and lets a form cover a connected set of them. The
+comparison is ours. The first part of the generalization is the map that puts the three grades on a
+line, and the second part is beyond any map: one that lets a root cover all three grades joins the
+positive to another grade, and then lets a root cover just those two. -/
+
+theorem part1_iff_isSupport_hasse :
+    Part1 p ↔ (SimpleGraph.hasse (Fin 3)).IsSupport (Set.range fun g ↦ p ⁻¹' {p g}) :=
+  part1_iff_isContiguous.trans SimpleGraph.isSupport_hasse_range_preimage_iff.symm
+
+/-- No semantic map on the three grades allows exactly the patterns of which the generalization
+holds. -/
+theorem not_forall_isSupport_iff_holds (G : SimpleGraph (Fin 3)) :
+    ¬ ∀ p : Paradigm 3 ℕ, G.IsSupport (Set.range fun g ↦ p ⁻¹' {p g}) ↔ Holds p := by
+  intro h
+  have huniv : (G.induce Set.univ).Connected := by
+    convert (h Paradigm.aaa).2 holds_aaa _ ⟨0, rfl⟩ using 2 <;> ext x <;> fin_cases x <;>
+      simp [Paradigm.aaa]
+  obtain ⟨w, -, hw, hG⟩ := SimpleGraph.exists_induce_pair_connected huniv
+    Set.nontrivial_univ (Set.mem_univ (0 : Fin 3))
+  -- a pattern that gives one root to the positive and `w`, and another to the third grade
+  have key (p : Paradigm 3 ℕ) (h₀ : ∀ x, p x = p 0 ↔ x = 0 ∨ x = w)
+      (h₁ : ∀ x y, p x ≠ p 0 → (p y = p x ↔ y = x)) : Holds p := by
+    refine (h p).1 (Set.forall_mem_range.2 fun x ↦ ?_)
+    by_cases hx : p x = p 0
+    · rwa [hx, show p ⁻¹' {p 0} = {0, w} from Set.ext h₀]
+    · rw [show p ⁻¹' {p x} = {x} from Set.ext (h₁ x · hx)]
+      exact .of_subsingleton
+  fin_cases w
+  · exact hw rfl
+  · exact not_part2_aab (key Paradigm.aab (by decide) (by decide)).part2
+  · exact not_part1_aba (key Paradigm.aba (by decide) (by decide)).part1
 
 end ComparativeSuperlative
 
@@ -277,7 +398,7 @@ theorem Synthesis.syntheticAt_iff_region [NeZero n] {s : Synthesis n} {g : Fin n
   rcases eq_or_ne g 0 with rfl | hg
   · exact Fin.zero_le _
   · exact (Finset.mem_Ioc.mp
-      (hsub (Finset.mem_Ioc.mpr ⟨(Fin.pos_iff_ne_zero' g).mpr hg, le_rfl⟩))).2
+      (hsub (Finset.mem_Ioc.mpr ⟨Fin.pos_iff_ne_zero.mpr hg, le_rfl⟩))).2
 
 -- [bobaljik-2012]
 theorem Synthesis.syntheticAt_of_le {s : Synthesis n} {g g' : Fin n}
@@ -727,14 +848,31 @@ theorem latin_bonus_realizeIn :
 theorem latin_wellformed :
     Adjacent latinBonus ∧ Markedness latinBonus ∧ latinBonus.Antihomophonous := by decide
 
-theorem latin_not_terminal : ¬ Terminal latinBonus := by decide
-
 theorem latin_superlative_portmanteau :
     latinBonus.selectBy SpanRule.threshold 2 = some ⟨"opt", 1, some 2⟩ := by
   decide
 
-/-- ABC needs a portmanteau ((199), §5.3.1). Under adjacency, distinct comparative and
-superlative cells force a winner exponing more than the root. -/
+private theorem threshold_le_one {F : Type*} {it : SpanRule 3 F} (h0 : (it.spans : ℕ) = 0)
+    (hc : ∀ c : Fin 3, it.context = some c → it.spans ⋖ c) : it.threshold ≤ 1 := by
+  rcases hcx : it.context with - | c
+  · simp [threshold, hcx, Fin.le_def, h0]
+  · have h := hc c hcx
+    simp only [Fin.covBy_iff, Nat.covBy_iff_add_one_eq, h0] at h
+    simp [threshold, hcx, Fin.le_def, h0, ← h]
+
+/-- ABC needs a portmanteau ((199), §5.3.1). Under adjacency, a superlative root distinct from the
+comparative one expones more than the root. -/
+theorem exists_portmanteau_of_ne {F : Type*} {v : RuleSet (SpanRule 3 F)} (hA : Adjacent v)
+    (h12 : realize v 1 ≠ realize v 2) :
+    ∃ it, v.selectBy threshold 2 = some it ∧ 0 < (it.spans : ℕ) := by
+  rcases hw : v.selectBy threshold 2 with - | w
+  · refine absurd ?_ h12
+    simp [RuleSet.realizeMinimal, hw, RuleSet.selectMinimal_eq_none_of_applies
+      (fun _ _ hs ↦ le_trans hs (by decide : (1 : Fin 3) ≤ 2)) hw]
+  · refine ⟨w, rfl, Nat.pos_of_ne_zero fun h0 ↦ h12 ?_⟩
+    exact realize_eq_of_threshold_le hw
+      (threshold_le_one h0 (hA w (RuleSet.selectMinimal_mem hw))) (by decide)
+
 theorem latin_sprl_needs_portmanteau :
     ∃ it, latinBonus.selectBy SpanRule.threshold 2 = some it ∧ 0 < (it.spans : ℕ) :=
   exists_portmanteau_of_ne (by decide) (by decide)
@@ -768,11 +906,6 @@ theorem welshAAB_realizes_aab : Setoid.ker (realize welshAAB) = Setoid.ker Parad
 /-- The node [GOOD, CMPR] has a context-sensitive rule and no context-free one, which (202)
 excludes. -/
 theorem welshAAB_not_markedness : ¬ Markedness welshAAB := by decide
-
--- (202), with adjacency
-theorem welshAAB_blocked : ¬ (welshAAB.Antihomophonous ∧ Markedness welshAAB) :=
-  fun ⟨hAH, hM⟩ ↦
-    absurd (realize_const_of_markedness hAH hM (by decide) (by decide)) (by decide)
 
 /-- A superlative allomorph accidentally homophonous with the positive yields surface ABA, the
 loophole that Antihomophony (44) closes. -/
