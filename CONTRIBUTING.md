@@ -120,9 +120,12 @@ stated beside the entry, as in `Syntax/Category/Determiner/Denotation.lean`.
 The directory follows what a file imports. Whose idea it is goes in
 the file's name and its references.
 
-Two rules are checked on every push: no shared file of `Syntax/` or
-`Morphology/` imports a framework, and no framework of syntax or of
-morphology imports another of its kind. Two frameworks are not
+Three rules are checked on every push. No shared file of `Syntax/` or
+`Morphology/` imports a framework. No framework of syntax or of
+morphology imports another of its kind. The folders inside `Syntax/`,
+`Semantics/`, and `Morphology/` do not import each other in a circle, so
+that they can be read in order, except that `Syntax/ArgumentFrame/` and
+`Syntax/Category/` are read together. Two frameworks are not
 related in one file. Each proves what its own construction amounts to
 in a shared form, and the two results have one right-hand side.
 
