@@ -16,8 +16,19 @@ A complete lattice homomorphism sends the coordination of a set to the coordinat
 image. Evaluating a function at an argument is such a homomorphism, so functions are coordinated
 argument by argument, and one operation conjoins truth values, predicates, and generalized
 quantifiers. The denotations at the conjoinable types are in
-`Semantics/Coordination/Conjoinable.lean`, and the quantifiers that coordinating individuals
-gives in `Semantics/Coordination/Individual.lean`.
+`Semantics/Composition/Coordination.lean`.
+
+The infimum is the intersective meaning of *and*. On another account *and* forms pluralities:
+*John and Mary met* says that the plurality of John and Mary met. This collective *and* is the
+join `a ⊔ b` of two individuals, and on sets of pluralities, such as the denotations of noun
+phrases, it is the set `S ⊻ T` of the joins of a member of each. The literature is divided on
+which of the two is the meaning of *and*.
+
+The intersective conjunction of two sets of pluralities is contained in the collective one, and
+they are equal on upper sets, such as increasing quantifiers. The collective conjunction entails
+its first conjunct, whatever the second, exactly when the first is an upper set. These facts are
+in `Core/Data/Set/Sups.lean`. How the two are related on the minimal sets of quantifiers is in
+`Semantics/Quantifier/Witness.lean`.
 
 ## Main definitions
 
@@ -37,8 +48,13 @@ adds to conjunction is a relation between the coordinands in discourse, so the a
 denotes the infimum as the conjunctive one does. The operation needs a complete Boolean algebra,
 which the domain of every conjoinable type is, since such a type ends in `t`.
 
+The collective conjunction has no name of its own, since it is `⊻` and the lemmas on `⊻` apply to
+it.
+
 ## References
 
+* [heycock-zamparelli-2005]
+* [link-1983]
 * [partee-rooth-1983]
 -/
 

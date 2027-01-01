@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Semantics.Coordination.Basic
+public import Linglib.Semantics.Coordination
 public import Linglib.Syntax.Case.Function
 public import Mathlib.Data.Fin.VecNotation
 

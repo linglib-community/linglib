@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.NormNum
 public import Linglib.Semantics.Mereology.Basic
+public import Linglib.Core.Data.Set.Sups
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Polarity.Environment
 public import Studies.Chierchia2004
@@ -77,7 +78,7 @@ quantifier over a nonempty domain fails it because it entails its existential al
 
 namespace BuccolaCrnic2021
 
-open Set
+open Set SetFamily
 
 universe u
 
@@ -179,11 +180,14 @@ variable [SemilatticeSup α] [OrderBot α] {VP : α → Set W} {g n : α}
 /-- *`g` and some `n` `VP`*: some nonzero part of `n` forms with `g` a plurality that `VP` holds
 of. -/
 def andSome (VP : α → Set W) (g n : α) : Set W :=
-  {w | ∃ y ≤ n, y ≠ ⊥ ∧ w ∈ VP (g ⊔ y)}
+  {w | Quantifier.Det.some ({g} ⊻ {y | y ≤ n ∧ y ≠ ⊥}) {x | w ∈ VP x}}
 
 /-- *`g` or some `n` `VP`*. -/
 def orSome (VP : α → Set W) (g n : α) : Set W :=
   VP g ∪ {w | ∃ y ≤ n, y ≠ ⊥ ∧ w ∈ VP y}
+
+theorem mem_andSome {w : W} : w ∈ andSome VP g n ↔ ∃ y ≤ n, y ≠ ⊥ ∧ w ∈ VP (g ⊔ y) := by
+  simp [andSome, Quantifier.Det.some, Set.Nonempty, and_assoc]
 
 /-- *`g` and some `n` `VP`* with its *or*-alternative, the scale of *and*. -/
 def conj (VP : α → Set W) (g n : α) : WithAlternatives (Set W) :=
@@ -193,18 +197,23 @@ def conj (VP : α → Set W) (g n : α) : WithAlternatives (Set W) :=
 def disj (VP : α → Set W) (g n : α) : WithAlternatives (Set W) :=
   ⟨orSome VP g n, {orSome VP g n, andSome VP g n}⟩
 
-theorem monotone_andSome : Monotone (andSome VP g) := fun _ _ h _ ⟨y, hy, hne, hw⟩ ↦
-  ⟨y, hy.trans h, hne, hw⟩
+theorem monotone_andSome : Monotone (andSome VP g) := fun _ _ h _ hw ↦
+  let ⟨y, hy, hne, hw⟩ := mem_andSome.1 hw
+  mem_andSome.2 ⟨y, hy.trans h, hne, hw⟩
 
 theorem andSome_bot (VP : α → Set W) (g : α) : andSome VP g ⊥ = ∅ :=
-  eq_empty_of_forall_notMem fun _ ⟨_, hy, hne, _⟩ ↦ hne (le_bot_iff.1 hy)
+  eq_empty_of_forall_notMem fun _ hw ↦
+    let ⟨_, hy, hne, _⟩ := mem_andSome.1 hw
+    hne (le_bot_iff.1 hy)
 
 theorem monotone_orSome : Monotone (orSome VP g) := fun _ _ h _ hw ↦
   hw.imp_right fun ⟨y, hy, hne, hw⟩ ↦ ⟨y, hy.trans h, hne, hw⟩
 
 -- (22a)
 theorem andSome_subset_orSome (hVP : Antitone VP) : andSome VP g n ⊆ orSome VP g n :=
-  fun _ ⟨_, _, _, hw⟩ ↦ Or.inl (hVP le_sup_left hw)
+  fun _ hw ↦ .inl <| by
+    simpa using (Set.Nonempty.mono
+      (IsLowerSet.sups_inter_subset fun _ _ h hx ↦ hVP h hx) hw).of_sups_left
 
 theorem licensingCondition_conj_iff :
     LicensingCondition (compl <$> conj VP g ·) n ↔
@@ -317,17 +326,17 @@ theorem antitone_haveBlueEyes : Antitone haveBlueEyes := fun _ _ h _ hw ↦ h.tr
 theorem not_licensingCondition_sentence26 : ¬LicensingCondition sentence26 boys :=
   fun h ↦ not_div_of_licensingCondition h
     (fun h' ↦ absurd (h' (Or.inl (subset_refl girls))) (by
-      simp only [andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide))
+      simp only [mem_andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide))
     (antitone_iff_forall_div.1 antitone_haveBlueEyes)
 
 -- the plural counterpart of (4)
 theorem licensingCondition_disj_haveBlueEyes :
     LicensingCondition (compl <$> disj haveBlueEyes girls ·) boys :=
   licensingCondition_disj_iff.2 fun h ↦ absurd (h (Or.inl (subset_refl girls))) (by
-    simp only [andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide)
+    simp only [mem_andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide)
 
 theorem univ_mem_andSome_wroteTogether : .univ ∈ andSome wroteTogether girls boys := by
-  simp only [andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide
+  simp only [mem_andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide
 
 theorem univ_notMem_orSome_wroteTogether : .univ ∉ orSome wroteTogether girls boys := by
   simp only [orSome, wroteTogether, girls, boys, mem_union, mem_ofPred_eq]; decide
@@ -433,13 +442,13 @@ theorem licensed_path26_iff :
     Licensed path26 (alternatives ∘ conj haveBlueEyes girls) boys ↔
       LicensingCondition sentence26 boys :=
   licensed_negated_iff_of_eq_empty (andSome_bot _ _) ⟨.univ, by
-    simp only [conj, andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide⟩
+    simp only [conj, mem_andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide⟩
 
 theorem licensed_path29_iff :
     Licensed path29 (alternatives ∘ conj wroteTogether girls) boys ↔
       LicensingCondition sentence29 boys :=
   licensed_negated_iff_of_eq_empty (andSome_bot _ _) ⟨girls ∪ {2}, by
-    simp only [conj, andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide⟩
+    simp only [conj, mem_andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide⟩
 
 theorem licensed_path32a_iff :
     Licensed path32a (alternatives ∘ numeral readPaper 1) univ ↔
@@ -534,29 +543,29 @@ theorem strongApply_andNode_wroteTogether :
   have h2 : ({2} : Finset (Fin 4)) ≤ boys := by decide
   have hLC2 : LicensingCondition (compl <$> conj wroteTogether girls ·) {2} :=
     licensingCondition_conj_iff.2 fun h ↦ absurd (h (a := girls ∪ {2}) (by
-      simp only [andSome, wroteTogether, girls, mem_ofPred_eq]; decide)) (by
+      simp only [mem_andSome, wroteTogether, girls, mem_ofPred_eq]; decide)) (by
       simp only [orSome, wroteTogether, girls, mem_union, mem_ofPred_eq]; decide)
   refine ⟨?_, fun h ↦ ?_⟩
   · rw [strongApply_andNode_wroteTogether_eq licensingCondition_sentence29
-        (by simp only [andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide)
+        (by simp only [mem_andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide)
         (by simp only [orSome, wroteTogether, girls, boys, mem_union, mem_ofPred_eq]; decide),
       strongApply_andNode_wroteTogether_eq hLC2
-        (by simp only [andSome, wroteTogether, girls, mem_ofPred_eq]; decide)
+        (by simp only [mem_andSome, wroteTogether, girls, mem_ofPred_eq]; decide)
         (by simp only [orSome, wroteTogether, girls, mem_union, mem_ofPred_eq]; decide)]
     exact compl_subset_compl.2 (monotone_andSome h2)
   · rw [exh_conj (by
         intro h'
         exact absurd (h' (a := girls) (Or.inl rfl)) (by
-          simp only [andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide)),
+          simp only [mem_andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide)),
       exh_conj (by
         intro h'
         exact absurd (h' (a := girls) (Or.inl rfl)) (by
-          simp only [andSome, wroteTogether, girls, mem_ofPred_eq]; decide))] at h
+          simp only [mem_andSome, wroteTogether, girls, mem_ofPred_eq]; decide))] at h
     -- boy `3` alone wrote a paper
     exact absurd (h (a := {3}) (by
-      simp only [andSome, orSome, wroteTogether, girls, boys, mem_inter_iff, mem_compl_iff,
+      simp only [mem_andSome, orSome, wroteTogether, girls, boys, mem_inter_iff, mem_compl_iff,
         mem_union, mem_ofPred_eq]; decide)) (by
-      simp only [andSome, orSome, wroteTogether, girls, mem_inter_iff, mem_compl_iff, mem_union,
+      simp only [mem_andSome, orSome, wroteTogether, girls, mem_inter_iff, mem_compl_iff, mem_union,
         mem_ofPred_eq]; decide)
 
 /-! ### The judgments -/

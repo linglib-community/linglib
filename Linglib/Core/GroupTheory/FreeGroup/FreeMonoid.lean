@@ -14,9 +14,11 @@ public import Mathlib.GroupTheory.FreeGroup.Center
 
 The free monoid on `α` embeds in the free group on `α` by the monoid homomorphism sending each
 letter to the corresponding generator. The image of a word is represented by the same word with
-every letter uninverted, which is reduced, so the embedding is injective. Commutation in a free group is transitive through any element other than `1`, and
-through the embedding so is commutation in a free monoid: two words that commute with a third
-nonempty word commute with each other.
+every letter uninverted, which is reduced, so the embedding is injective. Commutation in a free
+group is transitive through any element other than `1`, and through the embedding so is commutation
+in a free monoid: two words that commute with a third nonempty word commute with each other. In a
+product of free monoids elements of distinct factors commute, so a product with one factor on two
+letters and another on at least one does not embed in a free monoid.
 
 ## Main definitions
 
@@ -27,6 +29,8 @@ nonempty word commute with each other.
 * `FreeMonoid.toFreeGroup_injective`: the embedding is injective.
 * `FreeMonoid.commute_trans`: commutation in a free monoid is transitive through an element
   other than `1`.
+* `FreeMonoid.not_injective_pi`: no multiplicative map from a product of free monoids to a free
+  monoid is injective when one factor has two letters and another has one.
 -/
 
 @[expose] public section
@@ -66,5 +70,23 @@ theorem commute_trans {a b c : FreeMonoid α} (h₁ : Commute a b) (h₂ : Commu
   have hb' : toFreeGroup b ≠ 1 := fun h ↦ hb (toFreeGroup_injective (h.trans (map_one _).symm))
   exact toFreeGroup_injective <| by
     simpa only [map_mul] using (IsFreeGroup.commute_trans (h₁.map _) (h₂.map _) hb').eq
+
+/-- No multiplicative map from a product of free monoids to a free monoid is injective when one
+factor has two letters and another has one. -/
+theorem not_injective_pi {ι : Type*} {β : ι → Type*} (f : (∀ i, FreeMonoid (β i)) →ₙ* FreeMonoid α)
+    {i j : ι} (hij : i ≠ j) [Nontrivial (β i)] [Nonempty (β j)] : ¬ Function.Injective f := by
+  classical
+  intro hf
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne (β i)
+  obtain ⟨z⟩ := ‹Nonempty (β j)›
+  have hz : f (Pi.mulSingle j (of z)) ≠ 1 := fun h ↦ by
+    have := congrFun (hf ((map_mul f _ _).trans (by rw [h, one_mul]) :
+      f (Pi.mulSingle j (of z) * Pi.mulSingle j (of z)) = f (Pi.mulSingle j (of z)))) j
+    simp [of_ne_one] at this
+  have hc (a : β i) : Commute (f (Pi.mulSingle i (of a))) (f (Pi.mulSingle j (of z))) :=
+    (Pi.mulSingle_commute hij _ _).map f
+  have h := Pi.commute_iff.1 ((commute_trans (hc x) (hc y).symm hz).of_map hf) i
+  have := congrArg toList h.eq
+  simp [hxy] at this
 
 end FreeMonoid

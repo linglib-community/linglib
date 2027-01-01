@@ -233,8 +233,8 @@ example : plateau AssociationState.H [.H, .O, .O, .H] = [.H, .H, .H, .H] := by d
 /-- Plateauing is fusion followed by the hull: the fused representation of the plateaued word is
 the hull of the fused representation of the word. -/
 theorem hull_collapse_prod_map_toAR (w : List AssociationState) :
-    ((w.map AssociationState.toAR).prod.collapse .upper).hull .upper =
-      ((plateau .H w).map AssociationState.toAR).prod.collapse .upper := by
+    ((w.map AssociationState.toAR).prod.collapse {.upper}).hull .upper =
+      ((plateau .H w).map AssociationState.toAR).prod.collapse {.upper} := by
   refine AR.ext_of_upper_lower ?_ (by simp) fun k j ↦ ?_
   · simp only [AR.word_hull, AssociationState.word_collapse_prod_map_toAR_upper, mem_plateau_iff]
   · simp only [AR.link_hull_left, AssociationState.link_collapse_prod_map_toAR,

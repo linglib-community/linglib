@@ -24,7 +24,9 @@ A word is a string of toned units, each with a melody of its own, and its repres
 concatenation of their primitives between boundaries, where adjacent units of like tone share one
 tone. The five grammars admit the words the paper gives for each language and exclude the patterns
 it stars. The exclusion is of containment, under which distinct nodes have distinct images: a
-graph whose spread tone may fall on one syllable twice occurs in attested words as well.
+graph whose spread tone may fall on one syllable twice occurs in attested words as well. The
+graphs for Hausa are the mirror images of those for Mende, so a string is licit in Hausa exactly
+when its mirror image, with rising and falling tones exchanged, is licit in Mende.
 
 ## Implementation notes
 
@@ -39,7 +41,7 @@ graph whose spread tone may fall on one syllable twice occurs in attested words 
 
 The Karanga grammar admits exactly the words H, HL, HLH, HHLH, and HHHL⁺H, and the Hirosaki
 grammar exactly L\*(HL\*|F). Both are checked by enumeration up to seven units and not proved for
-every length. Nor is the mirror image relating the Mende and Hausa grammars.
+every length.
 
 ## References
 
@@ -79,7 +81,7 @@ def primitive : Option SyllableTone → AR Label
 
 /-- The strings of syllable tones whose representations contain none of the graphs of a grammar. -/
 abbrev licit (B : List (Graph Label 6)) : Language SyllableTone :=
-  .forbiddenSubgraph .upper primitive B
+  .forbiddenSubgraph {.upper} primitive B
 
 /-- A node with a high tone. -/
 abbrev H : Σ t, Label t := ⟨.upper, some TRN.H⟩
@@ -177,15 +179,37 @@ theorem mende_hausa_disagree :
         [.high, .high, .low] ∈ licit hausa := by
   decide +kernel
 
+/-! ### Mirror images -/
+
+/-- The syllable tone with its melody backwards. -/
+def mirror : SyllableTone → SyllableTone
+  | .falling => .rising
+  | .rising => .falling
+  | t => t
+
+theorem primitive_map_mirror (s : Option SyllableTone) :
+    primitive (s.map mirror) = star (primitive s) := by
+  rcases s with _ | _ | _ | _ | _ | _ <;> decide
+
+theorem map_reverse_mende : mende.map .reverse = hausa := rfl
+
+/-- The Hausa pattern is the mirror image of the Mende pattern: a string is licit in Hausa exactly
+when it is licit in Mende read backwards, with rising and falling tones exchanged. -/
+theorem mem_licit_hausa_iff (w : List SyllableTone) :
+    w ∈ licit hausa ↔ w.reverse.map mirror ∈ licit mende := by
+  rw [List.map_reverse, ← Language.mem_reverse, Language.reverse_forbiddenSubgraph,
+    Language.map_mem_forbiddenSubgraph, map_reverse_mende]
+  simp only [primitive_map_mirror, star_star]
+
 /-! ### Containment and occurrence -/
 
 /-- The first graph of the Mende grammar occurs in *ngílà* 'dog', an attested word that does not
 contain it: a homomorphism takes both its units to the first syllable. -/
 theorem occurs_not_isContained :
     (nonfinalSpread H L).factor.Occurs
-        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model ∧
+        (AR.WithMerge.realize {.upper} primitive (boundary 2 Word.mende_ngila.tones)).Model ∧
       ¬ (language Label).IsContained (Fin (nonfinalSpread H L).factor.n)
-        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model := by
+        (AR.WithMerge.realize {.upper} primitive (boundary 2 Word.mende_ngila.tones)).Model := by
   refine ⟨(Graph.occurs_factor_iff _).2 ⟨![1, 2, 1, 1], ?_⟩, by decide +kernel⟩
   constructor <;> decide +kernel
 

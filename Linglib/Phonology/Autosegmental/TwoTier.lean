@@ -60,6 +60,11 @@ inductive Tier
 
 @[simp] theorem Tier.card : Fintype.card Tier = 2 := rfl
 
+instance : Nontrivial Tier := ⟨.upper, .lower, nofun⟩
+
+theorem Tier.eq_or_eq_of_ne {i j : Tier} (hij : i ≠ j) (k : Tier) : k = i ∨ k = j := by
+  revert i j k; decide
+
 /-- The two-tier alphabet puts labels in `α` on the upper tier and labels in `β` on the lower. -/
 abbrev TwoTier (α β : Type u) : Tier → Type u := fun t ↦ Tier.rec α β t
 
@@ -89,6 +94,14 @@ theorem ext_of_upper_lower (hu : X.word upper = Y.word upper) (hl : X.word lower
     (h : ∀ p q, X.Link upper lower p q ↔ Y.Link upper lower p q) : X = Y :=
   ext (funext fun t ↦ by cases t <;> assumption) (link_iff_of_upper_lower h)
 
+/-- `ext_of_upper_lower` with the two tiers in either order. -/
+theorem ext_of_ne {i j : Tier} (hij : i ≠ j) (hw : X.word = Y.word)
+    (h : ∀ p q, X.Link i j p q ↔ Y.Link i j p q) : X = Y := by
+  cases i <;> cases j
+  exacts [absurd rfl hij, ext hw (link_iff_of_upper_lower h),
+    ext hw (link_iff_of_upper_lower fun p q ↦ link_comm.trans ((h q p).trans link_comm)),
+    absurd rfl hij]
+
 /-- A representation with no line from the upper to the lower tier has no lines. -/
 theorem not_link_of_lines_eq_empty (h : X.lines upper lower = ∅) (i j : Tier) (p q : ℕ) :
     ¬ X.Link i j p q := fun hl ↦
@@ -101,6 +114,13 @@ theorem noCrossing_iff_two_tier :
   refine ⟨fun h ↦ h upper lower, fun h i j ↦ ?_⟩
   cases i <;> cases j
   exacts [isChain_lines_self X _, h, isChain_lines_comm.1 h, isChain_lines_self X _]
+
+/-- `noCrossing_iff_two_tier` with the two tiers in either order. -/
+theorem noCrossing_iff_of_ne {i j : Tier} (hij : i ≠ j) : X.NoCrossing ↔
+    ∀ ⦃p q p' q'⦄, X.Link i j p q → X.Link i j p' q' → p < p' → q ≤ q' := by
+  rw [← isChain_lines_iff, noCrossing_iff_two_tier]
+  cases i <;> cases j
+  exacts [absurd rfl hij, .rfl, isChain_lines_comm, absurd rfl hij]
 
 /-- A representation with at most one slot obeys the NCC. -/
 theorem noCrossing_of_length_lower_le_one (h : (X.word lower).length ≤ 1) : X.NoCrossing :=

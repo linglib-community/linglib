@@ -72,7 +72,8 @@ theorem word_gT_ne_nil (s : Option Symbol) (i : Tier) : (gT s).word i ≠ [] := 
   revert s i
   decide
 
-theorem isCleanAt_gT (s : Option Symbol) : (gT s).IsCleanAt .upper := by
+theorem isCleanAt_gT (s : Option Symbol) : ∀ m ∈ ({.upper} : Set Tier), (gT s).IsCleanAt m := by
+  rintro _ rfl
   revert s
   decide
 
@@ -116,7 +117,7 @@ def grammar : Stringset → List (Graph Label 4)
 
 /-- The strings whose representations contain none of the graphs of a grammar. -/
 abbrev stringset (s : Stringset) : Language Symbol :=
-  .forbiddenSubgraph .upper gT (grammar s)
+  .forbiddenSubgraph {.upper} gT (grammar s)
 
 theorem isSome_stringset (x : Word) : x.stringset.isSome := by
   revert x
@@ -133,12 +134,13 @@ theorem mem_stringset_iff_acceptable (x : Word) :
 
 /-- The melody of the realization of a string. -/
 private def upperWord (w : List (Option Symbol)) : List (Option TRN) :=
-  (WithMerge.realize .upper gT w).word .upper
+  (WithMerge.realize {.upper} gT w).word .upper
 
 private theorem upperWord_eq (w : List (Option Symbol)) :
     upperWord w = (w.flatMap fun s ↦ (gT s).word .upper).destutter (· ≠ ·) := by
   rw [upperWord, WithMerge.realize, WithMerge.prod_map_toMerge isCleanAt_gT,
-    WithMerge.ofMerge_toMerge, word_collapse_self, word_prod, List.map_map, ← List.flatMap_def]
+    WithMerge.ofMerge_toMerge, word_collapse_of_mem _ rfl, word_prod, List.map_map,
+    ← List.flatMap_def]
   rfl
 
 private theorem eq_of_link_prod {w : List (Option Symbol)} (hw : some .falling ∉ w) {p q : ℕ}
@@ -161,8 +163,8 @@ private theorem eq_of_link_prod {w : List (Option Symbol)} (hw : some .falling �
       omega
 
 private theorem eq_of_link_realize {w : List (Option Symbol)} (hw : some .falling ∉ w) {p p' q : ℕ}
-    (h : (WithMerge.realize .upper gT w).Link .upper .lower p q)
-    (h' : (WithMerge.realize .upper gT w).Link .upper .lower p' q) : p = p' := by
+    (h : (WithMerge.realize {.upper} gT w).Link .upper .lower p q)
+    (h' : (WithMerge.realize {.upper} gT w).Link .upper .lower p' q) : p = p' := by
   rw [WithMerge.realize, WithMerge.prod_map_toMerge isCleanAt_gT, WithMerge.ofMerge_toMerge,
     link_collapse_upper_lower] at h h'
   obtain ⟨r, hr, rfl⟩ := h
@@ -171,7 +173,7 @@ private theorem eq_of_link_realize {w : List (Option Symbol)} (hw : some .fallin
 
 private theorem not_isContained_contour {w : List (Option Symbol)} (hw : some .falling ∉ w) :
     ¬ (language Label).IsContained (Fin contour.factor.n)
-      (WithMerge.realize .upper gT w).Model := by
+      (WithMerge.realize {.upper} gT w).Model := by
   rw [Graph.isContained_factor_iff]
   rintro ⟨p, hp, -⟩
   have h₀ : (upperWord w)[p (0 : Fin 3)]? = some (some TRN.H) := hp.getElem?_eq (0 : Fin 3)
@@ -183,7 +185,7 @@ private theorem not_isContained_contour {w : List (Option Symbol)} (hw : some .f
   exact absurd h₀ (by decide)
 
 private theorem isContained_plateau_iff {w : List (Option Symbol)} :
-    (language Label).IsContained (Fin plateau.factor.n) (WithMerge.realize .upper gT w).Model ↔
+    (language Label).IsContained (Fin plateau.factor.n) (WithMerge.realize {.upper} gT w).Model ↔
       ∃ a : ℕ, (upperWord w)[a]? = some (some TRN.H) ∧ (upperWord w)[a + 1]? = some (some TRN.L) ∧
         (upperWord w)[a + 2]? = some (some TRN.H) := by
   rw [Graph.isContained_factor_iff]
@@ -246,7 +248,7 @@ private theorem exists_consecutive_of_sublist {α : Type*} {l : List α} {x y : 
 
 private theorem isContained_plateau_boundary_iff {w : List Symbol} (hw : .falling ∉ w) :
     (language Label).IsContained (Fin plateau.factor.n)
-      (WithMerge.realize .upper gT (boundary 2 w)).Model ↔ [.high, .low, .high].Sublist w := by
+      (WithMerge.realize {.upper} gT (boundary 2 w)).Model ↔ [.high, .low, .high].Sublist w := by
   let t : Symbol → Option TRN := fun s ↦ if s = .high then some TRN.H else some TRN.L
   have hword : ((boundary 2 w).flatMap fun s ↦ (gT s).word .upper) =
       none :: (w.map t ++ [none]) := by
@@ -261,7 +263,8 @@ private theorem isContained_plateau_boundary_iff {w : List Symbol} (hw : .fallin
     simp only [boundary, List.flatMap_append, this]
     rfl
   have hsub {x y : TRN} {z : Option TRN} :
-      [some x, z, some y].Sublist (none :: (w.map t ++ [none])) ↔ [some x, z, some y].Sublist (w.map t) := by
+      [some x, z, some y].Sublist (none :: (w.map t ++ [none])) ↔
+        [some x, z, some y].Sublist (w.map t) := by
     refine ⟨fun h ↦ ?_, fun h ↦ (h.trans (List.sublist_append_left _ _)).cons _⟩
     have h := (List.sublist_cons_iff.1 h).resolve_right (by simp)
     rw [← List.reverse_sublist] at h ⊢
@@ -281,7 +284,7 @@ private theorem isContained_plateau_boundary_iff {w : List Symbol} (hw : .fallin
   rw [isContained_plateau_iff, upperWord_eq, hword, ← hmap, ← hsub]
   refine ⟨fun ⟨a, h₀, h₁, h₂⟩ ↦ ?_, fun h ↦ exists_consecutive_of_sublist
     (List.isChain_destutter _ _) (fun z hz ↦ ?_)
-    ((OCP.IsClean.sublist_destutter_iff (by decide)).2 h)⟩
+    ((List.IsChain.sublist_destutter_ne_iff (by decide)).2 h)⟩
   · refine List.Sublist.trans ?_ (List.destutter_sublist (· ≠ ·) _)
     convert (List.take_sublist 3 _).trans (List.drop_sublist a _) using 1
     refine List.ext_getElem? fun i ↦ ?_
@@ -300,10 +303,10 @@ theorem mem_stringset_plateauing_iff {w : List Symbol} :
     obtain ⟨u, v, rfl⟩ := List.append_of_mem hw
     refine h contour (by simp [grammar]) ?_
     have h₁ : (language Label).IsContained (Fin contour.factor.n)
-        (WithMerge.realize .upper gT [some .falling]).Model := by decide +kernel
-    have h₂ := h₁.trans (WithMerge.isContained_realize_append_right (m := .upper) (g := gT)
+        (WithMerge.realize {.upper} gT [some .falling]).Model := by decide +kernel
+    have h₂ := h₁.trans (WithMerge.isContained_realize_append_right (M := {.upper}) (g := gT)
       [some .falling] (v.map some ++ [none]))
-    have h₃ := h₂.trans (WithMerge.isContained_realize_append_left (m := .upper) (g := gT)
+    have h₃ := h₂.trans (WithMerge.isContained_realize_append_left (M := {.upper}) (g := gT)
       (none :: u.map some) _)
     have e : boundary 2 (u ++ .falling :: v) =
         (none :: u.map some) ++ ([some .falling] ++ (v.map some ++ [none])) := by simp [boundary]
@@ -390,12 +393,12 @@ theorem isStrictlyPiecewise_atMostOneFalling : atMostOneFalling.IsStrictlyPiecew
 /-- No grammar excludes the string HL without excluding HF, whose representation contains that of
 HL. -/
 theorem not_isAutosegmentalStrictlyLocal_highLowFree (k : ℕ) :
-    ¬ highLowFree.IsAutosegmentalStrictlyLocal .upper gT k := by
+    ¬ highLowFree.IsAutosegmentalStrictlyLocal {.upper} gT k := by
   intro h
   refine absurd (h.mem_of_isContained (v := [.high, .low]) (w := [.high, .falling])
     (isContained_iff_exists_offset.2 ⟨0, by decide, fun i j p q hl ↦ ?_⟩) ?_) ?_
-  · have : ∀ i j, (WithMerge.realize .upper gT (boundary 2 [.high, .low])).lines i j ⊆
-        (WithMerge.realize .upper gT (boundary 2 [.high, .falling])).lines i j := by decide
+  · have : ∀ i j, (WithMerge.realize {.upper} gT (boundary 2 [.high, .low])).lines i j ⊆
+        (WithMerge.realize {.upper} gT (boundary 2 [.high, .falling])).lines i j := by decide
     simpa using mem_lines.1 (this i j (mem_lines.2 hl))
   · rintro f - hf rfl
     revert hf
@@ -445,11 +448,11 @@ private theorem isCleanAt_boundary_falling_falling (k : ℕ) :
 /-- The strings that do not both begin with a high tone and end in a low one are not
 autosegmental strictly local at any size. -/
 theorem not_isAutosegmentalStrictlyLocal_notHighToLow (k : ℕ) :
-    ¬ notHighToLow.IsAutosegmentalStrictlyLocal .upper gT k := by
+    ¬ notHighToLow.IsAutosegmentalStrictlyLocal {.upper} gT k := by
   intro h
   refine absurd (h.append_append_mem word_gT_ne_nil isCleanAt_gT (u₁ := [.high]) (v₁ := [])
     (u₂ := []) (v₂ := [.low]) (x := (List.replicate (k + 1) [.low, .high]).flatten) ?_ ?_ ?_
-    (isCleanAt_boundary_high_low (k + 1))) ?_
+    (by simpa using isCleanAt_boundary_high_low (k + 1))) ?_
   · simp
     omega
   · simp [mem_notHighToLow, List.replicate_succ', List.getLast?_cons]
@@ -458,7 +461,7 @@ theorem not_isAutosegmentalStrictlyLocal_notHighToLow (k : ℕ) :
 
 /-- The strings with at most one falling tone are not autosegmental strictly local at any size. -/
 theorem not_isAutosegmentalStrictlyLocal_atMostOneFalling (k : ℕ) :
-    ¬ atMostOneFalling.IsAutosegmentalStrictlyLocal .upper gT k := by
+    ¬ atMostOneFalling.IsAutosegmentalStrictlyLocal {.upper} gT k := by
   intro h
   have hx : Symbol.falling ∉ (List.replicate k [Symbol.high, .low]).flatten := by
     simp [List.mem_replicate]
@@ -471,7 +474,7 @@ theorem not_isAutosegmentalStrictlyLocal_atMostOneFalling (k : ℕ) :
   have h₂ : [] ++ (List.replicate k [Symbol.high, .low]).flatten ++ [.falling] ∈
       atMostOneFalling := hmem (by simp [List.count_append, List.count_eq_zero_of_not_mem hx])
   have h₃ := h.append_append_mem word_gT_ne_nil isCleanAt_gT (by simp; omega) h₁ h₂
-    (isCleanAt_boundary_falling_falling k)
+    (by simpa using isCleanAt_boundary_falling_falling k)
   refine mem_atMostOneFalling.1 h₃ ?_
   rw [List.append_assoc, List.singleton_append]
   exact List.Sublist.cons_cons _ (List.singleton_sublist.2 (by simp))

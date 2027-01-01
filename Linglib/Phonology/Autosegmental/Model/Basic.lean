@@ -23,10 +23,15 @@ of a tier, so that for representations occurrence and containment are one relati
 Both factors of a concatenation are contained in it. A structure that maps into a concatenation,
 and only to positions of one of the two factors, maps into that factor.
 
+This structure keeps the order of a tier and reads a line in both directions, on any family of
+tiers. The Kripke model of a representation on a tree of tiers keeps only the dominance of one
+position by another, and is the structure of its modal language.
+
 ## Main definitions
 
 * `Autosegmental.language τ`: the signature of representations with labels `τ`.
 * `Autosegmental.AR.Model X`: the positions of `X` as a structure.
+* `Autosegmental.AR.Pos.place`: the tier of a position and its place there.
 
 ## Main results
 
@@ -86,6 +91,39 @@ theorem Pos.ext_val {v w : X.Pos} (h : v.1 = w.1) (h' : (v.2 : ℕ) = w.2) : v =
   obtain ⟨j, q⟩ := w
   obtain rfl : i = j := h
   exact congrArg _ (Fin.ext h')
+
+/-- The tier of a position and its place there. -/
+def Pos.place (v : X.Pos) : ι × ℕ := (v.1, v.2)
+
+theorem Pos.place_injective : Injective (Pos.place : X.Pos → ι × ℕ) := fun _ _ ↦ Pos.mk_inj.1
+
+/-- A type whose elements have the places of a representation is in bijection with its
+positions. -/
+noncomputable def Pos.equivOfPlace {M : Type*} (f : M → ι × ℕ) (hf : Injective f)
+    (h : ∀ i p, (∃ m, f m = (i, p)) ↔ p < (X.word i).length) : M ≃ X.Pos :=
+  .ofBijective (fun m ↦ ⟨(f m).1, (f m).2, (h _ _).1 ⟨m, rfl⟩⟩)
+    ⟨fun _ _ hm ↦ hf (congrArg Pos.place hm), fun v ↦ ((h v.1 v.2).2 v.2.2).imp fun _ hm ↦
+      Pos.place_injective hm⟩
+
+@[simp] theorem Pos.place_equivOfPlace {M : Type*} {f : M → ι × ℕ} (hf : Injective f)
+    (h : ∀ i p, (∃ m, f m = (i, p)) ↔ p < (X.word i).length) (m : M) :
+    (Pos.equivOfPlace f hf h m).place = f m := rfl
+
+theorem relMap_label {a : Σ i, τ i} {x : Fin 1 → X.Model} :
+    RelMap (L := language τ) (Rel.label a) x ↔
+      (X.word (Pos.place (x 0)).1)[(Pos.place (x 0)).2]?.map (Sigma.mk _) = some a := by
+  have h : (X.word (Pos.place (x 0)).1)[(Pos.place (x 0)).2]? = some (X.label (x 0)) :=
+    List.getElem?_eq_getElem _
+  rw [h, Option.map_some, Option.some_inj]
+  rfl
+
+theorem relMap_succ {x : Fin 2 → X.Model} :
+    RelMap (L := language τ) Rel.succ x ↔ (Pos.place (x 0)).1 = (Pos.place (x 1)).1 ∧
+      (Pos.place (x 1)).2 = (Pos.place (x 0)).2 + 1 := .rfl
+
+theorem relMap_assoc {x : Fin 2 → X.Model} :
+    RelMap (L := language τ) Rel.assoc x ↔
+      X.Link (Pos.place (x 0)).1 (Pos.place (x 1)).1 (Pos.place (x 0)).2 (Pos.place (x 1)).2 := .rfl
 
 theorem label_map (φ : X.Model →[language τ] Y.Model) (v : X.Pos) :
     (⟨Sigma.fst (φ v : Y.Pos), Y.label (φ v)⟩ : Σ i, τ i) = ⟨v.1, X.label v⟩ :=

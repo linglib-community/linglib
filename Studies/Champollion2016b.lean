@@ -1,8 +1,5 @@
 module
 
-public import Mathlib.Data.Set.Sups
-public import Mathlib.Order.Minimal
-public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Semantics.Quantifier.Continuation
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Individual
@@ -11,10 +8,11 @@ public import Linglib.Semantics.Reference.ChoiceFunction
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Coordination.Conjoinable
+public import Linglib.Semantics.Composition.Coordination
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Languages.English.Coordination
+public import Linglib.Data.Examples.Champollion2016b
 public import Mathlib.Data.Set.Card
 
 /-!
@@ -31,11 +29,10 @@ it gives a reading the constraint on its scope excludes. *Or* is never collectiv
 *and* and *or* one reading, and the collective entry overgenerates on conjuncts that are not upward
 entailing.
 
-Three results are not in the paper. A distributive predicate does not see Minimization, so that
+Two results are not in the paper. A distributive predicate does not see Minimization, so that
 *a man and woman had a beer* has its truth conditions for any two nouns. *Every* with Minimization
 quantifies over both nouns exactly when neither is properly contained in the other, and with Choice
-Closure above Minimization it does so for any two nonempty nouns. The collective entry entails its
-first conjunct, whatever the second, exactly when the first is upward entailing.
+Closure above Minimization it does so for any two nonempty nouns.
 
 ## Implementation notes
 
@@ -53,9 +50,16 @@ first conjunct, whatever the second, exactly when the first is upward entailing.
 * The reading of *every linguist and philosopher* about all linguists and all philosophers has
   Choice Raising for its Raising step, as *a doctor and lawyer* does, since the nouns overlap.
 
+* The paper's judgments are tested in four ways: the readings of a sentence against the constraint
+  on Choice Closure, its truth in a context against the logical forms and the two entries for
+  *and*, its acceptability with *met* against the size of the pluralities its subject holds of, and
+  inferences against entailment between logical forms.
+
 ## TODO
 
-The split scope of indefinite numerals and Winter's pair semantics are not formalized.
+The split scope of indefinite numerals and Winter's pair semantics are not formalized. The examples
+of *five men and women* about ten and about five people are not among the data, and the inference
+from *John and every person in this room shook hands* has no logical form here.
 
 ## References
 
@@ -99,9 +103,7 @@ theorem minimal_some_inf_some_iff {N N' P : Set E} :
       (∃ x ∈ N ∩ N', P = {x}) ∨ ∃ x ∈ N \ N', ∃ y ∈ N' \ N, P = {x, y} := by
   show Minimal (· ∈ {Q | Det.some N Q} ∩ {Q | Det.some N' Q}) P ↔ _
   rw [Det.setOf_some_eq_upperClosure, Det.setOf_some_eq_upperClosure,
-    ← UpperSet.coe_sup, ← upperClosure_sups, image_singleton_sups]
-  refine (minimal_iff_minimal_of_imp_of_forall (fun _ h ↦ subset_upperClosure h)
-    fun _ ⟨a, ha, hax⟩ ↦ ⟨a, hax, ha⟩).trans ?_
+    Set.minimal_mem_upperClosure_inter_iff, image_singleton_sups]
   refine ⟨?_, ?_⟩
   · rintro ⟨⟨x, hx, y, hy, rfl⟩, hmin⟩
     by_cases hxN' : x ∈ N'
@@ -414,6 +416,10 @@ def lf24 : Tree Unit Word := tree% [[⟨.a et⟩ [[min (raised (.and ett))] rela
 /-- The LF (29) of *a man and woman had a beer*. -/
 def lf29 : Tree Unit Word := tree% [[⟨.a et⟩ [min (raised (.and ett))]] (plural .atom)]
 
+/-- The LF of (26) *a man had a beer and a woman had a beer*. -/
+def lf26 : Tree Unit Word :=
+  tree% [[[⟨.a e⟩ noun₁] atom] [⟨.and .t⟩ [[⟨.a e⟩ noun₂] atom]]]
+
 /-- The LF (56) of *a doctor and lawyer met*. -/
 def lf56 : Tree Unit Word := tree% [[⟨.a et⟩ (closedAbove)] vp]
 
@@ -531,6 +537,11 @@ theorem holds_lf29 : ⟦lf29⟧ ↔ Det.some N V ∧ Det.some N' V := by
   simp [lf29, raised, plural, -ne_empty_iff_nonempty]
   exact (toCont_some_toCont _ _).trans some_minimal_powerset_iff
 
+-- (26)
+theorem holds_lf26 : ⟦lf26⟧ ↔ Det.some N V ∧ Det.some N' V := by
+  simp [lf26]
+  rfl
+
 /-- With Choice Closure above Minimization, *a doctor and lawyer met* (56) holds when a doctor and
 a lawyer met, whatever professions they share (58). -/
 theorem holds_lf56 (hN : N.Nonempty) (hN' : N'.Nonempty) :
@@ -551,9 +562,8 @@ theorem holds_lfLocal (hN : N.Nonempty) (hN' : N'.Nonempty) :
     fun Q ↦ ∃ f : ChoiceFunction E, individual (f N') Q) P} S ↔ _
   rw [h hN, h hN']
 
-/- A doctor who is also a lawyer meets another lawyer: (56) holds and the LF with local Choice
-Closure does not. -/
-example {x y : E} (hx : x ∈ N ∩ N') (hy : y ∈ N') (hxy : x ≠ y) :
+-- a doctor who is also a lawyer meets another lawyer
+theorem holds_lf56_and_not_holds_lfLocal {x y : E} (hx : x ∈ N ∩ N') (hy : y ∈ N') (hxy : x ≠ y) :
     Holds N N' V R {{x, y}} g lf56 ∧
       ¬ Holds N N' V R {{x, y}} g lfLocal := by
   refine ⟨(holds_lf56 g ⟨x, hx.1⟩ ⟨y, hy⟩).2 ⟨x, hx.1, y, hy, rfl⟩, fun h ↦ ?_⟩
@@ -715,39 +725,20 @@ end LogicalForms
 
 /-! ### The collective theory -/
 
-variable {α : Type*}
-
--- (101)
-theorem inter_subset_sups [Lattice α] (Q Q' : Set α) : Q ∩ Q' ⊆ Q ⊻ Q' :=
-  fun a h ↦ ⟨a, h.1, a, h.2, sup_idem a⟩
-
-/-- Not in the paper: the collective entry entails its first conjunct, whatever the second, exactly
-when the first is upward entailing. -/
-theorem forall_sups_subset_iff [Lattice α] {Q : Set α} : (∀ Q', Q ⊻ Q' ⊆ Q) ↔ IsUpperSet Q := by
-  refine ⟨fun h a b hab ha ↦ h univ ⟨a, ha, b, trivial, sup_eq_right.2 hab⟩, ?_⟩
-  rintro h Q' _ ⟨a, ha, b, -, rfl⟩
-  exact h le_sup_left ha
-
-theorem sups_eq_inter [Lattice α] {Q Q' : Set α} (hQ : IsUpperSet Q) (hQ' : IsUpperSet Q') :
-    Q ⊻ Q' = Q ∩ Q' :=
-  (subset_inter (forall_sups_subset_iff.2 hQ Q')
-    (sups_comm (s := Q) (t := Q') ▸ forall_sups_subset_iff.2 hQ' Q)).antisymm
-      (inter_subset_sups Q Q')
-
 -- (102), (20)
 theorem sups_setOf_ncard_eq_one {N N' : Set E} (h : Disjoint N N') :
     {A | A.ncard = 1 ∧ A ⊆ N} ⊻ {B | B.ncard = 1 ∧ B ⊆ N'} =
       {P | Minimal (Det.some N ⊓ Det.some N') P} := by
-  have hsing (N : Set E) : {A | A.ncard = 1 ∧ A ⊆ N} = (fun x ↦ ({x} : Set E)) '' N := by
+  have hsing (N : Set E) : {A | A.ncard = 1 ∧ A ⊆ N} = {A | Minimal (Det.some N) A} := by
     ext A
-    simp only [mem_ofPred_eq, ncard_eq_one, mem_image]
+    simp only [mem_ofPred_eq, ncard_eq_one, Det.minimal_some_iff]
     constructor
     · rintro ⟨⟨x, rfl⟩, hx⟩
       exact ⟨x, singleton_subset_iff.mp hx, rfl⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨⟨x, rfl⟩, singleton_subset_iff.2 hx⟩
-  rw [hsing, hsing, image_singleton_sups]
-  exact Set.ext fun _ ↦ (minimal_some_inf_some_iff_of_disjoint h).symm
+  rw [hsing, hsing, setOf_minimal_inf_of_disjoint (Det.conservative_some.dependsOn N)
+    (Det.conservative_some.dependsOn N') h]
 
 -- (103a): a man and a woman alone smiled, and only the collective entry makes the sentence true
 theorem sups_noMan_noWoman {N N' : Set E} (h : Disjoint N N') {x y : E} (hx : x ∈ N)
@@ -794,5 +785,125 @@ example {N W : Set E} {j : E} (hj : j ∉ N) (hW : W ⊆ N) (hW4 : W.ncard = 4) 
     insert j W ∈ {P : Set E | individual j P} ⊻ {P | Odd (N ∩ P).ncard} ∧
       insert j W ∉ {P : Set E | individual j P} ∩ {P | Odd (N ∩ P).ncard} :=
   sups_individual_card (p := Odd) hj hW hW4 (by decide) (by decide)
+
+/-! ### The judgments -/
+
+section Judgments
+
+open PhraseStructure
+
+/-- The logical form of a reading of an example, for the readings that the logical forms above
+give. In (59a) the relative clause is the scope of *no*. -/
+def lf? : Examples.Example → Examples.Reading → Option (Tree Unit Word)
+  | .ex4, .collective => some lf81
+  | .ex5, .intersective => some lf107a
+  | .ex5, .collective => some lf107b
+  | .ex59a, .noPair | .ex60a, .noPair => some lf60
+  | .ex59a, .somePairNot | .ex60a, .somePairNot => some lf61
+  | _, _ => none
+
+/-- A reading is judged available exactly when its logical form has no Choice Closure above
+*no*. -/
+theorem reading_iff_closureBelowNo (x : Examples.Example) (r : Examples.Reading) :
+    ∀ t ∈ lf? x r, (x.reading r = some .acceptable ↔ ClosureBelowNo t) := by
+  cases x <;> cases r <;> rintro t ⟨⟩ <;> decide
+
+/-- One logical form entails another if the second holds in every model with two disjoint and
+nonempty nouns in which the first does. -/
+def Entails (t t' : Tree Unit Word) : Prop :=
+  ∀ (E : Type) (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (domains E).Dom),
+    Disjoint N N' → N.Nonempty → N'.Nonempty → Holds N N' V R S g t → Holds N N' V R S g t'
+
+/-- The entailment between the logical forms of the sentences of an inference judgment. -/
+def entailment? : Examples.Inference → Option Prop
+  | .inf25 => some (Entails lf29 lf26)
+  | .inf88ab => some (Entails lf95 lf96)
+  | .inf88ba => some (Entails lf96 lf95)
+  | .inf89ba => some (Entails lf98 lf97)
+  | .inf44 => none
+
+/-- An inference is judged valid exactly when the logical form of its premise entails that of its
+hypothesis. -/
+theorem inferences_entailment (i : Examples.Inference) :
+    ∀ p ∈ entailment? i, (i.row.label = .entailment ↔ p) := by
+  cases i <;> rintro p ⟨⟩
+  · exact iff_of_true rfl fun _ _ _ _ _ _ g _ _ _ h ↦ (holds_lf26 g).2 ((holds_lf29 g).1 h)
+  · exact iff_of_true rfl fun _ _ _ _ _ _ g h hN hN' ↦ (holds_lf95_iff_holds_lf96 g h hN hN').1
+  · exact iff_of_true rfl fun _ _ _ _ _ _ g h hN hN' ↦ (holds_lf95_iff_holds_lf96 g h hN hN').2
+  · refine iff_of_false (by decide) fun h ↦ ?_
+    have g : ∀ n, (indexTy n).Dom (domains Bool).Dom := fun n ↦ by
+      unfold indexTy
+      split
+      exacts [fun _ ↦ true, fun _ _ ↦ True]
+    have h' := h Bool {true} {false} {true} ∅ ∅ g (by simp) (by simp) (by simp)
+      ((holds_lf98 g).2 ⟨true, by simp⟩)
+    obtain ⟨y, hy, hyV⟩ := ((holds_lf97 g).1 h').2
+    exact absurd (hy.symm.trans hyV) (by decide)
+
+/-- *A doctor and lawyer met* is judged true of a doctor who is also a lawyer and another lawyer,
+as it is with Choice Closure above Minimization and not with Choice Closure below it. -/
+theorem verdict_ex41 (g : ∀ n, (indexTy n).Dom (domains Bool).Dom) :
+    (Examples.Example.ex41.datum.verdict = some true ↔
+      Holds {true} univ ∅ ∅ {{true, false}} g lf56) ∧
+    ¬ (Examples.Example.ex41.datum.verdict = some true ↔
+      Holds {true} univ ∅ ∅ {{true, false}} g lfLocal) :=
+  have h := holds_lf56_and_not_holds_lfLocal (N := {true}) (N' := univ) (V := ∅) (R := ∅) g
+    (x := true) (y := false) (by simp) (by simp) (by decide)
+  ⟨iff_of_true rfl h.1, fun h' ↦ h.2 (h'.1 rfl)⟩
+
+/-- The pluralities that the subjects of (42) and (43) hold of, where John is a man and there is
+another: Minimization of the individual, and for *John and some man* the meaning (53). -/
+def subject? : Examples.Example → Option (Set (Set Bool))
+  | .ex42 => some {P | Minimal (individual true) P}
+  | .ex43 => some {P | ∃ f : ChoiceFunction Bool, Minimal (individual true ⊓ individual (f univ)) P}
+  | _ => none
+
+/-- A sentence with *met* is acceptable exactly when its subject holds of a plurality of two or
+more. -/
+theorem acceptable_iff_exists_nontrivial (x : Examples.Example) :
+    ∀ D ∈ subject? x, (x.datum.judgment = .acceptable ↔ ∃ P ∈ D, P.Nontrivial) := by
+  cases x <;> rintro D ⟨⟩
+  · refine iff_of_false (by decide) fun ⟨P, hP, hn⟩ ↦ ?_
+    rw [mem_ofPred_eq, individual_eq_every, Det.minimal_every_iff] at hP
+    exact not_nontrivial_singleton (hP ▸ hn)
+  · exact iff_of_true rfl ⟨{true, false},
+      (exists_minimal_individual_inf_individual_iff univ_nonempty).2 ⟨false, trivial, rfl⟩,
+      nontrivial_pair (by decide)⟩
+
+-- with Existential Raising *John and some man met* would be as bad as *John met*
+theorem not_exists_nontrivial_minimal_individual_inf_some :
+    ¬ ∃ P : Set Bool, Minimal (individual true ⊓ Det.some univ) P ∧ P.Nontrivial :=
+  fun ⟨_, hP, hn⟩ ↦ not_nontrivial_singleton ((minimal_individual_inf_some_iff trivial).1 hP ▸ hn)
+
+/-- The two conjuncts of the subject of an example and the set of those who smiled in its context.
+John is `0`, Mary is `1`, and the four women of (105) are the others than John. -/
+def conjuncts? : Examples.Example → Option (Quantifier (Fin 5) × Quantifier (Fin 5) × Set (Fin 5))
+  | .ex103a => some (Det.no {0}, Det.no {1}, {0, 1})
+  | .ex103b => some (individual 1, Det.no {1}ᶜ, {0, 1})
+  | .ex105a => some (individual 0, Det.between 1 3 {0}ᶜ, insert 0 {0}ᶜ)
+  | .ex105b => some (individual 0, fun P ↦ Odd ({0}ᶜ ∩ P).ncard, insert 0 {0}ᶜ)
+  | _ => none
+
+/-- On the contexts of (103) and (105), where a conjunct is not upward entailing, the sentence is
+judged false, as the intersective conjunction has it, and the collective conjunction makes it
+true. -/
+theorem verdict_iff_inf_and_mem_sups (x : Examples.Example) : ∀ c ∈ conjuncts? x,
+    (x.datum.verdict = some true ↔ (c.1 ⊓ c.2.1) c.2.2) ∧
+      ¬ (x.datum.verdict = some true ↔ c.2.2 ∈ {P | c.1 P} ⊻ {P | c.2.1 P}) := by
+  have hc : ({0}ᶜ : Set (Fin 5)).ncard = 4 := by
+    rw [ncard_compl, ncard_singleton]; simp
+  have key {Q Q' : Quantifier (Fin 5)} {S : Set (Fin 5)} {v : Option Bool} (hv : v = some false)
+      (h : S ∈ {P | Q P} ⊻ {P | Q' P} ∧ S ∉ {P | Q P} ∩ {P | Q' P}) :
+      (v = some true ↔ (Q ⊓ Q') S) ∧ ¬ (v = some true ↔ S ∈ {P | Q P} ⊻ {P | Q' P}) :=
+    have hv' : v ≠ some true := by simp [hv]
+    ⟨iff_of_false hv' h.2, fun h' ↦ hv' (h'.2 h.1)⟩
+  cases x <;> rintro c ⟨⟩
+  · exact key rfl (sups_noMan_noWoman (by simp) rfl rfl)
+  · exact key rfl (sups_individual_nobodyElse (by decide))
+  · exact key rfl (sups_individual_card (p := fun n ↦ 1 ≤ n ∧ n ≤ 3) (by simp) subset_rfl hc
+      (by decide) (by decide))
+  · exact key rfl (sups_individual_card (p := Odd) (by simp) subset_rfl hc (by decide) (by decide))
+
+end Judgments
 
 end Champollion2016b

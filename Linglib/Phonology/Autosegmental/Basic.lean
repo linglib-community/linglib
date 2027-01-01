@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Algebra.Group.Embedding
+public import Mathlib.Algebra.Group.Submonoid.BigOperators
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Pi
@@ -35,7 +36,9 @@ in Yli-Jyrä's definition of an autosegmental graph. Concatenation preserves the
 
 * `AR τ`: autosegmental representations with labels in `τ i` on tier `i`.
 * `AR.assoc X`: the graph on the positions of `X` whose edges are its lines.
+* `AR.ofWordsHom`: the representations with no lines, as a monoid hom from the families of words.
 * `AR.NoCrossing X`: between any two tiers, no two lines of `X` cross.
+* `AR.NoCrossing.submonoid τ`: the representations that obey the No-Crossing Constraint.
 * `AR.fromRel w L`: the words `w`, with a line wherever `L` holds in either direction.
 
 ## Main results
@@ -348,6 +351,22 @@ def wordHom (i : ι) : AR τ →* FreeMonoid (τ i) where
 
 @[simp] theorem wordHom_apply (i : ι) : wordHom i X = .ofList (X.word i) := rfl
 
+@[simp] theorem ofWords_mul (v w : ∀ i, List (τ i)) :
+    ofWords v * ofWords w = ofWords fun i ↦ v i ++ w i :=
+  ext rfl fun i j p q ↦ by simp [link_mul]
+
+/-- The representations with no lines, as a monoid hom from the families of words. -/
+def ofWordsHom : (∀ i, FreeMonoid (τ i)) →* AR τ where
+  toFun w := ofWords fun i ↦ (w i).toList
+  map_one' := rfl
+  map_mul' _ _ := (ofWords_mul _ _).symm
+
+@[simp] theorem ofWordsHom_apply (w : ∀ i, FreeMonoid (τ i)) :
+    ofWordsHom w = ofWords fun i ↦ (w i).toList := rfl
+
+theorem ofWordsHom_injective : Function.Injective (ofWordsHom (τ := τ)) :=
+  fun _ _ h ↦ funext fun i ↦ FreeMonoid.toListEquiv.injective (congrFun (congrArg word h) i)
+
 /-- The words of a product are the concatenated words of its factors. -/
 theorem word_prod (l : List (AR τ)) (i : ι) : l.prod.word i = (l.map (·.word i)).flatten := by
   simpa [Function.comp_def] using congrArg FreeMonoid.toList (map_list_prod (wordHom i) l)
@@ -384,6 +403,9 @@ instance [Fintype ι] : Decidable X.NoCrossing :=
 
 @[simp] theorem NoCrossing.one : (1 : AR τ).NoCrossing := fun _ _ _ h ↦ by simp at h
 
+@[simp] theorem noCrossing_ofWords (w : ∀ i, List (τ i)) : (ofWords w).NoCrossing :=
+  fun i j _ h ↦ (not_link_ofWords w i j _ _ h).elim
+
 variable (X) in
 theorem isChain_lines_self (i : ι) : IsChain (· ≤ ·) (X.lines i i : Set (ℕ × ℕ)) := by
   simp [X.lines_self]
@@ -417,10 +439,19 @@ theorem isChain_lines_mul {i j : ι} (hX : IsChain (· ≤ ·) (X.lines i j : Se
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
   fun i j ↦ isChain_lines_mul (hX i j) (hY i j)
 
+variable (τ) in
+/-- The representations that obey the No-Crossing Constraint, as a submonoid. -/
+def NoCrossing.submonoid : Submonoid (AR τ) where
+  carrier := {X | X.NoCrossing}
+  mul_mem' := .mul
+  one_mem' := .one
+
+@[simp] theorem NoCrossing.mem_submonoid : X ∈ submonoid τ ↔ X.NoCrossing := .rfl
+
 /-- A product of representations obeying the No-Crossing Constraint obeys it ([jardine-2016b],
 Theorem 4). -/
 theorem NoCrossing.prod {l : List (AR τ)} (h : ∀ X ∈ l, X.NoCrossing) : l.prod.NoCrossing :=
-  List.prod_induction _ (fun _ _ ↦ .mul) .one h
+  list_prod_mem (S := submonoid τ) h
 
 /-! ### Representations from words and a relation -/
 

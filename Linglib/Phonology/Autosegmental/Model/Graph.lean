@@ -6,7 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-public import Linglib.Phonology.Autosegmental.Model
+public import Linglib.Phonology.Autosegmental.Model.Basic
+public import Linglib.Phonology.Autosegmental.Star
 
 /-!
 # Subgraphs of autosegmental representations
@@ -16,7 +17,9 @@ subgraphs leave out arcs as well as nodes and lines, so that a tone linked to tw
 nothing of the order of the slots, nor two tones linked to one slot of the order of the tones. A
 connected graph on at most `k` nodes is a `k`-factor, and a grammar of forbidden subgraphs is a set
 of factors that a representation is to omit. Whether a representation contains a graph is decided
-by placing the nodes one at a time.
+by placing the nodes one at a time. The mirror image of a graph turns its arcs around, and a
+representation contains a graph exactly when its mirror image contains the mirror image of the
+graph.
 
 ## Main definitions
 
@@ -24,11 +27,14 @@ by placing the nodes one at a time.
 * `Autosegmental.Graph.factor`: a graph as a `k`-factor.
 * `Autosegmental.Graph.IsPlacement`: an assignment of positions to the nodes of a graph that
   respects its labels, arcs, and lines.
+* `Autosegmental.Graph.reverse`: the graph with its arcs turned around.
 
 ## Main results
 
 * `Autosegmental.Graph.occurs_factor_iff`, `Autosegmental.Graph.isContained_factor_iff`: a graph
   occurs where its nodes have a placement, and is contained where they have an injective one.
+* `Autosegmental.Graph.isContained_reverse_star_iff`: containment of a graph is containment of its
+  mirror image in the mirror image.
 
 ## Implementation notes
 
@@ -258,6 +264,82 @@ instance : Decidable ((language τ).IsContained (Fin G.factor.n) X.Model) :=
     G.exists_isPlacement_iff_partialPlacements_ne_nil.symm.trans G.isContained_factor_iff.symm
 
 end Search
+
+/-! ### Mirror images -/
+
+section Reverse
+
+variable {k : ℕ} (G : Graph τ k) {X : AR τ}
+
+/-- The mirror image of a graph, its arcs turned around. -/
+def reverse : Graph τ k where
+  n := G.n
+  n_le := G.n_le
+  label := G.label
+  arcs := G.arcs.map Prod.swap
+  lines := G.lines
+  preconnected := G.preconnected.mono fun x y h ↦ by
+    rw [SimpleGraph.fromRel_adj] at h ⊢
+    refine ⟨h.1, ?_⟩
+    have (x y : Fin G.n) : (x, y) ∈ G.arcs.map Prod.swap ↔ (y, x) ∈ G.arcs := by simp
+    simp only [List.mem_append, this] at h ⊢
+    tauto
+
+theorem reverse_reverse : G.reverse.reverse = G := by
+  simp [reverse]
+
+theorem IsPlacement.reverse {p : Fin G.n → ℕ} (h : G.IsPlacement X p) :
+    G.reverse.IsPlacement (star X) fun x ↦ (X.word (G.label x).1).length - 1 - p x := by
+  have hlt (x : Fin G.n) := (List.getElem?_eq_some_iff.1 (h.getElem?_eq x)).1
+  have hlabel (x : Fin G.n) : (X.word (G.label x).1).reverse[(X.word (G.label x).1).length - 1 -
+      p x]? = some (G.label x).2 := by
+    have := hlt x
+    rw [List.getElem?_reverse (by omega), Nat.sub_sub_self (by omega)]
+    exact h.getElem?_eq x
+  have hsucc (e : Fin G.n × Fin G.n) (he : e ∈ G.arcs.map Prod.swap) :
+      (G.label e.1).1 = (G.label e.2).1 ∧ (X.word (G.label e.2).1).length - 1 - p e.2 =
+        (X.word (G.label e.1).1).length - 1 - p e.1 + 1 := by
+    obtain ⟨e, he', rfl⟩ := List.mem_map.1 he
+    obtain ⟨h₁, h₂⟩ := h.succ e he'
+    have := hlt e.2
+    simp only [Prod.fst_swap, Prod.snd_swap]
+    refine ⟨h₁.symm, ?_⟩
+    rw [h₁]
+    omega
+  have hlink (e : Fin G.n × Fin G.n) (he : e ∈ G.lines) :
+      (star X).Link (G.label e.1).1 (G.label e.2).1 ((X.word (G.label e.1).1).length - 1 - p e.1)
+        ((X.word (G.label e.2).1).length - 1 - p e.2) := by
+    have h₁ := hlt e.1
+    have h₂ := hlt e.2
+    refine AR.link_star.2 ⟨by omega, by omega, ?_⟩
+    rw [Nat.sub_sub_self (by omega), Nat.sub_sub_self (by omega)]
+    exact h.link e he
+  exact ⟨hlabel, hsucc, hlink⟩
+
+theorem isContained_reverse_star (h : (language τ).IsContained (Fin G.factor.n) X.Model) :
+    (language τ).IsContained (Fin G.reverse.factor.n) (star X).Model := by
+  obtain ⟨p, hp, hinj⟩ := G.isContained_factor_iff.1 h
+  refine G.reverse.isContained_factor_iff.2 ⟨_, hp.reverse, fun x y hxy ↦ hinj ?_⟩
+  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 hxy
+  have hx := (List.getElem?_eq_some_iff.1 (hp.getElem?_eq x)).1
+  have hy := (List.getElem?_eq_some_iff.1 (hp.getElem?_eq y)).1
+  change (G.label x).1 = (G.label y).1 at h₁
+  refine Prod.ext h₁ ?_
+  change (X.word (G.label x).1).length - 1 - p x = (X.word (G.label y).1).length - 1 - p y at h₂
+  change p x = p y
+  rw [h₁] at h₂ hx
+  omega
+
+/-- A representation contains a graph exactly when its mirror image contains the mirror image of
+the graph. -/
+theorem isContained_reverse_star_iff :
+    (language τ).IsContained (Fin G.reverse.factor.n) (star X).Model ↔
+      (language τ).IsContained (Fin G.factor.n) X.Model := by
+  refine ⟨fun h ↦ ?_, G.isContained_reverse_star⟩
+  have := G.reverse.isContained_reverse_star h
+  rwa [star_star, reverse_reverse] at this
+
+end Reverse
 
 end Graph
 

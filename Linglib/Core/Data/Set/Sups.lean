@@ -10,6 +10,7 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.CompleteLattice.Basic
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Order.Minimal
 public import Mathlib.Order.SupClosed
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Linglib.Core.Order.BoundedComplete
@@ -36,6 +37,9 @@ pairs of two sets are the least upper bounds of the pairs `a ∈ s`, `b ∈ t` t
   `t`.
 * `Set.sups_eq_upperClosure_inter`: the pointwise sups of a set with an upper set are the members
   of the upper set that lie above a member of the first set.
+* `IsUpperSet.sups_eq_inter`: the pointwise sups of two upper sets are their intersection.
+* `IsUpperSet.minimal_mem_inter_iff`: the minimal elements of the intersection of two upper sets
+  are those of the pointwise sups of their sets of minimal elements.
 * `SupClosed.sups`, `IsLowerSet.sups`, `Set.OrdConnected.sups`: pointwise sups preserve closure
   under joins, and in a distributive semilattice downward closure and, for sets closed under joins,
   order-convexity.
@@ -88,6 +92,50 @@ theorem Set.sups_eq_upperClosure_inter (ht : IsUpperSet t) : s ⊻ t = ↑(upper
 
 theorem Set.sups_univ (s : Set α) : s ⊻ Set.univ = upperClosure s := by
   rw [Set.sups_eq_upperClosure_inter isUpperSet_univ, Set.inter_univ]
+
+theorem Set.inter_subset_sups (s t : Set α) : s ∩ t ⊆ s ⊻ t :=
+  fun a h ↦ ⟨a, h.1, a, h.2, sup_idem a⟩
+
+/-- The pointwise sups of two upper sets are their intersection. -/
+theorem IsUpperSet.sups_eq_inter (hs : IsUpperSet s) (ht : IsUpperSet t) : s ⊻ t = s ∩ t := by
+  rw [Set.sups_eq_upperClosure_inter ht, hs.upperClosure]
+
+theorem IsLowerSet.sups_inter_subset {v : Set α} (hv : IsLowerSet v) :
+    s ⊻ t ∩ v ⊆ (s ∩ v) ⊻ (t ∩ v) :=
+  fun _ ⟨⟨a, ha, b, hb, hab⟩, hx⟩ ↦
+    ⟨a, ⟨ha, hv (hab ▸ le_sup_left) hx⟩, b, ⟨hb, hv (hab ▸ le_sup_right) hx⟩, hab⟩
+
+/-- A set contains its pointwise sups with every set exactly when it is an upper set. -/
+theorem Set.forall_sups_subset_iff : (∀ t, s ⊻ t ⊆ s) ↔ IsUpperSet s :=
+  ⟨fun h ↦ (Set.sups_univ s ▸ h univ).antisymm subset_upperClosure ▸ (upperClosure s).upper,
+    fun h t ↦ (Set.sups_subset_left t.subset_univ).trans (by
+      rw [Set.sups_univ, h.upperClosure])⟩
+
+theorem Set.minimal_mem_upperClosure_iff {a : α} :
+    Minimal (· ∈ upperClosure s) a ↔ Minimal (· ∈ s) a :=
+  minimal_iff_minimal_of_imp_of_forall (fun _ h ↦ subset_upperClosure h)
+    fun _ ⟨a, ha, hax⟩ ↦ ⟨a, hax, ha⟩
+
+/-- The intersection of the upper closures of two sets has the minimal elements of their pointwise
+sups. -/
+theorem Set.minimal_mem_upperClosure_inter_iff {a : α} :
+    Minimal (· ∈ (upperClosure s ∩ upperClosure t : Set α)) a ↔ Minimal (· ∈ s ⊻ t) a := by
+  rw [← Set.minimal_mem_upperClosure_iff (s := s ⊻ t), upperClosure_sups]
+  rfl
+
+theorem IsUpperSet.upperClosure_setOf_minimal [WellFoundedLT α] (hs : IsUpperSet s) :
+    (upperClosure {a | Minimal (· ∈ s) a} : Set α) = s :=
+  Set.ext fun a ↦ ⟨fun ⟨_, hm, hle⟩ ↦ hs hle hm.prop, fun ha ↦
+    let ⟨m, hle, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ s) a ha
+    ⟨m, hm, hle⟩⟩
+
+/-- The minimal elements of the intersection of two upper sets are those of the pointwise sups of
+their sets of minimal elements. -/
+theorem IsUpperSet.minimal_mem_inter_iff [WellFoundedLT α] (hs : IsUpperSet s)
+    (ht : IsUpperSet t) {a : α} : Minimal (· ∈ s ∩ t) a ↔
+      Minimal (· ∈ {b | Minimal (· ∈ s) b} ⊻ {c | Minimal (· ∈ t) c}) a := by
+  rw [← Set.minimal_mem_upperClosure_inter_iff, hs.upperClosure_setOf_minimal,
+    ht.upperClosure_setOf_minimal]
 
 theorem Set.upperBounds_sups (hs : s.Nonempty) (ht : t.Nonempty) :
     upperBounds (s ⊻ t) = upperBounds s ∩ upperBounds t := by

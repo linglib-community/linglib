@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.List.Destutter
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 public import Linglib.Phonology.OCP
 public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
