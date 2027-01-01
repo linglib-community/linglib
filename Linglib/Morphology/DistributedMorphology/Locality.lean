@@ -27,7 +27,7 @@ which are the highest cyclic head and the noncyclic heads above it.
 * Which heads are cyclic is a parameter; a study whose heads have categories takes the
   categorizers, `Minimalist.Cat.IsCategorizer`.
 * The last cycle is defined from the side of the search, as what a probe satisfied by the cyclic
-  heads inspects from the top of the word, `Probe.inspected`. A search confined to it is then a
+  heads inspects from the top of the word, `Probe.inspectedList`. A search confined to it is then a
   search of the whole word that the cyclic heads halt.
 
 ## References
@@ -56,11 +56,11 @@ it. -/
 /-- The heads of the last cycle, outermost first, which are the noncyclic heads above the highest
 cyclic head and that head. -/
 def lastCycle : List H :=
-  (Minimalist.Probe.relativized cyclic).inspected s.heads.reverse
+  (Minimalist.Probe.relativized cyclic).inspectedList s.heads.reverse
 
 /-- The last cycle is an initial stretch of the heads read from the top. -/
 theorem lastCycle_prefix : s.lastCycle cyclic <+: s.heads.reverse :=
-  Minimalist.Probe.inspected_prefix _ _
+  Minimalist.Probe.inspectedList_prefix _ _
 
 variable {cyclic}
 
@@ -68,14 +68,14 @@ variable {cyclic}
 @[simp]
 theorem lastCycle_concat_of_cyclic {r : R} {hs : List H} {h : H} (hc : cyclic h) :
     (⟨r, hs ++ [h]⟩ : ComplexHead R H).lastCycle cyclic = [h] := by
-  simp [lastCycle, Minimalist.Probe.inspected_cons, hc]
+  simp [lastCycle, Minimalist.Probe.inspectedList_cons, hc]
 
 /-- A noncyclic head joins the cycle of the word it merges with. -/
 @[simp]
 theorem lastCycle_concat_of_not_cyclic {r : R} {hs : List H} {h : H} (hc : ¬ cyclic h) :
     (⟨r, hs ++ [h]⟩ : ComplexHead R H).lastCycle cyclic =
       h :: (⟨r, hs⟩ : ComplexHead R H).lastCycle cyclic := by
-  simp [lastCycle, Minimalist.Probe.inspected_cons, hc]
+  simp [lastCycle, Minimalist.Probe.inspectedList_cons, hc]
 
 end ComplexHead
 

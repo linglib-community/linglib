@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Probe.Agree
+public import Linglib.Syntax.Minimalist.Probe.Basic
 public import Batteries.Data.List.Pairwise
 public import Mathlib.Order.Fin.Basic
 
@@ -24,8 +24,6 @@ licenses at most one goal, from which restrictions on combinations of persons fo
 
 ## Main results
 
-* `Minimalist.Probe.mem_inspected_iff`: over a sorted sequence, the inspected goals are those before
-  which no goal satisfies the probe.
 * `Minimalist.Probe.allLicensed_iff`: every needy goal interacts and no goal before a needy one
   satisfies the probe.
 * `Minimalist.Probe.AllLicensed.countP_le_one`, `Minimalist.Probe.allLicensed_sat_iff`: one search
@@ -46,26 +44,6 @@ namespace Minimalist.Probe
 
 variable {γ : Type*} {q : Probe γ} {needs : γ → Prop} {goals : List γ}
 
-/-- Over a sequence sorted by a strict order, the inspected goals are those before which no goal
-satisfies the probe. -/
-theorem mem_inspected_iff [Preorder γ] (h : goals.Pairwise (· < ·)) {a : γ} :
-    a ∈ q.inspected goals ↔ a ∈ goals ∧ ∀ b ∈ goals, b < a → ¬ q.sat b := by
-  induction goals with
-  | nil => simp
-  | cons x l ih =>
-    obtain ⟨hx, hl⟩ := List.pairwise_cons.1 h
-    rw [inspected_cons]
-    split_ifs with hs
-    · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp]
-      refine ⟨?_, fun ⟨ha, hlt, _⟩ ↦ ha.resolve_right fun ha ↦ hlt (hx a ha) hs⟩
-      rintro rfl
-      exact ⟨.inl rfl, fun h ↦ (lt_irrefl _ h).elim, fun b hb hlt ↦ (lt_asymm hlt (hx b hb)).elim⟩
-    · simp only [List.mem_cons, forall_eq_or_imp, ih hl]
-      refine ⟨?_, fun ⟨ha, _, h⟩ ↦ ha.imp_right fun ha ↦ ⟨ha, h⟩⟩
-      rintro (rfl | ⟨ha, h⟩)
-      · exact ⟨.inl rfl, fun _ ↦ hs, fun b hb hlt ↦ (lt_asymm hlt (hx b hb)).elim⟩
-      · exact ⟨.inr ha, fun _ ↦ hs, h⟩
-
 /-- The goals that `needs` selects are all licensed when Agree inspects and interacts with every
 position of the sequence that holds one, since for [bejar-rezac-2003] licensing is an Agree
 relation with the probe. The condition is on positions, so that a probe its goals satisfy does not
@@ -73,20 +51,20 @@ license two equal needy goals. Which goals need licensing and which satisfy the 
 general, as for [halpert-2012]'s Zulu L⁰, which every goal satisfies while only augmentless nominals
 need it. -/
 def AllLicensed (q : Probe γ) (needs : γ → Prop) (goals : List γ) : Prop :=
-  ∀ i : Fin goals.length, needs (goals.get i) →
-    i ∈ (q.comap goals.get).inspected (List.finRange goals.length) ∧ q.int (goals.get i)
+  {i | needs (goals.get i)} ⊆ {i ∈ (q.comap goals.get).inspected id Set.univ | q.int (goals.get i)}
 
 /-- Over a goal sequence, every needy goal interacts with the probe and no goal before a needy
 one satisfies it. -/
 theorem allLicensed_iff :
     q.AllLicensed needs goals ↔
       (∀ a ∈ goals, needs a → q.int a) ∧ goals.Pairwise fun a b ↦ needs b → ¬ q.sat a := by
-  simp only [AllLicensed, mem_inspected_iff (List.pairwise_lt_finRange _), List.mem_finRange,
-    List.pairwise_iff_get, true_and, forall_true_left, comap_sat]
-  refine ⟨fun h ↦ ⟨fun a ha hn ↦ ?_, fun i j hij hn ↦ (h j hn).1 i hij⟩,
-    fun ⟨h₁, h₂⟩ i hn ↦ ⟨fun b hlt ↦ h₂ b i hlt hn, h₁ _ (List.get_mem ..) hn⟩⟩
+  rw [List.pairwise_iff_get]
+  refine ⟨fun h ↦ ⟨fun a ha hn ↦ ?_, fun i j hij hn hs ↦
+      (mem_inspected_iff.1 (h hn).1).2 i trivial hs hij⟩,
+    fun ⟨h₁, h₂⟩ i hn ↦ ⟨mem_inspected_iff.2 ⟨trivial, fun b _ hs hlt ↦ h₂ b i hlt hn hs⟩,
+      h₁ _ (List.get_mem ..) hn⟩⟩
   obtain ⟨i, rfl⟩ := List.get_of_mem ha
-  exact (h i hn).2
+  exact (h hn).2
 
 instance (q : Probe γ) (needs : γ → Prop) [DecidablePred needs] (goals : List γ) :
     Decidable (q.AllLicensed needs goals) :=

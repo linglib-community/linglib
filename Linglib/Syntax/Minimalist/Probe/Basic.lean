@@ -5,9 +5,11 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.List.Basic
+public import Linglib.Core.Data.List.MinMax
 public import Mathlib.Data.List.TakeWhile
+public import Mathlib.Order.Concept
 public import Mathlib.Order.Hom.Lattice
+public import Mathlib.Order.WellFoundedSet
 
 /-!
 # Probes
@@ -19,15 +21,21 @@ satisfying goal, and the probe Agrees with that goal if it also interacts. A sat
 does not interact absorbs the probe. A search that finds no goal is failed Agree, tolerated under
 Preminger's obligatory-operations model. Probes are ordered by their two conditions.
 
+In a domain whose goals are compared for closeness, a probe *inspects* the goals that have no closer
+goal satisfying it. Those of them that satisfy the probe are the closest goals, and a probe that no
+goal satisfies inspects the whole domain.
+
 ## Main definitions
 
 * `Minimalist.Probe`: an interaction predicate and a satisfaction predicate on goals.
 * `Minimalist.Probe.relativized`, `Minimalist.Probe.ofInt`, `Minimalist.Probe.insatiable`,
-  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`, `[INT:F, SAT:⊥]`,
-  and `[INT:⊤, SAT:⊤]`.
+  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`,
+  `[INT:F, SAT:⊥]`, and `[INT:⊤, SAT:⊤]`.
 * `Minimalist.Probe.search`, `Minimalist.Probe.goal`: the first satisfying goal, and that goal when
   it interacts, the goal of Agree.
-* `Minimalist.Probe.inspected`: the goals up to and including the first satisfier.
+* `Minimalist.Probe.inspected`: the goals of a domain with no closer goal that satisfies the probe,
+  where closeness is measured by a key.
+* `Minimalist.Probe.inspectedList`: the goals of a list up to and including the first satisfier.
 * `Minimalist.Probe.comap`: a probe read through a map into its goals, as a probe on the positions
   of a tree reads the features of the term at each.
 * `Minimalist.Probe.comapLatticeHom`: `comap` as a lattice homomorphism.
@@ -36,10 +44,23 @@ Preminger's obligatory-operations model. Probes are ordered by their two conditi
 
 * `Minimalist.Probe.search_eq_some_iff_closest`: locality as list search.
 * `Minimalist.Probe.search_isSome`: a search succeeds iff some goal satisfies the probe.
-* `Minimalist.Probe.not_rel_of_search_eq_some`: the found goal is minimal for any precedence the
-  sequence respects.
-* `Minimalist.Probe.inspected_inspected`: what a probe inspects of the goals another inspects is what
-  their join inspects.
+* `Minimalist.Probe.mem_inspected_and_sat_iff`: the inspected goals that satisfy a probe are the
+  closest of those that do.
+* `Minimalist.Probe.inspected_inspected`: what a probe inspects of the goals another inspects is
+  what their join inspects.
+* `Minimalist.Probe.inspected_eq_of_mem`, `Minimalist.Probe.subsingleton_inspected_sat`: in a linear
+  order a probe inspects the goals up to the one it finds, and finds at most one.
+* `Minimalist.Probe.mem_inspectedList_iff`, `Minimalist.Probe.search_eq_some_iff_minimalFor`: on a
+  list sorted by closeness, the list operations compute the inspected and the closest goals.
+
+## Implementation notes
+
+* The inspected goals are a part of the domain cut out by a `lowerPolar`, for the relation of not
+  being farther than. A probe that stops at the closest goal is the case in which the goals that
+  interact also satisfy it, so the closest goal is not taken as primitive.
+* Closeness is a key into a preorder, as in `MinimalFor`, since accounts differ in the order. Where
+  two goals are not comparable, a probe may find both.
+* The list operations are kept for domains that are given as lists, such as the heads of a word.
 
 ## References
 
@@ -251,19 +272,6 @@ theorem search_eq_some_iff_closest {a : α} :
       p.sat a ∧ ∃ l₁ l₂, goals = l₁ ++ a :: l₂ ∧ ∀ b ∈ l₁, ¬ p.sat b := by
   simp [search, List.find?_eq_some_iff_append]
 
-/-- Over a goal sequence in which no later goal precedes an earlier one, the found goal is
-minimal among the satisfying goals. -/
-theorem not_rel_of_search_eq_some {r : α → α → Prop} {a : α}
-    (hord : goals.Pairwise fun x y ↦ ¬ r y x) (h : p.search goals = some a) :
-    ∀ b ∈ goals, p.sat b → b ≠ a → ¬ r b a := by
-  obtain ⟨-, l₁, l₂, rfl, hl₁⟩ := search_eq_some_iff_closest.mp h
-  intro b hb hvb hne hba
-  rcases List.mem_append.mp hb with hb | hb
-  · exact absurd hvb (hl₁ b hb)
-  · rcases List.mem_cons.mp hb with rfl | hb
-    · exact hne rfl
-    · exact (List.pairwise_cons.mp (List.pairwise_append.mp hord).2.1).1 b hb hba
-
 /-! ### Success -/
 
 /-- A probe finds a goal iff some goal satisfies it. -/
@@ -276,13 +284,114 @@ theorem search_isSome_mono {q : Probe α} (h : ∀ a ∈ goals, p.sat a → q.sa
   obtain ⟨a, ha, hva⟩ := search_isSome.1 hp
   exact search_isSome.2 ⟨a, ha, h a ha hva⟩
 
-/-! ### Inspection -/
+/-! ### The goals a probe inspects -/
 
-/-- The goals a probe inspects, those before the first satisfying goal together with it. -/
-def inspected (p : Probe α) (goals : List α) : List α :=
+section Inspected
+
+variable {β : Type*} [Preorder β] {k : α → β} {D : Set α} {a b : α}
+
+/-- The goals in a domain `D` that a probe inspects, when closeness is measured by the key `k`:
+those with no goal strictly closer that satisfies the probe. -/
+def inspected (p : Probe α) (k : α → β) (D : Set α) : Set α :=
+  D ∩ lowerPolar (fun a b ↦ ¬ k b < k a) {b ∈ D | p.sat b}
+
+theorem mem_inspected_iff :
+    a ∈ p.inspected k D ↔ a ∈ D ∧ ∀ b ∈ D, p.sat b → ¬ k b < k a :=
+  and_congr_right fun _ ↦ ⟨fun h _ hb hs ↦ h ⟨hb, hs⟩, fun h _ hb ↦ h _ hb.1 hb.2⟩
+
+theorem inspected_subset : p.inspected k D ⊆ D := Set.inter_subset_left
+
+/-- A goal at least as close as an inspected one is inspected. -/
+theorem mem_inspected_of_le (ha : a ∈ p.inspected k D) (hb : b ∈ D) (h : k b ≤ k a) :
+    b ∈ p.inspected k D :=
+  mem_inspected_iff.2 ⟨hb, fun c hc hs hlt ↦ (mem_inspected_iff.1 ha).2 c hc hs (hlt.trans_le h)⟩
+
+/-- The more goals satisfy a probe, the fewer it inspects. -/
+theorem inspected_anti (k : α → β) (D : Set α) : Antitone fun p : Probe α ↦ p.inspected k D :=
+  fun _ _ h ↦ Set.inter_subset_inter_right _ <|
+    lowerPolar_anti _ fun _ hb ↦ ⟨hb.1, h.2 _ hb.2⟩
+
+/-- The finer the order of closeness, the fewer goals a probe inspects. -/
+theorem inspected_subset_inspected {γ : Type*} [Preorder γ] {l : α → γ}
+    (h : ∀ a ∈ D, ∀ b ∈ D, k b < k a → l b < l a) : p.inspected l D ⊆ p.inspected k D := by
+  intro a ha
+  rw [mem_inspected_iff] at ha ⊢
+  exact ⟨ha.1, fun b hb hs hlt ↦ ha.2 b hb hs (h a ha.1 b hb hlt)⟩
+
+/-- In a part of the domain that contains every goal closer than one of its own, a probe inspects
+what it inspects of the whole. -/
+theorem inspected_eq_inter {E : Set α} (hE : E ⊆ D) (h : ∀ a ∈ E, ∀ b ∈ D, k b < k a → b ∈ E) :
+    p.inspected k E = E ∩ p.inspected k D := by
+  ext a
+  simp only [Set.mem_inter_iff, mem_inspected_iff]
+  exact ⟨fun ⟨ha, hs⟩ ↦ ⟨ha, hE ha, fun b hb hsb hlt ↦ hs b (h a ha b hb hlt) hsb hlt⟩,
+    fun ⟨ha, _, hs⟩ ↦ ⟨ha, fun b hb ↦ hs b (hE hb)⟩⟩
+
+/-- What one probe inspects of the goals that another inspects is what their join inspects. -/
+theorem inspected_inspected (p q : Probe α) (k : α → β) (D : Set α) :
+    p.inspected k (q.inspected k D) = (p ⊔ q).inspected k D := by
+  ext a
+  simp only [mem_inspected_iff, sup_sat]
+  constructor
+  · rintro ⟨⟨ha, hq⟩, hp⟩
+    refine ⟨ha, fun b hb hs hlt ↦ hs.elim (fun h ↦ hp b ⟨hb, fun c hc hsc hcb ↦ ?_⟩ h hlt)
+      fun h ↦ hq b hb h hlt⟩
+    exact hq c hc hsc (hcb.trans hlt)
+  · exact fun ⟨ha, h⟩ ↦ ⟨⟨ha, fun b hb hs ↦ h b hb (.inr hs)⟩, fun b hb hs ↦ h b hb.1 (.inl hs)⟩
+
+/-- The inspected goals that satisfy a probe are the closest of those that satisfy it. -/
+theorem mem_inspected_and_sat_iff :
+    a ∈ p.inspected k D ∧ p.sat a ↔ MinimalFor (fun b ↦ b ∈ D ∧ p.sat b) k a := by
+  rw [mem_inspected_iff, minimalFor_iff_forall_lt, and_right_comm]
+  exact and_congr_right fun _ ↦
+    ⟨fun h _ hlt hb ↦ h _ hb.1 hb.2 hlt, fun h _ hb hs hlt ↦ h hlt ⟨hb, hs⟩⟩
+
+/-- A probe that no goal satisfies inspects its whole domain. -/
+@[simp] theorem insatiable_inspected : (insatiable f).inspected k D = D := by
+  ext; simp [mem_inspected_iff]
+
+/-- A probe that every goal satisfies inspects the closest goals. -/
+theorem mem_inspected_ofInt_iff :
+    a ∈ (ofInt f).inspected k D ↔ MinimalFor (· ∈ D) k a := by
+  simpa using mem_inspected_and_sat_iff (p := ofInt f) (k := k) (D := D) (a := a)
+
+/-- Where the goals that satisfy a probe are well-quasi-ordered by closeness, as when there are
+finitely many, it finds one if there is one. -/
+theorem exists_mem_inspected_sat_iff (h : (k '' {b ∈ D | p.sat b}).IsPWO) :
+    (∃ a ∈ p.inspected k D, p.sat a) ↔ ∃ a ∈ D, p.sat a :=
+  ⟨fun ⟨a, ha, hs⟩ ↦ ⟨a, inspected_subset ha, hs⟩, fun ⟨a, ha⟩ ↦
+    (h.exists_minimalFor k _ ⟨a, ha⟩).imp fun _ hb ↦ mem_inspected_and_sat_iff.2 hb⟩
+
+end Inspected
+
+section LinearOrder
+
+variable {β : Type*} [LinearOrder β] {k : α → β} {D : Set α} {a : α}
+
+/-- In a linear order, a probe that finds `a` inspects the goals at least as close as `a`. -/
+theorem inspected_eq_of_mem (ha : a ∈ p.inspected k D) (hs : p.sat a) :
+    p.inspected k D = {b ∈ D | k b ≤ k a} :=
+  Set.Subset.antisymm
+    (fun _ hb ↦ ⟨inspected_subset hb,
+      not_lt.1 ((mem_inspected_iff.1 hb).2 a (inspected_subset ha) hs)⟩)
+    fun _ hb ↦ mem_inspected_of_le ha hb.1 hb.2
+
+/-- In a linear order, a probe finds at most one goal. -/
+theorem subsingleton_inspected_sat (hk : Set.InjOn k D) :
+    {a ∈ p.inspected k D | p.sat a}.Subsingleton := fun _ ha _ hb ↦
+  hk (inspected_subset ha.1) (inspected_subset hb.1) <| le_antisymm
+    (inspected_eq_of_mem hb.1 hb.2 ▸ ha.1).2 (inspected_eq_of_mem ha.1 ha.2 ▸ hb.1).2
+
+end LinearOrder
+
+/-! ### Inspection of a list -/
+
+/-- The goals of a list that a probe inspects, those before the first satisfying goal together with
+it. -/
+def inspectedList (p : Probe α) (goals : List α) : List α :=
   goals.takeWhile (¬ p.sat ·) ++ (p.search goals).toList
 
-theorem mem_of_mem_inspected {a : α} (ha : a ∈ p.inspected goals) : a ∈ goals := by
+theorem mem_of_mem_inspectedList {a : α} (ha : a ∈ p.inspectedList goals) : a ∈ goals := by
   rcases List.mem_append.mp ha with h | h
   · exact List.takeWhile_subset _ h
   · cases hs : p.search goals with
@@ -291,30 +400,60 @@ theorem mem_of_mem_inspected {a : α} (ha : a ∈ p.inspected goals) : a ∈ goa
       simp only [hs, Option.toList_some, List.mem_singleton] at h
       exact h ▸ mem_of_search_eq_some hs
 
-@[simp] theorem inspected_nil : p.inspected [] = [] := rfl
+@[simp] theorem inspectedList_nil : p.inspectedList [] = [] := rfl
 
-theorem inspected_cons (a : α) (l : List α) :
-    p.inspected (a :: l) = if p.sat a then [a] else a :: p.inspected l := by
-  by_cases h : p.sat a <;> simp [inspected, search, h]
+theorem inspectedList_cons (a : α) (l : List α) :
+    p.inspectedList (a :: l) = if p.sat a then [a] else a :: p.inspectedList l := by
+  by_cases h : p.sat a <;> simp [inspectedList, search, h]
 
 /-- The goals a probe inspects are an initial stretch of its goals. -/
-theorem inspected_prefix (p : Probe α) (l : List α) : p.inspected l <+: l := by
+theorem inspectedList_prefix (p : Probe α) (l : List α) : p.inspectedList l <+: l := by
   induction l with
   | nil => exact List.prefix_rfl
   | cons a l ih =>
-    rw [inspected_cons]
+    rw [inspectedList_cons]
     split_ifs
     · exact List.prefix_cons_iff.2 (.inr ⟨[], rfl, List.nil_prefix⟩)
     · exact List.prefix_cons_iff.2 (.inr ⟨_, rfl, ih⟩)
 
 /-- What one probe inspects of the goals another inspects is what their join inspects: the goals up
 to the first that satisfies either. -/
-theorem inspected_inspected (p q : Probe α) (l : List α) :
-    p.inspected (q.inspected l) = (p ⊔ q).inspected l := by
+theorem inspectedList_inspectedList (p q : Probe α) (l : List α) :
+    p.inspectedList (q.inspectedList l) = (p ⊔ q).inspectedList l := by
   induction l with
   | nil => rfl
   | cons a l ih =>
-    by_cases hq : q.sat a <;> by_cases hp : p.sat a <;> simp [inspected_cons, hq, hp, ih]
+    by_cases hq : q.sat a <;> by_cases hp : p.sat a <;> simp [inspectedList_cons, hq, hp, ih]
+
+/-- On a list sorted by closeness, the inspected goals are those inspected in the set of its
+entries. -/
+theorem mem_inspectedList_iff {β : Type*} [Preorder β] {k : α → β}
+    (h : goals.Pairwise fun a b ↦ k a < k b) {a : α} :
+    a ∈ p.inspectedList goals ↔ a ∈ p.inspected k {b | b ∈ goals} := by
+  rw [mem_inspected_iff]
+  change _ ↔ a ∈ goals ∧ ∀ b ∈ goals, p.sat b → ¬ k b < k a
+  induction goals with
+  | nil => simp
+  | cons x l ih =>
+    obtain ⟨hx, hl⟩ := List.pairwise_cons.1 h
+    rw [inspectedList_cons]
+    split_ifs with hs
+    · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp]
+      refine ⟨?_, fun ⟨ha, hlt, _⟩ ↦ ha.resolve_right fun ha ↦ hlt hs (hx a ha)⟩
+      rintro rfl
+      exact ⟨.inl rfl, fun _ ↦ lt_irrefl _, fun b hb _ ↦ (hx b hb).not_gt⟩
+    · simp only [List.mem_cons, forall_eq_or_imp, ih hl]
+      refine ⟨?_, fun ⟨ha, _, h⟩ ↦ ha.imp_right fun ha ↦ ⟨ha, h⟩⟩
+      rintro (rfl | ⟨ha, h⟩)
+      · exact ⟨.inl rfl, fun _ ↦ lt_irrefl _, fun b hb _ ↦ (hx b hb).not_gt⟩
+      · exact ⟨.inr ha, fun h ↦ (hs h).elim, h⟩
+
+/-- On a list sorted by closeness, the goal found is the closest of those that satisfy the
+probe. -/
+theorem search_eq_some_iff_minimalFor {β : Type*} [Preorder β] {k : α → β}
+    (h : goals.Pairwise fun a b ↦ k a < k b) {a : α} :
+    p.search goals = some a ↔ MinimalFor (fun b ↦ b ∈ goals ∧ p.sat b) k a :=
+  List.find?_eq_some_iff_minimalFor h
 
 end Probe
 

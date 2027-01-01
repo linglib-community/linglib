@@ -39,8 +39,8 @@ case of an insatiable probe.
   the first goal that satisfies the probe.
 * `Minimalist.Probe.agree_interacted`, `Minimalist.Probe.agree_state`: a fixed probe flags the
   interacting inspected goals and copies from them in order.
-* `Minimalist.Probe.agree_inspected_state`: Agree confined to the goals up to the first of a class is
-  Agree by a probe that the class satisfies.
+* `Minimalist.Probe.agree_inspectedList_state`: Agree confined to the goals up to the first of a
+  class is Agree by a probe that the class satisfies.
 * `Minimalist.Probe.haveAgr_iff`, `Minimalist.Probe.timeBomb_iff`: the unranked constraint admits
   the state the obligatory operation leaves, and the time-bombs model admits it exactly when Agree
   changed the state.
@@ -142,13 +142,13 @@ theorem agree_cons (a : α) (as : List α) :
 
 /-- The goals flagged as interacting are the inspected goals that interact. -/
 @[simp] theorem agree_interacted :
-    (p.agree copy s goals).interacted = (p.inspected goals).filter (p.int ·) := by
+    (p.agree copy s goals).interacted = (p.inspectedList goals).filter (p.int ·) := by
   induction goals generalizing s with
   | nil => rfl
   | cons a as ih =>
     rw [agree_cons]
     by_cases hs : p.sat a <;> by_cases hi : p.int a <;>
-      simp [inspected, search, hs, hi, ih]
+      simp [inspectedList, search, hs, hi, ih]
 
 /-- The state is the fold of `copy` over the goals flagged as interacting. -/
 theorem agree_state :
@@ -173,7 +173,7 @@ theorem agree_state_eq_of_forall_not_int (h : ∀ a ∈ goals, ¬ p.int a) :
     (p.agree copy s goals).state = s := by
   rw [agree_state, agree_interacted, List.filter_eq_nil_iff.mpr]
   · rfl
-  · exact fun a ha hi ↦ h a (mem_of_mem_inspected ha) (of_decide_eq_true hi)
+  · exact fun a ha hi ↦ h a (mem_of_mem_inspectedList ha) (of_decide_eq_true hi)
 
 /-! ### Inspection within a domain
 
@@ -181,19 +181,19 @@ A domain cut after the first goal of some class is what a probe satisfied by tha
 Agree confined to such a domain is Agree over the whole domain by a probe that the class also
 satisfies. -/
 
-theorem agree_inspected_interacted (q : Probe α) :
-    (p.agree copy s (q.inspected goals)).interacted =
+theorem agree_inspectedList_interacted (q : Probe α) :
+    (p.agree copy s (q.inspectedList goals)).interacted =
       ((⟨p.int, (p ⊔ q).sat⟩ : Probe α).agree copy s goals).interacted := by
-  rw [agree_interacted, agree_interacted, inspected_inspected]
+  rw [agree_interacted, agree_interacted, inspectedList_inspectedList]
   rfl
 
 /-- Agree confined to the goals `q` inspects leaves the state that Agree over all the goals leaves
 for the probe that the goals satisfying `q` satisfy as well, without interacting on that
 account. -/
-theorem agree_inspected_state (q : Probe α) :
-    (p.agree copy s (q.inspected goals)).state =
+theorem agree_inspectedList_state (q : Probe α) :
+    (p.agree copy s (q.inspectedList goals)).state =
       ((⟨p.int, (p ⊔ q).sat⟩ : Probe α).agree copy s goals).state := by
-  rw [agree_state, agree_state, agree_inspected_interacted]
+  rw [agree_state, agree_state, agree_inspectedList_interacted]
 
 /-! ### Models of obligatoriness
 
@@ -237,9 +237,9 @@ theorem not_timeBomb_of_forall_not_int {v : σ} (h : ∀ a ∈ goals, ¬ p.int a
     ¬ p.TimeBomb copy s goals v :=
   fun hv ↦ (timeBomb_iff.1 hv).2 (agree_state_eq_of_forall_not_int h)
 
-theorem inspected_filter_int_eq_goal (h : ∀ a, p.int a → p.sat a) :
-    (p.inspected goals).filter (p.int ·) = (p.goal goals).toList := by
-  rw [inspected, List.filter_append, List.filter_eq_nil_iff.mpr, List.nil_append]
+theorem inspectedList_filter_int_eq_goal (h : ∀ a, p.int a → p.sat a) :
+    (p.inspectedList goals).filter (p.int ·) = (p.goal goals).toList := by
+  rw [inspectedList, List.filter_append, List.filter_eq_nil_iff.mpr, List.nil_append]
   · cases hs : p.search goals with
     | none => simp [goal, hs]
     | some a =>
@@ -251,7 +251,7 @@ theorem inspected_filter_int_eq_goal (h : ∀ a, p.int a → p.sat a) :
 goal of the probe. -/
 theorem agree_interacted_eq_goal (h : ∀ a, p.int a → p.sat a) :
     (p.agree copy s goals).interacted = (p.goal goals).toList := by
-  rw [agree_interacted, inspected_filter_int_eq_goal h]
+  rw [agree_interacted, inspectedList_filter_int_eq_goal h]
 
 /-- A probe that interacts with exactly the goals that satisfy it copies once, from the goal its
 search finds. -/
@@ -268,7 +268,7 @@ theorem relativized_agree_interacted (f : α → Prop) [DecidablePred f] :
 /-- An insatiable probe flags every interacting goal, Multiple Agree ([hiraiwa-2001]). -/
 theorem insatiable_agree_interacted (f : α → Prop) [DecidablePred f] :
     ((insatiable f).agree copy s goals).interacted = goals.filter (f ·) := by
-  rw [agree_interacted, inspected, List.takeWhile_eq_self_iff.mpr (by simp),
+  rw [agree_interacted, inspectedList, List.takeWhile_eq_self_iff.mpr (by simp),
     search_eq_none_iff.mpr (by simp [insatiable])]
   simp [insatiable]
 
@@ -276,9 +276,9 @@ theorem insatiable_agree_interacted (f : α → Prop) [DecidablePred f] :
 with the contributions of the goals it flags. -/
 theorem agree_sup_state [SemilatticeSup σ] [OrderBot σ] [DecidableEq α] (δ : α → σ) :
     (p.agree (fun a s ↦ s ⊔ δ a) s goals).state =
-      s ⊔ ((p.inspected goals).filter (p.int ·)).toFinset.sup δ := by
+      s ⊔ ((p.inspectedList goals).filter (p.int ·)).toFinset.sup δ := by
   rw [agree_state, agree_interacted]
-  generalize (p.inspected goals).filter (p.int ·) = l
+  generalize (p.inspectedList goals).filter (p.int ·) = l
   induction l generalizing s with
   | nil => simp
   | cons a l ih => simp [ih, Finset.sup_insert, sup_assoc]

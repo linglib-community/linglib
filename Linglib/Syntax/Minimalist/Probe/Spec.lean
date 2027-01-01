@@ -284,7 +284,7 @@ theorem agree_empty (goals : List α) :
 goals it inspects, whatever their order. -/
 theorem copied_agree_empty [DecidableEq α] (goals : List α) :
     (sp.agree feats ∅ goals).state.copied =
-      (((sp.toProbe feats).inspected goals).filter ((sp.toProbe feats).int ·)).toFinset.sup
+      (((sp.toProbe feats).inspectedList goals).filter ((sp.toProbe feats).int ·)).toFinset.sup
         (sp.intFeatures feats) := by
   rw [agree_empty]
   simpa using Probe.agree_sup_state (p := sp.toProbe feats) (s := ∅) (goals := goals)
