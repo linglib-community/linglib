@@ -1,0 +1,3582 @@
+{
+  "features": [
+    {
+      "key": "adverb",
+      "lean": "adverbs",
+      "type": "AdverbClass",
+      "doc": "The classes of the adverbs of the example whose order is at issue, from left to right.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "frankly",
+          "label": "frankly",
+          "doc": "*francamente* and the other speech-act adverbs"
+        },
+        {
+          "name": "fortunately",
+          "label": "fortunately",
+          "doc": "*fortunatamente*, *purtroppo*, *per fortuna*, and the other evaluative adverbs"
+        },
+        {
+          "name": "evidently",
+          "label": "evidently",
+          "doc": "*evidentemente* and the other evidential adverbs"
+        },
+        {
+          "name": "probably",
+          "label": "probably",
+          "doc": "*probabilmente* and the other epistemic adverbs"
+        },
+        {
+          "name": "now",
+          "label": "now",
+          "doc": "*ora* ‘now’"
+        },
+        {
+          "name": "thenPast",
+          "label": "then (past)",
+          "doc": "*allora* ‘then’ in a clause about the past"
+        },
+        {
+          "name": "thenFuture",
+          "label": "then (future)",
+          "doc": "*allora* ‘then’ in a clause about the future"
+        },
+        {
+          "name": "perhaps",
+          "label": "perhaps",
+          "doc": "*forse* ‘perhaps’"
+        },
+        {
+          "name": "wisely",
+          "label": "wisely",
+          "doc": "*saggiamente* and the other subject-oriented adverbs"
+        },
+        {
+          "name": "necessarily",
+          "label": "necessarily",
+          "doc": "*necessariamente* ‘necessarily’"
+        },
+        {
+          "name": "usually",
+          "label": "usually",
+          "doc": "*solitamente*, *di solito*, *généralement*, and the other habitual adverbs"
+        },
+        {
+          "name": "againHigh",
+          "label": "again (high)",
+          "doc": "*di nuovo* ‘again’, quantifying over the event"
+        },
+        {
+          "name": "oftenHigh",
+          "label": "often (high)",
+          "doc": "*spesso* ‘often’ and *raramente* ‘rarely’, quantifying over the event"
+        },
+        {
+          "name": "intentionally",
+          "label": "intentionally",
+          "doc": "*intenzionalmente* ‘intentionally’"
+        },
+        {
+          "name": "quicklyHigh",
+          "label": "quickly (high)",
+          "doc": "*rapidamente* ‘quickly’, quantifying over the event"
+        },
+        {
+          "name": "negation",
+          "label": "negation",
+          "doc": "*mica* and *pas* ‘not’"
+        },
+        {
+          "name": "already",
+          "label": "already",
+          "doc": "*già* and *déjà* ‘already’"
+        },
+        {
+          "name": "noLonger",
+          "label": "no longer",
+          "doc": "*più* and *plus* ‘no longer’"
+        },
+        {
+          "name": "still",
+          "label": "still",
+          "doc": "*ancora* ‘still’"
+        },
+        {
+          "name": "always",
+          "label": "always",
+          "doc": "*sempre* and *toujours* ‘always’"
+        },
+        {
+          "name": "just",
+          "label": "just",
+          "doc": "*appena* ‘just’, *poco fa* ‘a little ago’, and *recentemente* ‘recently’"
+        },
+        {
+          "name": "soon",
+          "label": "soon",
+          "doc": "*subito* and *immediatamente* ‘immediately’"
+        },
+        {
+          "name": "briefly",
+          "label": "briefly",
+          "doc": "*brevemente* ‘briefly’ and *lungamente* ‘long’"
+        },
+        {
+          "name": "almost",
+          "label": "almost",
+          "doc": "*quasi* ‘almost’"
+        },
+        {
+          "name": "completelyHigh",
+          "label": "completely (high)",
+          "doc": "*completamente* ‘completely’ and *parzialmente* ‘partially’, in the higher of their two positions"
+        },
+        {
+          "name": "everything",
+          "label": "everything",
+          "doc": "*tutto* and *tout* ‘everything’"
+        },
+        {
+          "name": "well",
+          "label": "well",
+          "doc": "*bene* ‘well’ and *mal* ‘poorly’"
+        },
+        {
+          "name": "quicklyLow",
+          "label": "quickly (low)",
+          "doc": "*presto* ‘quickly, early’, quantifying over the process"
+        },
+        {
+          "name": "againLow",
+          "label": "again (low)",
+          "doc": "*di nuovo* and *ancora* ‘again’, quantifying over the process"
+        },
+        {
+          "name": "oftenLow",
+          "label": "often (low)",
+          "doc": "*spesso* ‘often’ and *più volte* ‘several times’, quantifying over the process"
+        },
+        {
+          "name": "completelyLow",
+          "label": "completely (low)",
+          "doc": "*completamente* ‘completely’, in the lower of its two positions"
+        }
+      ]
+    },
+    {
+      "key": "marker",
+      "lean": "markers",
+      "type": "Marker",
+      "doc": "The categories of the affixes, particles, and verbs of the example whose order is at issue, from left to right.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "speechAct",
+          "label": "speech act",
+          "doc": "a speech act marker"
+        },
+        {
+          "name": "evaluative",
+          "label": "evaluative",
+          "doc": "an evaluative marker"
+        },
+        {
+          "name": "evidential",
+          "label": "evidential",
+          "doc": "an evidential marker"
+        },
+        {
+          "name": "epistemic",
+          "label": "epistemic",
+          "doc": "an epistemic marker"
+        },
+        {
+          "name": "past",
+          "label": "past",
+          "doc": "a past marker"
+        },
+        {
+          "name": "future",
+          "label": "future",
+          "doc": "a future marker"
+        },
+        {
+          "name": "irrealis",
+          "label": "irrealis",
+          "doc": "an irrealis marker"
+        },
+        {
+          "name": "necessity",
+          "label": "necessity",
+          "doc": "a necessity marker"
+        },
+        {
+          "name": "possibility",
+          "label": "possibility",
+          "doc": "a possibility marker"
+        },
+        {
+          "name": "volition",
+          "label": "volition",
+          "doc": "a volition marker"
+        },
+        {
+          "name": "habitual",
+          "label": "habitual",
+          "doc": "a habitual marker"
+        },
+        {
+          "name": "frequentative",
+          "label": "frequentative",
+          "doc": "a frequentative marker"
+        },
+        {
+          "name": "anterior",
+          "label": "anterior",
+          "doc": "an anterior marker"
+        },
+        {
+          "name": "perfect",
+          "label": "perfect",
+          "doc": "a perfect marker"
+        },
+        {
+          "name": "retrospective",
+          "label": "retrospective",
+          "doc": "a retrospective marker"
+        },
+        {
+          "name": "progressive",
+          "label": "progressive",
+          "doc": "a progressive marker"
+        },
+        {
+          "name": "prospective",
+          "label": "prospective",
+          "doc": "a prospective marker"
+        },
+        {
+          "name": "passive",
+          "label": "passive",
+          "doc": "a passive marker"
+        }
+      ]
+    },
+    {
+      "key": "direction",
+      "lean": "direction",
+      "type": "Direction",
+      "doc": "The direction in which the source reads the markers.",
+      "levels": [
+        {
+          "name": "descending",
+          "label": "descending",
+          "doc": "from the highest head down, as with particles and auxiliaries before the verb"
+        },
+        {
+          "name": "ascending",
+          "label": "ascending",
+          "doc": "from the lowest head up, as with suffixes"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the book that order adverbs or functional heads."
+  },
+  "examples": [
+    {
+      "id": "cinque1999_ch1_1a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (1a)"},
+      "language": "ital1282",
+      "primaryText": "Alle due, Gianni non ha solitamente mica mangiato, ancora.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At two, G. has usually not eaten yet.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_1b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (1b)"},
+      "language": "ital1282",
+      "primaryText": "Alle due, Gianni non ha mica solitamente mangiato, ancora.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At two, G. has not usually eaten yet.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_2a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (2a)"},
+      "language": "stan1290",
+      "primaryText": "A deux heures, Gianni n'a généralement pas mangé, encore.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_2b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (2b)"},
+      "language": "stan1290",
+      "primaryText": "A deux heures, Gianni n'a pas généralement mangé, encore.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_3a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (3a)"},
+      "language": "ital1282",
+      "primaryText": "Non hanno mica già chiamato, che io sappia.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They have not already telephoned, that I know.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_3b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (3b)"},
+      "language": "ital1282",
+      "primaryText": "Non hanno già mica chiamato, che io sappia.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They have already not telephoned, that I know.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_4a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (4a)"},
+      "language": "stan1290",
+      "primaryText": "Si tu n'as pas déjà mangé, tu peux le prendre.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "If you have not already eaten, you can take it.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_4b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (4b)"},
+      "language": "stan1290",
+      "primaryText": "Si tu n'as déjà pas mangé, tu peux le prendre.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "If you have already not eaten, you can take it.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_5a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (5a)"},
+      "language": "ital1282",
+      "primaryText": "All'epoca non possedeva già più nulla.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At the time (s)he did not possess already any longer anything.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_5b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (5b)"},
+      "language": "ital1282",
+      "primaryText": "All'epoca non possedeva più già nulla.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At the time (s)he did not possess any longer already anything.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_6a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (6a)"},
+      "language": "stan1290",
+      "primaryText": "A l'époque, il ne possédait déjà plus rien.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_6b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (6b)"},
+      "language": "stan1290",
+      "primaryText": "A l'époque, il ne possédait plus déjà rien.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_7a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (7a)"},
+      "language": "ital1282",
+      "primaryText": "Non hanno chiamato mica più, da allora.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They haven't telephoned not any longer, since then.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_7b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (7b)"},
+      "language": "ital1282",
+      "primaryText": "Non hanno chiamato più mica, da allora.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They haven't telephoned any longer not, since then.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_11a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (11a)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non ha più sempre vinto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Since then, he has no longer always won.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_11b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (11b)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non ha sempre più vinto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Since then, he has no longer always won.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_12a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (12a)"},
+      "language": "ital1282",
+      "primaryText": "Quando si presenta un problema, lui sa già sempre come fare.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "When a problem arises, he knows already always how to act.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_12b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (12b)"},
+      "language": "ital1282",
+      "primaryText": "Quando si presenta un problema, lui sa sempre già come fare.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "When a problem arises, he knows always already how to act.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_13a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (13a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni non ha mica sempre vinto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. hasn't always won.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_13b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (13b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni non ha sempre mica vinto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. hasn't always won.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_14a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (14a)"},
+      "language": "ital1282",
+      "primaryText": "Ha solitamente sempre ragione lui.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He is usually always right.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_14b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (14b)"},
+      "language": "ital1282",
+      "primaryText": "Ha sempre solitamente ragione lui.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He is always usually right.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15a)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta mica più sempre i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Since then, he doesn't any longer always accept our invitations.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "no longer"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15b)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta mica sempre più i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "always"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15c",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15c)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta sempre mica più i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "negation"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15d",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15d)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta sempre più mica i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "no longer"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15e",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15e)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta più mica sempre i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "negation"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_15f",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (15f)"},
+      "language": "ital1282",
+      "primaryText": "Da allora, non accetta più sempre mica i nostri inviti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "always"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_16a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (16a)"},
+      "language": "stan1290",
+      "primaryText": "A partir de ce moment là, il n'a plus toujours vaincu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Since then, he has no longer always won.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_16b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (16b)"},
+      "language": "stan1290",
+      "primaryText": "A partir de ce moment là, il n'a toujours plus vaincu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Since then, he has no longer always won.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_17a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (17a)"},
+      "language": "stan1290",
+      "primaryText": "Quand il y a un problème, il sait déjà toujours comment faire.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "When there is a problem, he already always knows how to act.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_17b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (17b)"},
+      "language": "stan1290",
+      "primaryText": "Quand il y a un problème, il sait toujours déjà comment faire.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "When there is a problem, he always already knows how to act.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_18a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (18a)"},
+      "language": "stan1290",
+      "primaryText": "Elle ne chantera pas toujours.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She will sing not forever.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "negation"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_18b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (18b)"},
+      "language": "stan1290",
+      "primaryText": "Elle ne chantera toujours pas.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She will sing forever not.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "negation"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_19a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (19a)"},
+      "language": "stan1290",
+      "primaryText": "C'est lui qui a généralement toujours raison.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It's him who is usually always right.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_19b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (19b)"},
+      "language": "stan1290",
+      "primaryText": "C'est lui qui a toujours généralement raison.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It's him who is always usually right.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_20a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (20a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha sempre completamente perso la testa per lei.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has always completely lost his mind for her.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_20b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (20b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha completamente sempre perso la testa per lei.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has completely always lost his mind for her.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_21a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (21a)"},
+      "language": "stan1290",
+      "primaryText": "Jean a toujours complètement perdu la tête pour elle.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_21b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (21b)"},
+      "language": "stan1290",
+      "primaryText": "Jean a complètement toujours perdu la tête pour elle.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_23a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (23a)"},
+      "language": "ital1282",
+      "primaryText": "Ha già detto tutto bene Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Has already said everything well G.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "everything"],
+        ["adverb", "well"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_23b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (23b)"},
+      "language": "ital1282",
+      "primaryText": "Ha già detto bene tutto Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "well"],
+        ["adverb", "everything"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_24a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (24a)"},
+      "language": "stan1290",
+      "primaryText": "Elle a tout très mal compris.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She understood everything very poorly.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "everything"],
+        ["adverb", "well"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_24b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (24b)"},
+      "language": "stan1290",
+      "primaryText": "Elle a très mal tout compris.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She understood very poorly everything.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "well"],
+        ["adverb", "everything"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_29a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (29a)"},
+      "language": "ital1282",
+      "primaryText": "Ha rifatto parzialmente tutto bene Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Has done again partially everything well G.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "everything"],
+        ["adverb", "well"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_29b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (29b)"},
+      "language": "ital1282",
+      "primaryText": "Ha rifatto tutto parzialmente bene Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Has done again everything partially well G.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "everything"],
+        ["adverb", "completely (high)"],
+        ["adverb", "well"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_30a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (30a)"},
+      "language": "stan1290",
+      "primaryText": "Il a complètement tout perdu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He lost completely everything.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "everything"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_30b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (30b)"},
+      "language": "stan1290",
+      "primaryText": "Il a tout complètement perdu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "everything"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_46a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (46a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni accetterà forse saggiamente il vostro aiuto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. will perhaps wisely accept your help.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "wisely"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_46b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (46b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni accetterà saggiamente forse il vostro aiuto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. will wisely perhaps accept your help.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "wisely"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_47a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (47a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni sarà probabilmente forse ancora in grado di aiutarci.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. will probably perhaps still be able to help us.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_47b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (47b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni sarà forse probabilmente ancora in grado di aiutarci.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. will perhaps probably still be able to help us.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_48a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (48a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha per fortuna probabilmente accettato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has luckily probably accepted.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "fortunately"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_48b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (48b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha probabilmente per fortuna accettato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has probably luckily accepted.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "fortunately"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_49a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (49a)"},
+      "language": "stan1290",
+      "primaryText": "Heureusement, sans doute que Pierre viendra.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Luckily, undoubtedly P. will come.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "fortunately"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_49b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (49b)"},
+      "language": "stan1290",
+      "primaryText": "Sans doute, heureusement que Pierre viendra.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Undoubtedly, luckily P. will come.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "fortunately"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_50a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (50a)"},
+      "language": "dutc1256",
+      "primaryText": "Het is zo dat hij helaas waarschijnlijk ziek is.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It is the case that he unfortunately probably sick is.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "fortunately"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_50b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (50b)"},
+      "language": "dutc1256",
+      "primaryText": "Het is zo dat hij waarschijnlijk helaas ziek is.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It is the case that he probably unfortunately sick is.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "fortunately"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_51a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (51a)"},
+      "language": "stan1295",
+      "primaryText": "Konrad ist leider vermutlich verreist.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "K. has unfortunately presumably left.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "fortunately"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_51b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (51b)"},
+      "language": "stan1295",
+      "primaryText": "Konrad ist vermutlich leider verreist.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "K. has presumably unfortunately left.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "fortunately"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_52a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (52a)"},
+      "language": "ital1282",
+      "primaryText": "Francamente ho purtroppo una pessima opinione di voi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Frankly I have unfortunately a very bad opinion of you.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "frankly"],
+        ["adverb", "fortunately"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_52b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (52b)"},
+      "language": "ital1282",
+      "primaryText": "Purtroppo ho francamente una pessima opinione di voi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Unfortunately I have frankly a very bad opinion of you.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "fortunately"],
+        ["adverb", "frankly"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_53a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (53a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha ora saggiamente ceduto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has now wisely surrendered.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "now"],
+        ["adverb", "wisely"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_53b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (53b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha saggiamente ora ceduto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has wisely now surrendered.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "wisely"],
+        ["adverb", "now"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_54a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (54a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni è ora forse partito.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has now perhaps left.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "now"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_54b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (54b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni è forse ora partito.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has perhaps now left.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "now"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_107a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (107a)"},
+      "language": "stan1293",
+      "primaryText": "John twice intentionally knocked on the door.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "intentionally"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch1_107b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 1 (107b)"},
+      "language": "stan1293",
+      "primaryText": "John intentionally twice knocked on the door.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "intentionally"],
+        ["adverb", "often (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch2_15a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 2 (15a)"},
+      "language": "ital1282",
+      "primaryText": "Mi ero francamente purtroppo evidentemente formato una pessima opinione di voi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Frankly I unfortunately had clearly formed a very bad opinion of you.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "frankly"],
+        ["adverb", "fortunately"],
+        ["adverb", "evidently"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch2_16a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 2 (16a)"},
+      "language": "ital1282",
+      "primaryText": "Evidentemente mi ero probabilmente allora formato una pessima opinione di voi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Clearly I probably had then formed a very bad opinion of you.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "evidently"],
+        ["adverb", "probably"],
+        ["adverb", "then (past)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_25a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (25a)"},
+      "language": "ital1282",
+      "primaryText": "Lei c'era probabilmente anche allora stata.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She had probably then been there too.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "then (past)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_25b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (25b)"},
+      "language": "ital1282",
+      "primaryText": "Lei c'era anche allora probabilmente stata.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She had then probably been there too.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (past)"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_26a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (26a)"},
+      "language": "ital1282",
+      "primaryText": "Era allora forse stata fortunata.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She had then perhaps been lucky.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (past)"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_26b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (26b)"},
+      "language": "ital1282",
+      "primaryText": "Era forse allora stata fortunata.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "She had perhaps then been lucky.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "then (past)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_27a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (27a)"},
+      "language": "ital1282",
+      "primaryText": "Ci sarà probabilmente anche allora stato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He will probably then have been there too.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "probably"],
+        ["adverb", "then (future)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_27b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (27b)"},
+      "language": "ital1282",
+      "primaryText": "Ci sarà anche allora probabilmente stato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He will then probably have been there too.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (future)"],
+        ["adverb", "probably"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_28a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (28a)"},
+      "language": "ital1282",
+      "primaryText": "Sarà allora forse finalmente rifatta.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It will then perhaps be finally restored.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (future)"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_28b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (28b)"},
+      "language": "ital1282",
+      "primaryText": "Sarà forse allora finalmente rifatta.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It will perhaps then be finally restored.",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "then (future)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_30a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (30a)"},
+      "language": "ital1282",
+      "primaryText": "Saranno forse necessariamente riammessi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They will perhaps necessarily be readmitted.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "necessarily"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_30b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (30b)"},
+      "language": "ital1282",
+      "primaryText": "Saranno necessariamente forse riammessi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "They will necessarily perhaps be readmitted.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "necessarily"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_31a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (31a)"},
+      "language": "ital1282",
+      "primaryText": "I ricchi non sono forse necessariamente felici.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The rich aren't perhaps necessarily happy.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "perhaps"],
+        ["adverb", "necessarily"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_31b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (31b)"},
+      "language": "ital1282",
+      "primaryText": "I ricchi non sono necessariamente forse felici.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The rich aren't necessarily perhaps happy.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "necessarily"],
+        ["adverb", "perhaps"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_32a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (32a)"},
+      "language": "ital1282",
+      "primaryText": "Neanche loro saranno allora necessariamente dalla vostra parte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Not even they will then necessarily be on your side.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (future)"],
+        ["adverb", "necessarily"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_32b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (32b)"},
+      "language": "ital1282",
+      "primaryText": "Neanche loro saranno necessariamente allora dalla vostra parte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Not even they will necessarily then be on your side.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "necessarily"],
+        ["adverb", "then (future)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_32c",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (32c)"},
+      "language": "ital1282",
+      "primaryText": "I russi non erano allora necessariamente comunisti convinti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The Russian weren't then necessarily convinced communists.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "then (past)"],
+        ["adverb", "necessarily"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_32d",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (32d)"},
+      "language": "ital1282",
+      "primaryText": "I russi non erano necessariamente allora comunisti convinti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The Russian weren't necessarily then convinced communists.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "necessarily"],
+        ["adverb", "then (past)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_p90_usually_a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "p. 90"},
+      "language": "ital1282",
+      "primaryText": "Gianni lasciava di solito intenzionalmente cadere tutte le loro offerte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. usually intentionally let all their offers drop.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "intentionally"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_p90_usually_b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "p. 90"},
+      "language": "ital1282",
+      "primaryText": "Gianni lasciava intenzionalmente di solito cadere tutte le loro offerte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "intentionally"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_p90_again_a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "p. 90"},
+      "language": "ital1282",
+      "primaryText": "Gianni lasciava di nuovo intenzionalmente cadere tutte le loro offerte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. again intentionally let all their offers drop.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "again (high)"],
+        ["adverb", "intentionally"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_p90_again_b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "p. 90"},
+      "language": "ital1282",
+      "primaryText": "Gianni lasciava intenzionalmente di nuovo cadere tutte le loro offerte.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "intentionally"],
+        ["adverb", "again (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_40a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (40a)"},
+      "language": "ital1282",
+      "primaryText": "Mario è di solito spesso costretto a rimanere a casa.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "M. is usually often obliged to stay home.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "usually"],
+        ["adverb", "often (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_40b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (40b)"},
+      "language": "ital1282",
+      "primaryText": "Mario è spesso di solito costretto a rimanere a casa.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "M. is often usually obliged to stay home.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "usually"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_42a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (42a)"},
+      "language": "ital1282",
+      "primaryText": "(Quando troviamo qualcosa) questa è spesso già stata scoperta da qualcuno.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "(When we find something) this has often already been discovered by someone.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_42b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (42b)"},
+      "language": "ital1282",
+      "primaryText": "Questa proprietà è già stata scoperta spesso, negli ultimi cinquant'anni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "This property has already been discovered often, in the last fifty years.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "often (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_45",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (45)"},
+      "language": "ital1282",
+      "primaryText": "Gianni di nuovo raramente vede la stessa persona ancora spesso.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. again rarely sees the same person again often.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "again (high)"],
+        ["adverb", "often (high)"],
+        ["adverb", "again (low)"],
+        ["adverb", "often (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_46a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (46a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni raramente di nuovo vede la stessa persona.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. rarely again sees the same person.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "again (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_46b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (46b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni raramente parla spesso di nuovo con la stessa persona.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. rarely speaks often again with the same person.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "often (low)"],
+        ["adverb", "again (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_48a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (48a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha di nuovo rapidamente cambiato opinione.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has again quickly changed his mind.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "again (high)"],
+        ["adverb", "quickly (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_48b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (48b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha rapidamente di nuovo cambiato opinione.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has quickly again changed his mind.",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "quickly (high)"],
+        ["adverb", "again (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_49a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (49a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha spesso rapidamente cambiato opinione.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has often quickly changed his mind.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "often (high)"],
+        ["adverb", "quickly (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_49b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (49b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha rapidamente spesso cambiato opinione.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has quickly often changed his mind.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "quickly (high)"],
+        ["adverb", "often (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_50a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (50a)"},
+      "language": "ital1282",
+      "primaryText": "Se Mario mi avrà rapidamente già avvisato per le due . . .",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "If M. will have quickly already warned me by two o'clock . . .",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "quickly (high)"],
+        ["adverb", "already"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_50b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (50b)"},
+      "language": "ital1282",
+      "primaryText": "Se Mario mi avrà già rapidamente avvisato per le due . . .",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "If M. will have already quickly warned me by two o'clock . . .",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "quickly (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_56a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (56a)"},
+      "language": "ital1282",
+      "primaryText": "Spero che tu non sia più ancora arrabbiato con me!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I hope that you are no longer still angry with me.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "no longer"],
+        ["adverb", "still"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_56b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (56b)"},
+      "language": "ital1282",
+      "primaryText": "Spero che tu non sia ancora più arrabbiato con me!",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "I hope that you are still no longer angry with me.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "still"],
+        ["adverb", "no longer"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_57a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (57a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni vince ancora sempre tutte le partite.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. still always wins all the games.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "still"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_57b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (57b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni vince sempre ancora tutte le partite.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. always still wins all the games.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "still"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_n56_ia",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 n. 56 (ia)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha sempre appena ricevuto qualche regalo.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has always just received some present.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "just"]
+      ],
+      "comment": "The source adds an optional \"di solito\" before the two adverbs and \"da poco\" as an alternative to \"appena\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_n56_ib",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 n. 56 (ib)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha appena sempre ricevuto qualche regalo.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has just always received some present.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "just"],
+        ["adverb", "always"]
+      ],
+      "comment": "The source adds an optional \"di solito\" before the two adverbs and \"da poco\" as an alternative to \"appena\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_61a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (61a)"},
+      "language": "ital1282",
+      "primaryText": "Disse che ci avrebbe sempre subito inviato sue notizie.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He said that he would have always immediately sent news about him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "soon"]
+      ],
+      "comment": "The source gives \"immediatamente\" and a marginal \"presto\" as alternatives to \"subito\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_61b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (61b)"},
+      "language": "ital1282",
+      "primaryText": "Disse che ci avrebbe subito sempre inviato sue notizie.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He said that he would have immediately always sent news about him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "soon"],
+        ["adverb", "always"]
+      ],
+      "comment": "The source gives \"immediatamente\" and a marginal \"presto\" as alternatives to \"subito\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_63a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (63a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha poco fa immediatamente accettato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has a little ago immediately accepted.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "just"],
+        ["adverb", "soon"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_63b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (63b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha immediatamente poco fa accettato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has immediately a little ago accepted.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "soon"],
+        ["adverb", "just"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_64a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (64a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha recentemente subito interpellato il suo avvocato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has recently immediately called his lawyer.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "just"],
+        ["adverb", "soon"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_64b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (64b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha subito recentemente interpellato il suo avvocato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has immediately recently called his lawyer.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "soon"],
+        ["adverb", "just"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_66a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (66a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha appena brevemente parlato con il suo capo.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. just briefly talked with his boss.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "just"],
+        ["adverb", "briefly"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_66b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (66b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha brevemente appena parlato con il suo capo.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "briefly"],
+        ["adverb", "just"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_67a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (67a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha sempre lungamente parlato dei suoi problemi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has always long been talking about his problems.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "always"],
+        ["adverb", "briefly"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_67b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (67b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha lungamente sempre parlato dei suoi problemi.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has long always been talking about his problems.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "briefly"],
+        ["adverb", "always"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_70a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (70a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha appena completamente rovinato l'arrosto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has just completely ruined the roast-beef.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "just"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_70b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (70b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha completamente appena rovinato l'arrosto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has completely just ruined the roast-beef.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "just"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_71a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (71a)"},
+      "language": "ital1282",
+      "primaryText": "Lo avrà subito completamente rovinato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He will have soon completely ruined it.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "soon"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "The source gives \"tra poco\" as an alternative to \"subito\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_71b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (71b)"},
+      "language": "ital1282",
+      "primaryText": "Lo avrà completamente subito rovinato.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He will have completely soon ruined it.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "soon"]
+      ],
+      "comment": "The source gives \"tra poco\" as an alternative to \"subito\".",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_72a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (72a)"},
+      "language": "ital1282",
+      "primaryText": "Lo ha brevemente completamente ridiscusso con Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He briefly completely discussed it over with G.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "briefly"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_72b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (72b)"},
+      "language": "ital1282",
+      "primaryText": "Lo ha completamente brevemente ridiscusso con Gianni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He completely briefly discussed it over with G.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "briefly"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_73a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (73a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha quasi completamente rinunciato alle sue pretese.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has almost completely renounced his pretenses.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "almost"],
+        ["adverb", "completely (high)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_73b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (73b)"},
+      "language": "ital1282",
+      "primaryText": "Gianni ha completamente quasi rinunciato alle sue pretese.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. has completely almost renounced his pretenses.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "completely (high)"],
+        ["adverb", "almost"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_83a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (83a)"},
+      "language": "ital1282",
+      "primaryText": "I candidati lo tradussero bene presto tutti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The candidates translated it well quickly/early all.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "well"],
+        ["adverb", "quickly (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_83b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (83b)"},
+      "language": "ital1282",
+      "primaryText": "I candidati lo tradussero presto bene tutti.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "The candidates translated quickly/early well all.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "quickly (low)"],
+        ["adverb", "well"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_84a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (84a)"},
+      "language": "ital1282",
+      "primaryText": "Dimenticherai tutto presto completamente anche tu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "You will forget everything quickly completely too.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "everything"],
+        ["adverb", "quickly (low)"],
+        ["adverb", "completely (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_84b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (84b)"},
+      "language": "ital1282",
+      "primaryText": "Dimenticherai tutto completamente presto anche tu.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "You will forget everything completely quickly too.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "everything"],
+        ["adverb", "completely (low)"],
+        ["adverb", "quickly (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_89a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (89a)"},
+      "language": "ital1282",
+      "primaryText": "Ha già dimenticato di nuovo più volte completamente i nostri compleanni.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "He already forgot again several times completely our birthdays.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["adverb", "already"],
+        ["adverb", "again (low)"],
+        ["adverb", "often (low)"],
+        ["adverb", "completely (low)"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_71",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (71)"},
+      "language": "kore1280",
+      "primaryText": "Ku say-ka cwuk-ess-keyss-kwun-a",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ku", "That"], ["say-ka", "bird-NOM"], ["cwuk-ess-keyss-kwun-a", "die-ANT-EVALUAT-DECL"]
+      ],
+      "translation": "That bird must have died!",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "evaluative"],
+        ["marker", "speech act"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_72",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (72)"},
+      "language": "kore1280",
+      "primaryText": "Minca-nun ttena-ss-te-kwun-yo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Minca-nun", "M.-TOP"], ["ttena-ss-te-kwun-yo", "leave-PAST-EVID-EVALUAT-POLITE"]
+      ],
+      "translation": "I noticed that M. had left!",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "evidential"],
+        ["marker", "evaluative"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_73",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (73)"},
+      "language": "kore1280",
+      "primaryText": "Ku pwun-i cap-hi-si-ess-ess-keyss-sup-ti-kka?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ku", "The"], ["pwun-i", "person-NOM"],
+        ["cap-hi-si-ess-ess-keyss-sup-ti-kka", "catch-PASS-AGR-ANT-PAST-EPISTEM-AGR-EVID-Q"]
+      ],
+      "translation": "Did you feel that he had been caught?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "anterior"],
+        ["marker", "past"],
+        ["marker", "epistemic"],
+        ["marker", "evidential"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_74a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (74a)"},
+      "language": "nucl1301",
+      "primaryText": "Mary şimdi ev-de ol-malı-ymış ama ben san-mı-yor-um.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary", "M."], ["şimdi", "now"], ["ev-de", "home-loc"], ["ol-malı-ymış", "be-must-EVID"],
+        ["ama", "but"], ["ben", "I"], ["san-mı-yor-um", "think-NEG-PROG-I"]
+      ],
+      "translation": "Reportedly, Mary must be at home now, but I don't think so.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "epistemic"],
+        ["marker", "evidential"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_74b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (74b)"},
+      "language": "hixk1239",
+      "primaryText": "Nomokyan ha-t.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nomokyan", "he.come.nonpast.uncertain"], ["ha-t", "intensifier-EVID"]
+      ],
+      "translation": "He is coming (they say).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "epistemic"],
+        ["marker", "evidential"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_75a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (75a)"},
+      "language": "creo1235",
+      "primaryText": "Jaan shuda bin kyaan get fu gu.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Jaan", "J."], ["shuda", "MOD.epistem"], ["bin", "PAST"], ["kyaan", "MOD.root"],
+        ["get", "MOD.root"], ["fu", "COMP"], ["gu", "go"]
+      ],
+      "translation": "J. should not have been able to be allowed to go.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "epistemic"],
+        ["marker", "past"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_75b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (75b)"},
+      "language": "garo1247",
+      "primaryText": "Anti-ci re'an-aha-kon.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Anti-ci", "market-to"], ["re'an-aha-kon", "go-PAST-PROBABLE"]
+      ],
+      "translation": "He probably went to the market.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "epistemic"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_75c",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (75c)"},
+      "language": "oksa1245",
+      "primaryText": "Go haanip di-kin-o poripti.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Go", "you"], ["haanip", "person"], ["di-kin-o", "eat.PAST-PROBABLE-quotation.marker"],
+        ["poripti", "say.then"]
+      ],
+      "translation": "\"You probably attacked the person,\" we say, then.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "epistemic"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_76",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (76)"},
+      "language": "creo1235",
+      "primaryText": "Jaan bin gu riid.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Jaan", "J."], ["bin", "PAST"], ["gu", "FUT"], ["riid", "read"]
+      ],
+      "translation": "J. would have read.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "future"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_77",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (77)"},
+      "language": "anei1239",
+      "primaryText": "Is ika aen is pu apam imran.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Is", "PAST"], ["ika", "say"], ["aen", "he"], ["is", "PAST"], ["pu", "FUT"],
+        ["apam", "come"], ["imran", "tomorrow"]
+      ],
+      "translation": "He said he would come tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "future"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_78a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (78a)"},
+      "language": "nucl1301",
+      "primaryText": "Oku-yabil-ecek-ti-m.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Oku-yabil-ecek-ti-m", "read-can-FUT-PAST-1sg"]
+      ],
+      "translation": "I was going to be able to read / I would be able to read.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "past"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_78b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (78b)"},
+      "language": "lezg1247",
+      "primaryText": "Im xizan.di-z jeke kümek že-da-j.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Im", "this-ABS"], ["xizan.di-z", "family-DAT"], ["jeke", "big"], ["kümek", "help"],
+        ["že-da-j", "be-FUT-PAST"]
+      ],
+      "translation": "This would be a big help for the family.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "past"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_78c",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (78c)"},
+      "language": "halh1238",
+      "primaryText": "ɔx’ɪn-d beləg aw-əx bai-sən.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["ɔx’ɪn-d", "girl-DAT"], ["beləg", "present"], ["aw-əx", "buy-FUT(irr.)"],
+        ["bai-sən", "be-PAST"]
+      ],
+      "translation": ". . . he would have bought a present for the girl.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "past"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_79",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (79)"},
+      "language": "mala1464",
+      "primaryText": "naan innale aviDe pook-um-aayir-unnu.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["naan", "I-NOM"], ["innale", "yesterday"], ["aviDe", "there"],
+        ["pook-um-aayir-unnu", "go-FUT-be.PAST-PRES"]
+      ],
+      "translation": "I would have gone there yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "past"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_82",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (82)"},
+      "language": "ndyu1242",
+      "primaryText": "I ben o sa poi(fu) nyan ete?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", "2sg"], ["ben", "PAST"], ["o", "FUT"], ["sa", "IRR"], ["poi(fu)", "can(for)"],
+        ["nyan", "eat"], ["ete", "yet"]
+      ],
+      "translation": "Would you have been able to eat already?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "future"],
+        ["marker", "irrealis"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_83",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (83)"},
+      "language": "samo1305",
+      "primaryText": "Ae a lava pe a sei e alu atu e ai lelei . . .",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "But if you go and eat well . . .",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "irrealis"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_85",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (85)"},
+      "language": "basq1248",
+      "primaryText": "Eda-n ohi du.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Eda-n", "drink-PERF"], ["ohi", "HAB"], ["du", "Aux.agr"]
+      ],
+      "translation": "He usually drinks.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "perfect"],
+        ["marker", "habitual"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_86",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (86)"},
+      "language": "khmu1256",
+      "primaryText": "Ò kù pə̀ màh hóoc yem kmrà rɔ̀ɔt tàa kaaŋ.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ò", "1sg"], ["kù", "HAB"], ["pə̀", "eat"], ["màh", "food"], ["hóoc", "PERF"],
+        ["yem", "when"], ["kmrà", "wife"], ["rɔ̀ɔt", "come"], ["tàa", "to"], ["kaaŋ", "home"]
+      ],
+      "translation": "I have usually eaten when [my] wife comes home.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "habitual"],
+        ["marker", "perfect"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_87",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (87)"},
+      "language": "isek1239",
+      "primaryText": "O waá ká rè rèn.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["O", "he"], ["waá", "FUT"], ["ká", "HAB"], ["rè", "go"], ["rèn", "PERF"]
+      ],
+      "translation": "He will have started going habitually.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "habitual"],
+        ["marker", "perfect"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_88a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (88a)"},
+      "language": "mala1533",
+      "primaryText": "Kora yo ja chegá eli ja kaba bai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Kora", "when"], ["yo", "1sg"], ["ja", "ANT"], ["chegá", "arrive"], ["eli", "3sg"],
+        ["ja", "ANT"], ["kaba", "PERF"], ["bai", "go"]
+      ],
+      "translation": "When I arrived he had already gone out.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "anterior"],
+        ["marker", "perfect"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_88b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (88b)"},
+      "language": "bong1289",
+      "primaryText": "Sia bas na ng-korikng.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Sia", "it"], ["bas", "ALREADY"], ["na", "PERF"], ["ng-korikng", "ST-dry"]
+      ],
+      "translation": "It has been dry.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "anterior"],
+        ["marker", "perfect"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_89",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (89)"},
+      "language": "stan1306",
+      "primaryText": "Bila gua sampai dia (sudah) habis pergi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Bila", "when"], ["gua", "1sg"], ["sampai", "arrive"], ["dia", "3sg"], ["(sudah)", "ANT"],
+        ["habis", "PERF"], ["pergi", "go"]
+      ],
+      "translation": "When I arrived he had already gone.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "anterior"],
+        ["marker", "perfect"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_90",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (90)"},
+      "language": "sese1246",
+      "primaryText": "Žã ti a n fek pe mãže.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Žã", "J."], ["ti", "PAST"], ["a", "FUT"], ["n", "ANT"], ["fek", "RETRO"], ["pe", "PROG"],
+        ["mãže", "eat"]
+      ],
+      "translation": "J. would just have been eating.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "past"],
+        ["marker", "future"],
+        ["marker", "anterior"],
+        ["marker", "retrospective"],
+        ["marker", "progressive"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_91",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (91)"},
+      "language": "hait1244",
+      "primaryText": "Jan fèk ap kuri.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Jan", "J."], ["fèk", "RETRO"], ["ap", "PROG"], ["kuri", "run"]
+      ],
+      "translation": "J. has just been running.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "retrospective"],
+        ["marker", "progressive"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_92",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (92)"},
+      "language": "gunn1250",
+      "primaryText": "Àsíbá ná tò nà xɔ̀ kèkè lɔ́.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Àsíbá", "A."], ["ná", "FUT"], ["tò", "PROG"], ["nà", "PROSP"], ["xɔ̀", "buy"],
+        ["kèkè", "vélo"], ["lɔ́", "the"]
+      ],
+      "translation": "A. will be about to buy the vélo.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "progressive"],
+        ["marker", "prospective"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_93",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (93)"},
+      "language": "thai1261",
+      "primaryText": "Kháw kamlang càʔ thuuk wícaan.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Kháw", "he"], ["kamlang", "PROG"], ["càʔ", "PROSP"], ["thuuk", "PASS"],
+        ["wícaan", "criticize"]
+      ],
+      "translation": "He is about to be criticized.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "progressive"],
+        ["marker", "prospective"],
+        ["marker", "passive"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch3_94",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 3 (94)"},
+      "language": "mofu1248",
+      "primaryText": "Ngaa kwama ya sawa ná, ndaw mayal fá da lá dolá daw.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ngaa", "of"], ["kwama", "yesterday"], ["ya", "I"], ["sawa", "come"], ["ná,", "TOP,"],
+        ["ndaw", "man"], ["mayal", "thief"], ["fá", "PROG"], ["da", "PROSP"], ["lá", "take"],
+        ["dolá", "money"], ["daw", "my"]
+      ],
+      "translation": "Yesterday, when I came, a thief was just about to steal my money.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "progressive"],
+        ["marker", "prospective"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_2",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (2)"},
+      "language": "scot1243",
+      "primaryText": "He'll might could do it for you.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he might be able in the future to do it for you",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "possibility"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_3a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (3a)"},
+      "language": "dani1285",
+      "primaryText": "Der vil let kunne gå noget galt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It will easily be possible that something goes wrong.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "future"],
+        ["marker", "possibility"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_4a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (4a)"},
+      "language": "ital1282",
+      "primaryText": "Perché le cose andassero a posto, questo si dovrebbe poter verificare presto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "For things to go well, it should be the case that it were possible that this happened.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "necessity"],
+        ["marker", "possibility"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_4b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (4b)"},
+      "language": "ital1282",
+      "primaryText": "Questo si potrebbe dover verificare presto.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It could be the case that this should happen soon.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "possibility"],
+        ["marker", "necessity"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_5a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (5a)"},
+      "language": "ital1282",
+      "primaryText": "Gianni potrebbe voler uscire.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "G. could want to go out.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "possibility"],
+        ["marker", "volition"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_39a",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (39a)"},
+      "language": "yare1248",
+      "primaryText": "yau-r-edib-eb-a-su.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["yau-r-edib-eb-a-su", "sit-CM-FREQ-HAB-PRES-3sgMasc"]
+      ],
+      "translation": "He (habitually and repeatedly) sits down.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "frequentative"],
+        ["marker", "habitual"],
+        ["direction", "ascending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "cinque1999_ch4_39b",
+      "source": {"bibkey": "cinque-1999", "paperLabel": "ch. 4 (39b)"},
+      "language": "rapa1244",
+      "primaryText": "Pura vara tu'u mai a Nau.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Pura", "HAB"], ["vara", "FREQ"], ["tu'u", "come"], ["mai", "toward"], ["a", "Pers.sing."],
+        ["Nau", "N."]
+      ],
+      "translation": "N. usually comes here.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["marker", "habitual"],
+        ["marker", "frequentative"],
+        ["direction", "descending"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ amis1246,Amis,amis1246,ami,language,Papunesia,23.0917,121.348
 anci1242,Ionic-Attic Ancient Greek,anci1242,grc,language,Eurasia,39.8155,21.9129
 andi1255,Andi,andi1255,ani,language,Eurasia,42.8078,46.2919
 ando1256,Andoque,ando1256,ano,language,South America,-0.53751,-72.0869
+anei1239,Aneityum,anei1239,aty,language,Papunesia,-20.1864,169.825
 anua1242,Anuak,anua1242,anu,language,Africa,7.57714,34.0267
 apal1257,Apalaí,apal1257,apy,language,South America,1.49792,-54.7457
 arch1244,Archi,arch1244,aqc,language,Eurasia,42.3239,46.8267
@@ -56,6 +57,7 @@ bina1277,Binandere,bina1277,bhg,language,Papunesia,-8.37433,147.884
 bisu1244,Bisu,bisu1244,bzi,language,Eurasia,20.8542,99.9862
 bona1250,Bonan,bona1250,peh,language,Eurasia,35.515,102.01778
 bond1245,Bondo,bond1245,bfw,language,Eurasia,19.1512,83.8141
+bong1289,Bonggi,bong1289,bdg,language,Papunesia,7.29249,117.174
 boro1282,Bororo,boro1282,bor,language,South America,-16.6029,-55.2004
 botl1242,Botlikh,botl1242,bph,language,Eurasia,42.665,46.22
 braz1246,Brazilian Portuguese,braz1246,,dialect,Eurasia,39.91,-8.1
@@ -105,6 +107,7 @@ clas1259,Classical Arabic,clas1259,,dialect,Eurasia,27.9625,43.8525
 coas1300,Coast Tsimshian,coas1300,,dialect,North America,52.59103,-128.544545
 coma1245,Comanche,coma1245,com,language,North America,34.0,-101.0
 como1259,Comox,como1259,coo,language,North America,49.7233,-124.967
+creo1235,Guyanese Creole English,creo1235,gyn,language,South America,9.0,-62.0
 croa1245,Croatian Standard,croa1245,hrv,dialect,Eurasia,45.555,15.982
 crow1244,Crow,crow1244,cro,language,North America,45.368,-107.874
 cupe1243,Cupeño,cupe1243,cup,language,North America,33.3148,-116.515
@@ -159,6 +162,7 @@ gahr1239,Bunan,gahr1239,bfu,language,Eurasia,32.2168,77.9596
 gali1258,Galician,gali1258,glg,language,Eurasia,42.2446,-7.5343
 gali1262,Galibi Carib,gali1262,car,language,South America,5.83772,-56.8323
 gand1255,Ganda,gand1255,lug,language,Africa,0.66884,32.15153
+garo1247,Garo,garo1247,grt,language,Eurasia,25.2954,90.462
 germ1287,Germanic,germ1287,,family,Africa;Australia;Eurasia;North America;Papunesia;South America,50.74959799500929,20.883353986000053
 gila1241,Gilaki,gila1241,glk,language,Eurasia,37.1344,49.8359
 gily1242,Amur Nivkh,gily1242,niv,language,Eurasia,52.59,140.681
@@ -170,6 +174,7 @@ goth1244,Gothic,goth1244,got,language,Eurasia,46.9304,29.9786
 gras1249,Grass Koiari,gras1249,kbk,language,Papunesia,-9.51218,147.437
 guar1293,Baniva de Maroa,guar1293,gae,language,South America,1.80835,-66.922505
 gulf1241,Gulf Arabic,gulf1241,afb,language,Eurasia,30.17,47.5
+gunn1250,Gun,gunn1250,guw,language,Africa,6.48529,2.76767
 gunw1252,Bininj Kun-Wok,gunw1252,gup,language,Australia,-12.3398,133.358
 guru1271,Guruntum-Mbaaru,guru1271,grd,language,Africa,9.87332,10.162
 hait1244,Haitian,hait1244,hat,language,North America,18.795135,-72.136115
@@ -203,6 +208,7 @@ ines1240,Ineseño,ines1240,inz,language,North America,34.6169,-120.08
 ingr1248,Ingrian,ingr1248,izh,language,Eurasia,59.47403,29.71145
 ingu1240,Ingush,ingu1240,inh,language,Eurasia,43.11,45.03
 iris1253,Irish,iris1253,gle,language,Eurasia,53.2186,-7.61509
+isek1239,Isekiri,isek1239,its,language,Africa,5.81898,5.5862
 ishk1246,Ishkashimi,ishk1246,isk,language,Eurasia,36.67,71.55
 ital1282,Italian,ital1282,ita,language,Eurasia,43.0464,12.6489
 itel1242,West Itelmen,itel1242,itl,language,Eurasia,56.046173,156.30704
@@ -313,6 +319,7 @@ maga1260,Magahi,maga1260,mag,language,Eurasia,25.0915,85.3335
 maka1311,Makasar,maka1311,mak,language,Papunesia,-5.65551,119.838
 mako1251,Makonde,mako1251,kde,language,Africa,-10.9906,39.5133
 mala1464,Malayalam,mala1464,mal,language,Eurasia,9.59208,76.7651
+mala1533,Malacca-Batavia Portuguese Creole,mala1533,mcm,language,Eurasia,2.188087,102.262059
 malt1254,Maltese,malt1254,mlt,language,Eurasia,35.8884,14.4508
 mamm1241,Mam,mamm1241,mam,language,North America,14.8034,-91.7231
 mana1295,Manam,mana1295,mva,language,Papunesia,-4.07921,145.033
@@ -349,6 +356,7 @@ ming1252,Mingrelian,ming1252,xmf,language,Eurasia,42.5129,41.8719
 misk1235,Mískito,misk1235,miq,language,North America,15.1576,-84.2942
 miya1266,Miya,miya1266,mkf,language,Africa,10.9234,9.71505
 mode1248,Modern Greek,mode1248,ell,language,Eurasia,38.36,23.13
+mofu1248,Mofu-Gudur,mofu1248,mif,language,Africa,10.567,14.0314
 mogh1245,Mogholi,mogh1245,mhj,language,Eurasia,34.25,62.28
 moha1256,Mohave,moha1256,mov,language,North America,34.8866,-114.599
 moha1258,Mohawk,moha1258,moh,language,North America,43.72,-74.66836
@@ -368,6 +376,7 @@ nana1257,Nanai,nana1257,gld,language,Eurasia,48.43426,134.79726
 nand1264,Nande,nand1264,nnb,language,Africa,-0.24904,29.0243
 nand1266,Nandi,nand1266,niq,language,Africa,0.793737,35.408478
 nava1243,Navajo,nava1243,nav,language,North America,36.33,-109.38
+ndyu1242,Aukan,ndyu1242,djk,language,South America,4.3126,-54.6419
 neap1235,Continental Southern Italian,neap1235,nap,language,Eurasia,39.2288,16.4225
 negi1245,Negidal,negi1245,neg,language,Eurasia,52.96584,139.20575
 nepa1254,Nepali,nepa1254,npi,language,Eurasia,28.0,85.0
@@ -417,6 +426,7 @@ nyat1246,Nyaturu,nyat1246,rim,language,Africa,-5.12263,34.6657
 ogbr1243,Ogbronuagum,ogbr1243,ogu,language,Africa,4.74842,6.9058
 ojib1241,Ojibwa,ojib1241,,family,North America,47.982994444444444,-85.85432777777777
 okan1243,Okanagan,okan1243,oka,language,North America,49.2745,-119.294
+oksa1245,Oksapmin,oksa1245,opm,language,Papunesia,-5.20797,142.177
 olde1238,Old English (ca. 450-1100),olde1238,ang,language,Eurasia,51.06,-1.31
 oldf1239,Old French (842-ca. 1400),oldf1239,fro,language,Eurasia,48.8,1.11
 oldh1241,Old High German (ca. 750-1050),oldh1241,goh,language,Eurasia,52.0,10.0
@@ -486,6 +496,7 @@ sapu1248,Sapuan,sapu1248,spu,language,Eurasia,15.3692,106.843
 sara1340,Saramaccan,sara1340,srm,language,South America,4.54729,-54.0238
 sara1351,Sarawak Malay,sara1351,,dialect,Eurasia,1.85856,103.0
 sata1237,Satawalese,sata1237,stw,language,Papunesia,7.36084,147.038
+scot1243,Scots,scot1243,sco,language,Eurasia,55.886945,-3.710133
 scot1245,Scottish Gaelic,scot1245,gla,language,Eurasia,56.7574,-5.24366
 selk1253,Selkup,selk1253,sel,language,Eurasia,59.9409,82.3004
 seme1247,Semelai,seme1247,sza,language,Eurasia,2.82799,102.806
@@ -636,6 +647,7 @@ yaoo1241,Yao,yaoo1241,yao,language,Africa,-13.6119,35.2387
 yaou1238,Yaouré,yaou1238,yre,language,Africa,6.95282,-5.57851
 yape1248,Yapese,yape1248,yap,language,Papunesia,9.55811,138.125
 yaqu1251,Yaqui,yaqu1251,yaq,language,North America,29.9446,-110.681
+yare1248,Yareba,yare1248,yrb,language,Papunesia,-9.50651,148.605
 yecu1235,Yecuatla Totonac,yecu1235,tlc,language,North America,20.1765,-96.8741
 yima1243,Yimas,yima1243,yee,language,Papunesia,-4.71731,143.572
 yind1247,Yindjibarndi,yind1247,yij,language,Australia,-21.5379,117.001

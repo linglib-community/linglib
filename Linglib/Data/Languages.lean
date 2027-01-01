@@ -81,6 +81,9 @@ def andi : Glottocode := "andi1255"
 /-- Andoque, `ando1256` (ISO 639-3 `ano`). -/
 def andoque : Glottocode := "ando1256"
 
+/-- Aneityum, `anei1239` (ISO 639-3 `aty`). -/
+def aneityum : Glottocode := "anei1239"
+
 /-- Anuak, `anua1242` (ISO 639-3 `anu`). -/
 def anuak : Glottocode := "anua1242"
 
@@ -185,6 +188,9 @@ def bonan : Glottocode := "bona1250"
 
 /-- Bondo, `bond1245` (ISO 639-3 `bfw`). -/
 def bondo : Glottocode := "bond1245"
+
+/-- Bonggi, `bong1289` (ISO 639-3 `bdg`). -/
+def bonggi : Glottocode := "bong1289"
 
 /-- Bororo, `boro1282` (ISO 639-3 `bor`). -/
 def bororo : Glottocode := "boro1282"
@@ -332,6 +338,9 @@ def comanche : Glottocode := "coma1245"
 
 /-- Comox, `como1259` (ISO 639-3 `coo`). -/
 def comox : Glottocode := "como1259"
+
+/-- Guyanese Creole English, `creo1235` (ISO 639-3 `gyn`). -/
+def guyaneseCreoleEnglish : Glottocode := "creo1235"
 
 /-- Croatian Standard, `croa1245` (ISO 639-3 `hrv`), a dialect. -/
 def croatianStandard : Glottocode := "croa1245"
@@ -495,6 +504,9 @@ def galibiCarib : Glottocode := "gali1262"
 /-- Ganda, `gand1255` (ISO 639-3 `lug`). -/
 def ganda : Glottocode := "gand1255"
 
+/-- Garo, `garo1247` (ISO 639-3 `grt`). -/
+def garo : Glottocode := "garo1247"
+
 /-- Germanic, `germ1287`, a family. -/
 def germanic : Glottocode := "germ1287"
 
@@ -527,6 +539,9 @@ def banivaDeMaroa : Glottocode := "guar1293"
 
 /-- Gulf Arabic, `gulf1241` (ISO 639-3 `afb`). -/
 def gulfArabic : Glottocode := "gulf1241"
+
+/-- Gun, `gunn1250` (ISO 639-3 `guw`). -/
+def gun : Glottocode := "gunn1250"
 
 /-- Bininj Kun-Wok, `gunw1252` (ISO 639-3 `gup`). -/
 def bininjKunWok : Glottocode := "gunw1252"
@@ -626,6 +641,9 @@ def ingush : Glottocode := "ingu1240"
 
 /-- Irish, `iris1253` (ISO 639-3 `gle`). -/
 def irish : Glottocode := "iris1253"
+
+/-- Isekiri, `isek1239` (ISO 639-3 `its`). -/
+def isekiri : Glottocode := "isek1239"
 
 /-- Ishkashimi, `ishk1246` (ISO 639-3 `isk`). -/
 def ishkashimi : Glottocode := "ishk1246"
@@ -957,6 +975,9 @@ def makonde : Glottocode := "mako1251"
 /-- Malayalam, `mala1464` (ISO 639-3 `mal`). -/
 def malayalam : Glottocode := "mala1464"
 
+/-- Malacca-Batavia Portuguese Creole, `mala1533` (ISO 639-3 `mcm`). -/
+def malaccaBataviaPortugueseCreole : Glottocode := "mala1533"
+
 /-- Maltese, `malt1254` (ISO 639-3 `mlt`). -/
 def maltese : Glottocode := "malt1254"
 
@@ -1065,6 +1086,9 @@ def miya : Glottocode := "miya1266"
 /-- Modern Greek, `mode1248` (ISO 639-3 `ell`). -/
 def modernGreek : Glottocode := "mode1248"
 
+/-- Mofu-Gudur, `mofu1248` (ISO 639-3 `mif`). -/
+def mofuGudur : Glottocode := "mofu1248"
+
 /-- Mogholi, `mogh1245` (ISO 639-3 `mhj`). -/
 def mogholi : Glottocode := "mogh1245"
 
@@ -1121,6 +1145,9 @@ def nandi : Glottocode := "nand1266"
 
 /-- Navajo, `nava1243` (ISO 639-3 `nav`). -/
 def navajo : Glottocode := "nava1243"
+
+/-- Aukan, `ndyu1242` (ISO 639-3 `djk`). -/
+def aukan : Glottocode := "ndyu1242"
 
 /-- Continental Southern Italian, `neap1235` (ISO 639-3 `nap`). -/
 def continentalSouthernItalian : Glottocode := "neap1235"
@@ -1268,6 +1295,9 @@ def ojibwa : Glottocode := "ojib1241"
 
 /-- Okanagan, `okan1243` (ISO 639-3 `oka`). -/
 def okanagan : Glottocode := "okan1243"
+
+/-- Oksapmin, `oksa1245` (ISO 639-3 `opm`). -/
+def oksapmin : Glottocode := "oksa1245"
 
 /-- Old English (ca. 450-1100), `olde1238` (ISO 639-3 `ang`). -/
 def oldEnglishCa4501100 : Glottocode := "olde1238"
@@ -1475,6 +1505,9 @@ def sarawakMalay : Glottocode := "sara1351"
 
 /-- Satawalese, `sata1237` (ISO 639-3 `stw`). -/
 def satawalese : Glottocode := "sata1237"
+
+/-- Scots, `scot1243` (ISO 639-3 `sco`). -/
+def scots : Glottocode := "scot1243"
 
 /-- Scottish Gaelic, `scot1245` (ISO 639-3 `gla`). -/
 def scottishGaelic : Glottocode := "scot1245"
@@ -1925,6 +1958,9 @@ def yapese : Glottocode := "yape1248"
 
 /-- Yaqui, `yaqu1251` (ISO 639-3 `yaq`). -/
 def yaqui : Glottocode := "yaqu1251"
+
+/-- Yareba, `yare1248` (ISO 639-3 `yrb`). -/
+def yareba : Glottocode := "yare1248"
 
 /-- Yecuatla Totonac, `yecu1235` (ISO 639-3 `tlc`). -/
 def yecuatlaTotonac : Glottocode := "yecu1235"
