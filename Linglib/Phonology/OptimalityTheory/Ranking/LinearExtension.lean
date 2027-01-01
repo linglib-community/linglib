@@ -1,9 +1,9 @@
 module
 
+public import Linglib.Core.Order.Extension.Linear
 public import Linglib.Phonology.OptimalityTheory.Ranking.Basic
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Prod.Basic
-public import Mathlib.Order.Extension.Linear
 public import Mathlib.Order.RelIso.Basic
 
 /-!
@@ -31,6 +31,8 @@ inner order is discrete preserves the stratified relation.
 
 * `Ranking.Enumeration.exists_isLinearExtension`: every transitive antisymmetric relation on
   finitely many constraints has a linear extension.
+* `Ranking.Enumeration.rel_iff_forall_isLinearExtension`: a partial ranking is the intersection
+  of its linear extensions.
 * `Ranking.Enumeration.IsLinearExtension.trans_of_preimage_eq`: a permutation of the constraints
   that preserves a relation carries its linear extensions to linear extensions.
 * `swap_preimage_stratified`: a transposition within a stratum on which the inner order is
@@ -100,10 +102,8 @@ theorem IsLinearExtension.eq_of_rel_of_rel {s : ι → ι → Prop} (hσ : σ.Is
 /-- A ranking that extends a relation extends its transitive closure, so a diagram may be given
 by its edges. -/
 theorem IsLinearExtension.transGen (hσ : σ.IsLinearExtension r) :
-    σ.IsLinearExtension (Relation.TransGen r) := fun a b h ↦ by
-  induction h with
-  | single h => exact hσ _ _ h
-  | tail _ h ih => exact le_trans ih (hσ _ _ h)
+    σ.IsLinearExtension (Relation.TransGen r) :=
+  Relation.transGen_minimal hσ
 
 theorem isLinearExtension_toRel (σ : Ranking.Enumeration ι n) : σ.IsLinearExtension σ.toRel :=
   le_refl σ.toRel
@@ -130,17 +130,20 @@ extension, by Szpilrajn's theorem. -/
 theorem exists_isLinearExtension (r : ι → ι → Prop) [IsTrans ι r] [Std.Antisymm r]
     (hn : Fintype.card ι = n := by simp) :
     ∃ σ : Ranking.Enumeration ι n, σ.IsLinearExtension r := by
-  have : IsPartialOrder ι fun a b ↦ a = b ∨ r a b :=
-    { refl := fun _ ↦ .inl rfl
-      trans := by
-        rintro a b c (rfl | hab) (rfl | hbc)
-        exacts [.inl rfl, .inr hbc, .inr hab, .inr (_root_.trans hab hbc)]
-      antisymm := by
-        rintro a b (rfl | hab) (h | hba)
-        exacts [rfl, rfl, h.symm, antisymm hab hba] }
-  obtain ⟨s, hs, hsub⟩ := extend_partialOrder fun a b ↦ a = b ∨ r a b
-  obtain ⟨σ, rfl⟩ := Ranking.Enumeration.exists_toRel_eq s hn
-  exact ⟨σ, fun a b hab ↦ hsub a b (.inr hab)⟩
+  have h : Std.Antisymm (Relation.ReflTransGen r) := ⟨fun a b hab hba ↦ by
+    rw [Relation.reflTransGen_iff_eq_or_transGen, Relation.transGen_eq_self] at hab hba
+    exact hab.elim Eq.symm fun hab ↦ hba.elim id (antisymm hab)⟩
+  obtain ⟨s, hs, hrs⟩ := exists_isLinearOrder_iff.2 h
+  obtain ⟨σ, rfl⟩ := exists_toRel_eq s hn
+  exact ⟨σ, hrs⟩
+
+/-- A partial ranking ranks `a` at least as high as `b` iff each of its linear extensions does. -/
+theorem rel_iff_forall_isLinearExtension [IsPartialOrder ι r] {a b : ι}
+    (hn : Fintype.card ι = n := by simp) :
+    r a b ↔ ∀ σ : Ranking.Enumeration ι n, σ.IsLinearExtension r → σ.toRel a b := by
+  refine ⟨fun h σ hσ ↦ hσ a b h, fun H ↦ rel_iff_forall_isLinearOrder.2 fun s hs hrs ↦ ?_⟩
+  obtain ⟨σ, rfl⟩ := exists_toRel_eq s hn
+  exact H σ hrs
 
 variable [DecidableEq ι]
 
