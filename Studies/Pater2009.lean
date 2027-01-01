@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Phonology.HarmonicGrammar.Ranking
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Order
 public import Linglib.Data.PHOIBLE.Chart
 public import Linglib.Data.Wordlist.Pater2009
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -27,8 +28,18 @@ Japanese loanwords show a gang effect that is not vacuous. They keep a voiced ge
 voiced obstruent, as in *dog:u* ~ *dok:u*. A weighting of Ident-Voice below the sum of \*Vce-Gem
 and OCP-Voice, and above each, devoices exactly these geminates, and no ranking does.
 
+The truncation of final vowels in Lardil, as in *yiliyili* ~ *yiliyil*, violates three constraints
+to satisfy a fourth. A weighting gives it when the fourth outweighs the three together. Since
+truncation always violates two of the three, the gang effect of all three is vacuous, and every
+weighting again gives the language of a ranking.
+
 With a stress constraint that counts syllables, weights confine stress to a window of any size at
-the edge of the word, where rankings have two languages.
+the edge of the word, where rankings have two languages. NoCoda and Linearity, which count one
+violation for each structure, show the same difference. A word such as *ekto*, *apekto*, or
+*idapekto* loses its coda by one, two, or three reversals of segments, and weights set a bound of
+any size on that number, where rankings set none or allow no reversal. If a candidate reverses at
+most one pair, as in Harmonic Serialism, words that need two or more stay as they are in both
+theories.
 
 ## Implementation notes
 
@@ -38,6 +49,11 @@ which specify length. OCP-Voice counts pairs of successive voiced obstruents, wh
 between them, so *deibid:o* violates it twice. The analysis gives the variant with devoicing; the
 optionality of devoicing belongs to the noisy version of the theory.
 
+A consonant that does not stand before a vowel counts as a coda, so that clusters are split between
+syllables and a cluster at the beginning of a word violates NoCoda too. The candidates for a
+Lardil noun are its full parse and the parse without the final vowel. Of the serial theory only the
+candidate set of one step is formalized; where the input wins that step, the derivation ends there.
+
 In the syllable and stress examples, a word of several obstruents is the joint system of its
 obstruents, and a stress candidate is either the initial heavy syllable or the final syllable.
 
@@ -46,8 +62,7 @@ positive real weighting stresses the heavy syllable of every word, as a ranking 
 
 ## TODO
 
-The learning simulation with noisy weights, the truncation of Lardil nouns, and the trade-off
-between NoCoda and Linearity are not formalized.
+The learning simulation with noisy weights is not formalized.
 
 ## References
 
@@ -440,6 +455,151 @@ theorem language_ne_weightedLanguage {n : ℕ} (r : Ranking.Enumeration LoanCon 
   revert hd
   decide +kernel
 
+/-! ### Strict domination in Lardil -/
+
+/-- A vowel, a syllabic segment. -/
+def IsVowel (m : FeatureMatrix) : Prop := m .syllabic = some true
+
+instance : DecidablePred IsVowel := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+
+/-- The sequence of vowels (`true`) and consonants (`false`) of a word. -/
+def skeleton (x : Word) : List Bool := x.map fun m ↦ decide (IsVowel m)
+
+/-- The number of consonants that do not stand before a vowel. -/
+def codaCount : List Bool → ℕ
+  | [] => 0
+  | a :: s => (if a = false ∧ s.head? ≠ some true then 1 else 0) + codaCount s
+
+/-- NoCoda: a consonant that does not stand before a vowel. -/
+def noCoda : Constraint Word := fun x ↦ codaCount (skeleton x)
+
+/-- The constraints on the truncation of final vowels. -/
+inductive LardilCon
+  | freeV
+  | align
+  | parse
+  | noCoda
+  deriving DecidableEq, Fintype
+
+/-- (26): a word is parsed in full (`false`) or, if it ends in a vowel, with that vowel unparsed
+(`true`). -/
+def truncation : ConstraintSystem Word Bool LardilCon where
+  gen x := if (skeleton x).getLast? = some true then univ else {false}
+  marks x b k := match k, b with
+    | .freeV, false => if (skeleton x).getLast? = some true then 1 else 0
+    | .align, true => 1
+    | .parse, true => 1
+    | .noCoda, true => noCoda x.dropLast
+    | .noCoda, false => noCoda x
+    | _, _ => 0
+
+section Lardil
+
+variable {x : Word} {w : LardilCon → ℝ}
+
+private theorem codaCount_append_true (s : List Bool) :
+    codaCount s = codaCount (s ++ [true]) + if s.getLast? = some false then 1 else 0 := by
+  induction s with
+  | nil => simp [codaCount]
+  | cons a s ih => cases s <;> cases a <;> simp_all [codaCount]; omega
+
+-- truncation creates a coda where a consonant stands before the final vowel
+private theorem noCoda_dropLast (hx : (skeleton x).getLast? = some true) :
+    noCoda x.dropLast =
+      noCoda x + if (skeleton x).dropLast.getLast? = some false then 1 else 0 := by
+  have h : skeleton x = (skeleton x).dropLast ++ [true] :=
+    (List.dropLast_append_getLast? _ hx).symm
+  have h' : skeleton x.dropLast = (skeleton x).dropLast := List.map_dropLast ..
+  rw [noCoda, noCoda, h', codaCount_append_true, ← h]
+
+theorem mem_weightedLanguage_truncation (hx : (skeleton x).getLast? = some true) {b : Bool} :
+    b ∈ truncation.weightedLanguage w x ↔
+      if b then w .align + w .parse +
+          (if (skeleton x).dropLast.getLast? = some false then w .noCoda else 0) ≤ w .freeV
+      else w .freeV ≤ w .align + w .parse +
+          (if (skeleton x).dropLast.getLast? = some false then w .noCoda else 0) := by
+  have hu : (univ : Finset LardilCon) = {.freeV, .align, .parse, .noCoda} := rfl
+  cases b <;> simp only [ConstraintSystem.weightedLanguage, mem_argmin, truncation, hx,
+    Fintype.linearCombination_apply, hu, noCoda_dropLast hx] <;> split_ifs <;>
+    simp [add_mul] <;> first | contradiction | (constructor <;> intro h <;> linarith)
+
+private theorem weightedLanguage_truncation_eq_language {n : ℕ}
+    (r : Ranking.Enumeration LardilCon n)
+    (hx : (skeleton x).getLast? ≠ some true) :
+    truncation.weightedLanguage w x = truncation.language r x := by
+  have h : truncation.gen x = {false} := by simp [truncation, hx]
+  ext b
+  simp only [ConstraintSystem.weightedLanguage, ConstraintSystem.language, h,
+    Ranking.Enumeration.mem_optimal_iff, mem_argmin, mem_singleton]
+  constructor <;> rintro ⟨rfl, -⟩ <;> simp
+
+private theorem language_truncation {n : ℕ} (r : Ranking.Enumeration LardilCon n)
+    (hx : (skeleton x).getLast? = some true) {b : Bool} (i : LardilCon)
+    (hi : truncation.marks x b i < truncation.marks x (!b) i)
+    (h : ∀ j, truncation.marks x (!b) j < truncation.marks x b j → r.Dominates i j) :
+    truncation.language r x = {b} :=
+  (Ranking.Enumeration.optimal_eq_singleton_iff_pair (d := !b)
+    (by ext c; cases b <;> cases c <;> simp [truncation, hx]) (by simp)).2
+    (Ranking.Enumeration.profile_lt_iff_exists_dominates.2 ⟨i, hi, h⟩)
+
+/-- The gang effect of Align, Parse, and NoCoda on Free-V is vacuous: a positive weighting without
+ties gives every word the output of one ranking. -/
+theorem exists_language_eq_weightedLanguage_truncation (hw : ∀ k, 0 < w k)
+    (h₁ : w .freeV ≠ w .align + w .parse) (h₂ : w .freeV ≠ w .align + w .parse + w .noCoda) :
+    ∃ r : Ranking LardilCon, truncation.weightedLanguage w = truncation.language r := by
+  have hn := hw .noCoda
+  rcases h₁.lt_or_gt with h | h
+  · refine ⟨.ofList [.align, .freeV, .parse, .noCoda], funext fun x ↦ ?_⟩
+    by_cases hx : (skeleton x).getLast? = some true
+    · rw [language_truncation (b := false) _ hx .align (by simp [truncation])
+        (by rintro (_ | _ | _ | _) <;> simp [truncation, hx, noCoda_dropLast hx] ; decide)]
+      ext b
+      rw [mem_weightedLanguage_truncation hx]
+      cases b <;> simp <;> split_ifs <;> linarith
+    · exact weightedLanguage_truncation_eq_language _ hx
+  rcases h₂.lt_or_gt with h' | h'
+  · refine ⟨.ofList [.noCoda, .freeV, .align, .parse], funext fun x ↦ ?_⟩
+    by_cases hx : (skeleton x).getLast? = some true
+    · by_cases hc : (skeleton x).dropLast.getLast? = some false
+      · rw [language_truncation (b := false) _ hx .noCoda
+          (by simp [truncation, noCoda_dropLast hx, hc])
+          (by rintro (_ | _ | _ | _) <;> simp [truncation, hx, noCoda_dropLast hx] ; decide)]
+        ext b
+        rw [mem_weightedLanguage_truncation hx]
+        cases b <;> simp [hc] <;> linarith
+      · rw [language_truncation (b := true) _ hx .freeV (by simp [truncation, hx])
+          (by rintro (_ | _ | _ | _) <;> simp [truncation, hx, noCoda_dropLast hx, hc] <;> decide)]
+        ext b
+        rw [mem_weightedLanguage_truncation hx]
+        cases b <;> simp [hc] <;> linarith
+    · exact weightedLanguage_truncation_eq_language _ hx
+  · refine ⟨.ofList [.freeV, .align, .parse, .noCoda], funext fun x ↦ ?_⟩
+    by_cases hx : (skeleton x).getLast? = some true
+    · rw [language_truncation (b := true) _ hx .freeV (by simp [truncation, hx])
+        (by rintro (_ | _ | _ | _) <;> simp [truncation, hx, noCoda_dropLast hx] <;> intros <;>
+          decide)]
+      ext b
+      rw [mem_weightedLanguage_truncation hx]
+      cases b <;> simp <;> split_ifs <;> linarith
+    · exact weightedLanguage_truncation_eq_language _ hx
+
+/-- The Lardil noun /yiliyili/. -/
+def yiliyili : Word := [.«j», .«i», .«l», .«i», .«j», .«i», .«l», .«i»]
+
+-- (29): strict domination of Free-V is the condition that it outweighs the other three together
+theorem weightedLanguage_yiliyili :
+    truncation.weightedLanguage w yiliyili = {true} ↔
+      w .align + w .parse + w .noCoda < w .freeV := by
+  have hx : (skeleton yiliyili).getLast? = some true := by decide +kernel
+  have hc : (skeleton yiliyili).dropLast.getLast? = some false := by decide +kernel
+  rw [Finset.ext_iff, Bool.forall_bool, mem_weightedLanguage_truncation hx,
+    mem_weightedLanguage_truncation hx]
+  simp only [hc, ite_true, Bool.false_eq_true, ite_false, mem_singleton, iff_false, iff_true,
+    not_le]
+  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, h.le⟩⟩
+
+end Lardil
+
 /-! ### Unbounded trade-offs -/
 
 /-- The constraints on stress: Weight-to-Stress and MainStressRight. -/
@@ -521,5 +681,356 @@ theorem weightedLanguage_ne_stress (hw : ∀ k, 0 < w k) :
   simp [h] at hmem
 
 end Stress
+
+/-! ### NoCoda and Linearity -/
+
+/-- The constraints on reordering: NoCoda and Linearity. -/
+inductive ReorderCon
+  | noCoda
+  | linearity
+  deriving DecidableEq, Fintype
+
+/-- The word with the segment at position `i` moved to position `σ i`. -/
+def reorder (x : Word) (σ : Equiv.Perm (Fin x.length)) : Word := List.ofFn (x.get ∘ σ.symm)
+
+/-- (33): the pairs of positions that `σ` reverses. -/
+def linearity {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
+  Correspondence.linearityViol (univ.filter fun p : Fin n × Fin n ↦ σ p.1 = p.2)
+
+/-- (34): the candidates for a word are its reorderings. -/
+def reordering (x : Word) : ConstraintSystem Unit (Equiv.Perm (Fin x.length)) ReorderCon where
+  gen _ := univ
+  marks _ σ
+    | .noCoda => noCoda (reorder x σ)
+    | .linearity => linearity σ
+
+/-- (35): the candidates at one step of a serial derivation reverse at most one pair. -/
+def serialReordering (x : Word) :
+    ConstraintSystem Unit (Equiv.Perm (Fin x.length)) ReorderCon where
+  gen _ := {σ | linearity σ ≤ 1}
+  marks := (reordering x).marks
+
+/-- The skeleton of `n` syllables VC and a syllable CV, as in *ekto*, *apekto*, and *idapekto*. -/
+def vccv : ℕ → List Bool
+  | 0 => [false, true]
+  | n + 1 => true :: false :: vccv n
+
+-- the pairs of a vowel and a later consonant
+private def vcPairs : List Bool → ℕ
+  | [] => 0
+  | a :: s => (if a then s.count false else 0) + vcPairs s
+
+section Counting
+
+private theorem count_le_of_codaCount_eq_zero : ∀ {s : List Bool}, codaCount s = 0 →
+    s.count false ≤ s.count true ∧
+      (s.count false = s.count true → 2 * vcPairs s + s.count false = s.count false ^ 2)
+  | [], _ => by simp [vcPairs]
+  | true :: s, h => by
+    have := count_le_of_codaCount_eq_zero (s := s) (by simpa [codaCount] using h)
+    simp only [List.count_cons_self, ne_eq, Bool.true_eq_false, not_false_eq_true,
+      List.count_cons_of_ne]
+    omega
+  | [false], h => by simp [codaCount] at h
+  | false :: false :: s, h => by simp [codaCount] at h
+  | false :: true :: s, h => by
+    have ⟨h₁, h₂⟩ := count_le_of_codaCount_eq_zero (s := s) (by simpa [codaCount] using h)
+    have e₁ : (false :: true :: s).count false = s.count false + 1 := by simp
+    have e₂ : (false :: true :: s).count true = s.count true + 1 := by simp
+    have e₃ : vcPairs (false :: true :: s) = s.count false + vcPairs s := by simp [vcPairs]
+    rw [e₁, e₂, e₃]
+    refine ⟨by omega, fun h ↦ ?_⟩
+    have := h₂ (by omega)
+    linarith [add_sq (s.count false) 1]
+
+private theorem count_vccv (b : Bool) (n : ℕ) : (vccv n).count b = n + 1 := by
+  induction n <;> cases b <;> simp_all [vccv]
+
+private theorem vcPairs_vccv (n : ℕ) : 2 * vcPairs (vccv n) + (n + 1) = (n + 1) ^ 2 + 2 * n := by
+  induction n with
+  | zero => simp [vccv, vcPairs]
+  | succ n ih =>
+    have : vcPairs (vccv (n + 1)) = n + 2 + vcPairs (vccv n) := by simp [vccv, vcPairs, count_vccv]
+    rw [this]
+    linarith [add_sq (n + 1) 1]
+
+private theorem codaCount_vccv (n : ℕ) : codaCount (vccv (n + 1)) = 1 := by
+  induction n <;> simp_all [vccv, codaCount]
+
+private theorem vcPairs_ofFn {n : ℕ} (f : Fin n → Bool) : vcPairs (List.ofFn f) =
+    ∑ i, ∑ j, if i < j ∧ f i = true ∧ f j = false then 1 else 0 := by
+  induction n with
+  | zero => simp [vcPairs]
+  | succ n ih =>
+    have hc (g : Fin n → Bool) : (List.ofFn g).count false = ∑ j, if g j = false then 1 else 0 := by
+      rw [List.count, List.countP_ofFn]
+      simp
+    rw [List.ofFn_succ, vcPairs, ih, hc, Fin.sum_univ_succ]
+    simp only [Fin.sum_univ_succ, Fin.succ_lt_succ_iff, lt_self_iff_false, Fin.succ_pos,
+      Fin.not_lt_zero, false_and, ite_false, zero_add, true_and]
+    congr 1
+    split_ifs with h <;> simp [h]
+
+end Counting
+
+section Reordering
+
+variable {x : Word} {n : ℕ} {σ : Equiv.Perm (Fin x.length)}
+
+private theorem skeleton_reorder : skeleton (reorder x σ) =
+    List.ofFn fun i ↦ decide (IsVowel (x.get (σ.symm i))) := by
+  simp [skeleton, reorder, List.map_ofFn, Function.comp_def]
+
+private theorem skeleton_eq_ofFn :
+    skeleton x = List.ofFn fun i ↦ decide (IsVowel (x.get i)) := by
+  refine List.ext_getElem (by simp [skeleton]) fun i _ _ ↦ by simp [skeleton]
+
+private theorem linearity_eq_sum {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    linearity σ = ∑ i, ∑ j, if i < j ∧ σ j < σ i then 1 else 0 := by
+  rw [← Fintype.sum_prod_type', ← card_filter, linearity, Correspondence.linearityViol]
+  refine card_bij' (fun p _ ↦ (p.1.1, p.2.1)) (fun p _ ↦ ((p.1, σ p.1), (p.2, σ p.2))) ?_ ?_ ?_ ?_
+  all_goals simp +contextual
+
+private theorem linearity_eq_zero_iff {n : ℕ} {σ : Equiv.Perm (Fin n)} :
+    linearity σ = 0 ↔ σ = 1 := by
+  rw [linearity, Correspondence.linearityViol_eq_zero_iff_of_graph (f := σ)
+    (by ext ⟨a, b⟩; simp [Correspondence.rel, Function.graph])]
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ monotone_id⟩
+  have := Subsingleton.elim ((h.strictMono_of_injective σ.injective).orderIsoOfSurjective _
+    σ.surjective) (OrderIso.refl _)
+  exact Equiv.ext fun i ↦ congrArg (fun e : Fin n ≃o Fin n ↦ e i) this
+
+-- the pairs of a vowel and a later consonant that a reordering loses are among those it reverses
+private theorem le_linearity (hx : skeleton x = vccv n) (h : noCoda (reorder x σ) = 0) :
+    n ≤ linearity σ := by
+  have hle : vcPairs (skeleton x) ≤ vcPairs (skeleton (reorder x σ)) + linearity σ := by
+    have hσ (F : Fin x.length → Fin x.length → ℕ) : ∑ i, ∑ j, F i j = ∑ i, ∑ j, F (σ i) (σ j) :=
+      (Equiv.sum_comp σ _).symm.trans (sum_congr rfl fun i _ ↦ (Equiv.sum_comp σ _).symm)
+    rw [skeleton_eq_ofFn, skeleton_reorder, vcPairs_ofFn, vcPairs_ofFn, linearity_eq_sum,
+      hσ fun i j ↦ if i < j ∧ decide (IsVowel (x.get (σ.symm i))) = true ∧
+        decide (IsVowel (x.get (σ.symm j))) = false then 1 else 0]
+    simp only [← sum_add_distrib, Equiv.symm_apply_apply]
+    refine sum_le_sum fun i _ ↦ sum_le_sum fun j _ ↦ ?_
+    rcases lt_trichotomy (σ i) (σ j) with h | h | h
+    · simp only [h, h.not_gt, true_and, and_false, ite_false, add_zero]
+      split_ifs <;> simp_all
+    · simp [σ.injective h]
+    · simp only [h, h.not_gt, false_and, and_true, ite_false]
+      split_ifs <;> simp_all
+  have hp (b : Bool) : (skeleton (reorder x σ)).count b = n + 1 := by
+    rw [← count_vccv b n, ← hx, skeleton_reorder, skeleton_eq_ofFn]
+    exact (Equiv.Perm.ofFn_comp_perm σ.symm fun i ↦ decide (IsVowel (x.get i))).count_eq b
+  have h₁ := (count_le_of_codaCount_eq_zero h).2 (by rw [hp, hp])
+  have h₂ := vcPairs_vccv n
+  rw [hp] at h₁
+  rw [hx] at hle
+  omega
+
+private theorem codaCount_eq_zero_iff {s : List Bool} :
+    codaCount s = 0 ↔ ∀ i, s[i]? = some false → s[i + 1]? = some true := by
+  induction s with
+  | nil => simp [codaCount]
+  | cons a s ih =>
+    rw [codaCount, Nat.add_eq_zero_iff, ih]
+    constructor
+    · rintro ⟨h₀, h⟩ (_ | i)
+      · cases a <;> simp_all [List.head?_eq_getElem?]
+      · simpa using h i
+    · intro h
+      refine ⟨?_, fun i ↦ by simpa using h (i + 1)⟩
+      have := h 0
+      cases a <;> simp_all [List.head?_eq_getElem?]
+
+private theorem vccv_getElem? (n i : ℕ) : (vccv n)[i]? =
+    if i < 2 * n then some (decide (i % 2 = 0))
+    else if i = 2 * n then some false else if i = 2 * n + 1 then some true else none := by
+  induction n generalizing i with
+  | zero => rcases i with _ | _ | i <;> simp [vccv]
+  | succ n ih =>
+    rcases i with _ | _ | i
+    · simp [vccv]
+    · simp [vccv]; omega
+    · have h : (i + 1 + 1) % 2 = i % 2 := by omega
+      simp only [vccv, List.getElem?_cons_succ, ih, h]
+      split_ifs <;> first | rfl | omega
+
+-- exchanging the two segments of each syllable VC
+private theorem exists_reorder (hx : skeleton x = vccv n) :
+    ∃ σ : Equiv.Perm (Fin x.length), noCoda (reorder x σ) = 0 ∧ linearity σ = n := by
+  have hl : x.length = 2 * n + 2 := by
+    have h₁ : (skeleton x).length = x.length := by simp [skeleton]
+    have h₂ (n : ℕ) : (vccv n).length = 2 * n + 2 := by
+      induction n with
+      | zero => rfl
+      | succ n ih => simp only [vccv, List.length_cons, ih]; omega
+    rw [← h₁, hx, h₂]
+  let g (i : ℕ) : ℕ := if i < 2 * n then (if i % 2 = 0 then i + 1 else i - 1) else i
+  have hg (i : ℕ) (hi : i < x.length) : g i < x.length := by grind
+  have hgg : Function.Involutive fun i : Fin x.length ↦ (⟨g i, hg i i.2⟩ : Fin x.length) := by
+    intro i; ext; grind
+  have hσ : noCoda (reorder x hgg.toPerm) = 0 := by
+    have key (i : ℕ) (hi : i < x.length) :
+        (skeleton (reorder x hgg.toPerm))[i]? = (vccv n)[g i]? := by
+      rw [skeleton_reorder, ← hx, skeleton_eq_ofFn, List.getElem?_ofFn, List.getElem?_ofFn]
+      simp [hi, hg i hi]
+    refine codaCount_eq_zero_iff.2 fun i hi ↦ ?_
+    have hi' : i < x.length := by
+      have := (List.getElem?_eq_some_iff.1 hi).1
+      simpa [skeleton, reorder] using this
+    rw [key i hi', vccv_getElem?] at hi
+    have : i + 1 < x.length := by grind
+    rw [key _ this, vccv_getElem?]
+    grind
+  refine ⟨hgg.toPerm, hσ, (le_linearity hx hσ).antisymm' ?_⟩
+  rw [linearity_eq_sum, ← Fintype.sum_prod_type', ← card_filter]
+  refine (card_le_card_of_injOn (t := range n) (fun p ↦ p.1.1 / 2) ?_ ?_).trans_eq (card_range n)
+  · rintro ⟨i, j⟩ h
+    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq, Fin.lt_def,
+      Function.Involutive.coe_toPerm] at h
+    simp only [coe_range, Set.mem_Iio]
+    grind
+  · rintro ⟨i, j⟩ h ⟨i', j'⟩ h' e
+    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq, Fin.lt_def,
+      Function.Involutive.coe_toPerm] at h h' e
+    simp only [Prod.mk.injEq, Fin.ext_iff]
+    grind
+
+private theorem noCoda_reorder_one : noCoda (reorder x 1) = noCoda x := by
+  rw [noCoda, noCoda, skeleton_reorder, skeleton_eq_ofFn]
+  rfl
+
+variable {w : ReorderCon → ℝ}
+
+private theorem penalty_reordering : Fintype.linearCombination ℕ w ((reordering x).marks () σ) =
+    noCoda (reorder x σ) * w .noCoda + linearity σ * w .linearity := by
+  have hu : (univ : Finset ReorderCon) = {.noCoda, .linearity} := rfl
+  simp [Fintype.linearCombination_apply, hu, reordering]
+
+-- a word of the shape of *apekto* has one coda, and every other candidate costs more
+private theorem noCoda_le_one (hx : skeleton x = vccv n) : noCoda x ≤ 1 := by
+  rw [noCoda, hx]
+  cases n
+  · simp [vccv, codaCount]
+  · exact (codaCount_vccv _).le
+
+/-- Weights set a bound of any size on reordering: for every `N`, some positive weighting removes
+the coda of a word with `n` syllables VC before a final CV at the cost of `n` reversals if `n ≤ N`,
+and leaves the word as it is if `N < n`. -/
+theorem exists_reordering_bound (N : ℕ) : ∃ w : ReorderCon → ℝ, (∀ k, 0 < w k) ∧
+    ∀ (x : Word) (n : ℕ), skeleton x = vccv n →
+      if n ≤ N then ∀ σ ∈ (reordering x).weightedLanguage w (),
+        noCoda (reorder x σ) = 0 ∧ linearity σ = n
+      else (reordering x).weightedLanguage w () = {1} := by
+  refine ⟨fun | .noCoda => N + 1 / 2 | .linearity => 1, ?_, fun x n hx ↦ ?_⟩
+  · rintro (_ | _) <;> positivity
+  split_ifs with h
+  · intro σ hσ
+    obtain ⟨τ, hτ, hτ'⟩ := exists_reorder hx
+    have hle := (mem_argmin.1 hσ).2 τ (mem_univ _)
+    rw [penalty_reordering, penalty_reordering, hτ, hτ'] at hle
+    have hN : (n : ℝ) ≤ N := mod_cast h
+    have hc : noCoda (reorder x σ) = 0 := by
+      by_contra hc
+      have h₁ : (1 : ℝ) ≤ noCoda (reorder x σ) := mod_cast Nat.one_le_iff_ne_zero.2 hc
+      have h₂ : (0 : ℝ) ≤ linearity σ := Nat.cast_nonneg _
+      push_cast at hle
+      nlinarith
+    refine ⟨hc, (le_linearity hx hc).antisymm' ?_⟩
+    rw [hc] at hle
+    simpa using hle
+  · refine argmin_eq_singleton_iff.2 ⟨mem_univ _, fun σ _ hσ ↦ ?_⟩
+    rw [penalty_reordering, penalty_reordering, noCoda_reorder_one, linearity_eq_zero_iff.2 rfl]
+    have hN : (N : ℝ) + 1 ≤ n := mod_cast not_le.1 h
+    have h₁ : (noCoda x : ℝ) ≤ 1 := mod_cast noCoda_le_one hx
+    have h₀ : (0 : ℝ) ≤ noCoda x := Nat.cast_nonneg _
+    have h₃ : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+    by_cases hc : noCoda (reorder x σ) = 0
+    · have h₂ : (n : ℝ) ≤ linearity σ := mod_cast le_linearity hx hc
+      simp only [hc]
+      push_cast
+      nlinarith
+    · have h₂ : (1 : ℝ) ≤ noCoda (reorder x σ) := mod_cast Nat.one_le_iff_ne_zero.2 hc
+      have h₄ : (1 : ℝ) ≤ linearity σ :=
+        mod_cast Nat.one_le_iff_ne_zero.2 (linearity_eq_zero_iff.not.2 hσ)
+      push_cast
+      nlinarith
+
+-- rankings remove the coda at any cost or at none
+theorem language_reordering {m : ℕ} (r : Ranking.Enumeration ReorderCon m) :
+    (∀ (x : Word) (n : ℕ), skeleton x = vccv n → ∀ σ ∈ (reordering x).language r (),
+      noCoda (reorder x σ) = 0 ∧ linearity σ = n) ∨
+    ∀ x : Word, (reordering x).language r () = {1} := by
+  rcases trichotomous_of r.Dominates .noCoda .linearity with hr | hr | hr
+  · refine .inl fun x n hx σ hσ ↦ ?_
+    obtain ⟨τ, hτ, hτ'⟩ := exists_reorder hx
+    have hle := (Ranking.Enumeration.mem_optimal_iff.1 hσ).2 τ (mem_univ _)
+    have hc : noCoda (reorder x σ) = 0 := by
+      by_contra hc
+      refine hle.not_gt (Ranking.Enumeration.profile_lt_iff_exists_dominates.2
+        ⟨.noCoda, by simpa [reordering, hτ] using Nat.pos_of_ne_zero hc, ?_⟩)
+      rintro (_ | _) hj
+      · simp [reordering, hτ] at hj
+      · exact hr
+    refine ⟨hc, (le_linearity hx hc).antisymm' (not_lt.1 fun hlt ↦ ?_)⟩
+    refine hle.not_gt (Ranking.Enumeration.profile_lt_iff_exists_dominates.2
+      ⟨.linearity, by simpa [reordering, hτ'] using hlt, ?_⟩)
+    rintro (_ | _) hj
+    · simp [reordering, hτ, hc] at hj
+    · simp [reordering, hτ', hlt.not_gt] at hj
+  · cases hr
+  · refine .inr fun x ↦ Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.2
+      ⟨mem_univ _, fun σ _ hσ ↦ Ranking.Enumeration.profile_lt_iff_exists_dominates.2
+        ⟨.linearity, ?_, ?_⟩⟩
+    · simpa [reordering, linearity_eq_zero_iff.2 rfl] using
+        Nat.pos_of_ne_zero (linearity_eq_zero_iff.not.2 hσ)
+    · rintro (_ | _) hj
+      · exact hr
+      · simp [reordering, linearity_eq_zero_iff.2 rfl] at hj
+
+-- a single reversal that leaves a coda is worse than none
+private theorem marks_one_le (hx : skeleton x = vccv n) (hn : 2 ≤ n)
+    (hσ : σ ∈ (serialReordering x).gen ()) : noCoda x ≤ noCoda (reorder x σ) := by
+  refine (noCoda_le_one hx).trans (Nat.one_le_iff_ne_zero.2 fun hc ↦ ?_)
+  have := (le_linearity hx hc).trans (mem_filter.1 hσ).2
+  omega
+
+-- (35): where candidates reverse at most one pair, a word that needs two or more reversals to lose
+-- its coda stays as it is under every positive weighting
+theorem weightedLanguage_serialReordering (hw : ∀ k, 0 < w k) (hx : skeleton x = vccv n)
+    (hn : 2 ≤ n) : (serialReordering x).weightedLanguage w () = {1} := by
+  refine argmin_eq_singleton_iff.2
+    ⟨by simp [serialReordering, linearity_eq_zero_iff.2 rfl], fun σ hσ hne ↦ ?_⟩
+  change Fintype.linearCombination ℕ w ((reordering x).marks () 1) <
+    Fintype.linearCombination ℕ w ((reordering x).marks () σ)
+  rw [penalty_reordering, penalty_reordering, noCoda_reorder_one, linearity_eq_zero_iff.2 rfl]
+  have h₁ : (noCoda x : ℝ) ≤ noCoda (reorder x σ) := mod_cast marks_one_le hx hn hσ
+  have h₂ : (0 : ℝ) < linearity σ :=
+    mod_cast Nat.pos_of_ne_zero (linearity_eq_zero_iff.not.2 hne)
+  have := mul_le_mul_of_nonneg_right h₁ (hw .noCoda).le
+  have := mul_pos h₂ (hw .linearity)
+  simp only [Nat.cast_zero, zero_mul]
+  linarith
+
+-- and under every ranking
+theorem language_serialReordering {m : ℕ} (r : Ranking.Enumeration ReorderCon m)
+    (hx : skeleton x = vccv n) (hn : 2 ≤ n) : (serialReordering x).language r () = {1} := by
+  refine Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.2
+    ⟨by simp [serialReordering, linearity_eq_zero_iff.2 rfl], fun σ hσ hne ↦
+      Ranking.Enumeration.profile_lt_iff_exists_dominates.2 ⟨.linearity, ?_, ?_⟩⟩
+  · simpa [serialReordering, reordering, linearity_eq_zero_iff.2 rfl] using
+      Nat.pos_of_ne_zero (linearity_eq_zero_iff.not.2 hne)
+  · rintro (_ | _) hj
+    · exact absurd hj (by
+        simpa [serialReordering, reordering, noCoda_reorder_one] using marks_one_le hx hn hσ)
+    · simp [serialReordering, reordering, linearity_eq_zero_iff.2 rfl] at hj
+
+-- the words of (34) and the text below it
+example : skeleton [.«e», .«k», .«t», .«o»] = vccv 1 := by decide +kernel
+
+example : skeleton [.«a», .«p», .«e», .«k», .«t», .«o»] = vccv 2 := by decide +kernel
+
+example : skeleton [.«i», .«d», .«a», .«p», .«e», .«k», .«t», .«o»] = vccv 3 := by decide +kernel
+
+end Reordering
 
 end Pater2009
