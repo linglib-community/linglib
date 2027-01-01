@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.OrdConnected
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Maps
