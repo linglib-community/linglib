@@ -218,6 +218,14 @@ ordered with respect to each other. -/
   RelIso.ofSurjective (OrderEmbedding.ofMapLEIff positionsMul positionsMul_le_iff)
     positionsMul_surjective
 
+theorem val_positionsMulIso_inl (p : l.toTree.Positions) :
+    (positionsMulIso (r := r) (WithBot.some (.inl p))).val = .of 0 * p.val := by
+  exact rfl
+
+theorem val_positionsMulIso_inr (p : r.toTree.Positions) :
+    (positionsMulIso (l := l) (WithBot.some (.inr p))).val = .of 1 * p.val := by
+  exact rfl
+
 @[simp] theorem termAt_positionsMulIso_bot :
     (l * r).termAt (positionsMulIso ⊥) = l.toSyntacticObject * r.toSyntacticObject := by
   exact congrArg (l * r).termAt (show positionsMulIso ⊥ = positionsMul ⊥ from rfl)
