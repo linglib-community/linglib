@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Data.Fintype.Order
 public import Linglib.Core.Order.OfLowerSets.Defs
 public import Linglib.Core.Order.PreorderLattice
 public import Mathlib.Order.Concept
@@ -40,8 +41,7 @@ The definition unfolds to `Minimal` for the membership predicate, so its lemmas 
 
 `Preorder.lift_le_iff` and `Preorder.lift_lt_iff` are not simp lemmas: a subtype is ordered by
 `Preorder.lift Subtype.val`, so they would rewrite every subtype comparison to its coercion and loop
-against `Subtype.coe_le_coe`. Mathlib has no decidability instance for `Minimal`; the one here
-decides it on a finite type with decidable order and predicate.
+against `Subtype.coe_le_coe`.
 -/
 
 @[expose] public section
@@ -216,11 +216,8 @@ theorem minimals_nonempty_of_finite (p : Preorder α) (hfin : s.Finite) (hs : s.
 
 instance [Fintype α] (p : Preorder α) [DecidableRel p.le] (s : Set α) [DecidablePred (· ∈ s)]
     (a : α) : Decidable (a ∈ p.minimals s) :=
-  decidable_of_iff (a ∈ s ∧ ∀ b, b ∈ s → p.le b a → p.le a b) Iff.rfl
-
-instance {β : Type*} [Preorder β] [Fintype β] [DecidableLE β] {P : β → Prop}
-    [DecidablePred P] (b : β) : Decidable (Minimal P b) :=
-  decidable_of_iff (P b ∧ ∀ c, P c → c ≤ b → b ≤ c) Iff.rfl
+  letI := p
+  inferInstanceAs (Decidable (Minimal (· ∈ s) a))
 
 /-! ### Preorders pulled back along a map -/
 
