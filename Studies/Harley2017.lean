@@ -6,6 +6,7 @@ public import Linglib.Morphology.DistributedMorphology.Basic
 public import Linglib.Syntax.Spine.Basic
 public import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 public import Studies.Pylkkanen2008
+public import Mathlib.Data.List.SplitBy
 
 /-!
 # Harley (2017): The "bundling" hypothesis and the disparate functions of little v
@@ -210,20 +211,15 @@ variable {n : Neighborhood (Feature ⊕ Root)}
 
 theorem applies_lexicalItem_iff : Applies (lexicalItem ρ) n ↔
     (0, .inl .v) ∈ n ∧ (0, .inl .caus) ∈ n ∧ (-1, .inr ρ) ∈ n := by
-  simp [VocabularyItem.applies_iff, lexicalItem, Finset.insert_subset_iff]
+  simp [lexicalItem, Finset.insert_subset_iff]
 
 theorem applies_dirItem_iff : Applies dirItem n ↔ (0, .inl .caus) ∈ n := by
   simp [dirItem]
 
 private theorem vocabulary_pairwise (ρ : Root) :
-    (vocabulary ρ).Pairwise fun i j ↦ j.specificity ≤ i.specificity := by
-  have hlt : applySet (lexicalItem ρ) ⊂ applySet dirItem := by
-    refine ssubset_of_subset_not_subset (VocabularyItem.applySet_subset_iff.2 ?_) fun h ↦ ?_
-    · simp [Finset.subset_iff, lexicalItem, dirItem]
-    · have hρ : ((-1 : ℤ), (.inr ρ : Feature ⊕ Root)) ∈ (lexicalItem ρ).site := by
-        simp [lexicalItem]
-      simpa [dirItem] using VocabularyItem.applySet_subset_iff.1 h hρ
-  simpa [vocabulary] using (VocabularyItem.specificity_lt_of_applySet_ssubset hlt).le
+    (vocabulary ρ).Pairwise fun i j ↦ j.features.specificity ≤ i.features.specificity := by
+  have h : dirItem.features ⊆ (lexicalItem ρ).features := by simp [lexicalItem, dirItem]
+  simpa [vocabulary] using Neighborhood.specificity_strictMono.monotone h
 
 -- the allomorph of `ρ` where it applies, *-DIr* at any other terminal bearing [+CAUS]
 theorem subsetPrinciple_vocabulary (ρ : Root) (n : Neighborhood (Feature ⊕ Root)) :
@@ -232,7 +228,8 @@ theorem subsetPrinciple_vocabulary (ρ : Root) (n : Neighborhood (Feature ⊕ Ro
       else if (0, .inl .caus) ∈ n then some .dir else none := by
   rw [subsetPrinciple_eq_head?_applicable (vocabulary_pairwise ρ)]
   by_cases hl : Applies (lexicalItem ρ) n <;> by_cases hd : Applies dirItem n <;>
-    simp [RuleSet.applicable, vocabulary, hl, hd, ← applies_dirItem_iff] <;> rfl
+    simp [-SubsetRule.applies_iff, RuleSet.applicable, vocabulary, hl, hd,
+      ← applies_dirItem_iff] <;> rfl
 
 end Neighborhood
 
@@ -279,8 +276,8 @@ theorem exponents_eq (ρ ρ' : Root) (fv : Finset Feature) (bs : List (List Proj
       else if ∃ y ∈ b, Feature.caus ∈ y.features fv then some .dir else none := by
   refine List.ext_getElem? fun i ↦ ?_
   rcases i with _ | k
-  · simp [exponents, Neighborhood.along, word, subsetPrinciple_vocabulary,
-      applies_lexicalItem_iff]
+  · simp [-SubsetRule.applies_iff, exponents, Neighborhood.along, word,
+      subsetPrinciple_vocabulary, applies_lexicalItem_iff]
   · rcases lt_or_ge k bs.length with hk | hk
     · simpa [exponents, Neighborhood.along, hk, word] using
         subsetPrinciple_around_word (ρ := ρ) (ρ' := ρ') (fv := fv) (List.getElem?_eq_getElem hk)

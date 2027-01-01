@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Order.ForestOrder
-public import Linglib.Core.Data.Finset.Piecewise
 public import Linglib.Phonology.Segmental.Defs
 public import Mathlib.Data.Fintype.Defs
 
@@ -141,7 +140,7 @@ def spread (a : N) (src tgt : F → β) : F → β := (featureClass node a).piec
 variable {src tgt : F → β}
 
 theorem spread_eqOn : Set.EqOn (spread node a src tgt) src ↑(featureClass node a) :=
-  Finset.eqOn_piecewise_of_subset subset_rfl
+  fun _ ↦ Finset.piecewise_eq_of_mem _ _ _
 
 theorem spread_of_mem (hf : f ∈ featureClass node a) : spread node a src tgt f = src f :=
   Finset.piecewise_eq_of_mem _ _ _ hf
@@ -152,7 +151,7 @@ theorem spread_of_notMem (hf : f ∉ featureClass node a) : spread node a src tg
 /-- Spreading a node carries whole every node it dominates. -/
 theorem spread_eqOn_of_le (h : a ≤ b) :
     Set.EqOn (spread node a src tgt) src ↑(featureClass node b) :=
-  Finset.eqOn_piecewise_of_subset (antitone_featureClass h)
+  fun _ hf ↦ Finset.piecewise_eq_of_mem _ _ _ (antitone_featureClass h hf)
 
 theorem bears_spread_of_le {src tgt : F → Option β} (h : a ≤ b) :
     Bears node (spread node a src tgt) b ↔ Bears node src b :=
@@ -193,7 +192,8 @@ variable [DecidableEq F]
 /-- In a tree, spreading a node leaves whole every node incomparable to it. -/
 theorem spread_eqOn_of_incompRel {src tgt : F → β} (h : IncompRel (· ≤ ·) a b) :
     Set.EqOn (spread node a src tgt) tgt ↑(featureClass node b) :=
-  Finset.eqOn_piecewise_of_disjoint (disjoint_featureClass h)
+  fun _ hf ↦
+    Finset.piecewise_eq_of_notMem _ _ _ (Finset.disjoint_right.1 (disjoint_featureClass h) hf)
 
 theorem bears_spread_of_incompRel {src tgt : F → Option β} (h : IncompRel (· ≤ ·) a b) :
     Bears node (spread node a src tgt) b ↔ Bears node tgt b :=

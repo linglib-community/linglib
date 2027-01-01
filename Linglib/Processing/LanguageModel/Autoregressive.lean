@@ -151,6 +151,19 @@ theorem prefixProb_concat (x : List α) (a : α) :
 ending after it. -/
 noncomputable def stringProb (x : List α) : ℝ≥0∞ := M.prefixProb x * M.next x {none}
 
+/-- Models with the same next-symbol laws after the prefixes of positive probability give each
+prefix the same probability. -/
+theorem prefixProb_congr {M N : AutoregressiveSequenceModel α}
+    (h : ∀ x, N.prefixProb x ≠ 0 → M.next x = N.next x) : M.prefixProb = N.prefixProb := by
+  funext x
+  induction x using List.reverseRecOn with
+  | nil => simp
+  | append_singleton x a ih =>
+    rw [prefixProb_concat, prefixProb_concat, ih]
+    rcases eq_or_ne (N.prefixProb x) 0 with h0 | h0
+    · simp [h0]
+    · rw [h x h0]
+
 /-! ### Continuations -/
 
 /-- The model after the context `c`: after each prefix `u` it continues as the model does after
@@ -349,6 +362,17 @@ theorem surprisal_stringMeasure (x : List α) :
   rfl
 
 variable [Countable α]
+
+/-- Models with the same next-symbol laws after the prefixes of positive probability have the same
+string law. -/
+theorem stringMeasure_congr {M N : AutoregressiveSequenceModel α}
+    (h : ∀ x, N.prefixProb x ≠ 0 → M.next x = N.next x) : M.stringMeasure = N.stringMeasure :=
+  Measure.ext_of_singleton fun x ↦ by
+    rw [stringMeasure_singleton, stringMeasure_singleton, stringProb, stringProb,
+      prefixProb_congr h]
+    rcases eq_or_ne (N.prefixProb x) 0 with h0 | h0
+    · simp [h0]
+    · rw [h x h0]
 
 theorem tsum_stringProb : ∑' x, M.stringProb x = M.stringMeasure Set.univ := by
   simp [← lintegral_one, lintegral_countable']

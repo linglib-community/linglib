@@ -9,7 +9,7 @@ public import Linglib.Semantics.Composition.Basic
 public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Coordination
-public import Linglib.Semantics.Composition.PredicateAbstraction
+public import Linglib.Semantics.Composition.Interpret
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Languages.English.Coordination
 public import Linglib.Data.Examples.Champollion2016b
@@ -368,26 +368,17 @@ noncomputable def lex (N N' V : Set E) (R S : Set (Set E)) : Word →
       fun (A : ((σ.Dom (domains E).Dom → Prop) → σ.Dom (domains E).Dom) → Prop) ↦
         ∃ f : ChoiceFunction (σ.Dom (domains E).Dom), A fun X ↦ f {x | X x}⟩
 
-/-- The rules: Functional Application, Predicate Modification, which intersects two properties
-of pluralities, and abstraction over an index. -/
-abbrev rules : Interpreter ((application.sum predicateModification).withAbstraction
-    indexTy) Node :=
-  (typeDriven (application.sum predicateModification)).withAbstraction indexTy
-
 /-- A logical form holds, under an assignment of choice functions to the indices, when it
 denotes a truth value that is true. -/
 def Holds (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (domains E).Dom)
     (t : Tree Unit Word) : Prop :=
-  ∃ s ∈ t.toConstituentStructure?, ∃ p, rules.values
-    (ManySorted.Language.withAbstraction.structure (Assignments.total (domains E).Dom indexTy))
-    (W := fun a ↦ (∀ n, (indexTy n).Dom (domains E).Dom) → a.Dom (domains E).Dom) id (fun
-      | .inl w => (lex N N' V R S w).toList.map fun d ↦ ⟨d.1, fun _ ↦ d.2⟩
-      | .inr n => [⟨indexTy n, fun g ↦ g n⟩]) s = [⟨.t, p⟩] ∧ p g
+  ∃ s ∈ t.toConstituentStructure?, ∃ p, s.interpret (application.sum predicateModification)
+    (domains E).Dom indexTy (W := fun a ↦ a.Dom (domains E).Dom) (fun x _ ↦ x)
+    (fun w ↦ (lex N N' V R S w).toList) = [⟨.t, p⟩] ∧ p g
 
 attribute [local simp] Holds Tree.toConstituentStructure? lex indexTy Ty.Conjoinable
   Coordinator.Role.reading_conjunctive Coordinator.Role.reading_disjunctive and_ or_
-  Interpreter.withAbstraction typeDriven ManySorted.Language.LocallyFinite.unaryRules
-  ManySorted.Language.LocallyFinite.binaryRules Assignments.total
+  ManySorted.Language.LocallyFinite.binaryRules
 
 /-- `[[a noun₁] [c [a noun₂]]]`: Existential Raising of each noun, coordinated by `c`. -/
 def raised (c : Word) : Tree Unit Word := tree% [[⟨.a e⟩ noun₁] [⟨c⟩ [⟨.a e⟩ noun₂]]]

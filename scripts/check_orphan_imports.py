@@ -26,12 +26,18 @@ The same pass checks the layering of imports: no shared file of `Linglib/Syntax/
 of morphology imports another, and nothing in `Linglib/Data/` imports outside `Linglib/Core/` and
 `Linglib/Data/`.
 
+It also rejects circles between folders. The folders inside `Linglib/Syntax/`, `Linglib/Semantics/`
+and `Linglib/Morphology/` can be read in an order in which each imports only earlier ones, and a
+circle is a set of folders that no order puts right. Those three folders do import each other, so
+only the folders inside them are compared.
+
 Dependencies: pure stdlib + `git`.
 """
 
 import re
 import subprocess
 import sys
+from collections import deque
 from pathlib import Path
 
 
@@ -82,6 +88,61 @@ def layering_error(importer: str, imported: str) -> str | None:
     return None
 
 
+# The top folders whose inner folders are compared one by one. Any other top folder is one unit.
+DIVIDED = ("Syntax", "Semantics", "Morphology")
+
+# Folders that may import each other, each set read as one unit. An argument frame stores the
+# adposition a verb selects, and a verb's entry stores its frames.
+READ_TOGETHER = (frozenset({"Syntax/ArgumentFrame", "Syntax/Category"}),)
+
+
+def folder_of(module: str) -> str:
+    """The unit of the reading order a module belongs to, such as `Syntax/Person` or `Core`. A file
+    directly inside a divided folder is a unit of its own."""
+    parts = module.split(".")
+    if parts[0] != "Linglib" or len(parts) < 3:
+        return parts[0]
+    folder = "/".join(parts[1:3]) if parts[1] in DIVIDED else parts[1]
+    for together in READ_TOGETHER:
+        if folder in together:
+            return " and ".join(sorted(together))
+    return folder
+
+
+def folder_circles(imports: list[tuple[str, str]]) -> list[list[tuple[str, str]]]:
+    """Shortest circles of folders, each as one import for every step, given the pairs of an importing
+    and an imported module. Circles that share a folder with one already listed are left out."""
+    steps: dict[str, dict[str, tuple[str, str]]] = {}
+    for importer, imported in sorted(imports):
+        source, target = folder_of(importer), folder_of(imported)
+        if source != target:
+            steps.setdefault(source, {}).setdefault(target, (importer, imported))
+    circles = []
+    for start in sorted(steps):
+        came_from: dict[str, str] = {}
+        queue = deque([start])
+        while queue and start not in came_from:
+            folder = queue.popleft()
+            for target in steps.get(folder, {}):
+                if target not in came_from:
+                    came_from[target] = folder
+                    queue.append(target)
+        if start in came_from:
+            circle, folder = [], start
+            while not circle or folder != start:
+                circle.append(steps[came_from[folder]][folder])
+                folder = came_from[folder]
+            circles.append(circle[::-1])
+    listed: set[str] = set()
+    distinct = []
+    for circle in sorted(circles, key=len):
+        folders = {folder_of(importer) for importer, _ in circle}
+        if not folders & listed:
+            distinct.append(circle)
+            listed |= folders
+    return distinct
+
+
 def tracked_lean_files() -> set[str]:
     """All .lean paths tracked by git, relative to repo root."""
     out = subprocess.check_output(
@@ -111,6 +172,7 @@ def main() -> int:
 
     errors: list[tuple[str, int, str]] = []  # (file, line_no, missing_module)
     layering: list[tuple[str, int, str, str]] = []  # (file, line_no, module, reason)
+    imports: list[tuple[str, str]] = []  # (importing module, imported module)
     for rel_path in sorted(tracked):
         full = root / rel_path
         try:
@@ -124,6 +186,7 @@ def main() -> int:
             mod = m.group(1)
             if mod not in tracked_modules:
                 errors.append((rel_path, line_no, mod))
+            imports.append((file_to_module(rel_path), mod))
             why = layering_error(file_to_module(rel_path), mod)
             if why:
                 layering.append((rel_path, line_no, mod, why))
@@ -157,7 +220,24 @@ def main() -> int:
         )
         return 1
 
-    print(f"OK: {len(tracked)} tracked .lean files, no orphan imports")
+    circles = folder_circles(imports)
+    if circles:
+        print("FOLDERS THAT IMPORT EACH OTHER IN A CIRCLE", file=sys.stderr)
+        for circle in circles:
+            print("", file=sys.stderr)
+            for importer, imported in circle:
+                print(f"  {folder_of(importer)} -> {folder_of(imported)}: "
+                      f"{importer} imports {imported}", file=sys.stderr)
+        print("", file=sys.stderr)
+        print(
+            "No order of reading puts these folders right. Cut one of the imports, or move the\n"
+            "declaration that needs it to the folder read later.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"OK: {len(tracked)} tracked .lean files, no orphan imports, "
+          "no circles between folders")
     return 0
 
 

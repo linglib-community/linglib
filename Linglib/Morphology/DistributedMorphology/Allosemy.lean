@@ -102,7 +102,7 @@ def licensed (v : RuleSet (VocabularyItem F Sem)) (n : Neighborhood F) : List Se
 
 theorem licensed_subset_licensed (h : n ⊆ n') : licensed v n ⊆ licensed v n' := fun s hs ↦ by
   obtain ⟨i, hi, hin, rfl⟩ := mem_licensed.1 hs
-  exact mem_licensed.2 ⟨i, hi, VocabularyItem.applies_mono hin h, rfl⟩
+  exact mem_licensed.2 ⟨i, hi, i.monotone_applies h hin, rfl⟩
 
 theorem mem_licensed_of_subsetPrinciple (h : subsetPrinciple v n = some s) :
     s ∈ licensed v n := by

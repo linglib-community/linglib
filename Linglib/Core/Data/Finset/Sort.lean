@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Finset.Sort
+import Mathlib.Order.WellFounded
 
 /-!
 # The rank of a member of a finite set
@@ -14,10 +15,14 @@ The *rank* of a member `c` of a finite set `s` in a linear order is the number o
 less than `c`. The rank is an order isomorphism from `s` onto `Fin #s`. In `{2, 5, 7}`, for example,
 the rank of `5` is `1`.
 
+An injection of a finite type with `n` elements into a linear order likewise numbers the elements by
+`Fin n` in the order of their values, and a numbering is determined by the order of the elements.
+
 ## Main definitions
 
 * `Finset.rank`: the number of members of a finite set less than a given member.
 * `Finset.rankOrderIso`: the rank as an order isomorphism onto `Fin #s`.
+* `Fintype.equivFinOfInjective`: the numbering of a finite type by the values of an injection.
 
 ## Implementation notes
 
@@ -62,3 +67,34 @@ theorem symm_rankOrderIso : s.rankOrderIso.symm = s.orderIsoOfFin rfl :=
   Subsingleton.elim _ _
 
 end Finset
+
+section Numbering
+
+variable {α β : Type*} {n : ℕ}
+
+/-- Two numberings that order the elements alike are equal. -/
+theorem Equiv.eq_of_forall_lt_imp_lt {e f : α ≃ Fin n} (h : ∀ x y, e x < e y → f x < f y) :
+    e = f := by
+  have hm : StrictMono (e.symm.trans f) := fun i j hij ↦ h _ _ (by simpa using hij)
+  have := (StrictMono.range_inj_of_wellFoundedLT hm strictMono_id).1
+    ((e.symm.trans f).surjective.range_eq.trans Set.range_id.symm)
+  exact Equiv.ext fun x ↦ by simpa using (congrFun this (e x)).symm
+
+namespace Fintype
+
+variable [LinearOrder β] [Fintype α] {f : α → β}
+
+/-- The numbering of a finite type in the order of the values of an injection. -/
+noncomputable def equivFinOfInjective (f : α → β) (hf : Function.Injective f)
+    (hn : card α = n) : α ≃ Fin n :=
+  let _ : LinearOrder α := LinearOrder.lift' f hf
+  (orderIsoFinOfCardEq α hn).symm.toEquiv
+
+@[simp] theorem equivFinOfInjective_lt_iff (hf : Function.Injective f) (hn : card α = n)
+    {x y : α} : equivFinOfInjective f hf hn x < equivFinOfInjective f hf hn y ↔ f x < f y :=
+  let _ : LinearOrder α := LinearOrder.lift' f hf
+  (orderIsoFinOfCardEq α hn).symm.lt_iff_lt
+
+end Fintype
+
+end Numbering

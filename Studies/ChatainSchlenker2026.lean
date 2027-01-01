@@ -463,7 +463,7 @@ functional application through effects, and abstraction over an index. -/
 noncomputable def meanings (t : ConstituentStructure Node (Word D ⊕ ℕ)) :
     List (Σ a : Ty Base, (ℕ → D) → a.Dom (domains D).Dom) :=
   ((effectDriven application).withAbstraction fun _ ↦ .e).values
-    (ManySorted.Language.withAbstraction.structure (Assignments.total (domains D).Dom fun _ ↦ .e))
+    (ManySorted.Language.withAbstraction.structure (domains D).Dom fun _ ↦ .e)
     (Item.val P R w) items t
 
 open Classical in

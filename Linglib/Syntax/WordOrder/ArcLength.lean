@@ -7,7 +7,6 @@ module
 
 public import Linglib.Syntax.WordOrder.Arcs
 public import Linglib.Syntax.WordOrder.Arrangement
-public import Linglib.Syntax.WordOrder.Domain
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Ring.Nat
@@ -39,7 +38,7 @@ every dependent stands next to its head.
   number of arcs, with equality exactly when every dependent stands next to its head.
 * `WordOrder.Arrangement.card_arcs_lt_totalLength`: the bound is not attained when a head has two
   dependents on one side.
-* `WordOrder.card_domain_pair`: an arc is one shorter than the domain of its two ends.
+* `WordOrder.card_uIcc_eq_dist_add_one`: an arc is one shorter than the interval between its ends.
 
 ## References
 
@@ -116,20 +115,21 @@ end Arrangement
 
 /-! ### Arc length and the dependent's phrase -/
 
-/-- The domain of two positions has one position more than the length of an arc between them. -/
-theorem card_domain_pair (v w : Fin n) : #(domain {v, w}) = Nat.dist v w + 1 := by
-  rw [domain_pair, Fin.card_uIcc]
+/-- The interval between two positions has one position more than the length of an arc between
+them. -/
+theorem card_uIcc_eq_dist_add_one (v w : Fin n) : #(uIcc v w) = Nat.dist v w + 1 := by
+  rw [Fin.card_uIcc]
   simp only [Nat.dist]
   omega
 
-/-- A set of positions inside the domain of two positions, one of them outside the set, has no more
-members than the length of an arc between them. -/
-theorem ncard_le_dist {s : Set (Fin n)} {v w : Fin n} (hv : v ∉ s) (h : s ⊆ domain {v, w}) :
+/-- A set of positions in the interval between two positions, one of them outside the set, has no
+more members than the length of an arc between them. -/
+theorem ncard_le_dist {s : Set (Fin n)} {v w : Fin n} (hv : v ∉ s) (h : s ⊆ Set.uIcc v w) :
     s.ncard ≤ Nat.dist v w := by
-  have hsub : s ⊆ ↑((domain {v, w}).erase v) := fun x hx ↦
-    mem_coe.2 (mem_erase.2 ⟨fun e ↦ hv (e ▸ hx), h hx⟩)
+  have hsub : s ⊆ ↑((uIcc v w).erase v) := fun x hx ↦
+    mem_coe.2 (mem_erase.2 ⟨fun e ↦ hv (e ▸ hx), by simpa [← mem_coe] using h hx⟩)
   refine (Set.ncard_le_ncard hsub).trans ?_
-  rw [Set.ncard_coe_finset, card_erase_of_mem (subset_domain _ (by simp)), card_domain_pair,
+  rw [Set.ncard_coe_finset, card_erase_of_mem left_mem_uIcc, card_uIcc_eq_dist_add_one,
     Nat.add_sub_cancel]
 
 end WordOrder

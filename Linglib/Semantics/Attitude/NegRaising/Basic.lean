@@ -8,7 +8,7 @@ module
 public import Linglib.Logic.Modal.Defs
 public import Linglib.Logic.Modal.Square
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Negation.Strength.Hom
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Semantics.Polarity.Strawson
 
 /-!

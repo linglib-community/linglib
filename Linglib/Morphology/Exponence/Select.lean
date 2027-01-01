@@ -32,6 +32,8 @@ of basic stem choice.
 * `RuleSet.selectBy_eq_some_of_applies`: selection by a score is consistent under
   contraction, so the rule selected in a context stays selected in any context with fewer
   applicable rules where it still applies.
+* `RuleSet.selectBy_eq_of_applies_of_applies`: rules selected in two contexts are the same if each
+  applies in both.
 * `RuleSet.selectBy_eq_head?_applicable`: on a rule set listed by non-increasing score,
   selection takes the first applicable rule.
 * `RuleSet.selectBy_map`: selection commutes with a map of rules preserving applicability
@@ -272,6 +274,21 @@ theorem selectBy_filter {q : R → Prop} [DecidablePred q] (h : v.selectBy f c =
     simp only [applicable, List.filter_filter, Bool.and_comm]
   rw [selectBy_eq_argmax] at h ⊢
   exact happ ▸ List.argmax_filter_of_mem h (by simpa using hr)
+
+/-- Selection by a score is consistent across contexts: where the rules selected at `c` and at `c'`
+both apply at `c` and at `c'`, they are the same rule. -/
+theorem selectBy_eq_of_applies_of_applies (hr : v.selectBy f c = some r)
+    (hs : v.selectBy f c' = some s) (hsc : Applies s c) (hrc' : Applies r c') : r = s := by
+  classical
+  have hr' := selectBy_filter (q := fun t ↦ t = r ∨ t = s) hr (.inl rfl)
+  have hs' := selectBy_filter (q := fun t ↦ t = r ∨ t = s) hs (.inr rfl)
+  have happ : applicable (v.filter fun t ↦ t = r ∨ t = s) c =
+      applicable (v.filter fun t ↦ t = r ∨ t = s) c' := by
+    refine List.filter_congr fun t ht ↦ ?_
+    rcases (by simpa using (List.mem_filter.1 ht).2 : t = r ∨ t = s) with rfl | rfl
+    · simp [selectMinimal_applies hr, hrc']
+    · simp [selectMinimal_applies hs, hsc]
+  exact Option.some.inj (hr'.symm.trans ((selectMinimal_congr happ).trans hs'))
 
 /-- An antihomophonous rule set realizing one exponent at `c₁` and `c₃` realizes it at `c₂`, if `c₂`
 takes in the rules `c₁` and `c₃` share and its rules all reach `c₃`. The rules of `c₁` need not all

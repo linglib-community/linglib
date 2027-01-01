@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.Order.OrdConnected
 public import Linglib.Morphology.Exponence.Select
-public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.SuccPred.Nat
@@ -145,7 +144,7 @@ theorem markedness_iff_grounded {v : RuleSet (SpanRule n F)} (hA : Adjacent v) :
 
 /-- Elsewhere insertion realizes at each grade the exponent of the applicable rule of greatest
 threshold, the most specific, the first listed on ties, and `none` where no rule applies. -/
-abbrev realize (v : RuleSet (SpanRule n F)) : Paradigm n (Option F) :=
+abbrev realize (v : RuleSet (SpanRule n F)) : Fin n → Option F :=
   v.realize threshold
 
 variable {v : RuleSet (SpanRule n F)}

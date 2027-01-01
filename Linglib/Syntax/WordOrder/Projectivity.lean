@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Crossings
 public import Linglib.Core.Order.ForestOrder
+public import Linglib.Core.Order.OrdConnected
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Data.Finset.Lattice.Fold
@@ -50,6 +51,8 @@ is the head.
 ## Main statements
 
 * `WordOrder.Arrangement.isProjective_iff_forall_covBy`: projectivity stated arc by arc.
+* `WordOrder.Arrangement.isProjective_and_isFinal_top_iff`: the projective arrangement of a chain
+  that ends in the lowest word is the one in the order of dominance.
 * `WordOrder.Arrangement.isProjective_iff_gapDegree_eq_zero`,
   `WordOrder.Arrangement.isPlanar_iff_crossings_eq_zero`: each constraint is the least value of a
   count.
@@ -61,6 +64,11 @@ is the head.
   the root is projective.
 * `WordOrder.Arrangement.isProjective_mirror`, `WordOrder.Arrangement.isPlanar_mirror`: the mirror
   image of a sentence is projective or planar exactly when the sentence is.
+
+## Implementation notes
+
+Projectivity is the condition that every `Set.Ici v` is order-connected along `σ`, for which
+`Linglib/Core/Combinatorics/Enumerative/TreeNumbering.lean` counts the arrangements of a tree.
 
 ## References
 
@@ -80,27 +88,20 @@ variable {α : Type*} [PartialOrder α] {n : ℕ}
 
 /-- An arrangement of a tree is projective when the positions of each word and the words it
 dominates are order-connected. -/
-def IsProjective (σ : Arrangement α n) : Prop := ∀ a, (σ '' Set.Ici a).OrdConnected
+abbrev IsProjective (σ : Arrangement α n) : Prop := ∀ a, (Set.Ici a).OrdConnectedAlong σ
 
 variable {σ : Arrangement α n} {a b v w x y z : α}
 
 theorem isProjective_iff : σ.IsProjective ↔
-    ∀ a x, a ≤ x → ∀ y, a ≤ y → ∀ z, σ x ≤ σ z → σ z ≤ σ y → a ≤ z := by
-  refine forall_congr' fun a ↦ ?_
-  rw [Set.ordConnected_def]
-  constructor
-  · intro h x hx y hy z h₁ h₂
-    simpa using h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ ⟨h₁, h₂⟩
-  · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ k ⟨h₁, h₂⟩
-    obtain ⟨z, rfl⟩ := σ.surjective k
-    exact ⟨z, h x hx y hy z h₁ h₂, rfl⟩
+    ∀ a x, a ≤ x → ∀ y, a ≤ y → ∀ z, σ x ≤ σ z → σ z ≤ σ y → a ≤ z :=
+  forall_congr' fun _ ↦ Set.ordConnectedAlong_iff
 
 instance [Fintype α] [DecidableLE α] (σ : Arrangement α n) : Decidable σ.IsProjective :=
   decidable_of_iff _ isProjective_iff.symm
 
 theorem IsProjective.le_of_mem_uIcc (h : σ.IsProjective) (hx : a ≤ x) (hy : a ≤ y)
     (hz : σ z ∈ Set.uIcc (σ x) (σ y)) : a ≤ z := by
-  simpa using (h a).uIcc_subset ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ hz
+  simpa using ((Set.ordConnectedAlong_equiv_iff σ).1 (h a)).uIcc_subset ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ hz
 
 /-- An arrangement is projective exactly when every word between the ends of an arc is dominated by
 the head. -/
@@ -128,6 +129,33 @@ theorem isProjective_iff_forall_covBy [Finite α] [PredOrder α] : σ.IsProjecti
   simp only [isProjective_iff, mirror_apply, Fin.rev_le_rev]
   exact ⟨fun h a x hx y hy z h₁ h₂ ↦ h a y hy x hx z h₂ h₁,
     fun h a x hx y hy z h₁ h₂ ↦ h a y hy x hx z h₂ h₁⟩
+
+/-! ### Chains
+
+In a chain every word has one dependent at most, and the yields are nested around the word at the
+bottom of the tree, `⊤`. -/
+
+section LinearOrder
+
+variable {α : Type*} [LinearOrder α] [OrderTop α] {σ : Arrangement α n}
+
+/-- In the projective arrangement of a chain that ends in the lowest word, higher words come
+first. -/
+theorem isProjective_and_isFinal_top_iff : σ.IsProjective ∧ σ.IsFinal ⊤ ↔ StrictMono σ := by
+  rw [IsProjective, Set.forall_ordConnectedAlong_Ici_iff σ.injective, isFinal_iff]
+  refine ⟨fun ⟨h, hf⟩ a b hab ↦ ?_, fun h ↦ ⟨fun a b hab ↦ ⟨fun _ _ ↦ h hab, fun ha ↦ ?_⟩,
+    fun y hy ↦ h (lt_top_iff_ne_top.2 hy)⟩⟩
+  · obtain rfl | hb := eq_or_ne b ⊤
+    exacts [hf a hab.ne, (h hab).1 (hf a (ne_top_of_lt hab)) (hf b hb)]
+  · exact absurd ha (h.monotone le_top).not_gt
+
+/-- In the projective arrangement of a chain that begins with the lowest word, higher words come
+last. -/
+theorem isProjective_and_isInitial_top_iff : σ.IsProjective ∧ σ.IsInitial ⊤ ↔ StrictAnti σ := by
+  rw [← isProjective_mirror, ← isFinal_mirror, isProjective_and_isFinal_top_iff]
+  exact ⟨fun h a b hab ↦ Fin.rev_lt_rev.1 (h hab), fun h a b hab ↦ Fin.rev_lt_rev.2 (h hab)⟩
+
+end LinearOrder
 
 /-! ### Gap degree -/
 
@@ -172,7 +200,7 @@ theorem gapDegreeAt_eq_zero_iff : σ.gapDegreeAt v = 0 ↔ (σ '' Set.Ici v).Ord
 /-- Projectivity is gap degree zero. -/
 theorem isProjective_iff_gapDegree_eq_zero : σ.IsProjective ↔ σ.gapDegree = 0 := by
   rw [gapDegree, ← Nat.bot_eq_zero, Finset.sup_eq_bot_iff]
-  simp [IsProjective, gapDegreeAt_eq_zero_iff]
+  simp [IsProjective, gapDegreeAt_eq_zero_iff, Set.ordConnectedAlong_equiv_iff]
 
 end GapDegree
 

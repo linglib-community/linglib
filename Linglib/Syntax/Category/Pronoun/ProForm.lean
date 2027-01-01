@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Data.UD.UPOS
 public import Linglib.Semantics.Space.Defs
 public import Linglib.Syntax.Category.Pronoun.Basic
 

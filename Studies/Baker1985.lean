@@ -319,7 +319,8 @@ abbrev Derivation := List (Process × Morph)
 
 /-- The word a derivation builds on a root attaches each affix on its side, in order of
 application (§2.1). -/
-def word (root : Morph) (d : Derivation) : List Morph := Morph.attachAll root (d.map (·.2))
+def word (root : Morph) (d : Derivation) : List Morph :=
+  Morph.attachAll (·.kind.side?) root (d.map (·.2))
 
 /-- (7): when each process has its own morph and the morphs are all on one side of the root, the
 order of the morphs of the word determines the sequence of processes. -/
@@ -335,7 +336,8 @@ theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.I
 -- fn. 18: a prefix and a suffix give one word in either order of attachment.
 theorem word_comm (root : Morph) (p q : Process) (a b : String) :
     word root [(p, .pref a), (q, .suff b)] = word root [(q, .suff b), (p, .pref a)] :=
-  Morph.attach_attach_comm (w := [root]) (a := .pref a) (b := .suff b) rfl rfl
+  Morph.attach_attach_comm (side? := fun m : Morph ↦ m.kind.side?) (w := [root])
+    (a := .pref a) (b := .suff b) rfl rfl
 
 /-! ### The paper's examples -/
 

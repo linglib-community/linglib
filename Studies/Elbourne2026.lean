@@ -4,7 +4,6 @@ public import Linglib.Data.Examples.Elbourne2026
 public import Linglib.Data.Examples.Readers
 public import Linglib.Core.ModelTheory.ManySorted.Definability
 public import Linglib.Semantics.Composition.Rules
-public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Modification.Intensional
 public import Linglib.Semantics.Quantifier.Basic

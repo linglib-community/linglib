@@ -73,6 +73,15 @@ theorem comp_map_eq_comap_comp (μ : Measure α) (η : Kernel β γ) {f : α →
     η ∘ₘ μ.map f = η.comap f hf ∘ₘ μ := by
   rw [← Kernel.comp_deterministic_eq_comap, ← comp_assoc, deterministic_comp_eq_map]
 
+/-- The pullback of a composition along an embedding of the target is the composition with the
+pullback of the kernel. -/
+theorem comap_comp {f : γ → β} (hf : MeasurableEmbedding f) (κ : Kernel α β) (μ : Measure α) :
+    (κ ∘ₘ μ).comap f = κ.comapRight hf ∘ₘ μ :=
+  ext fun s hs ↦ by
+    rw [hf.comap_apply, bind_apply (hf.measurableSet_image' hs) κ.aemeasurable,
+      bind_apply hs (Kernel.aemeasurable _)]
+    simp_rw [Kernel.comapRight_apply' _ _ _ hs]
+
 section Integral
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure α} {κ : Kernel α β}

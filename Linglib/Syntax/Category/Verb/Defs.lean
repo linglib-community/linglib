@@ -14,7 +14,6 @@ public import Linglib.Semantics.Aspect.Viewpoint.Defs
 public import Linglib.Semantics.Space.Defs
 public import Linglib.Semantics.Aspect.Phasal.Defs
 public import Linglib.Semantics.Degree.Gradability.Defs
-public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 public import Linglib.Morphology.Morph.Basic
 
 /-!

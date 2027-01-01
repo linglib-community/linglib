@@ -3,10 +3,11 @@ module
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
 public import Linglib.Syntax.WordOrder.Harmony
-public import Linglib.Syntax.WordOrder.Domain
 public import Linglib.Core.Algebra.Order.BigOperators.Group.List
+public import Linglib.Core.Order.OrdConnected
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Order.Interval.Set.Nat
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Tactic.FieldSimp
@@ -137,7 +138,7 @@ theorem le_of_mem_constructors {k p : ℕ} {l : List IC} (h : p ∈ constructors
 
 /-- (3.2) The constituent recognition domain: the positions from the word constructing the first
 constituent to the word constructing the last. -/
-def recognitionDomain (l : List IC) : Finset ℕ := WordOrder.domain (constructors 0 l).toFinset
+def recognitionDomain (l : List IC) : Set ℕ := Set.ordConnectedHull {p | p ∈ constructors 0 l}
 
 section
 
@@ -145,7 +146,7 @@ variable {l l' : List IC}
 
 theorem recognitionDomain_eq_Icc (hl : l ≠ []) :
     recognitionDomain l =
-      Finset.Icc (l.head hl).pre ((l.dropLast.map IC.words).sum + (l.getLast hl).pre) := by
+      Set.Icc (l.head hl).pre ((l.dropLast.map IC.words).sum + (l.getLast hl).pre) := by
   rcases l with _ | ⟨c, l⟩
   · exact absurd rfl hl
   rcases l.eq_nil_or_concat' with rfl | ⟨l, d, rfl⟩
@@ -154,39 +155,43 @@ theorem recognitionDomain_eq_Icc (hl : l ≠ []) :
   have hd : (c :: (l ++ [d])).getLast hl = d := by simp
   rw [List.head_cons, e, hd, List.map_cons, List.sum_cons, recognitionDomain, constructors,
     constructors_concat]
-  refine WordOrder.domain_eq_Icc_of_mem (by simp) (by simp) fun p hp ↦ ?_
-  simp only [List.toFinset_cons, List.toFinset_append, List.toFinset_nil, Finset.mem_insert,
-    Finset.mem_union, List.mem_toFinset, insert_empty_eq, Finset.mem_singleton] at hp
-  rcases hp with rfl | hp | rfl
-  · simp only [IC.words]; omega
-  · have := le_of_mem_constructors hp
-    simp only [IC.words] at this ⊢
-    omega
-  · simp only [IC.words]; omega
+  have h (p : ℕ) (hp : p ∈ (0 + c.pre) :: (constructors (0 + c.words) l ++
+      [0 + c.words + (l.map IC.words).sum + d.pre])) :
+      c.pre ≤ p ∧ p ≤ c.words + (l.map IC.words).sum + d.pre := by
+    simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | hp | rfl
+    · simp only [IC.words]; omega
+    · have := le_of_mem_constructors hp
+      simp only [IC.words] at this ⊢
+      omega
+    · simp only [IC.words]; omega
+  exact Set.ordConnectedHull_eq_Icc ⟨by simp, fun p hp ↦ (h p hp).1⟩
+    ⟨by simp, fun p hp ↦ (h p hp).2⟩
 
 theorem recognitionDomain_nonempty (hl : l ≠ []) : (recognitionDomain l).Nonempty := by
   rcases l with _ | ⟨c, l⟩
   · exact absurd rfl hl
-  · exact ⟨0 + c.pre, WordOrder.subset_domain _ (by simp [constructors])⟩
+  · exact ⟨0 + c.pre, Set.subset_ordConnectedHull _ (by simp [constructors])⟩
 
 -- the domain leaves out the words before the first constructing word and after the last
 theorem card_recognitionDomain_add (hl : l ≠ []) :
-    (recognitionDomain l).card + ((l.head hl).pre + (l.getLast hl).post) =
+    (recognitionDomain l).ncard + ((l.head hl).pre + (l.getLast hl).post) =
       (l.map IC.words).sum := by
   have h₁ : (l.map IC.words).sum = (l.dropLast.map IC.words).sum + (l.getLast hl).words := by
     conv_lhs => rw [← List.dropLast_append_getLast hl]
     simp
   have h₂ := recognitionDomain_nonempty hl
-  rw [recognitionDomain_eq_Icc hl, Finset.nonempty_Icc] at h₂
-  rw [recognitionDomain_eq_Icc hl, Nat.card_Icc, h₁, IC.words]
+  rw [recognitionDomain_eq_Icc hl, Set.nonempty_Icc] at h₂
+  rw [recognitionDomain_eq_Icc hl, Set.ncard_Icc_nat, h₁, IC.words]
   omega
 
-theorem card_recognitionDomain_pos (hl : l ≠ []) : 0 < (recognitionDomain l).card :=
-  (recognitionDomain_nonempty hl).card_pos
+theorem card_recognitionDomain_pos (hl : l ≠ []) : 0 < (recognitionDomain l).ncard :=
+  (Set.ncard_pos (by rw [recognitionDomain_eq_Icc hl]; exact Set.finite_Icc _ _)).2
+    (recognitionDomain_nonempty hl)
 
 -- (3.13) is blind to the direction of reading
 theorem card_recognitionDomain_mirror (l : List IC) :
-    (recognitionDomain (mirror l)).card = (recognitionDomain l).card := by
+    (recognitionDomain (mirror l)).ncard = (recognitionDomain l).ncard := by
   rcases eq_or_ne l [] with rfl | hl
   · rfl
   have hm : mirror l ≠ [] := by simpa [mirror] using hl
@@ -201,28 +206,28 @@ theorem card_recognitionDomain_mirror (l : List IC) :
   omega
 
 /-- (3.13) The ratio of immediate constituents to the words of the recognition domain. -/
-def icToWord (l : List IC) : ℚ := l.length / (recognitionDomain l).card
+noncomputable def icToWord (l : List IC) : ℚ := l.length / (recognitionDomain l).ncard
 
 theorem icToWord_mirror (l : List IC) : icToWord (mirror l) = icToWord l := by
   rw [icToWord, icToWord, length_mirror, card_recognitionDomain_mirror]
 
 /-- The number of words of the recognition domain up to the last word of the `i`-th
 constituent. -/
-def wordsUpTo (l : List IC) (i : ℕ) : ℕ :=
-  ((recognitionDomain l).filter (· < ((l.take i).map IC.words).sum)).card
+noncomputable def wordsUpTo (l : List IC) (i : ℕ) : ℕ :=
+  (recognitionDomain l ∩ Set.Iio ((l.take i).map IC.words).sum).ncard
 
 theorem wordsUpTo_eq (hl : l ≠ []) (i : ℕ) :
     wordsUpTo l i = min ((l.take i).map IC.words).sum
       ((l.dropLast.map IC.words).sum + (l.getLast hl).pre + 1) - (l.head hl).pre := by
-  rw [wordsUpTo, recognitionDomain_eq_Icc hl, ← Nat.card_Ico]
+  rw [wordsUpTo, recognitionDomain_eq_Icc hl, ← Set.ncard_Ico_nat]
   congr 1
   ext x
-  simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ico]
+  simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_Iio, Set.mem_Ico]
   omega
 
 theorem wordsUpTo_succ_pos (hl : l ≠ []) (i : ℕ) : 0 < wordsUpTo l (i + 1) := by
   have h₂ := recognitionDomain_nonempty hl
-  rw [recognitionDomain_eq_Icc hl, Finset.nonempty_Icc] at h₂
+  rw [recognitionDomain_eq_Icc hl, Set.nonempty_Icc] at h₂
   rw [wordsUpTo_eq hl]
   rcases l with _ | ⟨c, l⟩
   · exact absurd rfl hl
@@ -231,7 +236,7 @@ theorem wordsUpTo_succ_pos (hl : l ≠ []) (i : ℕ) : 0 < wordsUpTo l (i + 1) :
 
 /-- (3.15) The left-to-right ratio: the `i`-th constituent scores `i` over the words of the domain
 up to its last word, and the ratio is the mean of the scores. -/
-def leftToRight (l : List IC) : ℚ :=
+noncomputable def leftToRight (l : List IC) : ℚ :=
   (∑ i ∈ Finset.range l.length, ((i : ℚ) + 1) / wordsUpTo l (i + 1)) / l.length
 
 /-! ### The best orders of given constituents -/
@@ -323,7 +328,7 @@ theorem icToWord_pair (x y : IC) : icToWord [x, y] = 2 / (x.post + y.pre + 2) :=
   have h := card_recognitionDomain_add (l := [x, y]) (by simp)
   simp only [List.head_cons, List.getLast_cons_cons, List.getLast_singleton, List.map_cons,
     List.map_nil, List.sum_cons, List.sum_nil, IC.words] at h
-  rw [icToWord, show (recognitionDomain [x, y]).card = x.post + y.pre + 2 by omega]
+  rw [icToWord, show (recognitionDomain [x, y]).ncard = x.post + y.pre + 2 by omega]
   push_cast
   rfl
 

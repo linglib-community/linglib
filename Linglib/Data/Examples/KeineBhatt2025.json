@@ -1,0 +1,597 @@
+{
+  "features": [
+    {
+      "key": "movement",
+      "lean": "movement",
+      "type": "Movement",
+      "doc": "The movements the paper compares.",
+      "levels": [
+        {
+          "name": "accusativeScrambling",
+          "label": "accusative scrambling",
+          "doc": "Hindi scrambling of an object with accusative case"
+        },
+        {
+          "name": "nominativeScrambling",
+          "label": "nominative scrambling",
+          "doc": "Hindi scrambling of an internal argument with nominative case"
+        },
+        {
+          "name": "aMovement",
+          "label": "English A-movement",
+          "doc": "English A-movement"
+        },
+        {
+          "name": "aBarMovement",
+          "label": "English Ā-movement",
+          "doc": "English Ā-movement"
+        }
+      ]
+    },
+    {
+      "key": "pronoun",
+      "lean": "pronoun",
+      "type": "Pronoun",
+      "doc": "Where the pronoun crossed by the movement is.",
+      "levels": [
+        {
+          "name": "argument",
+          "label": "argument",
+          "doc": "the pronoun is itself the argument crossed"
+        },
+        {
+          "name": "inside",
+          "label": "inside an argument",
+          "doc": "the pronoun is the possessor of the argument crossed"
+        }
+      ]
+    },
+    {
+      "key": "possessor",
+      "lean": "possessor",
+      "type": "Possessor",
+      "doc": "The possessor of the moved noun phrase.",
+      "levels": [
+        {
+          "name": "quantifier",
+          "label": "quantifier",
+          "doc": "a quantifier or a *wh*-phrase"
+        },
+        {
+          "name": "name",
+          "label": "name",
+          "doc": "a name"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The paper's sentences in which a noun phrase with a possessor moves over a pronoun."
+  },
+  "examples": [
+    {
+      "id": "keinebhatt2025_11",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(11)"
+      },
+      "language": "hind1269",
+      "primaryText": "Har laṛke-kii behin-ko us-ke dost-ne ḍããṭaa.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Har",
+          "every"
+        ],
+        [
+          "laṛke-kii",
+          "boy-gen"
+        ],
+        [
+          "behin-ko",
+          "sister-acc"
+        ],
+        [
+          "us-ke",
+          "he-gen"
+        ],
+        [
+          "dost-ne",
+          "friend-erg"
+        ],
+        [
+          "ḍããṭaa.",
+          "scolded"
+        ]
+      ],
+      "translation": "For every boy x, x's friend scolded x's sister.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "accusative scrambling"
+        ],
+        [
+          "pronoun",
+          "inside an argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_12",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(12)"
+      },
+      "language": "hind1269",
+      "primaryText": "Har laṛke-kii behin-ko us-ne ḍããṭaa.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Har",
+          "every"
+        ],
+        [
+          "laṛke-kii",
+          "boy-gen"
+        ],
+        [
+          "behin-ko",
+          "sister-acc"
+        ],
+        [
+          "us-ne",
+          "he-erg"
+        ],
+        [
+          "ḍããṭaa.",
+          "scolded"
+        ]
+      ],
+      "translation": "Intended: 'For every boy x, x scolded x's sister.'",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "accusative scrambling"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_14a",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(14a)"
+      },
+      "language": "stan1293",
+      "primaryText": "Whose mother does he admire?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "English Ā-movement"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_14b",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(14b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Whose mother do his friends admire?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "English Ā-movement"
+        ],
+        [
+          "pronoun",
+          "inside an argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_15a",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(15a)"
+      },
+      "language": "stan1293",
+      "primaryText": "Every boy's mother seems to him to be a genius.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "English A-movement"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_15b",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(15b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Every boy's mother seems to his friends to be a genius.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "English A-movement"
+        ],
+        [
+          "pronoun",
+          "inside an argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_20b",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(20b)"
+      },
+      "language": "hind1269",
+      "primaryText": "Sita-ke bhaaii-ko us-ne ḍããṭaa.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Sita-ke",
+          "Sita-gen"
+        ],
+        [
+          "bhaaii-ko",
+          "brother-acc"
+        ],
+        [
+          "us-ne",
+          "she-erg"
+        ],
+        [
+          "ḍããṭaa.",
+          "scolded"
+        ]
+      ],
+      "translation": "Intended: 'Sita's brother, she scolded.'",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "accusative scrambling"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "name"
+        ]
+      ],
+      "comment": "Judged with the pronoun coindexed with the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_21",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(21)"
+      },
+      "language": "hind1269",
+      "primaryText": "Sita-ke bhaaii-ko us-kii sahelii-ne ḍããṭaa.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Sita-ke",
+          "Sita-gen"
+        ],
+        [
+          "bhaaii-ko",
+          "brother-acc"
+        ],
+        [
+          "us-kii",
+          "she-gen"
+        ],
+        [
+          "sahelii-ne",
+          "female.friend-erg"
+        ],
+        [
+          "ḍããṭaa.",
+          "scolded"
+        ]
+      ],
+      "translation": "Sita's brother, her friend scolded.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "accusative scrambling"
+        ],
+        [
+          "pronoun",
+          "inside an argument"
+        ],
+        [
+          "possessor",
+          "name"
+        ]
+      ],
+      "comment": "Judged with the pronoun coindexed with the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_57",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(57)"
+      },
+      "language": "hind1269",
+      "primaryText": "Anu-kii beṭii use imaandaar lagtii hai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Anu-kii",
+          "Anu-gen"
+        ],
+        [
+          "beṭii",
+          "sister"
+        ],
+        [
+          "use",
+          "her.dat"
+        ],
+        [
+          "imaandaar",
+          "honest"
+        ],
+        [
+          "lagtii",
+          "seem"
+        ],
+        [
+          "hai.",
+          "aux"
+        ]
+      ],
+      "translation": "Anu's sister seems honest to her.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "nominative scrambling"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "name"
+        ]
+      ],
+      "comment": "Judged with the pronoun coindexed with the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_62",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(62)"
+      },
+      "language": "hind1269",
+      "primaryText": "Har laṛkii-kaa dost us-kii behin-ko imaandaar lagtaa hai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Har",
+          "every"
+        ],
+        [
+          "laṛkii-kaa",
+          "girl-gen"
+        ],
+        [
+          "dost",
+          "friend"
+        ],
+        [
+          "us-kii",
+          "s/he-gen"
+        ],
+        [
+          "behin-ko",
+          "sister-dat"
+        ],
+        [
+          "imaandaar",
+          "honest"
+        ],
+        [
+          "lagtaa",
+          "seem"
+        ],
+        [
+          "hai.",
+          "aux"
+        ]
+      ],
+      "translation": "For every girl x, x's friend seems honest to x's sister.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "nominative scrambling"
+        ],
+        [
+          "pronoun",
+          "inside an argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    },
+    {
+      "id": "keinebhatt2025_63",
+      "source": {
+        "bibkey": "keine-bhatt-2025",
+        "paperLabel": "(63)"
+      },
+      "language": "hind1269",
+      "primaryText": "Har laṛkii-kaa dost use imaandaar lagtaa hai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        [
+          "Har",
+          "every"
+        ],
+        [
+          "laṛkii-kaa",
+          "girl-gen"
+        ],
+        [
+          "dost",
+          "friend"
+        ],
+        [
+          "use",
+          "s/he.dat"
+        ],
+        [
+          "imaandaar",
+          "honest"
+        ],
+        [
+          "lagtaa",
+          "seem"
+        ],
+        [
+          "hai.",
+          "aux"
+        ]
+      ],
+      "translation": "For every girl x, x's friend seems honest to x.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "movement",
+          "nominative scrambling"
+        ],
+        [
+          "pronoun",
+          "argument"
+        ],
+        [
+          "possessor",
+          "quantifier"
+        ]
+      ],
+      "comment": "Judged with the pronoun bound by the possessor.",
+      "verified": "text-layer"
+    }
+  ]
+}

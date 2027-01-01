@@ -2,6 +2,7 @@ module
 
 public import Linglib.Morphology.Exponence.SpanRule
 public import Linglib.Morphology.Exponence.SupersetRule
+public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
 public import Mathlib.Data.Fin.VecNotation

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Locality
+public import Mathlib.Data.Fintype.Sigma
 
 /-!
 # Gender on the nominal categorizer

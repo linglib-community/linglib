@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.Finset.Lattice.Fold
 public import Linglib.Core.Order.Setoid.Basic
 public import Mathlib.Order.Partition.Finpartition
 public import Linglib.Syntax.Person.Geometry

@@ -1,0 +1,192 @@
+{
+  "description": "The noun paradigms Hein and Murphy (2025) analyse: the nominative and accusative singular of the Latin second declension in its three classes, (35), and the genitive, accusative, and dative of a Bonan noun and pronoun, (20). The rows of the tables that the analyses leave aside are not entered: the genitive, dative, and ablative of Latin, and the nominative, ablative, and instrumental of Bonan.",
+  "CellTable": [
+    {
+      "ID": "nom_sg",
+      "Name": "NOM",
+      "Features": "Case=Nom|Number=Sing"
+    },
+    {
+      "ID": "acc_sg",
+      "Name": "ACC",
+      "Features": "Case=Acc|Number=Sing"
+    },
+    {
+      "ID": "gen",
+      "Name": "GEN",
+      "Features": "Case=Gen"
+    },
+    {
+      "ID": "acc",
+      "Name": "ACC",
+      "Features": "Case=Acc"
+    },
+    {
+      "ID": "dat",
+      "Name": "DAT",
+      "Features": "Case=Dat"
+    }
+  ],
+  "ParameterTable": [
+    {
+      "ID": "war",
+      "Name": "war",
+      "Description": ""
+    },
+    {
+      "ID": "slave",
+      "Name": "slave",
+      "Description": ""
+    },
+    {
+      "ID": "crowd",
+      "Name": "crowd",
+      "Description": ""
+    },
+    {
+      "ID": "house",
+      "Name": "house",
+      "Description": ""
+    },
+    {
+      "ID": "he",
+      "Name": "he",
+      "Description": ""
+    }
+  ],
+  "LexemeTable": [
+    {
+      "ID": "bellum",
+      "Language_ID": "lati1261",
+      "Parameter_ID": "war",
+      "Name": "bellum",
+      "POS": "NOUN"
+    },
+    {
+      "ID": "servus",
+      "Language_ID": "lati1261",
+      "Parameter_ID": "slave",
+      "Name": "servus",
+      "POS": "NOUN"
+    },
+    {
+      "ID": "vulgus",
+      "Language_ID": "lati1261",
+      "Parameter_ID": "crowd",
+      "Name": "vulgus",
+      "POS": "NOUN"
+    },
+    {
+      "ID": "house",
+      "Language_ID": "bona1250",
+      "Parameter_ID": "house",
+      "Name": "labčoŋ",
+      "POS": "NOUN"
+    },
+    {
+      "ID": "he",
+      "Language_ID": "bona1250",
+      "Parameter_ID": "he",
+      "Name": "ndžaŋ",
+      "POS": "PRON"
+    }
+  ],
+  "FormTable": [
+    {
+      "ID": "heinMurphy2025_bellum_nom_sg",
+      "Lexeme_ID": "bellum",
+      "Cell": "nom_sg",
+      "Form": "bellum",
+      "Morphs": ["bell", "um"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_bellum_acc_sg",
+      "Lexeme_ID": "bellum",
+      "Cell": "acc_sg",
+      "Form": "bellum",
+      "Morphs": ["bell", "um"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_servus_nom_sg",
+      "Lexeme_ID": "servus",
+      "Cell": "nom_sg",
+      "Form": "servus",
+      "Morphs": ["serv", "us"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_servus_acc_sg",
+      "Lexeme_ID": "servus",
+      "Cell": "acc_sg",
+      "Form": "servum",
+      "Morphs": ["serv", "um"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_vulgus_nom_sg",
+      "Lexeme_ID": "vulgus",
+      "Cell": "nom_sg",
+      "Form": "vulgus",
+      "Morphs": ["vulg", "us"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_vulgus_acc_sg",
+      "Lexeme_ID": "vulgus",
+      "Cell": "acc_sg",
+      "Form": "vulgus",
+      "Morphs": ["vulg", "us"],
+      "Source": ["hein-murphy-2025[(35)]"]
+    },
+    {
+      "ID": "heinMurphy2025_house_gen",
+      "Lexeme_ID": "house",
+      "Cell": "gen",
+      "Form": "labčoŋne",
+      "Morphs": ["labčoŋ", "ne"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    },
+    {
+      "ID": "heinMurphy2025_house_acc",
+      "Lexeme_ID": "house",
+      "Cell": "acc",
+      "Form": "labčoŋne",
+      "Morphs": ["labčoŋ", "ne"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    },
+    {
+      "ID": "heinMurphy2025_house_dat",
+      "Lexeme_ID": "house",
+      "Cell": "dat",
+      "Form": "labčoŋde",
+      "Morphs": ["labčoŋ", "de"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    },
+    {
+      "ID": "heinMurphy2025_he_gen",
+      "Lexeme_ID": "he",
+      "Cell": "gen",
+      "Form": "ndžaŋne",
+      "Morphs": ["ndžaŋ", "ne"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    },
+    {
+      "ID": "heinMurphy2025_he_acc",
+      "Lexeme_ID": "he",
+      "Cell": "acc",
+      "Form": "ndžaŋde",
+      "Morphs": ["ndžaŋ", "de"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    },
+    {
+      "ID": "heinMurphy2025_he_dat",
+      "Lexeme_ID": "he",
+      "Cell": "dat",
+      "Form": "ndžaŋde",
+      "Morphs": ["ndžaŋ", "de"],
+      "Source": ["hein-murphy-2025[(20)]"]
+    }
+  ]
+}

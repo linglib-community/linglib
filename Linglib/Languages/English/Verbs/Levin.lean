@@ -2,6 +2,7 @@ module
 
 public import Linglib.Languages.English.Verbs.Basic
 public import Linglib.Languages.English.Adjectives
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # English verbs by Levin class

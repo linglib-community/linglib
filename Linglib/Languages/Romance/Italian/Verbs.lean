@@ -7,6 +7,7 @@ public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.Takes
 public import Linglib.Syntax.Category.Complementizer.Basic
 public import Linglib.Syntax.Voice.Basic
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # Italian verbs
