@@ -19,8 +19,6 @@ value that the assignment is modified to give the index.
 
 * `Interpreter.PredicateAbstraction`, `Interpreter.abstraction`: abstraction over an index.
 * `ManySorted.Language.withAbstraction`: a language of rules with predicate abstraction.
-* `Interpreter.Assignments`, `Interpreter.Assignments.total`: how assignments give indices values
-  and are modified, and the total ones.
 * `ManySorted.Language.withAbstraction.structure`: values relative to an assignment.
 * `Interpreter.withAbstraction`: an interpreter that admits abstraction at an index.
 * `ManySorted.Language.withAbstraction.realize_subst`: substitution for a trace is evaluation at a
@@ -64,40 +62,17 @@ namespace Interpreter
 
 variable {B : Type} {Γ : ℕ → Ty B}
 
-/-- Assignments `A` of values in the domains `D` to indices typed by `Γ`: the value an assignment
-gives an index, an assignment modified at an index, and the value of function type that a
-function is. -/
-structure Assignments (A : Type) (D : Ty B → Type) (Γ : ℕ → Ty B) where
-  /-- The value an assignment gives an index. -/
-  get : A → (n : ℕ) → D (Γ n)
-  /-- An assignment modified to give an index a value. -/
-  set : A → (n : ℕ) → D (Γ n) → A
-  /-- The value of function type that a function is. -/
-  lam : {a b : Ty B} → (D a → D b) → D (a ⇒ b)
-
-variable {D : B → Type} {g : Ty B} {Γ : ℕ → Ty B}
-
-/-- Total assignments: an assignment gives every index a value of its type, modification is at
-one index, and a function is its own value of function type. -/
-def Assignments.total (D : B → Type) (Γ : ℕ → Ty B) :
-    Assignments (∀ n, (Γ n).Dom D) (Ty.Dom D) Γ where
-  get g n := g n
-  set g n v := Function.update g n v
-  lam F := F
-
-variable {A A' : Type} {D D' : Ty B → Type}
-
-/-- Abstraction relative to assignments: the abstract over an index is the function of the value
+/-- Abstraction relative to an assignment: the abstract over an index is the function of the value
 the assignment is modified to give it. -/
-@[instance_reducible] def abstraction.structure (E : Assignments A D Γ) :
-    (abstraction Γ).Structure fun a ↦ A → D a :=
-  .mk₂ (fun | .index n _, body => fun g ↦ E.lam fun v ↦ body (E.set g n v)) nofun
+@[instance_reducible] def abstraction.structure (D : B → Type) (Γ : ℕ → Ty B) :
+    (abstraction Γ).Structure fun a ↦ (∀ n, (Γ n).Dom D) → a.Dom D :=
+  .mk₂ (fun | .index n _, body => fun g v ↦ body (Function.update g n v)) nofun
 
-@[simp] theorem abstraction.funMap_index (E : Assignments A D Γ) (n : ℕ) (b : Ty B)
-    (body : A → D b) :
-    (abstraction.structure E).funMap (σ := .of b) (t := Γ n ⇒ b)
+@[simp] theorem abstraction.funMap_index (D : B → Type) (n : ℕ) (b : Ty B)
+    (body : (∀ n, (Γ n).Dom D) → b.Dom D) :
+    (abstraction.structure D Γ).funMap (σ := .of b) (t := Γ n ⇒ b)
         (PredicateAbstraction.index n b) body =
-      fun g ↦ E.lam fun v ↦ body (E.set g n v) := rfl
+      fun g v ↦ body (Function.update g n v) := rfl
 
 end Interpreter
 
@@ -105,31 +80,32 @@ namespace ManySorted.Language.withAbstraction
 
 open Interpreter
 
-variable {B : Type} {Γ : ℕ → Ty B} {L : Language.{0, 0} (Ty B)} {A A' : Type}
-  {D D' : Ty B → Type}
+variable {B : Type} {L : Language.{0, 0} (Ty B)} {D D' : B → Type}
 
 /-- The values of a language with predicate abstraction relative to an assignment: the rules of
 the language apply at one assignment, and the abstract over an index is the function of the
 value the assignment is modified to give it. -/
-@[instance_reducible] def «structure» [M : L.Structure D] (E : Assignments A D Γ) :
-    (L.withAbstraction Γ).Structure fun a ↦ A → D a :=
-  (M.pi A).sum (abstraction.structure E)
+@[instance_reducible] def «structure» (D : B → Type) [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B) :
+    (L.withAbstraction Γ).Structure fun a ↦ (∀ n, (Γ n).Dom D) → a.Dom D :=
+  (M.pi _).sum (abstraction.structure D Γ)
 
-/-- A logical relation between two structures for a language, with a relation between their
-assignments that modification and abstraction respect, is a logical relation between the two
-structures relative to assignments. -/
-theorem isLogicalRel [M : L.Structure D] [M' : L.Structure D'] {R : ∀ a, D a → D' a → Prop}
-    (h : M.IsLogicalRel M' R) {E : Assignments A D Γ} {E' : Assignments A' D' Γ}
-    (Q : A → A' → Prop)
-    (hset : ∀ g g' n v v', Q g g' → R (Γ n) v v' → Q (E.set g n v) (E'.set g' n v'))
-    (hlam : ∀ {a b : Ty B} (F : D a → D b) (F' : D' a → D' b),
-      (∀ v v', R a v v' → R b (F v) (F' v')) → R (a ⇒ b) (E.lam F) (E'.lam F')) :
-    (withAbstraction.structure (M := M) E).IsLogicalRel (withAbstraction.structure (M := M') E')
-      fun a v v' ↦ ∀ g g', Q g g' → R a (v g) (v' g') :=
-  (h.pi Q).sum (.mk₂
+variable {Γ : ℕ → Ty B}
+
+/-- A logical relation between two structures for a language that relates the functions taking
+related values to related values is one between the structures relative to assignments that give
+each index related values. -/
+theorem isLogicalRel [M : L.Structure (Ty.Dom D)] [M' : L.Structure (Ty.Dom D')]
+    {R : ∀ a : Ty B, a.Dom D → a.Dom D' → Prop} (h : M.IsLogicalRel M' R)
+    (hlam : ∀ {a b : Ty B} (F : (a ⇒ b).Dom D) (F' : (a ⇒ b).Dom D'),
+      (∀ v v', R a v v' → R b (F v) (F' v')) → R (a ⇒ b) F F') :
+    (withAbstraction.structure D (M := M) Γ).IsLogicalRel (withAbstraction.structure D' (M := M') Γ)
+      fun a v v' ↦ ∀ g g', (∀ n, R (Γ n) (g n) (g' n)) → R a (v g) (v' g') :=
+  (h.pi _).sum (.mk₂
     (fun
-      | .index n _ => fun _ _ hb g g' hg ↦
-        hlam _ _ fun v v' hv ↦ hb _ _ (hset g g' n v v' hg hv))
+      | .index n _ => fun _ _ hb g g' hg ↦ hlam _ _ fun v v' hv ↦ hb _ _ fun m ↦ by
+        obtain rfl | hm := eq_or_ne m n
+        · simpa using hv
+        · simpa [hm] using hg m)
     nofun)
 
 /-! ### Substitution and raising
@@ -151,22 +127,23 @@ def binders : {σ : Signature (Ty B)} → (L.withAbstraction Γ).Term W σ → S
   | _, .prod a b => binders a ∪ binders b
   | _, .nil => ∅
 
-variable [M : L.Structure D] (E : Assignments A D Γ) (ρ : ∀ {a : Ty B}, W a → A → D a)
-  (θ : ∀ {a : Ty B}, W a → (L.withAbstraction Γ).Deriv W a) (n : ℕ) (val : A → D (Γ n))
+variable [M : L.Structure (Ty.Dom D)] (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
+  (θ : ∀ {a : Ty B}, W a → (L.withAbstraction Γ).Deriv W a) (n : ℕ)
+  (val : (∀ n, (Γ n).Dom D) → (Γ n).Dom D)
 
 /-- Substitution in a derivation is evaluation at a modified assignment: where each item's
 substitute has the value the item has once the assignment gives the index `n` the value `val`,
 and the derivation abstracts over no index that is `n` or that `val` depends on, the derivation
 has, with the substitutes for its items, the value it has at the assignment so modified. -/
 theorem realize_subst
-    (hθ : ∀ {a : Ty B} (w : W a) (g : A),
-      (θ w).realize (withAbstraction.structure (M := M) E) ρ g = ρ w (E.set g n (val g)))
-    (hcomm : ∀ g m u v, m ≠ n → E.set (E.set g n v) m u = E.set (E.set g m u) n v)
+    (hθ : ∀ {a : Ty B} (w : W a) (g : ∀ n, (Γ n).Dom D),
+      (θ w).realize (withAbstraction.structure D Γ) ρ g = ρ w (Function.update g n (val g)))
     {σ : Signature (Ty B)} (d : (L.withAbstraction Γ).Term W σ)
-    (hd : ∀ m ∈ binders d, m ≠ n ∧ ∀ g u, val (E.set g m u) = val g) (g : A) :
-    Signature.Interpret.app ((d.subst θ).realize (withAbstraction.structure (M := M) E) ρ) g =
-      Signature.Interpret.app (d.realize (withAbstraction.structure (M := M) E) ρ)
-        (E.set g n (val g)) := by
+    (hd : ∀ m ∈ binders d, m ≠ n ∧ ∀ g u, val (Function.update g m u) = val g)
+    (g : ∀ n, (Γ n).Dom D) :
+    Signature.Interpret.app ((d.subst θ).realize (withAbstraction.structure D Γ) ρ) g =
+      Signature.Interpret.app (d.realize (withAbstraction.structure D Γ) ρ)
+        (Function.update g n (val g)) := by
   induction d generalizing g with
   | var w => exact hθ w g
   | nil => rfl
@@ -185,34 +162,32 @@ theorem realize_subst
         cases f with
         | index m b =>
           have hm := hd m (Set.mem_insert _ _)
-          show E.lam (fun v ↦ (r.subst θ).realize _ ρ (E.set g m v)) =
-            E.lam fun v ↦ r.realize _ ρ (E.set (E.set g n (val g)) m v)
-          congr 1
+          show (fun v ↦ (r.subst θ).realize _ ρ (Function.update g m v)) =
+            fun v ↦ r.realize _ ρ (Function.update (Function.update g n (val g)) m v)
           funext v
-          have := ih (fun k hk ↦ hd k (Set.mem_insert_of_mem _ hk)) (E.set g m v)
+          have := ih (fun k hk ↦ hd k (Set.mem_insert_of_mem _ hk)) (Function.update g m v)
           rw [Signature.Interpret.app_of, Signature.Interpret.app_of] at this
-          rw [this, hm.2, hcomm _ _ _ _ hm.1]
+          rw [this, hm.2, Function.update_comm hm.1.symm]
 
 /-- Raising is β-expansion: where a rule applies an abstract to a value of the bound type by
 substitution, a constituent of that type combined with the abstract over the index of its
 traces has the value of the derivation with the constituent in their place. -/
 theorem realize_raise {b : Ty B} (ba : L.Binary (Γ n) (Γ n ⇒ b) b)
-    (hβ : ∀ (v : D (Γ n)) (F : D (Γ n) → D b), M.funMap ba (v, E.lam F) = F v)
+    (hβ : ∀ (v : (Γ n).Dom D) (F : (Γ n ⇒ b).Dom D), M.funMap ba (v, F) = F v)
     (a : (L.withAbstraction Γ).Deriv W (Γ n))
-    (hθ : ∀ {c : Ty B} (w : W c) (g : A),
-      (θ w).realize (withAbstraction.structure (M := M) E) ρ g =
-        ρ w (E.set g n (a.realize (withAbstraction.structure (M := M) E) ρ g)))
-    (hcomm : ∀ g m u v, m ≠ n → E.set (E.set g n v) m u = E.set (E.set g m u) n v)
+    (hθ : ∀ {c : Ty B} (w : W c) (g : ∀ n, (Γ n).Dom D),
+      (θ w).realize (withAbstraction.structure D Γ) ρ g =
+        ρ w (Function.update g n (a.realize (withAbstraction.structure D Γ) ρ g)))
     (d : (L.withAbstraction Γ).Deriv W b)
     (hd : ∀ m ∈ binders d, m ≠ n ∧ ∀ g u,
-      a.realize (withAbstraction.structure (M := M) E) ρ (E.set g m u) =
-        a.realize (withAbstraction.structure (M := M) E) ρ g) :
+      a.realize (withAbstraction.structure D Γ) ρ (Function.update g m u) =
+        a.realize (withAbstraction.structure D Γ) ρ g) :
     (Deriv.binary (L := L.withAbstraction Γ) (.inl ba) a
       (Deriv.unary (Language.Sum.inr (PredicateAbstraction.index n b)) d)).realize
-        (withAbstraction.structure (M := M) E) ρ =
-      (d.subst θ).realize (withAbstraction.structure (M := M) E) ρ := by
+        (withAbstraction.structure D Γ) ρ =
+      (d.subst θ).realize (withAbstraction.structure D Γ) ρ := by
   funext g
-  have := realize_subst E ρ θ n _ hθ hcomm d hd g
+  have := realize_subst ρ θ n _ hθ d hd g
   rw [Signature.Interpret.app_of, Signature.Interpret.app_of] at this
   rw [this]
   exact hβ _ _

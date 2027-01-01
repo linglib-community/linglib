@@ -94,7 +94,7 @@ def interpret (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
     (s : ConstituentStructure Node (Lx ⊕ ℕ)) : List (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).values
-    (Language.withAbstraction.structure (Assignments.total D Γ)) (Leaf.val ρ) (Leaf.lex lex Γ) s
+    (Language.withAbstraction.structure D Γ) (Leaf.val ρ) (Leaf.lex lex Γ) s
 
 /-- The meanings of a structure when a word may be any of a set of items: the values of its
 derivations over a language of rules with abstraction, relative to an assignment. -/
@@ -103,7 +103,7 @@ def interpretations (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFini
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → Set (Σ a, W a))
     (s : ConstituentStructure Node (Lx ⊕ ℕ)) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).readings
-    (Language.withAbstraction.structure (Assignments.total D Γ)) (Leaf.val ρ) (Leaf.lexSet lex Γ) s
+    (Language.withAbstraction.structure D Γ) (Leaf.val ρ) (Leaf.lexSet lex Γ) s
 
 variable (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] [M : L.Structure (Ty.Dom D)]
   (Γ : ℕ → Ty B) (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
@@ -127,7 +127,7 @@ variable (lex : Lx → List (Σ a, W a))
     (binder n s).interpret L D Γ ρ lex = (s.interpret L D Γ ρ lex).map fun ⟨a, x⟩ ↦
       ⟨Γ n ⇒ a, fun g v ↦ x (Function.update g n v)⟩ := by
   simp [interpret, Interpreter.withAbstraction, typeDriven, Language.withAbstraction.structure,
-    Assignments.total, List.map_eq_flatMap]
+    List.map_eq_flatMap]
 
 /-- The meanings of a binary node are those of the rules that apply to the types of its
 daughters, at the meanings of its daughters. -/
@@ -210,7 +210,7 @@ theorem mem_interpretations_binder {n : ℕ} {s : ConstituentStructure Node (Lx 
     d ∈ (binder n s).interpretations L D Γ ρ lex ↔ ∃ d₁ ∈ s.interpretations L D Γ ρ lex,
       d = ⟨Γ n ⇒ d₁.1, fun g v ↦ d₁.2 (Function.update g n v)⟩ := by
   simp [interpretations, mem_readings_unary, Interpreter.withAbstraction, typeDriven,
-    Language.withAbstraction.structure, Assignments.total]
+    Language.withAbstraction.structure]
 
 /-- The meanings of a binary node are those of the rules of the language, at the meanings of its
 daughters. -/
