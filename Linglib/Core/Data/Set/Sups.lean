@@ -100,6 +100,11 @@ theorem Set.inter_subset_sups (s t : Set α) : s ∩ t ⊆ s ⊻ t :=
 theorem IsUpperSet.sups_eq_inter (hs : IsUpperSet s) (ht : IsUpperSet t) : s ⊻ t = s ∩ t := by
   rw [Set.sups_eq_upperClosure_inter ht, hs.upperClosure]
 
+theorem IsLowerSet.sups_inter_subset {v : Set α} (hv : IsLowerSet v) :
+    s ⊻ t ∩ v ⊆ (s ∩ v) ⊻ (t ∩ v) :=
+  fun _ ⟨⟨a, ha, b, hb, hab⟩, hx⟩ ↦
+    ⟨a, ⟨ha, hv (hab ▸ le_sup_left) hx⟩, b, ⟨hb, hv (hab ▸ le_sup_right) hx⟩, hab⟩
+
 /-- A set contains its pointwise sups with every set exactly when it is an upper set. -/
 theorem Set.forall_sups_subset_iff : (∀ t, s ⊻ t ⊆ s) ↔ IsUpperSet s :=
   ⟨fun h ↦ (Set.sups_univ s ▸ h univ).antisymm subset_upperClosure ▸ (upperClosure s).upper,

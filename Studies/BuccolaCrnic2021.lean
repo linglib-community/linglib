@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.NormNum
 public import Linglib.Semantics.Mereology.Basic
-public import Linglib.Semantics.Coordination.Collective
+public import Linglib.Core.Data.Set.Sups
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Polarity.Environment
 public import Studies.Chierchia2004
@@ -212,8 +212,8 @@ theorem monotone_orSome : Monotone (orSome VP g) := fun _ _ h _ hw ↦
 -- (22a)
 theorem andSome_subset_orSome (hVP : Antitone VP) : andSome VP g n ⊆ orSome VP g n :=
   fun _ hw ↦ .inl <| by
-    simpa [Quantifier.Det.some] using
-      (Quantifier.Det.some_and_some_of_some_sups (fun _ _ h hx ↦ hVP h hx) hw).1
+    simpa using (Set.Nonempty.mono
+      (IsLowerSet.sups_inter_subset fun _ _ h hx ↦ hVP h hx) hw).of_sups_left
 
 theorem licensingCondition_conj_iff :
     LicensingCondition (compl <$> conj VP g ·) n ↔

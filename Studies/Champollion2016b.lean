@@ -8,8 +8,7 @@ public import Linglib.Semantics.Reference.ChoiceFunction
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Coordination.Collective
-public import Linglib.Semantics.Coordination.Conjoinable
+public import Linglib.Semantics.Composition.Coordination
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Languages.English.Coordination
