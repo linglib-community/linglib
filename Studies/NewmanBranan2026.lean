@@ -55,6 +55,9 @@ some goal is always closest when there are goals at all.
 * The paper does not fix an order of search. The two strategies are those of Hewett's study, and the
   results that combine them with paths are ours, as is the result that no key has the effect of a
   path.
+* A path and a search are both given by the goals that a probe inspects, but by different orders. A
+  node without the feature closes off what it dominates, and the search goes on elsewhere, where a
+  goal that satisfies a probe ends its search.
 * The silent subject of an adjunct clause stays in the *v*P. The paper has it move to the edge of
   the clause, which changes nothing for a clause that is a specifier by itself. If it were at the
   edge together with an operator, two adjunct clauses merged with each other would not project.
@@ -372,11 +375,31 @@ theorem getElem?_occurrences (s : Option (SyntacticObject (Label φ ι)))
     · exact (hy _ p).trans rfl
     · rfl
 
-/-- (21): the phrases that checked `t` and to which there is a path from the root, each object above
-them bearing `t`. -/
-def accessible (t : φ × ι) (T : RoseTree (Occurrence φ ι)) : Set GornAddress :=
-  {p | p ∈ goals (·.Checked t) T ∧ ∀ q < p, q ∈ goals (Bears t ·.term) T}
+variable [DecidableEq ι]
 
+/-- The probe that interacts with the phrases that checked `t` and is halted by the objects that do
+not bear `t`. -/
+def pathProbe (t : φ × ι) (T : RoseTree (Occurrence φ ι)) : Probe GornAddress :=
+  ⟨(· ∈ goals (·.Checked t) T), (· ∉ goals (Bears t ·.term) T)⟩
+
+/-- (21): the phrases that checked `t` and to which there is a path from the root. They are the
+goals that a probe halted by the objects without `t` inspects and interacts with, when one node is
+closer than another if it dominates it. -/
+def accessible (t : φ × ι) (T : RoseTree (Occurrence φ ι)) : Set GornAddress :=
+  {p ∈ (pathProbe t T).inspected id T.validPaths | (pathProbe t T).int p}
+
+/-- There is a path to a phrase if each object above it bears the feature. -/
+theorem mem_accessible_iff {T : RoseTree (Occurrence φ ι)} {p : GornAddress} :
+    p ∈ accessible t T ↔
+      p ∈ goals (·.Checked t) T ∧ ∀ q < p, q ∈ goals (Bears t ·.term) T := by
+  change _ ∈ _ ∧ _ ↔ _
+  rw [Probe.mem_inspected_iff, and_comm]
+  refine and_congr_right fun hp ↦ ?_
+  have hv := positionsWhere_subset_validPaths _ _ hp
+  exact ⟨fun h q hq ↦ by_contra fun hb ↦ h.2 q (validPaths_prefix_closed hv hq.le) hb hq,
+    fun h ↦ ⟨hv, fun q _ hb hq ↦ hb (h q hq)⟩⟩
+
+omit [DecidableEq φ] [DecidableEq ι] in
 private theorem forall_lt_of_mul {R : GornAddress → Prop} {i : ℕ} {p : GornAddress} :
     (∀ q < .of i * p, R q) ↔ R 1 ∧ ∀ q < p, R (.of i * q) := by
   constructor
@@ -392,13 +415,13 @@ variable {s : Option (SyntacticObject (Label φ ι))} {x : PlanarSyntacticObject
 
 theorem one_mem_accessible : 1 ∈ accessible t (occurrences s x) ↔
     ∃ y ∈ s, Checks t y x.toSyntacticObject := by
-  simp [accessible, mem_positionsWhere, Occurrence.Checked]
+  simp [mem_accessible_iff, mem_positionsWhere, Occurrence.Checked]
 
 theorem of_mul_mem_accessible {i : ℕ} {p : GornAddress} :
     .of i * p ∈ accessible t (occurrences s x) ↔ Bears t x.toSyntacticObject ∧
       ∃ T, (occurrences s x).children[i]? = some T ∧ p ∈ accessible t T := by
-  rw [accessible, Set.mem_ofPred_eq, forall_lt_of_mul]
-  cases h : (occurrences s x).children[i]? <;> simp [mem_positionsWhere, h, accessible]
+  rw [mem_accessible_iff, forall_lt_of_mul]
+  cases h : (occurrences s x).children[i]? <;> simp [mem_positionsWhere, h, mem_accessible_iff]
   tauto
 
 private theorem exists_ne_one_of_bears (hx : Bears t x.toSyntacticObject) :
@@ -430,12 +453,13 @@ theorem accessible_nonempty_iff :
   · simp [one_mem_accessible] at hp
   · exact (of_mul_mem_accessible.1 hp).1
 
-instance [DecidableEq ι] (t : φ × ι) (T : RoseTree (Occurrence φ ι)) :
+instance (t : φ × ι) (T : RoseTree (Occurrence φ ι)) :
     DecidablePred (· ∈ accessible t T) :=
   fun p ↦ decidable_of_iff (p ∈ goals (·.Checked t) T ∧
       ∀ q ∈ p.inits, q ≠ p → q ∈ goals (Bears t ·.term) T) <|
-    and_congr_right fun _ ↦ ⟨fun h q hq ↦ h q (GornAddress.mem_inits.2 hq.le) hq.ne,
-      fun h q hq hne ↦ h q ((GornAddress.mem_inits.1 hq).lt_of_ne hne)⟩
+    (and_congr_right fun _ ↦ ⟨fun h q hq ↦ h q (GornAddress.mem_inits.2 hq.le) hq.ne,
+      fun h q hq hne ↦ h q ((GornAddress.mem_inits.1 hq).lt_of_ne hne)⟩).trans
+        mem_accessible_iff.symm
 
 /-! ### Search -/
 
@@ -490,21 +514,21 @@ theorem exists_minimalFor_notMem_accessible {β : Type*} [Preorder β]
 
 section Search
 
-variable [DecidableEq ι] {T : RoseTree (Occurrence φ ι)} {a : GornAddress}
+variable {T : RoseTree (Occurrence φ ι)} {a : GornAddress}
 
 /-- A depth-first search that examines the daughters of an object only if it bears the feature finds
 the first of the accessible phrases in the lexicographic order of addresses. -/
 theorem search_depthFirst_prune :
     Hewett2025.search .depthFirst (·.Checked t) (prune (Bears t ·.term) T) = some a ↔
       MinimalFor (· ∈ accessible t T) GornAddress.toList a := by
-  rw [Hewett2025.search_depthFirst, goals_prune]; rfl
+  simp_rw [Hewett2025.search_depthFirst, goals_prune, mem_accessible_iff]; rfl
 
 /-- A breadth-first search that examines the daughters of an object only if it bears the feature
 finds the leftmost of the least embedded accessible phrases. -/
 theorem search_breadthFirst_prune :
     Hewett2025.search .breadthFirst (·.Checked t) (prune (Bears t ·.term) T) = some a ↔
       MinimalFor (· ∈ accessible t T) Hewett2025.level a := by
-  rw [Hewett2025.search_breadthFirst, goals_prune]; rfl
+  simp_rw [Hewett2025.search_breadthFirst, goals_prune, mem_accessible_iff]; rfl
 
 end Search
 
