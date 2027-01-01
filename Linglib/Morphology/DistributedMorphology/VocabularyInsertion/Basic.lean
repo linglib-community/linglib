@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Neighborhood
-public import Linglib.Morphology.Exponence.Select
+public import Linglib.Morphology.Exponence.SubsetRule
 public import Mathlib.Data.Finset.Option
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Image
@@ -10,11 +10,12 @@ public import Mathlib.Order.Prod.Lex.Basic
 /-!
 # Vocabulary Insertion
 
-A Vocabulary Item pairs its site with the exponent that realizes it. The site is the finite set of
-positioned features the item mentions, `(0, f)` for a feature it spells out at its own terminal and
-`(i, f)` for one it requires of the terminal at offset `i`, its contextual environment `/ __ ]X]`.
-An item applies in a neighborhood that bears every positioned feature of its site, so one item is
-more specific than another exactly when its site is larger. Form and meaning share the type, an
+A Vocabulary Item is a rule of the Subset Principle whose contexts are neighborhoods. It pairs an
+exponent with its site, the finite set of positioned features the item mentions, `(0, f)` for a
+feature it spells out at its own terminal and `(i, f)` for one it requires of the terminal at offset
+`i`, its contextual environment `/ __ ]X]`. An item applies in a neighborhood that bears every
+positioned feature of its site, so one item is more specific than another exactly when its site is
+larger. Form and meaning share the type, an
 alloseme being an item whose exponent is a denotation (`DistributedMorphology/Allosemy.lean`). The
 items of List 2 compete for insertion at each terminal, and the Subset Principle picks the
 applicable item whose site is largest. The competition is the shared exponence engine's selection
@@ -24,17 +25,17 @@ pattern across nested neighborhoods.
 
 ## Main definitions
 
-* `DistributedMorphology.VocabularyItem`: a site and its exponent; `fs ⟷ e` is the context-free
-  item spelling out the finite set `fs`.
-* `DistributedMorphology.VocabularyItem.specificity`: the number of features an item puts on its
-  terminal, then the number it puts on the context.
+* `DistributedMorphology.VocabularyItem`: a rule of exponence specified for a neighborhood;
+  `fs ⟷ e` is the context-free item spelling out the finite set `fs`.
+* `DistributedMorphology.Neighborhood.specificity`: the number of features on the focus terminal,
+  then the number on the other terminals.
 * `DistributedMorphology.winner?`, `DistributedMorphology.subsetPrinciple`: the Subset
   Principle's winning item and its exponent.
 
 ## Main statements
 
-* `DistributedMorphology.VocabularyItem.applySet_subset_iff`: an item is more specific than another
-  exactly when its site contains the other's.
+* `DistributedMorphology.Neighborhood.specificity_strictMono`: a larger neighborhood is more
+  specific.
 * `DistributedMorphology.winner?_isElsewhereWinner`: the winner is an Elsewhere winner of the
   shared core.
 * `DistributedMorphology.winner?_eq_head?_applicable`: over a vocabulary listed by non-increasing
@@ -59,158 +60,87 @@ pattern across nested neighborhoods.
 
 namespace DistributedMorphology
 
-/-- A Vocabulary Item pairs the finite set of positioned features it mentions, those it spells
-out at offset `0` and those it requires of the terminals at other offsets, with its exponent. -/
-@[ext]
-structure VocabularyItem (F E : Type*) where
-  /-- The positioned features the item mentions. -/
-  site : Neighborhood F
-  /-- The exponent the item inserts. -/
-  exponent : E
+open Morphology
+
+/-! ### Vocabulary Items -/
+
+/-- A Vocabulary Item is a rule of exponence specified for a neighborhood, its site: the features it
+spells out at offset `0` and those it requires of the terminals at other offsets. -/
+abbrev VocabularyItem (F E : Type*) := SubsetRule (Neighborhood F) E
 
 variable {F E : Type*}
 
-namespace VocabularyItem
-
-/-- Items are compared field by field, so two sites listing the same features in different orders
-are equal. -/
-instance [DecidableEq F] [DecidableEq E] : DecidableEq (VocabularyItem F E) :=
-  fun _ _ ↦ decidable_of_iff _ VocabularyItem.ext_iff.symm
-
 /-- The context-free item spelling out the features `fs` at its own terminal. -/
-def ofFeatures (fs : Finset F) (e : E) : VocabularyItem F E := ⟨.ofBundle 0 fs, e⟩
-
-/-- The features the item spells out at its own terminal. -/
-def features [DecidableEq F] (i : VocabularyItem F E) : Finset F :=
-  (i.site.filter (·.1 = 0)).image Prod.snd
-
-end VocabularyItem
+def VocabularyItem.ofFeatures (fs : Finset F) (e : E) : VocabularyItem F E := ⟨.ofBundle 0 fs, e⟩
 
 /-- `fs ⟷ e` is the context-free Vocabulary Item spelling out `fs` as `e`. -/
 scoped infixr:25 " ⟷ " => VocabularyItem.ofFeatures
 
 namespace VocabularyItem
 
-variable {fs : Finset F} {e : E} {x : ℤ × F}
+variable {fs : Finset F} {e : E} {i : VocabularyItem F E} {n n' : Neighborhood F}
 
-@[simp] theorem site_ofFeatures : (fs ⟷ e).site = .ofBundle 0 fs := rfl
+@[simp] theorem features_ofFeatures : (fs ⟷ e).features = .ofBundle 0 fs := rfl
 
 @[simp] theorem exponent_ofFeatures : (fs ⟷ e).exponent = e := rfl
 
-theorem mem_site_ofFeatures : x ∈ (fs ⟷ e).site ↔ x.1 = 0 ∧ x.2 ∈ fs :=
-  Neighborhood.mem_ofBundle
-
-@[simp] theorem mem_features [DecidableEq F] {i : VocabularyItem F E} {f : F} :
-    f ∈ i.features ↔ (0, f) ∈ i.site := by
-  simp [features]
-
-@[simp] theorem features_ofFeatures [DecidableEq F] : (fs ⟷ e).features = fs := by
-  ext; simp
-
-end VocabularyItem
-
-end DistributedMorphology
-
-namespace DistributedMorphology.VocabularyItem
-
-open Morphology
-
-variable {F E : Type*} {i j : VocabularyItem F E} {n : Neighborhood F}
-
-/-- A Vocabulary Item is a rule of exponence whose contexts are neighborhoods, applying in those
-that include its site. -/
-instance : ExponenceRule (VocabularyItem F E) (Neighborhood F) E :=
-  ⟨exponent, fun i n ↦ i.site ⊆ n⟩
-
-theorem applies_iff : Applies i n ↔ i.site ⊆ n := Iff.rfl
-
-/-- The neighborhoods an item applies in are the principal upper set of its site. -/
-theorem applySet_eq : applySet i = Set.Ici i.site := rfl
-
-@[simp] theorem applies_ofFeatures {fs : Finset F} {e : E} :
-    Applies (fs ⟷ e) n ↔ ∀ f ∈ fs, (0, f) ∈ n :=
-  Neighborhood.ofBundle_subset_iff
-
-theorem elsewhere_applies (e : E) (n : Neighborhood F) : Applies ((∅ : Finset F) ⟷ e) n :=
-  Finset.empty_subset n
-
 /-- An item is context-free when its site mentions its own terminal only, so that it has no
 context of insertion. -/
-def IsContextFree (i : VocabularyItem F E) : Prop := ∀ x ∈ i.site, x.1 = 0
+def IsContextFree (i : VocabularyItem F E) : Prop := ∀ x ∈ i.features, x.1 = 0
 
 theorem isContextFree_ofFeatures (fs : Finset F) (e : E) : (fs ⟷ e).IsContextFree :=
-  fun _ hx ↦ (mem_site_ofFeatures.1 hx).1
+  fun _ hx ↦ (Neighborhood.mem_ofBundle.1 hx).1
 
 /-- A context-free item applies by the terminal alone. -/
 theorem IsContextFree.applies_iff_focus (hi : i.IsContextFree) : Applies i n ↔ Applies i n.focus :=
   ⟨fun h _ hx ↦ Neighborhood.mem_focus.2 ⟨h hx, hi _ hx⟩, fun h ↦ h.trans n.focus_subset⟩
 
-theorem IsContextFree.applies_congr {n' : Neighborhood F} (hi : i.IsContextFree)
-    (h : n.focus = n'.focus) : Applies i n ↔ Applies i n' := by
+theorem IsContextFree.applies_congr (hi : i.IsContextFree) (h : n.focus = n'.focus) :
+    Applies i n ↔ Applies i n' := by
   rw [hi.applies_iff_focus, h, ← hi.applies_iff_focus]
 
-theorem applies_mono {n' : Neighborhood F} (h : Applies i n) (hn : n ⊆ n') : Applies i n' :=
-  h.trans hn
+end VocabularyItem
 
-/-- An item applies in fewer neighborhoods than another exactly when its site is larger, since
-principal upper sets are ordered reversely to their generators. -/
-theorem applySet_subset_iff : applySet i ⊆ applySet j ↔ j.site ⊆ i.site :=
-  Set.Ici_subset_Ici
+/-! ### Specificity -/
 
-theorem applySet_ssubset_iff : applySet i ⊂ applySet j ↔ j.site ⊂ i.site := by
-  simp only [Set.ssubset_def, Finset.ssubset_def, applySet_subset_iff]
+/-- The specificity of a neighborhood counts the features on the focus terminal, then those on the
+others. As the score of an item's site it lets the terminal's features decide, since the Subset
+Principle chooses the item matching most of them ([halle-1997]), and lets the context break ties
+([mcginnis-2013]). -/
+def Neighborhood.specificity (n : Neighborhood F) : ℕ ×ₗ ℕ :=
+  toLex ((n.filter (·.1 = 0)).card, (n.filter (·.1 ≠ 0)).card)
 
-/-- An item's specificity counts the features its site puts on the terminal, then those it puts
-on the context: the terminal's features decide, as the Subset Principle chooses the item
-matching most of them ([halle-1997]), and context breaks ties ([mcginnis-2013]). -/
-def specificity (i : VocabularyItem F E) : ℕ ×ₗ ℕ :=
-  toLex ((i.site.filter (·.1 = 0)).card, (i.site.filter (·.1 ≠ 0)).card)
-
-theorem specificity_lt_of_applySet_ssubset (hij : applySet i ⊂ applySet j) :
-    j.specificity < i.specificity := by
+theorem Neighborhood.specificity_strictMono :
+    StrictMono (specificity : Neighborhood F → ℕ ×ₗ ℕ) := by
   classical
-  have hs := applySet_ssubset_iff.1 hij
-  have h₀ := Finset.filter_subset_filter (·.1 = 0) hs.subset
-  have h₁ := Finset.filter_subset_filter (·.1 ≠ 0) hs.subset
+  intro n n' h
+  have h₀ := Finset.filter_subset_filter (·.1 = 0) h.subset
+  have h₁ := Finset.filter_subset_filter (·.1 ≠ 0) h.subset
   refine Prod.Lex.toLex_lt_toLex.mpr ((Finset.card_le_card h₀).lt_or_eq.imp id fun heq ↦
-    ⟨heq, Finset.card_lt_card (h₁.ssubset_of_ne fun h₂ ↦ hs.ne ?_)⟩)
-  rw [← Finset.filter_union_filter_not_eq (·.1 = 0) j.site,
-    ← Finset.filter_union_filter_not_eq (·.1 = 0) i.site,
+    ⟨heq, Finset.card_lt_card (h₁.ssubset_of_ne fun h₂ ↦ h.ne ?_)⟩)
+  rw [← Finset.filter_union_filter_not_eq (·.1 = 0) n,
+    ← Finset.filter_union_filter_not_eq (·.1 = 0) n',
     Finset.eq_of_subset_of_card_le h₀ heq.ge]
   exact congrArg (_ ∪ · : Finset _ → Finset _) h₂
-
-@[simp] theorem not_specificity_lt_elsewhere (i : VocabularyItem F E) (e : E) :
-    ¬ i.specificity < ((∅ : Finset F) ⟷ e).specificity := by
-  simp [specificity, Prod.Lex.toLex_lt_toLex]
-
-instance [DecidableEq F] :
-    DecidableRel (Applies : VocabularyItem F E → Neighborhood F → Prop) :=
-  fun i n ↦ inferInstanceAs (Decidable (i.site ⊆ n))
-
-end DistributedMorphology.VocabularyItem
-
-namespace DistributedMorphology
-
-open Morphology
 
 /-! ### The Subset Principle -/
 
 section SubsetPrinciple
 
-variable {F E : Type*} [DecidableEq F] {items : RuleSet (VocabularyItem F E)}
+variable [DecidableEq F] {items : RuleSet (VocabularyItem F E)}
   {n n' : Neighborhood F} {i i' : VocabularyItem F E} {e : E}
 
-/-- The Subset Principle's winning item is the applicable item of greatest `specificity`, the
-earliest under ties. -/
+/-- The Subset Principle's winning item is the applicable item whose site has the greatest
+`specificity`, the earliest under ties. -/
 def winner? (items : RuleSet (VocabularyItem F E)) (n : Neighborhood F) :
     Option (VocabularyItem F E) :=
-  items.selectBy VocabularyItem.specificity n
+  items.selectBy (Neighborhood.specificity ∘ SubsetRule.features) n
 
 /-- The **Subset Principle** yields the exponent of the most specific item whose site the
 neighborhood contains, and `none` iff no item applies. -/
 def subsetPrinciple (items : RuleSet (VocabularyItem F E)) (n : Neighborhood F) :
     Option E :=
-  items.realize VocabularyItem.specificity n
+  items.realize (Neighborhood.specificity ∘ SubsetRule.features) n
 
 theorem subsetPrinciple_winner_mem (h : subsetPrinciple items n = some e) :
     ∃ i ∈ items, i.exponent = e ∧ Applies i n := by
@@ -222,7 +152,8 @@ theorem winner?_isSome_iff : (winner? items n).isSome ↔ ∃ i ∈ items, Appli
 
 /-- On a vocabulary listed by non-increasing specificity, the winner is the first applicable
 item. -/
-theorem winner?_eq_head?_applicable (h : items.Pairwise fun i j ↦ j.specificity ≤ i.specificity) :
+theorem winner?_eq_head?_applicable
+    (h : items.Pairwise fun i j ↦ j.features.specificity ≤ i.features.specificity) :
     winner? items n = (items.applicable n).head? :=
   RuleSet.selectBy_eq_head?_applicable h
 
@@ -230,7 +161,7 @@ theorem subsetPrinciple_eq_map_winner? :
     subsetPrinciple items n = (winner? items n).map (·.exponent) := rfl
 
 theorem subsetPrinciple_eq_head?_applicable
-    (h : items.Pairwise fun i j ↦ j.specificity ≤ i.specificity) :
+    (h : items.Pairwise fun i j ↦ j.features.specificity ≤ i.features.specificity) :
     subsetPrinciple items n = ((items.applicable n).head?).map (·.exponent) := by
   rw [subsetPrinciple_eq_map_winner?, winner?_eq_head?_applicable h]
 
@@ -247,34 +178,33 @@ theorem exists_not_isContextFree_of_subsetPrinciple_ne (hf : n.focus = n'.focus)
   by_contra! h
   exact hne (subsetPrinciple_factorsThrough_focus h hf)
 
-/-- The winner is an Elsewhere winner of the shared core, with no faithfulness hypothesis, since
-`VocabularyItem.specificity` is strictly antitone outright. -/
+/-- The winner is an Elsewhere winner of the shared core. -/
 theorem winner?_isElsewhereWinner (h : winner? items n = some i) :
     items.IsElsewhereWinner applySet n i :=
-  RuleSet.selectBy_isElsewhereWinner
-    (fun _ _ _ _ h ↦ VocabularyItem.specificity_lt_of_applySet_ssubset h) h
+  SubsetRule.selectBy_isElsewhereWinner Neighborhood.specificity_strictMono h
 
 theorem winner?_eq_of_subset (hsub : n' ⊆ n) (h : winner? items n = some i) (hi : Applies i n') :
     winner? items n' = some i :=
-  RuleSet.selectBy_eq_some_of_applies (fun _ _ hs ↦ VocabularyItem.applies_mono hs hsub) h hi
+  RuleSet.selectBy_eq_some_of_applies (fun r _ hr ↦ r.monotone_applies hsub hr) h hi
 
 /-- **Retreat to the general case.** Deleting features from a neighborhood can only make the winner
 weakly less specific, so Impoverishment that only deletes yields syncretism with a more general
 exponent. Impoverishment followed by a redundancy rule, which inserts the unmarked value of a
 deleted feature ([noyer-1998]), can also yield a more specific one. -/
 theorem winner?_retreat (hsub : n' ⊆ n) (h' : winner? items n' = some i') :
-    ∃ i, winner? items n = some i ∧ i'.specificity ≤ i.specificity := by
-  have hi' : Applies i' n := VocabularyItem.applies_mono (RuleSet.selectMinimal_applies h') hsub
+    ∃ i, winner? items n = some i ∧ i'.features.specificity ≤ i.features.specificity := by
+  have hi' : Applies i' n := i'.monotone_applies hsub (RuleSet.selectMinimal_applies h')
   obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp
     (winner?_isSome_iff.mpr ⟨i', RuleSet.selectMinimal_mem h', hi'⟩)
-  exact ⟨i, hi, RuleSet.le_of_selectBy_eq_some hi (RuleSet.selectMinimal_mem h') hi'⟩
+  exact ⟨i, hi, RuleSet.le_of_selectBy_eq_some (f := Neighborhood.specificity ∘ SubsetRule.features)
+    hi (RuleSet.selectMinimal_mem h') hi'⟩
 
 /-- An antihomophonous vocabulary realizes no ABA pattern over neighborhoods ordered by inclusion:
 an exponent inserted at two nested neighborhoods is inserted at every neighborhood between
 them. -/
 theorem isContiguous_subsetPrinciple (hv : items.Antihomophonous) :
     IsContiguous (subsetPrinciple items) :=
-  RuleSet.isContiguous_realize_of_monotone hv fun _ _ _ _ hn hs ↦ VocabularyItem.applies_mono hs hn
+  SubsetRule.isContiguous_realize hv
 
 end SubsetPrinciple
 

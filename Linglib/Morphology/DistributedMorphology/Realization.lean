@@ -48,7 +48,7 @@ variable {F E R Ctx : Type*} [DecidableEq F] {items : RuleSet (VocabularyItem F 
 selects in the neighborhood `site r c`. -/
 def toRealization (items : RuleSet (VocabularyItem F E))
     (site : R → Ctx → Neighborhood F) : Morphology.Realization R Ctx E :=
-  items.toRealization VocabularyItem.specificity site
+  items.toRealization (Neighborhood.specificity ∘ SubsetRule.features) site
 
 @[simp] theorem toRealization_realize (r : R) (c : Ctx) :
     (toRealization items site).realize r c = (subsetPrinciple items (site r c)).toFinset := rfl
