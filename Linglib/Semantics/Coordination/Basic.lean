@@ -16,8 +16,11 @@ A complete lattice homomorphism sends the coordination of a set to the coordinat
 image. Evaluating a function at an argument is such a homomorphism, so functions are coordinated
 argument by argument, and one operation conjoins truth values, predicates, and generalized
 quantifiers. The denotations at the conjoinable types are in
-`Semantics/Coordination/Conjoinable.lean`, and the quantifiers that coordinating individuals
-gives in `Semantics/Coordination/Individual.lean`.
+`Semantics/Coordination/Conjoinable.lean`.
+
+This is the intersective meaning of *and*. Another view takes *and* to form pluralities, as in
+*John and Mary met*. That collective meaning and its relation to the intersective one are in
+`Semantics/Coordination/Collective.lean`.
 
 ## Main definitions
 
