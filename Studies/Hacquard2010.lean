@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Aspect.Actuality
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
-public import Linglib.Syntax.Cartography.Clause
+public import Studies.Cinque1999
 public import Linglib.Data.Examples.Hacquard2010
 
 /-!
@@ -316,7 +316,7 @@ theorem not_box_and_diamond_not (hC : e ∈ (compatible con).dom) :
 /-! ### The hierarchy of functional heads -/
 
 /-- Of the modal heads of Cinque's hierarchy, the epistemic one alone is above tense. -/
-theorem tPast_lt_iff_eq_modEpistemic {h : Cartography.Head} (hm : h.family = .modality) :
+theorem tPast_lt_iff_eq_modEpistemic {h : Cinque1999.Head} (hm : h.family = .modality) :
     .tPast < h ↔ h = .modEpistemic := by
   revert h
   decide

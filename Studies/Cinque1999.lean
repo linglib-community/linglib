@@ -9,7 +9,7 @@ public import Linglib.Syntax.Spine.Complement
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# The hierarchy of clausal functional heads
+# Cinque (1999): Adverbs and functional heads
 
 In Cinque's universal hierarchy the functional heads of the clause have one order in every language.
 Cinque matches the order of adverb classes against the order of the functional heads that morphology
@@ -19,17 +19,6 @@ adverb class. A head is below another if it is merged lower.
 
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
 heads lower in the order, so the clause truncated at a head contains exactly those.
-
-## Main definitions
-
-* `Cartography.Head`: the heads of the hierarchy, with their linear order.
-* `Cartography.Family`, `Cartography.Head.family`: the kind of a head.
-* `Cartography.Head.hierarchy`: the spine of all the heads.
-
-## Main results
-
-* `Cartography.Head.mem_below_hierarchy_iff`: the heads below a head on the hierarchy are the heads
-  lower in the order.
 
 ## Implementation notes
 
@@ -53,7 +42,7 @@ heads lower in the order, so the clause truncated at a head contains exactly tho
 
 @[expose] public section
 
-namespace Cartography
+namespace Cinque1999
 
 /-- A head of the universal hierarchy of clausal functional projections, bottom-up, each with the
 adverb class in its specifier. -/
@@ -155,4 +144,4 @@ theorem mem_below_hierarchy_iff {c h : Head} : c ∈ hierarchy.below h ↔ c < h
 
 end Head
 
-end Cartography
+end Cinque1999

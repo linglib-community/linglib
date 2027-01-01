@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Aspect.Situation.Telicity
 public import Linglib.Data.VerbClasses.Levin1993.Properties
-public import Linglib.Syntax.Cartography.Clause
+public import Studies.Cinque1999
 public import Studies.TonhauserEtAl2013
 public import Linglib.Data.Examples.HoleFraser2026
 public import Mathlib.Data.Set.Card
@@ -149,7 +149,7 @@ theorem exists_nonBase_atom :
 
 /-- The heads of the paper's hierarchy: Cinque's, a mirative head and a scalarity head. -/
 inductive Head
-  | cinque (h : Cartography.Head)
+  | cinque (h : Cinque1999.Head)
   | mirative
   | scalarity
   deriving DecidableEq
@@ -159,12 +159,12 @@ open Head
 /-- The paper's hierarchy, from the lowest head to the highest, is Cinque's with scalarity just
 above past tense and mirativity just below evaluative mood. -/
 def hierarchy : Spine Head :=
-  ((Cartography.Head.hierarchy.below .modEpistemic).map cinque).append
+  ((Cinque1999.Head.hierarchy.below .modEpistemic).map cinque).append
     [scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative, cinque .moodEvaluative,
       cinque .moodSpeechAct]
 
 theorem map_cinque_sublist_hierarchy :
-    (Cartography.Head.hierarchy.map cinque).heads.Sublist hierarchy.heads := by
+    (Cinque1999.Head.hierarchy.map cinque).heads.Sublist hierarchy.heads := by
   decide +kernel
 
 /-- The heads an alternant projects above its verb phrase: tense, and the scalarity and mirativity
