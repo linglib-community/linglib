@@ -331,13 +331,13 @@ open PhraseStructure SyntacticObject
 -- (6): the applied argument asymmetrically c-commands the direct object
 theorem wife_cCommands_food : ∃ p q : chaga.toTree.Positions,
     chaga.termAt p = leaf wife ∧ chaga.termAt q = leaf food ∧
-      chaga.toTree.CCommands p q ∧ ¬ chaga.toTree.CCommands q p := by
+      PhraseStructure.CCommands p q ∧ ¬ PhraseStructure.CCommands q p := by
   decide
 
 -- (6)
 theorem john_cCommands_theBook : ∃ p q : buyTree.toTree.Positions,
     buyTree.termAt p = leaf john ∧ buyTree.termAt q = leaf theBook ∧
-      buyTree.toTree.CCommands p q ∧ ¬ buyTree.toTree.CCommands q p := by
+      PhraseStructure.CCommands p q ∧ ¬ PhraseStructure.CCommands q p := by
   decide
 
 end CCommand

@@ -231,13 +231,14 @@ section Copies
 variable (t : Structure)
 
 /-- Two positions are sisters. -/
-def Sisters (a b : GornAddress) : Prop := t.toTree.CCommands a b ∧ t.toTree.CCommands b a
+def Sisters (a b : t.toTree.Positions) : Prop :=
+  PhraseStructure.CCommands a b ∧ PhraseStructure.CCommands b a
 
 instance : DecidableRel (Sisters t) := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
 /-- A position is the specifier of a head, the sister of the mother of the head. -/
 def IsSpecifier (h : Item) (p : t.toTree.Positions) : Prop :=
-  ∃ k : t.toTree.Positions, t.termAt k = .leaf h ∧ Sisters t k.val.parent p
+  ∃ k : t.toTree.Positions, t.termAt k = .leaf h ∧ Sisters t (Order.pred k) p
 
 instance (h : Item) : DecidablePred (IsSpecifier t h) := fun _ ↦
   inferInstanceAs (Decidable (∃ _, _))
@@ -252,7 +253,7 @@ instance : DecidablePred (IsSelected t) := fun _ ↦ inferInstanceAs (Decidable 
 the referential feature where the phrase is selected, and the operator feature in the specifier of
 a question particle. The features that drive movement are deleted everywhere. -/
 def Survives (p : t.toTree.Positions) : Feature → Prop
-  | .phonetic => ¬ t.IsLowerCopy (fun a b ↦ t.toTree.CCommands a b) p
+  | .phonetic => ¬ t.IsLowerCopy PhraseStructure.CCommands p
   | .referential => IsSelected t p
   | .operator => IsSpecifier t .q p
   | .wh | .scrambling | .relative => False
@@ -275,7 +276,7 @@ between. -/
 theorem kept_scrambled {m : Movement} (hm : m ≠ .relative) (c : Complement) :
     ∃ x y z : (clause .after m c).toTree.Positions,
       (∀ p, (clause .after m c).termAt p = .leaf (mover m) ↔ p = x ∨ p = y ∨ p = z) ∧
-        (clause .after m c).toTree.CCommands x y ∧ (clause .after m c).toTree.CCommands y z ∧
+        PhraseStructure.CCommands x y ∧ PhraseStructure.CCommands y z ∧
           kept _ x = {.phonetic} ∧ kept _ y = ∅ ∧ kept _ z = {.referential} := by
   cases m <;> cases c <;> first | exact absurd rfl hm | decide +kernel
 
@@ -291,7 +292,7 @@ def japanese : Structure :=
 /-- (64): in English the *wh*-phrase is pronounced where it is an operator. -/
 theorem kept_english :
     ∃ x y : english.toTree.Positions, english.termAt x = .leaf .whOperator ∧
-      english.termAt y = .leaf .whOperator ∧ english.toTree.CCommands x y ∧
+      english.termAt y = .leaf .whOperator ∧ PhraseStructure.CCommands x y ∧
         kept _ x = {.phonetic, .operator} ∧ kept _ y = {.referential} := by
   decide +kernel
 
@@ -300,7 +301,7 @@ different copies. -/
 theorem kept_japanese :
     ∃ x y z : japanese.toTree.Positions, japanese.termAt x = .leaf .whOperator ∧
       japanese.termAt y = .leaf .whOperator ∧ japanese.termAt z = .leaf .whOperator ∧
-        japanese.toTree.CCommands x y ∧ japanese.toTree.CCommands y z ∧
+        PhraseStructure.CCommands x y ∧ PhraseStructure.CCommands y z ∧
           kept _ x = {.phonetic} ∧ kept _ y = {.operator} ∧ kept _ z = {.referential} := by
   decide +kernel
 
@@ -314,7 +315,7 @@ variable (t : Structure)
 
 /-- The position `o` of an operator binds the position `p` of a variable. -/
 def Binds (o p : t.toTree.Positions) : Prop :=
-  .operator ∈ kept t o ∧ .referential ∈ kept t p ∧ t.toTree.CCommands o p
+  .operator ∈ kept t o ∧ .referential ∈ kept t p ∧ PhraseStructure.CCommands o p
 
 instance : DecidableRel (Binds t) := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
@@ -329,7 +330,7 @@ theorem binds_whPhrase (s : Stage) :
 theorem not_cCommands_pronounced (o p : (clause .after .wh .interrogative).toTree.Positions)
     (hp : (clause .after .wh .interrogative).termAt p = .leaf .whPhrase)
     (hP : .phonetic ∈ kept _ p) (ho : .operator ∈ kept _ o) :
-    ¬ (clause .after .wh .interrogative).toTree.CCommands o p := by
+    ¬ PhraseStructure.CCommands o p := by
   revert o p; decide +kernel
 
 /-- (72): a *wh*-phrase that starts as the subject of the matrix clause, outside the question. -/

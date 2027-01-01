@@ -120,20 +120,6 @@ theorem length_children_subtree (hp : ¬ IsMax p) : p.subtree.children.length = 
 theorem isBranching_of_not_isMax (hp : ¬ IsMax p) : IsBranching p :=
   (isBranching_iff_mem_branching p).2 ⟨_, p.getElem?_eq, (length_children_subtree hp).ge⟩
 
-variable {a : t.toTree.Positions} {x : SyntacticObject α}
-
-theorem parent_mem_branching (ha : a ≠ ⊥) : a.val.parent ∈ t.toTree.branching := by
-  have hc : a.subtree ∈ (Order.pred a).subtree.children :=
-    Positions.mem_children_subtree.2
-      ⟨a, Order.pred_covBy_of_not_isMin (by simpa [isMin_iff_eq_bot] using ha), rfl⟩
-  have hso := length_children_toTree (t.planarTermAt (Order.pred a))
-  rw [toTree_planarTermAt] at hso
-  refine mem_positionsWhere.2 ⟨_, (Order.pred a).getElem?_eq, ?_⟩
-  generalize (Order.pred a).subtree = s at hc hso
-  obtain ⟨v, cs⟩ := s
-  rcases hso with h0 | h2 <;>
-    grind [List.length_eq_zero_iff, children_node]
-
 /-! ### The positions of a Merge -/
 
 section Mul
@@ -244,13 +230,10 @@ end Mul
 
 /-! ### Daughters -/
 
-variable {c q : t.toTree.Positions}
+variable {a c q : t.toTree.Positions}
 
-theorem cCommands_of_covBy (hc : a ⋖ c) (hq : a < q) (hcq : ¬ c ≤ q) : t.toTree.CCommands c q :=
-    by
-  have hpar : c.val.parent = a.val := by rw [← Positions.pred_val, Order.pred_eq_of_covBy hc]
-  exact (commands_iff_lt_of_covBy (Positions.covBy_iff.1 hc)
-    (hpar ▸ parent_mem_branching (ne_bot_of_gt hc.lt))).2 ⟨hq, hcq⟩
+theorem cCommands_of_covBy (hc : a ⋖ c) (hq : a < q) (hcq : ¬ c ≤ q) : CCommands c q :=
+  (commands_iff_lt_of_covBy hc (isBranching_of_not_isMax hc.lt.not_isMax)).2 ⟨hq, hcq⟩
 
 end PlanarSyntacticObject
 
