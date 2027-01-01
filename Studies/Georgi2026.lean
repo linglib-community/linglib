@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Composition.Compositionality
+public import Linglib.Core.ModelTheory.ManySorted.Semantics
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.ModelTheory.Semantics
@@ -20,8 +20,9 @@ function: a bound variable denotes the projection to the last place where it sta
 sequence, a free variable or a constant denotes a constant function, and a quantifier removes the
 last argument. No assignment of values to variables is shifted.
 
-This semantics is generally compositional, and at the empty sequence it gives a formula the truth
-conditions of Tarski's semantics. The bound variables of a formula serve only to say which argument
+Each syntactic rule denotes one function on values, the same in every context, so this semantics is
+generally compositional. At the empty sequence it gives a formula the truth conditions of Tarski's
+semantics. The bound variables of a formula serve only to say which argument
 is meant: in a context of $n$ variables, a formula denotes what the corresponding formula of mathlib
 with $n$ indexed variables does, so alphabetic variants are synonymous. A variable of the
 context that does not occur in a formula can be replaced by another without effect.
@@ -70,6 +71,69 @@ namespace Georgi2026
 local infixl:67 " ⌢ " => Fin.snoc (α := fun _ ↦ _)
 
 variable {𝓛 : FirstOrder.Language.{0, 0}} {Var D : Type}
+
+/-! ### Linguistic contexts -/
+
+section ContextTyping
+
+open Term
+
+variable {S : Type} {L : ManySorted.Language.{0, 0} S} {α : S → Type} {E : S → Type} {K : Type}
+
+/-- A *context typing* gives the type of the context of each immediate part of a complex
+expression, from the type of the context of the whole. -/
+structure ContextTyping (L : ManySorted.Language.{0, 0} S) (α : S → Type) (K : Type) where
+  /-- The type of the context of the part at a place. -/
+  child {σ : Signature S} {t : S} (f : L.Functions σ t) (r : L.Term α σ) {s : S}
+    (p : σ.Place s) (k : K) : K
+  /-- The context of a part does not depend on the part. -/
+  child_congr {σ : Signature S} {t : S} (f : L.Functions σ t) {r r' : L.Term α σ} {s : S}
+    (p : σ.Place s) (k : K)
+    (h : ∀ {s' : S} (q : σ.Place s'), (⟨s', q⟩ : Sigma σ.Place) ≠ ⟨s, p⟩ → proj q r = proj q r') :
+    child f r p k = child f r' p k
+
+namespace ContextTyping
+
+variable (T : ContextTyping L α K)
+
+/-- A context typing is *austere* if the type of the context of a part depends on the rule and the
+place of the part, and not on the other parts. -/
+def IsAustere : Prop :=
+  ∀ ⦃σ : Signature S⦄ ⦃t : S⦄ (f : L.Functions σ t) (r r' : L.Term α σ) ⦃s : S⦄ (p : σ.Place s),
+    T.child f r p = T.child f r' p
+
+/-- A meaning relative to context types is *generally compositional* if two expressions built by
+one rule, each in a context of its own, have the same value whenever their parts do. -/
+def IsGenerallyCompositional (μ : ∀ ⦃s : S⦄, K → L.Term α (.of s) → E s) : Prop :=
+  ∀ ⦃σ : Signature S⦄ ⦃t : S⦄ (f : L.Functions σ t) (r r' : L.Term α σ) (k k' : K),
+    (∀ {s : S} (p : σ.Place s),
+      μ (T.child f r p k) (proj p r) = μ (T.child f r' p k') (proj p r')) →
+    μ k (func f r) = μ k' (func f r')
+
+/-- A meaning is generally compositional *within* contexts if two expressions built by one rule,
+in contexts of one type, have the same value whenever their parts do. -/
+def IsGenerallyCompositionalWithin (μ : ∀ ⦃s : S⦄, K → L.Term α (.of s) → E s) : Prop :=
+  ∀ ⦃σ : Signature S⦄ ⦃t : S⦄ (f : L.Functions σ t) (r r' : L.Term α σ) (k : K),
+    (∀ {s : S} (p : σ.Place s),
+      μ (T.child f r p k) (proj p r) = μ (T.child f r' p k) (proj p r')) →
+    μ k (func f r) = μ k (func f r')
+
+variable {T} {μ : ∀ ⦃s : S⦄, K → L.Term α (.of s) → E s}
+
+-- If the contexts of the parts determine the context of the whole, then a meaning that is generally
+-- compositional within contexts becomes generally compositional when the context type is recorded
+-- in the value.
+theorem IsGenerallyCompositionalWithin.pair (h : T.IsGenerallyCompositionalWithin μ)
+    (hT : ∀ ⦃σ : Signature S⦄ ⦃t : S⦄ (f : L.Functions σ t) (r r' : L.Term α σ) (k k' : K),
+      (∀ {s : S} (p : σ.Place s), T.child f r p k = T.child f r' p k') → k = k') :
+    T.IsGenerallyCompositional (E := fun s ↦ K × E s) fun _ k t ↦ (k, μ k t) := by
+  intro σ t f r r' k k' H
+  obtain rfl := hT f r r' k k' fun p ↦ congrArg Prod.fst (H p)
+  exact Prod.ext rfl (h f r r' k fun p ↦ congrArg Prod.snd (H p))
+
+end ContextTyping
+
+end ContextTyping
 
 /-! ### The language -/
 
@@ -265,94 +329,69 @@ def value (C : Clauses Var D) ⦃s : Cat⦄ (k : Context Var D) (t : Expr 𝓛 V
 
 /-! ### General compositionality -/
 
-section Lift
+/-- The functions on values that the rules denote, the same in every context. -/
+@[instance_reducible] def rules (𝓛 : FirstOrder.Language.{0, 0}) (D : Type) [𝓛.Structure D] :
+    (grammar 𝓛).Structure fun s ↦ Option (Σ n : ℕ, (Fin n → D) → Val D s) where
+  funMap
+    | .ofVar, x => x
+    | .pred₁ π, t => t.map fun ⟨n, a⟩ ↦ ⟨n, fun o ↦ RelMap π ![a o]⟩
+    | .pred₂ π, (t, u) => t.bind fun ⟨n, a⟩ ↦ u.bind fun ⟨m, b⟩ ↦
+        if h : m = n then some ⟨n, fun o ↦ RelMap π ![a o, b (o ∘ Fin.cast h)]⟩ else none
+    | .neg, φ => φ.map fun ⟨n, p⟩ ↦ ⟨n, fun o ↦ ¬ p o⟩
+    | .conj, (φ, ψ) => φ.bind fun ⟨n, p⟩ ↦ ψ.bind fun ⟨m, q⟩ ↦
+        if h : m = n then some ⟨n, fun o ↦ p o ∧ q (o ∘ Fin.cast h)⟩ else none
+    | .quant q, (_, φ) => φ.bind fun
+        | ⟨0, _⟩ => none
+        | ⟨n + 1, p⟩ => some ⟨n, fun o ↦ q.eval fun d ↦ p (o ⌢ d)⟩
 
-variable {X Y Z : ℕ → Type} {n m : ℕ}
-
-private theorem lift₁ (F : ∀ n, X n → Y n) {x : Option (X n)} {y : Option (X m)}
-    (h : x.map (Sigma.mk n) = y.map (Sigma.mk m)) :
-    (x.map (F n)).map (Sigma.mk n) = (y.map (F m)).map (Sigma.mk m) := by
-  rcases x with _ | x <;> rcases y with _ | y <;> cases h <;> rfl
-
-private theorem lift₂ (F : ∀ n, X n → Y n → Z n) {x : Option (X n)} {y : Option (X m)}
-    {x' : Option (Y n)} {y' : Option (Y m)} (h : x.map (Sigma.mk n) = y.map (Sigma.mk m))
-    (h' : x'.map (Sigma.mk n) = y'.map (Sigma.mk m)) :
-    (x.bind fun a ↦ x'.map (F n a)).map (Sigma.mk n) =
-      (y.bind fun a ↦ y'.map (F m a)).map (Sigma.mk m) := by
-  rcases x with _ | x <;> rcases y with _ | y <;> cases h
-  · rfl
-  · rcases x' with _ | x' <;> rcases y' with _ | y' <;> cases h' <;> rfl
-
-private theorem liftSucc (F : ∀ n, X (n + 1) → Y n) {x : Option (X (n + 1))}
-    {y : Option (X (m + 1))} (h : x.map (Sigma.mk (n + 1)) = y.map (Sigma.mk (m + 1))) :
-    (x.map (F n)).map (Sigma.mk n) = (y.map (F m)).map (Sigma.mk m) := by
-  rcases x with _ | x <;> rcases y with _ | y <;> cases h <;> rfl
-
-end Lift
+-- The value of a complex expression in a context is that of the rule at the values of the parts in
+-- theirs.
+theorem value_func {C : Clauses Var D} (hC : ∀ {n : ℕ} (c : Fin n → Var) p, C.atomic c p = p)
+    {σ : Signature Cat} {t : Cat} (f : Rule 𝓛 σ t) (r : (grammar 𝓛).Term (Atom 𝓛 Var) σ)
+    (k : Context Var D) (a : σ.Interpret fun s ↦ Option (Σ n : ℕ, (Fin n → D) → Val D s))
+    (ha : ∀ {s : Cat} (p : σ.Place s),
+      p.val a = value C ((boundTyping 𝓛 Var D).child f r p k) (Term.proj p r)) :
+    value C k (.func f r) = (rules 𝓛 D).funMap f a := by
+  cases f with
+  | ofVar | pred₁ | neg =>
+    rcases k with ⟨g, c⟩ | _
+    · obtain rfl : a = (den C g r c).map (Sigma.mk _) := ha .here
+      simp only [value, denIn, den, hC]
+      cases den C g r c <;> rfl
+    · obtain rfl : a = none := ha .here
+      rfl
+  | pred₂ | conj =>
+    cases r with | prod t u =>
+    obtain ⟨a, b⟩ := a
+    rcases k with ⟨g, c⟩ | _
+    · obtain rfl : a = (den C g t c).map (Sigma.mk _) := ha (.left .here)
+      obtain rfl : b = (den C g u c).map (Sigma.mk _) := ha (.right .here)
+      simp only [value, denIn, den, hC]
+      cases den C g t c <;> cases den C g u c <;> first | rfl | (symm; exact dite_eq_left rfl)
+    · obtain rfl : a = none := ha (.left .here)
+      rfl
+  | quant q =>
+    cases r with | prod x φ =>
+    obtain ⟨a, b⟩ := a
+    rcases k with ⟨g, c⟩ | _
+    · obtain rfl : b = (den C g φ (c ⌢ name x)).map (Sigma.mk _) := ha (.right .here)
+      simp only [value, denIn, den]
+      cases den C g φ (c ⌢ name x) <;> rfl
+    · obtain rfl : b = none := ha (.right .here)
+      rfl
 
 /-- Whatever place a variable is bound at, the semantics with the clause (S1) for atomic formulas
 is generally compositional. -/
 theorem isGenerallyCompositional_value {C : Clauses Var D}
     (hC : ∀ {n : ℕ} (c : Fin n → Var) p, C.atomic c p = p) :
-    (boundTyping 𝓛 Var D).IsGenerallyCompositional (value C) := by
-  intro σ t f r r' k k' H
-  cases f with
-  | ofVar =>
-    have e (k : Context Var D) (t : Expr 𝓛 Var .var) : denIn C k (.func .ofVar t) =
-      (denIn C k t : Option ((Fin k.arity → D) → D)) := by cases k <;> simp [denIn, den]
-    simp only [value, e]
-    exact H .here
-  | pred₁ π =>
-    have e (k : Context Var D) (t : Expr 𝓛 Var .term) : denIn C k (.func (.pred₁ π) t) =
-      (denIn C k t).map fun a o ↦ RelMap π ![a o] := by cases k <;> simp [denIn, den, hC]
-    simp only [value, e]
-    exact lift₁ (X := fun n ↦ (Fin n → D) → D) (Y := fun n ↦ (Fin n → D) → Prop)
-      (fun n a o ↦ RelMap π ![a o]) (H .here)
-  | pred₂ π =>
-    cases r with | prod a b =>
-    cases r' with | prod a' b' =>
-    have e (k : Context Var D) (t u : Expr 𝓛 Var .term) :
-        denIn C k (.func (.pred₂ π) (.prod t u)) = (denIn C k t).bind fun a ↦
-          (denIn C k u).map fun b o ↦ RelMap π ![a o, b o] := by
-      cases k <;> simp [denIn, den, hC]
-    simp only [value, e]
-    exact lift₂ (X := fun n ↦ (Fin n → D) → D) (Y := fun n ↦ (Fin n → D) → D)
-      (Z := fun n ↦ (Fin n → D) → Prop) (fun n a b o ↦ RelMap π ![a o, b o])
-      (H (.left .here)) (H (.right .here))
-  | neg =>
-    have e (k : Context Var D) (φ : Expr 𝓛 Var .form) : denIn C k (.func .neg φ) =
-      (denIn C k φ).map fun p o ↦ ¬ p o := by cases k <;> simp [denIn, den]
-    simp only [value, e]
-    exact lift₁ (X := fun n ↦ (Fin n → D) → Prop) (Y := fun n ↦ (Fin n → D) → Prop)
-      (fun n p o ↦ ¬ p o) (H .here)
-  | conj =>
-    cases r with | prod a b =>
-    cases r' with | prod a' b' =>
-    have e (k : Context Var D) (φ ψ : Expr 𝓛 Var .form) :
-        denIn C k (.func .conj (.prod φ ψ)) = (denIn C k φ).bind fun p ↦
-          (denIn C k ψ).map fun q o ↦ p o ∧ q o := by
-      cases k <;> simp [denIn, den]
-    simp only [value, e]
-    exact lift₂ (X := fun n ↦ (Fin n → D) → Prop) (Y := fun n ↦ (Fin n → D) → Prop)
-      (Z := fun n ↦ (Fin n → D) → Prop) (fun n p q o ↦ p o ∧ q o)
-      (H (.left .here)) (H (.right .here))
-  | quant q =>
-    cases r with | prod x φ =>
-    cases r' with | prod x' φ' =>
-    have e {n : ℕ} g (c : Fin n → Var) (x : Expr 𝓛 Var .var) (φ : Expr 𝓛 Var .form) :
-        denIn C (.scope g c) (.func (.quant q) (.prod x φ)) =
-          (denIn C (.scope g (c ⌢ name x)) φ).map fun p o ↦ q.eval fun d ↦ p (o ⌢ d) := by
-      simp only [denIn, den]; rfl
-    have h := H (.right .here)
-    have L {n m : ℕ} {x : Option ((Fin (n + 1) → D) → Prop)}
-        {y : Option ((Fin (m + 1) → D) → Prop)} :=
-      liftSucc (X := fun n ↦ (Fin n → D) → Prop) (Y := fun n ↦ (Fin n → D) → Prop)
-        (x := x) (y := y) fun n p o ↦ q.eval fun d ↦ p (o ⌢ d)
-    rcases k with ⟨g, c⟩ | _ <;> rcases k' with ⟨g', c'⟩ | _ <;> simp only [value, e]
-    · exact L h
-    · exact L (m := 0) (y := none) h
-    · exact L (n := 0) (x := none) h
-    · rfl
+    (boundTyping 𝓛 Var D).IsGenerallyCompositional (value C) := fun σ _ f r r' k k' h ↦ by
+  obtain ⟨a, ha⟩ : ∃ a : σ.Interpret fun s ↦ Option (Σ n : ℕ, (Fin n → D) → Val D s),
+      ∀ {s : Cat} (p : σ.Place s),
+        p.val a = value C ((boundTyping 𝓛 Var D).child f r p k) (Term.proj p r) := by
+    cases f with
+    | ofVar | pred₁ | neg => exact ⟨_, fun p ↦ by cases p; rfl⟩
+    | pred₂ | conj | quant => exact ⟨(_, _), fun p ↦ by rcases p with _ | ⟨⟨⟩⟩ | ⟨⟨⟩⟩ <;> rfl⟩
+  rw [value_func hC f r k a ha, value_func hC f r' k' a fun p ↦ (ha p).trans (h p)]
 
 -- Whatever the clauses, the semantics is generally compositional within contexts.
 theorem isGenerallyCompositionalWithin_value (C : Clauses Var D) :
@@ -385,7 +424,7 @@ theorem isGenerallyCompositionalWithin_value (C : Clauses Var D) :
 -- to the value.
 theorem isGenerallyCompositional_pair (C : Clauses Var D) :
     (boundTyping 𝓛 Var D).IsGenerallyCompositional
-      (D := fun s ↦ Context Var D × Option (Σ n : ℕ, (Fin n → D) → Val D s))
+      (E := fun s ↦ Context Var D × Option (Σ n : ℕ, (Fin n → D) → Val D s))
       fun _ k t ↦ (k, value C k t) := by
   refine (isGenerallyCompositionalWithin_value C).pair fun σ t f r r' k k' h ↦ ?_
   cases f with
@@ -527,10 +566,6 @@ def atomVal : ∀ {s : Cat}, Atom 𝓛 Var s → TVal Var D s
 
 /-- The value of an expression in Tarski's semantics. -/
 def sat {s : Cat} (t : Expr 𝓛 Var s) : TVal Var D s := t.realize (tarski 𝓛 Var D) atomVal
-
-theorem isCompositional_sat :
-    IsCompositional (L := grammar 𝓛) (α := Atom 𝓛 Var) (D := TVal Var D) fun _ t ↦ sat t :=
-  isCompositional_realize _ _
 
 /-- The assignment that gives the variables of a sequence the values `o` and the others
 those of `w`. -/
