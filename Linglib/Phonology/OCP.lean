@@ -167,6 +167,51 @@ theorem reverse_mergeAppend (xs ys : List α) :
     rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩ <;> rcases ys with _ | ⟨y, ys⟩ <;> simp_all
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h), List.reverse_append]
 
+theorem mergeAppend_of_forall (h : ∀ a ∈ xs.getLast?, a ∉ ys.head?) :
+    mergeAppend xs ys = xs ++ ys := by
+  unfold mergeAppend
+  split_ifs with hs
+  · rcases ys with _ | ⟨y, ys⟩
+    · rfl
+    · exact absurd rfl (h y (by simp [hs]))
+  · rfl
+
+theorem mergeOffset_of_forall (h : ∀ a ∈ xs.getLast?, a ∉ ys.head?) :
+    mergeOffset xs ys = xs.length := by
+  have := length_mergeAppend xs ys
+  rw [mergeAppend_of_forall h, List.length_append] at this
+  omega
+
+@[simp] theorem mergeAppend_toList_getLast? (xs : List α) :
+    mergeAppend xs xs.getLast?.toList = xs := by
+  rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩ <;> simp [mergeAppend]
+
+theorem drop_mergeAppend (xs ys : List α) :
+    (mergeAppend xs ys).drop (xs.length - 1) = mergeAppend xs.getLast?.toList ys := by
+  rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩
+  · simp
+  · rw [List.concat_eq_append, mergeAppend, List.getLast?_concat, mergeAppend]
+    simp only [Option.toList_some, List.getLast?_singleton]
+    split_ifs <;> simp
+
+theorem mergeOffset_eq_add (xs ys : List α) :
+    mergeOffset xs ys = xs.length - 1 + mergeOffset xs.getLast?.toList ys := by
+  rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩
+  · simp
+  · rw [List.concat_eq_append, mergeOffset, List.getLast?_concat, mergeOffset]
+    simp only [Option.toList_some, List.getLast?_singleton]
+    split_ifs <;> simp
+
+theorem mergeAppend_take_succ_drop {n : ℕ} (h : n < xs.length) :
+    mergeAppend (xs.take (n + 1)) (xs.drop n) = xs := by
+  rw [mergeAppend, ite_eq_left (by simp [List.getLast?_take, h]), List.tail_drop,
+    List.take_append_drop]
+
+theorem mergeOffset_take_succ_drop {n : ℕ} (h : n < xs.length) :
+    mergeOffset (xs.take (n + 1)) (xs.drop n) = n := by
+  rw [mergeOffset, ite_eq_left (by simp [List.getLast?_take, h]), List.length_take]
+  omega
+
 theorem mergeAppend_assoc (xs ys zs : List α) :
     mergeAppend (mergeAppend xs ys) zs = mergeAppend xs (mergeAppend ys zs) := by
   rcases eq_or_ne ys [] with rfl | hys

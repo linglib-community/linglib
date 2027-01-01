@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Algebra.Group.Submonoid.Operations
 public import Linglib.Phonology.Autosegmental.OCP
 
 /-!
@@ -24,6 +25,8 @@ merging concatenation.
 ## Main definitions
 
 * `AR.WithMerge m τ`: representations under merging concatenation at melody tier `m`, a monoid.
+* `AR.WithMerge.noCrossing`, `AR.WithMerge.clean`: the representations that obey the NCC, and the
+  OCP-clean ones, as submonoids.
 * `AR.WithMerge.collapseHom`: the collapse, as a monoid hom from bridging concatenation.
 * `AR.WithMerge.realize m g w`: the merging concatenation of the primitives of a string of symbols.
 
@@ -249,21 +252,25 @@ theorem isCleanAt_ofMerge_mul (hX : (ofMerge X).IsCleanAt m) (hY : (ofMerge Y).I
     (ofMerge (X * Y)).IsCleanAt m := by
   simpa [AR.IsCleanAt] using OCP.isClean_mergeAppend hX hY
 
-/-- Over primitives obeying the NCC, every realization by merging concatenation obeys it
-([jardine-heinz-2015] Theorem 4). -/
-theorem noCrossing_ofMerge_prod {l : List (WithMerge m τ)}
-    (h : ∀ X ∈ l, (ofMerge X).NoCrossing) :
-    (ofMerge l.prod).NoCrossing :=
-  List.prod_induction (fun X ↦ (ofMerge X).NoCrossing) (fun _ _ ↦ noCrossing_ofMerge_mul)
-    AR.NoCrossing.one h
+variable (m τ) in
+/-- The representations that obey the No-Crossing Constraint, as a submonoid under merging
+concatenation ([jardine-heinz-2015] Theorem 4). -/
+def noCrossing : Submonoid (WithMerge m τ) where
+  carrier := {X | (ofMerge X).NoCrossing}
+  mul_mem' := noCrossing_ofMerge_mul
+  one_mem' := AR.NoCrossing.one
 
-/-- Over OCP-clean primitives, every realization by merging concatenation is OCP-clean
+@[simp] theorem mem_noCrossing : X ∈ noCrossing τ m ↔ (ofMerge X).NoCrossing := .rfl
+
+variable (m τ) in
+/-- The OCP-clean representations, as a submonoid under merging concatenation
 ([jardine-heinz-2015] Theorem 5). -/
-theorem isCleanAt_ofMerge_prod {l : List (WithMerge m τ)}
-    (h : ∀ X ∈ l, (ofMerge X).IsCleanAt m) :
-    (ofMerge l.prod).IsCleanAt m :=
-  List.prod_induction (fun X ↦ (ofMerge X).IsCleanAt m) (fun _ _ ↦ isCleanAt_ofMerge_mul)
-    (by simp [AR.IsCleanAt]) h
+def clean : Submonoid (WithMerge m τ) where
+  carrier := {X | (ofMerge X).IsCleanAt m}
+  mul_mem' := isCleanAt_ofMerge_mul
+  one_mem' := by simp [AR.IsCleanAt]
+
+@[simp] theorem mem_clean : X ∈ clean τ m ↔ (ofMerge X).IsCleanAt m := .rfl
 
 /-! ### Collapse as a homomorphism -/
 
@@ -318,6 +325,28 @@ def collapseHom : AR τ →* WithMerge m τ where
 theorem collapseHom_of_isCleanAt {X : AR τ} (h : X.IsCleanAt m) :
     collapseHom m X = (toMerge X : WithMerge m τ) :=
   congrArg toMerge h.collapse_eq
+
+/-- The OCP-clean representations are the collapses. -/
+theorem mrange_collapseHom : MonoidHom.mrange (collapseHom m (τ := τ)) = clean τ m := by
+  ext X
+  exact ⟨by rintro ⟨Y, rfl⟩; exact isCleanAt_collapse, fun h ↦ ⟨_, collapseHom_of_isCleanAt h⟩⟩
+
+/-- Where no labels match at the seam, the merging concatenation is the bridging one. -/
+theorem toMerge_mul_toMerge {X Y : AR τ}
+    (h : ∀ a ∈ (X.word m).getLast?, a ∉ (Y.word m).head?) :
+    (toMerge X * toMerge Y : WithMerge m τ) = toMerge (X * Y) := by
+  have ho (i : ι) : offset (toMerge X : WithMerge m τ) (toMerge Y) i = (X.word i).length := by
+    rcases eq_or_ne i m with rfl | hi
+    · simp [offset, OCP.mergeOffset_of_forall h]
+    · simp [offset, hi]
+  refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
+  · rcases eq_or_ne i m with rfl | hi
+    · simp [OCP.mergeAppend_of_forall h]
+    · simp [hi]
+  · simp only [link_ofMerge_mul, ho, AR.link_mul]
+    refine or_congr_right ⟨?_, fun ⟨hp, hq, hl⟩ ↦ ⟨_, _, hl, by omega, by omega⟩⟩
+    rintro ⟨p, q, hl, rfl, rfl⟩
+    exact ⟨by omega, by omega, by simpa using hl⟩
 
 /-- Over OCP-clean primitives, the realization by merging concatenation is the collapsed
 realization. -/
