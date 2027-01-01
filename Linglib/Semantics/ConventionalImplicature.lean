@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Control.Monad.Writer
+public import Mathlib.Control.Monad.Writer
 public import Mathlib.Algebra.Ring.BooleanRing
 public import Mathlib.Order.CompleteBooleanAlgebra
 
@@ -64,18 +64,18 @@ instance : LawfulMonad (TwoDim W) :=
   inferInstanceAs (LawfulMonad (Writer (AsBoolRing (W → Prop))))
 
 /-- The meaning with at-issue value `a` and not-at-issue content `n`. -/
-protected def mk (a : α) (n : W → Prop) : TwoDim W α := Writer.mk a (toBoolRing n)
+protected def mk (a : α) (n : W → Prop) : TwoDim W α := WriterT.mk (a, toBoolRing n)
 
 /-- The at-issue value. -/
-def atIssue (p : TwoDim W α) : α := Writer.val p
+def atIssue (p : TwoDim W α) : α := (WriterT.run p).1
 
 /-- The not-at-issue content. -/
-def notAtIssue (p : TwoDim W α) : W → Prop := ofBoolRing (Writer.log p)
+def notAtIssue (p : TwoDim W α) : W → Prop := ofBoolRing (WriterT.run p).2
 
 @[ext]
 protected theorem ext {p q : TwoDim W α} (ha : p.atIssue = q.atIssue)
     (hn : p.notAtIssue = q.notAtIssue) : p = q :=
-  Writer.ext ha (ofBoolRing_inj.mp hn)
+  WriterT.ext _ _ (Prod.ext ha (ofBoolRing_inj.mp hn))
 
 @[simp] theorem atIssue_mk (a : α) (n : W → Prop) : (TwoDim.mk a n).atIssue = a := rfl
 
@@ -113,34 +113,6 @@ content of its parts. -/
 
 @[simp] theorem notAtIssue_bind (p : TwoDim W α) (f : α → TwoDim W β) :
     (p >>= f).notAtIssue = p.notAtIssue ⊓ (f p.atIssue).notAtIssue := rfl
-
-/-! ### Sets of implicatures -/
-
-/-- The meet of a set of propositions, as a monoid homomorphism from sets under union to
-propositions under meet. -/
-def sInfMonoidHom (W : Type u) : Writer.SetLog (W → Prop) →* AsBoolRing (W → Prop) where
-  toFun s := toBoolRing (sInf s.toAdd.toSet)
-  map_one' := by simp
-  map_mul' s t := by simp [sInf_union]
-
-/-- A computation that logs a set of not-at-issue propositions denotes the two-dimensional
-meaning whose not-at-issue content is their meet. -/
-def ofSetLog (m : Writer (Writer.SetLog (W → Prop)) α) : TwoDim W α :=
-  WriterT.adapt (sInfMonoidHom W) m
-
-@[simp] theorem atIssue_ofSetLog (m : Writer (Writer.SetLog (W → Prop)) α) :
-    (ofSetLog m).atIssue = m.val := rfl
-
-@[simp] theorem notAtIssue_ofSetLog (m : Writer (Writer.SetLog (W → Prop)) α) :
-    (ofSetLog m).notAtIssue = sInf m.logSet := rfl
-
-@[simp] theorem ofSetLog_pure (a : α) : ofSetLog (pure a : Writer _ α) = (pure a : TwoDim W α) :=
-  WriterT.adapt_pure _ a
-
-theorem ofSetLog_bind (m : Writer (Writer.SetLog (W → Prop)) α)
-    (f : α → Writer (Writer.SetLog (W → Prop)) β) :
-    ofSetLog (m >>= f) = ofSetLog m >>= fun a ↦ ofSetLog (f a) :=
-  WriterT.adapt_bind _ m f
 
 /-! ### CI application -/
 
