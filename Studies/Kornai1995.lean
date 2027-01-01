@@ -5,9 +5,13 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.NumberTheory.Real.Irrational
 public import Linglib.Core.GroupTheory.FreeGroup.FreeMonoid
-public import Linglib.Phonology.Autosegmental.TwoTier
+public import Linglib.Phonology.Autosegmental.Card
 public import Linglib.Phonology.Tone.Basic
+
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Kornai (1995): Formal Phonology
@@ -18,6 +22,16 @@ Kornai asks for a coding function that writes an autosegmental representation on
 that no code of all well-formed bistrings is both. Two isolated symbols on separate tiers commute,
 so their codes do, and in a free monoid commutation passes through a nonempty string to the codes
 of two symbols of one tier, which do not commute.
+
+A code is *iconic* if, among other things, bistrings of the same length have codes of the same
+length. Kornai argues by counting that no code is invertible onto all strings, iconic, and
+compositional. The number of well-formed bistrings with `n` nodes on each tier grows like
+`(6 + 4√2) ^ n`, beyond the choice of labels. Under an iconic and compositional code the length of
+a code is linear in `n`, so the number of strings of that length grows like a power of an integer.
+Since `6 + 4√2` is irrational the two rates differ, and the proportion of the strings that are codes
+tends to zero. The same holds of the fully associated bistrings, which are one in `2 ^ n` of the
+well-formed ones. An unlabelled bistring can be written with one letter for each pair of nodes
+exactly when the alphabet has twelve letters or more.
 
 The *scanning code* reads the two tiers as the tapes of a coder that starts at their first
 positions. At each pair of positions it records `1` if they are associated and `0` if not, and it
@@ -38,12 +52,19 @@ multiplicative map on the well-formed bistrings that end in an association.
   Kornai's coder leaves open; the definition then advances the lower tape.
 * The triple code is defined from the scanning code, as Kornai obtains it, by a transducer that
   reads the scanning code and the two words.
+* The counting argument uses only the lengths of codes, so its hypothesis is that the code of a
+  concatenation is as long as the codes of its parts and a constant string together. By Wiebe's
+  theorem no invertible code is compositional outright, and the hypothesis on lengths can be met.
+* Kornai obtains the growth of the two counts from their generating functions. Here the counts are
+  multiples of the Delannoy numbers, whose growth follows from their expression by binomial
+  coefficients and the Cauchy-Schwarz inequality. The number of letters needed for an unlabelled
+  bistring and the vanishing proportion are consequences drawn here.
 
 ## TODO
 
-Kornai also argues that no code is at once fully invertible, compositional, and iconic, from the
-asymptotic number of well-formed bistrings with a given number of nodes on each tier. That count
-is not formalized, nor is the characterization of the strings that are codes.
+Kornai extends the counting argument to *proper* bistrings, in which the nodes associated to a given
+node are consecutive. Their growth rate is the root of a quartic polynomial. That case is not
+formalized, nor is the characterization of the strings that are codes.
 
 ## References
 
@@ -73,6 +94,278 @@ theorem not_injective_of_mulHom {α : Type*} [Nontrivial (τ upper)] [Nonempty (
     (h.comp fun _ _ hvw ↦ AR.ofWordsHom_injective (congrArg Subtype.val hvw))
 
 end
+
+/-! ### The number of well-formed bistrings -/
+
+section Counting
+
+open Filter Finset
+
+universe u
+
+variable {α β : Type u}
+
+variable (α β) in
+/-- The well-formed bistrings with `n` nodes on each tier. -/
+def squares (n : ℕ) : Set (AR (TwoTier α β)) :=
+  {X | X.NoCrossing ∧ (X.word upper).length = n ∧ (X.word lower).length = n}
+
+variable (α β) in
+/-- The fully associated well-formed bistrings with `n` nodes on each tier. -/
+def fullSquares (n : ℕ) : Set (AR (TwoTier α β)) :=
+  {X | (X.NoCrossing ∧ X.NoFloating upper ∧ X.NoFloating lower) ∧
+    (X.word upper).length = n ∧ (X.word lower).length = n}
+
+theorem fullSquares_subset (n : ℕ) : fullSquares α β n ⊆ squares α β n := fun _ h ↦ ⟨h.1.1, h.2⟩
+
+theorem mul_mem_squares {m n : ℕ} {X Y : AR (TwoTier α β)} (hX : X ∈ squares α β m)
+    (hY : Y ∈ squares α β n) : X * Y ∈ squares α β (m + n) :=
+  ⟨hX.1.mul hY.1, by simp [hX.2.1, hY.2.1], by simp [hX.2.2, hY.2.2]⟩
+
+theorem mul_mem_fullSquares {m n : ℕ} {X Y : AR (TwoTier α β)} (hX : X ∈ fullSquares α β m)
+    (hY : Y ∈ fullSquares α β n) : X * Y ∈ fullSquares α β (m + n) :=
+  ⟨⟨hX.1.1.mul hY.1.1, hX.1.2.1.mul hY.1.2.1, hX.1.2.2.mul hY.1.2.2⟩,
+    (mul_mem_squares (fullSquares_subset m hX) (fullSquares_subset n hY)).2⟩
+
+variable [Fintype α] [Fintype β]
+
+instance (n : ℕ) : Finite (squares α β n) := inferInstanceAs (Finite {X : AR (TwoTier α β) //
+  X.NoCrossing ∧ (X.word upper).length = n ∧ (X.word lower).length = n})
+
+variable (α β) in
+theorem card_fullSquares (n : ℕ) : Nat.card (fullSquares α β n) =
+    (Fintype.card α * Fintype.card β) ^ n * #(fullGridChains n n) := by
+  rw [mul_pow, mul_assoc]
+  exact AR.card_noCrossing_noFloating α β n n
+
+variable (α β) in
+theorem card_squares (n : ℕ) : Nat.card (squares α β n) =
+    (2 * (Fintype.card α * Fintype.card β)) ^ n * #(fullGridChains n n) := by
+  refine (AR.card_noCrossing α β n n).trans ?_
+  rw [card_gridChains_self]
+  ring
+
+/-- (45): of the well-formed bistrings with `n` nodes on each tier, one in `2 ^ n` is fully
+associated. -/
+theorem card_squares_eq (n : ℕ) :
+    Nat.card (squares α β n) = 2 ^ n * Nat.card (fullSquares α β n) := by
+  rw [card_squares, card_fullSquares]
+  ring
+
+-- the first values of the two counts
+example : (List.range 7).map (fun n ↦ 2 ^ (n + 1) * Nat.delannoy n n) =
+    [2, 12, 104, 1008, 10272, 107712, 1150592] := by
+  simp only [Nat.delannoy_eq_sum]
+  decide
+
+theorem card_squares_unit (n : ℕ) :
+    Nat.card (squares Unit Unit (n + 1)) = 2 ^ (n + 1) * Nat.delannoy n n := by
+  rw [card_squares, card_fullGridChains]
+  simp
+
+/-! ### The counting argument -/
+
+/-- A code `f` of the bistrings in `S n`, for each number `n` of nodes, that is invertible on them,
+iconic in that bistrings with the same number of nodes have codes of the same length, and
+compositional as far as length goes: the code of a concatenation is as long as the two codes and a
+constant string of length `s`. -/
+structure IsIconicCode {A X : Type*} [Mul X] (S : ℕ → Set X) (f : X → List A) (s : ℕ) : Prop where
+  injOn (n : ℕ) : Set.InjOn f (S n)
+  length_eq {n : ℕ} {x y : X} (hx : x ∈ S n) (hy : y ∈ S n) : (f x).length = (f y).length
+  length_mul {m n : ℕ} {x y : X} (hm : m ≠ 0) (hn : n ≠ 0) (hx : x ∈ S m) (hy : y ∈ S n) :
+    (f (x * y)).length = (f x).length + (f y).length + s
+
+private theorem irrational_rate {q : ℕ} (hq : q ≠ 0) : Irrational (q * (1 + √2) ^ 2) := by
+  have h : (1 + √2) ^ 2 = ((3 : ℕ) : ℝ) + ((2 : ℕ) : ℝ) * √2 := by
+    have := Real.sq_sqrt (zero_le_two (α := ℝ))
+    push_cast
+    linear_combination this
+  rw [h]
+  exact ((irrational_sqrt_two.natCast_mul two_ne_zero).natCast_add 3).natCast_mul hq
+
+/-- A natural number whose powers bound a sequence with an irrational rate exceeds the rate. -/
+private theorem rate_lt {q K : ℕ} (hq : q ≠ 0)
+    (h : ∀ n, q ^ (n + 1) * Nat.delannoy n n ≤ K ^ (n + 1)) : q * (1 + √2) ^ 2 < (K : ℝ) := by
+  refine lt_of_le_of_ne (not_lt.1 fun hlt ↦ ?_) fun he ↦ irrational_rate hq ⟨K, by simp [he]⟩
+  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hq
+  have hρ : (0 : ℝ) < q * (1 + √2) ^ 2 := by positivity
+  have hr₀ : 0 ≤ (K : ℝ) / (q * (1 + √2) ^ 2) := by positivity
+  have hr₁ : (K : ℝ) / (q * (1 + √2) ^ 2) < 1 := (div_lt_one hρ).2 hlt
+  have key (n : ℕ) : 1 ≤ K * ((n + 1) * ((K : ℝ) / (q * (1 + √2) ^ 2)) ^ n) := by
+    rw [div_pow, mul_div_assoc', mul_div_assoc', le_div_iff₀ (by positivity), one_mul]
+    have h₁ : (q : ℝ) ^ (n + 1) * Nat.delannoy n n ≤ K ^ (n + 1) := by exact_mod_cast h n
+    have h₂ : (q : ℝ) ^ n ≤ q ^ (n + 1) := pow_le_pow_right₀ hq' n.le_succ
+    calc (q * (1 + √2) ^ 2 : ℝ) ^ n = q ^ n * ((1 + √2) ^ 2) ^ n := mul_pow _ _ _
+      _ ≤ q ^ (n + 1) * ((n + 1) * Nat.delannoy n n) := by
+        gcongr
+        exact Nat.le_delannoy_self n
+      _ = (n + 1) * (q ^ (n + 1) * Nat.delannoy n n) := by ring
+      _ ≤ (n + 1) * K ^ (n + 1) := by gcongr
+      _ = K * ((n + 1) * K ^ n) := by ring
+  have hlim := ((tendsto_self_mul_const_pow_of_lt_one hr₀ hr₁).add
+    (tendsto_pow_atTop_nhds_zero_of_lt_one hr₀ hr₁)).const_mul (K : ℝ)
+  simp only [add_zero, mul_zero] at hlim
+  have := ge_of_tendsto' hlim fun n ↦ by simpa only [add_mul, one_mul] using key n
+  exact absurd this (by norm_num)
+
+namespace IsIconicCode
+
+variable {A X : Type*} [Fintype A] [Monoid X] {S : ℕ → Set X} {f : X → List A} {s q : ℕ}
+
+private theorem card_le (hf : IsIconicCode S f s) {n : ℕ} {x : X} (hx : x ∈ S n) :
+    Nat.card (S n) ≤ Fintype.card A ^ (f x).length := by
+  rw [← card_vector, ← Nat.card_eq_fintype_card]
+  exact Nat.card_le_card_of_injective
+    (fun y : S n ↦ (⟨f y, hf.length_eq y.2 hx⟩ : List.Vector A (f x).length))
+    fun y z h ↦ Subtype.ext (hf.injOn n y.2 z.2 (congrArg Subtype.val h))
+
+omit [Fintype A] in
+private theorem length_pow (hf : IsIconicCode S f s)
+    (hS : ∀ {m n x y}, x ∈ S m → y ∈ S n → x * y ∈ S (m + n)) {x : X} (hx : x ∈ S 1) (n : ℕ) :
+    x ^ (n + 1) ∈ S (n + 1) ∧ (f (x ^ (n + 1))).length + s = ((f x).length + s) * (n + 1) := by
+  induction n with
+  | zero => simpa using hx
+  | succ n ih =>
+    rw [pow_succ x (n + 1)]
+    refine ⟨hS ih.1 hx, ?_⟩
+    rw [hf.length_mul n.succ_ne_zero one_ne_zero ih.1 hx, mul_add_one, ← ih.2]
+    omega
+
+variable [Nonempty A]
+
+private theorem rate_lt_card_pow (hf : IsIconicCode S f s)
+    (hS : ∀ {m n x y}, x ∈ S m → y ∈ S n → x * y ∈ S (m + n)) (hq : q ≠ 0)
+    (hc : ∀ n, Nat.card (S (n + 1)) = q ^ (n + 1) * Nat.delannoy n n) {x : X} (hx : x ∈ S 1) :
+    q * (1 + √2) ^ 2 < (Fintype.card A : ℝ) ^ ((f x).length + s) := by
+  rw [← Nat.cast_pow]
+  refine rate_lt hq fun n ↦ ?_
+  obtain ⟨hmem, hlen⟩ := hf.length_pow hS hx n
+  rw [← hc, ← pow_mul, ← hlen]
+  exact (hf.card_le hmem).trans (Nat.pow_le_pow_right Fintype.card_pos (Nat.le_add_right _ _))
+
+private theorem tendsto_card_div (hf : IsIconicCode S f s)
+    (hS : ∀ {m n x y}, x ∈ S m → y ∈ S n → x * y ∈ S (m + n)) (hq : q ≠ 0)
+    (hc : ∀ n, Nat.card (S (n + 1)) = q ^ (n + 1) * Nat.delannoy n n) {x : ℕ → X}
+    (hx : ∀ n, x n ∈ S n) :
+    Tendsto (fun n ↦ (Nat.card (S n) : ℝ) / Fintype.card A ^ (f (x n)).length) atTop (nhds 0) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  set K : ℝ := (Fintype.card A : ℝ) ^ ((f (x 1)).length + s) with hK
+  have hA : (0 : ℝ) < Fintype.card A := by exact_mod_cast Fintype.card_pos
+  have hK₀ : 0 < K := by positivity
+  have hlt : q * (1 + √2) ^ 2 < K := hf.rate_lt_card_pow hS hq hc (hx 1)
+  have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := q * (1 + √2) ^ 2 / K) (by positivity)
+    ((div_lt_one hK₀).2 hlt)).const_mul ((Fintype.card A : ℝ) ^ s * q / K)
+  rw [mul_zero] at hlim
+  refine squeeze_zero (fun n ↦ by positivity) (fun n ↦ ?_) hlim
+  obtain ⟨hmem, hlen⟩ := hf.length_pow hS (hx 1) n
+  have hpow : (Fintype.card A : ℝ) ^ (f (x (n + 1))).length * Fintype.card A ^ s = K ^ (n + 1) := by
+    rw [← pow_add, hf.length_eq (hx (n + 1)) hmem, hlen, pow_mul]
+  rw [div_le_iff₀ (by positivity), hc]
+  push_cast
+  calc (q : ℝ) ^ (n + 1) * Nat.delannoy n n ≤ q ^ (n + 1) * ((1 + √2) ^ 2) ^ n := by
+        gcongr
+        exact Nat.delannoy_self_le n
+    _ = q / K * (q * (1 + √2) ^ 2 / K) ^ n * K ^ (n + 1) := by
+        have h (r : ℝ) : q / K * r ^ n * K ^ (n + 1) = q * (r * K) ^ n * (K / K) := by ring
+        rw [h, div_mul_cancel₀ _ hK₀.ne', div_self hK₀.ne', mul_pow]
+        ring
+    _ = _ := by rw [← hpow]; ring
+
+end IsIconicCode
+
+variable {A : Type*} [Fintype A] [Nonempty A] [Nonempty α] [Nonempty β]
+  {f : AR (TwoTier α β) → List A} {s : ℕ}
+
+private theorem card_mul_card_ne_zero : Fintype.card α * Fintype.card β ≠ 0 :=
+  mul_ne_zero Fintype.card_ne_zero Fintype.card_ne_zero
+
+/-- A code of the well-formed bistrings that is invertible and iconic, and compositional in length,
+uses a vanishing proportion of the strings: of the strings as long as the code of a bistring with
+`n` nodes on each tier, the proportion that are such codes tends to zero. -/
+theorem tendsto_card_squares_div (hf : IsIconicCode (squares α β) f s) {X : ℕ → AR (TwoTier α β)}
+    (hX : ∀ n, X n ∈ squares α β n) :
+    Tendsto (fun n ↦ (Nat.card (squares α β n) : ℝ) / Fintype.card A ^ (f (X n)).length) atTop
+      (nhds 0) :=
+  hf.tendsto_card_div mul_mem_squares (mul_ne_zero two_ne_zero card_mul_card_ne_zero)
+    (fun n ↦ by rw [card_squares, card_fullGridChains]) hX
+
+/-- Restricting the code to fully associated bistrings makes no difference. -/
+theorem tendsto_card_fullSquares_div (hf : IsIconicCode (fullSquares α β) f s)
+    {X : ℕ → AR (TwoTier α β)} (hX : ∀ n, X n ∈ fullSquares α β n) :
+    Tendsto (fun n ↦ (Nat.card (fullSquares α β n) : ℝ) / Fintype.card A ^ (f (X n)).length) atTop
+      (nhds 0) :=
+  hf.tendsto_card_div mul_mem_fullSquares card_mul_card_ne_zero
+    (fun n ↦ by rw [card_fullSquares, card_fullGridChains]) hX
+
+/-- No code of the well-formed bistrings is fully invertible, iconic, and compositional: from some
+number of nodes on, there are strings of the length of a code that are not codes. -/
+theorem eventually_exists_notMem_image (hf : IsIconicCode (squares α β) f s)
+    {X : ℕ → AR (TwoTier α β)} (hX : ∀ n, X n ∈ squares α β n) :
+    ∀ᶠ n in atTop, ∃ c : List A, c.length = (f (X n)).length ∧ c ∉ f '' squares α β n := by
+  filter_upwards [(tendsto_card_squares_div hf hX).eventually_lt_const one_pos] with n hn
+  by_contra! h
+  have hA : (0 : ℝ) < Fintype.card A := by exact_mod_cast Fintype.card_pos
+  rw [div_lt_one (by positivity)] at hn
+  have hn : Nat.card (squares α β n) < Fintype.card A ^ (f (X n)).length := by exact_mod_cast hn
+  refine hn.not_ge ?_
+  rw [← card_vector, ← Nat.card_eq_fintype_card]
+  choose g hg hfg using fun c : List.Vector A (f (X n)).length ↦ h c.1 c.2
+  exact Nat.card_le_card_of_injective (fun c ↦ (⟨g c, hg c⟩ : squares α β n)) fun c d hcd ↦
+    Subtype.ext ((hfg c).symm.trans ((congrArg (fun y ↦ f y.1) hcd).trans (hfg d)))
+
+/-- An invertible code of the unlabelled well-formed bistrings with one letter for each pair of
+nodes needs twelve letters, and twelve are enough. -/
+theorem exists_isIconicCode_iff : (∃ f : AR (TwoTier Unit Unit) → List A,
+    IsIconicCode (squares Unit Unit) f 0 ∧ ∀ X ∈ squares Unit Unit 1, (f X).length = 1) ↔
+      12 ≤ Fintype.card A := by
+  constructor
+  · rintro ⟨f, hf, h1⟩
+    have hX : AR.ofLines [()] [()] ∅ ∈ squares Unit Unit 1 :=
+      ⟨AR.noCrossing_of_length_lower_le_one le_rfl, rfl, rfl⟩
+    have := hf.rate_lt_card_pow (q := 2) mul_mem_squares two_ne_zero card_squares_unit hX
+    rw [h1 _ hX, add_zero, pow_one] at this
+    have h2 : (1.4 : ℝ) ≤ √2 := Real.le_sqrt_of_sq_le (by norm_num)
+    have : (11 : ℝ) < Fintype.card A := by
+      push_cast at this
+      nlinarith
+    exact_mod_cast this
+  · intro h
+    have hle (n : ℕ) : Nat.card (squares Unit Unit n) ≤ Nat.card (List.Vector A n) := by
+      rw [Nat.card_eq_fintype_card (α := List.Vector A n), card_vector]
+      refine le_trans ?_ (Nat.pow_le_pow_left h n)
+      rcases n with _ | n
+      · rw [card_squares, card_fullGridChains_zero_zero]
+        simp
+      rw [card_squares_unit]
+      have h2 : √2 ≤ 1.42 := Real.sqrt_le_iff.2 (by norm_num)
+      have h0 := Real.sqrt_nonneg 2
+      have : (Nat.delannoy n n : ℝ) ≤ 6 ^ n :=
+        (Nat.delannoy_self_le n).trans (pow_le_pow_left₀ (by positivity) (by nlinarith) n)
+      have : Nat.delannoy n n ≤ 6 ^ n := by exact_mod_cast this
+      calc 2 ^ (n + 1) * Nat.delannoy n n ≤ 2 ^ (n + 1) * 6 ^ (n + 1) :=
+            Nat.mul_le_mul_left _ (this.trans (Nat.pow_le_pow_right (by norm_num) n.le_succ))
+        _ = 12 ^ (n + 1) := by rw [← mul_pow]; norm_num
+    have (n : ℕ) : Nonempty (squares Unit Unit n ↪ List.Vector A n) := by
+      have := Fintype.ofFinite (squares Unit Unit n)
+      refine Function.Embedding.nonempty_of_card_le ?_
+      simpa only [Nat.card_eq_fintype_card] using hle n
+    let e (n : ℕ) := (this n).some
+    classical
+    let f (X : AR (TwoTier Unit Unit)) : List A :=
+      if h : X ∈ squares Unit Unit (X.word upper).length then (e _ ⟨X, h⟩).1 else []
+    have hf {n : ℕ} {X : AR (TwoTier Unit Unit)} (h : X ∈ squares Unit Unit n) :
+        f X = (e n ⟨X, h⟩).1 := by
+      obtain rfl := h.2.1
+      exact dite_eq_left h
+    have hlen {n : ℕ} {X : AR (TwoTier Unit Unit)} (h : X ∈ squares Unit Unit n) :
+        (f X).length = n := by rw [hf h]; exact (e n _).2
+    refine ⟨f, ⟨fun n X hX Y hY h ↦ ?_, fun hX hY ↦ by rw [hlen hX, hlen hY],
+      fun _ _ hX hY ↦ by rw [hlen (mul_mem_squares hX hY), hlen hX, hlen hY]; rfl⟩,
+      fun X hX ↦ hlen hX⟩
+    rw [hf hX, hf hY] at h
+    exact congrArg Subtype.val ((e n).injective (Subtype.ext h))
+
+end Counting
 
 /-! ### The scanning code -/
 

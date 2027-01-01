@@ -56,6 +56,15 @@ theorem IsPaddleWheel.take {c : ι → ℕ} (h : X.IsPaddleWheel t) : (X.take c)
 theorem IsPaddleWheel.drop {c : ι → ℕ} (h : X.IsPaddleWheel t) : (X.drop c).IsPaddleWheel t :=
   fun _ _ _ _ hl ↦ h (link_drop.1 hl)
 
+theorem NoFloating.mul (hX : X.NoFloating t) (hY : Y.NoFloating t) : (X * Y).NoFloating t := by
+  intro i hi p hp
+  by_cases h : p < (X.word i).length
+  · exact (hX i hi p h).imp fun q hq ↦ (link_mul i t p q).2 (.inl hq)
+  · rw [word_mul, List.length_append] at hp
+    obtain ⟨q, hq⟩ := hY i hi (p - (X.word i).length) (by omega)
+    exact ⟨(X.word t).length + q,
+      (link_mul i t _ _).2 (.inr ⟨by omega, by omega, by rwa [Nat.add_sub_cancel_left]⟩)⟩
+
 /-- A paddle wheel with at most one slot obeys the No-Crossing Constraint. -/
 theorem IsPaddleWheel.noCrossing (h : X.IsPaddleWheel t) (ht : (X.word t).length ≤ 1) :
     X.NoCrossing := fun i j ↦ isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
