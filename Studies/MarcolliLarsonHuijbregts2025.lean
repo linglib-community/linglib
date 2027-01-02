@@ -52,11 +52,15 @@ of the two sizes, and a head that moves to a head still has the least.
   and then with loss before gap, which it goes on to argue for. Neither order puts every movement of
   a phrase to a phrase above every other movement, since the sizes of the objects also matter.
 * In the cost of search, the number of members that the two objects come from is an argument.
-* The number of accessible terms leaves out the members themselves, as in the paper.
+* Minimal Yield is described in the paper as a number of terms that stays the same or grows by one,
+  and its formula, which is that of the book, has growth by one. Under deletion Internal Merge keeps
+  the number, so the statements here follow the description. `Merge.lean` has the formula, which
+  Internal Merge satisfies with traces.
+* Two terms removed from one object under deletion leave something of it, so they are not its two
+  daughters. The cost of their Merge is positive for this reason.
 
 ## TODO
 
-* The sizes of workspaces when a term leaves a trace, which the paper does not count.
 * The comparison of one application of Sideward Merge to large terms with several to single leaves.
 * The restrictions from theta roles and phases, and the dynamics of Merge as a Markov chain.
 
@@ -111,9 +115,9 @@ namespace Movement
 def result (m : Movement ρ) : SyntacticObject α := m.term * m.host * m.rest
 
 /-- A movement is Sideward Merge followed by External Merge, both at a root. -/
-theorem exists_mergeStep_externalMerge (m : Movement ρ) (W : Workspace α) :
-    ∃ U, MergeStep ρ {m.term} (m.host ::ₘ m.source ::ₘ W) U ∧ ExternalMerge U (m.result ::ₘ W) :=
-  ⟨_, mergeStep_singleton_iff.2 ⟨m.host, m.source, m.rest, W, m.isCut, rfl, rfl⟩, .merge W _ _⟩
+theorem exists_sidewardMerge_externalMerge (m : Movement ρ) (W : Workspace α) :
+    ∃ U, SidewardMerge ρ (m.host ::ₘ m.source ::ₘ W) U ∧ ExternalMerge U (m.result ::ₘ W) :=
+  ⟨_, .termMember W m.host m.isCut, .merge W _ _⟩
 
 /-- §8.1: the loss of complexity is the number of leaves by which the source becomes smaller. -/
 def loss (m : Movement ρ) : ℕ := deg m.source - deg m.rest
@@ -192,11 +196,13 @@ theorem gap_copy (m : Movement (.copy : Residue α)) : m.gap = deg m.term + deg 
 
 -- With traces that are not counted, the source becomes smaller by the size of the term, as under
 -- deletion.
-theorem card_filter_trace [DecidableEq α] {t : α} (m : Movement (.trace t)) :
-    (m.source.leaves.filter (· ≠ t)).card =
-      (m.term.leaves.filter (· ≠ t)).card + (m.rest.leaves.filter (· ≠ t)).card := by
-  have := congrArg (fun s ↦ (s.filter (· ≠ t)).card) m.isCut.leaves_add
-  simpa [Multiset.filter_add, Multiset.filter_singleton] using this
+theorem countP_trace {t : α → Prop} [DecidablePred t] {l : SyntacticObject α → α}
+    (hl : ∀ x, t (l x)) (m : Movement (.trace l)) :
+    m.source.leaves.countP (¬ t ·) =
+      m.term.leaves.countP (¬ t ·) + m.rest.leaves.countP (¬ t ·) := by
+  have := congrArg (Multiset.countP (¬ t ·)) m.isCut.leaves_add
+  have h₀ : Multiset.countP (¬ t ·) {l m.term} = 0 := Multiset.countP_eq_zero.2 (by simp [hl])
+  simpa [Multiset.countP_add, h₀] using this
 
 end Movement
 
@@ -249,9 +255,7 @@ theorem deg_pos (x : SyntacticObject α) : (0 : ℚ) < deg x := by exact_mod_cas
 theorem extractionCost_lt_one (h : SyntacticObject.IsCut .deletion {x} T R) :
     extractionCost x T < 1 := by
   rw [extractionCost, div_lt_one (deg_pos T)]
-  have := deg_eq_of_isCut h
-  have := R.card_leaves_pos
-  exact_mod_cast (by unfold deg at *; omega : deg x < deg T)
+  exact_mod_cast (by simpa using h.leaves_lt : deg x < deg T)
 
 -- Proposition 7.2: External Merge has no cost.
 theorem searchCost_external (x y : SyntacticObject α) : searchCost 2 x x y y = 0 := by
@@ -283,8 +287,7 @@ theorem searchCost_termTerm_pos (h : SyntacticObject.IsCut .deletion {x} T R)
 -- Proposition 7.2: the Merge of two terms of one member has a cost.
 theorem searchCost_sameMember_pos (h : SyntacticObject.IsCut .deletion {x, y} T R) :
     0 < searchCost 1 x T y T := by
-  have h₁ := congrArg Multiset.card h.leaves_eq
-  have := R.card_leaves_pos
+  have h₁ := h.leaves_lt
   simp only [Multiset.insert_eq_cons, leaves_cons, leaves_singleton, Multiset.card_add] at h₁
   rw [searchCost, extractionCost, extractionCost, sub_sub, ← add_div, sub_pos,
     div_lt_one (deg_pos T)]
@@ -300,49 +303,27 @@ theorem searchCost_lt_iff {m n : Movement (.deletion : Residue α)} (h : m.sourc
 
 /-! ### The size of a workspace -/
 
-/-- The accessible terms of a workspace, without its members. -/
-def accessible (W : Workspace α) : ℕ := W.terms.card - W.card
-
-theorem accessible_add (W : Workspace α) : accessible W + 2 * W.card = 2 * W.leaves.card := by
-  have := card_le_card_terms W
-  have := card_terms_add_card W
-  unfold accessible
-  omega
-
-/-- Definition 7.3: the conditions on a change of a workspace. -/
-structure IsOptimal (V W : Workspace α) : Prop where
-  /-- No divergence: the number of members does not grow. -/
-  card_le : W.card ≤ V.card
-  /-- No information loss: the number of accessible terms does not fall. -/
-  accessible_le : accessible V ≤ accessible W
-  /-- Minimal Yield: the number of terms stays the same or grows by one. -/
-  card_terms : W.terms.card = V.terms.card ∨ W.terms.card = V.terms.card + 1
-
--- Under deletion there is no information loss exactly when there is no divergence.
-theorem accessible_le_iff (h : V.leaves = W.leaves) :
-    accessible V ≤ accessible W ↔ W.card ≤ V.card := by
-  have := accessible_add V
-  have := accessible_add W
-  rw [h] at *
-  omega
-
-/-- §7.3: an application of Merge satisfies the conditions exactly when it removes at most one
-accessible term. -/
-theorem isOptimal_iff (h : MergeStep .deletion E V W) : IsOptimal V W ↔ E.card ≤ 1 := by
+/-- §7.3: an application of Merge is within the bounds of Minimal Yield, and keeps the number of
+terms or adds one, exactly when it removes at most one accessible term. -/
+theorem yieldBounds_and_size_iff {t : α → Prop} [DecidablePred t]
+    (h : MergeStep .deletion E V W) :
+    YieldBounds t V W ∧ (size t W = size t V ∨ size t W = size t V + 1) ↔ E.card ≤ 1 := by
+  rw [h.yieldBounds_iff, and_iff_left_iff_imp]
+  intro hE
   have h₁ := h.card_add_one
-  have h₂ := card_terms_add_card V
-  have h₃ := card_terms_add_card W
+  have h₂ := size_add_card (t := t) V
+  have h₃ := size_add_card (t := t) W
   rw [h.leaves_eq] at h₃
-  refine ⟨fun h' ↦ by have := h'.card_le; omega, fun hE ↦ ⟨by omega, ?_, by omega⟩⟩
-  exact (accessible_le_iff h.leaves_eq.symm).2 (by omega)
+  omega
 
--- §7.3: Internal Merge satisfies the conditions.
-theorem isOptimal_internalMerge (h : InternalMerge .deletion V W) : IsOptimal V W := by
+-- §7.3: Internal Merge keeps the number of terms.
+theorem size_internalMerge {t : α → Prop} [DecidablePred t] (h : InternalMerge .deletion V W) :
+    size t W = size t V := by
   have h₁ := h.card_eq
-  have h₂ := card_terms_add_card V
-  have h₃ := card_terms_add_card W
+  have h₂ := size_add_card (t := t) V
+  have h₃ := size_add_card (t := t) W
   rw [h.leaves_eq] at h₃
-  exact ⟨h₁.le, (accessible_le_iff h.leaves_eq.symm).2 h₁.le, by omega⟩
+  omega
 
 /-! ### *Look the answer up* -/
 
@@ -362,7 +343,7 @@ def moveLook : Movement (.deletion : Residue Word) where
   source := phrase
   rest := leaf up * (leaf the * leaf answer)
   host := leaf v
-  isCut := isCut_deletion_singleton_iff.2 (.mul _ (.sister _))
+  isCut := (isCut_deletion_mul _ _).mul_right _
 
 /-- (3.6): *look up* moves to the light verb. -/
 def moveLookUp : Movement (.deletion : Residue Word) where
@@ -370,7 +351,7 @@ def moveLookUp : Movement (.deletion : Residue Word) where
   source := phrase
   rest := leaf the * leaf answer
   host := leaf v
-  isCut := isCut_deletion_singleton_iff.2 (.sister _)
+  isCut := isCut_deletion_mul _ _
 
 -- The result of (3.5).
 theorem result_moveLook :

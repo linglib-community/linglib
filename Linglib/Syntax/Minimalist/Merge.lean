@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Algebra.Group.WithOne.Basic
+public import Mathlib.Algebra.Order.Monoid.Multiset
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Logic.Relation
 public import Linglib.Core.Algebra.Group.WithOne
@@ -33,6 +34,12 @@ its member, takes two steps. The term is first taken out, and the two are then m
 Merge keeps the leaves of a workspace when a removed term leaves nothing, and keeps every term when
 it leaves a copy.
 
+The size of a workspace is measured by its members and its terms. Minimal Yield asks that an
+operation add no member, lose no accessible term, and add exactly one term in all, where traces are
+not counted. With traces, External Merge, Internal Merge, and the form of Sideward Merge that
+removes one term satisfy it, and the other forms do not. Under deletion only External Merge adds a
+term, and the other two are within the bounds.
+
 ## Main definitions
 
 * `Minimalist.Workspace`: the workspaces on some leaves.
@@ -46,20 +53,23 @@ it leaves a copy.
 * `Minimalist.Workspace.MergeStep`: one application of Merge, with the accessible terms it removes.
 * `Minimalist.Workspace.ExternalMerge`, `Minimalist.Workspace.InternalMerge`,
   `Minimalist.Workspace.SidewardMerge`: the cases of Merge.
+* `Minimalist.Workspace.YieldBounds`, `Minimalist.Workspace.MinimalYield`: the conditions on the
+  size of a workspace.
 
 ## Main results
 
 * `Minimalist.Cut.eq_remainder`: a homomorphism that keeps the unmarked leaves is the remainder for
   some residue.
-* `Minimalist.SyntacticObject.isCut_deletion_singleton_iff`,
-  `Minimalist.SyntacticObject.isCut_copy_singleton_iff`: removing one term leaves its remnant under
-  deletion, and the whole object with copies.
+* `Minimalist.SyntacticObject.exists_isCut_singleton_iff`: the terms that can be removed alone from
+  an object are its accessible terms, for every residue.
 * `Minimalist.Workspace.exists_mergeStep_iff`: one application of Merge is External Merge or
   Sideward Merge.
 * `Minimalist.Workspace.InternalMerge.exists_isCut_externalMerge`: Internal Merge is the removal of
   a term followed by External Merge.
 * `Minimalist.Workspace.MergeStep.leaves_eq`: Merge keeps the leaves under deletion.
 * `Minimalist.Workspace.MergeStep.terms_le`: Merge keeps every term with copies.
+* `Minimalist.Workspace.MergeStep.minimalYield_trace_iff`: with traces, an application of Merge
+  satisfies Minimal Yield exactly when it removes at most one accessible term.
 * `Minimalist.Workspace.reflTransGen_externalMerge_iff`: External Merge forms a workspace from
   some items exactly when they are its leaves.
 
@@ -76,6 +86,14 @@ workspace, and compose it with the Merge of the two objects removed. Merge appli
 once, so the relation between a workspace and its cuts is enough to state it, and multiplicities
 are not recorded. They have a third version, in which the mother of a removed term stays with one
 daughter. It has no counterpart here, where an object is a leaf or the Merge of two.
+
+In the quotient by contraction of Marcolli, Chomsky, and Berwick, a trace is a leaf labeled by the
+term removed. What is left is then a cut, and an object on more leaves than the one that was cut. So
+that Merge can apply again to the result, a trace here is one of the leaves given at the start, and
+the map from a term to its trace is an argument.
+
+An object that occurs twice in another can be removed in two ways, which may leave different
+objects, so what is left is a relation and not a function.
 
 What is left of an object is an element of `WithOne (SyntacticObject α)`, with `1` for nothing, so
 that `1 * y = y` says that a sister replaces its mother. A residue applies to accessible terms
@@ -123,9 +141,6 @@ private theorem add_eq_pair {γ : Type*} {s t : Multiset γ} {a b : γ} (h : s +
       exact .inr (.inr (.inr ⟨rfl, rfl⟩))
   · obtain rfl := Multiset.card_eq_zero.1 h0
     exact .inr (.inl ⟨by simpa using h, rfl⟩)
-
-private theorem add_eq_zero_iff {γ : Type*} {s t : Multiset γ} : s + t = 0 ↔ s = 0 ∧ t = 0 := by
-  simp [← Multiset.card_eq_zero]
 
 /-! ### Terms and leaves of a workspace -/
 
@@ -196,16 +211,17 @@ namespace Residue
 /-- A removed term leaves nothing. -/
 def deletion : Residue α := fun _ ↦ 1
 
-/-- A removed term leaves the trace `t`, one of the leaves. -/
-def trace (t : α) : Residue α := fun _ ↦ (SyntacticObject.leaf t : SyntacticObject α)
+/-- A removed term `x` leaves a trace, the leaf `l x`. -/
+def trace (l : SyntacticObject α → α) : Residue α :=
+  fun x ↦ (SyntacticObject.leaf (l x) : SyntacticObject α)
 
 /-- A removed term leaves a copy of itself. -/
 def copy : Residue α := fun x ↦ x
 
 @[simp] theorem deletion_apply (x : SyntacticObject α) : deletion x = 1 := rfl
 
-@[simp] theorem trace_apply (t : α) (x : SyntacticObject α) :
-    trace t x = (SyntacticObject.leaf t : SyntacticObject α) := rfl
+@[simp] theorem trace_apply (l : SyntacticObject α → α) (x : SyntacticObject α) :
+    trace l x = (SyntacticObject.leaf (l x) : SyntacticObject α) := rfl
 
 @[simp] theorem copy_apply (x : SyntacticObject α) : copy x = x := rfl
 
@@ -215,7 +231,8 @@ def leaves (ρ : Residue α) (x : SyntacticObject α) : Multiset α :=
 
 @[simp] theorem leaves_deletion (x : SyntacticObject α) : deletion.leaves x = 0 := rfl
 
-@[simp] theorem leaves_trace (t : α) (x : SyntacticObject α) : (trace t).leaves x = {t} := rfl
+@[simp] theorem leaves_trace (l : SyntacticObject α → α) (x : SyntacticObject α) :
+    (trace l).leaves x = {l x} := rfl
 
 @[simp] theorem leaves_copy (x : SyntacticObject α) : copy.leaves x = x.leaves := rfl
 
@@ -233,7 +250,9 @@ end Residue
 /-! ### Cuts -/
 
 /-- A cut of an object is the object with some of its vertices marked, each marked vertex a leaf
-that carries the term found there. -/
+that carries the term found there. It is the quotient by contraction of
+[marcolli-chomsky-berwick-2025], Definition 1.2.4, in which each term that is removed is contracted
+to a leaf labeled by it, its trace. -/
 abbrev Cut (α : Type*) := SyntacticObject (α ⊕ SyntacticObject α)
 
 namespace Cut
@@ -296,26 +315,26 @@ theorem remainder_of_removed_eq_zero (h : removed u = 0) : remainder ρ u = whol
     | inl a => rfl
     | inr x => simp at h
   | mul u v hu hv =>
-    obtain ⟨h₁, h₂⟩ := add_eq_zero_iff.1 ((removed_mul u v).symm.trans h)
+    obtain ⟨h₁, h₂⟩ := add_eq_zero.1 ((removed_mul u v).symm.trans h)
     rw [map_mul, map_mul, hu h₁, hv h₂, WithOne.coe_mul]
 
 /-- The cut of an object that marks nothing. -/
-def none : SyntacticObject α →ₙ* Cut α := FreeCommMagma.map .inl
+protected def none : SyntacticObject α →ₙ* Cut α := FreeCommMagma.map .inl
 
-@[simp] theorem whole_none (x : SyntacticObject α) : whole (none x) = x := by
+@[simp] theorem whole_none (x : SyntacticObject α) : whole (Cut.none x) = x := by
   induction x using FreeCommMagma.inductionOn with
   | of a => rfl
   | mul x y hx hy => rw [map_mul, map_mul, hx, hy]
 
-@[simp] theorem removed_none (x : SyntacticObject α) : removed (none x) = 0 := by
+@[simp] theorem removed_none (x : SyntacticObject α) : removed (Cut.none x) = 0 := by
   induction x using FreeCommMagma.inductionOn with
   | of a => rfl
   | mul x y hx hy => rw [map_mul, removed_mul, hx, hy, add_zero]
 
-@[simp] theorem remainder_none (x : SyntacticObject α) : remainder ρ (none x) = x := by
+@[simp] theorem remainder_none (x : SyntacticObject α) : remainder ρ (Cut.none x) = x := by
   rw [remainder_of_removed_eq_zero (removed_none x), whole_none]
 
-theorem none_ne_mark (x y : SyntacticObject α) : none x ≠ mark y := fun h ↦ by
+theorem none_ne_mark (x y : SyntacticObject α) : Cut.none x ≠ mark y := fun h ↦ by
   simpa using congrArg removed h
 
 theorem mul_ne_mark (u v : Cut α) (x : SyntacticObject α) : u * v ≠ mark x := fun h ↦ by
@@ -336,25 +355,17 @@ theorem leaves_whole_add (ρ : Residue α) (u : Cut α) :
     rw [map_mul, map_mul, map_mul, toAdd_mul, leaves_mul, removed_mul, Multiset.map_add,
       Multiset.sum_add, Workspace.leaves_add, add_add_add_comm, hu, hv, add_add_add_comm]
 
-/-- A cut with one mark has it at the root or on a term with a remnant. -/
-theorem eq_mark_or_isRemnant (h : u.removed = {x}) :
-    u = mark x ∨ ∃ R : SyntacticObject α, remainder .deletion u = R ∧ IsRemnant x (whole u) R := by
+theorem le_whole_of_mem_removed (h : x ∈ u.removed) : x ≤ whole u := by
   induction u using FreeCommMagma.inductionOn with
   | of a =>
     cases a with
     | inl a => simp at h
-    | inr y => exact .inl (by rw [Multiset.singleton_inj.1 h])
+    | inr y => exact (Multiset.mem_singleton.1 h).le
   | mul u v hu hv =>
-    right
-    rcases add_eq_singleton ((removed_mul u v).symm.trans h) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · rw [mul_comm, map_mul, map_mul, remainder_of_removed_eq_zero h₁]
-      rcases hv h₂ with rfl | ⟨R, hR, hr⟩
-      · exact ⟨whole u, one_mul _, .sister _⟩
-      · exact ⟨R * whole u, by rw [hR, WithOne.coe_mul], .mul _ hr⟩
-    · rw [map_mul, map_mul, remainder_of_removed_eq_zero h₂]
-      rcases hu h₁ with rfl | ⟨R, hR, hr⟩
-      · exact ⟨whole v, one_mul _, .sister _⟩
-      · exact ⟨R * whole v, by rw [hR, WithOne.coe_mul], .mul _ hr⟩
+    rw [removed_mul, Multiset.mem_add] at h
+    rw [map_mul]
+    exact h.elim (fun h ↦ (hu h).trans (left_lt_mul _ _).le)
+      fun h ↦ (hv h).trans (right_lt_mul _ _).le
 
 end Cut
 
@@ -374,29 +385,51 @@ def IsCut (ρ : Residue α) (F : Workspace α) (T R : SyntacticObject α) : Prop
   · rintro rfl
     exact ⟨.none R, Cut.none_ne_mark R, Cut.removed_none R, Cut.whole_none R, Cut.remainder_none R⟩
 
-/-- Under deletion, removing one term leaves a remnant. -/
-@[simp] theorem isCut_deletion_singleton_iff : IsCut .deletion {x} T R ↔ IsRemnant x T R := by
-  constructor
-  · rintro ⟨u, hu, hx, rfl, hR⟩
-    obtain ⟨S, hS, h⟩ := (Cut.eq_mark_or_isRemnant hx).resolve_left (hu x)
-    rwa [← WithOne.coe_inj.1 (hS.symm.trans hR)]
-  · intro h
-    induction h with
-    | sister y => exact ⟨.mark x * .none y, Cut.mul_ne_mark _ _, by simp, by simp, by simp⟩
-    | mul y _ ih =>
-      obtain ⟨u, _, hx, hT, hR⟩ := ih
-      exact ⟨u * .none y, Cut.mul_ne_mark _ _, by simp [hx], by simp [hT], by simp [hR]⟩
+namespace IsCut
 
-/-- With copies, removing one term leaves the object as it was. -/
-@[simp] theorem isCut_copy_singleton_iff : IsCut .copy {x} T R ↔ x < T ∧ R = T := by
-  constructor
-  · rintro ⟨u, hu, hx, rfl, hR⟩
-    obtain ⟨S, _, h⟩ := (Cut.eq_mark_or_isRemnant hx).resolve_left (hu x)
-    exact ⟨h.lt, (WithOne.coe_inj.1 ((Cut.remainder_copy u).symm.trans hR)).symm⟩
-  · rintro ⟨h, rfl⟩
-    obtain ⟨S, h⟩ := exists_isRemnant_iff.2 h
-    obtain ⟨u, hu, hx, hT, _⟩ := isCut_deletion_singleton_iff.2 h
-    exact ⟨u, hu, hx, hT, by rw [Cut.remainder_copy, hT]⟩
+/-- The terms removed from an object are accessible. -/
+theorem lt_of_mem (h : IsCut ρ F T R) (hx : x ∈ F) : x < T := by
+  obtain ⟨u, hu, rfl, rfl, _⟩ := h
+  induction u using FreeCommMagma.inductionOn with
+  | of a =>
+    cases a with
+    | inl a => simp at hx
+    | inr y => exact absurd rfl (hu y)
+  | mul u v _ _ =>
+    rw [Cut.removed_mul, Multiset.mem_add] at hx
+    rw [map_mul, lt_mul]
+    exact hx.imp Cut.le_whole_of_mem_removed Cut.le_whole_of_mem_removed
+
+/-- A daughter is removed from an object, and its residue merges with its sister. -/
+theorem of_mul_eq {y : SyntacticObject α} (h : ρ x * y = R) : IsCut ρ {x} (x * y) R :=
+  ⟨.mark x * Cut.none y, Cut.mul_ne_mark _ _, by simp, by simp, by simpa using h⟩
+
+/-- Terms removed from a daughter are removed from the object, and the other daughter stays. -/
+theorem mul_right (h : IsCut ρ F T R) (y : SyntacticObject α) : IsCut ρ F (T * y) (R * y) := by
+  obtain ⟨u, _, hF, hT, hR⟩ := h
+  exact ⟨u * Cut.none y, Cut.mul_ne_mark _ _, by simp [hF], by simp [hT], by simp [hR]⟩
+
+end IsCut
+
+/-- Whatever a removed term leaves, the terms that can be removed alone from an object are its
+accessible terms. -/
+theorem exists_isCut_singleton_iff : (∃ R, IsCut ρ {x} T R) ↔ x < T := by
+  refine ⟨fun ⟨_, h⟩ ↦ h.lt_of_mem (Multiset.mem_singleton_self x), fun h ↦ ?_⟩
+  have sister (y : SyntacticObject α) : ∃ R, IsCut ρ {x} (x * y) R := by
+    cases hx : ρ x using WithOne.cases_on with
+    | one => exact ⟨y, .of_mul_eq (by rw [hx, one_mul])⟩
+    | coe z => exact ⟨z * y, .of_mul_eq (by rw [hx, WithOne.coe_mul])⟩
+  induction T using FreeCommMagma.inductionOn with
+  | of a => exact absurd h not_lt_of
+  | mul l r hl hr =>
+    rcases lt_mul.1 h with h | h
+    · rcases h.eq_or_lt with rfl | h
+      · exact sister r
+      · exact (hl h).imp' (· * r) fun _ h ↦ h.mul_right r
+    · rw [mul_comm]
+      rcases h.eq_or_lt with rfl | h
+      · exact sister l
+      · exact (hr h).imp' (· * l) fun _ h ↦ h.mul_right l
 
 namespace IsCut
 
@@ -410,12 +443,29 @@ theorem leaves_add (h : IsCut ρ F T R) :
 theorem leaves_eq (h : IsCut .deletion F T R) : T.leaves = F.leaves + R.leaves := by
   simpa using h.leaves_add
 
+/-- Deletion never removes all the leaves, so the two daughters of an object are not both removed
+from it. -/
+theorem leaves_lt (h : IsCut .deletion F T R) : F.leaves.card < T.leaves.card := by
+  rw [h.leaves_eq, Multiset.card_add]
+  exact Nat.lt_add_of_pos_right R.card_leaves_pos
+
 /-- With copies, an object is left as it was. -/
 theorem eq_of_copy (h : IsCut .copy F T R) : R = T := by
   obtain ⟨u, _, _, rfl, hR⟩ := h
   exact (WithOne.coe_inj.1 ((Cut.remainder_copy u).symm.trans hR)).symm
 
 end IsCut
+
+/-- Under deletion, the sister of a daughter that is removed takes the place of their mother. -/
+theorem isCut_deletion_mul (x y : SyntacticObject α) : IsCut .deletion {x} (x * y) y :=
+  .of_mul_eq (one_mul _)
+
+/-- With copies, removing one term leaves the object as it was. -/
+@[simp] theorem isCut_copy_singleton_iff : IsCut .copy {x} T R ↔ x < T ∧ R = T := by
+  refine ⟨fun h ↦ ⟨exists_isCut_singleton_iff.1 ⟨R, h⟩, h.eq_of_copy⟩, ?_⟩
+  rintro ⟨h, rfl⟩
+  obtain ⟨S, h⟩ := exists_isCut_singleton_iff.2 h
+  exact h.eq_of_copy ▸ h
 
 end SyntacticObject
 
@@ -442,11 +492,17 @@ theorem refl (W : Workspace α) : IsCut ρ 0 W W := by
 theorem card_eq (h : IsCut ρ E W R) : R.card = W.card := by
   induction h <;> simp_all
 
-/-- Deletion keeps the leaves. -/
-theorem leaves_eq (h : IsCut .deletion E W R) : W.leaves = E.leaves + R.leaves := by
+theorem leaves_add (h : IsCut ρ E W R) :
+    W.leaves + (E.map ρ.leaves).sum = E.leaves + R.leaves := by
   induction h with
   | zero => rfl
-  | cons h _ ih => rw [leaves_cons, leaves_cons, leaves_add, ih, h.leaves_eq, add_add_add_comm]
+  | cons h _ ih =>
+    rw [leaves_cons, leaves_cons, Workspace.leaves_add, Multiset.map_add, Multiset.sum_add,
+      add_add_add_comm, h.leaves_add, ih, add_add_add_comm]
+
+/-- Deletion keeps the leaves. -/
+theorem leaves_eq (h : IsCut .deletion E W R) : W.leaves = E.leaves + R.leaves := by
+  simpa using h.leaves_add
 
 /-- With copies, a workspace is left as it was. -/
 theorem eq_of_copy (h : IsCut .copy E W R) : R = W := by
@@ -462,7 +518,7 @@ end IsCut
   induction h with
   | zero => rfl
   | cons h _ ih =>
-    obtain ⟨rfl, rfl⟩ := add_eq_zero_iff.1 hE.symm
+    obtain ⟨rfl, rfl⟩ := add_eq_zero.1 hE.symm
     rw [ih rfl, SyntacticObject.isCut_zero_iff.1 h]
 
 /-- One term is removed from a workspace by removing it from one member. -/
@@ -558,12 +614,16 @@ theorem card_add_one (h : MergeStep ρ E V W) : W.card + 1 = V.card + E.card := 
   rw [Multiset.card_cons, Multiset.card_add, h.card_eq]
   omega
 
-/-- Merge keeps the leaves under deletion. -/
-theorem leaves_eq (h : MergeStep .deletion E V W) : W.leaves = V.leaves := by
+/-- Merge adds the leaves of the residues. -/
+theorem leaves_add (h : MergeStep ρ E V W) : V.leaves + (E.map ρ.leaves).sum = W.leaves := by
   obtain @⟨P, E, W, R, x, y, hxy, h⟩ := h
   have := congrArg leaves hxy
-  rw [leaves_add, Multiset.insert_eq_cons, leaves_cons, leaves_singleton] at this
-  rw [leaves_cons, leaves_mul, leaves_add, h.leaves_eq, ← add_assoc, this]
+  rw [Workspace.leaves_add, Multiset.insert_eq_cons, leaves_cons, leaves_singleton] at this
+  rw [leaves_cons, leaves_mul, Workspace.leaves_add, add_assoc, h.leaves_add, ← add_assoc, this]
+
+/-- Merge keeps the leaves under deletion. -/
+theorem leaves_eq (h : MergeStep .deletion E V W) : W.leaves = V.leaves := by
+  simpa using h.leaves_add.symm
 
 /-- Merge keeps every term with copies. -/
 theorem terms_le (h : MergeStep .copy E V W) : V.terms ≤ W.terms := by
@@ -706,9 +766,13 @@ theorem exists_isCut_externalMerge (h : InternalMerge ρ V W) :
 theorem card_eq (h : InternalMerge ρ V W) : W.card = V.card := by
   cases h; simp
 
-theorem leaves_eq (h : InternalMerge .deletion V W) : W.leaves = V.leaves := by
+theorem exists_leaves_add (h : InternalMerge ρ V W) : ∃ x, V.leaves + ρ.leaves x = W.leaves := by
   obtain ⟨x, R, h, h'⟩ := h.exists_isCut_externalMerge
-  rw [h'.leaves_eq, leaves_cons, h.leaves_eq, leaves_singleton]
+  exact ⟨x, by simpa [h'.leaves_eq] using h.leaves_add⟩
+
+theorem leaves_eq (h : InternalMerge .deletion V W) : W.leaves = V.leaves := by
+  obtain ⟨x, h⟩ := h.exists_leaves_add
+  simpa using h.symm
 
 theorem terms_le (h : InternalMerge .copy V W) : V.terms ≤ W.terms := by
   obtain ⟨x, R, h, h'⟩ := h.exists_isCut_externalMerge
@@ -725,6 +789,105 @@ theorem leaves_eq (h : SidewardMerge .deletion V W) : W.leaves = V.leaves :=
   (exists_mergeStep_iff.2 (.inr h)).elim fun _ ↦ MergeStep.leaves_eq
 
 end SidewardMerge
+
+/-! ### The size of a workspace -/
+
+section Size
+
+variable (t : α → Prop) [DecidablePred t]
+
+/-- The number of terms of a workspace, where the leaves in `t` are traces and do not count. -/
+def size (W : Workspace α) : ℕ := W.terms.card - W.leaves.countP t
+
+/-- The number of accessible terms of a workspace, which are its terms without its members. -/
+def accessible (W : Workspace α) : ℕ := size t W - W.card
+
+/-- The two bounds on a change of a workspace that Minimal Yield balances. -/
+structure YieldBounds (V W : Workspace α) : Prop where
+  /-- No divergence: the number of members does not grow. -/
+  card_le : W.card ≤ V.card
+  /-- No information loss: the number of accessible terms does not fall. -/
+  accessible_le : accessible t V ≤ accessible t W
+
+/-- The Minimal Yield principle ([marcolli-chomsky-berwick-2025], Definition 1.6.1): within the two
+bounds, the number of terms grows by exactly one. -/
+structure MinimalYield (V W : Workspace α) : Prop extends YieldBounds t V W where
+  size_eq : size t W = size t V + 1
+
+variable {t}
+
+theorem size_add_card (W : Workspace α) :
+    size t W + W.leaves.countP t + W.card = 2 * W.leaves.card := by
+  have h₁ := card_terms_add_card W
+  have h₂ := card_le_card_terms W
+  have h₃ := W.leaves.countP_le_card t
+  unfold size
+  omega
+
+theorem yieldBounds_of_leaves_eq (h : W.leaves = V.leaves) (hc : W.card ≤ V.card) :
+    YieldBounds t V W := by
+  have h₁ := size_add_card (t := t) V
+  have h₂ := size_add_card (t := t) W
+  rw [h] at h₂
+  exact ⟨hc, by unfold accessible; omega⟩
+
+/-- Under deletion, an application of Merge is within the bounds exactly when it removes at most
+one accessible term. -/
+theorem MergeStep.yieldBounds_iff (h : MergeStep .deletion E V W) :
+    YieldBounds t V W ↔ E.card ≤ 1 := by
+  have := h.card_add_one
+  exact ⟨fun h' ↦ by have := h'.card_le; omega,
+    fun hE ↦ yieldBounds_of_leaves_eq h.leaves_eq (by omega)⟩
+
+/-- Under deletion, only External Merge satisfies Minimal Yield. -/
+theorem MergeStep.minimalYield_deletion_iff (h : MergeStep .deletion E V W) :
+    MinimalYield t V W ↔ E = 0 := by
+  have h₁ := h.card_add_one
+  have h₂ := size_add_card (t := t) V
+  have h₃ := size_add_card (t := t) W
+  rw [h.leaves_eq] at h₃
+  rw [← Multiset.card_eq_zero]
+  exact ⟨fun h' ↦ by have := h'.size_eq; omega,
+    fun hE ↦ ⟨h.yieldBounds_iff.2 (by omega), by omega⟩⟩
+
+private theorem card_sum_trace {l : SyntacticObject α → α} (hl : ∀ x, t (l x))
+    (E : Workspace α) : (E.map (Residue.trace l).leaves).sum.card = E.card ∧
+      (E.map (Residue.trace l).leaves).sum.countP t = E.card := by
+  induction E using Multiset.induction_on with
+  | empty => simp
+  | cons x E ih =>
+    rw [Multiset.map_cons, Multiset.sum_cons, Multiset.card_add, Multiset.countP_add, ih.1, ih.2,
+      Residue.leaves_trace, ← Multiset.cons_zero, Multiset.countP_cons_of_pos 0 (hl x)]
+    simp [add_comm]
+
+/-- With traces, an application of Merge satisfies Minimal Yield exactly when it removes at most
+one accessible term. -/
+theorem MergeStep.minimalYield_trace_iff {l : SyntacticObject α → α} (hl : ∀ x, t (l x))
+    (h : MergeStep (.trace l) E V W) : MinimalYield t V W ↔ E.card ≤ 1 := by
+  obtain ⟨h₁, h₂⟩ := card_sum_trace hl E
+  have h₃ := h.card_add_one
+  have h₄ := size_add_card (t := t) V
+  have h₅ := size_add_card (t := t) W
+  rw [← h.leaves_add, Multiset.countP_add, Multiset.card_add, h₁, h₂] at h₅
+  exact ⟨fun h' ↦ by have := h'.card_le; omega,
+    fun hE ↦ ⟨⟨by omega, by unfold accessible; omega⟩, by omega⟩⟩
+
+theorem InternalMerge.yieldBounds (h : InternalMerge .deletion V W) : YieldBounds t V W :=
+  yieldBounds_of_leaves_eq h.leaves_eq h.card_eq.le
+
+/-- With traces, Internal Merge satisfies Minimal Yield. -/
+theorem InternalMerge.minimalYield {l : SyntacticObject α → α} (hl : ∀ x, t (l x))
+    (h : InternalMerge (.trace l) V W) : MinimalYield t V W := by
+  obtain ⟨x, hx⟩ := h.exists_leaves_add
+  have h₁ := h.card_eq
+  have h₂ := size_add_card (t := t) V
+  have h₃ := size_add_card (t := t) W
+  rw [← hx, Multiset.countP_add, Multiset.card_add, Residue.leaves_trace, ← Multiset.cons_zero,
+    Multiset.countP_cons_of_pos 0 (hl x), Multiset.card_cons, Multiset.countP_zero,
+    Multiset.card_zero] at h₃
+  exact ⟨⟨h₁.le, by unfold accessible; omega⟩, by omega⟩
+
+end Size
 
 end Workspace
 

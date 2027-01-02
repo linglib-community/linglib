@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.SyntacticObject.Term
+public import Linglib.Syntax.Minimalist.Merge
 
 /-!
 # The head of a syntactic object
@@ -36,7 +36,7 @@ leaves or by none.
   projection relation induces.
 * In the object formed by raising, the raised term keeps its lower occurrence, where Marcolli,
   Chomsky, and Berwick put a cancelled copy. This is Internal Merge with the residue
-  `Minimalist.Residue.copy` of `Merge.lean`. The remnant has neither.
+  `Minimalist.Residue.copy` of `Merge.lean`. The remnant, what is left under deletion, has neither.
 * Merge is commutative, so the head of a Merge cannot depend on an order of its daughters. The
   asymmetry of `P` is what makes the head well defined, and it leaves the Merge of an object with
   itself without a head.
@@ -63,17 +63,17 @@ wherever both the object formed and the remnant have heads ([marcolli-chomsky-be
 Definition 1.15.1). -/
 structure IsRaising (h : SyntacticObject α → Option α) : Prop where
   /-- A term whose removal does not change the head raises to an object with that head. -/
-  eq_of_eq : ∀ {x T R : SyntacticObject α}, IsRemnant x T R → (h T).isSome → h T = h R →
+  eq_of_eq : ∀ {x T R : SyntacticObject α}, IsCut .deletion {x} T R → (h T).isSome → h T = h R →
     h (x * T) = h R
   /-- An object formed by raising has no head other than the head of the remnant. -/
-  eq_of_isSome : ∀ {x T R : SyntacticObject α}, IsRemnant x T R → (h (x * T)).isSome →
+  eq_of_isSome : ∀ {x T R : SyntacticObject α}, IsCut .deletion {x} T R → (h (x * T)).isSome →
     (h R).isSome → h (x * T) = h R
 
 /-- Where one of two merged objects raises out of their Merge, a head of the result is the head of
 the other. -/
 theorem IsRaising.eq_of_mul_mul (hh : IsRaising h) {x y : SyntacticObject α}
     (hxy : (h (x * (x * y))).isSome) (hy : (h y).isSome) : h (x * (x * y)) = h y :=
-  hh.eq_of_isSome (.sister y) hxy hy
+  hh.eq_of_isSome (isCut_deletion_mul x y) hxy hy
 
 /-! ### The head a projection relation gives -/
 
