@@ -3,12 +3,14 @@ module
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
 public import Linglib.Syntax.WordOrder.Harmony
-public import Linglib.Core.Algebra.Order.BigOperators.Group.List
+public import Linglib.Core.Data.List.Forall2
 public import Linglib.Core.Order.OrdConnected
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.Interval.Set.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.List.Perm.Subperm
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -32,9 +34,11 @@ as $i$ over the words of the domain up to the last word of that constituent, and
 the scores.
 
 Among the orders of given constituents, the ratio of constituents to words is highest where the
-first has the most words before its constructing word and the last the most after it. For
-constituents constructed by their first word this is end weight, and the left-to-right ratio is then
-highest in the order of increasing length.
+first has the most words before its constructing word and the last the most after it. Among orders
+that tie on this ratio and begin with equally many words before the first constructing word, the
+left-to-right ratio is highest in the order of increasing length. For constituents constructed by
+their first word both ratios favor end weight, and the left-to-right ratio is highest in the orders
+of increasing length and in no other.
 
 The ratio of constituents to words is the same for an order and its mirror image. The left-to-right
 ratio is not. For a constituent with $a$ words after its constructing word followed by one with $b$
@@ -225,6 +229,11 @@ theorem wordsUpTo_eq (hl : l ≠ []) (i : ℕ) :
   simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_Iio, Set.mem_Ico]
   omega
 
+theorem wordsUpTo_eq_min (hl : l ≠ []) (i : ℕ) : wordsUpTo l i =
+    min (((l.take i).map IC.words).sum - (l.head hl).pre) (recognitionDomain l).ncard := by
+  rw [wordsUpTo_eq hl, recognitionDomain_eq_Icc hl, Set.ncard_Icc_nat]
+  omega
+
 theorem wordsUpTo_succ_pos (hl : l ≠ []) (i : ℕ) : 0 < wordsUpTo l (i + 1) := by
   have h₂ := recognitionDomain_nonempty hl
   rw [recognitionDomain_eq_Icc hl, Set.nonempty_Icc] at h₂
@@ -256,20 +265,55 @@ theorem icToWord_le_icToWord_iff (h : l.Perm l') (hl : l ≠ []) (hl' : l' ≠ [
     (by exact_mod_cast card_recognitionDomain_pos hl), Nat.cast_le]
   omega
 
--- every initial stretch of the domain is shortest in the order of increasing length
-theorem wordsUpTo_le_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 0)
-    (hs : l.Pairwise (·.words ≤ ·.words)) (i : ℕ) : wordsUpTo l i ≤ wordsUpTo l' i := by
+-- the first constituents are shortest, taken together, in the order of increasing length
+theorem sum_take_words_le (h : l.Perm l') (hs : l.Pairwise (·.words ≤ ·.words)) (i : ℕ) :
+    ((l.take i).map IC.words).sum ≤ ((l'.take i).map IC.words).sum := by
+  obtain ⟨u, hu, hul⟩ := (List.take_sublist i l').subperm.trans h.symm.subperm
+  have : Std.Refl fun c d : IC ↦ c.words ≤ d.words := ⟨fun _ ↦ le_rfl⟩
+  have := (List.forall₂_map_right_iff.2
+    (List.forall₂_map_left_iff.2 (hs.forall₂_take_of_sublist hul))).sum_le_sum
+  rwa [(hu.map _).sum_eq, hu.length_eq, List.length_take, ← h.length_eq, ← List.take_take,
+    List.take_length] at this
+
+theorem wordsUpTo_le_of_icToWord_le (h : l.Perm l') (hl : l ≠ []) (hl' : l' ≠ [])
+    (hs : l.Pairwise (·.words ≤ ·.words)) (hpre : (l'.head hl').pre ≤ (l.head hl).pre)
+    (hr : icToWord l' ≤ icToWord l) (i : ℕ) : wordsUpTo l i ≤ wordsUpTo l' i := by
+  have h₁ := card_recognitionDomain_add hl
+  have h₂ := card_recognitionDomain_add hl'
+  have h₃ := (icToWord_le_icToWord_iff h hl hl').1 hr
+  have h₄ := sum_take_words_le h hs i
+  rw [(h.map IC.words).sum_eq] at h₁
+  rw [wordsUpTo_eq_min hl, wordsUpTo_eq_min hl']
+  omega
+
+/-- (3.15): of two orders of the same constituents, the one of increasing length scores at least as
+high left to right, when its first constituent has as many words before its constructing word and
+its ratio of constituents to words is as high. -/
+theorem leftToRight_le_of_icToWord_le (h : l.Perm l') (hl : l ≠ []) (hl' : l' ≠ [])
+    (hs : l.Pairwise (·.words ≤ ·.words)) (hpre : (l'.head hl').pre ≤ (l.head hl).pre)
+    (hr : icToWord l' ≤ icToWord l) : leftToRight l' ≤ leftToRight l := by
+  rw [leftToRight, leftToRight, h.length_eq]
+  gcongr with i
+  · exact_mod_cast wordsUpTo_succ_pos hl i
+  · exact wordsUpTo_le_of_icToWord_le h hl hl' hs hpre hr (i + 1)
+
+-- for constituents constructed by their first word, end weight makes the domain shortest
+theorem icToWord_le_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 0)
+    (hs : l.Pairwise (·.words ≤ ·.words)) : icToWord l' ≤ icToWord l := by
   rcases eq_or_ne l [] with rfl | hl
   · rw [h.nil_eq]
   have hl' : l' ≠ [] := fun e ↦ hl (List.perm_nil.1 (e ▸ h))
-  have hle (j : ℕ) := (List.pairwise_map.2 hs).sum_take_le_sum_take_of_perm (h.map IC.words) j
-  simp only [← List.map_take] at hle
-  have hd := hle (l.length - 1)
-  rw [← List.dropLast_eq_take, h.length_eq, ← List.dropLast_eq_take] at hd
-  rw [wordsUpTo_eq hl, wordsUpTo_eq hl', hpre _ (List.head_mem hl),
-    hpre _ (List.getLast_mem hl), hpre _ (h.mem_iff.2 (List.head_mem hl')),
-    hpre _ (h.mem_iff.2 (List.getLast_mem hl'))]
-  have := hle i
+  refine (icToWord_le_icToWord_iff h hl hl').2 ?_
+  have hm := h.mem_iff.2 (List.getLast_mem hl')
+  have h₁ := hpre _ (h.mem_iff.2 (List.head_mem hl'))
+  have h₂ := hpre _ hm
+  have h₃ := hpre _ (List.getLast_mem hl)
+  have hw : (l'.getLast hl').words ≤ (l.getLast hl).words := by
+    rw [← List.dropLast_append_getLast hl, List.pairwise_append] at hs
+    rw [← List.dropLast_append_getLast hl, List.mem_append, List.mem_singleton] at hm
+    rcases hm with hm | hm
+    exacts [hs.2.2 _ hm _ (List.mem_singleton_self _), hm ▸ le_rfl]
+  rw [IC.words, IC.words] at hw
   omega
 
 /-- (3.15): constituents constructed by their first word score highest left to right in the order
@@ -278,10 +322,52 @@ theorem leftToRight_le_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 
     (hs : l.Pairwise (·.words ≤ ·.words)) : leftToRight l' ≤ leftToRight l := by
   rcases eq_or_ne l [] with rfl | hl
   · rw [h.nil_eq]
-  rw [leftToRight, leftToRight, h.length_eq]
-  gcongr with i
-  · exact_mod_cast wordsUpTo_succ_pos hl i
-  · exact_mod_cast wordsUpTo_le_of_pairwise h hpre hs (i + 1)
+  have hl' : l' ≠ [] := fun e ↦ hl (List.perm_nil.1 (e ▸ h))
+  exact leftToRight_le_of_icToWord_le h hl hl' hs
+    ((hpre _ (h.mem_iff.2 (List.head_mem hl'))).trans_le (Nat.zero_le _))
+    (icToWord_le_of_pairwise h hpre hs)
+
+theorem wordsUpTo_of_lt (hpre : ∀ c ∈ l, c.pre = 0) {i : ℕ} (hi : i < l.length) :
+    wordsUpTo l i = ((l.take i).map IC.words).sum := by
+  have hl : l ≠ [] := by rintro rfl; simp at hi
+  have := List.monotone_sum_take (l.map IC.words) (Nat.le_sub_one_of_lt hi)
+  simp only [← List.map_take, ← List.dropLast_eq_take] at this
+  rw [wordsUpTo_eq hl, hpre _ (List.head_mem hl), hpre _ (List.getLast_mem hl)]
+  omega
+
+/-- Constituents constructed by their first word score as high left to right as in the order of
+increasing length only in an order of increasing length. -/
+theorem leftToRight_eq_iff_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 0)
+    (hs : l.Pairwise (·.words ≤ ·.words)) :
+    leftToRight l' = leftToRight l ↔ l'.Pairwise (·.words ≤ ·.words) := by
+  have hpre' : ∀ c ∈ l', c.pre = 0 := fun c hc ↦ hpre c (h.mem_iff.2 hc)
+  refine ⟨fun e ↦ ?_, fun hs' ↦ (leftToRight_le_of_pairwise h hpre hs).antisymm
+    (leftToRight_le_of_pairwise h.symm hpre' hs')⟩
+  rcases eq_or_ne l [] with rfl | hl
+  · simp [← h.nil_eq]
+  have hl' : l' ≠ [] := fun e ↦ hl (List.perm_nil.1 (e ▸ h))
+  have hn : (l.length : ℚ) ≠ 0 := by simpa using hl
+  have hw := wordsUpTo_le_of_icToWord_le h hl hl' hs
+    ((hpre' _ (List.head_mem hl')).trans_le (Nat.zero_le _)) (icToWord_le_of_pairwise h hpre hs)
+  have hle : ∀ i ∈ Finset.range l.length,
+      ((i : ℚ) + 1) / wordsUpTo l' (i + 1) ≤ ((i : ℚ) + 1) / wordsUpTo l (i + 1) := fun i _ ↦ by
+    gcongr
+    exacts [by exact_mod_cast wordsUpTo_succ_pos hl i, hw (i + 1)]
+  rw [leftToRight, leftToRight, ← h.length_eq, div_left_inj₀ hn,
+    Finset.sum_eq_sum_iff_of_le hle] at e
+  have hm : l'.map IC.words = l.map IC.words := by
+    refine List.eq_of_sum_take_eq (by simp [h.length_eq]) fun i hi ↦ ?_
+    rw [List.length_map, ← h.length_eq] at hi
+    rw [← List.map_take, ← List.map_take]
+    rcases hi.eq_or_lt with rfl | hi
+    · rw [List.take_length, h.length_eq, List.take_length, (h.map _).sum_eq]
+    rcases i with _ | i
+    · simp
+    have := e i (Finset.mem_range.2 (by omega))
+    rw [div_eq_mul_inv, div_eq_mul_inv, mul_right_inj' (by positivity), inv_inj,
+      Nat.cast_inj] at this
+    rw [← wordsUpTo_of_lt hpre' (h.length_eq ▸ hi), ← wordsUpTo_of_lt hpre hi, this]
+  exact List.pairwise_map.1 (hm ▸ List.pairwise_map.2 hs)
 
 end
 
@@ -363,6 +449,12 @@ theorem leftToRight_3_16 :
       leftToRight [⟨0, 3⟩, ⟨0, 0⟩, ⟨0, 0⟩] = 23 / 60 := by
   refine ⟨?_, ?_, ?_⟩ <;>
     norm_num [leftToRight, wordsUpTo_eq, IC.words, Finset.sum_range_succ]
+
+-- (3.16a) over (3.16b), where the clause is constructed by its last word
+theorem leftToRight_3_16_le :
+    leftToRight [⟨0, 0⟩, ⟨3, 0⟩, ⟨0, 0⟩] ≤ leftToRight [⟨0, 0⟩, ⟨0, 0⟩, ⟨3, 0⟩] :=
+  leftToRight_le_of_icToWord_le (.cons _ (.swap _ _ _)) (by simp) (by simp) (by simp [IC.words])
+    (by simp) ((icToWord_le_icToWord_iff (.cons _ (.swap _ _ _)) (by simp) (by simp)).2 (by simp))
 
 /-! ### A head over a phrase, (3.22) -/
 
