@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Order.Coloops
 public import Linglib.Semantics.Exhaustification.MinimalWorlds
 public import Linglib.Semantics.Exhaustification.Basic
+public import Linglib.Semantics.Exhaustification.Family
 public import Mathlib.Data.Set.Finite.Powerset
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.UpperLower.Closure
@@ -34,6 +35,8 @@ they coincide when the first is consistent.
 * `Exhaustification.exhMW_subset_exhIE`: innocent exclusion keeps the minimal worlds.
 * `Exhaustification.exhIE_eq_exh_of_nonempty`: innocent exclusion is exhaustification when that is
   consistent.
+* `Exhaustification.exhIE_image_biInter`: the conjunction of some members of a family, exhaustified
+  against the family, is their minterm.
 * `Exhaustification.exhIE_eq_exhMW_iff`: innocent exclusion keeps exactly the minimal worlds iff
   every other world of the prejacent verifies an alternative false at all of them.
 * `Exhaustification.mem_exhIE_iff_subset_sUnion`: innocent exclusion keeps the prejacent worlds
@@ -326,6 +329,30 @@ innocent exclusion denies them all ([fox-2007]). -/
 theorem exhIE_eq_exh_of_nonempty (h : (exh ALT φ).Nonempty) : exhᴵᴱ ALT φ = exh ALT φ := by
   rw [exhIE_eq_inter_excludesIE, excludesIE_eq_excludes h, inter_univ]
   rfl
+
+section Minterm
+
+variable {ι : Type*} {I T : Finset ι} {p : ι → Set World}
+
+/-- Exhaustified against the family, the conjunction of the members of `T` holds where exactly
+they do, its minterm, when some world is in it. -/
+theorem exh_image_biInter (hT : T ⊆ I) (h : (minterm I p T).Nonempty) :
+    exh (p '' I) (⋂ i ∈ T, p i) = minterm I p T := by
+  obtain ⟨v, hv⟩ := h
+  ext w
+  rw [mem_exh_image_iff, mem_minterm, Set.mem_iInter₂]
+  refine ⟨fun ⟨hw, hex⟩ i hi ↦ ⟨fun hwi ↦ (hv i hi).1 (hex i hi hwi
+      (Set.mem_iInter₂.2 fun j hj ↦ (hv j (hT hj)).2 hj)), hw i⟩,
+    fun hw ↦ ⟨fun i hi ↦ (hw i (hT hi)).2 hi,
+      fun i hi hwi _ hu ↦ Set.mem_iInter₂.1 hu i ((hw i hi).1 hwi)⟩⟩
+
+/-- Innocent exclusion gives the minterm too, since plain exhaustification is consistent. -/
+theorem exhIE_image_biInter (hT : T ⊆ I) (h : (minterm I p T).Nonempty) :
+    exhᴵᴱ (p '' I) (⋂ i ∈ T, p i) = minterm I p T := by
+  have he := exh_image_biInter hT h
+  rw [exhIE_eq_exh_of_nonempty _ _ (he ▸ h), he]
+
+end Minterm
 
 theorem exhIE_eq_self_of_forall (h : ∀ a ∈ ALT, (φ ∩ a).Nonempty → φ ⊆ a) : exhᴵᴱ ALT φ = φ :=
   (exhIE_subset ALT φ).antisymm ((exh_eq_self_iff.2 h).ge.trans (exh_subset_exhIE ALT φ))

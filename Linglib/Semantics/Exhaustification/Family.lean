@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Powerset
 public import Linglib.Core.Order.SupClosed
+public import Linglib.Semantics.Exhaustification.Basic
 
 /-!
 # Finite families of propositions
@@ -27,12 +28,18 @@ minterms are the cells of the partition the disjuncts induce.
 
 ## Main results
 
-* `Exhaustification.biUnion_subset_biUnion_iff`: for separated disjuncts, one disjunction entails
-  another exactly when its disjuncts are among the other's.
+* `Exhaustification.IrredundantOn.biUnion_subset_biUnion_iff`: when each disjunct can hold alone,
+  one disjunction entails another exactly when its disjuncts are among the other's.
 * `Exhaustification.eq_of_mem_minterm`: a world lies in one minterm only.
 * `Exhaustification.IsIndependentFamily.separating`: an independent family is separated.
 * `Exhaustification.forall_card_eq_exists_mem_iff`: every subset of size `m` meets `T` exactly
   when `|I| < m + |T|`.
+
+## Implementation notes
+
+A minterm is indexed by a finite set `I` and a subset `T`, where the minterm of a family in a
+Boolean algebra (`_root_.minterm`) is indexed by a finite type and a Boolean function on it. The
+disjunctions of this file range over subsets of `I`, and their statements need no decidability.
 
 ## References
 
@@ -64,7 +71,7 @@ variable (I p) in
 world. -/
 structure Separating : Prop where
   /-- Each disjunct holds alone at some world. -/
-  single : ∀ i ∈ I, ∃ w, ∀ j ∈ I, w ∈ p j ↔ j = i
+  single : IrredundantOn ↑I p
   /-- All the disjuncts hold together at some world. -/
   all : ∃ w, ∀ i ∈ I, w ∈ p i
 
@@ -73,20 +80,23 @@ separated. -/
 theorem Separating.of_forall_subset [DecidableEq ι]
     (h : ∀ T ⊆ I, T.Nonempty → ∃ w, ∀ i ∈ I, w ∈ p i ↔ i ∈ T) (hI : I.Nonempty) :
     Separating I p where
-  single i hi :=
+  single := irredundantOn_iff.2 fun i hi ↦
     let ⟨w, hw⟩ := h {i} (Finset.singleton_subset_iff.2 hi) (Finset.singleton_nonempty i)
     ⟨w, fun j hj ↦ (hw j hj).trans Finset.mem_singleton⟩
   all := let ⟨w, hw⟩ := h I subset_rfl hI; ⟨w, fun i hi ↦ (hw i hi).2 hi⟩
 
-/-- For separated disjuncts, one disjunction entails another exactly when its disjuncts are
-among the other's. -/
-theorem biUnion_subset_biUnion_iff (hsep : ∀ i ∈ I, ∃ w, ∀ j ∈ I, w ∈ p j ↔ j = i)
-    {S T : Finset ι} (hS : S ⊆ I) (hT : T ⊆ I) :
-    ⋃ i ∈ S, p i ⊆ ⋃ i ∈ T, p i ↔ S ⊆ T := by
-  refine ⟨fun h i hi ↦ ?_, fun h ↦ Set.biUnion_subset_biUnion_left (Finset.coe_subset.2 h)⟩
-  obtain ⟨w, hw⟩ := hsep i (hS hi)
-  obtain ⟨k, hk, hwk⟩ := Set.mem_iUnion₂.1 (h (Set.mem_biUnion hi ((hw i (hS hi)).2 rfl)))
+/-- When each disjunct can hold alone, one disjunction entails another exactly when its disjuncts
+are among the other's. -/
+theorem IrredundantOn.biUnion_subset_biUnion_iff (h : IrredundantOn ↑I p) {S T : Finset ι}
+    (hS : S ⊆ I) (hT : T ⊆ I) : ⋃ i ∈ S, p i ⊆ ⋃ i ∈ T, p i ↔ S ⊆ T := by
+  refine ⟨fun hST i hi ↦ ?_, fun h ↦ Set.biUnion_subset_biUnion_left (Finset.coe_subset.2 h)⟩
+  obtain ⟨w, hw⟩ := irredundantOn_iff.1 h i (hS hi)
+  obtain ⟨k, hk, hwk⟩ := Set.mem_iUnion₂.1 (hST (Set.mem_biUnion hi ((hw i (hS hi)).2 rfl)))
   exact (hw k (hT hk)).1 hwk ▸ hk
+
+theorem IrredundantOn.subset_biUnion_iff (h : IrredundantOn ↑I p) {i : ι} {S : Finset ι}
+    (hi : i ∈ I) (hS : S ⊆ I) : p i ⊆ ⋃ j ∈ S, p j ↔ i ∈ S := by
+  simpa using h.biUnion_subset_biUnion_iff (Finset.singleton_subset_iff.2 hi) hS
 
 theorem Separating.biUnion_nonempty (h : Separating I p) (hI : I.Nonempty) :
     (⋃ i ∈ I, p i).Nonempty :=
@@ -107,11 +117,6 @@ theorem mem_of_mem_supClosure_image {w : World} (hw : ∀ i ∈ I, w ∈ p i) {q
   let ⟨_, ⟨j, hj⟩, hS, h⟩ := Set.mem_supClosure_image.1 hq
   h ▸ Set.mem_biUnion hj (hw j (hS hj))
 
-theorem hsplit_supClosure :
-    ∀ i ∈ I, ∀ j ∈ I, j ≠ i → ∃ S ⊆ I, (⋃ k ∈ S, p k) ∈ supClosure (p '' I) ∧ j ∈ S ∧ i ∉ S :=
-  fun _ _ j hj hji ↦ ⟨{j}, by simpa, Set.mem_supClosure_image.2 ⟨{j}, by simp, by simpa, rfl⟩,
-    by simp, by simpa using hji.symm⟩
-
 /-! ### Minterms
 
 The minterm of a set `T` of disjuncts holds where the disjuncts that hold are exactly those of
@@ -130,9 +135,6 @@ def minterm (T : Finset ι) : Set World := {w | ∀ i ∈ I, w ∈ p i ↔ i ∈
 
 theorem minterm_self : minterm I p I = ⋂ i ∈ I, p i := by
   ext w; simp +contextual
-
-theorem minterm_empty : minterm I p ∅ = (⋃ i ∈ I, p i)ᶜ := by
-  ext w; simp
 
 /-- A world lies in the minterm of one subset of the disjuncts only. -/
 theorem eq_of_mem_minterm (hS : S ⊆ I) (hT : T ⊆ I) (hwS : w ∈ minterm I p S)
@@ -189,28 +191,6 @@ theorem not_minterm_subset_compl_minterm (hT : T ⊆ I) :
 end IsIndependentFamily
 
 end Minterm
-
-theorem hsplit_image :
-    ∀ i ∈ I, ∀ j ∈ I, j ≠ i → ∃ S ⊆ I, (⋃ k ∈ S, p k) ∈ p '' ↑I ∧ j ∈ S ∧ i ∉ S :=
-  fun _ _ j hj hji ↦ ⟨{j}, by simpa, ⟨j, hj, by simp⟩, by simp, by simpa using hji.symm⟩
-
-theorem hsplit_subDisjsOfCard [DecidableEq ι] {m : ℕ} (hm : 0 < m) (hmI : m < I.card) :
-    ∀ i ∈ I, ∀ j ∈ I, j ≠ i →
-      ∃ S ⊆ I, (⋃ k ∈ S, p k) ∈ subDisjsOfCard I p m ∧ j ∈ S ∧ i ∉ S := by
-  intro i hi j hj hji
-  obtain ⟨S', hS', hcard⟩ := Finset.exists_subset_card_eq (s := (I.erase i).erase j) (n := m - 1)
-    (by rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hji, hj⟩), Finset.card_erase_of_mem hi]
-        omega)
-  refine ⟨insert j S', ?_, Or.inr ⟨insert j S', ?_, ?_, rfl⟩, Finset.mem_insert_self _ _, ?_⟩
-  · exact Finset.insert_subset hj
-      ((hS'.trans (Finset.erase_subset _ _)).trans (Finset.erase_subset _ _))
-  · exact Finset.insert_subset hj
-      ((hS'.trans (Finset.erase_subset _ _)).trans (Finset.erase_subset _ _))
-  · rw [Finset.card_insert_of_notMem (fun h ↦ (Finset.mem_erase.1 (hS' h)).1 rfl), hcard]; omega
-  · intro h
-    rcases Finset.mem_insert.1 h with rfl | h
-    · exact hji rfl
-    · exact (Finset.mem_erase.1 (Finset.mem_erase.1 (hS' h)).2).1 rfl
 
 theorem forall_card_eq_exists_mem_iff [DecidableEq ι] {T : Finset ι} (hT : T ⊆ I) {m : ℕ} :
     (∀ S ⊆ I, S.card = m → ∃ i ∈ S, i ∈ T) ↔ I.card < m + T.card := by

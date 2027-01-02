@@ -29,7 +29,8 @@ makes fewer. The exhaustification of `p` holds at the least worlds of `p`.
 * `Exhaustification.AltLE`, with notation `u ≤ₐ[C] v`: the order of the alternatives.
 * `Exhaustification.excludes`: the worlds where every true alternative is entailed by the prejacent.
 * `Exhaustification.exh`: the exhaustification of a prejacent.
-* `Exhaustification.Irredundant`: a family each of whose members can hold alone.
+* `Exhaustification.Irredundant`, `Exhaustification.IrredundantOn`: a family each of whose members
+  can hold alone, and the same for the members indexed by a set.
 * `Exhaustification.Dominated`: a member covered by the members strictly stronger than it.
 
 ## Main results
@@ -295,6 +296,16 @@ variable {ι : Type*} {f : ι → Set W}
 fails. -/
 def Irredundant (f : ι → Set W) : Prop :=
   ∀ i, ∃ w ∈ f i, ∀ j, j ≠ i → w ∉ f j
+
+/-- A family is irredundant on a set of indices if its restriction to the set is irredundant. -/
+def IrredundantOn (s : Set ι) (f : ι → Set W) : Prop := Irredundant fun i : s ↦ f i
+
+theorem irredundantOn_iff {s : Set ι} :
+    IrredundantOn s f ↔ ∀ i ∈ s, ∃ w, ∀ j ∈ s, w ∈ f j ↔ j = i := by
+  simp only [IrredundantOn, Irredundant, Subtype.forall, ne_eq, Subtype.mk.injEq]
+  exact forall₂_congr fun i hi ↦ exists_congr fun w ↦
+    ⟨fun ⟨hw, h⟩ j hj ↦ ⟨fun hwj ↦ by_contra fun hne ↦ h j hj hne hwj, fun hj ↦ hj ▸ hw⟩,
+      fun h ↦ ⟨(h i hi).2 rfl, fun j hj hne hwj ↦ hne ((h j hj).1 hwj)⟩⟩
 
 theorem irredundant_of_pairwise_disjoint (hd : Pairwise fun i j ↦ Disjoint (f i) (f j))
     (hne : ∀ i, (f i).Nonempty) : Irredundant f := fun i ↦

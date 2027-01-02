@@ -138,7 +138,6 @@ import Linglib.Semantics.Conditionals.SelectionFunction
 import Linglib.Semantics.Degree.Comparison
 import Linglib.Semantics.Degree.Quantifier
 import Linglib.Semantics.Events.Basic
-import Linglib.Semantics.Exhaustification.Disjunctive
 import Linglib.Semantics.Exhaustification.InnocentExclusion
 import Linglib.Semantics.Exhaustification.InnocentInclusion
 import Linglib.Semantics.Exhaustification.Presuppositional

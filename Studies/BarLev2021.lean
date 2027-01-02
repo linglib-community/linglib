@@ -110,7 +110,7 @@ theorem exhII_eq_universal (h : Separating x (atom P)) (hne : x.Nonempty) :
 theorem exists_mem_biUnion_and_not (h : Separating x (atom P)) {a : Atom} (ha : a ∈ x)
     (h2 : 2 ≤ x.card) : ∃ w ∈ (⋃ b ∈ x, atom P b), ¬ P a w := by
   obtain ⟨b, hb, hba⟩ := Finset.exists_mem_ne (by omega : 1 < x.card) a
-  obtain ⟨w, hw⟩ := h.single b hb
+  obtain ⟨w, hw⟩ := irredundantOn_iff.1 h.single b hb
   exact ⟨w, Set.mem_biUnion hb ((hw b hb).2 rfl), fun hPa ↦ hba ((hw a ha).1 hPa).symm⟩
 
 -- (6b)
@@ -208,7 +208,7 @@ theorem forall_subset_exists_holds_iff :
   fun T _ _ ↦ ⟨T, fun _ _ ↦ Iff.rfl⟩
 
 theorem separating_holds : Separating x (atom holds) :=
-  ⟨fun a _ ↦ ⟨{a}, fun _ _ ↦ Finset.mem_singleton⟩, ⟨x, fun _ ↦ id⟩⟩
+  ⟨irredundantOn_iff.2 fun a _ ↦ ⟨{a}, fun _ _ ↦ Finset.mem_singleton⟩, ⟨x, fun _ ↦ id⟩⟩
 
 variable [DecidableEq Atom]
 

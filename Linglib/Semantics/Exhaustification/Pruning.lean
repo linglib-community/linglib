@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Disjunctive
+public import Linglib.Semantics.Exhaustification.Disjunction
 public import Linglib.Semantics.Alternatives.Restriction
 
 /-!
@@ -92,7 +92,7 @@ theorem iInter_mem_prunedReadings (h : Separating I p) (hne : I.Nonempty) :
 theorem isWeakeningRestriction_iff (h : Separating I p) (hne : I.Nonempty)
     {A : Set (Set World)} :
     IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) A ↔
-      A ⊆ supClosure (p '' I) ∧ ∀ q, ¬ q ∈ IE A (⋃ i ∈ I, p i) :=
+      A ⊆ supClosure (p '' I) ∧ ∀ q, q ∉ IE A (⋃ i ∈ I, p i) :=
   and_congr_right fun hA ↦ by
     beta_reduce
     rw [exhII_supClosure h hne, iInter_subset_exhII_iff hA hne h.all]
@@ -138,7 +138,7 @@ end Weakening
 exhaustification asserts every alternative it keeps. -/
 theorem mem_prunedReadings_iff (h : Separating I p) (hne : I.Nonempty) {r : Set World} :
     r ∈ prunedReadings (supClosure (p '' I)) (⋃ i ∈ I, p i) ↔ ∃ C ⊆ supClosure (p '' I),
-      (∀ q, ¬ q ∈ IE C (⋃ i ∈ I, p i)) ∧
+      (∀ q, q ∉ IE C (⋃ i ∈ I, p i)) ∧
         (⋃ i ∈ I, p i) ∩ ⋂₀ C = r := by
   simp only [prunedReadings, IsWeakeningRestriction, Set.mem_image, Set.mem_ofPred_eq,
     exhII_supClosure h hne, and_assoc]
@@ -188,7 +188,7 @@ theorem infClosure_diff_subset_prunedReadings (h : Separating I p) (hne : I.None
     obtain ⟨s', -, hs'x, rfl⟩ := Set.mem_supClosure_image.1 hq'.1
     refine Set.biUnion_subset_biUnion_left (s := (s : Set ι)) (s' := (s' : Set ι)) fun i hi ↦
       by_contra fun hi' ↦ ?_
-    obtain ⟨wi, hwi⟩ := h.single i (hsx hi)
+    obtain ⟨wi, hwi⟩ := irredundantOn_iff.1 h.single i (hsx hi)
     obtain ⟨u, hu, hle⟩ := exists_mem_exhMW_le hfin
       (Set.mem_biUnion (hsx hi) ((hwi i (hsx hi)).2 rfl))
     obtain ⟨j, hj, huj⟩ := Set.mem_iUnion₂.1 hu.1

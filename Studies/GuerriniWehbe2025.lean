@@ -102,13 +102,13 @@ theorem pexPlural_ne_undefined_iff (h : Separating (x ∩ D) (atom P)) (hne : (x
         a ≠ ⋃ b ∈ x ∩ D, atom P b} =
         supClosure (atom P '' ↑(x ∩ D)) \ {⋃ b ∈ x ∩ D, atom P b} ∩ R := by
     ext a
-    rw [Set.mem_sep_iff, mem_II_iff_of_subset_supClosure (p := atom P) le_rfl
-      hsplit_supClosure h.single hne h.all]
+    rw [Set.mem_sep_iff, mem_II_iff_of_forall_notMem_IE subset_rfl hne h.all
+      fun _ ↦ notMem_IE_supClosure h.single]
     simp only [Set.mem_inter_iff, Set.mem_sdiff, Set.mem_singleton_iff]
     tauto
   rw [pexII_ne_undefined_iff, hset]
   exact and_iff_right fun ψ hψ ↦
-    absurd hψ (notMem_IE_of_subset_supClosure le_rfl hsplit_supClosure h.single ψ)
+    absurd hψ (notMem_IE_supClosure h.single)
 
 /-- In (20), after accommodation, a plural predication is universal as long as no alternative for
 a single atom is pruned. -/
@@ -121,7 +121,7 @@ theorem pexPlural_eq_true_iff (h : Separating (x ∩ D) (atom P)) (hcard : 1 < (
     intro a ha
     refine ⟨⟨subset_supClosure (Set.mem_image_of_mem _ ha), fun heq ↦ ?_⟩, hR a ha⟩
     obtain ⟨b, hb, hba⟩ := Finset.exists_mem_ne hcard a
-    obtain ⟨wb, hwb⟩ := h.single b hb
+    obtain ⟨wb, hwb⟩ := irredundantOn_iff.1 h.single b hb
     have hin : wb ∈ ⋃ b ∈ x ∩ D, atom P b := Set.mem_biUnion hb ((hwb b hb).2 rfl)
     rw [← Set.mem_singleton_iff.1 heq] at hin
     exact hba ((hwb a ha).1 hin).symm
@@ -161,7 +161,7 @@ private theorem biUnion_ne_of_card_lt (h : Separating (x ∩ D) (atom P)) {T : F
     (hT : T ⊆ x ∩ D) (hlt : T.card < (x ∩ D).card) :
     ⋃ i ∈ T, atom P i ≠ ⋃ i ∈ x ∩ D, atom P i := fun heq ↦
   hlt.not_ge (Finset.card_le_card
-    ((biUnion_subset_biUnion_iff h.single subset_rfl hT).1 heq.ge))
+    ((h.single.biUnion_subset_biUnion_iff subset_rfl hT).1 heq.ge))
 
 section Pruning
 
@@ -237,7 +237,7 @@ theorem pexPlural_pairs_eq_true_iff (w : Finset (Fin 3)) :
 abbrev notSmiled (a : Fin 3) (w : Finset (Fin 3)) : Prop := a ∉ w
 
 private theorem separating_not : Separating (Finset.univ ∩ Finset.univ) (atom notSmiled) :=
-  ⟨by decide, by decide⟩
+  ⟨irredundantOn_iff.2 (by decide), by decide⟩
 
 -- (31)
 theorem localAccommodation_eq_true_iff (w : Finset (Fin 3)) :
@@ -372,7 +372,7 @@ instance (b : Bool) (a : Fin 2) (w : Finset (Fin 2)) : Decidable (predicate b a 
 
 private theorem separating_predicate (b : Bool) :
     Separating (univ ∩ univ) (atom (predicate b)) := by
-  cases b <;> exact ⟨by decide, by decide⟩
+  cases b <;> exact ⟨irredundantOn_iff.2 (by decide), by decide⟩
 
 /-- A sentence's link to the language file. -/
 structure Link where
