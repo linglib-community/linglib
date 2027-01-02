@@ -32,8 +32,12 @@ isomorphism is not unique, since exchanging two identical daughters gives anothe
 
 * `Minimalist.PlanarSyntacticObject.map_termAt_univ`: the objects at the positions are the terms,
   one per position.
+* `Minimalist.PlanarSyntacticObject.injective_termAt_iff`: no term is at two positions exactly when
+  the leaves are distinct.
 * `Minimalist.PlanarSyntacticObject.exists_orderIso`: the planar forms of a syntactic object have
   isomorphic positions, with the same terms.
+* `Minimalist.PlanarSyntacticObject.exists_orderIso_map`: relabelling the leaves keeps the
+  positions.
 * `Minimalist.PlanarSyntacticObject.exists_daughters`: a position that is not a leaf has two
   daughters, and its term is their Merge.
 * `Minimalist.PlanarSyntacticObject.isBranching_of_not_isMax`: a position that is not a leaf
@@ -106,6 +110,13 @@ theorem map_termAt_univ (t : PlanarSyntacticObject α) :
     exact Multiset.map_congr rfl fun _ _ ↦ toTree_planarTermAt
   rw [← hterms, ← h, Multiset.map_map]
   rfl
+
+/-- No term is at two positions exactly when the leaves are distinct. -/
+theorem injective_termAt_iff :
+    Function.Injective t.termAt ↔ t.toSyntacticObject.leaves.Nodup := by
+  rw [← nodup_terms_iff, ← map_termAt_univ]
+  exact ⟨fun h ↦ Finset.univ.nodup.map h, fun h a b hab ↦
+    Multiset.inj_on_of_nodup_map h a (Finset.mem_univ a) b (Finset.mem_univ b) hab⟩
 
 /-- A term of an object is the object at some position. -/
 theorem exists_termAt_eq_iff : (∃ p, t.termAt p = y) ↔ y ≤ t.toSyntacticObject := by
@@ -282,6 +293,53 @@ variable {a c q : t.toTree.Positions}
 
 theorem cCommands_of_covBy (hc : a ⋖ c) (hq : a < q) (hcq : ¬ c ≤ q) : CCommands c q :=
   (commands_iff_lt_of_covBy hc (isBranching_of_not_isMax hc.lt.not_isMax)).2 ⟨hq, hcq⟩
+
+/-! ### Relabelling -/
+
+variable {β : Type*}
+
+private theorem eq_bot_of (b : β)
+    (p : (toTree (FreeMagma.of b : PlanarSyntacticObject β)).Positions) : p = ⊥ := by
+  have hbot : IsMax (⊥ : (toTree (FreeMagma.of b : PlanarSyntacticObject β)).Positions) :=
+    RoseTree.Positions.isMax_iff.2 rfl
+  exact (hbot bot_le).antisymm bot_le
+
+private theorem exists_orderIso_of_eq_map (f : α → β) (t : PlanarSyntacticObject α) :
+    ∀ t' : PlanarSyntacticObject β, t' = FreeMagma.map f t →
+    ∃ e : t.toTree.Positions ≃o t'.toTree.Positions,
+      ∀ p, t'.termAt (e p) = FreeCommMagma.map f (t.termAt p) := by
+  induction t using FreeMagma.recOnMul with
+  | ih1 a =>
+    rintro _ rfl
+    have h₁ := eq_bot_of a
+    have h₂ := eq_bot_of (f a)
+    refine ⟨⟨⟨fun _ ↦ ⊥, fun _ ↦ ⊥, fun p ↦ (h₁ p).symm, fun p ↦ (h₂ p).symm⟩, fun {p q} ↦ ?_⟩,
+      fun p ↦ ?_⟩
+    · rw [h₁ p, h₁ q]; exact iff_of_true le_rfl le_rfl
+    · rw [h₁ p]; rfl
+  | ih2 l r hl hr =>
+    intro t' ht
+    rw [map_mul] at ht
+    subst ht
+    obtain ⟨e₁, h₁⟩ := hl _ rfl
+    obtain ⟨e₂, h₂⟩ := hr _ rfl
+    refine ⟨positionsMulIso.symm.trans ((e₁.sumCongr e₂).withBotCongr.trans positionsMulIso),
+      fun p ↦ ?_⟩
+    obtain ⟨x, rfl⟩ := positionsMulIso.surjective p
+    rw [OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.symm_apply_apply]
+    match x with
+    | ⊥ =>
+      exact (congrArg₂ (· * ·) (FreeCommMagma.map_toFreeCommMagma f l).symm
+        (FreeCommMagma.map_toFreeCommMagma f r).symm).trans
+        (map_mul (FreeCommMagma.map f) _ _).symm
+    | some (.inl p) => exact h₁ p
+    | some (.inr p) => exact h₂ p
+
+/-- Relabelling the leaves keeps the positions, and relabels the term at each. -/
+theorem exists_orderIso_map (f : α → β) (t : PlanarSyntacticObject α) :
+    ∃ e : t.toTree.Positions ≃o (toTree (FreeMagma.map f t)).Positions,
+      ∀ p, termAt (FreeMagma.map f t) (e p) = FreeCommMagma.map f (t.termAt p) :=
+  exists_orderIso_of_eq_map f t _ rfl
 
 end PlanarSyntacticObject
 

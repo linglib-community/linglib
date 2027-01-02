@@ -36,6 +36,7 @@ as a daughter that has moved out of its sister is.
 * `Minimalist.SyntacticObject.covBy_mul_left`: a daughter is covered by the Merge exactly when it
   is not an accessible term of its sister.
 * `Minimalist.SyntacticObject.card_terms_add_one`: an object with `n` leaves has `2 n - 1` terms.
+* `Minimalist.SyntacticObject.nodup_terms_iff`: no term is at two vertices exactly when no leaf is.
 * `Minimalist.SyntacticObject.count_terms_mul_left`: merging an object with another adds one
   occurrence of it.
 
@@ -206,7 +207,38 @@ theorem leaves_mono : Monotone (leaves : SyntacticObject α → _) := fun x y h 
     · exact (ihl h).trans (leaves_mul l r ▸ Multiset.le_add_right _ _)
     · exact (ihr h).trans (leaves_mul l r ▸ Multiset.le_add_left _ _)
 
+theorem mem_leaves_iff {a : α} : a ∈ x.leaves ↔ (leaf a : SyntacticObject α) ≤ x := by
+  induction x using FreeCommMagma.inductionOn with
+  | of b => simp [FreeCommMagma.of_injective.eq_iff]
+  | mul l r hl hr => simp [hl, hr, le_mul_iff, FreeCommMagma.of_ne_mul]
+
+theorem exists_mem_leaves (x : SyntacticObject α) : ∃ a, a ∈ x.leaves :=
+  Multiset.card_pos_iff_exists_mem.1 x.card_leaves_pos
+
+theorem not_disjoint_leaves (hy : x ≤ y) (hz : x ≤ z) : ¬ Disjoint y.leaves z.leaves := fun h ↦
+  let ⟨_, ha⟩ := x.exists_mem_leaves
+  Multiset.disjoint_left.1 h (Multiset.mem_of_le (leaves_mono hy) ha)
+    (Multiset.mem_of_le (leaves_mono hz) ha)
+
 /-! ### Occurrences -/
+
+private theorem map_leaf_leaves_le_terms (x : SyntacticObject α) : x.leaves.map leaf ≤ x.terms := by
+  induction x using FreeCommMagma.inductionOn with
+  | of a => simp
+  | mul l r hl hr =>
+    rw [leaves_mul, terms_mul, Multiset.map_add]
+    exact (add_le_add hl hr).trans (Multiset.le_cons_self _ _)
+
+/-- No term of an object is at two vertices exactly when no leaf is. -/
+theorem nodup_terms_iff : x.terms.Nodup ↔ x.leaves.Nodup := by
+  refine ⟨fun h ↦ (Multiset.nodup_of_le x.map_leaf_leaves_le_terms h).of_map _, fun h ↦ ?_⟩
+  induction x using FreeCommMagma.inductionOn with
+  | of a => simp
+  | mul l r hl hr =>
+    rw [leaves_mul, Multiset.nodup_add] at h
+    rw [terms_mul, Multiset.nodup_cons, Multiset.nodup_add, Multiset.mem_add]
+    exact ⟨fun h' ↦ h'.elim (left_lt_mul l r).not_ge (right_lt_mul l r).not_ge, hl h.1, hr h.2.1,
+      Multiset.disjoint_left.2 fun hz hz' ↦ not_disjoint_leaves hz hz' h.2.2⟩
 
 /-- An object occurs once among its own terms. -/
 theorem count_self_terms [DecidableEq α] (x : SyntacticObject α) : x.terms.count x = 1 := by

@@ -34,6 +34,11 @@ its member, takes two steps. The term is first taken out, and the two are then m
 Merge keeps the leaves of a workspace when a removed term leaves nothing, and keeps every term when
 it leaves a copy.
 
+When the leaves are distinct tokens of lexical items, a term at two vertices is a copy. External
+Merge makes none, and with copies every other step makes one that stays. Two tokens of one item are
+a repetition. The map from tokens to items relabels the leaves and commutes with Merge, but it may
+send a copy and a repetition to the same object.
+
 The size of a workspace is measured by its members and its terms. Minimal Yield asks that an
 operation add no member, lose no accessible term, and add exactly one term in all, where traces are
 not counted. With traces, External Merge, Internal Merge, and the form of Sideward Merge that
@@ -72,6 +77,12 @@ term, and the other two are within the bounds.
   satisfies Minimal Yield exactly when it removes at most one accessible term.
 * `Minimalist.Workspace.reflTransGen_externalMerge_iff`: External Merge forms a workspace from
   some items exactly when they are its leaves.
+* `Minimalist.Workspace.exists_nodup_externalMerge_iff`: External Merge forms a workspace from some
+  distinct items exactly when no term is at two vertices of it.
+* `Minimalist.Workspace.not_nodup_terms_of_copy`: with copies, any other step leaves a term at two
+  vertices for good.
+* `Minimalist.Workspace.MergeStep.map`, `Minimalist.Workspace.MergeStep.exists_of_map`: the
+  applications of Merge to a relabelled workspace are the relabelled applications of Merge.
 
 ## Implementation notes
 
@@ -94,6 +105,10 @@ the map from a term to its trace is an argument.
 
 An object that occurs twice in another can be removed in two ways, which may leave different
 objects, so what is left is a relation and not a function.
+
+A residue on the leaves before a relabelling and one on those after it agree when what a term leaves
+is relabelled along with the term. Deletion always agrees with deletion, and copies with copies. Two
+trace residues agree when the trace labels do.
 
 What is left of an object is an element of `WithOne (SyntacticObject α)`, with `1` for nothing, so
 that `1 * y = y` says that a sister replaces its mother. A residue applies to accessible terms
@@ -367,6 +382,73 @@ theorem le_whole_of_mem_removed (h : x ∈ u.removed) : x ≤ whole u := by
     exact h.elim (fun h ↦ (hu h).trans (left_lt_mul _ _).le)
       fun h ↦ (hv h).trans (right_lt_mul _ _).le
 
+section Relabel
+
+variable {β : Type*} {f : α → β} {σ : Residue β}
+
+/-- The cut of a relabelled object at the same vertices. -/
+private abbrev relabel (f : α → β) : Cut α →ₙ* Cut β :=
+  FreeCommMagma.map (Sum.map f (FreeCommMagma.map f))
+
+private theorem whole_relabel (u : Cut α) : whole (relabel f u) = FreeCommMagma.map f (whole u) :=
+  DFunLike.congr_fun (f := whole.comp (relabel f)) (g := (FreeCommMagma.map f).comp whole)
+    (FreeCommMagma.hom_ext fun a ↦ by cases a <;> rfl) u
+
+private theorem remainder_relabel
+    (h : ∀ x, σ (FreeCommMagma.map f x) = WithOne.mapMulHom (FreeCommMagma.map f) (ρ x))
+    (u : Cut α) :
+    remainder σ (relabel f u) = WithOne.mapMulHom (FreeCommMagma.map f) (remainder ρ u) := by
+  induction u using FreeCommMagma.inductionOn with
+  | of a => cases a with
+    | inl a => rfl
+    | inr x => exact h x
+  | mul u v hu hv =>
+    rw [map_mul, map_mul, map_mul, hu, hv, map_mul]
+
+private theorem removed_relabel (u : Cut α) :
+    removed (relabel f u) = (removed u).map (FreeCommMagma.map f) := by
+  induction u using FreeCommMagma.inductionOn with
+  | of a => cases a <;> rfl
+  | mul u v hu hv => rw [map_mul, removed_mul, removed_mul, Multiset.map_add, hu, hv]
+
+/-- A cut of a relabelled object is a relabelled cut. -/
+private theorem exists_relabel_eq (v : Cut β) : ∀ T : SyntacticObject α,
+    whole v = FreeCommMagma.map f T → ∃ u : Cut α, whole u = T ∧ relabel f u = v := by
+  induction v using FreeCommMagma.inductionOn with
+  | of a =>
+    intro T h
+    cases a with
+    | inr y => exact ⟨mark T, rfl, congrArg (fun z ↦ (mark z : Cut β)) h.symm⟩
+    | inl b =>
+      induction T using FreeCommMagma.inductionOn with
+      | of a => exact ⟨.of (.inl a), rfl,
+          congrArg (fun z ↦ (FreeCommMagma.of (.inl z) : Cut β))
+            (FreeCommMagma.of_injective h.symm)⟩
+      | mul l r => exact absurd h (by rw [map_mul]; exact FreeCommMagma.of_ne_mul _ _ _)
+  | mul v w hv hw =>
+    intro T h
+    induction T using FreeCommMagma.inductionOn with
+    | of a => exact absurd h.symm (by rw [map_mul]; exact FreeCommMagma.of_ne_mul _ _ _)
+    | mul l r =>
+      rw [map_mul, map_mul, FreeCommMagma.mul_eq_mul_iff] at h
+      rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+      · obtain ⟨u, rfl, rfl⟩ := hv l h₁
+        obtain ⟨u', rfl, rfl⟩ := hw r h₂
+        exact ⟨u * u', map_mul .., map_mul ..⟩
+      · obtain ⟨u, rfl, rfl⟩ := hv r h₁
+        obtain ⟨u', rfl, rfl⟩ := hw l h₂
+        exact ⟨u * u', (map_mul ..).trans (mul_comm _ _), map_mul ..⟩
+
+private theorem relabel_ne_mark {u : Cut α} (h : ∀ y, u ≠ mark y) (y : SyntacticObject β) :
+    relabel f u ≠ mark y := by
+  induction u using FreeCommMagma.inductionOn with
+  | of a => cases a with
+    | inl a => exact fun h ↦ by simpa using congrArg removed h
+    | inr x => exact absurd rfl (h x)
+  | mul u v => rw [map_mul]; exact mul_ne_mark _ _ _
+
+end Relabel
+
 end Cut
 
 namespace SyntacticObject
@@ -466,6 +548,35 @@ theorem isCut_deletion_mul (x y : SyntacticObject α) : IsCut .deletion {x} (x *
   rintro ⟨h, rfl⟩
   obtain ⟨S, h⟩ := exists_isCut_singleton_iff.2 h
   exact h.eq_of_copy ▸ h
+
+section Relabel
+
+variable {β : Type*} {f : α → β} {σ : Residue β}
+  (hn : ∀ x, σ (FreeCommMagma.map f x) = WithOne.mapMulHom (FreeCommMagma.map f) (ρ x))
+include hn
+
+/-- Relabelling leaves commutes with the removal of terms, for residues that agree. -/
+theorem IsCut.map (h : IsCut ρ F T R) :
+    IsCut σ (F.map (FreeCommMagma.map f)) (FreeCommMagma.map f T) (FreeCommMagma.map f R) := by
+  obtain ⟨u, hu, rfl, rfl, hR⟩ := h
+  exact ⟨Cut.relabel f u, Cut.relabel_ne_mark hu, Cut.removed_relabel u, Cut.whole_relabel u, by
+    rw [Cut.remainder_relabel hn, hR]; rfl⟩
+
+/-- A removal from a relabelled object relabels a removal from the object. -/
+theorem IsCut.exists_of_map {F' : Workspace β} {R' : SyntacticObject β}
+    (h : IsCut σ F' (FreeCommMagma.map f T) R') :
+    ∃ F R, IsCut ρ F T R ∧ F.map (FreeCommMagma.map f) = F' ∧ FreeCommMagma.map f R = R' := by
+  obtain ⟨v, hv, rfl, hT, hR⟩ := h
+  obtain ⟨u, rfl, rfl⟩ := v.exists_relabel_eq T hT
+  rw [Cut.remainder_relabel hn] at hR
+  cases hr : Cut.remainder ρ u using WithOne.cases_on with
+  | one => rw [hr] at hR; exact absurd hR WithOne.one_ne_coe
+  | coe R =>
+    rw [hr, WithOne.mapMulHom_coe, WithOne.coe_inj] at hR
+    exact ⟨_, R, ⟨u, fun y e ↦ hv _ (by rw [e]; rfl), rfl, rfl, hr⟩,
+      (Cut.removed_relabel u).symm, hR⟩
+
+end Relabel
 
 end SyntacticObject
 
@@ -789,6 +900,184 @@ theorem leaves_eq (h : SidewardMerge .deletion V W) : W.leaves = V.leaves :=
   (exists_mergeStep_iff.2 (.inr h)).elim fun _ ↦ MergeStep.leaves_eq
 
 end SidewardMerge
+
+/-! ### Distinct leaves -/
+
+/-- No term of a workspace is at two vertices exactly when no leaf is. -/
+theorem nodup_terms_iff : W.terms.Nodup ↔ W.leaves.Nodup := by
+  induction W using Multiset.induction_on with
+  | empty => simp
+  | cons x W ih =>
+    rw [terms_cons, leaves_cons, Multiset.nodup_add, Multiset.nodup_add, ih,
+      SyntacticObject.nodup_terms_iff]
+    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+    simp only [Multiset.disjoint_left, terms, leaves, Multiset.mem_bind, not_exists, not_and]
+    refine ⟨fun h a ha y hy hay ↦ h (mem_leaves_iff.1 ha) y hy (mem_leaves_iff.1 hay),
+      fun h z hz y hy hzy ↦ ?_⟩
+    obtain ⟨a, ha⟩ := z.exists_mem_leaves
+    exact h (Multiset.mem_of_le (leaves_mono hz) ha) y hy (Multiset.mem_of_le (leaves_mono hzy) ha)
+
+/-- External Merge forms a workspace from some distinct items exactly when no term is at two
+vertices of it. -/
+theorem exists_nodup_externalMerge_iff :
+    (∃ s : Multiset α, s.Nodup ∧ ReflTransGen ExternalMerge (s.map leaf) W) ↔ W.terms.Nodup := by
+  simp only [reflTransGen_externalMerge_iff, nodup_terms_iff]
+  exact ⟨fun ⟨_, h, e⟩ ↦ e ▸ h, fun h ↦ ⟨_, h, rfl⟩⟩
+
+/-- Merge keeps distinct leaves distinct exactly when the leaves of the residues are distinct and
+new. -/
+theorem MergeStep.nodup_leaves_iff (h : MergeStep ρ E V W) (hV : V.leaves.Nodup) :
+    W.leaves.Nodup ↔ (E.map ρ.leaves).sum.Nodup ∧ Disjoint V.leaves (E.map ρ.leaves).sum := by
+  rw [← h.leaves_add, Multiset.nodup_add, and_iff_right hV]
+
+private theorem MergeStep.mem_leaves (h : MergeStep ρ E V W) (hx : x ∈ E) {a : α}
+    (ha : a ∈ x.leaves) : a ∈ V.leaves := by
+  obtain @⟨P, E, W, R, p, q, hxy, h⟩ := h
+  rw [Workspace.leaves_add, Multiset.mem_add]; right
+  clear hxy
+  induction h with
+  | zero => simp at hx
+  | cons h _ ih =>
+    rw [leaves_cons, Multiset.mem_add]
+    exact (Multiset.mem_add.1 hx).imp
+      (fun hx ↦ Multiset.mem_of_le (leaves_mono (h.lt_of_mem hx).le) ha) ih
+
+/-- With copies, an application of Merge keeps distinct leaves distinct exactly when it removes no
+accessible term. -/
+theorem MergeStep.nodup_leaves_copy_iff (h : MergeStep .copy E V W) (hV : V.leaves.Nodup) :
+    W.leaves.Nodup ↔ E = 0 := by
+  rw [h.nodup_leaves_iff hV]
+  refine ⟨fun ⟨_, hd⟩ ↦ Multiset.eq_zero_of_forall_notMem fun x hx ↦ ?_,
+    by rintro rfl; simp [Multiset.disjoint_left]⟩
+  obtain ⟨a, ha⟩ := x.exists_mem_leaves
+  refine Multiset.disjoint_left.1 hd (h.mem_leaves hx ha) ?_
+  obtain ⟨E, rfl⟩ := Multiset.exists_cons_of_mem hx
+  simp [ha]
+
+theorem InternalMerge.not_nodup_leaves_copy (h : InternalMerge .copy V W) :
+    ¬ W.leaves.Nodup := by
+  obtain @⟨W, x, T, R, h⟩ := h
+  obtain ⟨hx, rfl⟩ := isCut_copy_singleton_iff.1 h
+  rw [leaves_cons, leaves_mul, Multiset.nodup_add, Multiset.nodup_add]
+  exact fun hn ↦ not_disjoint_leaves le_rfl hx.le hn.1.2.2
+
+/-- Under deletion no term is ever at two vertices of a workspace formed from distinct items. -/
+theorem nodup_terms_of_deletion {s : Multiset α} (hs : s.Nodup)
+    (h : ReflTransGen (fun V W ↦ (∃ E, MergeStep .deletion E V W) ∨ InternalMerge .deletion V W)
+      (s.map leaf) W) : W.terms.Nodup := by
+  have : W.leaves = s := by
+    induction h with
+    | refl => simp
+    | tail _ h ih => exact (h.elim (fun ⟨_, h⟩ ↦ h.leaves_eq) InternalMerge.leaves_eq).trans ih
+  rwa [nodup_terms_iff, this]
+
+private theorem terms_le_of_copy
+    (h : ReflTransGen (fun V W ↦ (∃ E, MergeStep .copy E V W) ∨ InternalMerge .copy V W) V W) :
+    V.terms ≤ W.terms := by
+  induction h with
+  | refl => exact le_rfl
+  | tail _ h ih => exact ih.trans (h.elim (fun ⟨_, h⟩ ↦ h.terms_le) InternalMerge.terms_le)
+
+/-- With copies, a step other than External Merge leaves a term at two vertices for good. -/
+theorem not_nodup_terms_of_copy {X : Workspace α}
+    (h₁ : (∃ E, MergeStep .copy E V W) ∨ InternalMerge .copy V W) (hV : ¬ ExternalMerge V W)
+    (h₂ : ReflTransGen (fun V W ↦ (∃ E, MergeStep .copy E V W) ∨ InternalMerge .copy V W) W X) :
+    ¬ X.terms.Nodup := fun hX ↦ by
+  have hW := Multiset.nodup_of_le (terms_le_of_copy h₂) hX
+  have hV' := Multiset.nodup_of_le (terms_le_of_copy (.single h₁)) hW
+  rw [nodup_terms_iff] at hW hV'
+  rcases h₁ with ⟨E, h⟩ | h
+  · obtain rfl := (h.nodup_leaves_copy_iff hV').1 hW
+    exact hV (mergeStep_zero_iff.1 h)
+  · exact h.not_nodup_leaves_copy hW
+
+/-! ### Relabelling -/
+
+section Relabel
+
+variable {β : Type*} {f : α → β} {σ : Residue β}
+
+private theorem exists_of_map_eq_cons {γ δ : Type*} {g : γ → δ} {s : Multiset γ} {c : δ}
+    {t : Multiset δ} (h : s.map g = c ::ₘ t) : ∃ a u, s = a ::ₘ u ∧ g a = c ∧ u.map g = t := by
+  classical
+  obtain ⟨a, ha, rfl, rfl⟩ := (Multiset.map_eq_cons ..).2 h
+  exact ⟨a, s.erase a, (Multiset.cons_erase ha).symm, rfl, rfl⟩
+
+private theorem exists_of_map_eq_add {γ δ : Type*} {g : γ → δ} {s : Multiset γ} {p t : Multiset δ}
+    (h : s.map g = p + t) : ∃ q u, s = q + u ∧ q.map g = p ∧ u.map g = t := by
+  induction p using Multiset.induction_on generalizing s with
+  | empty => exact ⟨0, s, by simp, rfl, by simpa using h⟩
+  | cons c p ih =>
+    rw [Multiset.cons_add] at h
+    obtain ⟨a, u, rfl, rfl, hu⟩ := exists_of_map_eq_cons h
+    obtain ⟨q, v, rfl, rfl, rfl⟩ := ih hu
+    exact ⟨a ::ₘ q, v, by simp, by simp, rfl⟩
+
+variable (hn : ∀ x, σ (FreeCommMagma.map f x) = WithOne.mapMulHom (FreeCommMagma.map f) (ρ x))
+include hn
+
+theorem IsCut.map (h : IsCut ρ E W R) :
+    IsCut σ (E.map (FreeCommMagma.map f)) (W.map (FreeCommMagma.map f))
+      (R.map (FreeCommMagma.map f)) := by
+  induction h with
+  | zero => exact .zero
+  | cons h _ ih => simpa using IsCut.cons (h.map hn) ih
+
+theorem IsCut.exists_of_map {V' E' R' : Workspace β}
+    (h : IsCut σ E' V' R') : ∀ W : Workspace α, V' = W.map (FreeCommMagma.map f) →
+    ∃ E R, IsCut ρ E W R ∧ E.map (FreeCommMagma.map f) = E' ∧ R.map (FreeCommMagma.map f) = R' := by
+  induction h with
+  | zero => intro W h; obtain rfl := Multiset.map_eq_zero.1 h.symm; exact ⟨0, 0, .zero, rfl, rfl⟩
+  | @cons F E V' R' T' S' h _ ih =>
+    intro W hW
+    obtain ⟨T, U, rfl, rfl, rfl⟩ := exists_of_map_eq_cons hW.symm
+    obtain ⟨F₁, S, h₁, rfl, rfl⟩ := h.exists_of_map hn
+    obtain ⟨E₁, R₁, h₂, rfl, rfl⟩ := ih U rfl
+    exact ⟨F₁ + E₁, S ::ₘ R₁, .cons h₁ h₂, by simp, by simp⟩
+
+/-- Relabelling leaves commutes with Merge, for residues that agree. -/
+theorem MergeStep.map (h : MergeStep ρ E V W) :
+    MergeStep σ (E.map (FreeCommMagma.map f)) (V.map (FreeCommMagma.map f))
+      (W.map (FreeCommMagma.map f)) := by
+  obtain @⟨P, E, W, R, x, y, hxy, h⟩ := h
+  have := MergeStep.merge (ρ := σ) (P := P.map (FreeCommMagma.map f)) (x := FreeCommMagma.map f x)
+    (y := FreeCommMagma.map f y) (by rw [← Multiset.map_add, hxy]; simp) (h.map hn)
+  simpa using this
+
+/-- Relabelling leaves commutes with Internal Merge, for residues that agree. -/
+theorem InternalMerge.map (h : InternalMerge ρ V W) :
+    InternalMerge σ (V.map (FreeCommMagma.map f)) (W.map (FreeCommMagma.map f)) := by
+  obtain @⟨W, x, T, R, h⟩ := h
+  simpa using InternalMerge.merge (W.map (FreeCommMagma.map f)) (by simpa using h.map hn)
+
+/-- An application of Merge to a relabelled workspace relabels one to the workspace. -/
+theorem MergeStep.exists_of_map {E' W' : Workspace β}
+    (h : MergeStep σ E' (V.map (FreeCommMagma.map f)) W') :
+    ∃ E W, MergeStep ρ E V W ∧ E.map (FreeCommMagma.map f) = E' ∧
+      W.map (FreeCommMagma.map f) = W' := by
+  generalize hV : V.map (FreeCommMagma.map f) = V' at h
+  obtain @⟨P', E', U', R', x', y', hxy, h⟩ := h
+  obtain ⟨P, U, rfl, rfl, rfl⟩ := exists_of_map_eq_add hV
+  obtain ⟨E, R, h₁, rfl, rfl⟩ := h.exists_of_map hn U rfl
+  have hxy' : (P + E).map (FreeCommMagma.map f) = x' ::ₘ y' ::ₘ 0 := by
+    rw [Multiset.map_add]; exact hxy
+  obtain ⟨x, Q, hPE, rfl, hQ⟩ := exists_of_map_eq_cons hxy'
+  obtain ⟨y, Z, rfl, rfl, hZ⟩ := exists_of_map_eq_cons hQ
+  obtain rfl := Multiset.map_eq_zero.1 hZ
+  exact ⟨E, (x * y) ::ₘ R, .merge (hPE.trans rfl) h₁, rfl, by simp⟩
+
+/-- Internal Merge in a relabelled workspace relabels Internal Merge in the workspace. -/
+theorem InternalMerge.exists_of_map {W' : Workspace β}
+    (h : InternalMerge σ (V.map (FreeCommMagma.map f)) W') :
+    ∃ W, InternalMerge ρ V W ∧ W.map (FreeCommMagma.map f) = W' := by
+  generalize hV : V.map (FreeCommMagma.map f) = V' at h
+  obtain @⟨U', x', T', R', h⟩ := h
+  obtain ⟨T, U, rfl, rfl, rfl⟩ := exists_of_map_eq_cons hV
+  obtain ⟨F, R, h₁, hF, rfl⟩ := h.exists_of_map hn
+  obtain ⟨x, rfl, rfl⟩ := Multiset.map_eq_singleton.1 hF
+  exact ⟨_, .merge U h₁, by simp⟩
+
+end Relabel
 
 /-! ### The size of a workspace -/
 
