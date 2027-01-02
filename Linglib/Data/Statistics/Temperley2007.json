@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "bibkey": "temperley-2007",
+    "method": "corpus",
+    "description": "Temperley's comparison of two theories of constituent order on Hawkins's counts of Turkish verb phrases with a head-first noun phrase (mNP) and a head-last one (NPm) before the verb."
+  },
+  "types": [
+    {
+      "name": "Lengths",
+      "doc": "The two situations of Table 1, by the lengths in words of the two noun phrases that stand for them.",
+      "levels": [
+        {
+          "name": "mNPLonger",
+          "label": "mNP = 5, NPm = 2",
+          "doc": "the head-first noun phrase is the longer"
+        },
+        {
+          "name": "nPmLonger",
+          "label": "mNP = 2, NPm = 5",
+          "doc": "the head-last noun phrase is the longer"
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "doc": "The two orders of the noun phrases before the verb.",
+      "levels": [
+        {
+          "name": "mNPFirst",
+          "label": "mNP NPm",
+          "doc": "the head-first noun phrase, the head-last one, and the verb"
+        },
+        {
+          "name": "nPmFirst",
+          "label": "NPm mNP",
+          "doc": "the head-last noun phrase, the head-first one, and the verb"
+        }
+      ]
+    }
+  ],
+  "constants": [],
+  "tables": [
+    {
+      "name": "turkish",
+      "structure": "TurkishRow",
+      "doc": "The two orders in each situation: the length of the constituent recognition domain, the total dependency length, and the number of occurrences, the last from Hawkins (1994).",
+      "locator": "Table 1, p. 324",
+      "verified": "page-image",
+      "key": [
+        "lengths",
+        "order"
+      ],
+      "columns": [
+        {
+          "name": "lengths",
+          "type": "Lengths",
+          "doc": "The lengths of the noun phrases."
+        },
+        {
+          "name": "order",
+          "type": "Order",
+          "doc": "The order of the noun phrases."
+        },
+        {
+          "name": "domain",
+          "type": "nat",
+          "doc": "The length in words of the constituent recognition domain."
+        },
+        {
+          "name": "dependencyLength",
+          "type": "nat",
+          "doc": "The total dependency length, as printed."
+        },
+        {
+          "name": "occurrences",
+          "type": "nat",
+          "doc": "The number of occurrences."
+        }
+      ],
+      "rows": [
+        {
+          "lengths": "mNP = 5, NPm = 2",
+          "order": "mNP NPm",
+          "domain": 8,
+          "dependencyLength": 8,
+          "occurrences": 1
+        },
+        {
+          "lengths": "mNP = 5, NPm = 2",
+          "order": "NPm mNP",
+          "domain": 7,
+          "dependencyLength": 11,
+          "occurrences": 7
+        },
+        {
+          "lengths": "mNP = 2, NPm = 5",
+          "order": "mNP NPm",
+          "domain": 8,
+          "dependencyLength": 8,
+          "occurrences": 35
+        },
+        {
+          "lengths": "mNP = 2, NPm = 5",
+          "order": "NPm mNP",
+          "domain": 4,
+          "dependencyLength": 4,
+          "occurrences": 28
+        }
+      ]
+    },
+    {
+      "name": "turkishOverall",
+      "structure": "TurkishOverallRow",
+      "doc": "The occurrences of each order over noun phrases of all lengths.",
+      "locator": "Table 1, p. 324",
+      "verified": "page-image",
+      "key": [
+        "order"
+      ],
+      "columns": [
+        {
+          "name": "order",
+          "type": "Order",
+          "doc": "The order of the noun phrases."
+        },
+        {
+          "name": "occurrences",
+          "type": "nat",
+          "doc": "The number of occurrences."
+        }
+      ],
+      "rows": [
+        {
+          "order": "mNP NPm",
+          "occurrences": 45
+        },
+        {
+          "order": "NPm mNP",
+          "occurrences": 42
+        }
+      ]
+    }
+  ]
+}
