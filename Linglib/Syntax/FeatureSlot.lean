@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Order.WithBot
 public import Linglib.Core.Data.Part
-public import Linglib.Core.Order.BoundedComplete
 
 /-!
 # Feature-checking slots
@@ -18,19 +17,13 @@ probe bears an unvalued slot, and a nominal whose case has not been assigned bea
 slot.
 
 Slots are ordered by the information they hold: `absent < unvalued < valued v`, and distinct values
-are incomparable. A slot can be *unified* with a value or none. An absent slot is unchanged, since
-an item that lacks a dimension cannot be valued in it, and unifying a borne slot is taking a join.
+are incomparable.
 
 ## Main definitions
 
 * `FeatureSlot α`: a checking slot over the values `α`.
 * `FeatureSlot.value?`: the value of a slot, if it is valued.
 * `FeatureSlot.offer`: the slot an unvalued item has once offered a value or none.
-* `FeatureSlot.unify`: a slot unified with a value or none.
-
-## Main results
-
-* `FeatureSlot.unify_eq_coe_iff`: unifying a slot the item bears is taking a join.
 
 ## Implementation notes
 
@@ -166,63 +159,5 @@ instance [DecidableEq α] : DecidableLE (FeatureSlot α)
   | absent, _ => isTrue bot_le
   | unvalued, _ => decidable_of_iff _ unvalued_le_iff.symm
   | valued _, _ => decidable_of_iff _ valued_le_iff.symm
-
-/-- Two slots are compatible exactly when they are comparable. -/
-theorem compat_iff : Compat s s' ↔ s ≤ s' ∨ s' ≤ s := by
-  refine ⟨fun ⟨u, hu⟩ ↦ ?_, fun h ↦ h.elim (fun h ↦ .of_le h le_rfl) fun h ↦ .of_le le_rfl h⟩
-  obtain ⟨hs, hs'⟩ := mem_upperBounds_pair.1 hu
-  rcases s with _ | _ | v
-  · exact .inl bot_le
-  · rcases s' with _ | _ | w
-    · exact .inr bot_le
-    · exact .inl le_rfl
-    · exact .inl (unvalued_le_valued w)
-  · rcases s' with _ | _ | w
-    · exact .inr bot_le
-    · exact .inr (unvalued_le_valued v)
-    · exact .inl ((valued_le_iff.1 hs).symm.trans (valued_le_iff.1 hs')).le
-
-instance [DecidableEq α] (s s' : FeatureSlot α) : Decidable (Compat s s') :=
-  decidable_of_iff _ compat_iff.symm
-
-/-! ### Unification -/
-
-section Unify
-
-variable [DecidableEq α]
-
-/-- The slot `s` unified with the value `o` or none, `⊤` where a valued slot meets another
-value. An absent slot is unchanged. -/
-def unify : FeatureSlot α → Option α → WithTop (FeatureSlot α)
-  | absent, _ => ↑(absent : FeatureSlot α)
-  | unvalued, o => ↑(offer o)
-  | valued v, none => ↑(valued v)
-  | valued v, some w => if v = w then ↑(valued v) else ⊤
-
-@[simp] theorem unify_absent (o : Option α) : unify absent o = ↑(absent : FeatureSlot α) := rfl
-@[simp] theorem unify_unvalued (o : Option α) : unify unvalued o = ↑(offer o) := rfl
-
-@[simp] theorem unify_none (s : FeatureSlot α) : unify s none = ↑s := by
-  cases s <;> rfl
-
-/-- Unifying a slot the item bears with a value or none is their join. -/
-theorem unify_eq_coe_iff (hs : s ≠ absent) : unify s o = ↑s' ↔ IsLUB {s, offer o} s' := by
-  rw [isLUB_pair_iff_forall_le]
-  rcases s with _ | _ | v
-  · exact absurd rfl hs
-  · rw [unify_unvalued, WithTop.coe_inj]
-    refine ⟨fun h ↦ h ▸ ⟨unvalued_le_offer o, le_rfl, fun _ _ h ↦ h⟩, fun ⟨_, h₁, h₂⟩ ↦
-      le_antisymm h₁ (h₂ _ (unvalued_le_offer o) le_rfl)⟩
-  · rcases o with _ | w
-    · simp only [unify_none, WithTop.coe_inj, offer_none, valued_le_iff]
-      exact ⟨fun h ↦ h ▸ ⟨rfl, by simp, fun _ h _ ↦ h.ge⟩, fun h ↦ h.1.symm⟩
-    · by_cases hvw : v = w
-      · subst hvw
-        simp only [unify, ite_true, WithTop.coe_inj, offer_some, valued_le_iff]
-        exact ⟨fun h ↦ h ▸ ⟨rfl, rfl, fun _ h _ ↦ h.ge⟩, fun h ↦ h.1.symm⟩
-      · simp only [unify, hvw, ite_false, offer_some, valued_le_iff]
-        exact iff_of_false WithTop.top_ne_coe fun h ↦ hvw (valued.inj (h.1.symm.trans h.2.1))
-
-end Unify
 
 end FeatureSlot

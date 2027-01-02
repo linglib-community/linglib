@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Syntax.Minimalist.FeatureBundle
+public import Linglib.Syntax.Agreement.Features
+public import Linglib.Syntax.FeatureSlot
 public import Linglib.Syntax.Minimalist.Probe.Agree
 public import Linglib.Syntax.Minimalist.Probe.Licensing
 
@@ -19,8 +20,8 @@ risen above the dative, as in French and Spanish but not in Icelandic.
 
 ## Main definitions
 
-* `BejarRezac2003.Nominal`: the feature bundle of a nominal, with whether its person feature is
-  licensed.
+* `BejarRezac2003.Nominal`: the φ-features and case slot of a nominal, with whether its person
+  feature is licensed.
 * `BejarRezac2003.Head`: a φ/Case head, with the Case it assigns, its EPP, and whether its
   nominative's φ-features rise as a head.
 * `BejarRezac2003.Head.reproject`: the order in which the projection of a head meets its domain.
@@ -64,25 +65,33 @@ namespace BejarRezac2003
 
 open Minimalist Agreement
 
-/-- A nominal in the domain of a φ/Case head has a feature bundle, with its φ-cell and its case
-slot, and its person feature has or has not entered an Agree relation with a functional category. -/
+/-- A nominal in the domain of a φ/Case head has φ-features and a case slot, and its person
+feature has or has not entered an Agree relation with a functional category. -/
 structure Nominal where
-  features : FeatureBundle Feature.Value
+  φ : Features
+  case : FeatureSlot Case
   licensed : Bool
   deriving DecidableEq
 
 namespace Nominal
 
 /-- `Nominal.caseless c` is a nominal with φ-cell `c`, unvalued Case, and unlicensed person. -/
-def caseless (c : Features) : Nominal := ⟨.nominal c .unvalued, false⟩
+@[simps]
+def caseless (c : Features) : Nominal := ⟨c, .unvalued, false⟩
 
 /-- `Nominal.dat c` is a dative, whose Case and person its own preposition has valued and
 licensed (§4). -/
-def dat (c : Features) : Nominal := ⟨.nominal c (.valued .dat), true⟩
+@[simps]
+def dat (c : Features) : Nominal := ⟨c, .valued .dat, true⟩
 
 /-- The nominal with its Case valued `c`. -/
-def valueCase (c : Case) (n : Nominal) : Nominal :=
-  { n with features := (FeatureBundle.valueAt n.features .case c).untopD n.features }
+@[simps]
+def valueCase (c : Case) (n : Nominal) : Nominal := { n with case := .valued c }
+
+/-- A nominal is active, visible to Agree, when its Case is unvalued. -/
+def IsActive (n : Nominal) : Prop := n.case = .unvalued
+
+instance (n : Nominal) : Decidable n.IsActive := inferInstanceAs (Decidable (_ = _))
 
 /-- A bundle bears a 1st/2nd person feature. -/
 def HasFirstOrSecond (b : Features) : Prop := ∃ p : Person, b.person = ↑p ∧ p ≠ .third
@@ -90,30 +99,17 @@ def HasFirstOrSecond (b : Features) : Prop := ∃ p : Person, b.person = ↑p �
 instance : DecidablePred HasFirstOrSecond := fun b ↦
   inferInstanceAs (Decidable (∃ p : Person, b.person = ↑p ∧ p ≠ .third))
 
-@[simp] theorem hasFirstOrSecond_update_case {c : Features} {x : Option Case} :
-    HasFirstOrSecond (Function.update c .case x) ↔ HasFirstOrSecond c := by
-  simp [HasFirstOrSecond, Agreement.Features.person]
-
 /-- A nominal needs licensing when it bears an unlicensed 1st/2nd person feature (§3). -/
-def Needs (n : Nominal) : Prop := HasFirstOrSecond n.features.agreement ∧ n.licensed = false
+def Needs (n : Nominal) : Prop := HasFirstOrSecond n.φ ∧ n.licensed = false
 
 instance : DecidablePred Needs := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
-@[simp] theorem features_caseless (c : Features) : (caseless c).features = .nominal c .unvalued :=
-  rfl
-@[simp] theorem features_dat (c : Features) : (dat c).features = .nominal c (.valued .dat) := rfl
-@[simp] theorem licensed_caseless (c : Features) : (caseless c).licensed = false := rfl
-@[simp] theorem licensed_dat (c : Features) : (dat c).licensed = true := rfl
+@[simp] theorem isActive_mk {c : Features} {k : FeatureSlot Case} {l : Bool} :
+    IsActive ⟨c, k, l⟩ ↔ k = .unvalued := .rfl
 
-@[simp] theorem valueCase_nominal (k : Case) (c : Features) (l : Bool) :
-    valueCase k ⟨.nominal c .unvalued, l⟩ = ⟨.nominal c (.valued k), l⟩ := by
-  rw [valueCase, FeatureBundle.valueAt,
-    FeatureBundle.unifyAt_of_eq_unvalued (FeatureBundle.nominal_case ..), WithTop.untopD_coe]
-  exact congrArg (Nominal.mk · l) (FeatureBundle.update_case_nominal (c := c) (.valued k))
+@[simp] theorem isActive_caseless (c : Features) : (caseless c).IsActive := rfl
 
-@[simp] theorem valueCase_caseless (k : Case) (c : Features) :
-    valueCase k (caseless c) = ⟨.nominal c (.valued k), false⟩ :=
-  valueCase_nominal k c false
+@[simp] theorem not_isActive_dat (c : Features) : ¬ (dat c).IsActive := nofun
 
 end Nominal
 
@@ -123,7 +119,7 @@ open Nominal
 
 /-- The person and the number probe of a φ/Case head halt at the closest nominal, since every
 nominal bears person and number ((8)), and Agree with it iff its Case is unvalued (§2). -/
-def phiProbe : Probe Nominal := .ofInt (·.features.IsActive)
+def phiProbe : Probe Nominal := .ofInt (·.IsActive)
 
 /-- `agreeWith f ns` is Agree of `phiProbe` over `ns`, copying by `f`: it applies `f` to the closest
 nominal if its Case is unvalued, and an inactive closest nominal absorbs the probe ((9)). -/
@@ -133,7 +129,7 @@ def agreeWith (f : Nominal → Nominal) (ns : List Nominal) : List Nominal :=
 @[simp] theorem agreeWith_nil (f : Nominal → Nominal) : agreeWith f [] = [] := rfl
 
 @[simp] theorem agreeWith_cons (f : Nominal → Nominal) (n : Nominal) (ns : List Nominal) :
-    agreeWith f (n :: ns) = (if n.features.IsActive then f n else n) :: ns := by
+    agreeWith f (n :: ns) = (if n.IsActive then f n else n) :: ns := by
   rw [agreeWith, Probe.agreeList_cons]
   simp [phiProbe]
 
@@ -146,7 +142,7 @@ theorem agreeWith_eq (f : Nominal → Nominal) (ns : List Nominal) :
   | cons n ns =>
     simp only [agreeWith_cons, Probe.goal, phiProbe, Probe.ofInt_search, List.head?_cons,
       Option.filter_some, Probe.ofInt_int, List.tail_cons]
-    by_cases h : n.features.IsActive <;> simp [h]
+    by_cases h : n.IsActive <;> simp [h]
 
 theorem agreeWith_eq_map (f : Nominal → Nominal) {ns : List Nominal} (hns : ns.Nodup) :
     agreeWith f ns = ns.map fun n ↦ if phiProbe.goal ns = some n then f n else n := by
@@ -174,7 +170,7 @@ person probe has displaced, cliticized, or raised, and the number probe looks pa
 def numAgree (c : Case) : List Nominal → List Nominal
   | [] => []
   | n :: ns =>
-    if n.features.IsActive then agreeWith (valueCase c) (n :: ns)
+    if n.IsActive then agreeWith (valueCase c) (n :: ns)
     else n :: agreeWith (valueCase c) ns
 
 /-- `raise can ns` moves the closest nominal of `ns` satisfying `can` to the top (§5). -/
@@ -194,7 +190,7 @@ structure Head where
 /-- The order in which the projection of a head meets its domain: the nominal satisfying the EPP
 has raised, and a rising nominative φ-head has raised above it ((16), (25)). -/
 def Head.reproject (F : Head) (can : Nominal → Bool) (ns : List Nominal) : List Nominal :=
-  (if F.agrX0 then raise (decide ·.features.IsActive) else id) (raise can ns)
+  (if F.agrX0 then raise (decide ·.IsActive) else id) (raise can ns)
 
 /-- The derivation of a head's domain. The person probe searches the base order; if the head has
 an EPP feature, the projection of the head probes again for person in the order `Head.reproject`
@@ -207,19 +203,13 @@ def Head.derive (F : Head) (ns : List Nominal) : List Nominal :=
 /-- The Person Licensing Condition holds of a domain when every nominal with an interpretable
 1st/2nd person feature has had it licensed (§3). -/
 def PLC (ns : List Nominal) : Prop :=
-  ∀ n ∈ ns, HasFirstOrSecond n.features.agreement → n.licensed = true
+  ∀ n ∈ ns, HasFirstOrSecond n.φ → n.licensed = true
 
 instance : DecidablePred PLC := fun ns ↦
-  inferInstanceAs (Decidable (∀ n ∈ ns, HasFirstOrSecond n.features.agreement → n.licensed = true))
-
-private theorem hasFirstOrSecond_valueCase (k : Case) (n : Nominal) :
-    HasFirstOrSecond (valueCase k n).features.agreement ↔
-      HasFirstOrSecond n.features.agreement := by
-  rw [valueCase, FeatureBundle.valueAt, FeatureBundle.unifyAt]
-  cases (n.features Feature.case).unify _ <;> simp [FeatureBundle.agreement_update]
+  inferInstanceAs (Decidable (∀ n ∈ ns, HasFirstOrSecond n.φ → n.licensed = true))
 
 private theorem plc_cons {n : Nominal} {ns : List Nominal} :
-    PLC (n :: ns) ↔ (HasFirstOrSecond n.features.agreement → n.licensed = true) ∧ PLC ns :=
+    PLC (n :: ns) ↔ (HasFirstOrSecond n.φ → n.licensed = true) ∧ PLC ns :=
   List.forall_mem_cons
 
 private theorem plc_agreeWith_valueCase (k : Case) (ns : List Nominal) :
@@ -229,7 +219,7 @@ private theorem plc_agreeWith_valueCase (k : Case) (ns : List Nominal) :
   | cons n ns =>
     rw [agreeWith_cons, plc_cons, plc_cons]
     split_ifs
-    · exact and_congr_left' (imp_congr_left (hasFirstOrSecond_valueCase k n))
+    · exact Iff.rfl
     · rfl
 
 private theorem plc_numAgree (k : Case) (ns : List Nominal) :
@@ -245,7 +235,7 @@ private theorem plc_numAgree (k : Case) (ns : List Nominal) :
 private theorem allLicensed_phiProbe_cons {needs : Nominal → Prop} {n : Nominal}
     {ns : List Nominal} :
     phiProbe.AllLicensed needs (n :: ns) ↔
-      (needs n → n.features.IsActive) ∧ ∀ m ∈ ns, ¬ needs m := by
+      (needs n → n.IsActive) ∧ ∀ m ∈ ns, ¬ needs m := by
   rw [Probe.allLicensed_cons]
   simp only [phiProbe, Probe.ofInt_int, Probe.ofInt_sat, not_true_eq_false, imp_false]
   exact and_congr_right' ⟨And.left, fun h ↦ ⟨h, Probe.allLicensed_of_forall_not h⟩⟩
@@ -256,7 +246,7 @@ private theorem plc_piAgree (ns : List Nominal) :
   | nil => simp [piAgree, PLC]
   | cons n ns =>
     rw [piAgree, agreeWith_cons, plc_cons, allLicensed_phiProbe_cons]
-    by_cases h : n.features.IsActive <;> simp [h, PLC, Needs]
+    by_cases h : n.IsActive <;> simp [h, PLC, Needs]
 
 -- A head without an EPP feature has one person probe, which searches the base order.
 theorem plc_derive_iff (F : Head) (hF : F.epp = none) (ns : List Nominal) :
@@ -281,7 +271,7 @@ def icelandicT : Head := { case := .nom, epp := some fun _ ↦ true }
 
 /-- French T has an EPP feature that a dative cannot satisfy (§5). -/
 def frenchT : Head :=
-  { case := .nom, epp := some fun n ↦ decide (n.features .case ≠ .valued .dat) }
+  { case := .nom, epp := some fun n ↦ decide (n.case ≠ .valued .dat) }
 
 /-- Spanish T has an EPP feature that a dative can satisfy, and its nominative's φ-features rise
 as a head above the dative (§6). -/
@@ -292,14 +282,14 @@ def spanishT : Head := { case := .nom, epp := some fun _ ↦ true, agrX0 := true
 /-- A dative is the nominal its own preposition's derivation yields, inherent Case being
 structural Case valued under Agree with the preposition (§4). -/
 theorem applicative_derive (c : Features) : applicative.derive [caseless c] = [dat c] :=
-  by simp [Head.derive, numAgree, piAgree, applicative, caseless, dat]
+  by simp [Head.derive, numAgree, piAgree, applicative, caseless, dat, valueCase]
 
 /-! ### The double object and prepositional constructions -/
 
 -- (8), (10)
 theorem v_derive_doc (cd ca : Features) :
-    v.derive [dat cd, caseless ca] = [dat cd, ⟨.nominal ca (.valued .acc), false⟩] :=
-  by simp [Head.derive, numAgree, piAgree, v, caseless, dat]
+    v.derive [dat cd, caseless ca] = [dat cd, ⟨ca, .valued .acc, false⟩] :=
+  by simp [Head.derive, numAgree, piAgree, v, caseless, dat, valueCase]
 
 /-- The double object construction obeys the condition iff its theme is 3rd person, whatever the
 dative ((1), (7)). -/
@@ -318,8 +308,8 @@ example :
 
 -- (11a)
 theorem v_derive_pp (ct cg : Features) :
-    v.derive [caseless ct, dat cg] = [⟨.nominal ct (.valued .acc), true⟩, dat cg] :=
-  by simp [Head.derive, numAgree, piAgree, v, caseless, dat]
+    v.derive [caseless ct, dat cg] = [⟨ct, .valued .acc, true⟩, dat cg] :=
+  by simp [Head.derive, numAgree, piAgree, v, caseless, dat, valueCase]
 
 /-- The prepositional construction obeys the condition whatever the theme's person ((3)). -/
 theorem pp_plc (ct cg : Features) : PLC (v.derive [caseless ct, dat cg]) := by
@@ -335,21 +325,21 @@ example : ¬ PLC (v.derive [caseless (.personNumber .first .singular),
 
 -- (12), (25c)
 theorem icelandicT_derive (cd cn : Features) :
-    icelandicT.derive [dat cd, caseless cn] = [dat cd, ⟨.nominal cn (.valued .nom), false⟩] :=
+    icelandicT.derive [dat cd, caseless cn] = [dat cd, ⟨cn, .valued .nom, false⟩] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
-      icelandicT, caseless, dat]
+      icelandicT, caseless, dat, valueCase]
 
 -- (16), (17), (25b)
 theorem frenchT_derive (cd cn : Features) :
-    frenchT.derive [dat cd, caseless cn] = [⟨.nominal cn (.valued .nom), true⟩, dat cd] :=
+    frenchT.derive [dat cd, caseless cn] = [⟨cn, .valued .nom, true⟩, dat cd] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
-      frenchT, caseless, dat]
+      frenchT, caseless, dat, valueCase]
 
 -- (25a)
 theorem spanishT_derive (cd cn : Features) :
-    spanishT.derive [dat cd, caseless cn] = [⟨.nominal cn (.valued .nom), true⟩, dat cd] :=
+    spanishT.derive [dat cd, caseless cn] = [⟨cn, .valued .nom, true⟩, dat cd] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
-      spanishT, caseless, dat]
+      spanishT, caseless, dat, valueCase]
 
 /-- A dative–nominative construction obeys the condition iff its nominative is 3rd person or its
 φ-features end up above the dative (§5, §6). -/
