@@ -30,6 +30,9 @@ occurs exactly where case is not assigned to the landing site.
 
 ## Implementation notes
 
+* A term that moves leaves a copy, which is what the account of Condition C rests on. Merge at a
+  root is then the Merge of Marcolli, Chomsky, and Berwick with copies in place of deletion, limited
+  to one accessible term.
 * Case is assigned to the positions that the assigner, or its mother, c-commands. Whether a landing
   site receives case then follows from where the assigner is, and the order of movement and case
   assignment is not stated apart.
@@ -47,6 +50,7 @@ occurs exactly where case is not assigned to the landing site.
 ## References
 
 * [keine-bhatt-2025]
+* [marcolli-chomsky-berwick-2025]
 * [thoms-heycock-2022]
 -/
 
@@ -65,10 +69,11 @@ open SyntacticObject Workspace
 variable {α : Type*}
 
 /-- (27): a step of Merge has a root among its inputs. Both inputs are roots, or one is a term of
-the other, or one is a term of another member of the workspace. -/
+the other, or one is a term of another member of the workspace. A term that merges again stays where
+it was, as a copy. -/
 inductive RootMerge : Workspace α → Workspace α → Prop
   | external {V W : Workspace α} (h : ExternalMerge V W) : RootMerge V W
-  | internal {V W : Workspace α} (h : InternalMerge V W) : RootMerge V W
+  | internal {V W : Workspace α} (h : InternalMerge .copy V W) : RootMerge V W
   | remerge (W : Workspace α) {x n T : SyntacticObject α} (h : n < T) :
     RootMerge (x ::ₘ T ::ₘ W) ((x * n) ::ₘ T ::ₘ W)
 
@@ -83,6 +88,28 @@ theorem RootMerge.terms_le (h : RootMerge V W) : V.terms ≤ W.terms := by
   | remerge W h =>
     simp only [terms_cons, terms_mul]
     exact add_le_add_left ((Multiset.le_add_right _ _).trans (Multiset.le_cons_self _ _)) _
+
+/-- Merge at a root is one application of Merge with copies that removes at most one accessible
+term, or Internal Merge. -/
+theorem rootMerge_iff : RootMerge V W ↔
+    (∃ E, E.card ≤ 1 ∧ MergeStep .copy E V W) ∨ InternalMerge .copy V W := by
+  constructor
+  · rintro (h | h | ⟨U, h⟩)
+    · exact .inl ⟨0, by simp, mergeStep_zero_iff.2 h⟩
+    · exact .inr h
+    · refine .inl ⟨_, (Multiset.card_singleton _).le, mergeStep_singleton_iff.2
+        ⟨_, _, _, U, isCut_copy_singleton_iff.2 ⟨h, rfl⟩, rfl, ?_⟩⟩
+      rw [mul_comm]
+  · rintro (⟨E, hE, h⟩ | h)
+    · obtain h0 | h1 : E.card = 0 ∨ E.card = 1 := by omega
+      · obtain rfl := Multiset.card_eq_zero.1 h0
+        exact .external (mergeStep_zero_iff.1 h)
+      · obtain ⟨n, rfl⟩ := Multiset.card_eq_one.1 h1
+        obtain ⟨y, T, R, U, hc, rfl, rfl⟩ := mergeStep_singleton_iff.1 h
+        obtain ⟨hn, rfl⟩ := isCut_copy_singleton_iff.1 hc
+        rw [mul_comm]
+        exact .remerge U hn
+    · exact .internal h
 
 /-- (39), (58): a noun inside `T` is completed to a determiner phrase merged with `T`. -/
 theorem reflTransGen_rootMerge_late (h : n < T) :

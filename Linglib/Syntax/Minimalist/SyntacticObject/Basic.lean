@@ -30,8 +30,9 @@ in braces.
   `a * (b * c)`. The braces `{b}` of a single object are therefore `b` itself, and the Merge of `b`
   with itself is `{b, b}`, for which Marcolli, Chomsky, and Berwick also write `{b}`. The reading of
   the braces as sets is `SyntacticObject/SetFormation.lean`.
-* No leaf is a trace. A term that has moved occurs at each place it has been, and its
-  occurrences are the copies of `PlanarSyntacticObject/Copy.lean`.
+* No leaf is set apart as a trace. What a moved term leaves behind is a parameter of Merge in
+  `Merge.lean`: nothing, a trace chosen among the leaves, or a copy. Where it is a copy, the
+  occurrences of the term are the copies of `PlanarSyntacticObject/Copy.lean`.
 
 ## References
 

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Syntax.Minimalist.FeatureBundle
+public import Linglib.Syntax.Minimalist.Probe.Agree
 public import Linglib.Syntax.Minimalist.Probe.Licensing
 
 /-!

@@ -98,6 +98,16 @@ theorem card_leaves_pos (x : SyntacticObject α) : 0 < x.leaves.card := by
   | of a => simp
   | mul l r ihl _ => rw [leaves_mul, Multiset.card_add]; omega
 
+theorem card_leaves_eq_one_iff : x.leaves.card = 1 ↔ ∃ a, x = FreeCommMagma.of a := by
+  refine ⟨fun h ↦ ?_, by rintro ⟨a, rfl⟩; simp⟩
+  induction x using FreeCommMagma.inductionOn with
+  | of a => exact ⟨a, rfl⟩
+  | mul l r _ _ =>
+    have := card_leaves_pos l
+    have := card_leaves_pos r
+    rw [leaves_mul, Multiset.card_add] at h
+    omega
+
 /-- A binary tree with `n` leaves has `2 n - 1` vertices. -/
 theorem card_terms_add_one (x : SyntacticObject α) :
     x.terms.card + 1 = 2 * x.leaves.card := by
@@ -211,8 +221,8 @@ theorem count_self_terms [DecidableEq α] (x : SyntacticObject α) : x.terms.cou
       Multiset.count_eq_zero.2 (left_lt_mul l r).not_ge,
       Multiset.count_eq_zero.2 (right_lt_mul l r).not_ge]
 
-/-- Merging an object with another adds one occurrence of it: Internal Merge, the Merge of a term
-of an object with that object, leaves the term's earlier occurrences in place and adds a copy. -/
+/-- Merging an object with another adds one occurrence of it. When a term of an object merges with
+that object, its earlier occurrences stay in place, and the new one is a copy. -/
 theorem count_terms_mul_left [DecidableEq α] (x y : SyntacticObject α) :
     (x * y).terms.count x = y.terms.count x + 1 := by
   rw [terms_mul, Multiset.count_cons_of_ne (left_lt_mul x y).ne, Multiset.count_add,

@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Data.List.MinMax
 public import Linglib.Core.Data.RoseTree.PositionsWhere
 public import Linglib.Data.Examples.Hewett2025
 public import Linglib.Syntax.Command.Closeness
@@ -226,9 +225,8 @@ theorem search_depthFirst_eq_probe_search (t : RoseTree α) :
     refine propext (and_iff_right_of_imp ?_)
     rintro ⟨s, hs, -⟩
     exact mem_vertices.2 (Option.isSome_iff_exists.2 ⟨s, hs⟩)
-  rw [search_depthFirst, Probe.search]
-  exact ((List.find?_eq_some_iff_minimalFor t.pairwise_lt_vertices
-    (p := (· ∈ goals P t))).trans (by rw [hv])).symm
+  rw [search_depthFirst, Probe.search_eq_some_iff_minimalFor t.pairwise_lt_vertices,
+    Probe.relativized_sat, hv]
 
 /-- The order of nodes by depth, and from left to right at the same depth. -/
 def level (p : GornAddress) : ℕ ×ₗ List ℕ := toLex (p.depth, p.toList)

@@ -178,8 +178,11 @@ theorem maximum_map_of_monotone {g : β → γ} (hg : Monotone g) (l : List β) 
     rw [map_cons, maximum_cons, maximum_cons, ih,
       Monotone.map_max (WithBot.monotone_map_iff.mpr hg), WithBot.map_coe]
 
+end LinearOrder
+
 /-- Over a list sorted by a key, the first element satisfying `p` is the one of least key. -/
-theorem find?_eq_some_iff_minimalFor {p : α → Prop} [DecidablePred p]
+theorem find?_eq_some_iff_minimalFor [Preorder β] {f : α → β} {l : List α} {m : α}
+    {p : α → Prop} [DecidablePred p]
     (h : l.Pairwise fun a b ↦ f a < f b) :
     l.find? (p ·) = some m ↔ MinimalFor (fun a ↦ a ∈ l ∧ p a) f m := by
   induction l with
@@ -195,13 +198,11 @@ theorem find?_eq_some_iff_minimalFor {p : α → Prop} [DecidablePred p]
         exacts [le_rfl, (hx b hb).le]
       · obtain rfl | ha' := mem_cons.1 ha.1.1
         · rfl
-        · exact absurd (ha.le ⟨mem_cons_self, hp⟩) (hx m ha').not_ge
+        · exact absurd (hx m ha') (ha.not_lt ⟨mem_cons_self, hp⟩)
     · have : (fun b ↦ b ∈ x :: l ∧ p b) = fun b ↦ b ∈ l ∧ p b := by
         funext b; simp only [mem_cons, eq_iff_iff]
         exact ⟨fun ⟨h, hb⟩ ↦ ⟨h.resolve_left fun e ↦ hp (e ▸ hb), hb⟩, fun ⟨h, hb⟩ ↦ ⟨.inr h, hb⟩⟩
       simp only [find?_cons, hp, decide_false, this, ih hl]
-
-end LinearOrder
 
 theorem pairwise_snd_lt_zipIdx (l : List α) (k : ℕ) :
     (l.zipIdx k).Pairwise fun a b ↦ a.2 < b.2 :=
