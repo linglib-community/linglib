@@ -35,40 +35,40 @@ open ManySorted
 
 namespace Interpreter
 
-variable {B : Type} {Γ : ℕ → Ty B} {L : Language.{0, 0} (Ty B)}
+variable {B ι : Type} {Γ : ι → Ty B} {L : Language.{0, 0} (Ty B)}
 
 /-- Predicate abstraction, for indices typed by `Γ`: over an index, a constituent of any type is
 a function of the values of the index's type. -/
-inductive PredicateAbstraction (Γ : ℕ → Ty B) : Ty B → Ty B → Type
+inductive PredicateAbstraction (Γ : ι → Ty B) : Ty B → Ty B → Type
   /-- Abstraction over the index `n`. -/
-  | index (n : ℕ) (b : Ty B) : PredicateAbstraction Γ b (Γ n ⇒ b)
+  | index (n : ι) (b : Ty B) : PredicateAbstraction Γ b (Γ n ⇒ b)
 
 /-- Abstraction over indices typed by `Γ`, as a language over the types. -/
-@[reducible] def abstraction (Γ : ℕ → Ty B) : Language.{0, 0} (Ty B) :=
+@[reducible] def abstraction (Γ : ι → Ty B) : Language.{0, 0} (Ty B) :=
   .mk₂ (PredicateAbstraction Γ) fun _ _ _ ↦ PEmpty
 
 /-- The index a symbol of abstraction abstracts over. -/
-def abstraction.index {σ : Signature (Ty B)} {u : Ty B} (f : (abstraction Γ).Functions σ u) : ℕ :=
-  Language.mk₂Cases (motive := fun _ _ _ ↦ ℕ) (fun | .index n _ => n) nofun f
+def abstraction.index {σ : Signature (Ty B)} {u : Ty B} (f : (abstraction Γ).Functions σ u) : ι :=
+  Language.mk₂Cases (motive := fun _ _ _ ↦ ι) (fun | .index n _ => n) nofun f
 
 end Interpreter
 
 /-- A language of rules with predicate abstraction over indices typed by `Γ`. -/
-abbrev ManySorted.Language.withAbstraction {B : Type} (L : Language.{0, 0} (Interpreter.Ty B))
-    (Γ : ℕ → Interpreter.Ty B) : Language.{0, 0} (Interpreter.Ty B) :=
+abbrev ManySorted.Language.withAbstraction {B ι : Type} (L : Language.{0, 0} (Interpreter.Ty B))
+    (Γ : ι → Interpreter.Ty B) : Language.{0, 0} (Interpreter.Ty B) :=
   L.sum (Interpreter.abstraction Γ)
 
 namespace Interpreter
 
-variable {B : Type} {Γ : ℕ → Ty B}
+variable {B ι : Type} [DecidableEq ι] {Γ : ι → Ty B}
 
 /-- Abstraction relative to an assignment: the abstract over an index is the function of the value
 the assignment is modified to give it. -/
-@[instance_reducible] def abstraction.structure (D : B → Type) (Γ : ℕ → Ty B) :
+@[instance_reducible] def abstraction.structure (D : B → Type) (Γ : ι → Ty B) :
     (abstraction Γ).Structure fun a ↦ (∀ n, (Γ n).Dom D) → a.Dom D :=
   .mk₂ (fun | .index n _, body => fun g v ↦ body (Function.update g n v)) nofun
 
-@[simp] theorem abstraction.funMap_index (D : B → Type) (n : ℕ) (b : Ty B)
+@[simp] theorem abstraction.funMap_index (D : B → Type) (n : ι) (b : Ty B)
     (body : (∀ n, (Γ n).Dom D) → b.Dom D) :
     (abstraction.structure D Γ).funMap (σ := .of b) (t := Γ n ⇒ b)
         (PredicateAbstraction.index n b) body =
@@ -80,16 +80,16 @@ namespace ManySorted.Language.withAbstraction
 
 open Interpreter
 
-variable {B : Type} {L : Language.{0, 0} (Ty B)} {D D' : B → Type}
+variable {B ι : Type} [DecidableEq ι] {L : Language.{0, 0} (Ty B)} {D D' : B → Type}
 
 /-- The values of a language with predicate abstraction relative to an assignment: the rules of
 the language apply at one assignment, and the abstract over an index is the function of the
 value the assignment is modified to give it. -/
-@[instance_reducible] def «structure» (D : B → Type) [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B) :
+@[instance_reducible] def «structure» (D : B → Type) [M : L.Structure (Ty.Dom D)] (Γ : ι → Ty B) :
     (L.withAbstraction Γ).Structure fun a ↦ (∀ n, (Γ n).Dom D) → a.Dom D :=
   (M.pi _).sum (abstraction.structure D Γ)
 
-variable {Γ : ℕ → Ty B}
+variable {Γ : ι → Ty B}
 
 /-- A logical relation between two structures for a language that relates the functions taking
 related values to related values is one between the structures relative to assignments that give
@@ -120,7 +120,7 @@ section Raising
 variable {W : Ty B → Type}
 
 /-- The indices a derivation abstracts over. -/
-def binders : {σ : Signature (Ty B)} → (L.withAbstraction Γ).Term W σ → Set ℕ
+def binders : {σ : Signature (Ty B)} → (L.withAbstraction Γ).Term W σ → Set ι
   | _, .var _ => ∅
   | _, .func (.inr f) r => insert (abstraction.index f) (binders r)
   | _, .func (.inl _) r => binders r
@@ -128,7 +128,7 @@ def binders : {σ : Signature (Ty B)} → (L.withAbstraction Γ).Term W σ → S
   | _, .nil => ∅
 
 variable [M : L.Structure (Ty.Dom D)] (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
-  (θ : ∀ {a : Ty B}, W a → (L.withAbstraction Γ).Deriv W a) (n : ℕ)
+  (θ : ∀ {a : Ty B}, W a → (L.withAbstraction Γ).Deriv W a) (n : ι)
   (val : (∀ n, (Γ n).Dom D) → (Γ n).Dom D)
 
 /-- Substitution in a derivation is evaluation at a modified assignment: where each item's
@@ -198,12 +198,12 @@ end ManySorted.Language.withAbstraction
 
 namespace Interpreter
 
-variable {B : Type} {L : Language.{0, 0} (Ty B)}
+variable {B ι : Type} {L : Language.{0, 0} (Ty B)}
 
 /-- An interpreter with predicate abstraction: an index admits abstraction over it, and any
 other node what the interpreter admits. -/
-def withAbstraction (I : Interpreter L Node) (Γ : ℕ → Ty B) :
-    Interpreter (L.withAbstraction Γ) Node where
+def withAbstraction (I : Interpreter L (Node ι)) (Γ : ι → Ty B) :
+    Interpreter (L.withAbstraction Γ) (Node ι) where
   unary
     | .index n, b => [⟨Γ n ⇒ b, Language.Sum.inr (PredicateAbstraction.index n b)⟩]
     | k, b => (I.unary k b).map fun ⟨c, s⟩ ↦ ⟨c, .inl s⟩
