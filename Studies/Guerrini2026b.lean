@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Quantifier.Frequency
 public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Semantics.Quantifier.Predicative
-public import Linglib.Semantics.Exhaustification.Cover
+public import Linglib.Semantics.Exhaustification.Disjunction
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat

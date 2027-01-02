@@ -93,9 +93,9 @@ theorem mem_values_typeDriven_sum [L.LocallyFinite] [L'.LocallyFinite] (M : L.St
 
 /-- An extension is one of the interpreters with predicate abstraction, which the map leaves in
 place. -/
-theorem Extends.withAbstraction {B : Type} {L L' : Language.{0, 0} (Ty B)}
-    {I : Interpreter L Node} {J : Interpreter L' Node} {φ : L →ᴸ L'} (h : J.Extends I φ)
-    (Γ : ℕ → Ty B) :
+theorem Extends.withAbstraction {B ι : Type} {L L' : Language.{0, 0} (Ty B)}
+    {I : Interpreter L (Node ι)} {J : Interpreter L' (Node ι)} {φ : L →ᴸ L'} (h : J.Extends I φ)
+    (Γ : ι → Ty B) :
     (J.withAbstraction Γ).Extends (I.withAbstraction Γ) (φ.sumMap (LHom.id _)) where
   unary {n _ r} hr := by
     cases n with
@@ -118,11 +118,11 @@ open Interpreter
 
 /-- The meanings of a structure by Heim and Kratzer's procedure over a language of rules are among
 its meanings over the sum of the language with another: adding rules loses no reading. -/
-theorem ConstituentStructure.mem_interpret_sum {B Lx : Type} {D : B → Type} {W : Ty B → Type}
-    {L L' : Language.{0, 0} (Ty B)} [L.LocallyFinite] [L'.LocallyFinite]
-    [M : L.Structure (Ty.Dom D)] [M' : L'.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
+theorem ConstituentStructure.mem_interpret_sum {B Lx ι : Type} [DecidableEq ι] {D : B → Type}
+    {W : Ty B → Type} {L L' : Language.{0, 0} (Ty B)} [L.LocallyFinite] [L'.LocallyFinite]
+    [M : L.Structure (Ty.Dom D)] [M' : L'.Structure (Ty.Dom D)] (Γ : ι → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
-    {s : ConstituentStructure Node (Lx ⊕ ℕ)} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
+    {s : ConstituentStructure (Node ι) (Lx ⊕ ι)} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
     (hd : d ∈ s.interpret L D Γ ρ lex) : d ∈ s.interpret (L.sum L') D Γ ρ lex :=
   mem_values_of_le (typeDriven_sum_extends.withAbstraction Γ)
     (LHom.sumMap_isExpansionOn (LHom.pi_isExpansionOn (LHom.sumInl_isExpansionOn M M') _)

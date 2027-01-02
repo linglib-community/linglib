@@ -28,7 +28,6 @@ as a daughter that has moved out of its sister is.
 * `Minimalist.SyntacticObject.leaves`: the leaves of an object, with multiplicity.
 * `Minimalist.SyntacticObject.leavesHom`: the leaves as a homomorphism of magmas.
 * `Minimalist.SyntacticObject.mapOrderEmbedding`: relabelling of leaves as an order embedding.
-* `Minimalist.SyntacticObject.IsRemnant`: what is left of an object when a term is removed.
 
 ## Main results
 
@@ -37,17 +36,15 @@ as a daughter that has moved out of its sister is.
 * `Minimalist.SyntacticObject.covBy_mul_left`: a daughter is covered by the Merge exactly when it
   is not an accessible term of its sister.
 * `Minimalist.SyntacticObject.card_terms_add_one`: an object with `n` leaves has `2 n - 1` terms.
+* `Minimalist.SyntacticObject.nodup_terms_iff`: no term is at two vertices exactly when no leaf is.
 * `Minimalist.SyntacticObject.count_terms_mul_left`: merging an object with another adds one
   occurrence of it.
-* `Minimalist.SyntacticObject.exists_isRemnant_iff`: the accessible terms are those that can be
-  removed.
 
 ## Implementation notes
 
 Syntactic objects are values and not occurrences, and a term at two vertices is one object of
 multiplicity two in `terms`. Relations between vertices, such as c-command, are stated on the
-positions of `PlanarSyntacticObject/Position.lean`. An object that occurs twice can leave two
-remnants, so the remnant is a relation and not a function.
+positions of `PlanarSyntacticObject/Position.lean`.
 
 ## References
 
@@ -210,7 +207,38 @@ theorem leaves_mono : Monotone (leaves : SyntacticObject α → _) := fun x y h 
     · exact (ihl h).trans (leaves_mul l r ▸ Multiset.le_add_right _ _)
     · exact (ihr h).trans (leaves_mul l r ▸ Multiset.le_add_left _ _)
 
+theorem mem_leaves_iff {a : α} : a ∈ x.leaves ↔ (leaf a : SyntacticObject α) ≤ x := by
+  induction x using FreeCommMagma.inductionOn with
+  | of b => simp [FreeCommMagma.of_injective.eq_iff]
+  | mul l r hl hr => simp [hl, hr, le_mul_iff, FreeCommMagma.of_ne_mul]
+
+theorem exists_mem_leaves (x : SyntacticObject α) : ∃ a, a ∈ x.leaves :=
+  Multiset.card_pos_iff_exists_mem.1 x.card_leaves_pos
+
+theorem not_disjoint_leaves (hy : x ≤ y) (hz : x ≤ z) : ¬ Disjoint y.leaves z.leaves := fun h ↦
+  let ⟨_, ha⟩ := x.exists_mem_leaves
+  Multiset.disjoint_left.1 h (Multiset.mem_of_le (leaves_mono hy) ha)
+    (Multiset.mem_of_le (leaves_mono hz) ha)
+
 /-! ### Occurrences -/
+
+private theorem map_leaf_leaves_le_terms (x : SyntacticObject α) : x.leaves.map leaf ≤ x.terms := by
+  induction x using FreeCommMagma.inductionOn with
+  | of a => simp
+  | mul l r hl hr =>
+    rw [leaves_mul, terms_mul, Multiset.map_add]
+    exact (add_le_add hl hr).trans (Multiset.le_cons_self _ _)
+
+/-- No term of an object is at two vertices exactly when no leaf is. -/
+theorem nodup_terms_iff : x.terms.Nodup ↔ x.leaves.Nodup := by
+  refine ⟨fun h ↦ (Multiset.nodup_of_le x.map_leaf_leaves_le_terms h).of_map _, fun h ↦ ?_⟩
+  induction x using FreeCommMagma.inductionOn with
+  | of a => simp
+  | mul l r hl hr =>
+    rw [leaves_mul, Multiset.nodup_add] at h
+    rw [terms_mul, Multiset.nodup_cons, Multiset.nodup_add, Multiset.mem_add]
+    exact ⟨fun h' ↦ h'.elim (left_lt_mul l r).not_ge (right_lt_mul l r).not_ge, hl h.1, hr h.2.1,
+      Multiset.disjoint_left.2 fun hz hz' ↦ not_disjoint_leaves hz hz' h.2.2⟩
 
 /-- An object occurs once among its own terms. -/
 theorem count_self_terms [DecidableEq α] (x : SyntacticObject α) : x.terms.count x = 1 := by
@@ -227,59 +255,6 @@ theorem count_terms_mul_left [DecidableEq α] (x y : SyntacticObject α) :
     (x * y).terms.count x = y.terms.count x + 1 := by
   rw [terms_mul, Multiset.count_cons_of_ne (left_lt_mul x y).ne, Multiset.count_add,
     count_self_terms, add_comm]
-
-/-! ### Remnants -/
-
-/-- `IsRemnant x T R` says that `R` is what is left of `T` when one occurrence of its accessible
-term `x` is removed and the sister of that occurrence takes the place of their mother. -/
-inductive IsRemnant (x : SyntacticObject α) : SyntacticObject α → SyntacticObject α → Prop
-  /-- Removing a daughter leaves its sister. -/
-  | sister (y : SyntacticObject α) : IsRemnant x (x * y) y
-  /-- Removing a term of a daughter leaves the other daughter in place. -/
-  | mul {T R : SyntacticObject α} (y : SyntacticObject α) (h : IsRemnant x T R) :
-    IsRemnant x (T * y) (R * y)
-
-namespace IsRemnant
-
-variable {T R : SyntacticObject α}
-
-theorem lt (h : IsRemnant x T R) : x < T := by
-  induction h with
-  | sister y => exact left_lt_mul _ _
-  | mul y _ ih => exact ih.trans (left_lt_mul _ _)
-
-theorem leaves_eq (h : IsRemnant x T R) : T.leaves = x.leaves + R.leaves := by
-  induction h with
-  | sister y => exact leaves_mul _ _
-  | mul y _ ih => rw [leaves_mul, leaves_mul, ih, add_assoc]
-
-/-- The terms of an object are as many as those of the term removed and of the remnant, and one
-more for their mother. -/
-theorem card_terms (h : IsRemnant x T R) :
-    T.terms.card = x.terms.card + R.terms.card + 1 := by
-  have := congrArg Multiset.card h.leaves_eq
-  have := card_terms_add_one x
-  have := card_terms_add_one T
-  have := card_terms_add_one R
-  rw [Multiset.card_add] at *
-  omega
-
-end IsRemnant
-
-/-- The accessible terms of an object are those whose removal leaves a remnant. -/
-theorem exists_isRemnant_iff {T : SyntacticObject α} : (∃ R, IsRemnant x T R) ↔ x < T := by
-  refine ⟨fun ⟨_, h⟩ ↦ h.lt, fun h ↦ ?_⟩
-  induction T using FreeCommMagma.inductionOn with
-  | of a => exact absurd h not_lt_of
-  | mul l r hl hr =>
-    rcases lt_mul.1 h with h | h
-    · rcases h.eq_or_lt with rfl | h
-      · exact ⟨_, .sister _⟩
-      · exact (hl h).imp' (· * r) fun _ h ↦ .mul r h
-    · rw [mul_comm]
-      rcases h.eq_or_lt with rfl | h
-      · exact ⟨_, .sister _⟩
-      · exact (hr h).imp' (· * l) fun _ h ↦ .mul l h
 
 /-! ### Relabelling -/
 

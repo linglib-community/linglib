@@ -31,8 +31,8 @@ in braces.
   with itself is `{b, b}`, for which Marcolli, Chomsky, and Berwick also write `{b}`. The reading of
   the braces as sets is `SyntacticObject/SetFormation.lean`.
 * No leaf is set apart as a trace. What a moved term leaves behind is a parameter of Merge in
-  `Merge.lean`: nothing, a trace chosen among the leaves, or a copy. Where it is a copy, the
-  occurrences of the term are the copies of `PlanarSyntacticObject/Copy.lean`.
+  `Workspace/Merge.lean`: nothing, a trace chosen among the leaves, or a copy. Where it is a copy,
+  the occurrences of the term are the copies of `PlanarSyntacticObject/Copy.lean`.
 
 ## References
 

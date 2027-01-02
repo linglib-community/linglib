@@ -129,7 +129,7 @@ theorem not_determines_polar_atLeastTrue (h : Separating I p) (hnone : ∃ w, �
     ¬ (Setoid.polar (atLeastTrue I p k)).Determines q := by
   intro hdet
   obtain ⟨S, ⟨a, ha⟩, hS, rfl⟩ := Set.mem_supClosure_image.1 hq
-  obtain ⟨w, hw⟩ := h.single a (hS ha)
+  obtain ⟨w, hw⟩ := irredundantOn_iff.1 h.single a (hS ha)
   obtain ⟨v, hv⟩ := hnone
   have hwk : w ∉ atLeastTrue I p k := by
     have h1 : trueCount I p w = 1 := Finset.card_eq_one.2 ⟨a, Finset.ext fun j ↦ by

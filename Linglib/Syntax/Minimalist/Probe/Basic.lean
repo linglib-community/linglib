@@ -7,9 +7,7 @@ module
 
 public import Linglib.Core.Data.List.MinMax
 public import Mathlib.Data.List.TakeWhile
-public import Mathlib.Order.Concept
 public import Mathlib.Order.Hom.Lattice
-public import Mathlib.Order.WellFoundedSet
 
 /-!
 # Probes
@@ -46,20 +44,17 @@ goal satisfies inspects the whole domain.
 * `Minimalist.Probe.search_isSome`: a search succeeds iff some goal satisfies the probe.
 * `Minimalist.Probe.mem_inspected_and_sat_iff`: the inspected goals that satisfy a probe are the
   closest of those that do.
-* `Minimalist.Probe.inspected_inspected`: what a probe inspects of the goals another inspects is
-  what their join inspects.
-* `Minimalist.Probe.inspected_eq_of_mem`, `Minimalist.Probe.subsingleton_inspected_sat`: in a linear
-  order a probe inspects the goals up to the one it finds, and finds at most one.
 * `Minimalist.Probe.mem_inspectedList_iff`, `Minimalist.Probe.search_eq_some_iff_minimalFor`: on a
   list sorted by closeness, the list operations compute the inspected and the closest goals.
 
 ## Implementation notes
 
-* The inspected goals are a part of the domain cut out by a `lowerPolar`, for the relation of not
-  being farther than. A probe that stops at the closest goal is the case in which the goals that
-  interact also satisfy it, so the closest goal is not taken as primitive.
+* A probe that stops at the closest goal is the case in which the goals that interact also satisfy
+  it, so the closest goal is not taken as primitive.
 * Closeness is a key into a preorder, as in `MinimalFor`, since accounts differ in the order. Where
   two goals are not comparable, a probe may find both.
+* A search by one order among the goals that another probe inspects by a different order is the case
+  in which the domain is itself a set of inspected goals.
 * The list operations are kept for domains that are given as lists, such as the heads of a word.
 
 ## References
@@ -293,51 +288,10 @@ variable {β : Type*} [Preorder β] {k : α → β} {D : Set α} {a b : α}
 /-- The goals in a domain `D` that a probe inspects, when closeness is measured by the key `k`:
 those with no goal strictly closer that satisfies the probe. -/
 def inspected (p : Probe α) (k : α → β) (D : Set α) : Set α :=
-  D ∩ lowerPolar (fun a b ↦ ¬ k b < k a) {b ∈ D | p.sat b}
+  {a ∈ D | ∀ b ∈ D, p.sat b → ¬ k b < k a}
 
 theorem mem_inspected_iff :
-    a ∈ p.inspected k D ↔ a ∈ D ∧ ∀ b ∈ D, p.sat b → ¬ k b < k a :=
-  and_congr_right fun _ ↦ ⟨fun h _ hb hs ↦ h ⟨hb, hs⟩, fun h _ hb ↦ h _ hb.1 hb.2⟩
-
-theorem inspected_subset : p.inspected k D ⊆ D := Set.inter_subset_left
-
-/-- A goal at least as close as an inspected one is inspected. -/
-theorem mem_inspected_of_le (ha : a ∈ p.inspected k D) (hb : b ∈ D) (h : k b ≤ k a) :
-    b ∈ p.inspected k D :=
-  mem_inspected_iff.2 ⟨hb, fun c hc hs hlt ↦ (mem_inspected_iff.1 ha).2 c hc hs (hlt.trans_le h)⟩
-
-/-- The more goals satisfy a probe, the fewer it inspects. -/
-theorem inspected_anti (k : α → β) (D : Set α) : Antitone fun p : Probe α ↦ p.inspected k D :=
-  fun _ _ h ↦ Set.inter_subset_inter_right _ <|
-    lowerPolar_anti _ fun _ hb ↦ ⟨hb.1, h.2 _ hb.2⟩
-
-/-- The finer the order of closeness, the fewer goals a probe inspects. -/
-theorem inspected_subset_inspected {γ : Type*} [Preorder γ] {l : α → γ}
-    (h : ∀ a ∈ D, ∀ b ∈ D, k b < k a → l b < l a) : p.inspected l D ⊆ p.inspected k D := by
-  intro a ha
-  rw [mem_inspected_iff] at ha ⊢
-  exact ⟨ha.1, fun b hb hs hlt ↦ ha.2 b hb hs (h a ha.1 b hb hlt)⟩
-
-/-- In a part of the domain that contains every goal closer than one of its own, a probe inspects
-what it inspects of the whole. -/
-theorem inspected_eq_inter {E : Set α} (hE : E ⊆ D) (h : ∀ a ∈ E, ∀ b ∈ D, k b < k a → b ∈ E) :
-    p.inspected k E = E ∩ p.inspected k D := by
-  ext a
-  simp only [Set.mem_inter_iff, mem_inspected_iff]
-  exact ⟨fun ⟨ha, hs⟩ ↦ ⟨ha, hE ha, fun b hb hsb hlt ↦ hs b (h a ha b hb hlt) hsb hlt⟩,
-    fun ⟨ha, _, hs⟩ ↦ ⟨ha, fun b hb ↦ hs b (hE hb)⟩⟩
-
-/-- What one probe inspects of the goals that another inspects is what their join inspects. -/
-theorem inspected_inspected (p q : Probe α) (k : α → β) (D : Set α) :
-    p.inspected k (q.inspected k D) = (p ⊔ q).inspected k D := by
-  ext a
-  simp only [mem_inspected_iff, sup_sat]
-  constructor
-  · rintro ⟨⟨ha, hq⟩, hp⟩
-    refine ⟨ha, fun b hb hs hlt ↦ hs.elim (fun h ↦ hp b ⟨hb, fun c hc hsc hcb ↦ ?_⟩ h hlt)
-      fun h ↦ hq b hb h hlt⟩
-    exact hq c hc hsc (hcb.trans hlt)
-  · exact fun ⟨ha, h⟩ ↦ ⟨⟨ha, fun b hb hs ↦ h b hb (.inr hs)⟩, fun b hb hs ↦ h b hb.1 (.inl hs)⟩
+    a ∈ p.inspected k D ↔ a ∈ D ∧ ∀ b ∈ D, p.sat b → ¬ k b < k a := .rfl
 
 /-- The inspected goals that satisfy a probe are the closest of those that satisfy it. -/
 theorem mem_inspected_and_sat_iff :
@@ -346,43 +300,7 @@ theorem mem_inspected_and_sat_iff :
   exact and_congr_right fun _ ↦
     ⟨fun h _ hlt hb ↦ h _ hb.1 hb.2 hlt, fun h _ hb hs hlt ↦ h hlt ⟨hb, hs⟩⟩
 
-/-- A probe that no goal satisfies inspects its whole domain. -/
-@[simp] theorem insatiable_inspected : (insatiable f).inspected k D = D := by
-  ext; simp [mem_inspected_iff]
-
-/-- A probe that every goal satisfies inspects the closest goals. -/
-theorem mem_inspected_ofInt_iff :
-    a ∈ (ofInt f).inspected k D ↔ MinimalFor (· ∈ D) k a := by
-  simpa using mem_inspected_and_sat_iff (p := ofInt f) (k := k) (D := D) (a := a)
-
-/-- Where the goals that satisfy a probe are well-quasi-ordered by closeness, as when there are
-finitely many, it finds one if there is one. -/
-theorem exists_mem_inspected_sat_iff (h : (k '' {b ∈ D | p.sat b}).IsPWO) :
-    (∃ a ∈ p.inspected k D, p.sat a) ↔ ∃ a ∈ D, p.sat a :=
-  ⟨fun ⟨a, ha, hs⟩ ↦ ⟨a, inspected_subset ha, hs⟩, fun ⟨a, ha⟩ ↦
-    (h.exists_minimalFor k _ ⟨a, ha⟩).imp fun _ hb ↦ mem_inspected_and_sat_iff.2 hb⟩
-
 end Inspected
-
-section LinearOrder
-
-variable {β : Type*} [LinearOrder β] {k : α → β} {D : Set α} {a : α}
-
-/-- In a linear order, a probe that finds `a` inspects the goals at least as close as `a`. -/
-theorem inspected_eq_of_mem (ha : a ∈ p.inspected k D) (hs : p.sat a) :
-    p.inspected k D = {b ∈ D | k b ≤ k a} :=
-  Set.Subset.antisymm
-    (fun _ hb ↦ ⟨inspected_subset hb,
-      not_lt.1 ((mem_inspected_iff.1 hb).2 a (inspected_subset ha) hs)⟩)
-    fun _ hb ↦ mem_inspected_of_le ha hb.1 hb.2
-
-/-- In a linear order, a probe finds at most one goal. -/
-theorem subsingleton_inspected_sat (hk : Set.InjOn k D) :
-    {a ∈ p.inspected k D | p.sat a}.Subsingleton := fun _ ha _ hb ↦
-  hk (inspected_subset ha.1) (inspected_subset hb.1) <| le_antisymm
-    (inspected_eq_of_mem hb.1 hb.2 ▸ ha.1).2 (inspected_eq_of_mem ha.1 ha.2 ▸ hb.1).2
-
-end LinearOrder
 
 /-! ### Inspection of a list -/
 

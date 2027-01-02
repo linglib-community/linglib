@@ -41,17 +41,17 @@ open ManySorted Interpreter
 
 namespace Interpreter
 
-variable {B : Type}
+variable {B ι : Type}
 
 /-- The leaves of a derivation of a tree are a typed item of a word, or a trace, of the type of its
 index. -/
-inductive Leaf (W : Ty B → Type) (Γ : ℕ → Ty B) : Ty B → Type
+inductive Leaf (W : Ty B → Type) (Γ : ι → Ty B) : Ty B → Type
   /-- An item of a word. -/
   | word {a : Ty B} (x : W a) : Leaf W Γ a
   /-- A trace with index `n`. -/
-  | trace (n : ℕ) : Leaf W Γ (Γ n)
+  | trace (n : ι) : Leaf W Γ (Γ n)
 
-variable {W : Ty B → Type} {Γ : ℕ → Ty B} {D : B → Type}
+variable {W : Ty B → Type} {Γ : ι → Ty B} {D : B → Type}
 
 /-- The value of a leaf relative to an assignment: an item's value, and for a trace the value
 the assignment gives its index. -/
@@ -61,14 +61,14 @@ def Leaf.val (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) :
   | _, .trace n => fun g ↦ g n
 
 /-- The leaves a word or a trace may be. -/
-def Leaf.lex {Lx : Type} (lex : Lx → List (Σ a, W a)) (Γ : ℕ → Ty B) :
-    Lx ⊕ ℕ → List (Σ a, Leaf W Γ a)
+def Leaf.lex {Lx : Type} (lex : Lx → List (Σ a, W a)) (Γ : ι → Ty B) :
+    Lx ⊕ ι → List (Σ a, Leaf W Γ a)
   | .inl w => (lex w).map fun ⟨a, x⟩ ↦ ⟨a, .word x⟩
   | .inr n => [⟨Γ n, .trace n⟩]
 
 /-- The leaves a word or a trace may be, when a word may be any of a set of items. -/
-def Leaf.lexSet {Lx : Type} (lex : Lx → Set (Σ a, W a)) (Γ : ℕ → Ty B) :
-    Lx ⊕ ℕ → Set (Σ a, Leaf W Γ a)
+def Leaf.lexSet {Lx : Type} (lex : Lx → Set (Σ a, W a)) (Γ : ι → Ty B) :
+    Lx ⊕ ι → Set (Σ a, Leaf W Γ a)
   | .inl w => (fun p ↦ ⟨p.1, .word p.2⟩) '' lex w
   | .inr n => {⟨Γ n, .trace n⟩}
 
@@ -76,13 +76,13 @@ end Interpreter
 
 namespace ConstituentStructure
 
-variable {B Lx : Type} {W : Ty B → Type} {D : B → Type}
+variable {B Lx ι : Type} [DecidableEq ι] {W : Ty B → Type} {D : B → Type}
 
 /-- The derivations of a structure over a language of rules with abstraction over indices typed by
 `Γ`: at each node the rules that apply to the types of its daughters, and at a binder abstraction
 over its index. -/
-def derive (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] (Γ : ℕ → Ty B)
-    (lex : Lx → List (Σ a, W a)) (s : ConstituentStructure Node (Lx ⊕ ℕ)) :
+def derive (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] (Γ : ι → Ty B)
+    (lex : Lx → List (Σ a, W a)) (s : ConstituentStructure (Node ι) (Lx ⊕ ι)) :
     List (Σ a, (L.withAbstraction Γ).Deriv (Leaf W Γ) a) :=
   ((typeDriven L).withAbstraction Γ).derivs (Leaf.lex lex Γ) s
 
@@ -90,23 +90,24 @@ def derive (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] (Γ : ℕ → Ty B)
 indices typed by `Γ`, relative to an assignment of values to the indices: the values of its
 derivations, an item's value being what `ρ` gives it. -/
 def interpret (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
-    [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
+    [M : L.Structure (Ty.Dom D)] (Γ : ι → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
-    (s : ConstituentStructure Node (Lx ⊕ ℕ)) : List (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
+    (s : ConstituentStructure (Node ι) (Lx ⊕ ι)) :
+    List (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).values
     (Language.withAbstraction.structure D Γ) (Leaf.val ρ) (Leaf.lex lex Γ) s
 
 /-- The meanings of a structure when a word may be any of a set of items: the values of its
 derivations over a language of rules with abstraction, relative to an assignment. -/
 def interpretations (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
-    [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
+    [M : L.Structure (Ty.Dom D)] (Γ : ι → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → Set (Σ a, W a))
-    (s : ConstituentStructure Node (Lx ⊕ ℕ)) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
+    (s : ConstituentStructure (Node ι) (Lx ⊕ ι)) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).readings
     (Language.withAbstraction.structure D Γ) (Leaf.val ρ) (Leaf.lexSet lex Γ) s
 
 variable (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] [M : L.Structure (Ty.Dom D)]
-  (Γ : ℕ → Ty B) (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
+  (Γ : ι → Ty B) (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
 
 section Lists
 
@@ -118,12 +119,12 @@ variable (lex : Lx → List (Σ a, W a))
   simp [interpret, Leaf.lex, Leaf.val, Function.comp_def]
 
 /-- A trace means the value the assignment gives its index. -/
-@[simp] theorem interpret_tr (n : ℕ) :
+@[simp] theorem interpret_tr (n : ι) :
     (tr n).interpret L D Γ ρ lex = [⟨Γ n, fun g ↦ g n⟩] := by
   simp [interpret, Leaf.lex, Leaf.val]
 
 /-- A binder's meanings are the functions of the value its index is given. -/
-@[simp] theorem interpret_binder (n : ℕ) (s : ConstituentStructure Node (Lx ⊕ ℕ)) :
+@[simp] theorem interpret_binder (n : ι) (s : ConstituentStructure (Node ι) (Lx ⊕ ι)) :
     (binder n s).interpret L D Γ ρ lex = (s.interpret L D Γ ρ lex).map fun ⟨a, x⟩ ↦
       ⟨Γ n ⇒ a, fun g v ↦ x (Function.update g n v)⟩ := by
   simp [interpret, Interpreter.withAbstraction, typeDriven, Language.withAbstraction.structure,
@@ -131,7 +132,7 @@ variable (lex : Lx → List (Σ a, W a))
 
 /-- The meanings of a binary node are those of the rules that apply to the types of its
 daughters, at the meanings of its daughters. -/
-@[simp] theorem interpret_bin (s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)) :
+@[simp] theorem interpret_bin (s₁ s₂ : ConstituentStructure (Node ι) (Lx ⊕ ι)) :
     (bin s₁ s₂).interpret L D Γ ρ lex = (s₁.interpret L D Γ ρ lex).flatMap fun ⟨a, x⟩ ↦
       (s₂.interpret L D Γ ρ lex).flatMap fun ⟨b, y⟩ ↦
         (Language.LocallyFinite.binaryRules (L := L) a b).map fun ⟨u, f⟩ ↦
@@ -143,13 +144,13 @@ daughters, at the meanings of its daughters. -/
 
 section Singleton
 
-variable {L Γ ρ lex} {s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)} {a b : Ty B}
+variable {L Γ ρ lex} {s₁ s₂ : ConstituentStructure (Node ι) (Lx ⊕ ι)} {a b : Ty B}
 
 theorem interpret_word_eq {w : Lx} {x : W a} (h : lex w = [⟨a, x⟩]) :
     (word w).interpret L D Γ ρ lex = [⟨a, ρ x⟩] := by
   simp [h]
 
-theorem interpret_binder_eq (n : ℕ) {f : (∀ n, (Γ n).Dom D) → a.Dom D}
+theorem interpret_binder_eq (n : ι) {f : (∀ n, (Γ n).Dom D) → a.Dom D}
     (h : s₁.interpret L D Γ ρ lex = [⟨a, f⟩]) :
     (binder n s₁).interpret L D Γ ρ lex =
       [⟨Γ n ⇒ a, fun g v ↦ f (Function.update g n v)⟩] := by
@@ -199,14 +200,14 @@ variable (lex : Lx → Set (Σ a, W a))
   simp [interpretations, Leaf.lexSet, Leaf.val, Set.image_image]
 
 /-- A trace means the value the assignment gives its index. -/
-@[simp] theorem interpretations_tr (n : ℕ) :
+@[simp] theorem interpretations_tr (n : ι) :
     (tr n).interpretations L D Γ ρ lex = {⟨Γ n, fun g ↦ g n⟩} := by
   simp [interpretations, Leaf.lexSet, Leaf.val]
 
 variable {L Γ ρ lex} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
 
 /-- A binder's meanings are the functions of the value its index is given. -/
-theorem mem_interpretations_binder {n : ℕ} {s : ConstituentStructure Node (Lx ⊕ ℕ)} :
+theorem mem_interpretations_binder {n : ι} {s : ConstituentStructure (Node ι) (Lx ⊕ ι)} :
     d ∈ (binder n s).interpretations L D Γ ρ lex ↔ ∃ d₁ ∈ s.interpretations L D Γ ρ lex,
       d = ⟨Γ n ⇒ d₁.1, fun g v ↦ d₁.2 (Function.update g n v)⟩ := by
   simp [interpretations, mem_readings_unary, Interpreter.withAbstraction, typeDriven,
@@ -214,7 +215,7 @@ theorem mem_interpretations_binder {n : ℕ} {s : ConstituentStructure Node (Lx 
 
 /-- The meanings of a binary node are those of the rules of the language, at the meanings of its
 daughters. -/
-theorem mem_interpretations_bin {s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)} :
+theorem mem_interpretations_bin {s₁ s₂ : ConstituentStructure (Node ι) (Lx ⊕ ι)} :
     d ∈ (bin s₁ s₂).interpretations L D Γ ρ lex ↔
       ∃ d₁ ∈ s₁.interpretations L D Γ ρ lex, ∃ d₂ ∈ s₂.interpretations L D Γ ρ lex,
         ∃ (u : Ty B) (f : L.Binary d₁.1 d₂.1 u),

@@ -9,12 +9,13 @@ public import Mathlib.Data.List.Forall2
 public import Mathlib.Order.Basic
 
 /-!
-# Transitivity, antisymmetry, and decidability of `List.Forall₂`
+# The pointwise relation on lists
 
 `List.Forall₂ R` relates two lists of the same length whose entries are related by `R` position by
 position. It is transitive when `R` is and antisymmetric when `R` is. For `R := (· ≤ ·)` it is the
 pointwise order on lists of a fixed length, and the lexicographic order `<` on lists extends its
-strict part.
+strict part. In a list sorted by `R`, the first `k` entries are pointwise related to any `k`
+entries taken from it in order.
 
 ## Main results
 
@@ -22,6 +23,8 @@ strict part.
   `R` is.
 * `List.Forall₂.not_gt`, `List.Forall₂.lt_of_ne`: if `l₁` is pointwise at most `l₂` then `l₂` is
   not lexicographically below `l₁`, and `l₁` is lexicographically below `l₂` unless they are equal.
+* `List.Pairwise.forall₂_take_of_sublist`: a prefix of a sorted list is pointwise related to every
+  sublist of its length.
 * `List.decidableForall₂`, `List.decidableSublistForall₂`: `Decidable` instances for `Forall₂ R`
   and `SublistForall₂ R` that `decide` can evaluate, the second by greedy matching.
 
@@ -54,6 +57,18 @@ theorem Forall₂.antisymm [Std.Antisymm r] :
     ∀ {l₁ l₂ : List α}, Forall₂ r l₁ l₂ → Forall₂ r l₂ l₁ → l₁ = l₂
   | _, _, .nil, .nil => rfl
   | _, _, .cons h₁ t₁, .cons h₂ t₂ => by rw [_root_.antisymm h₁ h₂, t₁.antisymm t₂]
+
+/-- A prefix of a list sorted by `r` is pointwise related to every sublist of its length. -/
+theorem Pairwise.forall₂_take_of_sublist [Std.Refl r] {l₁ l₂ : List α} (h : l₂.Pairwise r)
+    (hl : l₁ <+ l₂) : Forall₂ r (l₂.take l₁.length) l₁ := by
+  induction h generalizing l₁ with
+  | nil => simp [sublist_nil.1 hl]
+  | @cons a l₂ ha _ ih =>
+    rcases l₁ with _ | ⟨b, l₁⟩
+    · simp
+    refine .cons ?_ (ih (by simpa using hl.tail))
+    rcases mem_cons.1 (hl.subset mem_cons_self) with rfl | hb
+    exacts [refl _, ha _ hb]
 
 /-! ### Decidability -/
 

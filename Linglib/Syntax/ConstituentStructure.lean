@@ -46,13 +46,13 @@ inductive ConstituentStructure (N : Type v) (L : Type w) : Type (max v w)
 
 /-- What the semantics reads off a node of the syntax: a plain branching node, an island, or the
 index a moved phrase leaves. -/
-inductive Interpreter.Node where
+inductive Interpreter.Node (ι : Type := ℕ) where
   /-- A plain node. -/
   | branch
   /-- An island for continuations. -/
   | island
   /-- The index `n` of a moved phrase. -/
-  | index (n : ℕ)
+  | index (n : ι)
   deriving DecidableEq, Repr
 
 namespace ConstituentStructure
@@ -61,22 +61,22 @@ open Interpreter
 
 /-! ### Structures over words and traces -/
 
-variable {L : Type w}
+variable {L : Type w} {ι : Type}
 
 /-- `word w` is the word `w`. -/
-@[match_pattern] abbrev word (w : L) : ConstituentStructure Node (L ⊕ ℕ) := .leaf (.inl w)
+@[match_pattern] abbrev word (w : L) : ConstituentStructure (Node ι) (L ⊕ ι) := .leaf (.inl w)
 
 /-- `tr n` is the trace of index `n`. -/
-@[match_pattern] abbrev tr (n : ℕ) : ConstituentStructure Node (L ⊕ ℕ) := .leaf (.inr n)
+@[match_pattern] abbrev tr (n : ι) : ConstituentStructure (Node ι) (L ⊕ ι) := .leaf (.inr n)
 
 /-- `bin s₁ s₂` is the plain binary node over `s₁` and `s₂`. -/
-@[match_pattern] abbrev bin (s₁ s₂ : ConstituentStructure Node (L ⊕ ℕ)) :
-    ConstituentStructure Node (L ⊕ ℕ) :=
+@[match_pattern] abbrev bin (s₁ s₂ : ConstituentStructure (Node ι) (L ⊕ ι)) :
+    ConstituentStructure (Node ι) (L ⊕ ι) :=
   .binary .branch s₁ s₂
 
 /-- `binder n s` is the binder of index `n` over `s`. -/
-@[match_pattern] abbrev binder (n : ℕ) (s : ConstituentStructure Node (L ⊕ ℕ)) :
-    ConstituentStructure Node (L ⊕ ℕ) :=
+@[match_pattern] abbrev binder (n : ι) (s : ConstituentStructure (Node ι) (L ⊕ ι)) :
+    ConstituentStructure (Node ι) (L ⊕ ι) :=
   .unary (.index n) s
 
 end ConstituentStructure
@@ -84,10 +84,10 @@ end ConstituentStructure
 /-! ### Bracket notation
 
 `tree%` writes a structure in brackets: `[x y]` is the binary node over `x` and `y`, `[λ n x]` the
-binder of index `n` over `x`, a bare identifier `w` the word `.w`, `⟨e⟩` the word `e`, and `(t)` the
-structure `t`, such as a trace `(.tr n)`. It expands to `.word`, `.bin`, and `.binder`, so the
-expected type says whether it is a constituent structure or a constituency tree without
-categories. -/
+binder of the numeral `n` over `x`, `[λ (i) x]` the binder of any index `i`, a bare identifier `w`
+the word `.w`, `⟨e⟩` the word `e`, and `(t)` the structure `t`, such as a trace `(.tr n)`. It
+expands to `.word`, `.bin`, and `.binder`, so the expected type says whether it is a constituent
+structure or a constituency tree without categories. -/
 
 /-- The syntax of `tree%`. -/
 declare_syntax_cat phraseTree
@@ -97,6 +97,7 @@ syntax "⟨" term "⟩" : phraseTree
 syntax "(" term ")" : phraseTree
 syntax "[" phraseTree phraseTree "]" : phraseTree
 syntax "[" "λ" num phraseTree "]" : phraseTree
+syntax "[" "λ" "(" term ")" phraseTree "]" : phraseTree
 
 /-- A structure in bracket notation. -/
 syntax "tree%" phraseTree : term
@@ -106,4 +107,5 @@ macro_rules
   | `(tree% ⟨$e⟩) => `(.word $e)
   | `(tree% ($t)) => `($t)
   | `(tree% [$x $y]) => `(.bin (tree% $x) (tree% $y))
-  | `(tree% [λ $n $x]) => `(.binder $n (tree% $x))
+  | `(tree% [λ $n:num $x]) => `(.binder $n (tree% $x))
+  | `(tree% [λ ($n) $x]) => `(.binder $n (tree% $x))

@@ -234,7 +234,8 @@ theorem getElem?_toTree (p : PlanarSyntacticObject α) (q : GornAddress) :
 
 /-- The constituent structure of a planar object: an item is a word and a Merge a plain binary
 node. -/
-def toConstituentStructure : PlanarSyntacticObject α → ConstituentStructure Interpreter.Node (α ⊕ ℕ)
+def toConstituentStructure {ι : Type} :
+    PlanarSyntacticObject α → ConstituentStructure (Interpreter.Node ι) (α ⊕ ι)
   | .of a => .word a
   | .mul l r => .bin (toConstituentStructure l) (toConstituentStructure r)
 

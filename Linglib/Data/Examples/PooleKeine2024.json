@@ -1,0 +1,860 @@
+{
+ "features": [
+  {
+   "key": "order",
+   "lean": "order",
+   "type": "Order",
+   "doc": "The order of a name and the pronoun that corefers with it, where the moved phrase has one of them and the clause that it crosses has the other. A sentence with neither in the moved phrase counts with the second order, since Condition C is not at stake in it.",
+   "levels": [
+    {
+     "name": "nameFirst",
+     "label": "Condition C",
+     "doc": "the moved phrase has the name"
+    },
+    {
+     "name": "pronounFirst",
+     "label": "no Condition C",
+     "doc": "the moved phrase has the pronoun, or neither"
+    }
+   ]
+  }
+ ],
+ "index": {
+  "type": "Example",
+  "doc": "The paper's sentences with long scrambling across an attitude verb."
+ },
+ "examples": [
+  {
+   "id": "poolekeine2024_21",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(21)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ Sita-ne Sangita-se kahaa ki vo dikhaanaa caahtii hai?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "Sita-ne",
+     "Sita-ERG"
+    ],
+    [
+     "Sangita-se",
+     "Sangita-INSTR"
+    ],
+    [
+     "kahaa",
+     "told"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaanaa",
+     "show.INF"
+    ],
+    [
+     "caahtii",
+     "wants"
+    ],
+    [
+     "hai",
+     "AUX"
+    ]
+   ],
+   "translation": "How many pictures did Sita tell Sangita that she wants to show?",
+   "context": "Sita wants to show pictures from her trip as a slide show. She tells Sangita that she picked 100 pictures, and they go over 52 of them individually before Sita has to leave. Possible answers: 52 (many over tell), 100 (tell over many).",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope",
+     "judgment": "nearlyUngrammatical"
+    },
+    {
+     "name": "reconstructed scope",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "no Condition C"
+    ]
+   ],
+   "comment": "Long scrambling of a wh-phrase; printed with the two possible answers.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_22",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(22)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ Sita-ne tay kiyaa hai ki vo dikhaaegii?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "Sita-ne",
+     "Sita-ERG"
+    ],
+    [
+     "tay",
+     "decide"
+    ],
+    [
+     "kiyaa",
+     "do"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaaegii",
+     "will.show"
+    ]
+   ],
+   "translation": "How many pictures did Sita decide that she will show?",
+   "context": "Sita decides to show 100 of her 500 pictures. She has chosen 52 specific pictures, and the remaining 48 will be chosen at random at the party.",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope",
+     "judgment": "nearlyUngrammatical"
+    },
+    {
+     "name": "reconstructed scope",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "no Condition C"
+    ]
+   ],
+   "comment": "Long scrambling of a wh-phrase.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_26",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(26)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ jo Sita-ko pasand hãĩ us-ne Sangita-se kahaa ki vo dikhaanaa caahtii hai?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "Sita-ko",
+     "Sita-DAT"
+    ],
+    [
+     "pasand",
+     "likes"
+    ],
+    [
+     "hãĩ",
+     "AUX"
+    ],
+    [
+     "us-ne",
+     "she-ERG"
+    ],
+    [
+     "Sangita-se",
+     "Sangita-INSTR"
+    ],
+    [
+     "kahaa",
+     "told"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaanaa",
+     "show.INF"
+    ],
+    [
+     "caahtii",
+     "wants"
+    ],
+    [
+     "hai",
+     "AUX"
+    ]
+   ],
+   "translation": "How many pictures that Sita likes did she tell Sangita that she wants to show?",
+   "context": "Sita wants to show pictures from her trip as a slide show. She tells Sangita that she picked 100 pictures, and they go over 52 of them individually before Sita has to leave. Possible answers: 52 (many over tell), 100 (tell over many).",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope",
+     "judgment": "nearlyUngrammatical"
+    },
+    {
+     "name": "reconstructed scope",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "Condition C"
+    ]
+   ],
+   "comment": "Printed with Sita and both pronouns coindexed.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_27",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(27)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ jo Sita-ne khĩĩcĩĩ hãĩ us-ne tay kiyaa hai ki vo dikhaaegii?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "Sita-ne",
+     "Sita-ERG"
+    ],
+    [
+     "khĩĩcĩĩ",
+     "pulled"
+    ],
+    [
+     "hãĩ",
+     "AUX"
+    ],
+    [
+     "us-ne",
+     "she-ERG"
+    ],
+    [
+     "tay",
+     "decide"
+    ],
+    [
+     "kiyaa",
+     "do"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaaegii",
+     "will.show"
+    ]
+   ],
+   "translation": "How many pictures that Sita took did she decide that she will show?",
+   "context": "Sita decides to show 100 of her 500 pictures. She has chosen 52 specific pictures, and the remaining 48 will be chosen at random at the party.",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope",
+     "judgment": "nearlyUngrammatical"
+    },
+    {
+     "name": "reconstructed scope",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "Condition C"
+    ]
+   ],
+   "comment": "Printed with Sita and both pronouns coindexed.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_28b",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(28b)"
+   },
+   "language": "hind1269",
+   "primaryText": "ek bhuutnii jo us-se pyaar kartii hai Pratap soctaa hai ki Sangita-ne dekhii",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "ek",
+     "a"
+    ],
+    [
+     "bhuutnii",
+     "ghost"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "us-se",
+     "him-INSTR"
+    ],
+    [
+     "pyaar",
+     "love"
+    ],
+    [
+     "kartii",
+     "do"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "Pratap",
+     "Pratap"
+    ],
+    [
+     "soctaa",
+     "thinks"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "Sangita-ne",
+     "Sangita-ERG"
+    ],
+    [
+     "dekhii",
+     "saw"
+    ]
+   ],
+   "translation": "A ghost that loves him, Pratap thinks that Sangita saw.",
+   "context": "Pratap wrongly believes that a ghost in his backyard is in love with him. Sangita sees some animal there, and Pratap is convinced that what she saw was the ghost.",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "opaque",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "no Condition C"
+    ]
+   ],
+   "comment": "Printed with the pronoun and Pratap coindexed; the text reports a bias for the transparent interpretation.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_28c",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(28c)"
+   },
+   "language": "hind1269",
+   "primaryText": "ek bhuutnii jo Pratap-se pyaar kartii hai vo soctaa hai ki Sangita-ne dekhii",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "ek",
+     "a"
+    ],
+    [
+     "bhuutnii",
+     "ghost"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "Pratap-se",
+     "Pratap-INSTR"
+    ],
+    [
+     "pyaar",
+     "love"
+    ],
+    [
+     "kartii",
+     "do"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "vo",
+     "he"
+    ],
+    [
+     "soctaa",
+     "thinks"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "Sangita-ne",
+     "Sangita-ERG"
+    ],
+    [
+     "dekhii",
+     "saw"
+    ]
+   ],
+   "translation": "A ghost that loves Pratap, he thinks that Sangita saw.",
+   "context": "Pratap wrongly believes that a ghost in his backyard is in love with him. Sangita sees some animal there, and Pratap is convinced that what she saw was the ghost.",
+   "judgment": "unacceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "opaque",
+     "judgment": "unacceptable"
+    },
+    {
+     "name": "transparent",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "Condition C"
+    ]
+   ],
+   "comment": "Printed with Pratap and the pronoun coindexed; grammatical, but entails the actual existence of ghosts and so infelicitous in the context.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_31b",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(31b)"
+   },
+   "language": "hind1269",
+   "primaryText": "aise bhuut-se jo use pyaar kartaa ho Ram caahtaa hai ki Sita mile",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "aise",
+     "such"
+    ],
+    [
+     "bhuut-se",
+     "ghost-INSTR"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "use",
+     "him"
+    ],
+    [
+     "pyaar",
+     "love"
+    ],
+    [
+     "kartaa",
+     "do"
+    ],
+    [
+     "ho",
+     "AUX.SBJV"
+    ],
+    [
+     "Ram",
+     "Ram"
+    ],
+    [
+     "caahtaa",
+     "wants"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "Sita",
+     "Sita"
+    ],
+    [
+     "mile",
+     "meet"
+    ]
+   ],
+   "translation": "A ghost that loves him, Ram wants Sita to meet.",
+   "context": "Ram wrongly believes that there are ghosts in his house, some of which love him and others of which hate him. He invites Sita over, hoping that she would meet one of the ghosts that love him.",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "opaque",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "no Condition C"
+    ]
+   ],
+   "comment": "The subjunctive relative clause has to be opaque. Printed with the pronoun and Ram coindexed.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_31c",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(31c)"
+   },
+   "language": "hind1269",
+   "primaryText": "aise bhuut-se jo Ram-ko pyaar kartaa ho vo caahtaa hai ki Sita mile",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "aise",
+     "such"
+    ],
+    [
+     "bhuut-se",
+     "ghost-INSTR"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "Ram-ko",
+     "Ram-ACC"
+    ],
+    [
+     "pyaar",
+     "love"
+    ],
+    [
+     "kartaa",
+     "do"
+    ],
+    [
+     "ho",
+     "AUX.SBJV"
+    ],
+    [
+     "vo",
+     "he"
+    ],
+    [
+     "caahtaa",
+     "wants"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "Sita",
+     "Sita"
+    ],
+    [
+     "mile",
+     "meet"
+    ]
+   ],
+   "translation": "A ghost that loves Ram, he wants Sita to meet.",
+   "context": "Ram wrongly believes that there are ghosts in his house, some of which love him and others of which hate him. He invites Sita over, hoping that she would meet one of the ghosts that love him.",
+   "judgment": "ungrammatical",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "opaque",
+     "judgment": "ungrammatical"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "Condition C"
+    ]
+   ],
+   "comment": "The subjunctive relative clause has to be opaque. Printed with Ram and the pronoun coindexed.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_32",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(32)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ jo Sita-ne khĩĩcĩĩ us-ne tay kar liyaa hai ki vo dikhaaegii?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "Sita-ne",
+     "Sita-ERG"
+    ],
+    [
+     "khĩĩcĩĩ",
+     "pulled"
+    ],
+    [
+     "us-ne",
+     "she-ERG"
+    ],
+    [
+     "tay",
+     "decide"
+    ],
+    [
+     "kar",
+     "do"
+    ],
+    [
+     "liyaa",
+     "take"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaaegii",
+     "will.show"
+    ]
+   ],
+   "translation": "How many pictures that Sita took did she decide that she will show?",
+   "context": "",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope, transparent",
+     "judgment": "ungrammatical"
+    },
+    {
+     "name": "reconstructed scope, transparent",
+     "judgment": "acceptable"
+    },
+    {
+     "name": "reconstructed scope, opaque",
+     "judgment": "ungrammatical"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "Condition C"
+    ]
+   ],
+   "comment": "Printed with Sita and both pronouns coindexed.",
+   "verified": "text-layer"
+  },
+  {
+   "id": "poolekeine2024_33",
+   "source": {
+    "bibkey": "poole-keine-2024",
+    "paperLabel": "(33)"
+   },
+   "language": "hind1269",
+   "primaryText": "kitnii tasviirẽ jo us-ne khĩĩcĩĩ Sita-ne tay kar liyaa hai ki vo dikhaaegii?",
+   "discourseSegments": [],
+   "glossedTokens": [
+    [
+     "kitnii",
+     "how.many"
+    ],
+    [
+     "tasviirẽ",
+     "pictures"
+    ],
+    [
+     "jo",
+     "REL"
+    ],
+    [
+     "us-ne",
+     "she-ERG"
+    ],
+    [
+     "khĩĩcĩĩ",
+     "pulled"
+    ],
+    [
+     "Sita-ne",
+     "Sita-ERG"
+    ],
+    [
+     "tay",
+     "decide"
+    ],
+    [
+     "kar",
+     "do"
+    ],
+    [
+     "liyaa",
+     "take"
+    ],
+    [
+     "hai",
+     "AUX"
+    ],
+    [
+     "ki",
+     "that"
+    ],
+    [
+     "vo",
+     "she"
+    ],
+    [
+     "dikhaaegii",
+     "will.show"
+    ]
+   ],
+   "translation": "How many pictures that she took did Sita decide that she will show?",
+   "context": "",
+   "judgment": "acceptable",
+   "contrasts": [],
+   "readings": [
+    {
+     "name": "surface scope, transparent",
+     "judgment": "ungrammatical"
+    },
+    {
+     "name": "reconstructed scope, transparent",
+     "judgment": "acceptable"
+    },
+    {
+     "name": "reconstructed scope, opaque",
+     "judgment": "acceptable"
+    }
+   ],
+   "paperFeatures": [
+    [
+     "order",
+     "no Condition C"
+    ]
+   ],
+   "comment": "Printed with Sita and both pronouns coindexed.",
+   "verified": "text-layer"
+  }
+ ]
+}

@@ -339,9 +339,9 @@ theorem judgments :
 
 With the homogeneity inference computed above the polarity head, the polarity alternatives of the
 clause are the universal reading (`BarLev2021.exhII_eq_universal`) and, exhaustification being
-vacuous under negation (`Exhaustification.exhII_compl_biUnion`), the negated existential: the
-question (43a) behind *John is not married to his teammates*. It presupposes homogeneity, where
-the question whether all or not all presupposes nothing
+vacuous under negation (`Exhaustification.exhII_eq_self_of_forall_subset`), the negated
+existential: the question (43a) behind *John is not married to his teammates*. It presupposes
+homogeneity, where the question whether all or not all presupposes nothing
 (`Question.presupposition_pair_compl`). -/
 
 section Questions
