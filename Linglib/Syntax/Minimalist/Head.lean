@@ -34,8 +34,9 @@ leaves or by none.
   Chomsky, and Berwick, which sends the vertices of one tree to its leaves, is
   `PhraseStructure.IsHeadFunction`, and `PlanarSyntacticObject/Head.lean` gives the one that a
   projection relation induces.
-* In the object Internal Merge forms, the raised term keeps its lower occurrence, where Marcolli,
-  Chomsky, and Berwick put a cancelled copy. The remnant has neither.
+* In the object formed by raising, the raised term keeps its lower occurrence, where Marcolli,
+  Chomsky, and Berwick put a cancelled copy. This is Internal Merge with the residue
+  `Minimalist.Residue.copy` of `Merge.lean`. The remnant has neither.
 * Merge is commutative, so the head of a Merge cannot depend on an order of its daughters. The
   asymmetry of `P` is what makes the head well defined, and it leaves the Merge of an object with
   itself without a head.
