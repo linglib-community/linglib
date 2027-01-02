@@ -86,6 +86,8 @@ variable [DecidableEq V]
 
 instance : DecidableLE T := T.isParentMap.decidableLE
 
+instance : DecidableLT T := decidableLTOfDecidableLE
+
 instance : DecidableRel (α := T) (· ⋖ ·) := fun a b ↦
   haveI : Decidable (T.up b = a) := inferInstanceAs (Decidable (_ = _))
   decidable_of_iff' _ T.covBy_iff
