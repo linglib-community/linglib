@@ -40,6 +40,7 @@ was removed from it, and then the objects with marks are the cuts.
 
 * `Minimalist.SyntacticObject.coproduct_coassoc`: the coproduct is coassociative if the label of a
   term does not change when the term is cut.
+* `Minimalist.SyntacticObject.coproduct_coassoc_iff`: in characteristic zero the converse holds.
 
 ## Implementation notes
 
@@ -262,6 +263,87 @@ theorem coproduct_coassoc (hl : ∀ {T F S}, (F, S) ∈ cuts l T → l S = l T) 
     TensorProduct.tmul_add, Multiset.sum_map_add, multisetSum_tmul, tmul_multisetSum,
     Algebra.TensorProduct.assoc_tmul, Algebra.TensorProduct.one_def]
   rw [h, add_assoc]
+
+/-- In characteristic zero, the coproduct is coassociative exactly when the label of a term does not
+change when the term is cut. -/
+theorem coproduct_coassoc_iff [CharZero R] :
+    (Algebra.TensorProduct.assoc R R R 𝓗 𝓗 𝓗).toAlgHom.comp
+        ((Algebra.TensorProduct.map (coproduct R l) (.id R 𝓗)).comp (coproduct R l)) =
+      (Algebra.TensorProduct.map (.id R 𝓗) (coproduct R l)).comp (coproduct R l) ↔
+    ∀ {T F S}, (F, S) ∈ cuts l T → l S = l T := by
+  classical
+  refine ⟨fun h X F S hS ↦ ?_, coproduct_coassoc⟩
+  by_contra hne
+  have hX : ∀ i, X ≠ leaf (.inr i) := by
+    rintro i rfl
+    rw [cuts_of, Multiset.mem_singleton, Prod.mk.injEq] at hS
+    exact hne (congrArg l hS.2)
+  let Z : SyntacticObject (α ⊕ ι) := leaf (.inr (l X))
+  let Y : SyntacticObject (α ⊕ ι) := leaf (.inr (l S)) * Z
+  let e : 𝓗 →ₐ[R] R := MvPolynomial.aeval 1
+  let c : 𝓗 →ₗ[R] R := MvPolynomial.lcoeff R (Finsupp.single Y 1)
+  let φ : 𝓗 ⊗[R] (𝓗 ⊗[R] 𝓗) →ₗ[R] R := LinearMap.mul' R R ∘ₗ
+    TensorProduct.map e.toLinearMap (LinearMap.mul' R R ∘ₗ TensorProduct.map e.toLinearMap c)
+  have he (W : Workspace (α ⊕ ι)) : e (toPoly R W) = 1 := by
+    simp [e, toPoly, map_multiset_prod, Multiset.map_map]
+  have hc1 : c 1 = 0 := by simp [c, MvPolynomial.coeff_one]
+  have hcX (T : SyntacticObject (α ⊕ ι)) : c (.X T) = if T = Y then 1 else 0 := by
+    simp [c, MvPolynomial.coeff_X, Finsupp.single_left_inj, eq_comm]
+  have hφ (x y z : 𝓗) : φ (x ⊗ₜ (y ⊗ₜ z)) = e x * (e y * c z) := rfl
+  have hφ' (t : 𝓗 ⊗[R] 𝓗) (z : 𝓗) (hz : c z = 0) :
+      φ (Algebra.TensorProduct.assoc R R R 𝓗 𝓗 𝓗 (t ⊗ₜ z)) = 0 := by
+    induction t using TensorProduct.inductionOn with
+    | tmul x y => simp [hφ, hz]
+    | add x y hx hy => rw [TensorProduct.add_tmul, map_add, map_add, hx, hy, add_zero]
+  have hT : cuts l (X * Z) = mulCuts (daughterCuts l X) {(0, Z)} := cuts_mul ..
+  have h := congrArg φ (DFunLike.congr_fun h (.X (X * Z)))
+  change φ (Algebra.TensorProduct.assoc R R R 𝓗 𝓗 𝓗
+      (Algebra.TensorProduct.map (coproduct R l) (.id R 𝓗) (coproduct R l (.X (X * Z))))) =
+    φ (Algebra.TensorProduct.map (.id R 𝓗) (coproduct R l) (coproduct R l (.X (X * Z)))) at h
+  have hl : φ (Algebra.TensorProduct.assoc R R R 𝓗 𝓗 𝓗
+      (Algebra.TensorProduct.map (coproduct R l) (.id R 𝓗) (coproduct R l (.X (X * Z))))) = 0 := by
+    rw [coproduct_X, map_add, map_add, map_add, Algebra.TensorProduct.map_tmul, map_one,
+      hφ' _ _ hc1, zero_add]
+    simp only [map_multiset_sum, Multiset.map_map]
+    refine Multiset.sum_eq_zero fun r hr ↦ ?_
+    obtain ⟨⟨G, Q⟩, hp, rfl⟩ := Multiset.mem_map.1 hr
+    refine hφ' _ _ ((hcX Q).trans (ite_eq_right ?_))
+    rintro rfl
+    rw [hT, mem_mulCuts] at hp
+    obtain ⟨F₁, R₁, F₂, R₂, h₁, h₂, -, hQ⟩ := hp
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Multiset.mem_singleton.1 h₂)
+    rcases FreeCommMagma.mul_eq_mul_iff.1 hQ with ⟨rfl, -⟩ | ⟨-, hZ⟩
+    · rcases Multiset.mem_add.1 h₁ with h₁ | h₁
+      · rw [rootCut_of_ne hX, Multiset.mem_singleton, Prod.mk.injEq] at h₁
+        exact hne (Sum.inr_injective (FreeCommMagma.of_injective h₁.2))
+      · exact ne_inr_of_mem_cuts hX h₁ _ rfl
+    · exact hne (Sum.inr_injective (FreeCommMagma.of_injective hZ)).symm
+  have hr : φ (Algebra.TensorProduct.map (.id R 𝓗) (coproduct R l) (coproduct R l (.X (X * Z)))) =
+      (((cuts l (X * Z)).map fun p ↦ ((cuts l p.2).map Prod.snd).count Y).sum : ℕ) := by
+    have hq (s : Multiset (Workspace (α ⊕ ι) × SyntacticObject (α ⊕ ι))) :
+        (s.map fun q ↦ if q.2 = Y then (1 : R) else 0).sum = ((s.map Prod.snd).count Y : ℕ) := by
+      induction s using Multiset.induction_on with
+      | empty => simp
+      | cons q s ih =>
+        rw [Multiset.map_cons, Multiset.sum_cons, ih, Multiset.map_cons, Multiset.count_cons]
+        by_cases hY : q.2 = Y <;> simp [hY, eq_comm, add_comm]
+    rw [coproduct_X, map_add, map_add, Algebra.TensorProduct.map_tmul, map_one,
+      Algebra.TensorProduct.one_def, AlgHom.id_apply, hφ, hc1, mul_zero, mul_zero, zero_add]
+    simp only [map_multiset_sum, Multiset.map_map, Function.comp_def, Nat.cast_multiset_sum,
+      Algebra.TensorProduct.map_tmul, AlgHom.id_apply, coproduct_X, TensorProduct.tmul_add, map_add,
+      tmul_multisetSum, hφ, hc1, hcX, he, mul_zero, one_mul, zero_add, hq]
+  rw [hl, hr, eq_comm, Nat.cast_eq_zero, Multiset.sum_eq_zero_iff] at h
+  have hp : (F, S * Z) ∈ cuts l (X * Z) := by
+    rw [hT, mem_mulCuts]
+    exact ⟨F, S, 0, Z, Multiset.mem_add.2 (.inr hS), Multiset.mem_singleton_self _, add_zero F, rfl⟩
+  have hq : ({S}, Y) ∈ cuts l (S * Z) := by
+    rw [cuts_mul, mem_mulCuts]
+    refine ⟨{S}, leaf (.inr (l S)), 0, Z, Multiset.mem_add.2 (.inl ?_),
+      Multiset.mem_singleton_self _, add_zero _, rfl⟩
+    rw [rootCut_of_ne (ne_inr_of_mem_cuts hX hS)]
+    exact Multiset.mem_singleton_self _
+  exact (Multiset.count_pos.2 (Multiset.mem_map_of_mem Prod.snd hq)).ne'
+    (h _ (Multiset.mem_map_of_mem _ hp))
 
 private theorem leftSum_counit (T : SyntacticObject (α ⊕ ι)) :
     leftSum (fun F ↦ counit R (toPoly R F)) (cuts l T) = .single T 1 := by
