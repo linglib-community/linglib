@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Minimalist.Merge
+public import Linglib.Syntax.Minimalist.Workspace.Merge
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Order.Prod.Lex.Basic
@@ -54,8 +54,8 @@ of the two sizes, and a head that moves to a head still has the least.
 * In the cost of search, the number of members that the two objects come from is an argument.
 * Minimal Yield is described in the paper as a number of terms that stays the same or grows by one,
   and its formula, which is that of the book, has growth by one. Under deletion Internal Merge keeps
-  the number, so the statements here follow the description. `Merge.lean` has the formula, which
-  Internal Merge satisfies with traces.
+  the number, so the statements here follow the description. `Workspace/Merge.lean` has the formula,
+  which Internal Merge satisfies with traces.
 * Two terms removed from one object under deletion leave something of it, so they are not its two
   daughters. The cost of their Merge is positive for this reason.
 

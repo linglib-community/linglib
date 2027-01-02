@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Merge
+public import Linglib.Syntax.Minimalist.Workspace.Merge
 
 /-!
 # The head of a syntactic object
@@ -36,7 +36,8 @@ leaves or by none.
   projection relation induces.
 * In the object formed by raising, the raised term keeps its lower occurrence, where Marcolli,
   Chomsky, and Berwick put a cancelled copy. This is Internal Merge with the residue
-  `Minimalist.Residue.copy` of `Merge.lean`. The remnant, what is left under deletion, has neither.
+  `Minimalist.Residue.copy` of `Workspace/Cut.lean`. The remnant, what is left under deletion, has
+  neither.
 * Merge is commutative, so the head of a Merge cannot depend on an order of its daughters. The
   asymmetry of `P` is what makes the head well defined, and it leaves the Merge of an object with
   itself without a head.

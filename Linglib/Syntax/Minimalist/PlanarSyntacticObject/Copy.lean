@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Merge
+public import Linglib.Syntax.Minimalist.Workspace.Merge
 public import Linglib.Syntax.Minimalist.PlanarSyntacticObject.Position
 
 /-!
